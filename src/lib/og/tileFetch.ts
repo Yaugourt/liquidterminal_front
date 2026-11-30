@@ -1,4 +1,5 @@
 import { PHASE_PRODUCTION_BUILD } from "next/constants";
+import { withBackendCaller } from "@/lib/backendCaller";
 
 /**
  * `fetch` for the share tiles (`src/app/api/tile/*` and the loaders in `lib/og/`).
@@ -17,10 +18,14 @@ import { PHASE_PRODUCTION_BUILD } from "next/constants";
  *
  * At request time nothing changes: no limit, and ISR keeps serving the previous image
  * while it regenerates.
+ *
+ * A request to the backend carries this server's caller key (see `backendCaller.ts`);
+ * fonts and any other address go out without it.
  */
 const BUILD_FETCH_TIMEOUT_MS = 10_000;
 
 export function tileFetch(input: string, init?: RequestInit): Promise<Response> {
-  if (process.env.NEXT_PHASE !== PHASE_PRODUCTION_BUILD) return fetch(input, init);
-  return fetch(input, { ...init, signal: AbortSignal.timeout(BUILD_FETCH_TIMEOUT_MS) });
+  const signed = withBackendCaller(input, init);
+  if (process.env.NEXT_PHASE !== PHASE_PRODUCTION_BUILD) return fetch(input, signed);
+  return fetch(input, { ...signed, signal: AbortSignal.timeout(BUILD_FETCH_TIMEOUT_MS) });
 }

@@ -1,5 +1,6 @@
 import { SITE_CONFIG } from "@/lib/site-config";
 import { env } from "@/lib/env";
+import { serverFetch } from "@/lib/backendCaller";
 
 export const revalidate = 3600;
 
@@ -30,7 +31,7 @@ interface ResourcesPage {
 async function fetchAllResources(): Promise<ApiResource[]> {
   const all: ApiResource[] = [];
   for (let page = 1; page <= 10; page++) {
-    const res = await fetch(`${API_BASE}/educational/resources?limit=100&page=${page}`, {
+    const res = await serverFetch(`${API_BASE}/educational/resources?limit=100&page=${page}`, {
       next: { revalidate: 3600 },
     });
     // A failed page must not pass for the end of the list: the file would be

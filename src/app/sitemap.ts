@@ -2,6 +2,7 @@ import { MetadataRoute } from 'next'
 import { SITE_CONFIG } from '@/lib/site-config'
 import { CHAPTER_CATEGORY_MAP, slugify } from '@/components/wiki/hub/topics'
 import { env } from '@/lib/env'
+import { serverFetch } from '@/lib/backendCaller'
 import { API_URLS } from '@/services/api/constants'
 import { HIP4_SLUGS } from '@/lib/hip4-chapters'
 
@@ -103,7 +104,7 @@ interface Health {
 async function dynamicWikiRoutes(baseUrl: string, health: Health): Promise<MetadataRoute.Sitemap> {
   const routes: MetadataRoute.Sitemap = []
   try {
-    const res = await fetch(`${env.NEXT_PUBLIC_API}/educational/categories`, {
+    const res = await serverFetch(`${env.NEXT_PUBLIC_API}/educational/categories`, {
       next: { revalidate: 3600 },
     })
     if (res.ok) {
@@ -124,7 +125,7 @@ async function dynamicWikiRoutes(baseUrl: string, health: Health): Promise<Metad
     health.complete = false
   }
   try {
-    const res = await fetch(`${env.NEXT_PUBLIC_API}/readlists?limit=100`, {
+    const res = await serverFetch(`${env.NEXT_PUBLIC_API}/readlists?limit=100`, {
       next: { revalidate: 3600 },
     })
     if (res.ok) {
@@ -160,7 +161,8 @@ const PROJECT_MAX_PAGES = 10
 /** GET/POST JSON with soft failure: the sitemap must never 500 because of an API. */
 async function fetchJson<T>(url: string, health: Health, init?: RequestInit): Promise<T | null> {
   try {
-    const res = await fetch(url, { next: { revalidate: 3600 }, ...init })
+    // The backend's lists carry this server's caller key; Hyperliquid's are sent as they are.
+    const res = await serverFetch(url, { next: { revalidate: 3600 }, ...init })
     if (!res.ok) {
       health.complete = false
       return null
