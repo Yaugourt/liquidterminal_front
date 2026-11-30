@@ -8,6 +8,12 @@ How to use it: every pull request whose change is visible to a user adds one lin
 
 ## [Unreleased]
 
+### Changed
+
+- The data provider's name is written the same way on every screen: HypeDexer.
+
+## 2026-11-17
+
 ### Security
 
 - Next.js updated to 16.4.6, which fixes a known information-disclosure flaw in the versions before 16.4.5.
