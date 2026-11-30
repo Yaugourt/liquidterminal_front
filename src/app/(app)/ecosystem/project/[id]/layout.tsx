@@ -1,6 +1,7 @@
 import { Metadata } from "next";
 import { generateMetadata as buildMetadata } from "@/lib/seo";
 import { env } from "@/lib/env";
+import { serverFetch } from "@/lib/backendCaller";
 import { JsonLd, breadcrumbSchema } from "@/components/JsonLd";
 
 interface ApiProject {
@@ -11,7 +12,7 @@ interface ApiProject {
 /** The page itself is client-rendered; this fetch only feeds metadata. */
 async function fetchProjectMeta(id: string): Promise<ApiProject | null> {
   try {
-    const res = await fetch(`${env.NEXT_PUBLIC_API}/project/${id}`, {
+    const res = await serverFetch(`${env.NEXT_PUBLIC_API}/project/${id}`, {
       next: { revalidate: 3600 },
     });
     if (!res.ok) return null;

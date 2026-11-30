@@ -40,7 +40,7 @@ export default function DisclaimerPage() {
           Data displayed on the Service is aggregated from third-party sources, including Hyperliquid, HypurrScan, and
           DefiLlama. We do not control these sources and <strong>do not guarantee</strong> the accuracy, completeness,
           timeliness, or availability of any data. Prices may be delayed, stale, or incorrect; charts may contain
-          errors; on-chain data may be reorganized; and certain endpoints (e.g., Hypedexer) are explicitly unstable.
+          errors; on-chain data may be reorganized; and certain endpoints (e.g., HypeDexer) are explicitly unstable.
         </p>
         <p>
           You should independently verify any data before relying on it for any decision.
