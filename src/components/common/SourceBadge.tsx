@@ -39,7 +39,7 @@ const SOURCES: Record<SourceId, SourceMeta> = {
   hyperfolio: { label: "Hyperfolio", href: "https://hyperfolio.xyz", logo: "/hyperfolio.png" },
   hypurrscan: { label: "Hypurrscan", href: "https://hypurrscan.io", logo: "/hypurrscan.jpg" },
   defillama: { label: "DefiLlama", href: "https://defillama.com", logo: "/defillama.jpg" },
-  hypedexer: { label: "Hypedexer", href: "https://app.hypedexer.com", logo: "/hypedexer.png" },
+  hypedexer: { label: "HypeDexer", href: "https://app.hypedexer.com", logo: "/hypedexer.png" },
 };
 
 /**
