@@ -8,6 +8,8 @@ import { useDottedPhoto } from "./dot-raster/useDottedPhoto";
 import type { SectionPhoto } from "./dot-raster/types";
 import { SectionTabs } from "./SectionTabs";
 import { useHasReport } from "./ViewMode";
+import { TutorialButton } from "./tutorial/TutorialButton";
+import { useAutoOpenTutorial } from "./tutorial/useSectionTutorial";
 import { ViewModeSwitch } from "./ViewModeSwitch";
 
 export interface SectionHeaderProps {
@@ -18,7 +20,11 @@ export interface SectionHeaderProps {
    * alone, which is what every page not yet rebuilt gets.
    */
   title?: string;
-  /** The "?" button: shown only with this handler (the tutorial arrives in a later change). */
+  /**
+   * What the "?" button does instead of reopening the section's tutorial. Leave it
+   * out: the button appears by itself when the section has a tutorial, and the
+   * tutorial opens on the first visit.
+   */
   onHelp?: () => void;
   /**
    * The photograph condensed into dots at the right of the band. Leave it out
@@ -45,6 +51,8 @@ export function SectionHeader({ section, title, onHelp, photo, activeHref, count
   const bar = barForPath(pathname);
   const current = activeHref ?? (bar?.group.id === section.id ? bar.tab.href : undefined);
   const titled = title !== undefined;
+  // The compact band of a legacy page has no title, hence no tutorial.
+  useAutoOpenTutorial(titled ? section.id : null);
 
   const artRef = useRef<HTMLDivElement>(null);
   const imgRef = useRef<HTMLImageElement>(null);
@@ -71,18 +79,7 @@ export function SectionHeader({ section, title, onHelp, photo, activeHref, count
         >
           {title}
         </h1>
-        {onHelp && (
-          <button
-            type="button"
-            data-raster-guard
-            onClick={onHelp}
-            aria-label="Show the tutorial again"
-            title="Show the tutorial again"
-            className="focus-ring inline-flex h-7 w-7 shrink-0 translate-y-0.5 items-center justify-center rounded-control border border-border-strong bg-base text-[13px] font-medium leading-none text-text-secondary hover:text-text-primary"
-          >
-            ?
-          </button>
-        )}
+        <TutorialButton sectionId={section.id} onClick={onHelp} />
       </div>
       {hasReport && (
         <div data-raster-guard className="justify-self-start min-[761px]:hidden">
