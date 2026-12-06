@@ -381,6 +381,9 @@
 /* Smooth scroll for storytelling landing */
 html {
   scroll-behavior: smooth;
+  /* The top bar (52 px) and the tab bar under it (44 px) stay in view: an
+     anchor or a focused field scrolled into view must stop below them. */
+  scroll-padding-top: 104px;
 }
 
 /* Ticker ribbon loading shimmer */
@@ -584,4 +587,15 @@ html {
 .sidebar-no-anim,
 .sidebar-no-anim * {
   transition: none !important;
+}
+
+/*
+ * Print: the menu, the top bar, the tab bar and the footer are hidden through
+ * `print:hidden` in the shell, and the page ground through `print:bg-transparent`
+ * on the body, so a Report prints as the sheet alone (the paper keeps its own
+ * ink). A4 with 16 mm margins.
+ */
+@page {
+  size: A4;
+  margin: 16mm;
 }

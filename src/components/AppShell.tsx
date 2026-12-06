@@ -1,10 +1,11 @@
 "use client";
 
 import { useState, useEffect, useRef, useCallback } from "react";
-import { Header } from "@/components/Header";
 import { Sidebar } from "@/components/Sidebar";
 import { ExplorerSearchBar } from "@/components/explorer/ExplorerSearchBar";
-import { SidebarToggle, DonatePrompt } from "@/components/common";
+import { DonatePrompt } from "@/components/common";
+import { SectionBand } from "@/components/socle/SectionBand";
+import { TopBar } from "@/components/socle/TopBar";
 import { HlNamesPrompt } from "@/components/names/HlNamesPrompt";
 import { useWindowSize } from "@/hooks/use-window-size";
 import { useSidebarUi } from "@/store/use-sidebar-ui";
@@ -15,7 +16,7 @@ import { MissionsGate } from "@/components/missions/MissionsGate";
 import { cn } from "@/lib/utils";
 
 /**
- * Interactive frame of the app routes (sidebar, header, mobile menu). The
+ * Interactive frame of the app routes (sidebar, top bar, tab bar, mobile menu). The
  * `(app)` layout is a server component that renders it; static parts come in
  * already rendered through `footer` and `children`.
  */
@@ -41,12 +42,20 @@ export function AppShell({ children, footer }: { children: React.ReactNode; foot
         }
     }, [width]);
 
-    // Closing the drawer hands the focus back to the button that opened it.
+    // Closing the drawer hands the focus back to the button that opened it. The
+    // page behind the drawer is inert until it closes, so the focus moves once
+    // the drawer is gone from the render, not in the same event.
     const burgerRef = useRef<HTMLButtonElement>(null);
+    const restoreFocus = useRef(false);
     const closeDrawer = useCallback(() => {
+        restoreFocus.current = true;
         setIsSidebarOpen(false);
-        burgerRef.current?.focus();
     }, []);
+    useEffect(() => {
+        if (isSidebarOpen || !restoreFocus.current) return;
+        restoreFocus.current = false;
+        burgerRef.current?.focus();
+    }, [isSidebarOpen]);
 
     // Content offset follows the menu width (64px rail / 240px panel); `data-rail`
     // also drives the menu's own `rail:` styles. Gated on hasMounted so SSR
@@ -54,24 +63,14 @@ export function AppShell({ children, footer }: { children: React.ReactNode; foot
     const isCollapsed = hasMounted && collapsed;
 
     return (
-        <div data-rail={isCollapsed} className="min-h-screen bg-base text-text-primary font-inter">
+        <div data-rail={isCollapsed} className="min-h-screen bg-base text-text-primary font-inter print:bg-transparent">
             {/* First focusable element of the page: jumps over the menu to the content. */}
             <a
                 href="#main"
-                className="absolute -top-[60px] left-3 z-[100] rounded-control bg-primary-btn px-3 py-2 font-semibold text-primary-btn-fg focus:top-3"
+                className="absolute -top-[60px] left-3 z-[100] rounded-control bg-primary-btn px-3 py-2 font-semibold text-primary-btn-fg focus:top-3 print:hidden"
             >
                 Skip to content
             </a>
-
-            {/* Phone menu button, centred on the header row (py-2.5, 36px controls). */}
-            <div className="fixed top-2.5 left-2 z-50 min-[761px]:hidden">
-                <SidebarToggle
-                    ref={burgerRef}
-                    onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-                    aria-expanded={isSidebarOpen}
-                    aria-controls="menu"
-                />
-            </div>
 
             <Sidebar isOpen={isSidebarOpen} onClose={closeDrawer} />
 
@@ -79,20 +78,22 @@ export function AppShell({ children, footer }: { children: React.ReactNode; foot
             <div inert={isSidebarOpen} className={cn(
                 "relative z-10 transition-[padding] duration-200 ease-out",
                 !animReady && "sidebar-no-anim",
-                "pl-16 max-[760px]:pl-0 full:pl-60"
+                "pl-16 max-[760px]:pl-0 full:pl-60 print:!pl-0"
             )}>
-                <Header />
+                <TopBar burgerRef={burgerRef} onOpenMenu={() => setIsSidebarOpen(true)} menuOpen={isSidebarOpen} />
+                {/* Tab bar of the pages not yet rebuilt; it stays in view under the top bar. */}
+                <SectionBand />
 
                 {/* Mobile SearchBar */}
-                <div className="p-2 lg:hidden">
+                <div className="p-2 lg:hidden print:hidden">
                     <ExplorerSearchBar placeholder="Search..." />
                 </div>
 
-                <main id="main" tabIndex={-1} className="px-6 py-8 space-y-8 max-w-[1600px] mx-auto overflow-x-clip outline-none">
+                <main id="main" tabIndex={-1} className="px-6 py-8 space-y-8 max-w-[1600px] mx-auto overflow-x-clip outline-none print:p-0">
                     {children}
                 </main>
 
-                {footer}
+                <div className="print:hidden">{footer}</div>
             </div>
 
             <OnboardingGate />
