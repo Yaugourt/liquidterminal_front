@@ -21,7 +21,7 @@ const TILE = "grid h-7 w-8 shrink-0 place-items-center overflow-hidden rounded-c
 /** A partner's logo tile. A placeholder link ("#" in the config) renders as a plain tile. */
 function PartnerTile({ partner }: { partner: Partner }) {
   const face = partner.logo ? (
-    <Image src={partner.logo} alt="" width={24} height={24} className="h-6 w-6 object-contain" />
+    <Image src={partner.logo} alt="" width={32} height={28} className="h-full w-full object-cover" />
   ) : (
     partner.monogram
   );
@@ -79,14 +79,14 @@ export function SponsorCard({ onNavigate }: SponsorCardProps) {
       </div>
       <div className="text-[13px] leading-5 text-text-primary rail:hidden">
         {featuredPromo ? (
-          <Link href={featuredPromo.href} onClick={onNavigate} className="focus-ring flex gap-1.5 rounded-control">
-            <b className="shrink-0 font-semibold">{featuredPromo.name}</b>
-            <span className="truncate">{featuredPromo.tagline}</span>
+          <Link href={featuredPromo.href} onClick={onNavigate} className="focus-ring flex flex-wrap gap-x-1 rounded-control">
+            <b className="font-semibold">{featuredPromo.name}</b>
+            <span>{featuredPromo.tagline}</span>
           </Link>
         ) : featured ? (
-          <a href={featured.href} target="_blank" rel="noopener noreferrer" className="focus-ring flex gap-1.5 rounded-control">
-            <b className="shrink-0 font-semibold">{featured.name}</b>
-            <span className="truncate">{featured.tagline}</span>
+          <a href={featured.href} target="_blank" rel="noopener noreferrer" className="focus-ring flex flex-wrap gap-x-1 rounded-control">
+            <b className="font-semibold">{featured.name}</b>
+            <span>{featured.tagline}</span>
           </a>
         ) : (
           <Link href={FUNDING_HREF} onClick={onNavigate} className="focus-ring rounded-control font-semibold">

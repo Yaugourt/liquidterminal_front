@@ -22,7 +22,7 @@ function Mark({ id, size = 16 }: { id: NetworkId; size?: number }) {
   );
 }
 
-const segment = "flex h-8 flex-1 items-center justify-center gap-2 rounded-control text-[13px] font-medium transition-colors";
+const segment = "flex h-8 flex-1 items-center justify-center gap-2 rounded-control text-[13px] font-medium transition-colors rail:flex-none";
 
 /**
  * Network switch of the menu: one segment per network, the active one lit.

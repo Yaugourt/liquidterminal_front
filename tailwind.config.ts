@@ -9,16 +9,19 @@ export default {
 
 	plugins: [
 		/**
-		 * `rail:` styles the 64 px icon rail of the menu. The rail shows from 761
-		 * to 1180 px wide, and above that when the visitor collapsed the menu
-		 * (the shell then carries `data-rail="true"`). On a phone (up to 760 px)
-		 * the menu is a full drawer: `rail:` never applies there.
+		 * The menu has three layouts. `rail:` styles the 64 px icon rail: it
+		 * matches from 761 to 1180 px, and above that whenever the shell carries
+		 * `data-rail="true"` (the visitor collapsed the menu). `full:` styles the
+		 * 240 px menu: 1181 px and up, shell not collapsed. On a phone (up to
+		 * 760 px) the menu is a drawer and neither applies. The two never match
+		 * together, so they can override the same property without a tie.
 		 */
 		plugin(({ addVariant }) => {
 			addVariant("rail", [
 				"@media (min-width: 761px) and (max-width: 1180px)",
 				'@media (min-width: 761px) { [data-rail="true"] & }',
 			]);
+			addVariant("full", '@media (min-width: 1181px) { [data-rail="false"] & }');
 		}),
 	],
 	theme: {

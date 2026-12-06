@@ -18,16 +18,16 @@ const STYLES: Record<SearchTriggerVariant, { button: string; icon: string; label
   // hidden on a phone, which has no keyboard.
   menu: {
     button:
-      "focus-ring h-9 gap-2.5 rounded-panel border border-border-subtle px-2.5 text-text-secondary hover:border-border-strong hover:text-text-primary rail:justify-center rail:border-transparent rail:bg-surface rail:px-0",
+      "focus-ring h-9 gap-2 rounded-panel border border-border-subtle pl-2.5 pr-2 text-text-secondary hover:border-border-strong hover:text-text-primary rail:justify-center rail:border-transparent rail:bg-surface rail:px-0",
     icon: "h-4 w-4",
     label: "text-[13px] rail:hidden",
-    kbd: "rounded-control bg-surface-3 px-1.5 text-[12px] text-text-secondary rail:hidden max-[760px]:hidden",
+    kbd: "rounded-control bg-surface-3 px-1 font-sans text-[12px] font-medium text-text-secondary rail:hidden max-[760px]:hidden",
   },
   hero: {
     button: "h-12 gap-3 rounded-lg border border-border-default bg-surface px-4 hover:border-brand/60",
     icon: "h-4 w-4 text-text-tertiary",
     label: "text-[13px] text-text-tertiary",
-    kbd: "rounded-md border border-border-subtle bg-surface-2 px-1.5 py-0.5 text-[11px] text-text-tertiary",
+    kbd: "mono rounded-md border border-border-subtle bg-surface-2 px-1.5 py-0.5 text-[11px] text-text-tertiary",
   },
 };
 
@@ -60,7 +60,7 @@ export function SearchTrigger({ variant = "menu", className }: SearchTriggerProp
     >
       <Search className={cn("shrink-0", styles.icon)} />
       <span className={cn("flex-1 truncate", styles.label)}>{PLACEHOLDERS[variant]}</span>
-      <kbd className={cn("mono shrink-0", styles.kbd)}>{isMac ? "⌘K" : "Ctrl K"}</kbd>
+      <kbd className={cn("shrink-0", styles.kbd)}>{isMac ? "⌘K" : "Ctrl K"}</kbd>
     </button>
   );
 }

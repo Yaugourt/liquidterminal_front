@@ -21,7 +21,7 @@ import {
     type MenuItem,
 } from "@/lib/sidebar-config"
 
-/** Widths of the menu's layouts (the Tailwind side is `min-[761px]`, `rail:` and `min-[1181px]`). */
+/** Widths of the menu's layouts (the Tailwind side is the `rail:` and `full:` variants). */
 const RAIL_MIN_WIDTH = 761
 const FULL_MIN_WIDTH = 1181
 
@@ -61,6 +61,8 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
         return () => clearTimeout(t);
     }, []);
 
+    // A closed drawer is off screen: keep its links out of the keyboard's reach.
+    const isClosedDrawer = width > 0 && width < RAIL_MIN_WIDTH && !isOpen;
     // Rail (labels hidden): only then do the lines need a hover title.
     const isCollapsed = hasMounted && collapsed;
     const isRail = width >= RAIL_MIN_WIDTH && (width < FULL_MIN_WIDTH || isCollapsed);
@@ -145,11 +147,12 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
             <aside
                 id="menu"
                 aria-label="Main menu"
+                inert={isClosedDrawer}
                 className={cn(
-                    "fixed inset-y-0 left-0 z-50 flex h-dvh w-[280px] flex-col border-r border-border-subtle bg-base px-3 pb-3 text-[14px] leading-5",
-                    "transition-[transform,width,visibility] duration-200 ease-out",
-                    "min-[761px]:w-60 min-[761px]:translate-x-0 rail:w-16 rail:px-2.5",
-                    isOpen ? "translate-x-0" : "-translate-x-full max-[760px]:invisible",
+                    "fixed inset-y-0 left-0 z-50 flex h-dvh w-60 flex-col border-r border-border-subtle bg-base px-3 pb-3 text-[14px] leading-5",
+                    "transition-[transform,width] duration-200 ease-out",
+                    "max-[760px]:w-[280px] rail:w-16 rail:px-2.5",
+                    !isOpen && "max-[760px]:-translate-x-full",
                     !animReady && "sidebar-no-anim"
                 )}
             >

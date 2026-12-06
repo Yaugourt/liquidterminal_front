@@ -83,13 +83,13 @@ One treatment everywhere: `.focus-ring`, a 2px cyan outline offset by 2px.
 ### Page background
 
 ```tsx
-<div data-rail={collapsed} className="group/shell min-h-screen bg-base text-text-primary font-inter">
+<div data-rail={collapsed} className="min-h-screen bg-base text-text-primary font-inter">
   <a href="#main">Skip to content</a>   {/* first focusable element */}
   {/* Subtle halo — gives depth to the flat background */}
   <div className="pointer-events-none fixed inset-x-0 top-0 z-0 h-[340px]
                   bg-gradient-to-b from-surface/60 to-transparent" />
   <Sidebar … />
-  <div className="relative z-10 min-[761px]:pl-16 min-[1181px]:pl-60 min-[1181px]:group-data-[rail=true]/shell:pl-16">
+  <div className="relative z-10 pl-16 max-[760px]:pl-0 full:pl-60">
     <Header />
     <main id="main" tabIndex={-1} className="px-6 py-8 space-y-8 max-w-[1920px] mx-auto">
       {children}
@@ -110,7 +110,7 @@ One markup (`components/Sidebar.tsx`), three layouts switched by CSS only:
 | 761 to 1180 px | **`64px`** icon rail (forced). Every line keeps an `aria-label` and gets a `title`. |
 | up to 760 px | Drawer, `280px`, full height, veil. Closed by the veil, by following a link, by Escape and by its close button; the focus goes back to the burger. |
 
-The `rail:` Tailwind variant (`tailwind.config.ts`) styles the rail: it matches 761 to 1180 px, and above that whenever the shell carries `data-rail="true"`. It never matches on a phone.
+Two Tailwind variants (`tailwind.config.ts`) pick the layout: `rail:` matches 761 to 1180 px, and above that whenever the shell carries `data-rail="true"`; `full:` matches 1181 px and up with the shell not collapsed. Neither matches on a phone, and they never match together.
 
 - `bg-base` + `border-r border-border-subtle`; the partners block is `bg-surface`; the active line is `bg-surface` with a `text-brand` icon and `aria-current="page"`.
 - Top to bottom: brand lockup (links to the network's home), network switch (Hyperliquid / Elysium, `NetworkSwitch`), search field (`SearchTrigger variant="menu"`, Ctrl K), then the **only scrolling zone**: one line per section of the registry (`HL_SECTIONS`, hidden ones left out, never a sub-page) and the "Tools" group (Explorer, Learn, Wallet tracker, Alerts, All tools). The partners block (`SponsorCard`) sits below the scroll, so it is always visible. Line text 14 px (sections) and 13 px (tools), group label 12 px, nothing smaller.

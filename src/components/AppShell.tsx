@@ -54,7 +54,7 @@ export function AppShell({ children, footer }: { children: React.ReactNode; foot
     const isCollapsed = hasMounted && collapsed;
 
     return (
-        <div data-rail={isCollapsed} className="group/shell min-h-screen bg-base text-text-primary font-inter">
+        <div data-rail={isCollapsed} className="min-h-screen bg-base text-text-primary font-inter">
             {/* First focusable element of the page: jumps over the menu to the content. */}
             <a
                 href="#main"
@@ -79,7 +79,7 @@ export function AppShell({ children, footer }: { children: React.ReactNode; foot
             <div inert={isSidebarOpen} className={cn(
                 "relative z-10 transition-[padding] duration-200 ease-out",
                 !animReady && "sidebar-no-anim",
-                "min-[761px]:pl-16 min-[1181px]:pl-60 min-[1181px]:group-data-[rail=true]/shell:pl-16"
+                "pl-16 max-[760px]:pl-0 full:pl-60"
             )}>
                 <Header />
 
