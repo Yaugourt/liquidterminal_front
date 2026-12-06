@@ -20,7 +20,7 @@ import {
     applyPreferencesToNavigation,
     getGroupId,
     toolsFor,
-    sectionForPath,
+    barForPath,
     TOOLS,
     PINNED_TOOLS,
     type NavigationGroup,
@@ -179,12 +179,12 @@ export function Sidebar({ isOpen, setIsOpen }: SidebarProps) {
         // Tools compete too, so /elysium/simulate lights Simulator, not Overview.
         toolItems.forEach(visit);
         visit(allToolsItem);
-        // Hyperliquid rows are sections: any page of a section (by its tabs,
-        // not its URL prefix) lights the section's row. Tool pages keep theirs.
+        // Hyperliquid rows own a tab bar: any page of one (by its tabs, not its
+        // URL prefix) lights its row. Tool pages keep theirs.
         const onTool = best === allToolsItem.href || toolItems.some((t) => t.href === best);
         if (network === "hyperliquid" && !onTool) {
-            const hit = sectionForPath(pathname);
-            if (hit) return hit.section.href;
+            const hit = barForPath(pathname);
+            if (hit) return hit.group.href;
         }
         return best;
     }, [pathname, railGroups, toolItems, allToolsItem, network]);
@@ -244,16 +244,7 @@ export function Sidebar({ isOpen, setIsOpen }: SidebarProps) {
                         <span className="w-4 h-4 shrink-0 grid place-items-center">
                             {renderIcon(item, isActive)}
                         </span>
-                        {item.hint ? (
-                            <span className="flex min-w-0 flex-col">
-                                <span className={labelClass}>{item.name}</span>
-                                <span className={cn(labelClass, "text-[10.5px] font-normal leading-tight text-text-tertiary")}>
-                                    {item.hint}
-                                </span>
-                            </span>
-                        ) : (
-                            <span className={labelClass}>{item.name}</span>
-                        )}
+                        <span className={labelClass}>{item.name}</span>
                         {/* End-of-row marker: colored pill (Core/new) > static tag
                             (HIP-3/HIP-4) > live count/price move. */}
                         {item.badge ? (
@@ -272,9 +263,9 @@ export function Sidebar({ isOpen, setIsOpen }: SidebarProps) {
                             <span className={cn("ml-auto shrink-0 mono text-[9.5px] text-text-tertiary", labelClass)}>
                                 {item.tag}
                             </span>
-                        ) : badges[item.href] && !item.hint ? (
-                            // A section row (it has a hint) carries no count: the count
-                            // belongs to its landing tab, shown in the section bar.
+                        ) : badges[item.href] && item.liveBadge ? (
+                            // Only the HYPE row carries a live value (its price move): the
+                            // counts of the other pages belong to the tabs of the section bar.
                             <span className={cn("ml-auto shrink-0 mono text-[10.5px] flex items-baseline gap-1", labelClass)}>
                                 {badges[item.href].prefix && (
                                     <span className="text-text-tertiary">{badges[item.href].prefix}</span>

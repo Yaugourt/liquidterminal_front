@@ -2,22 +2,20 @@ import { ComponentType } from "react";
 import {
   Network,
   Wallet,
-  Globe,
   Home,
   Sparkles,
   Blocks,
   Fuel,
-  Boxes,
-  BarChart3,
-  Landmark,
-  GraduationCap,
   Cpu,
   Download,
   Share2,
   BellRing,
   Receipt,
   ArrowLeftRight,
+  AtSign,
   Coins,
+  Gift,
+  Percent,
   Server,
   FlaskConical,
   Rocket,
@@ -27,6 +25,23 @@ import {
   ScanSearch,
   LayoutGrid,
 } from "lucide-react";
+import {
+  BuilderCodesIcon,
+  DatIcon,
+  ExplorerIcon,
+  Hip3Icon,
+  Hip4Icon,
+  LearnIcon,
+  PerpetualsIcon,
+  PortfolioMarginIcon,
+  PriorityFeesIcon,
+  ProjectsIcon,
+  SpotIcon,
+  StablecoinsIcon,
+  TradersIcon,
+  ValidatorsIcon,
+  VaultsIcon,
+} from "@/components/navigation/section-icons";
 import type { NetworkId } from "@/lib/networks";
 import { SidebarPreferences, SidebarGroupPreference, SidebarItemPreference } from "@/store/use-sidebar-preferences";
 
@@ -54,8 +69,8 @@ export interface NavigationItem {
   badge?: NavigationBadge;
   /** Static muted marker at row end (e.g. "HIP-3"), when there is no live count. */
   tag?: string;
-  /** Second line under the name (what a section holds). */
-  hint?: string;
+  /** Shows the live value of `useSidebarBadges` for this href (the HYPE price). */
+  liveBadge?: boolean;
   children?: NavigationItem[];
 }
 
@@ -90,48 +105,105 @@ export const getItemId = (name: string, href: string): string => {
   return `${name.toLowerCase().replace(/\s+/g, "-")}-${href.replace(/\//g, "-")}`;
 };
 
-/**
- * Default navigation configuration
- */
-/**
- * Hyperliquid sections. Each one is a single row in the sidebar and owns the
- * in-page section bar (SectionNav) shown on every one of its pages. Tabs say
- * which pages belong to a section, not URL prefixes: Vaults (/explorer/vaults)
- * and Yields (/market/yields) both sit in Capital. One list feeds the sidebar
- * and every section bar, so the two can never disagree.
- */
+/** One page of a tab bar. */
 export interface SectionTab {
   label: string;
   href: string;
-  /** Static muted marker after the label (e.g. "HIP-3"). */
-  tag?: string;
 }
 
-export interface NavSection {
+/** What every tab bar shares: a name, a landing page, an icon and its pages. */
+export interface TabGroup {
   id: string;
   name: string;
-  /** What the section holds, shown under its name in the sidebar. */
-  hint?: string;
-  /** Where the sidebar row lands. */
+  /** Where the menu row lands. */
   href: string;
   IconComponent?: ComponentType<{ className?: string }>;
-  /** HL CDN token logo instead of a lucide icon. */
+  /** HL CDN token logo instead of an icon component. */
   tokenIcon?: string;
+  /** Today's pages of the group; the tab with the longest matching href is the active one. */
   tabs: SectionTab[];
 }
 
+/** The 14 sections of the product (decision of 2026-11-27). */
+export type SectionId =
+  | 'perpetuals'
+  | 'hip3'
+  | 'spot'
+  | 'hip4'
+  | 'validators'
+  | 'portfolio-margin'
+  | 'priority-fees'
+  | 'hype'
+  | 'dat'
+  | 'builder-codes'
+  | 'vaults'
+  | 'stablecoins'
+  | 'traders'
+  | 'projects';
+
+/**
+ * A section of the product. This registry is the single list that feeds the
+ * menu and the section tabs (and later the section header, the tutorial and
+ * the Report): never keep a second list of sections elsewhere.
+ */
+export interface NavSection extends TabGroup {
+  id: SectionId;
+  /** The decided address of the section, live once the section is rebuilt. */
+  v2Href: string;
+  /** 'v2' once the section is rebuilt under its new address, 'legacy' while `href` still points at today's pages. */
+  status: 'legacy' | 'v2';
+  /** Left out of the menu until a page exists. */
+  hidden?: boolean;
+}
+
+/**
+ * The 14 sections, in menu order. `tabs` lists the pages each one holds today
+ * (the framing document's page map), so a section's pages light its row
+ * whatever their URL: /explorer/vaults is in Vaults, /explorer/liquidations in
+ * Perpetuals. A section without a page yet (DAT, Stablecoins, Traders) is
+ * `hidden` and its `href` is already its decided address.
+ */
 export const HL_SECTIONS: NavSection[] = [
   {
-    id: 'home', name: 'Home', href: '/dashboard', IconComponent: Home,
+    id: 'perpetuals', name: 'Perpetuals', href: '/market/perp', v2Href: '/perpetuals', status: 'legacy', IconComponent: PerpetualsIcon,
     tabs: [
-      { label: 'Overview', href: '/dashboard' },
-      { label: 'Market', href: '/dashboard/market' },
-      { label: 'Capital', href: '/dashboard/capital' },
-      { label: 'Ecosystem', href: '/dashboard/ecosystem' },
+      { label: 'Perps', href: '/market/perp' },
+      { label: 'Trades', href: '/market/trades' },
+      { label: 'Liquidations', href: '/explorer/liquidations' },
     ],
   },
   {
-    id: 'hype', name: 'HYPE', href: '/hype', tokenIcon: 'HYPE',
+    id: 'hip3', name: 'HIP-3', href: '/market/perpdex', v2Href: '/hip3', status: 'legacy', IconComponent: Hip3Icon,
+    tabs: [
+      { label: 'Perp DEXs', href: '/market/perpdex' },
+      { label: 'Auctions', href: '/market/perp/auction' },
+    ],
+  },
+  {
+    id: 'spot', name: 'Spot', href: '/market/spot', v2Href: '/spot', status: 'legacy', IconComponent: SpotIcon,
+    tabs: [
+      { label: 'Spot', href: '/market/spot' },
+      { label: 'Auctions', href: '/market/spot/auction' },
+    ],
+  },
+  {
+    id: 'hip4', name: 'HIP-4', href: '/market/hip4', v2Href: '/hip4', status: 'legacy', IconComponent: Hip4Icon,
+    tabs: [{ label: 'Outcomes', href: '/market/hip4' }],
+  },
+  {
+    id: 'validators', name: 'Validators', href: '/explorer/validator', v2Href: '/validators', status: 'legacy', IconComponent: ValidatorsIcon,
+    tabs: [{ label: 'Validators', href: '/explorer/validator' }],
+  },
+  {
+    id: 'portfolio-margin', name: 'Portfolio margin', href: '/market/portfolio-margin', v2Href: '/portfolio-margin', status: 'legacy', IconComponent: PortfolioMarginIcon,
+    tabs: [{ label: 'Portfolio margin', href: '/market/portfolio-margin' }],
+  },
+  {
+    id: 'priority-fees', name: 'Priority fees', href: '/explorer/priority-fees', v2Href: '/priority-fees', status: 'legacy', IconComponent: PriorityFeesIcon,
+    tabs: [{ label: 'Priority fees', href: '/explorer/priority-fees' }],
+  },
+  {
+    id: 'hype', name: 'HYPE', href: '/hype', v2Href: '/hype', status: 'legacy', tokenIcon: 'HYPE',
     tabs: [
       { label: 'Overview', href: '/hype' },
       { label: 'Financials', href: '/hype/financials' },
@@ -142,50 +214,68 @@ export const HL_SECTIONS: NavSection[] = [
     ],
   },
   {
-    // Everything that quotes on HyperCore, plus what gets forced out of it.
-    id: 'markets', name: 'Markets', hint: 'Spot, perps, HIP-3, HIP-4', href: '/market', IconComponent: BarChart3,
-    tabs: [
-      { label: 'Overview', href: '/market' },
-      { label: 'Spot', href: '/market/spot' },
-      { label: 'Perps', href: '/market/perp' },
-      { label: 'Perp DEXs', href: '/market/perpdex', tag: 'HIP-3' },
-      { label: 'Outcomes', href: '/market/hip4', tag: 'HIP-4' },
-      { label: 'Trades', href: '/market/trades' },
-      { label: 'Liquidations', href: '/explorer/liquidations' },
-    ],
+    id: 'dat', name: 'DAT', href: '/dat', v2Href: '/dat', status: 'legacy', hidden: true, IconComponent: DatIcon,
+    tabs: [],
   },
   {
-    // Where value sits and what it earns: pooled (vaults), staked (validators),
-    // and the two revenue rails, builder codes and the priority-fee auction.
-    id: 'capital', name: 'Capital', hint: 'Vaults, staking, yields, builders', href: '/explorer/vaults', IconComponent: Landmark,
+    id: 'builder-codes', name: 'Builder codes', href: '/market/builders', v2Href: '/builder-codes', status: 'legacy', IconComponent: BuilderCodesIcon,
     tabs: [
-      { label: 'Vaults', href: '/explorer/vaults' },
-      { label: 'Yields', href: '/market/yields' },
-      { label: 'Staking', href: '/explorer/validator' },
       { label: 'Builders', href: '/market/builders' },
-      { label: 'Portfolio margin', href: '/market/portfolio-margin' },
-      { label: 'Priority fees', href: '/explorer/priority-fees' },
+      { label: 'Intelligence', href: '/market/builders/intelligence' },
     ],
   },
   {
-    // How the machine runs: the HyperCore L1 (Explorer) and the HyperEVM.
-    id: 'chain', name: 'Chain', hint: 'Explorer, HyperEVM', href: '/explorer', IconComponent: Boxes,
+    id: 'vaults', name: 'Vaults', href: '/explorer/vaults', v2Href: '/vaults', status: 'legacy', IconComponent: VaultsIcon,
+    tabs: [{ label: 'Vaults', href: '/explorer/vaults' }],
+  },
+  {
+    id: 'stablecoins', name: 'Stablecoins', href: '/stablecoins', v2Href: '/stablecoins', status: 'legacy', hidden: true, IconComponent: StablecoinsIcon,
+    tabs: [],
+  },
+  {
+    id: 'traders', name: 'Traders', href: '/traders', v2Href: '/traders', status: 'legacy', hidden: true, IconComponent: TradersIcon,
+    tabs: [],
+  },
+  {
+    id: 'projects', name: 'Projects', href: '/ecosystem/project', v2Href: '/projects', status: 'legacy', IconComponent: ProjectsIcon,
+    tabs: [
+      { label: 'Projects', href: '/ecosystem/project' },
+      { label: 'Public goods', href: '/ecosystem/publicgoods' },
+    ],
+  },
+];
+
+/** The sections the menu shows: every one that already has a page. */
+export const VISIBLE_SECTIONS: NavSection[] = HL_SECTIONS.filter((section) => !section.hidden);
+
+/**
+ * Pages that belong to none of the 14 sections but keep their tab bar until
+ * their own rebuild (Dashboard, Explorer and HyperEVM, Learn). They are not
+ * sections: no decided address, no status, no Report.
+ */
+export type PageGroupId = 'home' | 'explorer' | 'learn';
+
+export const PAGE_GROUPS: Record<PageGroupId, TabGroup & { id: PageGroupId }> = {
+  home: {
+    id: 'home', name: 'Home', href: '/dashboard', IconComponent: Home,
+    tabs: [
+      { label: 'Overview', href: '/dashboard' },
+      { label: 'Market', href: '/dashboard/market' },
+      { label: 'Capital', href: '/dashboard/capital' },
+      { label: 'Ecosystem', href: '/dashboard/ecosystem' },
+      // The old market hub, kept until the Dashboard is rebuilt: its cards point at the sections.
+      { label: 'All markets', href: '/market' },
+    ],
+  },
+  explorer: {
+    id: 'explorer', name: 'Explorer', href: '/explorer', IconComponent: ExplorerIcon,
     tabs: [
       { label: 'Explorer', href: '/explorer' },
       { label: 'HyperEVM', href: '/evm' },
     ],
   },
-  {
-    id: 'ecosystem', name: 'Ecosystem', hint: 'Projects, public goods, names', href: '/ecosystem/project', IconComponent: Globe,
-    tabs: [
-      { label: 'Projects', href: '/ecosystem/project' },
-      { label: 'Public goods', href: '/ecosystem/publicgoods' },
-      { label: '.hl Names', href: '/names' },
-      { label: 'Perks', href: '/perks' },
-    ],
-  },
-  {
-    id: 'learn', name: 'Learn', hint: 'Wiki, read lists, HIP-4 docs', href: '/wiki', IconComponent: GraduationCap,
+  learn: {
+    id: 'learn', name: 'Learn', href: '/wiki', IconComponent: LearnIcon,
     tabs: [
       { label: 'Wiki', href: '/wiki' },
       { label: 'Topics', href: '/wiki/topics' },
@@ -193,38 +283,47 @@ export const HL_SECTIONS: NavSection[] = [
       { label: 'HIP-4 docs', href: '/hip4' },
     ],
   },
+};
+
+/** Every destination that owns a tab bar, in menu order: the switcher of the section bar lists them. */
+export const NAV_ENTRIES: TabGroup[] = [
+  PAGE_GROUPS.home,
+  ...VISIBLE_SECTIONS,
+  PAGE_GROUPS.explorer,
+  PAGE_GROUPS.learn,
 ];
 
 const pathIn = (pathname: string, href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
 /**
- * The section and tab a path belongs to: the tab with the longest matching
- * href across every section, so /explorer/vaults lands in Capital, not in
- * Chain's /explorer. Tool pages belong to no section (they carry their own
- * title), and neither do pages outside every tab (profile, funding, Elysium).
+ * The tab bar and tab a path belongs to: the tab with the longest matching
+ * href across every section and page group, so /explorer/vaults lands in
+ * Vaults, not in Explorer's /explorer. Tool pages belong to no bar (they carry
+ * their own title), and neither do pages outside every tab (profile, funding,
+ * Elysium).
  */
-export function sectionForPath(pathname: string | null | undefined): { section: NavSection; tab: SectionTab } | undefined {
+export function barForPath(pathname: string | null | undefined): { group: TabGroup; tab: SectionTab } | undefined {
   if (!pathname || toolForPath(pathname)) return undefined;
-  let hit: { section: NavSection; tab: SectionTab } | undefined;
-  for (const section of HL_SECTIONS) {
-    for (const tab of section.tabs) {
-      if (pathIn(pathname, tab.href) && (!hit || tab.href.length > hit.tab.href.length)) hit = { section, tab };
+  let hit: { group: TabGroup; tab: SectionTab } | undefined;
+  for (const group of [...HL_SECTIONS, ...Object.values(PAGE_GROUPS)]) {
+    for (const tab of group.tabs) {
+      if (pathIn(pathname, tab.href) && (!hit || tab.href.length > hit.tab.href.length)) hit = { group, tab };
     }
   }
   return hit;
 }
 
-/** The Hyperliquid rail: one header-less block, one row per section. */
+/** The Hyperliquid rail: one header-less block, one row per tab-bar owner. */
 export const defaultNavigationGroups: NavigationGroup[] = [
   {
     groupName: null,
-    items: HL_SECTIONS.map((section) => ({
-      name: section.name,
-      href: section.href,
+    items: NAV_ENTRIES.map((entry) => ({
+      name: entry.name,
+      href: entry.href,
       icon: null,
-      IconComponent: section.IconComponent,
-      tokenIcon: section.tokenIcon,
-      hint: section.hint,
+      IconComponent: entry.IconComponent,
+      tokenIcon: entry.tokenIcon,
+      liveBadge: entry.id === 'hype',
     })),
   },
 ];
@@ -382,6 +481,9 @@ export const TOOLS: ToolItem[] = [
   { name: 'Alerts', href: '/alerts', IconComponent: BellRing, network: 'hyperliquid', description: 'Get notified when the moves you follow happen.' },
   { name: 'Export', href: '/export', IconComponent: Download, network: 'hyperliquid', description: 'Download Hyperliquid data as CSV.' },
   { name: 'Share studio', shortName: 'Share', href: '/share', IconComponent: Share2, network: 'hyperliquid', description: 'Turn any Hyperliquid metric into a post-ready image.' },
+  { name: '.hl Names', href: '/names', IconComponent: AtSign, network: 'hyperliquid', description: 'Get a readable .hl name for your Hyperliquid wallet.' },
+  { name: 'Yields', href: '/market/yields', IconComponent: Percent, network: 'hyperliquid', description: 'The HyperEVM yield directory: APY and TVL by pool.' },
+  { name: 'Perks', href: '/perks', IconComponent: Gift, network: 'hyperliquid', description: 'Offers from our partners.' },
 ];
 
 /** Tiles shown in the sidebar: two rows of two, whatever the size of the list. */
