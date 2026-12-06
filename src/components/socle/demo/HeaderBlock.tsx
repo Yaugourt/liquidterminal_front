@@ -1,10 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import { Flame, Heart, LogOut, Settings, Star } from "lucide-react";
 import { PageSection } from "@/components/common";
 import { Checkbox } from "@/components/ui/checkbox";
 import { HL_SECTIONS, type TabGroup } from "@/lib/sidebar-config";
 import { PerpetualsIcon } from "@/components/navigation/section-icons";
+import { SignedInControls } from "../AccountControls";
 import { PERPETUALS_PHOTO } from "../photos/perpetuals";
 import { useReportReadTime } from "../page-chrome";
 import { SectionHeader } from "../SectionHeader";
@@ -36,6 +38,61 @@ function DemoConnect() {
     <span aria-hidden className="inline-flex h-9 items-center rounded-control bg-primary-btn px-4 text-[13px] font-semibold text-primary-btn-fg">
       Connect
     </span>
+  );
+}
+
+/**
+ * Stand-ins of every control of a signed-in top bar, with the sizes of the real
+ * ones (read in `UserAccountCompact`, `DonateButton`, `SettingsSelector`, `XpBadge`,
+ * `DailyTasksPopover`): they let this page show the bar at 390 and 360 px with no
+ * login. They go through the same `SignedInControls` layout as the real bar.
+ */
+function DemoSignedIn() {
+  const chip = "inline-flex h-8 items-center gap-1.5 rounded-md border border-border-subtle bg-surface-2 px-2.5";
+  const square = "inline-flex h-8 w-8 items-center justify-center rounded-md border border-border-subtle bg-surface-2 text-text-secondary";
+  return (
+    <SignedInControls
+      donate={
+        <button type="button" aria-label="Donate to Liquid Terminal" className="inline-flex h-9 items-center gap-2 rounded-control border border-border-strong px-3 text-[13px] font-medium text-text-secondary">
+          <Heart className="h-3.5 w-3.5 text-down" />
+          <span className="hidden sm:inline">Donate</span>
+        </button>
+      }
+      settings={
+        <button type="button" aria-label="Display settings" className="inline-flex h-9 w-9 items-center justify-center rounded-control border border-border-strong bg-base text-text-secondary">
+          <Settings className="h-3.5 w-3.5" />
+        </button>
+      }
+      xp={
+        <button type="button" aria-label="Your progress" className={chip}>
+          <Star className="h-3 w-3 fill-series-1 text-series-1" />
+          <span className="mono text-[12px] font-medium">12</span>
+          <Flame className="h-3 w-3 text-warning" />
+          <span className="mono text-[12px] font-medium">5</span>
+        </button>
+      }
+      tasks={
+        <button type="button" aria-label="Daily tasks" className={chip}>
+          <span className="mono text-[12px] font-medium text-text-secondary">2/3</span>
+          <span className="mono text-[12px] font-medium text-brand">+50</span>
+        </button>
+      }
+      telegram={
+        <button type="button" aria-label="Telegram" className={square}>
+          <span aria-hidden className="h-3.5 w-3.5 rounded-full bg-text-secondary" />
+        </button>
+      }
+      avatar={
+        <span aria-label="Profile" role="img" className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-brand/30 bg-brand/10 text-[12px] font-semibold text-brand">
+          Y
+        </span>
+      }
+      logout={
+        <button type="button" aria-label="Log out" className={square}>
+          <LogOut className="h-3.5 w-3.5" />
+        </button>
+      }
+    />
   );
 }
 
@@ -82,6 +139,14 @@ export function HeaderBlock({ activeTab }: { activeTab: string }) {
           Publish the time of this click to the real top bar of this page
         </label>
         {published && <ReadTimePublisher />}
+      </DemoGroup>
+
+      <DemoGroup title="Top bar, signed in (stand-ins of every control: all in the bar from 761 px, under it the XP chip and the avatar stay and the rest sit in the ... menu)">
+        <div className="overflow-hidden rounded-panel border border-border-subtle" data-demo="signed-in-bar">
+          <TopBarView location={{ name: "Perpetuals", IconComponent: PerpetualsIcon }} readAt={DEMO_READ_AT} showViewSwitch onOpenMenu={() => undefined}>
+            <DemoSignedIn />
+          </TopBarView>
+        </div>
       </DemoGroup>
 
       <DemoGroup title="Header band with the dotted photograph (title, ?, tabs, credit; one tab not built)">

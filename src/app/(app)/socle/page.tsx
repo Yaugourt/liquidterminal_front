@@ -3,8 +3,10 @@ import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/common";
 import { HeaderBlock } from "@/components/socle/demo/HeaderBlock";
 import { MenuBlock } from "@/components/socle/demo/MenuBlock";
+import { PanelBlock } from "@/components/socle/demo/PanelBlock";
 import { ReportDemo } from "@/components/socle/demo/ReportDemo";
 import { TokensBlock } from "@/components/socle/demo/TokensBlock";
+import { PanelStack } from "@/components/socle/PanelRow";
 import { ReportOnly, ScreenOnly, ViewModeProvider } from "@/components/socle/ViewMode";
 import { parseViewMode } from "@/components/socle/view-mode";
 
@@ -35,19 +37,21 @@ export default async function SoclePage({ searchParams }: { searchParams: Promis
 
   return (
     <ViewModeProvider initial={parseViewMode(view)}>
-      <div className="space-y-10">
+      {/* The shell renders this page flush (see isFlushPath): the stack gives the margin and the gutter of a rebuilt page. */}
+      <PanelStack className="gap-10 pb-10 pt-8">
         <PageHeader title="Socle" />
         <ScreenOnly>
           <div className="space-y-10">
             <TokensBlock />
             <MenuBlock />
             <HeaderBlock activeTab={(typeof tab === "string" && DEMO_TABS[tab]) || "/socle"} />
+            <PanelBlock />
           </div>
         </ScreenOnly>
         <ReportOnly>
           <ReportDemo />
         </ReportOnly>
-      </div>
+      </PanelStack>
     </ViewModeProvider>
   );
 }

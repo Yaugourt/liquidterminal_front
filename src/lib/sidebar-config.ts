@@ -247,6 +247,26 @@ export function barForPath(pathname: string | null | undefined): { group: TabGro
   return hit;
 }
 
+/**
+ * Pages outside the 14 sections that are built on the rebuilt layout already:
+ * the hidden demo of the redesign foundation.
+ */
+const FLUSH_DEMO_PATHS = ['/socle'];
+
+/**
+ * True when the page is a rebuilt (v2) one: it belongs to a section whose
+ * registry `status` is `v2`, or is a demo page of the redesign. The shell
+ * renders such a page flush, with no padding of its own: the page lays its
+ * own rows out with `PanelStack` (margin 20 px, gutter 12 px), as in the
+ * validated mockup. Every other page keeps the shell's padding.
+ */
+export function isFlushPath(pathname: string | null | undefined): boolean {
+  if (!pathname) return false;
+  if (FLUSH_DEMO_PATHS.some((path) => pathIn(pathname, path))) return true;
+  const hit = barForPath(pathname);
+  return !!hit && 'status' in hit.group && hit.group.status === 'v2';
+}
+
 /** One row of the menu. */
 export interface MenuItem {
   name: string;
