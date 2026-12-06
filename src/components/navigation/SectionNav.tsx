@@ -12,12 +12,12 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useSidebarBadges } from "@/hooks/useSidebarBadges";
-import { HL_SECTIONS, sectionForPath, type NavSection } from "@/lib/sidebar-config";
+import { NAV_ENTRIES, barForPath, type TabGroup } from "@/lib/sidebar-config";
 import { cn } from "@/lib/utils";
 
-function SectionIcon({ section, className }: { section: NavSection; className?: string }) {
-  if (section.tokenIcon) return <TokenAvatar assetName={section.tokenIcon} size="xs" className="rounded-full" />;
-  const Icon = section.IconComponent;
+function GroupIcon({ group, className }: { group: TabGroup; className?: string }) {
+  if (group.tokenIcon) return <TokenAvatar assetName={group.tokenIcon} size="xs" className="rounded-full" />;
+  const Icon = group.IconComponent;
   return Icon ? <Icon className={cn("h-4 w-4 shrink-0", className)} /> : null;
 }
 
@@ -32,7 +32,7 @@ function SectionIcon({ section, className }: { section: NavSection; className?: 
  */
 export function SectionNav() {
   const pathname = usePathname();
-  const hit = sectionForPath(pathname);
+  const hit = barForPath(pathname);
   // Same hooks as the sidebar: useDataFetching's cache shares the requests.
   const badges = useSidebarBadges();
   const scrollerRef = useRef<HTMLDivElement>(null);
@@ -47,29 +47,26 @@ export function SectionNav() {
   }, [pathname]);
 
   if (!hit) return null;
-  const { section, tab: activeTab } = hit;
+  const { group, tab: activeTab } = hit;
 
   return (
-    <nav aria-label={`${section.name} pages`} className="mx-auto w-full max-w-[1600px] px-4 sm:px-6">
+    <nav aria-label={`${group.name} pages`} className="mx-auto w-full max-w-[1600px] px-4 sm:px-6">
       <div className="flex items-end gap-1 border-b border-border-subtle">
         <DropdownMenu>
           <DropdownMenuTrigger
             className="focus-ring mb-1.5 flex shrink-0 items-center gap-2 rounded-md px-2 py-1.5 text-[13px] font-semibold text-text-primary transition-colors hover:bg-surface-2"
-            aria-label={`${section.name}, switch section`}
+            aria-label={`${group.name}, switch section`}
           >
-            <SectionIcon section={section} className="text-brand" />
-            <span className="max-sm:hidden">{section.name}</span>
+            <GroupIcon group={group} className="text-brand" />
+            <span className="max-sm:hidden">{group.name}</span>
             <ChevronDown className="h-3.5 w-3.5 text-text-tertiary" />
           </DropdownMenuTrigger>
           <DropdownMenuContent align="start" className="min-w-[240px]">
-            {HL_SECTIONS.map((s) => (
-              <DropdownMenuItem key={s.id} asChild>
-                <Link href={s.href} className={cn("flex items-center gap-2.5", s.id === section.id && "text-brand")}>
-                  <SectionIcon section={s} className={s.id === section.id ? "text-brand" : "text-text-secondary"} />
-                  <span className="flex min-w-0 flex-col">
-                    <span className="text-[13px] font-medium">{s.name}</span>
-                    {s.hint && <span className="truncate text-[11px] text-text-tertiary">{s.hint}</span>}
-                  </span>
+            {NAV_ENTRIES.map((entry) => (
+              <DropdownMenuItem key={entry.id} asChild>
+                <Link href={entry.href} className={cn("flex items-center gap-2.5", entry.id === group.id && "text-brand")}>
+                  <GroupIcon group={entry} className={entry.id === group.id ? "text-brand" : "text-text-secondary"} />
+                  <span className="text-[13px] font-medium">{entry.name}</span>
                 </Link>
               </DropdownMenuItem>
             ))}
@@ -79,7 +76,7 @@ export function SectionNav() {
         <span aria-hidden className="mx-1 mb-3 h-4 w-px shrink-0 bg-border-subtle" />
 
         <div ref={scrollerRef} className="flex min-w-0 items-end overflow-x-auto scrollbar-hide">
-          {section.tabs.map((tab) => {
+          {group.tabs.map((tab) => {
             const active = tab.href === activeTab.href;
             const badge = badges[tab.href];
             // Counts only: the HYPE row's price badge is not a page count.
@@ -98,8 +95,6 @@ export function SectionNav() {
                 {tab.label}
                 {count ? (
                   <span className={cn("mono text-[10.5px]", active ? "text-brand" : "text-text-tertiary")}>{count}</span>
-                ) : tab.tag ? (
-                  <span className="mono text-[9.5px] text-text-tertiary">{tab.tag}</span>
                 ) : null}
                 {active && <span aria-hidden className="absolute inset-x-2 -bottom-px h-0.5 rounded-full bg-brand" />}
               </Link>

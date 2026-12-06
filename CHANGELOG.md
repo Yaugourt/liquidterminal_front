@@ -12,6 +12,7 @@ How to use it: every pull request whose change is visible to a user adds one lin
 
 - New colours and fonts across the whole site: Inter and JetBrains Mono, a lighter text palette, stronger borders, and a white main button.
 - The data provider's name is written the same way on every screen: HypeDexer.
+- The menu and the page tabs follow the 14 sections of the new structure (Perpetuals, HIP-3, Spot, HIP-4, Validators, Portfolio margin, Priority fees, HYPE, Builder codes, Vaults, Projects). Yields, .hl Names and Perks moved to the tools page.
 
 ## 2026-11-17
 
