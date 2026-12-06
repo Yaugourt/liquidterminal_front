@@ -1,4 +1,5 @@
 import type { Config } from "tailwindcss";
+import plugin from "tailwindcss/plugin";
 
 export default {
 	darkMode: ["class"],
@@ -6,7 +7,20 @@ export default {
 		"./src/**/*.{js,ts,jsx,tsx}",
 	],
 
-	plugins: [],
+	plugins: [
+		/**
+		 * `rail:` styles the 64 px icon rail of the menu. The rail shows from 761
+		 * to 1180 px wide, and above that when the visitor collapsed the menu
+		 * (the shell then carries `data-rail="true"`). On a phone (up to 760 px)
+		 * the menu is a full drawer: `rail:` never applies there.
+		 */
+		plugin(({ addVariant }) => {
+			addVariant("rail", [
+				"@media (min-width: 761px) and (max-width: 1180px)",
+				'@media (min-width: 761px) { [data-rail="true"] & }',
+			]);
+		}),
+	],
 	theme: {
 		extend: {
 			fontFamily: {

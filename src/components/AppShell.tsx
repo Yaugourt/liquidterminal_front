@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { Header } from "@/components/Header";
 import { Sidebar } from "@/components/Sidebar";
 import { ExplorerSearchBar } from "@/components/explorer/ExplorerSearchBar";
@@ -34,30 +34,52 @@ export function AppShell({ children, footer }: { children: React.ReactNode; foot
         return () => clearTimeout(t);
     }, []);
 
+    // The drawer only exists on a phone: growing past it closes it.
     useEffect(() => {
-        if (width && width >= 1024) {
+        if (width && width >= 761) {
             setIsSidebarOpen(false);
         }
     }, [width]);
 
-    // Content offset follows the sidebar width (56px rail / 232px panel).
-    // Gated on hasMounted so SSR markup matches the first client render.
+    // Closing the drawer hands the focus back to the button that opened it.
+    const burgerRef = useRef<HTMLButtonElement>(null);
+    const closeDrawer = useCallback(() => {
+        setIsSidebarOpen(false);
+        burgerRef.current?.focus();
+    }, []);
+
+    // Content offset follows the menu width (64px rail / 240px panel); `data-rail`
+    // also drives the menu's own `rail:` styles. Gated on hasMounted so SSR
+    // markup matches the first client render.
     const isCollapsed = hasMounted && collapsed;
 
     return (
-        <div className="min-h-screen bg-base text-text-primary font-inter">
-            {/* Mobile menu button: centred on the header row (py-2.5, 36px
-                controls) and clear of the network pill, which it used to touch. */}
-            <div className="fixed top-2.5 left-2 z-50 lg:hidden">
-                <SidebarToggle onClick={() => setIsSidebarOpen(!isSidebarOpen)} />
+        <div data-rail={isCollapsed} className="group/shell min-h-screen bg-base text-text-primary font-inter">
+            {/* First focusable element of the page: jumps over the menu to the content. */}
+            <a
+                href="#main"
+                className="absolute -top-[60px] left-3 z-[100] rounded-control bg-primary-btn px-3 py-2 font-semibold text-primary-btn-fg focus:top-3"
+            >
+                Skip to content
+            </a>
+
+            {/* Phone menu button, centred on the header row (py-2.5, 36px controls). */}
+            <div className="fixed top-2.5 left-2 z-50 min-[761px]:hidden">
+                <SidebarToggle
+                    ref={burgerRef}
+                    onClick={() => setIsSidebarOpen(!isSidebarOpen)}
+                    aria-expanded={isSidebarOpen}
+                    aria-controls="menu"
+                />
             </div>
 
-            <Sidebar isOpen={isSidebarOpen} setIsOpen={setIsSidebarOpen} />
+            <Sidebar isOpen={isSidebarOpen} onClose={closeDrawer} />
 
-            <div className={cn(
+            {/* While the drawer is open the page behind it is out of reach of the keyboard. */}
+            <div inert={isSidebarOpen} className={cn(
                 "relative z-10 transition-[padding] duration-200 ease-out",
                 !animReady && "sidebar-no-anim",
-                isCollapsed ? "lg:pl-14" : "lg:pl-[232px]"
+                "min-[761px]:pl-16 min-[1181px]:pl-60 min-[1181px]:group-data-[rail=true]/shell:pl-16"
             )}>
                 <Header />
 
@@ -66,7 +88,7 @@ export function AppShell({ children, footer }: { children: React.ReactNode; foot
                     <ExplorerSearchBar placeholder="Search..." />
                 </div>
 
-                <main className="px-6 py-8 space-y-8 max-w-[1600px] mx-auto overflow-x-clip">
+                <main id="main" tabIndex={-1} className="px-6 py-8 space-y-8 max-w-[1600px] mx-auto overflow-x-clip outline-none">
                     {children}
                 </main>
 
