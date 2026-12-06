@@ -15,30 +15,47 @@
 
 ### Colors
 
+The values below are the v2 tokens (redesign foundation, `globals.css`). They apply to the whole site; the legacy names further down are aliases that go away page by page.
+
 | Tailwind token | Hex | Usage |
 |---|---|---|
-| `bg-base` | `#08101A` | App background |
-| `bg-surface` | `#0F1421` | Card / sidebar background |
-| `bg-surface-2` | `#141B2A` | Table header, hover, pills |
-| `bg-surface-3` | `#1C2436` | Deeper hover, dropdown items |
-| `border-subtle` | `#1E2535` | Internal borders, separators |
-| `border-default` | `#2C354A` | Card borders, inputs |
-| `text-primary` | `#E8EAED` | Primary text |
-| `text-secondary` | `#9CA3AF` | Labels, subtitles |
-| `text-tertiary` | `#6B7280` | Muted text, captions |
-| `brand` | `#83E9FF` | Cyan accent — links, focus, active state |
-| `brand-deep` | `#1692AD` | Darker brand variant (gradients) |
-| `gold` | `#F9E370` | Fees, secondary accent |
-| `success` | `#1FA85B` | Positive, long, buy |
-| `danger` | `#E53E3E` | Negative, short, sell |
+| `bg-base` | `#08101a` | App background |
+| `bg-surface` | `#0e1722` | Card / sidebar background |
+| `bg-surface-2` | `#141e2a` | Table header, hover, pills |
+| `bg-surface-3` | `#1a2532` | Deeper hover, dropdown items |
+| `border-subtle` | `#232f3e` | Internal borders, separators |
+| `border-strong` | `#627081` | Card borders, inputs, emphasised separators |
+| `text-primary` | `#e8eaed` | Primary text |
+| `text-secondary` | `#acbdcf` | Labels, subtitles |
+| `text-tertiary` | `#8d9daf` | Muted text, captions |
+| `brand` | `#83e9ff` | Cyan: live data, selection, focus |
+| `brand-deep` | `#007385` | Deep cyan (gradients, accents on paper) |
+| `on-brand` | `#08101a` | Text on cyan |
+| `primary-btn` / `primary-btn-fg` / `primary-btn-hover` | `#e8eaed` / `#08101a` / `#ffffff` | The primary button is white with dark text. Cyan is never a button fill. |
+| `up` / `down` | `#6eefa0` / `#e5654d` | Positive, long, buy / negative, short, sell |
+| `warning` / `error` | `#ffd580` / `#e5654d` | Stale data, alerts / failures |
+| `series-1` ... `series-5` | `#6baffa` `#7885f8` `#c369cc` `#f7b900` `#848d98` | Chart series, in this order |
 
-**Charts** — dedicated palette in `@/components/common` (`chartPalette`): `accent`, `gold`, `violet` (`#A78BFA`), `down` (rose), `roseLight`, `roseSoft`.
+**Paper register**: `data-register="paper"` on an element redefines the same variables for the Report mode (a light sheet set into the dark instrument: `#f1f4f6` background, `#08101a` ink, `#007385` cyan, `#047741` / `#b63d28` up / down). Every token class works inside it unchanged. `warning`, `series-2..5`, `on-brand` and the primary button have no value in the validated mockup; their paper values are derived (the dark-register colours darkened to stay readable on paper, the button inverted to ink on the sheet).
+
+**Legacy aliases** (V4 names, kept so pages not yet migrated still render; do not use in new code):
+
+| Legacy token | Now resolves to |
+|---|---|
+| `border-default` | `border-strong` (`#627081`): v2 has no middle weight |
+| `gold` | `series-1` (`#6baffa`): v2 dropped the fees colour |
+| `success` | `up` |
+| `danger` | `down` |
+| `brand-text-on` | `on-brand` |
+
+**Charts**: dedicated palette in `@/components/common` (`chartPalette`): `accent`, `gold`, `violet` (`#A78BFA`), `down` (rose), `roseLight`, `roseSoft` and the legacy `multiSeries`, which existing charts keep until their page migrates. New sections use `chartPalette.series` (the five v2 series), `upV2` and `downV2`.
 
 ### Typography
 
-- Two families, both loaded in `layout.tsx`: **Geist** for UI / body / headings (`font-sans`), **Geist Mono** for all numeric data (`font-mono`).
+- Two families, both loaded in `layout.tsx`: **Inter** for UI / body / headings (`font-sans`), **JetBrains Mono** for all numeric data (`font-mono`).
 - `.mono` class for tabular numbers (`font-feature-settings: "tnum"`). Prefer `.mono` over `tabular-nums`.
-- Common sizes:
+- **New folders (`src/components/socle/**`, `src/components/sections/**`, `src/app/(app)/socle/**`) have a 12 px floor**: no `text-2xs`, no `text-xs` (both are under 12 px in this repo), no `text-[Npx]` with N under 12 (ESLint, see §10). The scale there runs 12, 13, 14, 16, 18, 22, 28, 34.
+- Legacy pages keep the sizes below until their section is rebuilt:
   - Card hero: `text-[20px]` to `text-[23px]`, `font-semibold`, `tracking-[-0.02em]`.
   - Card title (card-head): `text-[13px] font-medium` (via `<CardHead>`).
   - Stat label: `text-[10.5px] uppercase tracking-[0.06em] text-text-tertiary font-semibold`.
@@ -49,6 +66,11 @@
 
 - `rounded-md` (6px) — pills, buttons, small cells.
 - `rounded-lg` (8px) — cards, inputs.
+- `rounded-panel` (4px) and `rounded-control` (3px): panels and controls of the new folders only. `rounded-lg` is not changed globally.
+
+### Focus
+
+One treatment everywhere: `.focus-ring`, a 2px cyan outline offset by 2px.
 
 ### Spacing
 
@@ -618,6 +640,7 @@ Token-icon helpers in `@/lib/tokenIconUrl.ts`:
 - `no-restricted-syntax` — **forbids a `data-[state=active]:` recipe in a consumer's `className`**: the active tab look comes from `<TabsList size>` / `<TabsTrigger size>` or `<PillTabs>`. Exempt: the HIP-4 static doc chapters (`components/hip4/**`) and the labs showcases.
 - `no-restricted-syntax` — **forbids a raw `<table>`**: use `<ModuleTable>` in a card or `<TypedDataTable>` for a page (§5). Exempt: `components/ui/**` (the table primitive) and the labs showcases.
 - `no-restricted-syntax` — **forbids a local percent helper**: a function named `pct`, `fmtPct`, `fmtSignedPct`, `signedPct`, `formatPct` or `formatPercent` in `src/components` / `src/app`. Use `formatPct` (§9). Numeric variables named `pct` stay allowed. Exempt: the labs showcases.
+- `no-restricted-syntax`: **forbids text under 12 px in the new folders** (`src/components/socle/**`, `src/components/sections/**`, `src/app/(app)/socle/**`): `text-2xs`, `text-xs` and `text-[Npx]` with N under 12, in any string (so also inside `cva()` / `cn()`). Legacy folders are not affected.
 - The migration locks live in `MIGRATION_LOCKS` in `eslint.config.mjs`; an exemption block lifts only the lock its files legitimately break (`lockRules("rawTable")`, …).
 
 ## 11. Honest constraints (learned during the refactor)
@@ -660,6 +683,9 @@ Documenting these limits to avoid running into them again:
 - `StatsCard`.
 - `Num` — tabular numeric display primitive.
 - `TokenIcon` — **legacy** (cyan-on-navy circle). Kept for legacy pages. **Do not use inside a leaderboard card** — always go through `<ModuleAsset>`.
+
+### Foundation (`src/components/socle/`)
+Home of the new primitives of the redesign (menu, section header, panel, Capture, tutorial, bell, track button). They are additive: nothing in `common/` or `ui/` is removed. New folders follow the 12 px floor and the `rounded-panel` / `rounded-control` radii (§2). `socle/demo/` builds the hidden `/socle` page (`noindex`, absent from the menu and the sitemap, 404 when `VERCEL_ENV` is `production`, visible on previews and locally); each brick adds its own block to it.
 
 ### Dashboard (`src/components/dashboard/`)
 - `SectionHead` — section title (`title` + `subtitle` + optional link).

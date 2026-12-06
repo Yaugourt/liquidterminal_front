@@ -30,7 +30,7 @@ export function UserAccountCompact() {
             <Button
                 onClick={() => login()}
                 size="sm"
-                className="bg-action hover:bg-action-hover text-white font-medium text-xs px-3.5 h-7 rounded-md transition-colors"
+                className="bg-primary-btn hover:bg-primary-btn-hover text-primary-btn-fg font-medium text-xs px-3.5 h-7 rounded-md transition-colors"
             >
                 <LogIn className="w-3.5 h-3.5 mr-1.5" />
                 Connect

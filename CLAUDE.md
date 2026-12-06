@@ -112,6 +112,8 @@ Hard rules:
 - Text uses `text-text-primary` / `secondary` / `tertiary`. Never `text-zinc-*`, never raw `white` utilities in new code.
 - Containers use the opaque surfaces `bg-surface`, `bg-surface-2`, `bg-surface-3`.
 - `.mono` for tabular numbers. One focus treatment: `.focus-ring`.
+- Tokens are v2 (Inter, JetBrains Mono, white primary button `bg-primary-btn`, `text-up` / `text-down`, `series-1..5`). `gold`, `success`, `danger`, `border-default` and `brand-text-on` are legacy aliases: do not use them in new code (values in `DESIGN_SYSTEM.md` §2).
+- New folders `src/components/socle/**`, `src/components/sections/**`, `src/app/(app)/socle/**`: no text under 12 px (ESLint), `rounded-panel` / `rounded-control`. New primitives of the redesign go in `src/components/socle/`.
 - Tabs are styled by `<TabsTrigger size>` / `<TabsList size>` or `PillTabs` variants, not by pasted `data-[state=active]:` recipes.
 - `common/` and `ui/` primitives are never dead code, even when unused for now.
 

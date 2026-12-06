@@ -10,6 +10,7 @@ How to use it: every pull request whose change is visible to a user adds one lin
 
 ### Changed
 
+- New colours and fonts across the whole site: Inter and JetBrains Mono, a lighter text palette, stronger borders, and a white main button.
 - The data provider's name is written the same way on every screen: HypeDexer.
 
 ## 2026-11-17
