@@ -107,7 +107,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${inter.variable} ${jetbrainsMono.variable} ${inter.className} font-sans`}>
-      <body className={`${inter.className} font-sans antialiased bg-base`}>
+      <body className={`${inter.className} font-sans antialiased bg-base print:bg-transparent`}>
         {children}
         {/* Cmd+K palette, mounted once for every route (landing hero search,
             app header, legal pages). The palette itself loads on first open. */}

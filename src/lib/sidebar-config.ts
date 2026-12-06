@@ -43,12 +43,14 @@ import {
   ValidatorsIcon,
   VaultsIcon,
 } from "@/components/navigation/section-icons";
-import type { NetworkId } from "@/lib/networks";
+import { networkFromPath, type NetworkId } from "@/lib/networks";
 
 /** One page of a tab bar. */
 export interface SectionTab {
   label: string;
   href: string;
+  /** Decided but not built yet: the tab bar shows it as disabled text, not as a link. */
+  off?: boolean;
 }
 
 /** What every tab bar shares: a name, a landing page, an icon and its pages. */
@@ -225,14 +227,6 @@ const PAGE_GROUPS: Record<PageGroupId, TabGroup & { id: PageGroupId }> = {
   },
 };
 
-/** Every destination that owns a tab bar, in menu order: the switcher of the section bar lists them. */
-export const NAV_ENTRIES: TabGroup[] = [
-  PAGE_GROUPS.home,
-  ...VISIBLE_SECTIONS,
-  PAGE_GROUPS.explorer,
-  PAGE_GROUPS.learn,
-];
-
 const pathIn = (pathname: string, href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
 /**
@@ -367,4 +361,20 @@ export function activeMenuHref(pathname: string, network: NetworkId, menu: MenuI
     if (pathIn(pathname, href) && (!best || href.length > best.length)) best = href;
   }
   return best;
+}
+
+/**
+ * The name and icon the top bar shows for a page: the section or page group
+ * it belongs to (so the Dashboard says "Home", /explorer/vaults says
+ * "Vaults"), else the menu line it lights (a tool, an Elysium page). Undefined
+ * for a page with neither (profile, legal pages).
+ */
+export function locationForPath(pathname: string | null | undefined): MenuItem | undefined {
+  if (!pathname) return undefined;
+  const bar = barForPath(pathname);
+  if (bar) return toMenuItem(bar.group);
+  const network = networkFromPath(pathname);
+  const lines = [...(network === 'elysium' ? elysiumMenu : hyperliquidMenu), ...menuToolsFor(network), ALL_TOOLS_ITEM];
+  const href = activeMenuHref(pathname, network, lines);
+  return lines.find((line) => line.href === href);
 }

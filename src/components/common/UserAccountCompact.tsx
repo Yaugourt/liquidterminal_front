@@ -3,7 +3,7 @@
 import { useState } from "react"
 import Link from "next/link"
 import Image from "next/image"
-import { LogIn, LogOut } from "lucide-react"
+import { LogOut } from "lucide-react"
 import { useAuthContext } from "@/contexts/auth.context"
 import { useRouter } from "next/navigation"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
@@ -28,11 +28,10 @@ export function UserAccountCompact() {
     if (!authenticated) {
         return (
             <Button
+                type="button"
                 onClick={() => login()}
-                size="sm"
-                className="bg-primary-btn hover:bg-primary-btn-hover text-primary-btn-fg font-medium text-xs px-3.5 h-7 rounded-md transition-colors"
+                className="bg-primary-btn hover:bg-primary-btn-hover text-primary-btn-fg font-semibold text-[13px] px-4 h-9 rounded-control transition-colors"
             >
-                <LogIn className="w-3.5 h-3.5 mr-1.5" />
                 Connect
             </Button>
         )

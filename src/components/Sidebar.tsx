@@ -151,7 +151,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                 className={cn(
                     "fixed inset-y-0 left-0 z-50 flex h-dvh w-60 flex-col border-r border-border-subtle bg-base px-3 pb-3 text-[14px] leading-5",
                     "transition-[transform,width] duration-200 ease-out",
-                    "max-[760px]:w-[280px] rail:w-16 rail:px-2.5",
+                    "max-[760px]:w-[280px] rail:w-16 rail:px-2.5 print:hidden",
                     !isOpen && "max-[760px]:-translate-x-full",
                     !animReady && "sidebar-no-anim"
                 )}

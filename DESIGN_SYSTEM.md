@@ -90,7 +90,8 @@ One treatment everywhere: `.focus-ring`, a 2px cyan outline offset by 2px.
                   bg-gradient-to-b from-surface/60 to-transparent" />
   <Sidebar … />
   <div className="relative z-10 pl-16 max-[760px]:pl-0 full:pl-60">
-    <Header />
+    <TopBar … />
+    <SectionBand />   {/* tab bar of the pages not yet rebuilt */}
     <main id="main" tabIndex={-1} className="px-6 py-8 space-y-8 max-w-[1920px] mx-auto">
       {children}
     </main>
@@ -117,11 +118,12 @@ Two Tailwind variants (`tailwind.config.ts`) pick the layout: `rail:` matches 76
 - The HYPE line carries the live price move (`useSidebarBadges`); no other line carries a number.
 - The list is fixed: there is no per-visitor reordering or hiding. While the Elysium network is active, the menu lists the Elysium pages and tools instead.
 
-### Header
+### Top bar and tab bar
 
-- **Sticky**: `sticky top-0 z-30 bg-base/80 backdrop-blur-xl`.
-- **No bottom border** (`border-b` removed for a clean transition).
-- Holds the right-hand controls only (Donate, account, settings) and the section tab bar. The network switch and the search field live in the side menu.
+- **Top bar** (`socle/TopBar.tsx`): `sticky top-0 z-30`, 52 px, `bg-base` with a bottom `border-subtle`. Left to right: the burger (phone only), the icon and name of where you are (the section, or the page group: Home, Explorer, Learn; or the tool), "updated HH:MM:SS UTC" **only when the page published a read time** (`useReportReadTime`, hidden on a phone, never a made-up time), a spacer, the Screen / Report switch **only on a page that has a Report**, then Donate, the display settings and the account controls, with the white Connect button last.
+- **Tab bar** (`socle/SectionBand.tsx`, the compact `SectionHeader`): `sticky top-[52px] z-20`, under the top bar, 44 px, aligned with the page content. Tabs come from the registry; one tab bar style exists in the site. A section with a single page shows none (the top bar already names it). Counts after a label are `.mono` 12 px.
+- The network switch and the search field live in the side menu. The section switcher of the old tab bar is gone: Home is the brand lockup, and the other sections, Explorer and Learn are menu lines.
+- An anchor or a focused field scrolls to below both bars (`scroll-padding-top` on `html`).
 
 ## 4. Card (central pattern)
 
@@ -695,7 +697,27 @@ Documenting these limits to avoid running into them again:
 - `TokenIcon` — **legacy** (cyan-on-navy circle). Kept for legacy pages. **Do not use inside a leaderboard card** — always go through `<ModuleAsset>`.
 
 ### Foundation (`src/components/socle/`)
-Home of the new primitives of the redesign (menu, section header, panel, Capture, tutorial, bell, track button). They are additive: nothing in `common/` or `ui/` is removed. New folders follow the 12 px floor and the `rounded-panel` / `rounded-control` radii (§2). `socle/demo/` builds the hidden `/socle` page (`noindex`, absent from the menu and the sitemap, 404 when `VERCEL_ENV` is `production`, visible on previews and locally); each brick adds its own block to it.
+Home of the new primitives of the redesign (top bar, section header, Screen / Report, panel, Capture, tutorial, bell, track button). They are additive: nothing in `common/` or `ui/` is removed. New folders follow the 12 px floor and the `rounded-panel` / `rounded-control` radii (§2). `socle/demo/` builds the hidden `/socle` page (`noindex`, absent from the menu and the sitemap, 404 when `VERCEL_ENV` is `production`, visible on previews and locally); each brick adds its own block to it.
+
+#### Header band: `SectionHeader`, `SectionTabs`
+
+`<SectionHeader section={group} title? onHelp? photo? activeHref? counts? />` is the band under the top bar. `section` is an entry of the registry (`sidebar-config`); the tabs come from it, the current one carries `aria-current="page"` with a 2 px `brand` underline, a tab marked `off` in the registry is disabled text, and on a phone the strip scrolls inside itself without a scrollbar (fade at the right edge).
+
+- **Compact band** (no `title`): the tab bar alone. Every page not yet rebuilt gets it, mounted once by the shell (`SectionBand`). Use it for nothing else.
+- **Big band** (with `title`): the page title (34 px, 30 px on a phone), the "?" button (rendered only with `onHelp`; the tutorial is a later change), then the tab bar. A v2 section renders it itself and the shell then skips the compact band (its registry `status` is `v2`). With a `photo` the band is 152 px tall (204 px on a phone) and the photograph condenses into dots at the right, the credit line at the right of the tab bar (screen readers only below 1181 px); without one it is just the title and the tabs.
+- The dotted photograph is **the only dotted object of a page**. `photo` is a `SectionPhoto` (image in `public/photos/`, its tone grid, credit): see `socle/photos/perpetuals.ts` and `socle/dot-raster/`. The dots are drawn on a canvas once the image, the fonts and the band's size are known, the band's height never changes, the settle animation plays once and not under `prefers-reduced-motion`, and the photograph stays visible if the canvas cannot draw.
+
+#### Screen / Report
+
+A page with a Report is the same page written on paper. Rules:
+
+- The mode lives in the address: `?view=report`. Screen is the default and leaves no trace. A link to a Report opens the Report, the Back button returns to Screen, and switching adds a history entry without any request.
+- The page is a **server component** that awaits `searchParams` and wraps itself in `<ViewModeProvider initial={parseViewMode(view)}>`. That is what lets the server render the right mode (no Screen paint before a Report), and what declares the Report to the top bar (the switch appears) and to the header band (the switch under the title on a phone).
+- `<ScreenOnly>` and `<ReportOnly>` do **not mount** the hidden mode's children. Data hooks therefore live in the page, above both, so switching mode never fetches again; the gates hold presentation only.
+- `<ReportSheet kicker title deck readAt findings figure sources>` is the paper sheet (`data-register="paper"`: every token takes its paper value, text and marks keep their contrast). Inside it, `<ReportChapter id n title subject figure>` is one numbered chapter (number, prose, figure). The Report text is English, the title is the strongest finding of the reading, every figure has its source, the read time is UTC (`formatReadTime(date, "stamp")`), a missing figure is written "n/a", never a made-up value.
+- The sheet prints alone: the menu, the top bar, the tab bar and the footer carry `print:hidden`, the page ground is transparent, A4 with 16 mm margins.
+- The switch is two buttons in a group named "View", `aria-pressed` on the active one (`bg-surface-3`, quiet: Connect stays the only filled control). It is visible on a phone, under the title.
+- A page publishes its **oldest** read time with `useReportReadTime(date)`; the top bar says "updated 09:43:25 UTC". A page that publishes nothing shows no time.
 
 ### Dashboard (`src/components/dashboard/`)
 - `SectionHead` — section title (`title` + `subtitle` + optional link).
@@ -720,7 +742,7 @@ Home of the new primitives of the redesign (menu, section header, panel, Capture
 - `useRecentLiquidations({ limit: 1000, hours: 24 })` — raw stream for client-side bucketing (see §11 on corrupted `time_ms`).
 
 ### Shell (`src/components/`)
-- `Sidebar`, `Header`, `ExplorerSearchBar`.
+- `Sidebar`, `ExplorerSearchBar`; the top bar (`TopBar`) and the compact tab bar (`SectionBand`) are in `socle/`.
 
 ## 13. Liquid layer
 
