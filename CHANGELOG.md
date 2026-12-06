@@ -15,6 +15,7 @@ How to use it: every pull request whose change is visible to a user adds one lin
 - The menu and the page tabs follow the 14 sections of the new structure (Perpetuals, HIP-3, Spot, HIP-4, Validators, Portfolio margin, Priority fees, HYPE, Builder codes, Vaults, Projects). Yields, .hl Names and Perks moved to the tools page.
 - The side menu is redone: one line per section, then Tools (Explorer, Learn, Wallet tracker, Alerts, All tools), and a partners block that stays in view. The network switch and the search field moved into it from the top bar. It is 240 px wide, a 64 px icon rail on narrower screens, and a drawer on a phone.
 - The top bar is redone: it names the section you are in, then the Donate, settings and account controls, with the white Connect button last. On a phone the menu button sits in it. The page tabs now look the same everywhere: 14 px, the current one in bold with a thin cyan line under it, scrolling sideways on a phone. A section with a single page no longer shows a tab bar, and the section switcher that sat before the tabs is gone (the side menu does that job).
+- On a phone, the signed-in top bar fits a 360 px screen: the heart, display settings, daily tasks, Telegram and Log out moved into one "More" menu next to your XP and avatar.
 
 ### Added
 

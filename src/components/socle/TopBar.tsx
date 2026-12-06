@@ -2,7 +2,7 @@
 
 import type { ComponentType, ReactNode, Ref } from "react";
 import { usePathname } from "next/navigation";
-import { DonateButton, SettingsSelector, SidebarToggle, TokenAvatar, UserAccountCompact } from "@/components/common";
+import { SidebarToggle, TokenAvatar, UserAccountCompact } from "@/components/common";
 import { formatReadTime } from "@/lib/formatters/dateFormatting";
 import { locationForPath } from "@/lib/sidebar-config";
 import { cn } from "@/lib/utils";
@@ -88,8 +88,6 @@ export function TopBar(props: Pick<TopBarViewProps, "onOpenMenu" | "menuOpen" | 
   const hasReport = useReportAvailable();
   return (
     <TopBarView location={locationForPath(pathname)} readAt={readAt} showViewSwitch={hasReport} {...props}>
-      <DonateButton />
-      <SettingsSelector />
       <UserAccountCompact />
     </TopBarView>
   );

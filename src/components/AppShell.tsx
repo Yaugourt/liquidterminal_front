@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef, useCallback } from "react";
+import { usePathname } from "next/navigation";
 import { Sidebar } from "@/components/Sidebar";
 import { ExplorerSearchBar } from "@/components/explorer/ExplorerSearchBar";
 import { DonatePrompt } from "@/components/common";
@@ -9,6 +10,7 @@ import { TopBar } from "@/components/socle/TopBar";
 import { HlNamesPrompt } from "@/components/names/HlNamesPrompt";
 import { useWindowSize } from "@/hooks/use-window-size";
 import { useSidebarUi } from "@/store/use-sidebar-ui";
+import { isFlushPath } from "@/lib/sidebar-config";
 // Direct paths (not the barrels): the barrels also re-export the lazy-loaded
 // tour / widget, which would pull them back into the shell.
 import { OnboardingGate } from "@/components/onboarding/OnboardingGate";
@@ -61,6 +63,8 @@ export function AppShell({ children, footer }: { children: React.ReactNode; foot
     // also drives the menu's own `rail:` styles. Gated on hasMounted so SSR
     // markup matches the first client render.
     const isCollapsed = hasMounted && collapsed;
+    // A rebuilt (v2) page lays its own rows out, edge to edge; the others keep the shell's padding.
+    const flush = isFlushPath(usePathname());
 
     return (
         <div data-rail={isCollapsed} className="min-h-screen bg-base text-text-primary font-inter print:bg-transparent">
@@ -89,7 +93,7 @@ export function AppShell({ children, footer }: { children: React.ReactNode; foot
                     <ExplorerSearchBar placeholder="Search..." />
                 </div>
 
-                <main id="main" tabIndex={-1} className="px-6 py-8 space-y-8 max-w-[1600px] mx-auto overflow-x-clip outline-none print:p-0">
+                <main id="main" tabIndex={-1} className={cn("max-w-[1600px] mx-auto overflow-x-clip outline-none print:p-0", flush ? "p-0" : "px-6 py-8 space-y-8")}>
                     {children}
                 </main>
 

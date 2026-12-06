@@ -120,7 +120,7 @@ Two Tailwind variants (`tailwind.config.ts`) pick the layout: `rail:` matches 76
 
 ### Top bar and tab bar
 
-- **Top bar** (`socle/TopBar.tsx`): `sticky top-0 z-30`, 52 px, `bg-base` with a bottom `border-subtle`. Left to right: the burger (phone only), the icon and name of where you are (the section, or the page group: Home, Explorer, Learn; or the tool), "updated HH:MM:SS UTC" **only when the page published a read time** (`useReportReadTime`, hidden on a phone, never a made-up time), a spacer, the Screen / Report switch **only on a page that has a Report**, then Donate, the display settings and the account controls, with the white Connect button last.
+- **Top bar** (`socle/TopBar.tsx`): `sticky top-0 z-30`, 52 px, `bg-base` with a bottom `border-subtle`. Left to right: the burger (phone only), the icon and name of where you are (the section, or the page group: Home, Explorer, Learn; or the tool), "updated HH:MM:SS UTC" **only when the page published a read time** (`useReportReadTime`, hidden on a phone, never a made-up time), a spacer, the Screen / Report switch **only on a page that has a Report**, then Donate, the display settings and the account controls, with the white Connect button last. **Signed in, under 761 px** (a phone, 390 or 360 px) the bar keeps the XP chip and the avatar and moves the heart, the display settings, the daily tasks, Telegram and Log out into one "More" menu (`socle/AccountControls.tsx`, `SignedInControls`): every function stays, none is more than two taps away, and the bar never scrolls sideways. From 761 px every control is in the bar. Signed out, the bar is the heart, the settings and Connect, which fit at 360 px.
 - **Tab bar** (`socle/SectionBand.tsx`, the compact `SectionHeader`): `sticky top-[52px] z-20`, under the top bar, 44 px, aligned with the page content. Tabs come from the registry; one tab bar style exists in the site. A section with a single page shows none (the top bar already names it). Counts after a label are `.mono` 12 px.
 - The network switch and the search field live in the side menu. The section switcher of the old tab bar is gone: Home is the brand lockup, and the other sections, Explorer and Learn are menu lines.
 - An anchor or a focused field scrolls to below both bars (`scroll-padding-top` on `html`).
@@ -634,6 +634,16 @@ Everything lives in `@/lib/formatters/numberFormatting.ts` and `dateFormatting.t
 - `formatMetricValue(value, opts)` — display formatter for KPI ribbons.
 - `formatLargeNumber(value, { prefix, decimals })` — chart Y axis.
 
+Formats of the data panels (rebuilt pages, `socle/`), fixed to en-US whatever the visitor's number-format setting is, because a figure must read the same in a panel, a Capture and a Report. An absent value (`null`, `undefined`, `NaN`) gives `""`: the cell is empty, never `0` and never a dash.
+
+- `formatUsdFigure(n, { signed? })`: `$18.84B`, `$430.2M` (10M and up), `$6.73M` (under 10M), `$205K`, `+$27.5M`.
+- `formatShare(part, whole, { decimals? })`: `34%` (0 decimals by default); a non-zero share under 0.5% reads `<1%`; a whole of 0 gives an empty cell. Pass `whole = 1` for a ratio.
+- `formatFundingYear(hourlyRate)`: the hourly rate times 8,760, signed, one decimal (`+11.0%`). `formatBasisPoints(ratio, { decimals?, signed? })`: `+34.6` (premium) or `0.11` (cost, `signed: false`).
+- `formatMarketPrice(n)`: no currency sign, thousands grouped; 0 decimals from 10,000 (`58,004`), 2 from 100 (`128.54`), 3 from 1 (`25.313`), 5 below 1 (`0.28248`).
+- `formatCount(n)`: an integer with grouped thousands (`15,892`).
+
+`scripts/check-formats.mjs` runs the 30 cases of these formats (`node scripts/check-formats.mjs`, Node 22+): the repo has no test runner, this is the check.
+
 Token-icon helpers in `@/lib/tokenIconUrl.ts`:
 
 - `getTokenIconUrl(assetName, kind?)` — single source of truth for the HL CDN URL. Handles `xyz:` (HIP-3), `_spot` / `_USDC` (spot), and bare tickers (perp). When the backend already returns a `logo: string` field on a row (perp / spot via `/market/...`), use that — only build the URL yourself when the source doesn't expose one (HIP-3 indexer, liquidation feed, …).
@@ -718,6 +728,18 @@ A page with a Report is the same page written on paper. Rules:
 - The sheet prints alone: the menu, the top bar, the tab bar and the footer carry `print:hidden`, the page ground is transparent, A4 with 16 mm margins.
 - The switch is two buttons in a group named "View", `aria-pressed` on the active one (`bg-surface-3`, quiet: Connect stays the only filled control). It is visible on a phone, under the title.
 - A page publishes its **oldest** read time with `useReportReadTime(date)`; the top bar says "updated 09:43:25 UTC". A page that publishes nothing shows no time.
+
+#### Data panel: `Panel` and its pieces
+
+`<Panel>` is the card of every figure of a rebuilt page (`socle/Panel.tsx`). One `status` drives it, the same words as the back's blocks: feed it with `<Panel {...blockToPanelState(block)}>` (`socle/panel-state.ts`, typed against `{status: ok|stale|partial|unavailable, readAt, source[], reasons[], data}`; a missing block is `loading`, `unavailable` is `error`, an `ok` block with no data is `empty`).
+
+- **Structure**, top to bottom: head (title 15 px + quiet suffix such as `24h`; then the control slot, the bell slot, the Capture slot), figures row, body, legend row with the door link at the right, foot. The foot says **only** the source and the read time: `Source: Hyperliquid, HypeDexer` at the left (from `socle/sources.ts`, the one list of sources; a panel names ids, never free text; add no source without the product owner) and `Read 21 Nov 09:43 UTC` at the right (`formatReadTime`), or `Live` for a streamed panel. `/socle` alone uses the `demo` source ("Demo data") so that its fake figures cannot pass for a reading.
+- **States**, all at the same height: `loading` hides the drawing under a placeholder (the panel is as tall as when loaded, no layout shift; without children `reserveHeight` gives the body its height), `empty` and `error` replace the drawing with one short line (`error` has a Retry button, `onRetry`), `stale` dims the drawing and dates the foot (`Stale · read 09:40 UTC`, warning colour), `partial` keeps it and says `Partial · read ...` in the foot. A panel in `loading`, `empty` or `error` disables its Capture slot (`usePanelContext().showsData`).
+- **Rows** (`PanelRow variant="full|halves|thirds|main-side"`, inside a `PanelStack`): the page margin is 20 px (16 px under 1181 px, 12 px under 761 px) and the gutter 12 px (8 px on a phone), `--page-px` / `--page-gut` in `globals.css`. Rows stack to one column under 900 px.
+- **Pieces**: `Ribbon` + `RibbonCell` (the flush row of headline figures: label, 28 px value, split bar, two lines; a panel with `flush`), `Figures` + `Figure` (22 px head figure, 16 px secondary, `word` for a value that is a name), `SplitBar` (two or more parts; a whole of zero draws an empty slot), `BreadthBar` (a two-sided count over its bar), `RankBar` + `BarCell` (a bar per row on one scale), `Spark` (48 x 18, a missing hour is a gap, never bridged, fewer than 2 points draws nothing, `zeroLine` for series that cross zero), `DexTag` + `MarketName` (`xyz:NVDA` reads `NVDA` and a `xyz` tag), `Legend`, `DoorLink` (label + arrow, underline on hover), `PanelSegment` (the segmented switch of a head), `PanelToolButton` (the 32 px square of the bell and Capture slots).
+- **`DataTable`** is the dense table of a panel (`rowHeight` 32 ranked, 28 compact): a header row, ruled rows, labels left, numbers right in mono, an empty cell for an absent value, a sortable column when it has a `sortValue` (the empty values sink whatever the direction, `aria-sort` on the heading), `pageSize` + "Show all" for the long ones. Under 1101 px the table scrolls sideways **inside the panel** and its first column stays in view. It is not `TypedDataTable`: that one is the page table of legacy pages, and stays so until a page is rebuilt.
+- **Flush pages**: a page whose registry `status` is `v2` (or one of the demo pages, `isFlushPath` in `sidebar-config.ts`) is rendered by the shell with no padding of its own, the page lays its rows out with `PanelStack`. Every other page keeps `px-6 py-8`.
+- Text: 12 px minimum, numbers `.mono`, a figure never wraps in the middle (`whitespace-nowrap`). No sentence in Screen mode other than the states above.
 
 ### Dashboard (`src/components/dashboard/`)
 - `SectionHead` — section title (`title` + `subtitle` + optional link).

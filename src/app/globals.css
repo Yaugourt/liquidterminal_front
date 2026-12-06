@@ -90,9 +90,22 @@
     --radius-panel: 4px;
     --radius-control: 3px;
 
+    /* Page rhythm of the rebuilt pages (PanelStack): side margin and the gap
+       between panels, in both directions. Under 1181 px and on a phone the
+       numbers step down, see the media rules after this block. */
+    --page-px: 20px;
+    --page-gut: 12px;
+
     --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.20);   /* dropdowns */
     --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.30);  /* tooltips, popovers */
     --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.40); /* modals */
+}
+
+@media (max-width: 1180px) {
+    :root { --page-px: 16px; }
+}
+@media (max-width: 760px) {
+    :root { --page-px: 12px; --page-gut: 8px; }
 }
 
 /*
@@ -598,4 +611,26 @@ html {
 @page {
   size: A4;
   margin: 16mm;
+}
+
+
+/* Bars of the data panels grow from their left edge the first time they are
+   drawn (a bar that changes later does not replay it). Off under reduced motion. */
+@keyframes socle-grow-x {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+.socle-grow-x {
+  transform-origin: left center;
+  animation: socle-grow-x 0.7s cubic-bezier(0.2, 0, 0, 1) both;
+}
+
+/* Loading skeleton of a panel: a pale band passing over each block. */
+@keyframes socle-shimmer {
+  to { transform: translateX(100%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .socle-grow-x { animation: none; }
 }
