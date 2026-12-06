@@ -83,14 +83,15 @@ One treatment everywhere: `.focus-ring`, a 2px cyan outline offset by 2px.
 ### Page background
 
 ```tsx
-<div className="min-h-screen bg-base text-text-primary font-inter">
+<div data-rail={collapsed} className="group/shell min-h-screen bg-base text-text-primary font-inter">
+  <a href="#main">Skip to content</a>   {/* first focusable element */}
   {/* Subtle halo — gives depth to the flat background */}
   <div className="pointer-events-none fixed inset-x-0 top-0 z-0 h-[340px]
                   bg-gradient-to-b from-surface/60 to-transparent" />
   <Sidebar … />
-  <div className="relative z-10 lg:pl-[232px]">
+  <div className="relative z-10 min-[761px]:pl-16 min-[1181px]:pl-60 min-[1181px]:group-data-[rail=true]/shell:pl-16">
     <Header />
-    <main className="px-6 py-8 space-y-8 max-w-[1920px] mx-auto">
+    <main id="main" tabIndex={-1} className="px-6 py-8 space-y-8 max-w-[1920px] mx-auto">
       {children}
     </main>
   </div>
@@ -99,19 +100,28 @@ One treatment everywhere: `.focus-ring`, a 2px cyan outline offset by 2px.
 
 **z-index rule**: the halo is `z-0`, the content **must** be `relative z-10`. Otherwise the halo paints over and washes out the text.
 
-### Sidebar
+### Side menu
 
-- Width **`232px`** at `lg+`, `208px` on mobile.
-- `bg-surface` + `border-r border-border-subtle`.
-- Brand block (logo + "Liquid Terminal" + subtitle `HYPERLIQUID DATA`).
-- Group labels: `text-[10px] uppercase tracking-[0.1em] text-text-tertiary font-semibold`.
-- Active item: `bg-brand/10 text-text-primary` + cyan icon + side rail `w-[2px] h-4 bg-brand`.
+One markup (`components/Sidebar.tsx`), three layouts switched by CSS only:
+
+| Width | Layout |
+|---|---|
+| 1181 px and up | Full menu, **`240px`** (`w-60`). The visitor can collapse it to the rail with the toggle at the foot (stored in `use-sidebar-ui`, version 5: only `collapsed` is kept). |
+| 761 to 1180 px | **`64px`** icon rail (forced). Every line keeps an `aria-label` and gets a `title`. |
+| up to 760 px | Drawer, `280px`, full height, veil. Closed by the veil, by following a link, by Escape and by its close button; the focus goes back to the burger. |
+
+The `rail:` Tailwind variant (`tailwind.config.ts`) styles the rail: it matches 761 to 1180 px, and above that whenever the shell carries `data-rail="true"`. It never matches on a phone.
+
+- `bg-base` + `border-r border-border-subtle`; the partners block is `bg-surface`; the active line is `bg-surface` with a `text-brand` icon and `aria-current="page"`.
+- Top to bottom: brand lockup (links to the network's home), network switch (Hyperliquid / Elysium, `NetworkSwitch`), search field (`SearchTrigger variant="menu"`, Ctrl K), then the **only scrolling zone**: one line per section of the registry (`HL_SECTIONS`, hidden ones left out, never a sub-page) and the "Tools" group (Explorer, Learn, Wallet tracker, Alerts, All tools). The partners block (`SponsorCard`) sits below the scroll, so it is always visible. Line text 14 px (sections) and 13 px (tools), group label 12 px, nothing smaller.
+- The HYPE line carries the live price move (`useSidebarBadges`); no other line carries a number.
+- The list is fixed: there is no per-visitor reordering or hiding. While the Elysium network is active, the menu lists the Elysium pages and tools instead.
 
 ### Header
 
 - **Sticky**: `sticky top-0 z-30 bg-base/80 backdrop-blur-xl`.
 - **No bottom border** (`border-b` removed for a clean transition).
-- Search bar: `bg-surface border border-border-default rounded-lg`, magnifier icon left in `text-text-tertiary`, focus `border-brand`. Suggestions dropdown in `bg-surface-2 border-border-default`.
+- Holds the right-hand controls only (Donate, account, settings) and the section tab bar. The network switch and the search field live in the side menu.
 
 ## 4. Card (central pattern)
 
