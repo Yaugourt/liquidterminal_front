@@ -1,13 +1,13 @@
 "use client";
 
 import { formatUsdFigure } from "@/lib/formatters/numberFormatting";
+import { AlertBell } from "../AlertBell";
 import { Figure, Figures } from "../Figure";
 import { Legend } from "../Legend";
 import { Panel } from "../Panel";
 import { PanelRow } from "../PanelRow";
 import type { PanelStatus } from "../panel-state";
 import { RankBar } from "../RankBar";
-import { DemoBell } from "./OverviewPanels";
 import { DEMO_CATEGORIES, DEMO_READ_AT, DEMO_SOURCE } from "./panel-demo-data";
 
 const STATES: ReadonlyArray<{ status: PanelStatus; label: string }> = [
@@ -55,7 +55,7 @@ export function StateGallery() {
             readAt={DEMO_READ_AT}
             status={status}
             onRetry={() => undefined}
-            bell={<DemoBell />}
+            bell={<AlertBell preset={{ type: "funding", label: "Alert on extreme funding on any market" }} />}
             figures={
               <Figures>
                 <Figure label="Outside crypto" value="$6.30B" sub="33% of volume" />

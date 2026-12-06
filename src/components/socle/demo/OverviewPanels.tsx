@@ -11,17 +11,16 @@ import {
   formatUsdFigure,
 } from "@/lib/formatters/numberFormatting";
 import { BarCell } from "../RankBar";
+import { AlertBell } from "../AlertBell";
 import { BreadthBar } from "../BreadthBar";
 import { DataTable, type DataTableColumn } from "../DataTable";
 import { Figure, Figures } from "../Figure";
 import { Legend } from "../Legend";
 import { MarketName } from "../DexTag";
-import { BellIcon } from "../panel-icons";
 import { Panel } from "../Panel";
 import type { PanelStatus } from "../panel-state";
 import { PanelSegment } from "../PanelSegment";
 import { PanelRow } from "../PanelRow";
-import { PanelToolButton } from "../PanelToolButton";
 import { Ribbon, RibbonCell } from "../Ribbon";
 import { Spark } from "../Spark";
 import {
@@ -40,11 +39,6 @@ import {
   type DemoMarket,
   type DemoMove,
 } from "./panel-demo-data";
-
-/** Stand-in of the alert bell: the real one arrives with the alerts. Same size and place. */
-export function DemoBell() {
-  return <PanelToolButton label="Create an alert" icon={<BellIcon />} />;
-}
 
 interface OverviewPanelsProps {
   /** The status of panel number `index` of the overview (the state picker decides). */
@@ -189,6 +183,7 @@ export function OverviewPanels({ statusOf, onRetry }: OverviewPanelsProps) {
           id="demo-funding"
           title="Funding"
           suffix="annualized"
+          bell={<AlertBell preset={{ type: "funding", label: "Alert on extreme funding on any market" }} />}
           figures={
             <Figures>
               <Figure label="Median" value="+1.4%" sub="open interest weighted" />
@@ -237,6 +232,8 @@ export function OverviewPanels({ statusOf, onRetry }: OverviewPanelsProps) {
             rowId={(m) => m.id}
             defaultSort={{ column: "volume", direction: "desc" }}
             pageSize={10}
+            // A HIP-3 row gets no bell: the alert engine reads native perpetuals only.
+            rowBell={(m) => ({ type: "price_cross", params: { coin: m.id, level: m.price }, label: `Alert on the price of ${m.id}` })}
           />
         </Panel>
       </PanelRow>
