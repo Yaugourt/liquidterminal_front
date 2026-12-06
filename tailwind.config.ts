@@ -10,11 +10,11 @@ export default {
 	theme: {
 		extend: {
 			fontFamily: {
-				/** Geist for UI / body / headings (`inter` kept as an alias of `sans`). */
-				inter: ['var(--font-sans)', 'Geist', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-				sans: ['var(--font-sans)', 'Geist', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-				/** Geist Mono for all numeric data. Tabular-nums via `.mono` utility. */
-				mono: ['var(--font-mono)', 'Geist Mono', 'JetBrains Mono', 'SF Mono', 'Menlo', 'monospace'],
+				/** Inter for UI / body / headings (`inter` kept as an alias of `sans`). */
+				inter: ['var(--font-sans)', 'Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+				sans: ['var(--font-sans)', 'Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+				/** JetBrains Mono for all numeric data. Tabular-nums via `.mono` utility. */
+				mono: ['var(--font-mono)', 'JetBrains Mono', 'SF Mono', 'Menlo', 'monospace'],
 			},
 			/**
 			 * V4 type scale (docs/DESIGN_SYSTEM_V4.md §3.4). Absolute px values so
@@ -47,7 +47,8 @@ export default {
 				},
 				background: 'hsl(var(--background))',
 				foreground: 'hsl(var(--foreground))',
-				// V4 cyan signature — `bg-brand`, `text-brand`, `bg-brand-hover`, `bg-brand-deep`, `text-brand-text-on`
+				// Cyan: live data, selection, focus: `bg-brand`, `text-brand`, `bg-brand-hover`, `bg-brand-deep`.
+				// `brand-text-on` is the legacy name of `on-brand`.
 				brand: {
 					DEFAULT: 'rgb(var(--brand) / <alpha-value>)',
 					hover: 'rgb(var(--brand-hover) / <alpha-value>)',
@@ -61,30 +62,42 @@ export default {
 				surface: 'rgb(var(--bg-surface) / <alpha-value>)',
 				'surface-2': 'rgb(var(--bg-surface-2) / <alpha-value>)',
 				'surface-3': 'rgb(var(--bg-surface-3) / <alpha-value>)',
-				// V4 action color (primary CTAs)
-				action: {
-					DEFAULT: 'rgb(var(--action) / <alpha-value>)',
-					hover: 'rgb(var(--action-hover) / <alpha-value>)',
+				// Text on cyan
+				'on-brand': 'rgb(var(--on-brand) / <alpha-value>)',
+				// Primary button (white): `bg-primary-btn`, `text-primary-btn-fg`, `hover:bg-primary-btn-hover`
+				'primary-btn': {
+					DEFAULT: 'rgb(var(--primary-btn-bg) / <alpha-value>)',
+					fg: 'rgb(var(--primary-btn-fg) / <alpha-value>)',
+					hover: 'rgb(var(--primary-btn-hover) / <alpha-value>)',
 				},
-				// V4 gold (top-level for `text-gold`, `bg-gold`). Reserved for Builder Fees column.
+				// Semantic: `text-up` / `text-down` (long, buy / short, sell), `text-warning`, `text-error`
+				up: 'rgb(var(--up) / <alpha-value>)',
+				down: 'rgb(var(--down) / <alpha-value>)',
+				warning: 'rgb(var(--warning) / <alpha-value>)',
+				error: 'rgb(var(--error) / <alpha-value>)',
+				// Chart series 1..5: `bg-series-1`
+				'series-1': 'rgb(var(--series-1) / <alpha-value>)',
+				'series-2': 'rgb(var(--series-2) / <alpha-value>)',
+				'series-3': 'rgb(var(--series-3) / <alpha-value>)',
+				'series-4': 'rgb(var(--series-4) / <alpha-value>)',
+				'series-5': 'rgb(var(--series-5) / <alpha-value>)',
+				// Legacy V4 names, aliases of v2 values (see globals.css). They go away
+				// with the last page that uses them: do not use them in new code.
 				gold: 'rgb(var(--gold) / <alpha-value>)',
-				// V4 semantic
 				success: 'rgb(var(--success) / <alpha-value>)',
 				danger: 'rgb(var(--danger) / <alpha-value>)',
-				warning: 'rgb(var(--warning) / <alpha-value>)',
-				// V4 semantic text colors (CSS vars — light mode swap later)
-				'text-primary': 'rgb(var(--text-primary) / <alpha-value>)',     // #E8EAED
-				'text-secondary': 'rgb(var(--text-secondary) / <alpha-value>)', // #9CA3AF
-				'text-tertiary': 'rgb(var(--text-tertiary) / <alpha-value>)',   // #6B7280
-				// V4 border (whisper navy — opaque, replaces V2 white/5)
-				'border-subtle': 'rgb(var(--border-subtle) / <alpha-value>)',
-				// V4 borders (whisper navy palette) — `border-border-default`, `border-border-strong`
 				'border-default': 'rgb(var(--border-default) / <alpha-value>)',
+				// Semantic text colors
+				'text-primary': 'rgb(var(--text-primary) / <alpha-value>)',
+				'text-secondary': 'rgb(var(--text-secondary) / <alpha-value>)',
+				'text-tertiary': 'rgb(var(--text-tertiary) / <alpha-value>)',
+				// Borders: `border-border-subtle`, `border-border-strong`
+				'border-subtle': 'rgb(var(--border-subtle) / <alpha-value>)',
 				'border-strong': 'rgb(var(--border-strong) / <alpha-value>)',
-				// shadcn/ui compatibility — Phase 1 aliased to V4 tokens by role.
+				// shadcn/ui compatibility, aliased to the tokens above by role.
 				primary: {
 					DEFAULT: 'rgb(var(--brand) / <alpha-value>)',
-					foreground: '#051728', // navy text on cyan
+					foreground: 'rgb(var(--on-brand) / <alpha-value>)',
 				},
 				secondary: {
 					DEFAULT: 'rgb(var(--bg-surface) / <alpha-value>)',
@@ -92,7 +105,8 @@ export default {
 				},
 				destructive: {
 					DEFAULT: 'rgb(var(--danger) / <alpha-value>)',
-					foreground: '#ffffff',
+					// Dark text: white on the v2 coral is 3.3:1, dark is 5.7:1.
+					foreground: 'rgb(var(--on-brand) / <alpha-value>)',
 				},
 				muted: {
 					DEFAULT: 'rgb(var(--bg-surface-2) / <alpha-value>)',
@@ -100,7 +114,7 @@ export default {
 				},
 				accent: {
 					DEFAULT: 'rgb(var(--brand) / <alpha-value>)',
-					foreground: '#051728', // navy text on cyan
+					foreground: 'rgb(var(--on-brand) / <alpha-value>)',
 				},
 				card: {
 					DEFAULT: 'rgb(var(--bg-surface) / <alpha-value>)',
@@ -121,6 +135,9 @@ export default {
 			 */
 			borderRadius: {
 				'2xl': '8px',
+				// New folders (components/socle, components/sections): panels and controls.
+				panel: 'var(--radius-panel)',
+				control: 'var(--radius-control)',
 			},
 		}
 	}

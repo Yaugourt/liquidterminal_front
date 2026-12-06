@@ -63,7 +63,7 @@ export function DeleteConfirmDialog({
           <Button
             onClick={onConfirm}
             disabled={isLoading}
-            className="bg-danger text-white hover:bg-danger/90"
+            className="bg-danger text-on-brand hover:bg-danger/90"
           >
             {isLoading ? "Deleting..." : confirmLabel}
           </Button>

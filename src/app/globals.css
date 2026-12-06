@@ -15,7 +15,7 @@
      * SSOT — must match tailwind.config.ts brand colors and chartTheme.ts.
      */
     --brand-accent-rgb: 131 233 255;  /* #83E9FF */
-    --brand-gold-rgb: 249 227 112;    /* #f9e370 */
+    --brand-gold-rgb: 107 175 250;    /* #6baffa, legacy alias of series-1 */
     --brand-success-rgb: 0 255 136;   /* #00ff88 */
     --brand-error-rgb: 239 68 68;     /* #ef4444 */
     --chart-up-rgb: 16 185 129;       /* emerald #10b981 */
@@ -23,68 +23,134 @@
     --chart-violet-rgb: 167 139 250;  /* #a78bfa */
 
     /*
-     * ===== V4 Design System tokens (dark mode) =====
-     * Format: "R G B" triplets, consumed via `rgb(var(--x) / <alpha-value>)` in tailwind.
-     * Light mode swap will redefine these under [data-theme="light"] (Phase 2 future).
-     * Live alongside V2 brand-* tokens during the V4 rollout.
+     * ===== Design tokens v2 (dark) =====
+     * Format: "R G B" triplets, consumed via `rgb(var(--x) / <alpha-value>)` in Tailwind.
+     * Source of truth: the validated mockup (ref v5) and docs "socle" brick 1.
+     * Light mode does not exist; the Report mode uses the paper register below.
      */
 
-    /* Surfaces (V4 whisper navy signature) */
-    --bg-base: 8 16 26;           /* #08101A — blue-navy depth, matches brand cyan */
-    --bg-surface: 15 20 33;       /* #0F1421 — the whisper navy V4 signature */
-    --bg-surface-2: 20 27 42;     /* #141B2A */
-    --bg-surface-3: 28 36 54;     /* #1C2436 */
+    /* Surfaces */
+    --bg-base: 8 16 26;           /* #08101a */
+    --bg-surface: 14 23 34;       /* #0e1722 */
+    --bg-surface-2: 20 30 42;     /* #141e2a */
+    --bg-surface-3: 26 37 50;     /* #1a2532 */
 
-    /* Borders */
-    --border-subtle: 30 37 53;    /* #1E2535 — opaque whisper navy (replaces V2 white/5) */
-    --border-default: 44 53 74;   /* #2C354A */
-    --border-strong: 61 71 96;    /* #3D4760 */
+    /* Borders: v2 has two weights only */
+    --border-subtle: 35 47 62;    /* #232f3e */
+    --border-strong: 98 112 129;  /* #627081 */
 
     /* Text */
-    --text-primary: 232 234 237;  /* #E8EAED */
-    --text-secondary: 156 163 175;/* #9CA3AF */
-    --text-tertiary: 107 114 128; /* #6B7280 */
+    --text-primary: 232 234 237;  /* #e8eaed */
+    --text-secondary: 172 189 207;/* #acbdcf */
+    --text-tertiary: 141 157 175; /* #8d9daf */
 
-    /* Brand cyan signature */
-    --brand: 131 233 255;         /* #83E9FF */
-    --brand-hover: 168 240 255;   /* #A8F0FF */
-    --brand-deep: 22 146 173;     /* #1692AD */
-    --brand-text-on: 5 23 40;     /* #051728 — navy on cyan */
+    /* Cyan: live data, selection, focus */
+    --brand: 131 233 255;         /* #83e9ff */
+    --brand-hover: 168 240 255;   /* #a8f0ff */
+    --brand-deep: 0 115 133;      /* #007385 */
+    --on-brand: 8 16 26;          /* #08101a, text on cyan */
 
-    /* Action (primary CTAs) */
-    --action: 22 146 173;         /* #1692AD */
-    --action-hover: 31 168 196;   /* #1FA8C4 */
-
-    /* Gold — reserved for Builder Fees column (signature) */
-    --gold: 249 227 112;          /* #F9E370 */
+    /* Primary button: white, as in the validated mockup. Cyan stays for live, selection, focus. */
+    --primary-btn-bg: 232 234 237;    /* #e8eaed */
+    --primary-btn-fg: 8 16 26;        /* #08101a */
+    --primary-btn-hover: 255 255 255; /* #ffffff */
 
     /* Semantic */
-    --success: 31 181 142;        /* #1FB58E — teal-leaning, harmonized with brand cyan */
-    --danger: 229 62 62;          /* #E53E3E */
-    --warning: 245 158 11;        /* #F59E0B */
+    --up: 110 239 160;            /* #6eefa0 */
+    --down: 229 101 77;           /* #e5654d */
+    --warning: 255 213 128;       /* #ffd580 */
+    --error: 229 101 77;          /* #e5654d */
+
+    /* Chart series (v2). Existing charts keep chartPalette.multiSeries for now. */
+    --series-1: 107 175 250;      /* #6baffa */
+    --series-2: 120 133 248;      /* #7885f8 */
+    --series-3: 195 105 204;      /* #c369cc */
+    --series-4: 247 185 0;        /* #f7b900 */
+    --series-5: 132 141 152;      /* #848d98 */
 
     /*
-     * Composite tokens (spec §2.1 / §5.5) — full color/shadow values, NOT
-     * "R G B" triplets. Consumed directly via arbitrary values, e.g.
-     * `bg-[--brand-bg]`, `shadow-[--shadow-md]`. Light mode swap is out of scope.
+     * Composite tokens (full color/shadow values, NOT "R G B" triplets).
+     * Consumed directly via arbitrary values, e.g. `bg-[--brand-bg]`.
      */
     --bg-overlay: rgba(8, 16, 26, 0.80);    /* modal/dialog scrim */
-    --text-disabled: #4B5563;
+    --text-disabled: #656d76;
 
     --brand-bg: rgba(131, 233, 255, 0.10);
     --brand-bg-strong: rgba(131, 233, 255, 0.20);
-    --brand-border: rgba(131, 233, 255, 0.30);
+    --brand-border: rgba(131, 233, 255, 0.35);
 
-    --success-bg: rgba(31, 181, 142, 0.12);
-    --danger-bg: rgba(229, 62, 62, 0.12);
-    --warning-bg: rgba(245, 158, 11, 0.12);
+    --success-bg: rgba(110, 239, 160, 0.12);
+    --danger-bg: rgba(229, 101, 77, 0.12);
+    --warning-bg: rgba(255, 213, 128, 0.12);
 
-    --gold-bg: rgba(249, 227, 112, 0.10);
-    --gold-border: rgba(249, 227, 112, 0.30);
+    --gold-bg: rgba(107, 175, 250, 0.10);
+    --gold-border: rgba(107, 175, 250, 0.30);
+
+    /* Shape and rhythm of the new folders (rounded-panel / rounded-control) */
+    --radius-panel: 4px;
+    --radius-control: 3px;
 
     --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.20);   /* dropdowns */
     --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.30);  /* tooltips, popovers */
     --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.40); /* modals */
+}
+
+/*
+ * Paper register: the Report mode is a sheet of paper set into the dark
+ * instrument. Same variable names, so every token-based class works inside it.
+ * Values come from the validated mockup sheet; the entries marked "derived"
+ * are not in the mockup: they are the dark-register colour darkened until it
+ * reads on paper (text 4.5:1, chart marks 3:1, checked in the PR).
+ */
+[data-register="paper"] {
+    --bg-base: 241 244 246;       /* #f1f4f6, the sheet */
+    --bg-surface: 241 244 246;    /* #f1f4f6 */
+    --bg-surface-2: 227 233 238;  /* #e3e9ee */
+    --bg-surface-3: 220 227 233;  /* #dce3e9 */
+    --border-subtle: 201 209 216; /* #c9d1d8 */
+    --border-strong: 141 153 166; /* #8d99a6 */
+    --text-primary: 8 16 26;      /* #08101a */
+    --text-secondary: 59 71 86;   /* #3b4756 */
+    --text-tertiary: 85 97 111;   /* #55616f */
+    --brand: 0 115 133;           /* #007385 */
+    --on-brand: 241 244 246;      /* derived: sheet colour on deep cyan */
+    --primary-btn-bg: 8 16 26;    /* derived: ink on the sheet, the dark register inverted */
+    --primary-btn-fg: 241 244 246;/* derived */
+    --primary-btn-hover: 31 42 55;/* derived: #1f2a37 */
+    --up: 4 119 65;               /* #047741 */
+    --down: 182 61 40;            /* #b63d28 */
+    --error: 182 61 40;           /* #b63d28 */
+    --warning: 138 90 0;          /* derived: #8a5a00 */
+    --series-1: 47 111 181;       /* #2f6fb5 */
+    --series-2: 74 86 214;        /* derived: #4a56d6 */
+    --series-3: 154 63 165;       /* derived: #9a3fa5 */
+    --series-4: 148 107 0;        /* derived: #946b00 */
+    --series-5: 95 105 117;       /* derived: #5f6975 */
+    --text-disabled: #8d99a6;
+    color: rgb(var(--text-primary));
+    background-color: rgb(var(--bg-base));
+}
+
+/*
+ * ===== Legacy aliases (V4 names) =====
+ * Kept only so pages not yet migrated still compile and render with v2
+ * values. They go away section by section: each alias is deleted in the pull
+ * request that migrates the last page using it. Do not use them in new code.
+ *   --border-default -> --border-strong   (v2 has no middle weight)
+ *   --gold           -> --series-1        (v2 dropped the fees colour)
+ *   --success        -> --up
+ *   --danger         -> --down
+ *   --brand-text-on  -> --on-brand
+ * Declared with the paper register too, so an alias resolves against the
+ * register it is used in (a var() is resolved where it is declared).
+ */
+:root,
+[data-register="paper"] {
+    --border-default: var(--border-strong);
+    --gold: var(--series-1);
+    --success: var(--up);
+    --danger: var(--down);
+    --brand-text-on: var(--on-brand);
 }
 
 @layer base {
@@ -100,7 +166,7 @@
         --sidebar-ring: 191 100% 76%;
     }
 
-    /* Inherit Geist down the tree (portals, third-party roots, etc.). */
+    /* Inherit the UI font (Inter) down the tree (portals, third-party roots, etc.). */
     html {
         @apply font-sans antialiased;
     }
@@ -197,12 +263,12 @@
     /* ===== V4 utility classes ===== */
 
     /**
-     * `.mono` — Geist Mono + tabular-nums for all numeric data in V4.
+     * `.mono`: JetBrains Mono + tabular-nums for all numeric data in V4.
      * Non-negotiable on Builders V4 (and on V4-migrated pages going forward).
      * Usage: <span className="mono">$182,541,344</span>
      */
     .mono {
-        font-family: var(--font-mono), 'Geist Mono', 'JetBrains Mono', 'SF Mono', Menlo, monospace;
+        font-family: var(--font-mono), 'JetBrains Mono', 'SF Mono', Menlo, monospace;
         font-variant-numeric: tabular-nums;
         letter-spacing: -0.01em;
     }
@@ -235,14 +301,15 @@
     }
 
     /**
-     * `.focus-ring` — the single visible focus treatment. Mandatory on any
-     * interactive element sitting on a liquid surface (§13): a cyan decoration
-     * behind a link makes the UA's default outline indistinguishable. Radius is
-     * left to the element so pills and cards keep their own shape.
+     * `.focus-ring`: the single visible focus treatment: a 2px cyan outline,
+     * 2px off the element. Mandatory on any interactive element sitting on a
+     * liquid surface (§13): a cyan decoration behind a link makes the UA's
+     * default outline indistinguishable. Radius is left to the element so
+     * pills and cards keep their own shape.
      */
     .focus-ring {
-        @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand
-               focus-visible:ring-offset-2 focus-visible:ring-offset-base;
+        @apply focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2
+               focus-visible:outline-brand;
     }
 
     /**
@@ -466,9 +533,9 @@ html {
 
 /* ─── USDH widget — Liquid Terminal theme ──────────────────────────── */
 
-/* Geist font — matches the rest of LT */
+/* UI font, matches the rest of LT */
 .usdh-widget {
-  font-family: var(--font-sans), Geist, ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-sans), Inter, ui-sans-serif, system-ui, sans-serif;
 }
 
 /* Subtle cyan glow on the swap CTA button */
