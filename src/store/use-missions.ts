@@ -5,7 +5,7 @@ import type { MissionId } from "@/services/missions/types";
 /**
  * Onboarding-missions store — client-side completion state.
  *
- * Same persistence pattern as `use-sidebar-preferences`: zustand `persist`
+ * Same persistence pattern as `use-sidebar-ui`: zustand `persist`
  * over localStorage via `createJSONStorage` (SSR-safe: the storage getter is
  * only invoked in the browser; consumers gate rendering on mount).
  *
@@ -85,7 +85,7 @@ export const useMissionsStore = create<MissionsState>()(
  *
  * ```ts
  * import { markMissionComplete } from "@/store/use-missions";
- * markMissionComplete("customize-sidebar");
+ * markMissionComplete("create-readlist");
  * ```
  */
 export function markMissionComplete(id: MissionId): void {

@@ -90,10 +90,10 @@ export const ONBOARDING_STEPS: OnboardingStep[] = [
   {
     id: "setup",
     kicker: "You're set",
-    title: "Set it up your way",
+    title: "Sign in for more",
     description:
-      "Customize the sidebar to match your workflow, and connect your wallet to unlock tracking, read lists and XP.",
+      "Connect your wallet to unlock wallet tracking, read lists and XP.",
     icon: Settings2,
-    bullets: ["Customize sidebar", "Connect wallet"],
+    bullets: ["Connect wallet", "Track wallets", "Read lists"],
   },
 ];

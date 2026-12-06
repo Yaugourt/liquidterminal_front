@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/common";
+import { MenuBlock } from "@/components/socle/demo/MenuBlock";
 import { TokensBlock } from "@/components/socle/demo/TokensBlock";
 
 // Internal demo of the redesign foundation: never indexed, absent from the
@@ -23,6 +24,7 @@ export default function SoclePage() {
     <div className="space-y-10">
       <PageHeader title="Socle" />
       <TokensBlock />
+      <MenuBlock />
     </div>
   );
 }

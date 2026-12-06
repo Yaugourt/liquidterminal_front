@@ -2,210 +2,98 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { AtSign, Heart, ChevronRight, Plus } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { Plus } from "lucide-react";
 import {
   sponsors,
   partners,
   featuredPromo,
   FUNDING_HREF,
-  type FundingAccent,
+  type Partner,
 } from "@/lib/funding-config";
 
 interface SponsorCardProps {
-  /** Collapsed 56px rail: render a single heart affordance instead of the card. */
-  collapsed: boolean;
-  /** Closes the mobile drawer on navigate, mirroring the nav links. */
+  /** Closes the mobile drawer on navigate, mirroring the menu links. */
   onNavigate?: () => void;
 }
 
-/** Monogram tile accent, kept in sync with the sidebar family accents. */
-const accentTile = (accent: FundingAccent = "brand"): string => {
-  if (accent === "gold") return "border-gold/30 bg-gold/10 text-gold hover:border-gold/50";
-  if (accent === "neutral")
-    return "border-border-default bg-surface-2 text-text-secondary hover:border-border-strong";
-  return "border-brand/30 bg-brand/10 text-brand hover:border-brand/50";
-};
+const TILE = "grid h-7 w-8 shrink-0 place-items-center overflow-hidden rounded-control bg-surface-3 text-[12px] font-semibold text-text-primary";
 
-/**
- * SponsorCard — the "Backed by" block that sits between the nav and the footer.
- * Config-driven from `funding-config.ts`: an empty `sponsors` list swaps the
- * featured slot for a "become the first sponsor" call to action, so the UI
- * never names a prospect that has not signed. `featuredPromo`, when set, takes
- * the slot for one of our own pages instead. Every other link routes to /funding.
- */
-export function SponsorCard({ collapsed, onNavigate }: SponsorCardProps) {
-  const featured = sponsors.find((s) => s.featured) ?? sponsors[0] ?? null;
-
-  // Collapsed rail: a single heart, same hover language as the nav rows.
-  if (collapsed) {
+/** A partner's logo tile. A placeholder link ("#" in the config) renders as a plain tile. */
+function PartnerTile({ partner }: { partner: Partner }) {
+  const face = partner.logo ? (
+    <Image src={partner.logo} alt="" width={32} height={28} className="h-full w-full object-cover" />
+  ) : (
+    partner.monogram
+  );
+  if (partner.href === "#") {
     return (
-      <div className="border-t border-border-subtle py-2 flex justify-center">
-        <Link
-          href={FUNDING_HREF}
-          onClick={onNavigate}
-          aria-label="Support Liquid Terminal"
-          title="Support Liquid Terminal"
-          className="p-2 rounded-md text-text-tertiary hover:bg-surface-2 hover:text-brand transition-colors"
-        >
-          <Heart className="w-4 h-4" />
-        </Link>
-      </div>
+      <span title={partner.name} aria-label={partner.name} role="img" className={TILE}>
+        {face}
+      </span>
     );
   }
+  return (
+    <a
+      href={partner.href}
+      target="_blank"
+      rel="noopener noreferrer"
+      title={partner.name}
+      aria-label={partner.name}
+      className={`focus-ring ${TILE} transition-colors hover:bg-surface-2`}
+    >
+      {face}
+    </a>
+  );
+}
+
+/**
+ * The partners block at the foot of the menu, outside the scrolling zone so it
+ * is visible on every page. Config-driven from `funding-config.ts`: logo tiles
+ * of the partners, then one offer line (our own promo, else the featured
+ * sponsor, else a call to become a partner). The "+" tile leads to /funding,
+ * where sponsors, partners and donations are listed. On the 64 px rail the
+ * tiles stack and the sentences go.
+ */
+export function SponsorCard({ onNavigate }: SponsorCardProps) {
+  const featured = sponsors.find((s) => s.featured) ?? sponsors[0] ?? null;
 
   return (
-    <div className="border-t border-border-subtle px-2.5 py-2.5 space-y-2">
-      {/* Header row: label + sponsor CTA */}
-      <div className="flex items-center justify-between px-0.5">
-        <span className="flex items-center gap-1.5 text-[10px] uppercase tracking-[0.1em] font-semibold text-text-tertiary">
-          <Heart className="w-3 h-3 text-brand" fill="currentColor" />
-          {featuredPromo ? "Featured" : "Backed by"}
-        </span>
+    <section
+      aria-label="Partners"
+      className="mt-2 shrink-0 rounded-panel bg-surface p-3 rail:rounded-none rail:border-t rail:border-border-subtle rail:bg-transparent rail:px-0 rail:py-2"
+    >
+      <p className="text-[12px] leading-4 text-text-secondary rail:hidden">Paid for by partners</p>
+      <div className="my-2 flex flex-wrap gap-1 rail:my-0 rail:flex-col rail:items-center">
+        {partners.map((partner) => (
+          <PartnerTile key={partner.name} partner={partner} />
+        ))}
         <Link
           href={FUNDING_HREF}
           onClick={onNavigate}
-          className="flex items-center gap-0.5 text-[11px] font-semibold text-brand hover:text-brand-hover transition-colors"
+          title="Support Liquid Terminal"
+          aria-label="Support Liquid Terminal: sponsors, partners and donations"
+          className={`focus-ring ${TILE} text-text-secondary transition-colors hover:bg-surface-2 hover:text-text-primary`}
         >
-          Sponsor
-          <ChevronRight className="w-3 h-3" />
+          <Plus className="h-4 w-4" />
         </Link>
       </div>
-
-      {/* Featured slot: our promo, a real sponsor, or the "be first" CTA when none signed */}
-      {featuredPromo ? (
-        <Link
-          href={featuredPromo.href}
-          onClick={onNavigate}
-          className="group relative flex items-center gap-2.5 rounded-lg border border-brand/30 bg-brand/[0.06] px-2.5 py-2 overflow-hidden hover:border-brand/50 transition-colors"
-        >
-          <span
-            aria-hidden
-            className="absolute inset-0 opacity-70 pointer-events-none"
-            style={{
-              background:
-                "radial-gradient(120px 60px at 14% 50%, rgba(131,233,255,0.16), transparent 70%)",
-            }}
-          />
-          <span className="relative w-9 h-9 rounded-md bg-surface-2 border border-brand/25 grid place-items-center shrink-0">
-            {featuredPromo.logo ? (
-              <Image src={featuredPromo.logo} alt="" width={28} height={28} className="w-7 h-7" />
-            ) : (
-              <AtSign className="w-4 h-4 text-brand" />
-            )}
-          </span>
-          <span className="relative min-w-0 flex-1">
-            <span className="block text-[12.5px] font-semibold text-text-primary truncate">
-              {featuredPromo.name}
-            </span>
-            <span className="block text-[10.5px] text-gold truncate">
-              {featuredPromo.tagline}
-            </span>
-          </span>
-          <span className="relative shrink-0 text-[8px] uppercase tracking-[0.08em] font-semibold text-brand/80">
-            {featuredPromo.badge}
-          </span>
-        </Link>
-      ) : featured ? (
-        <Link
-          href={featured.href}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="group relative flex items-center gap-2.5 rounded-lg border border-brand/30 bg-brand/[0.06] px-2.5 py-2 overflow-hidden hover:border-brand/50 transition-colors"
-        >
-          {/* Soft brand glow behind the tile */}
-          <span
-            aria-hidden
-            className="absolute inset-0 opacity-70 pointer-events-none"
-            style={{
-              background:
-                "radial-gradient(120px 60px at 14% 50%, rgba(131,233,255,0.16), transparent 70%)",
-            }}
-          />
-          <span className="relative w-9 h-9 rounded-md bg-surface-2 border border-brand/25 grid place-items-center shrink-0 overflow-hidden">
-            {featured.logo ? (
-              <Image src={featured.logo} alt="" width={36} height={36} className="object-cover" />
-            ) : (
-              <span className="text-[11px] font-bold text-brand">{featured.monogram}</span>
-            )}
-          </span>
-          <span className="relative min-w-0 flex-1">
-            <span className="block text-[12.5px] font-semibold text-text-primary truncate">
-              {featured.name}
-            </span>
-            <span className="block text-[10.5px] text-text-tertiary truncate">
-              {featured.tagline}
-            </span>
-          </span>
-          <span className="relative shrink-0 text-[8px] uppercase tracking-[0.08em] font-semibold text-brand/80">
-            Featured
-          </span>
-        </Link>
-      ) : (
-        <Link
-          href={FUNDING_HREF}
-          onClick={onNavigate}
-          className="group flex items-center gap-2.5 rounded-lg border border-dashed border-brand/30 bg-brand/[0.04] px-2.5 py-2 hover:bg-brand/[0.08] transition-colors"
-        >
-          <span className="w-9 h-9 rounded-md border border-dashed border-brand/30 grid place-items-center shrink-0">
-            <Plus className="w-4 h-4 text-brand" />
-          </span>
-          <span className="min-w-0">
-            <span className="block text-[12px] font-semibold text-text-primary">
-              Become the first sponsor
-            </span>
-            <span className="block text-[10.5px] text-text-tertiary">
-              Featured slot, every page
-            </span>
-          </span>
-        </Link>
-      )}
-
-      {/* Partners row */}
-      {partners.length > 0 && (
-        <div className="flex items-center gap-1.5 pt-0.5">
-          <span className="text-[10px] text-text-tertiary mr-0.5">Partners</span>
-          {partners.map((p) => (
-            <a
-              key={p.name}
-              href={p.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              title={p.name}
-              aria-label={p.name}
-              className={cn(
-                "w-6 h-6 rounded-full grid place-items-center overflow-hidden text-[8.5px] font-bold border transition-colors",
-                accentTile(p.accent)
-              )}
-            >
-              {p.logo ? (
-                <Image src={p.logo} alt="" width={24} height={24} className="w-full h-full object-cover" />
-              ) : (
-                p.monogram
-              )}
-            </a>
-          ))}
-          <Link
-            href={FUNDING_HREF}
-            onClick={onNavigate}
-            title="All partners"
-            aria-label="All partners"
-            className="w-6 h-6 rounded-full grid place-items-center border border-border-default text-text-tertiary hover:text-text-primary hover:border-border-strong transition-colors"
-          >
-            <Plus className="w-3 h-3" />
+      <div className="text-[13px] leading-5 text-text-primary rail:hidden">
+        {featuredPromo ? (
+          <Link href={featuredPromo.href} onClick={onNavigate} className="focus-ring flex flex-wrap gap-x-1 rounded-control">
+            <b className="font-semibold">{featuredPromo.name}</b>
+            <span>{featuredPromo.tagline}</span>
           </Link>
-        </div>
-      )}
-
-      {/* Donor call to action */}
-      <Link
-        href={FUNDING_HREF}
-        onClick={onNavigate}
-        className="flex items-center justify-center gap-2 rounded-lg border border-dashed border-border-default px-2.5 py-2 text-[12px] font-medium text-text-secondary hover:text-gold hover:border-gold/40 transition-colors"
-      >
-        <Heart className="w-3.5 h-3.5 text-gold" />
-        Support the terminal
-      </Link>
-    </div>
+        ) : featured ? (
+          <a href={featured.href} target="_blank" rel="noopener noreferrer" className="focus-ring flex flex-wrap gap-x-1 rounded-control">
+            <b className="font-semibold">{featured.name}</b>
+            <span>{featured.tagline}</span>
+          </a>
+        ) : (
+          <Link href={FUNDING_HREF} onClick={onNavigate} className="focus-ring rounded-control font-semibold">
+            Become a partner
+          </Link>
+        )}
+      </div>
+    </section>
   );
 }
