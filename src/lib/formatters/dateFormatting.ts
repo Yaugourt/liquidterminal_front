@@ -36,6 +36,21 @@ export function formatDuration(seconds: number): string {
   return `${(seconds / 86400).toFixed(1)}d`;
 }
 
+/**
+ * The time a figure was read, always in UTC, whatever the visitor's date
+ * setting: one format for the whole redesign.
+ * - `clock`: `09:43:25 UTC`, the top bar ("updated ...").
+ * - `stamp`: `21 Nov 09:43 UTC`, the foot of a panel and the Report.
+ */
+export function formatReadTime(date: Date | string | number, style: 'clock' | 'stamp'): string {
+  const d = new Date(date);
+  if (isNaN(d.getTime())) return 'n/a';
+  const pad = (n: number) => n.toString().padStart(2, '0');
+  const hm = `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`;
+  if (style === 'clock') return `${hm}:${pad(d.getUTCSeconds())} UTC`;
+  return `${d.getUTCDate()} ${MONTHS_SHORT[d.getUTCMonth()]} ${hm} UTC`;
+}
+
 export function formatDate(date: Date | string | number, format: DateFormatType): string {
   const dateObj = new Date(date);
   
