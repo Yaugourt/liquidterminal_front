@@ -7,7 +7,7 @@ import { Panel } from "../Panel";
 import { PanelRow } from "../PanelRow";
 import type { PanelStatus } from "../panel-state";
 import { RankBar } from "../RankBar";
-import { DemoBell, DemoCapture } from "./OverviewPanels";
+import { DemoBell } from "./OverviewPanels";
 import { DEMO_CATEGORIES, DEMO_READ_AT, DEMO_SOURCE } from "./panel-demo-data";
 
 const STATES: ReadonlyArray<{ status: PanelStatus; label: string }> = [
@@ -56,7 +56,6 @@ export function StateGallery() {
             status={status}
             onRetry={() => undefined}
             bell={<DemoBell />}
-            capture={<DemoCapture />}
             figures={
               <Figures>
                 <Figure label="Outside crypto" value="$6.30B" sub="33% of volume" />

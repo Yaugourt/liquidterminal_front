@@ -3,6 +3,7 @@
 import { createContext, useContext, useMemo, type ReactNode } from "react";
 import { formatReadTime } from "@/lib/formatters/dateFormatting";
 import { cn } from "@/lib/utils";
+import { CaptureButton, type CaptureOptions } from "./capture/CaptureButton";
 import { DoorLink, type DoorTarget } from "./DoorLink";
 import { WarnIcon } from "./panel-icons";
 import type { PanelStatus } from "./panel-state";
@@ -20,8 +21,12 @@ export interface PanelProps {
   control?: ReactNode;
   /** The alert bell of the head (a later change fills it). Omit when nothing here can be alerted. */
   bell?: ReactNode;
-  /** The Capture button of the head (a later change fills it). */
-  capture?: ReactNode;
+  /**
+   * The Capture button of the head: on by default, `false` removes it. The options name the
+   * download file, give the sentence that goes in the image (never on screen), and an optional
+   * server tile (`/api/tile/*`) used when the browser cannot draw the image.
+   */
+  capture?: false | CaptureOptions;
   /** The key figures under the head: a `Figures` row. */
   figures?: ReactNode;
   /** The drawing: a table, a chart, a list. Rendered hidden while the panel loads, to keep its final height. */
@@ -117,7 +122,7 @@ export function Panel({
   suffix,
   control,
   bell,
-  capture,
+  capture = {},
   figures,
   children,
   flush = false,
@@ -163,11 +168,11 @@ export function Panel({
             </div>
           )}
           {bell}
-          {capture}
+          {capture !== false && <CaptureButton {...capture} />}
         </header>
 
         {figures && (
-          <div className={cn("relative px-[var(--pin)] pt-4 max-[760px]:pt-3", status === "stale" && "opacity-70")}>
+          <div data-panel-figures className={cn("relative px-[var(--pin)] pt-4 max-[760px]:pt-3", status === "stale" && "opacity-70")}>
             <div className={cn("contents", covered && "invisible")} inert={covered} aria-hidden={covered || undefined}>
               {figures}
             </div>
@@ -189,7 +194,7 @@ export function Panel({
         </div>
 
         {(legend || door) && (
-          <div className={cn("flex flex-wrap items-center gap-x-4 gap-y-1 px-[var(--pin)] pb-4 text-[12px] leading-4 text-text-secondary", covered && "invisible", status === "stale" && "opacity-70")}>
+          <div data-panel-legend className={cn("flex flex-wrap items-center gap-x-4 gap-y-1 px-[var(--pin)] pb-4 text-[12px] leading-4 text-text-secondary", covered && "invisible", status === "stale" && "opacity-70")}>
             {legend}
             {door && <DoorLink {...door} className="ml-auto" />}
           </div>

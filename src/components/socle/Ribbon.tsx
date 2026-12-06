@@ -12,6 +12,8 @@ import { SplitBar, type SplitPart } from "./SplitBar";
 export function Ribbon({ children, count }: { children: ReactNode; count: number }) {
   return (
     <div
+      data-ribbon
+      data-cells={count}
       style={{ "--cells": count } as CSSProperties}
       className={cn(
         "mt-1 grid grid-cols-[repeat(var(--cells),minmax(0,1fr))]",

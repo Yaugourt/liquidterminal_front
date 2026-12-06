@@ -16,8 +16,8 @@ import { DataTable, type DataTableColumn } from "../DataTable";
 import { Figure, Figures } from "../Figure";
 import { Legend } from "../Legend";
 import { MarketName } from "../DexTag";
-import { BellIcon, CameraIcon } from "../panel-icons";
-import { Panel, usePanelContext } from "../Panel";
+import { BellIcon } from "../panel-icons";
+import { Panel } from "../Panel";
 import type { PanelStatus } from "../panel-state";
 import { PanelSegment } from "../PanelSegment";
 import { PanelRow } from "../PanelRow";
@@ -44,12 +44,6 @@ import {
 /** Stand-in of the alert bell: the real one arrives with the alerts. Same size and place. */
 export function DemoBell() {
   return <PanelToolButton label="Create an alert" icon={<BellIcon />} />;
-}
-
-/** Stand-in of the Capture button: the real one arrives with the Capture. Disabled while the panel shows no data, like the real one. */
-export function DemoCapture() {
-  const panel = usePanelContext();
-  return <PanelToolButton label="Capture this panel" icon={<CameraIcon />} text="Capture" disabled={!panel?.showsData} />;
 }
 
 interface OverviewPanelsProps {
@@ -91,13 +85,13 @@ function marketColumns(measure: "volume" | "openInterest"): DataTableColumn<Demo
     { id: "bar", header: "", width: "minmax(64px,2fr)", cell: (m) => <BarCell segments={[{ value: m[measure], tone: tone(m.id) }]} max={max} /> },
     { id: "volume", header: "24h volume", width: "84px", numeric: true, sortValue: (m) => m.volume, cell: (m) => formatUsdFigure(m.volume) },
     { id: "oi", header: "Open interest", width: "92px", numeric: true, sortValue: (m) => m.openInterest, cell: (m) => formatUsdFigure(m.openInterest) },
-    { id: "cap", header: "Cap used", width: "76px", numeric: true, sortValue: (m) => m.capUsed, cell: (m) => (m.capUsed == null ? null : formatShare(m.capUsed, 1)) },
+    { id: "cap", captureHide: true, header: "Cap used", width: "76px", numeric: true, sortValue: (m) => m.capUsed, cell: (m) => (m.capUsed == null ? null : formatShare(m.capUsed, 1)) },
     { id: "price", header: "Price", width: "84px", numeric: true, sortValue: (m) => m.price, cell: (m) => formatMarketPrice(m.price) },
     { id: "change", header: "24h", width: "72px", numeric: true, sortValue: (m) => m.change24h, cell: (m) => change(m.change24h) },
     { id: "spark", header: "7d", width: "48px", cell: (m) => <Spark values={DEMO_SPARKS[m.id]} label={`${m.id} 7 day price`} /> },
     { id: "funding", header: "Funding · yr", width: "88px", numeric: true, sortValue: (m) => m.funding, cell: (m) => formatFundingYear(m.funding) },
-    { id: "premium", header: "Premium · bp", width: "92px", numeric: true, sortValue: (m) => m.premium, cell: (m) => formatBasisPoints(m.premium) },
-    { id: "leverage", header: "Max lev.", width: "64px", numeric: true, sortValue: (m) => m.maxLeverage, cell: (m) => `${m.maxLeverage}x` },
+    { id: "premium", captureHide: true, header: "Premium · bp", width: "92px", numeric: true, sortValue: (m) => m.premium, cell: (m) => formatBasisPoints(m.premium) },
+    { id: "leverage", captureHide: true, header: "Max lev.", width: "64px", numeric: true, sortValue: (m) => m.maxLeverage, cell: (m) => `${m.maxLeverage}x` },
   ];
 }
 
@@ -109,13 +103,13 @@ function marketColumns(measure: "volume" | "openInterest"): DataTableColumn<Demo
  */
 export function OverviewPanels({ statusOf, onRetry }: OverviewPanelsProps) {
   const [measure, setMeasure] = useState<"volume" | "openInterest">("volume");
-  const common = (index: number) => ({ source: DEMO_SOURCE, readAt: DEMO_READ_AT, status: statusOf(index), onRetry, capture: <DemoCapture /> });
+  const common = (index: number) => ({ source: DEMO_SOURCE, readAt: DEMO_READ_AT, status: statusOf(index), onRetry });
   const door = (label: string) => ({ label, href: "/socle" });
 
   return (
     <div className="flex flex-col gap-[var(--page-gut)]">
       <PanelRow variant="full">
-        <Panel id="demo-ribbon" title="Perps at a glance" suffix="24h" flush skeleton="kpis" {...common(0)}>
+        <Panel id="demo-ribbon" title="Perps at a glance" suffix="24h" flush skeleton="kpis" capture={{ claim: "Demo data: a day of perpetuals in five figures.", filename: "perps-at-a-glance" }} {...common(0)}>
           <Ribbon count={5}>
             <RibbonCell
               label="Volume"
@@ -219,6 +213,7 @@ export function OverviewPanels({ statusOf, onRetry }: OverviewPanelsProps) {
           id="demo-largest"
           title="Largest markets"
           suffix="24h"
+          capture={{ claim: "Demo data: the markets that traded the most, native and HIP-3.", filename: "largest-markets" }}
           control={
             <PanelSegment
               label="Measure"
