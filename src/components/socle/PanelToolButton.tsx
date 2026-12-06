@@ -1,7 +1,7 @@
-import type { ButtonHTMLAttributes, ReactNode } from "react";
+import type { ComponentPropsWithRef, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
-interface PanelToolButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children"> {
+interface PanelToolButtonProps extends Omit<ComponentPropsWithRef<"button">, "children"> {
   /** Accessible name. Required: on a phone the label is hidden and only the icon is left. */
   label: string;
   icon: ReactNode;

@@ -23,6 +23,8 @@ export interface DataTableColumn<T> {
   sortValue?: (row: T) => number | string | null;
   /** First direction when the column is chosen. Default: numbers high to low, text A to Z. */
   firstDirection?: "asc" | "desc";
+  /** Left out of the Capture image, which holds 8 columns at most (the first 8 not hidden are kept). */
+  captureHide?: boolean;
 }
 
 export interface DataTableSort {
@@ -42,6 +44,8 @@ interface DataTableProps<T> {
   defaultSort?: DataTableSort;
   /** Rows shown before "Show all". Absent: every row. */
   pageSize?: number;
+  /** Rows the Capture image keeps, in the order on screen (the current sort). Default 10. */
+  captureRows?: number;
   /** A row to draw in the quiet ink (a halted market). */
   isDimmed?: (row: T) => boolean;
   /** Said in place of the rows when there are none. */
@@ -69,7 +73,7 @@ function compare(a: number | string, b: number | string): number {
  * `sortValue` sorts on its heading; with `pageSize` the table shows that many
  * rows, then "Show all".
  */
-export function DataTable<T>({ caption, columns, rows, rowId, rowHeight = 32, defaultSort, pageSize, isDimmed, emptyLabel = "No match", className }: DataTableProps<T>) {
+export function DataTable<T>({ caption, columns, rows, rowId, rowHeight = 32, defaultSort, pageSize, captureRows = 10, isDimmed, emptyLabel = "No match", className }: DataTableProps<T>) {
   const [sort, setSort] = useState<DataTableSort | null>(defaultSort ?? null);
   const [showAll, setShowAll] = useState(false);
 
@@ -87,6 +91,9 @@ export function DataTable<T>({ caption, columns, rows, rowId, rowHeight = 32, de
       })
       .map((entry) => entry.row);
   }, [rows, columns, sort]);
+
+  // The columns the Capture image keeps: not hidden, 8 at most.
+  const captureKeep = columns.flatMap((c, index) => (c.captureHide ? [] : [index])).slice(0, 8);
 
   const limited = pageSize !== undefined && !showAll && sorted.length > pageSize;
   const shown = limited ? sorted.slice(0, pageSize) : sorted;
@@ -106,6 +113,9 @@ export function DataTable<T>({ caption, columns, rows, rowId, rowHeight = 32, de
         <div
           role="table"
           aria-label={caption}
+          data-capture-rows={captureRows}
+          data-capture-keep={captureKeep.join(",")}
+          data-capture-tracks={columns.map((c) => c.width).join("|")}
           style={{ gridTemplateColumns: columns.map((c) => c.width).join(" "), width: "100%", minWidth: "min-content", ["--rh" as string]: `${rowHeight}px` } as CSSProperties}
           className="grid items-center gap-x-3 text-sm leading-[18px]"
         >
@@ -128,7 +138,9 @@ export function DataTable<T>({ caption, columns, rows, rowId, rowHeight = 32, de
                       className={cn("focus-ring inline-flex h-4 items-center gap-[5px] rounded-[2px] hover:text-text-primary", active && "text-text-primary")}
                     >
                       {column.header}
-                      <SortIcon direction={direction} />
+                      <span data-capture-hide className="inline-flex">
+                        <SortIcon direction={direction} />
+                      </span>
                     </button>
                   ) : (
                     column.header
@@ -170,7 +182,7 @@ export function DataTable<T>({ caption, columns, rows, rowId, rowHeight = 32, de
         </div>
       </div>
       {pageSize !== undefined && sorted.length > pageSize && (
-        <p className="mt-3 flex flex-wrap items-center gap-3 text-[12px] leading-4 text-text-secondary">
+        <p data-capture-hide className="mt-3 flex flex-wrap items-center gap-3 text-[12px] leading-4 text-text-secondary">
           <span aria-live="polite">
             Showing {formatCount(shown.length)} of {formatCount(sorted.length)}
           </span>
