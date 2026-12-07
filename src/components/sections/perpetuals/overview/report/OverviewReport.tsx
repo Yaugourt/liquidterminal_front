@@ -82,12 +82,14 @@ export function OverviewReport({ overview, series }: { overview: PerpsOverview; 
     sources.push({ n: sources.length + 1, label: `${key}|${label}` });
     return sources.length;
   };
-  const stamp = (ms: number | null) => (ms === null ? "" : formatReadTime(ms, "stamp"));
-  const hl = () => sourceNumber("hl", `Hyperliquid info API, read ${stamp(overview.moves.readAt ?? overview.funding.readAt)}.`);
-  const dexer = () => sourceNumber("hd", `HypeDexer, read ${stamp(Math.min(...[overview.orderCost.readAt, overview.twapFlow.readAt, overview.largest.readAt].filter((v): v is number => v !== null)))}.`);
-  const liq = () => sourceNumber("lq", `Liquid Terminal liquidations database, read ${stamp(overview.liquidations.readAt)}.`);
-  const lines = () => sourceNumber("ln", `Hyperliquid hourly prices and funding, read ${stamp(series?.readAt.price ?? null)}.`);
-  const fee = () => sourceNumber("fe", `Liquid Terminal fee history, sampled from HypeDexer every hour, read ${stamp(overview.revenue.readAt)}.`);
+  // A source whose data carries no read time (the fee history written before the back recorded it) is named without one.
+  const readNote = (ms: number | null) => (ms === null || !Number.isFinite(ms) ? "" : `, read ${formatReadTime(ms, "stamp")}`);
+  const hl = () => sourceNumber("hl", `Hyperliquid info API${readNote(overview.moves.readAt ?? overview.funding.readAt)}.`);
+  const dexerReads = [overview.orderCost.readAt, overview.twapFlow.readAt, overview.largest.readAt].filter((v): v is number => v !== null);
+  const dexer = () => sourceNumber("hd", `HypeDexer${readNote(dexerReads.length > 0 ? Math.min(...dexerReads) : null)}.`);
+  const liq = () => sourceNumber("lq", `Liquid Terminal liquidations database${readNote(overview.liquidations.readAt)}.`);
+  const lines = () => sourceNumber("ln", `Hyperliquid hourly prices and funding${readNote(series?.readAt.price ?? null)}.`);
+  const fee = () => sourceNumber("fe", `Liquid Terminal fee history, sampled from HypeDexer every hour${readNote(overview.revenue.readAt)}.`);
 
   const ribbon = overview.ribbon.data;
   const largest = overview.largest.data;

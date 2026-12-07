@@ -39,6 +39,9 @@ export function daySlots(block: RevenueBlock): { slots: DaySlot[]; byDay: Readon
  * days (a day window), from our own hourly samples. These are fees paid, not revenue to the protocol or to
  * holders: the title and the legend say what they are, the rolling and the daily figures are never mixed.
  */
+/** A figure the source did not give is shown as a dash, never left blank and never written as zero. */
+const ABSENT = "n/a";
+
 export function RevenuePanel({ read }: { read: OverviewRead }) {
   const state = useBlockPanel(read, pick, { expected: EXPECTED, isEmpty });
   const block = read.data?.revenue.data ?? null;
@@ -57,9 +60,9 @@ export function RevenuePanel({ read }: { read: OverviewRead }) {
         block && (
           <Figures>
             <Figure label="Last 24 hours" value={formatUsdFigure(block.fees24hUsd)} sub="rolling window" />
-            <Figure label="Perps" value={formatUsdFigure(block.perpUsd)} size="sm" />
-            <Figure label="Spot" value={formatUsdFigure(block.spotUsd)} size="sm" />
-            <Figure label="HIP-3" value={formatUsdFigure(block.hip3Usd)} size="sm" />
+            <Figure label="Perps" value={formatUsdFigure(block.perpUsd, { fallback: ABSENT })} size="sm" />
+            <Figure label="Spot" value={formatUsdFigure(block.spotUsd, { fallback: ABSENT })} size="sm" />
+            <Figure label="HIP-3" value={formatUsdFigure(block.hip3Usd, { fallback: ABSENT })} size="sm" />
             <Figure label="Last 7 days" value={formatPct(block.vsPrev7d, { signed: true, decimals: 1 })} sub="vs the 7 before" size="sm" tone={block.vsPrev7d === null ? "neutral" : block.vsPrev7d > 0 ? "up" : block.vsPrev7d < 0 ? "down" : "neutral"} />
           </Figures>
         )
