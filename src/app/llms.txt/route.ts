@@ -1,4 +1,5 @@
 import { SITE_CONFIG } from "@/lib/site-config";
+import { publicRebuiltPages } from "@/lib/sidebar-config";
 import { CHAPTER_CATEGORY_MAP, slugify } from "@/components/wiki/hub/topics";
 
 export const revalidate = 3600;
@@ -13,6 +14,12 @@ export async function GET() {
   const chapters = Object.keys(CHAPTER_CATEGORY_MAP)
     .map((title) => `- [${title}](${base}/wiki/learn/${slugify(title)}): curated articles, docs and threads about ${title}`)
     .join("\n");
+
+  // Rebuilt sections that are public (the registry's `status: "v2"`); a `preview` section is not listed.
+  const rebuilt = publicRebuiltPages()
+    .map(({ section, tab }) => `- [${section.name}, ${tab.label}](${base}${tab.href})`)
+    .map((line) => `${line}\n`)
+    .join("");
 
   const body = `# Liquid Terminal
 
@@ -34,7 +41,7 @@ ${chapters}
 These pages are client-rendered dashboards; the numbers below them come from public APIs.
 
 - [Dashboard](${base}/dashboard): the whole ecosystem at a glance, with market, capital and ecosystem scopes
-- [Market overview](${base}/market): every venue on one page: volume, fees, open interest, stablecoins
+${rebuilt}- [Market overview](${base}/market): every venue on one page: volume, fees, open interest, stablecoins
 - [Spot market](${base}/market/spot): HIP-1 tokens, prices, 24h volume, marketcaps. Per-token pages at /market/spot/{TICKER}
 - [Perpetuals](${base}/market/perp): funding rates, open interest, volume. Per-market pages at /market/perp/{COIN}
 - [Perp DEXs (HIP-3)](${base}/market/perpdex): builder-deployed perp venues, their markets and open interest

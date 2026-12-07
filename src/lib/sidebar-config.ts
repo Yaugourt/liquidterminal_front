@@ -92,8 +92,21 @@ export interface NavSection extends TabGroup {
   id: SectionId;
   /** The decided address of the section, live once the section is rebuilt. */
   v2Href: string;
-  /** 'v2' once the section is rebuilt under its new address, 'legacy' while `href` still points at today's pages. */
-  status: 'legacy' | 'v2';
+  /**
+   * - `legacy`: only today's pages exist; the menu points at `href`.
+   * - `preview`: the rebuilt pages (`v2Tabs`) are built and answer a direct visit, but nothing
+   *   points at them: the menu still goes to `href`, the sitemap and llms.txt do not list them,
+   *   the pages are noindex, and today's pages keep their compact band.
+   * - `v2`: the section is rebuilt and public: the menu goes to `v2Href`, the tab bar is `v2Tabs`,
+   *   the pages are indexed and listed in the sitemap and llms.txt.
+   * Going public is this one word, `preview` to `v2`.
+   */
+  status: 'legacy' | 'preview' | 'v2';
+  /**
+   * The tab bar of the rebuilt section (a tab with `off` is decided but not built). Needed from
+   * `preview` on; `tabs` stays what today's pages are.
+   */
+  v2Tabs?: SectionTab[];
   /** Left out of the menu until a page exists. */
   hidden?: boolean;
 }
@@ -107,7 +120,17 @@ export interface NavSection extends TabGroup {
  */
 export const HL_SECTIONS: NavSection[] = [
   {
-    id: 'perpetuals', name: 'Perpetuals', href: '/market/perp', v2Href: '/perpetuals', status: 'legacy', IconComponent: PerpetualsIcon,
+    id: 'perpetuals', name: 'Perpetuals', href: '/market/perp', v2Href: '/perpetuals', status: 'preview', IconComponent: PerpetualsIcon,
+    v2Tabs: [
+      { label: 'Overview', href: '/perpetuals' },
+      { label: 'Markets', href: '/perpetuals/markets', off: true },
+      { label: 'Funding', href: '/perpetuals/funding', off: true },
+      { label: 'Open interest', href: '/perpetuals/open-interest', off: true },
+      { label: 'Liquidations', href: '/perpetuals/liquidations', off: true },
+      { label: 'Order flow', href: '/perpetuals/order-flow', off: true },
+      { label: 'Liquidity', href: '/perpetuals/liquidity', off: true },
+      { label: 'Positioning', href: '/perpetuals/positioning', off: true },
+    ],
     tabs: [
       { label: 'Perps', href: '/market/perp' },
       { label: 'Trades', href: '/market/trades' },
@@ -229,19 +252,46 @@ const PAGE_GROUPS: Record<PageGroupId, TabGroup & { id: PageGroupId }> = {
 
 const pathIn = (pathname: string, href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
+/** True when the section's rebuilt pages are public: in the menu, indexed, in the sitemap and llms.txt. */
+export const isPublic = (section: NavSection): boolean => section.status === 'v2';
+
+/** The section as the visitor sees it in its rebuilt form: its name and landing, with the rebuilt tab bar. */
+export function rebuiltGroup(section: NavSection): TabGroup {
+  return { ...section, href: menuHref(section), tabs: section.v2Tabs ?? section.tabs };
+}
+
+/** The address of the menu row: today's pages until the section is public, then the decided address. */
+export const menuHref = (section: NavSection): string => (isPublic(section) ? section.v2Href : section.href);
+
 /**
  * The tab bar and tab a path belongs to: the tab with the longest matching
  * href across every section and page group, so /explorer/vaults lands in
  * Vaults, not in Explorer's /explorer. Tool pages belong to no bar (they carry
  * their own title), and neither do pages outside every tab (profile, funding,
  * Elysium).
+ *
+ * `rebuilt` is true when the path is a built page of a rebuilt section (a
+ * `v2Tabs` tab of a `preview` or `v2` section): it renders its own header band
+ * and is laid out flush. A rebuilt section's bar is its `v2Tabs`; the
+ * `tabs` of today's pages only count while the section is not public.
  */
-export function barForPath(pathname: string | null | undefined): { group: TabGroup; tab: SectionTab } | undefined {
+export function barForPath(pathname: string | null | undefined): { group: TabGroup; tab: SectionTab; rebuilt: boolean } | undefined {
   if (!pathname || toolForPath(pathname)) return undefined;
-  let hit: { group: TabGroup; tab: SectionTab } | undefined;
+  let hit: { group: TabGroup; tab: SectionTab; rebuilt: boolean } | undefined;
   for (const group of [...HL_SECTIONS, ...Object.values(PAGE_GROUPS)]) {
-    for (const tab of group.tabs) {
-      if (pathIn(pathname, tab.href) && (!hit || tab.href.length > hit.tab.href.length)) hit = { group, tab };
+    const section = 'status' in group ? (group as NavSection) : undefined;
+    const legacy = section && isPublic(section) && section.v2Tabs ? [] : group.tabs;
+    for (const tab of legacy) {
+      if (pathIn(pathname, tab.href) && (!hit || tab.href.length > hit.tab.href.length)) {
+        hit = { group, tab, rebuilt: section?.status === 'v2' };
+      }
+    }
+    if (section?.v2Tabs && section.status !== 'legacy') {
+      for (const tab of section.v2Tabs) {
+        if (!tab.off && pathIn(pathname, tab.href) && (!hit || tab.href.length > hit.tab.href.length)) {
+          hit = { group: rebuiltGroup(section), tab, rebuilt: true };
+        }
+      }
     }
   }
   return hit;
@@ -263,8 +313,14 @@ const FLUSH_DEMO_PATHS = ['/socle'];
 export function isFlushPath(pathname: string | null | undefined): boolean {
   if (!pathname) return false;
   if (FLUSH_DEMO_PATHS.some((path) => pathIn(pathname, path))) return true;
-  const hit = barForPath(pathname);
-  return !!hit && 'status' in hit.group && hit.group.status === 'v2';
+  return !!barForPath(pathname)?.rebuilt;
+}
+
+/** Built pages of the public rebuilt sections (the sitemap and llms.txt list these and nothing else). */
+export function publicRebuiltPages(): { section: NavSection; tab: SectionTab }[] {
+  return HL_SECTIONS.filter(isPublic).flatMap((section) =>
+    (section.v2Tabs ?? []).filter((tab) => !tab.off).map((tab) => ({ section, tab }))
+  );
 }
 
 /** One row of the menu. */
@@ -287,7 +343,7 @@ const toMenuItem = (entry: TabGroup): MenuItem => ({
 });
 
 /** The Hyperliquid menu: one line per section that has a page, never a sub-page. */
-export const hyperliquidMenu: MenuItem[] = VISIBLE_SECTIONS.map(toMenuItem);
+export const hyperliquidMenu: MenuItem[] = VISIBLE_SECTIONS.map((section) => toMenuItem({ ...section, href: menuHref(section) }));
 
 /**
  * Menu while the Elysium network is active. It only links to /elysium pages:
