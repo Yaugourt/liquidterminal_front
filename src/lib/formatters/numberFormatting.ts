@@ -471,6 +471,22 @@ export function formatUsdFigure(
 }
 
 /**
+ * Amount in dollars on the axis of a chart, whole units only: `$20M`, `$500K`,
+ * `$2B`, `$0`. (A value on the axis is a mark of the scale, not a reading:
+ * the readings keep `formatUsdFigure`.)
+ */
+export function formatUsdAxis(n: number | null | undefined, opts: { fallback?: string } = {}): string {
+  const { fallback = '' } = opts;
+  if (n == null || !Number.isFinite(n)) return fallback;
+  const a = Math.abs(n);
+  const sign = n < 0 ? '-' : '';
+  if (a >= 1e9) return `${sign}$${groupDigits(a / 1e9, a % 1e9 === 0 ? 0 : 1)}B`;
+  if (a >= 1e6) return `${sign}$${groupDigits(a / 1e6, a % 1e6 === 0 ? 0 : 1)}M`;
+  if (a >= 1e3) return `${sign}$${groupDigits(a / 1e3, a % 1e3 === 0 ? 0 : 1)}K`;
+  return `${sign}$${groupDigits(a, 0)}`;
+}
+
+/**
  * A part of a whole, as a whole percent: `34%`, and `<1%` for a part that
  * exists but rounds to nothing. Pass `decimals` to keep decimals (then no
  * `<1%` rule). A zero whole gives the fallback.
@@ -498,9 +514,20 @@ const FUNDING_PAYMENTS_PER_YEAR = 24 * 365;
 export function formatFundingYear(hourlyRate: number | null | undefined, opts: { fallback?: string } = {}): string {
   const { fallback = '' } = opts;
   if (hourlyRate == null || !Number.isFinite(hourlyRate)) return fallback;
+  return formatFundingYearPercent(hourlyRate * FUNDING_PAYMENTS_PER_YEAR * 100, opts);
+}
+
+/**
+ * The same rate when it is already a percent per year (the backend's
+ * `fundingYr` and the weighted figures of its funding block): `10.95` gives
+ * `+11.0%`.
+ */
+export function formatFundingYearPercent(percentPerYear: number | null | undefined, opts: { fallback?: string } = {}): string {
+  const { fallback = '' } = opts;
+  if (percentPerYear == null || !Number.isFinite(percentPerYear)) return fallback;
   // Intl rounds the decimal value (10.95 -> 11.0, the hourly rate of 0.0000125 so many markets sit at), `toFixed` the binary one (10.9).
-  const text = groupDigits(Math.abs(hourlyRate * FUNDING_PAYMENTS_PER_YEAR * 100), 1);
-  if (hourlyRate < 0 && Number(text.replace(/,/g, '')) !== 0) return `-${text}%`;
+  const text = groupDigits(Math.abs(percentPerYear), 1);
+  if (percentPerYear < 0 && Number(text.replace(/,/g, '')) !== 0) return `-${text}%`;
   return `+${text}%`;
 }
 

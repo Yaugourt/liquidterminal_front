@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import { AlertBell } from "./AlertBell";
 import type { AlertPreset } from "./alerts/registry";
 import { SortIcon } from "./panel-icons";
+import { RowTipCard, useRowTip } from "./RowTip";
 
 export interface DataTableColumn<T> {
   /** Stable id, also the name of the sort column. */
@@ -56,6 +57,11 @@ interface DataTableProps<T> {
    * The column is left out of the Capture image.
    */
   rowBell?: (row: T) => AlertPreset | null;
+  /**
+   * The detail of a row, in a small card above it on hover and on keyboard focus: the figures the
+   * row has no column for. Not drawn in a Capture, and nothing the screen needs may live only here.
+   */
+  rowTip?: (row: T) => ReactNode;
   /** A row to draw in the quiet ink (a halted market). */
   isDimmed?: (row: T) => boolean;
   /** Said in place of the rows when there are none. */
@@ -83,7 +89,8 @@ function compare(a: number | string, b: number | string): number {
  * `sortValue` sorts on its heading; with `pageSize` the table shows that many
  * rows, then "Show all".
  */
-export function DataTable<T>({ caption, columns: given, rows, rowId, rowHeight = 32, defaultSort, pageSize, captureRows = 10, rowBell, isDimmed, emptyLabel = "No match", className }: DataTableProps<T>) {
+export function DataTable<T>({ caption, columns: given, rows, rowId, rowHeight = 32, defaultSort, pageSize, captureRows = 10, rowBell, rowTip, isDimmed, emptyLabel = "No match", className }: DataTableProps<T>) {
+  const tip = useRowTip();
   const columns = useMemo<readonly DataTableColumn<T>[]>(
     () =>
       rowBell
@@ -137,8 +144,10 @@ export function DataTable<T>({ caption, columns: given, rows, rowId, rowHeight =
     setSort({ column: column.id, direction: column.firstDirection ?? (typeof sample === "string" ? "asc" : "desc") });
   };
 
+  const tipRow = tip.anchor && rowTip ? shown.find((row) => rowId(row) === tip.anchor?.key) : undefined;
+
   return (
-    <div className={cn("min-w-0", className)}>
+    <div className={cn("min-w-0", className)} onPointerLeave={rowTip ? tip.hide : undefined}>
       <div className="-mx-[var(--pin,0px)] min-w-0 overflow-x-auto px-[var(--pin,0px)] [scrollbar-width:thin]">
         <div
           role="table"
@@ -196,6 +205,16 @@ export function DataTable<T>({ caption, columns: given, rows, rowId, rowHeight =
                     <div
                       key={column.id}
                       role="cell"
+                      onPointerMove={rowTip ? (event) => tip.show(rowId(row), event.clientX, event.currentTarget.getBoundingClientRect().top) : undefined}
+                      onFocus={
+                        rowTip
+                          ? (event) => {
+                              const box = event.currentTarget.getBoundingClientRect();
+                              tip.show(rowId(row), box.left + box.width / 2, box.top);
+                            }
+                          : undefined
+                      }
+                      onBlur={rowTip ? tip.hide : undefined}
                       className={cn(
                         cellBase,
                         "group-hover/row:bg-surface-2",
@@ -213,6 +232,7 @@ export function DataTable<T>({ caption, columns: given, rows, rowId, rowHeight =
           )}
         </div>
       </div>
+      {rowTip && <RowTipCard anchor={tipRow !== undefined ? tip.anchor : null}>{tipRow !== undefined ? rowTip(tipRow) : null}</RowTipCard>}
       {pageSize !== undefined && sorted.length > pageSize && (
         <p data-capture-hide className="mt-3 flex flex-wrap items-center gap-3 text-[12px] leading-4 text-text-secondary">
           <span aria-live="polite">

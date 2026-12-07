@@ -626,13 +626,31 @@ html {
   animation: socle-grow-x 0.7s cubic-bezier(0.2, 0, 0, 1) both;
 }
 
+/* Bars to the left of an axis grow from their right edge. */
+.socle-grow-x.socle-grow-x--right {
+  transform-origin: right center;
+}
+
+/* The same for the bars of a vertical chart: they rise from their foot. */
+@keyframes socle-grow-y {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+
+.socle-grow-y {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: socle-grow-y 0.7s cubic-bezier(0.2, 0, 0, 1) both;
+}
+
 /* Loading skeleton of a panel: a pale band passing over each block. */
 @keyframes socle-shimmer {
   to { transform: translateX(100%); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .socle-grow-x { animation: none; }
+  .socle-grow-x,
+  .socle-grow-y { animation: none; }
 }
 
 /* The dialogs of the redesign (tutorial, alert, track list) fade in; under
