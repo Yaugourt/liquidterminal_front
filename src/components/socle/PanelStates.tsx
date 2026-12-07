@@ -72,7 +72,7 @@ export function PanelEmpty({ label }: { label: string }) {
       <span className="text-text-tertiary">
         <EmptyIcon />
       </span>
-      <b className="text-base font-semibold">{label}</b>
+      <b className="text-[16px] font-semibold leading-6 text-text-primary">{label}</b>
     </div>
   );
 }
@@ -84,7 +84,7 @@ export function PanelFailure({ onRetry }: { onRetry?: () => void }) {
       <span className="text-error">
         <ErrorIcon />
       </span>
-      <b className="text-base font-semibold">Could not load</b>
+      <b className="text-[16px] font-semibold leading-6 text-text-primary">Could not load</b>
       {onRetry && (
         <button
           type="button"
