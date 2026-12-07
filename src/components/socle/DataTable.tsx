@@ -3,6 +3,8 @@
 import { useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import { formatCount } from "@/lib/formatters/numberFormatting";
 import { cn } from "@/lib/utils";
+import { AlertBell } from "./AlertBell";
+import type { AlertPreset } from "./alerts/registry";
 import { SortIcon } from "./panel-icons";
 
 export interface DataTableColumn<T> {
@@ -25,6 +27,8 @@ export interface DataTableColumn<T> {
   firstDirection?: "asc" | "desc";
   /** Left out of the Capture image, which holds 8 columns at most (the first 8 not hidden are kept). */
   captureHide?: boolean;
+  /** The heading is read by screen readers only: a column of buttons with no word to put above it. */
+  headerHidden?: boolean;
 }
 
 export interface DataTableSort {
@@ -46,6 +50,12 @@ interface DataTableProps<T> {
   pageSize?: number;
   /** Rows the Capture image keeps, in the order on screen (the current sort). Default 10. */
   captureRows?: number;
+  /**
+   * The alert bell of each row, as a last column: what the row can be alerted on, or null for a
+   * row with no alert (its cell stays empty). A type the backend cannot create draws no bell.
+   * The column is left out of the Capture image.
+   */
+  rowBell?: (row: T) => AlertPreset | null;
   /** A row to draw in the quiet ink (a halted market). */
   isDimmed?: (row: T) => boolean;
   /** Said in place of the rows when there are none. */
@@ -73,7 +83,27 @@ function compare(a: number | string, b: number | string): number {
  * `sortValue` sorts on its heading; with `pageSize` the table shows that many
  * rows, then "Show all".
  */
-export function DataTable<T>({ caption, columns, rows, rowId, rowHeight = 32, defaultSort, pageSize, captureRows = 10, isDimmed, emptyLabel = "No match", className }: DataTableProps<T>) {
+export function DataTable<T>({ caption, columns: given, rows, rowId, rowHeight = 32, defaultSort, pageSize, captureRows = 10, rowBell, isDimmed, emptyLabel = "No match", className }: DataTableProps<T>) {
+  const columns = useMemo<readonly DataTableColumn<T>[]>(
+    () =>
+      rowBell
+        ? [
+            ...given,
+            {
+              id: "alert",
+              header: "Alerts",
+              headerHidden: true,
+              width: "32px",
+              captureHide: true,
+              cell: (row) => {
+                const preset = rowBell(row);
+                return preset ? <AlertBell preset={preset} size="sm" /> : null;
+              },
+            },
+          ]
+        : given,
+    [given, rowBell]
+  );
   const [sort, setSort] = useState<DataTableSort | null>(defaultSort ?? null);
   const [showAll, setShowAll] = useState(false);
 
@@ -142,6 +172,8 @@ export function DataTable<T>({ caption, columns, rows, rowId, rowHeight = 32, de
                         <SortIcon direction={direction} />
                       </span>
                     </button>
+                  ) : column.headerHidden ? (
+                    <span className="sr-only">{column.header}</span>
                   ) : (
                     column.header
                   )}

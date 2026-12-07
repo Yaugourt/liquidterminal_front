@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/common";
+import { AlertsBlock } from "@/components/socle/demo/AlertsBlock";
 import { HeaderBlock } from "@/components/socle/demo/HeaderBlock";
 import { MenuBlock } from "@/components/socle/demo/MenuBlock";
 import { PanelBlock } from "@/components/socle/demo/PanelBlock";
@@ -48,6 +49,7 @@ export default async function SoclePage({ searchParams }: { searchParams: Promis
             <HeaderBlock activeTab={(typeof tab === "string" && DEMO_TABS[tab]) || "/socle"} />
             <PanelBlock />
             <TutorialBlock />
+            <AlertsBlock />
           </div>
         </ScreenOnly>
         <ReportOnly>

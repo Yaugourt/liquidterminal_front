@@ -33,9 +33,10 @@ export const CameraIcon = ({ size = 14 }: { size?: number }) => (
   </Icon>
 );
 
-export const BellIcon = ({ size = 14 }: { size?: number }) => (
+/** The bell: an outline, or filled (`filled`) when the visitor already has an alert on what it is about. */
+export const BellIcon = ({ size = 14, filled = false }: { size?: number; filled?: boolean }) => (
   <Icon size={size}>
-    <path d="M4 11V7.5a4 4 0 0 1 8 0V11l1 1.5H3z" />
+    <path d="M4 11V7.5a4 4 0 0 1 8 0V11l1 1.5H3z" fill={filled ? "currentColor" : "none"} />
     <path d="M6.8 14h2.4" />
   </Icon>
 );
