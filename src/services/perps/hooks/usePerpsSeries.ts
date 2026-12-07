@@ -2,7 +2,7 @@ import { useDataFetching } from "@/hooks/useDataFetching";
 import { fetchPerpsSeries } from "../api";
 import type { PerpsSeries } from "../types";
 
-/** The hourly lines change once an hour (docs/DATA_BUDGET.md FR-149). */
+/** The hourly lines change once an hour (docs/DATA_BUDGET.md FR-150). */
 export const PERPS_SERIES_POLL_MS = 3_600_000;
 
 /**
