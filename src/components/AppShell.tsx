@@ -15,6 +15,7 @@ import { isFlushPath } from "@/lib/sidebar-config";
 // tour / widget, which would pull them back into the shell.
 import { OnboardingGate } from "@/components/onboarding/OnboardingGate";
 import { MissionsGate } from "@/components/missions/MissionsGate";
+import { SectionTutorialHost } from "@/components/socle/tutorial/SectionTutorialHost";
 import { cn } from "@/lib/utils";
 
 /**
@@ -101,6 +102,7 @@ export function AppShell({ children, footer }: { children: React.ReactNode; foot
             </div>
 
             <OnboardingGate />
+            <SectionTutorialHost />
             <MissionsGate />
             {/* The Cmd+K palette is mounted once in the root layout. */}
             <DonatePrompt />

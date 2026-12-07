@@ -5,6 +5,7 @@ import { HeaderBlock } from "@/components/socle/demo/HeaderBlock";
 import { MenuBlock } from "@/components/socle/demo/MenuBlock";
 import { PanelBlock } from "@/components/socle/demo/PanelBlock";
 import { ReportDemo } from "@/components/socle/demo/ReportDemo";
+import { TutorialBlock } from "@/components/socle/demo/TutorialBlock";
 import { TokensBlock } from "@/components/socle/demo/TokensBlock";
 import { PanelStack } from "@/components/socle/PanelRow";
 import { ReportOnly, ScreenOnly, ViewModeProvider } from "@/components/socle/ViewMode";
@@ -46,6 +47,7 @@ export default async function SoclePage({ searchParams }: { searchParams: Promis
             <MenuBlock />
             <HeaderBlock activeTab={(typeof tab === "string" && DEMO_TABS[tab]) || "/socle"} />
             <PanelBlock />
+            <TutorialBlock />
           </div>
         </ScreenOnly>
         <ReportOnly>

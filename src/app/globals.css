@@ -634,3 +634,10 @@ html {
 @media (prefers-reduced-motion: reduce) {
   .socle-grow-x { animation: none; }
 }
+
+/* The dialogs of the redesign (tutorial, alert, track list) fade in; under
+   reduced motion they simply appear. Their classes mark the box and the veil. */
+@media (prefers-reduced-motion: reduce) {
+  .socle-dialog,
+  .socle-dialog-veil { animation: none !important; transition: none !important; }
+}

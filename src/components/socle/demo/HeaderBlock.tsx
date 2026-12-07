@@ -109,7 +109,6 @@ function ReadTimePublisher() {
  */
 export function HeaderBlock({ activeTab }: { activeTab: string }) {
   const [published, setPublished] = useState(false);
-  const [helpPressed, setHelpPressed] = useState(false);
 
   return (
     <PageSection title="Top bar, header band, Screen and Report" className="space-y-8">
@@ -149,17 +148,15 @@ export function HeaderBlock({ activeTab }: { activeTab: string }) {
         </div>
       </DemoGroup>
 
-      <DemoGroup title="Header band with the dotted photograph (title, ?, tabs, credit; one tab not built)">
+      <DemoGroup title="Header band with the dotted photograph (title, ? that opens the demo tutorial, tabs, credit; one tab not built)">
         <div className="overflow-hidden rounded-panel border border-border-subtle">
           <SectionHeader
             section={DEMO_SECTION}
             title="Perpetuals"
-            onHelp={() => setHelpPressed(true)}
             photo={PERPETUALS_PHOTO}
             activeHref={activeTab}
           />
         </div>
-        {helpPressed && <p className="text-[12px] text-text-tertiary">The tutorial arrives in a later change.</p>}
       </DemoGroup>
 
       <DemoGroup title="Header band without a photograph (title only)">
