@@ -1,12 +1,10 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode, type RefObject } from "react";
+import { useEffect, useId, useState, type FormEvent, type ReactNode, type RefObject } from "react";
 import Link from "next/link";
-import { Send, Trash2, X } from "lucide-react";
+import { Send, Trash2 } from "lucide-react";
 import { toast } from "sonner";
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { TelegramLinkCard } from "@/components/profile/TelegramLinkCard";
-import { useModalStatus } from "@/services/auth/privy";
 import type { AlertRule } from "@/services/market/tracker/walletlist.service";
 import { cn } from "@/lib/utils";
 import {
@@ -20,17 +18,10 @@ import {
   type AlertPreset,
   type AvailableAlertType,
 } from "./registry";
+import { SocleDialog, dialogStyle } from "../SocleDialog";
 import { alertErrorText, useAlertSource, type AlertSource } from "./alert-source";
 
-const field = "grid gap-1.5";
-const fieldLabel = "text-[12px] leading-4 text-text-secondary";
-const control =
-  "focus-ring h-10 w-full rounded-control border border-border-strong bg-base px-3 text-[14px] text-text-primary max-[760px]:h-11";
-const lockedRow = "flex h-10 items-center gap-2 rounded-control bg-surface-2 px-3 text-[14px] max-[760px]:h-11";
-const buttonLine =
-  "focus-ring inline-flex h-9 items-center justify-center rounded-control border border-border-strong px-4 text-[13px] font-medium text-text-secondary transition-colors hover:text-text-primary max-[760px]:h-11 max-[760px]:flex-1";
-const buttonPrimary =
-  "focus-ring inline-flex h-9 items-center justify-center rounded-control bg-primary-btn px-4 text-[13px] font-semibold text-primary-btn-fg transition-colors hover:bg-primary-btn-hover disabled:cursor-default disabled:opacity-45 max-[760px]:h-11 max-[760px]:flex-1";
+const { field, fieldLabel, control, lockedRow, buttonLine, buttonPrimary, side, footer: footerClass } = dialogStyle;
 
 /** A value the page decided, shown as text the visitor cannot edit. */
 function LockedRow({ label, value, why }: { label: string; value: string; why: string }) {
@@ -163,7 +154,7 @@ function AlertForm({ lead, existing, preset, type, source, count, onDone, onCanc
   const firstField = type.fields[0]?.key;
   return (
     <form onSubmit={submit} noValidate className="contents">
-      <div className="grid gap-4 px-5 max-[760px]:px-4">
+      <div className={cn("grid gap-4", side)}>
         {lead}
         {coin ? <LockedRow label="Market" value={coin} why="Set by this panel" /> : type.coin === "optional" ? <LockedRow label="Market" value="All markets" why="Set by this panel" /> : null}
         {existing}
@@ -229,12 +220,12 @@ function Skeleton() {
 function DialogBody({ preset, type, source, onClose }: { preset: AlertPreset; type: AvailableAlertType; source: AlertSource; onClose: () => void }) {
   const here = rulesOnSubject(source.rules, preset);
   const typeRow = <LockedRow label="Alert" value={type.label} why="Set by this panel" />;
-  const footer = (children: ReactNode) => <div className="flex flex-wrap items-center justify-end gap-2 px-5 pb-5 pt-4 max-[760px]:px-4">{children}</div>;
+  const footer = (children: ReactNode) => <div className={footerClass}>{children}</div>;
 
   if (source.status === "signed-out") {
     return (
       <>
-        <div className="grid gap-4 px-5 max-[760px]:px-4">
+        <div className={cn("grid gap-4", side)}>
           {typeRow}
           <p className="text-[13px] leading-5 text-text-secondary">Alerts need an account. Connect to create one.</p>
         </div>
@@ -252,12 +243,14 @@ function DialogBody({ preset, type, source, onClose }: { preset: AlertPreset; ty
     );
   }
 
-  if (source.status === "loading") return <div className="px-5 max-[760px]:px-4"><Skeleton /></div>;
+  if (source.status === "loading") return <div className={side}>
+      <Skeleton />
+    </div>;
 
   if (source.status === "error") {
     return (
       <>
-        <div className="grid gap-4 px-5 max-[760px]:px-4">
+        <div className={cn("grid gap-4", side)}>
           {typeRow}
           <p role="alert" className="text-[13px] leading-5 text-text-secondary">
             Could not load your alerts.
@@ -283,7 +276,7 @@ function DialogBody({ preset, type, source, onClose }: { preset: AlertPreset; ty
   if (linked && !full) return <AlertForm lead={typeRow} existing={existing} preset={preset} type={type} source={source} count={source.rules.length} onDone={onClose} onCancel={onClose} />;
   return (
     <>
-      <div className="grid gap-4 px-5 max-[760px]:px-4">
+      <div className={cn("grid gap-4", side)}>
         {typeRow}
         {existing}
         {!linked && <TelegramLinkCard onLinked={source.reload} />}
@@ -317,22 +310,18 @@ interface AlertDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   /** The bell that opened the window: it gets the focus back on close. */
-  returnFocusTo: RefObject<HTMLButtonElement | null>;
+  returnFocusTo: RefObject<HTMLElement | null>;
 }
 
 /**
  * The window of an alert bell: create an alert on one subject, and see and
  * delete the visitor's alerts there. In order: signed out (one line and
  * Connect, no form), reading, failed (Retry), Telegram not linked (the link
- * card), plan full ("25/25", the way to `/alerts`), then the form. A centred
- * dialog, a sheet from the bottom on a phone. The site's `Dialog`: focus
- * trapped, Escape closes and the focus goes back to the bell. It steps aside
- * while Privy's sign-in window is open, then comes back.
+ * card), plan full ("25/25", the way to `/alerts`), then the form. Its chrome
+ * (centred, a sheet on a phone, focus handling, Privy hand-off) is `SocleDialog`.
  */
 export function AlertDialog({ preset, type, open, onOpenChange, returnFocusTo }: AlertDialogProps) {
   const source = useAlertSource();
-  const { isOpen: privyOpen } = useModalStatus();
-  const content = useRef<HTMLDivElement>(null);
   const close = () => onOpenChange(false);
 
   // The window reads the rules when it opens, in case the page's bells did not (a stale list reads again).
@@ -342,41 +331,15 @@ export function AlertDialog({ preset, type, open, onOpenChange, returnFocusTo }:
   }, [open, prepare]);
 
   return (
-    <Dialog open={open && !privyOpen} onOpenChange={onOpenChange}>
-      <DialogContent
-        ref={content}
-        hideClose
-        overlayClassName="socle-dialog-veil bg-base/75 backdrop-blur-[3px]"
-        className={cn(
-          "socle-dialog flex max-h-[calc(100dvh-48px)] w-[calc(100vw-32px)] max-w-[460px] flex-col gap-0 overflow-y-auto rounded-panel border-border-subtle bg-surface p-0 text-text-primary backdrop-blur-none",
-          // On a phone: a sheet from the bottom, full width.
-          "max-[760px]:bottom-0 max-[760px]:left-0 max-[760px]:top-auto max-[760px]:max-h-[92dvh] max-[760px]:w-full max-[760px]:max-w-none max-[760px]:translate-x-0 max-[760px]:translate-y-0 max-[760px]:rounded-b-none",
-          "max-[760px]:data-[state=open]:slide-in-from-left-0 max-[760px]:data-[state=open]:slide-in-from-top-0 max-[760px]:data-[state=open]:zoom-in-100 max-[760px]:data-[state=closed]:slide-out-to-left-0 max-[760px]:data-[state=closed]:slide-out-to-top-0 max-[760px]:data-[state=closed]:zoom-out-100"
-        )}
-        onOpenAutoFocus={(event) => {
-          event.preventDefault();
-          (content.current?.querySelector<HTMLElement>("[data-autofocus]") ?? content.current)?.focus();
-        }}
-        onCloseAutoFocus={(event) => {
-          event.preventDefault();
-          returnFocusTo.current?.focus();
-        }}
-      >
-        <div className="flex shrink-0 items-center gap-3 pb-4 pl-5 pr-3 pt-4 max-[760px]:pl-4 max-[760px]:pr-2">
-          <DialogTitle className="mr-auto text-[17px] font-semibold leading-6 tracking-normal">{preset.label}</DialogTitle>
-          <button
-            type="button"
-            onClick={close}
-            aria-label="Close"
-            className="focus-ring inline-flex h-9 w-9 items-center justify-center rounded-control text-text-secondary hover:bg-surface-2 hover:text-text-primary max-[760px]:h-11 max-[760px]:w-11"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
-        <DialogDescription className="sr-only">Create an alert on this subject and manage the alerts you already have on it. Alerts are sent to Telegram.</DialogDescription>
-        <DialogBody preset={preset} type={type} source={source} onClose={close} />
-        {source.demoNote && <p className="border-t border-dashed border-border-subtle px-5 py-3 text-[12px] leading-4 text-text-tertiary max-[760px]:px-4">{source.demoNote}</p>}
-      </DialogContent>
-    </Dialog>
+    <SocleDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title={preset.label}
+      description="Create an alert on this subject and manage the alerts you already have on it. Alerts are sent to Telegram."
+      returnFocusTo={returnFocusTo}
+      demoNote={source.demoNote}
+    >
+      <DialogBody preset={preset} type={type} source={source} onClose={close} />
+    </SocleDialog>
   );
 }

@@ -6,6 +6,7 @@ import { HeaderBlock } from "@/components/socle/demo/HeaderBlock";
 import { MenuBlock } from "@/components/socle/demo/MenuBlock";
 import { PanelBlock } from "@/components/socle/demo/PanelBlock";
 import { ReportDemo } from "@/components/socle/demo/ReportDemo";
+import { TrackBlock } from "@/components/socle/demo/TrackBlock";
 import { TutorialBlock } from "@/components/socle/demo/TutorialBlock";
 import { TokensBlock } from "@/components/socle/demo/TokensBlock";
 import { PanelStack } from "@/components/socle/PanelRow";
@@ -50,6 +51,7 @@ export default async function SoclePage({ searchParams }: { searchParams: Promis
             <PanelBlock />
             <TutorialBlock />
             <AlertsBlock />
+            <TrackBlock />
           </div>
         </ScreenOnly>
         <ReportOnly>

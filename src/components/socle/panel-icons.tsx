@@ -41,6 +41,13 @@ export const BellIcon = ({ size = 14, filled = false }: { size?: number; filled?
   </Icon>
 );
 
+/** A bookmark: an outline for a wallet that is not tracked, filled once it is. */
+export const TrackIcon = ({ size = 14, filled = false }: { size?: number; filled?: boolean }) => (
+  <Icon size={size}>
+    <path d="M4.5 2.5h7v11L8 11l-3.5 2.5z" fill={filled ? "currentColor" : "none"} />
+  </Icon>
+);
+
 export const WarnIcon = ({ size = 14 }: { size?: number }) => (
   <Icon size={size}>
     <path d="M8 2.5 14 13H2z" />
