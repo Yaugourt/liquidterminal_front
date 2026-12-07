@@ -43,8 +43,8 @@ interface DataTableProps<T> {
   columns: readonly DataTableColumn<T>[];
   rows: readonly T[];
   rowId: (row: T) => string;
-  /** Row height in px: 32 for a dense ranked table, 28 for a compact one, 22 in a Capture. */
-  rowHeight?: 22 | 24 | 28 | 30 | 32;
+  /** Row height in px: 32 for a dense ranked table, 28 for a compact one, 38 for a two-line cell (name and a sub-line), 22 in a Capture. */
+  rowHeight?: 22 | 24 | 28 | 30 | 32 | 38;
   /** The sort the table opens on. Without it the rows keep the order they are given in. */
   defaultSort?: DataTableSort;
   /** Rows shown before "Show all". Absent: every row. */

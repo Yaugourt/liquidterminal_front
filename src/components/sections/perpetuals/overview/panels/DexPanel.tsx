@@ -83,7 +83,7 @@ export function DexPanel({ read }: { read: OverviewRead }) {
       {dexes && (
         <DataTable
           caption="Volume by DEX"
-          rowHeight={28}
+          rowHeight={38}
           rowId={(line) => (line.kind === "dex" ? line.dex.dex : "halted")}
           rows={lines}
           rowTip={(line) => <DexTip line={line} />}
