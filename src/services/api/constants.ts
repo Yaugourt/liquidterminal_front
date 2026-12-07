@@ -97,6 +97,11 @@ export const ENDPOINTS = {
   INDEXER_FILLS_RECENT: '/indexer/fills/recent',
   /** Priority gas burned per bucket, rebuilt by our backend (`window=24h|7d`) */
   PRIORITY_FEES_SERIES: '/market/priority-fees/series',
+
+  // Perpetuals Overview (docs/DATA_BUDGET.md FR-149, FR-150)
+  PERPS_OVERVIEW: '/perps/overview',
+  PERPS_MARKETS: '/perps/markets',
+  PERPS_SERIES: '/perps/series',
 } as const;
 
 // Helper functions pour construire les URLs complètes

@@ -12,15 +12,15 @@ import { SectionHeader } from "./SectionHeader";
  * it scroll away; the legacy pages keep their tabs in reach until their
  * section is rebuilt). Nothing is rendered when the page belongs to no tab bar,
  * when its section has a single page (the top bar already names it), or when
- * the section is rebuilt: its page renders its own band.
+ * the page is a built page of a rebuilt section: it renders its own band.
  */
 export function SectionBand() {
   const hit = barForPath(usePathname());
   // Same hooks as the menu: useDataFetching's cache shares the requests.
   const badges = useSidebarBadges();
   if (!hit || hit.group.tabs.length < 2) return null;
-  // Only the 14 sections carry a status; the page groups (Home, Explorer, Learn) never become v2.
-  if ("status" in hit.group && hit.group.status === "v2") return null;
+  // A built page of a rebuilt section renders its own header band.
+  if (hit.rebuilt) return null;
 
   // Counts only: the HYPE row's price badge is not a page count.
   const counts: Record<string, string> = {};

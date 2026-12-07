@@ -7,6 +7,11 @@ export interface DoorTarget {
   /** The exact name of the target tab ("Markets", "Order flow"), or of another section ("HIP-3"). Never "See more". */
   label: string;
   href: string;
+  /**
+   * The target tab is decided but not built: the door is drawn as quiet disabled text (no link,
+   * no arrow), like an unbuilt tab of the tab bar.
+   */
+  off?: boolean;
 }
 
 /**
@@ -14,7 +19,14 @@ export interface DoorTarget {
  * row, right aligned, named after the tab it opens, with an arrow that moves
  * 2 px on hover. It is not drawn in a Capture.
  */
-export function DoorLink({ label, href, className }: DoorTarget & { className?: string }) {
+export function DoorLink({ label, href, off, className }: DoorTarget & { className?: string }) {
+  if (off) {
+    return (
+      <span data-capture-hide aria-disabled="true" className={cn("inline-flex items-center whitespace-nowrap text-[12px] font-medium leading-4 text-[color:var(--text-disabled)]", className)}>
+        {label}
+      </span>
+    );
+  }
   return (
     <Link
       href={href}

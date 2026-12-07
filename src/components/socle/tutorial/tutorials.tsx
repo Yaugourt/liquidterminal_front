@@ -8,7 +8,7 @@ import type { SectionTutorialContent } from "./types";
  * reads, as data. A section adds its entry here, written from the structure
  * document (3 to 5 screens, English), and bumps `version` after a rewrite so
  * that everyone sees it once more. An entry is shown only once its section is
- * `v2` in the registry of `sidebar-config.ts`.
+ * rebuilt (`preview` or `v2`) in the registry of `sidebar-config.ts`.
  */
 const SECTION_TUTORIALS: Partial<Record<SectionId, SectionTutorialContent>> = {
   perpetuals: {
@@ -85,5 +85,5 @@ export function tutorialFor(id: string): SectionTutorialContent | null {
   if (id === "demo") return DEMO_TUTORIAL;
   if (id.startsWith(PREVIEW_PREFIX)) return SECTION_TUTORIALS[id.slice(PREVIEW_PREFIX.length) as SectionId] ?? null;
   const section = HL_SECTIONS.find((s) => s.id === id);
-  return section?.status === "v2" ? (SECTION_TUTORIALS[section.id] ?? null) : null;
+  return section && section.status !== "legacy" ? (SECTION_TUTORIALS[section.id] ?? null) : null;
 }
