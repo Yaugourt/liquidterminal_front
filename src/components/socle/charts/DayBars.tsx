@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
+import { formatUtcDay } from "@/lib/formatters/dateFormatting";
 import { formatUsdAxis, formatUsdFigure } from "@/lib/formatters/numberFormatting";
 import { RowTipCard, type TipAnchor } from "../RowTip";
 import { niceTicks, useMeasuredWidth } from "./useMeasuredWidth";
@@ -23,14 +24,6 @@ interface DayBarsProps {
 
 const TOP = 24;
 const BOTTOM = 24;
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-
-/** `2026-12-05` as `5 Dec`. */
-export function dayLabel(day: string): string {
-  const [, month, date] = day.split("-");
-  return `${Number(date)} ${MONTHS[Number(month) - 1]}`;
-}
-
 /**
  * Vertical bars, one per UTC day, on a scale from zero to the tallest bar,
  * which carries its value. The time axis marks one day in seven. A day with
@@ -104,7 +97,7 @@ export function DayBars({ slots, height = 200, label, tip }: DayBarsProps) {
               <g key={`x${slot.day}`}>
                 <line x1={x} x2={x} y1={y(0)} y2={y(0) + 4} className="stroke-border-strong" strokeWidth={1} />
                 <text x={Math.min(Math.max(x, 22), width - 22)} y={height - 6} textAnchor="middle" className="mono fill-text-secondary text-[12px]">
-                  {dayLabel(slot.day)}
+                  {formatUtcDay(slot.day)}
                 </text>
               </g>
             );

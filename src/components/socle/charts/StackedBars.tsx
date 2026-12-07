@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
+import { formatUtcClock, formatUtcDay } from "@/lib/formatters/dateFormatting";
 import { formatUsdAxis, formatUsdFigure } from "@/lib/formatters/numberFormatting";
 import { RowTipCard, type TipAnchor } from "../RowTip";
 import { niceTicks, useMeasuredWidth } from "./useMeasuredWidth";
@@ -29,11 +30,6 @@ interface StackedBarsProps {
 
 const TOP = 24;
 const BOTTOM = 24;
-
-const pad = (n: number) => String(n).padStart(2, "0");
-const hour = (ms: number) => `${pad(new Date(ms).getUTCHours())}:${pad(new Date(ms).getUTCMinutes())}`;
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-const dayMonth = (ms: number) => `${new Date(ms).getUTCDate()} ${MONTHS[new Date(ms).getUTCMonth()]}`;
 
 /**
  * The stacked histogram of a series in time with two sides (the liquidations
@@ -113,7 +109,7 @@ export function StackedBars({ buckets, height = 220, label, tip, tones = { below
               <g key={`x${bucket.t}`}>
                 <line x1={x} x2={x} y1={y(0)} y2={y(0) + 4} className="stroke-border-strong" strokeWidth={1} />
                 <text x={Math.min(Math.max(x, 22), width - 22)} y={height - 6} textAnchor="middle" className="mono fill-text-secondary text-[12px]">
-                  {d.getUTCHours() === 0 ? dayMonth(bucket.t) : hour(bucket.t)}
+                  {d.getUTCHours() === 0 ? formatUtcDay(bucket.t) : formatUtcClock(bucket.t)}
                 </text>
               </g>
             );
@@ -127,5 +123,5 @@ export function StackedBars({ buckets, height = 220, label, tip, tones = { below
 
 /** "21 Nov, 09:30 to 10:00 UTC": the span of a bar, for its tip. */
 export function bucketSpan(startMs: number, lengthMs: number): string {
-  return `${dayMonth(startMs)}, ${hour(startMs)} to ${hour(startMs + lengthMs)} UTC`;
+  return `${formatUtcDay(startMs)}, ${formatUtcClock(startMs)} to ${formatUtcClock(startMs + lengthMs)} UTC`;
 }

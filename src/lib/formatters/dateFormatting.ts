@@ -51,6 +51,21 @@ export function formatReadTime(date: Date | string | number, style: 'clock' | 's
   return `${d.getUTCDate()} ${MONTHS_SHORT[d.getUTCMonth()]} ${hm} UTC`;
 }
 
+/** `09:30`, the UTC time of day of a moment: the axis of a chart, a funding payment. */
+export function formatUtcClock(date: Date | string | number): string {
+  const d = new Date(date);
+  if (isNaN(d.getTime())) return '';
+  const pad = (n: number) => n.toString().padStart(2, '0');
+  return `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`;
+}
+
+/** `21 Nov`, the UTC day of a moment (or of a `2026-11-21` date): the axis of a chart. */
+export function formatUtcDay(date: Date | string | number): string {
+  const d = typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date) ? new Date(`${date}T00:00:00Z`) : new Date(date);
+  if (isNaN(d.getTime())) return '';
+  return `${d.getUTCDate()} ${MONTHS_SHORT[d.getUTCMonth()]}`;
+}
+
 export function formatDate(date: Date | string | number, format: DateFormatType): string {
   const dateObj = new Date(date);
   
