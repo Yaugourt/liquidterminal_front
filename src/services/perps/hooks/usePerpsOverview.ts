@@ -15,5 +15,9 @@ export function usePerpsOverview() {
     fetchFn: fetchPerpsOverview,
     refreshInterval: PERPS_OVERVIEW_POLL_MS,
     dependencies: [],
+    // The transport has already retried a failing read three times (1, 2 and 4 s). With nothing on screen
+    // a hook retry on top would hold ten skeletons for about 35 s; the panels show their error with a
+    // Retry button after the transport's 7 s instead, and the 15 s poll asks again by itself.
+    maxRetries: 0,
   });
 }

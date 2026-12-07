@@ -1,12 +1,12 @@
 "use client";
 
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { Faq } from "@/components/socle/Faq";
 import { useReportReadTime } from "@/components/socle/page-chrome";
 import { PERPETUALS_PHOTO } from "@/components/socle/photos/perpetuals";
 import { PanelRow, PanelStack } from "@/components/socle/PanelRow";
 import { SectionHeader } from "@/components/socle/SectionHeader";
-import { ReportOnly, ScreenOnly, ViewModeProvider } from "@/components/socle/ViewMode";
+import { ReportOnly, ScreenOnly, useViewMode, ViewModeProvider } from "@/components/socle/ViewMode";
 import type { ViewMode } from "@/components/socle/view-mode";
 import { HL_SECTIONS, rebuiltGroup } from "@/lib/sidebar-config";
 import { usePerpsOverview, usePerpsSeries } from "@/services/perps";
@@ -27,11 +27,27 @@ import { oldestReadAt, type OverviewRead } from "./useBlockPanel";
 const PERPETUALS = HL_SECTIONS.find((section) => section.id === "perpetuals");
 
 /**
+ * Switching between Screen and Report lands at the top of the new view: the two have different heights, so
+ * the old offset would drop the reader in the middle of a chapter or past the end of the page. The first
+ * paint is left alone (a link to a chapter of the Report keeps its anchor).
+ */
+function useTopOnViewSwitch() {
+  const mode = useViewMode();
+  const previous = useRef(mode);
+  useEffect(() => {
+    if (previous.current === mode) return;
+    previous.current = mode;
+    window.scrollTo({ top: 0 });
+  }, [mode]);
+}
+
+/**
  * The Overview tab of the Perpetuals section. The data is read once, here, and handed to the Screen view
  * and to the Report: switching view never reads again. The page shows every state of every panel (loading,
  * stale, partial, empty, failed with a retry) by itself, and never goes blank.
  */
 function OverviewBody() {
+  useTopOnViewSwitch();
   const overview = usePerpsOverview();
   const lines = usePerpsSeries();
   const read = useMemo<OverviewRead>(

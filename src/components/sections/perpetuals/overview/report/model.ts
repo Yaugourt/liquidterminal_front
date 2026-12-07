@@ -1,5 +1,5 @@
 import { formatReadTime } from "@/lib/formatters/dateFormatting";
-import { formatBasisPoints, formatCount, formatFundingYearPercent, formatPct, formatShare, formatUsdFigure } from "@/lib/formatters/numberFormatting";
+import { formatBasisPoints, formatCount, formatFundingYearPercent, formatPct, formatShare, formatUsdAxis, formatUsdFigure } from "@/lib/formatters/numberFormatting";
 import type { MarketRow, PerpsOverview, PerpsSeries } from "@/services/perps";
 import { categoryLabel, marketText } from "../labels";
 
@@ -98,7 +98,7 @@ export function buildReportModel(overview: PerpsOverview, series: PerpsSeries | 
     chapters.push({
       id: "prices",
       subject: "Prices",
-      title: `Prices ${fell ? "fell" : "rose"} on ${count(fell ? moves.down : moves.up)} of ${count(moves.all.markets)} markets with ${usd(moves.floorUsd)} of volume or more; weighted by volume, the ${moves.all.stats.headKind === "med" ? "median" : "average"} move was ${pctMove(head)}.`,
+      title: `Prices ${fell ? "fell" : "rose"} on ${count(fell ? moves.down : moves.up)} of ${count(moves.all.markets)} markets with ${formatUsdAxis(moves.floorUsd)} of volume or more; weighted by volume, the ${moves.all.stats.headKind === "med" ? "median" : "average"} move was ${pctMove(head)}.`,
       text:
         `${count(moves.up)} markets rose. Native markets moved ${pctMove(moves.native?.stats.head ?? null)} and HIP-3 markets ${pctMove(moves.hip3?.stats.head ?? null)}, each weighted by volume.` +
         (gain && loss ? ` The largest gain was ${text(gain.id)}, ${pctMove(gain.chg24h)}; the largest drop ${text(loss.id)}, ${pctMove(loss.chg24h)}.` : ""),
@@ -118,7 +118,7 @@ export function buildReportModel(overview: PerpsOverview, series: PerpsSeries | 
         : `Weighted by open interest, the average funding rate is ${yearly(stats.avg)} a year; the median is ${yearly(stats.med)}.`,
       text:
         `${count(funding.longsPay)} markets pay longs to shorts and ${count(funding.shortsPay)} pay shorts to longs. On native markets the median is ${yearly(funding.native?.stats.med ?? null)}, on HIP-3 ${yearly(funding.hip3?.stats.med ?? null)}.` +
-        (low && high ? ` Among markets with ${usd(funding.floorUsd)} of open interest or more, funding runs from ${yearly(low.fundingYr)} on ${text(low.id)} to ${yearly(high.fundingYr)} on ${text(high.id)}.` : "") +
+        (low && high ? ` Among markets with ${formatUsdAxis(funding.floorUsd)} of open interest or more, funding runs from ${yearly(low.fundingYr)} on ${text(low.id)} to ${yearly(high.fundingYr)} on ${text(high.id)}.` : "") +
         (flip ? " The median is the headline because one market moves the average by more than half." : ""),
     });
   }

@@ -9,7 +9,7 @@ import { Panel } from "@/components/socle/Panel";
 import { TipFigure, TipLine, TipTitle } from "@/components/socle/RowTip";
 import { Spark } from "@/components/socle/Spark";
 import type { SourceId } from "@/components/socle/sources";
-import { formatCount, formatMarketPrice, formatPct, formatUsdFigure } from "@/lib/formatters/numberFormatting";
+import { formatCount, formatMarketPrice, formatPct, formatUsdAxis, formatUsdFigure } from "@/lib/formatters/numberFormatting";
 import type { MarketRow, Moves, PerpsOverview, PerpsSeries } from "@/services/perps";
 import { doorToTab, marketHref, marketText } from "../labels";
 import { priceLine } from "../series";
@@ -65,7 +65,7 @@ export function MovesPanel({ read, series }: { read: OverviewRead; series: Perps
       suffix="24h"
       capture={{
         filename: "price-moves",
-        claim: moves && head !== null ? `Prices fell on ${formatCount(moves.down)} of ${formatCount(moves.all.markets)} markets with ${formatUsdFigure(moves.floorUsd)} of volume or more; the volume-weighted move was ${formatPct(head, { signed: true, decimals: 2 })}.` : undefined,
+        claim: moves && head !== null ? `Prices fell on ${formatCount(moves.down)} of ${formatCount(moves.all.markets)} markets with ${formatUsdAxis(moves.floorUsd)} of volume or more; the volume-weighted move was ${formatPct(head, { signed: true, decimals: 2 })}.` : undefined,
       }}
       figures={
         moves && (
@@ -76,7 +76,7 @@ export function MovesPanel({ read, series }: { read: OverviewRead; series: Perps
           </Figures>
         )
       }
-      legend={<Legend items={[{ label: `${formatUsdFigure(moves?.floorUsd ?? 1e6)}+ volume` }, { label: "7d: hourly price" }]} />}
+      legend={<Legend items={[{ label: `${formatUsdAxis(moves?.floorUsd ?? 1e6)}+ volume` }, { label: "7d: hourly price" }]} />}
       door={doorToTab("Markets")}
       skeleton="rows"
       skeletonSize={10}

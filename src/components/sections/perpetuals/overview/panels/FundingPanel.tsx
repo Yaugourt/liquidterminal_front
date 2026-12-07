@@ -10,7 +10,7 @@ import { TipFigure, TipLine, TipTitle } from "@/components/socle/RowTip";
 import { Spark } from "@/components/socle/Spark";
 import type { SourceId } from "@/components/socle/sources";
 import { formatUtcClock } from "@/lib/formatters/dateFormatting";
-import { formatBasisPoints, formatFundingYearPercent, formatPct, formatUsdFigure } from "@/lib/formatters/numberFormatting";
+import { formatBasisPoints, formatFundingYearPercent, formatPct, formatUsdAxis, formatUsdFigure } from "@/lib/formatters/numberFormatting";
 import type { FundingBlock, MarketRow, PerpsOverview, PerpsSeries } from "@/services/perps";
 import { doorToTab, marketHref, marketText } from "../labels";
 import { fundingLine } from "../series";
@@ -74,7 +74,7 @@ export function FundingPanel({ read, series }: { read: OverviewRead; series: Per
           </Figures>
         )
       }
-      legend={<Legend items={[{ label: `${formatUsdFigure(funding?.floorUsd ?? 1e6)}+ open interest` }, { label: "7d: hourly funding" }]} />}
+      legend={<Legend items={[{ label: `${formatUsdAxis(funding?.floorUsd ?? 1e6)}+ open interest` }, { label: "7d: hourly funding" }]} />}
       door={doorToTab("Funding")}
       skeleton="rows"
       skeletonSize={10}

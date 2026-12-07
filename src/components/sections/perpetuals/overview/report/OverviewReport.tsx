@@ -12,7 +12,7 @@ import { TipFigure } from "@/components/socle/RowTip";
 import { RankBar } from "@/components/socle/RankBar";
 import { ReportChapter, ReportSheet, type ReportSource } from "@/components/socle/ReportSheet";
 import { formatReadTime } from "@/lib/formatters/dateFormatting";
-import { formatBasisPoints, formatCount, formatFundingYearPercent, formatMarketPrice, formatPct, formatShare, formatUsdFigure } from "@/lib/formatters/numberFormatting";
+import { formatBasisPoints, formatCount, formatFundingYearPercent, formatMarketPrice, formatPct, formatShare, formatUsdAxis, formatUsdFigure } from "@/lib/formatters/numberFormatting";
 import type { MarketRow, PerpsOverview, PerpsSeries } from "@/services/perps";
 import { categoryLabel } from "../labels";
 import { changeCell } from "../panels/MovesPanel";
@@ -148,7 +148,7 @@ export function OverviewReport({ overview, series }: { overview: PerpsOverview; 
         if (!moves) return null;
         return {
           label: label("table"),
-          caption: `The five largest gains and drops in 24 hours, markets with ${usd(moves.floorUsd)} of volume or more`,
+          caption: `The five largest gains and drops in 24 hours, markets with ${formatUsdAxis(moves.floorUsd)} of volume or more`,
           note: `The 24-hour change compares the mark price with the price 24 hours earlier.${t7 ? ` The 7-day change runs from ${formatReadTime(t7, "stamp")} to the reading.` : ""} Sources ${hl()}${series ? `, ${lines()}` : ""}.`,
           figure: (
             <Table
@@ -169,7 +169,7 @@ export function OverviewReport({ overview, series }: { overview: PerpsOverview; 
         if (!funding) return null;
         return {
           label: label("table"),
-          caption: `The five highest and lowest funding rates, markets with ${usd(funding.floorUsd)} of open interest or more`,
+          caption: `The five highest and lowest funding rates, markets with ${formatUsdAxis(funding.floorUsd)} of open interest or more`,
           note: `Hourly rate times 8,760; premium in basis points. Funding is paid every hour. Source ${hl()}.`,
           figure: (
             <Table
@@ -350,7 +350,7 @@ export function OverviewReport({ overview, series }: { overview: PerpsOverview; 
           <p className="col-start-2 max-w-[72ch] text-[14px] leading-[22px] text-text-secondary max-[900px]:col-start-1">
             Volume is the sum of each market&apos;s 24-hour volume, counted once per trade. Open interest is valued at the mark price. Price moves are weighted by volume and funding by open interest;
             when removing one market flips the sign of an average or moves it by more than half, the weighted median is the headline and the average is given with and without that market. Markets under
-            {" "}{usd(moves?.floorUsd ?? 1e6)} of 24-hour volume are left out of the price moves, and markets under {usd(funding?.floorUsd ?? 1e6)} of open interest out of the funding lists. Liquidations exclude the
+            {" "}{formatUsdAxis(moves?.floorUsd ?? 1e6)} of 24-hour volume are left out of the price moves, and markets under {formatUsdAxis(funding?.floorUsd ?? 1e6)} of open interest out of the funding lists. Liquidations exclude the
             liquidator rows that carry no amount and the rows that carry no side. Caps on open interest are read every few minutes. Open interest history exists at the source (native markets since 28 Jul
             2026, HIP-3 since 4 Nov 2026) but is not read on this page, so no change in open interest is shown. A figure that could not be read is left empty, never written as zero.
           </p>
