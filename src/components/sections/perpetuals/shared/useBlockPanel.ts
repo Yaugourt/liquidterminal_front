@@ -38,7 +38,6 @@ export function useBlockPanel<A, T>(read: ReadState<A>, pick: (answer: A) => Blo
     }
     if (state.source.length === 0) state = { ...state, source: expected };
     return { ...state, onRetry: refetch };
-    // `pick`, `isEmpty` and `isPartial` are module-level functions of the panels: they never change.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [data, isLoading, hasError, isStale, refetch, expected]);
+    // `pick`, `isEmpty` and `isPartial` are module-level functions of the panels (stable), so they cost no recompute.
+  }, [data, isLoading, hasError, isStale, refetch, expected, pick, isEmpty, isPartial]);
 }
