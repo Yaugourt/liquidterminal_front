@@ -1,4 +1,6 @@
 import type * as z from "@/lib/zod-mini";
+import { FUNDING_BLOCK_SCHEMAS, fundingEnvelopeSchema, type PerpsFunding } from "./funding-types";
+import { FUNDING_HEAT_BLOCK_SCHEMA, FUNDING_HISTORY_BLOCK_SCHEMA, fundingHeatEnvelopeSchema, fundingHistoryEnvelopeSchema, type PerpsFundingHeat, type PerpsFundingHistory } from "./funding-history-types";
 import { LIQUIDATIONS_BLOCK_SCHEMAS, liquidationsEnvelopeSchema, type PerpsLiquidations } from "./liquidations-types";
 import { OVERVIEW_BLOCK_SCHEMAS, overviewEnvelopeSchema, type Block, type PerpsOverview } from "./types";
 
@@ -61,4 +63,33 @@ export function parseLiquidations(raw: unknown): PerpsLiquidations {
     chart: read(s.chart, "chart"),
     quality: read(s.quality, "quality"),
   };
+}
+
+/** Reads the `data` of a `GET /perps/funding` answer, a block at a time like `parseOverview`. */
+export function parseFunding(raw: unknown): PerpsFunding {
+  const envelope = fundingEnvelopeSchema.parse(raw);
+  const read = blockReader(raw);
+  const s = FUNDING_BLOCK_SCHEMAS;
+  return {
+    ...envelope,
+    headline: read(s.headline, "headline"),
+    lists: read(s.lists, "lists"),
+    paid: read(s.paid, "paid"),
+    pairs: read(s.pairs, "pairs"),
+    cuts: read(s.cuts, "cuts"),
+    flips: read(s.flips, "flips"),
+    averages: read(s.averages, "averages"),
+  };
+}
+
+/** Reads the `data` of a `GET /perps/funding/heat` answer: the envelope must be right, the grid block becomes unavailable when it does not fit. */
+export function parseFundingHeat(raw: unknown): PerpsFundingHeat {
+  const envelope = fundingHeatEnvelopeSchema.parse(raw);
+  return { ...envelope, grid: blockReader(raw)(FUNDING_HEAT_BLOCK_SCHEMA, "grid") };
+}
+
+/** Reads the `data` of a `GET /perps/funding/history` answer, the same way. */
+export function parseFundingHistory(raw: unknown): PerpsFundingHistory {
+  const envelope = fundingHistoryEnvelopeSchema.parse(raw);
+  return { ...envelope, series: blockReader(raw)(FUNDING_HISTORY_BLOCK_SCHEMA, "series") };
 }

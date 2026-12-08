@@ -169,6 +169,8 @@ function collectCss(): Promise<string> {
  * Rules of the image only. The ribbon is drawn 3 + 2 (DS section 10): five cells in a row would be
  * 220 px wide each, too tight for their two lines at this size. The body and the legend give back the
  * bottom padding they have on screen: the frame has its own margins, and the 14 px floor leaves little height.
+ * A heat grid (`data-capture-stretch`) is drawn at the zone's width with no sideways scroll, its bitmap stretched to
+ * it, and keeps its first `--capture-rows` rows whole.
  */
 const CAPTURE_CSS = `
 [data-capture-frame] [data-ribbon][data-cells="5"],[data-capture-frame] [data-ribbon][data-cells="6"]{grid-template-columns:repeat(3,minmax(0,1fr))!important}
@@ -178,6 +180,10 @@ const CAPTURE_CSS = `
 [data-capture-frame] [data-ribbon][data-cells="5"]>:nth-child(n+4),[data-capture-frame] [data-ribbon][data-cells="6"]>:nth-child(n+4){border-top:1px solid rgb(var(--border-subtle))!important}
 [data-capture-frame] [data-panel-body]:not([data-flush]){padding-top:8px!important;padding-bottom:0!important}
 [data-capture-frame] [data-panel-legend]{padding-bottom:0!important}
+[data-capture-frame] [data-capture-stretch]{overflow:visible!important}
+[data-capture-frame] [data-capture-stretch]>*{min-width:0!important;width:100%!important}
+[data-capture-frame] [data-capture-stretch] img{width:100%!important;height:calc(var(--rows) * var(--rh))!important}
+[data-capture-frame] [data-heat-rows]{max-height:calc(var(--capture-rows) * var(--rh));overflow:hidden}
 `;
 
 /** Inline every `<img>` of a clone (the image document cannot reach the network), dropping the ones that cannot be read. */

@@ -1,0 +1,147 @@
+"use client";
+
+import { useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
+import { RowTipCard, type TipAnchor } from "../RowTip";
+import { niceTicks, useMeasuredWidth } from "./useMeasuredWidth";
+
+export interface LineChartProps {
+  /** One value per slot of an even axis (an hour, a day), oldest first. A `null` is a gap: the line breaks there, it is never bridged or filled in. */
+  values: ReadonlyArray<number | null>;
+  /** The marks of the time axis: the slot each starts at and its text. */
+  marks: ReadonlyArray<{ index: number; label: string }>;
+  /** A value as the vertical scale writes it ("+11%"). */
+  formatValue: (value: number) => string;
+  /** What the tip says about a slot (also for a slot with no value: say so). */
+  tip: (index: number) => ReactNode;
+  /** What a screen reader hears when the keyboard cursor reaches a slot. */
+  describe: (index: number) => string;
+  /** Accessible name of the chart. */
+  label: string;
+  /** Height of the box in px. */
+  height?: number;
+}
+
+const TOP = 12;
+const BOTTOM = 24;
+
+/**
+ * A line of one series in time, drawn at the real pixel size of its box (so its 12 px text stays 12 px): grid
+ * lines with their values above them, a dotted line at zero when the series crosses it, and the time axis from
+ * the marks the caller gives. A run of consecutive values is one line; a hole breaks it and a single value
+ * between two holes is a dot, so the picture never says more than the data does. Fewer than one value draws
+ * only the axis. The tip follows the pointer along the slots; the arrow keys, Home and End move a cursor when
+ * the chart has the focus.
+ */
+export function LineChart({ values, marks, formatValue, tip, describe, label, height = 220 }: LineChartProps) {
+  const [boxRef, width] = useMeasuredWidth<HTMLDivElement>();
+  const [cursor, setCursor] = useState<number | null>(null);
+  const [anchor, setAnchor] = useState<TipAnchor | null>(null);
+  const [spoken, setSpoken] = useState("");
+
+  const count = values.length;
+  const real = values.filter((value): value is number => value !== null);
+  // Zero is always inside the scale: the side of a funding rate is the first thing the line says.
+  let low = Math.min(0, ...real);
+  let high = Math.max(0, ...real);
+  if (high === low) high = low + 1;
+  const pad = (high - low) * 0.06;
+  low -= pad;
+  high += pad;
+  const plot = height - TOP - BOTTOM;
+  const step = count > 1 ? width / (count - 1) : 0;
+  const x = (index: number) => (count > 1 ? index * step : width / 2);
+  const y = (value: number) => TOP + plot * (1 - (value - low) / (high - low));
+  const ticks = niceTicks(low, high, 4).filter((tick) => y(tick) - TOP > 14 && y(tick) < height - BOTTOM - 2);
+
+  // One path per run of consecutive values; a lone value is a dot.
+  const runs: string[] = [];
+  const dots: number[] = [];
+  let run: number[] = [];
+  const flush = () => {
+    if (run.length >= 2) runs.push(run.map((index, i) => `${i === 0 ? "M" : "L"}${x(index).toFixed(1)},${y(values[index] as number).toFixed(1)}`).join(""));
+    else if (run.length === 1) dots.push(run[0]);
+    run = [];
+  };
+  values.forEach((value, index) => (value === null ? flush() : run.push(index)));
+  flush();
+
+  const place = (index: number | null, rect: DOMRect, clientY?: number) => {
+    setCursor(index);
+    if (index === null) return setAnchor(null);
+    const value = values[index];
+    setAnchor({ key: String(index), x: rect.left + x(index), y: clientY ?? rect.top + (value === null ? TOP : Math.max(TOP, y(value))) - 8 });
+  };
+
+  const slotAt = (clientX: number, rect: DOMRect) => (count > 1 && step > 0 ? Math.min(count - 1, Math.max(0, Math.round((clientX - rect.left) / step))) : 0);
+
+  const onPointer = (event: PointerEvent<HTMLDivElement>) => {
+    const rect = event.currentTarget.getBoundingClientRect();
+    const index = slotAt(event.clientX, rect);
+    if (index !== cursor) place(index, rect, Math.max(rect.top + 4, event.clientY - 24));
+  };
+
+  const onKey = (event: KeyboardEvent<HTMLDivElement>) => {
+    const from = cursor ?? count - 1;
+    const next = event.key === "ArrowLeft" ? from - 1 : event.key === "ArrowRight" ? from + 1 : event.key === "Home" ? 0 : event.key === "End" ? count - 1 : event.key === "Escape" ? null : undefined;
+    if (next === undefined) return;
+    event.preventDefault();
+    const index = next === null ? null : Math.min(count - 1, Math.max(0, next));
+    place(index, event.currentTarget.getBoundingClientRect());
+    if (index !== null) setSpoken(describe(index));
+  };
+
+  return (
+    <div
+      ref={boxRef}
+      data-chart="line"
+      style={{ height }}
+      role="group"
+      aria-label={label}
+      tabIndex={0}
+      className="focus-ring relative w-full touch-pan-y rounded-[2px]"
+      onPointerMove={onPointer}
+      onPointerDown={onPointer}
+      onPointerLeave={(event) => event.pointerType === "mouse" && place(null, event.currentTarget.getBoundingClientRect())}
+      onKeyDown={onKey}
+      onBlur={(event) => place(null, event.currentTarget.getBoundingClientRect())}
+    >
+      {width > 0 && (
+        <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} aria-hidden className="block overflow-visible">
+          {ticks.map((tick) => (
+            <line key={tick} x1={0} x2={width} y1={y(tick)} y2={y(tick)} className="stroke-border-subtle" strokeWidth={1} />
+          ))}
+          {low < 0 && high > 0 && <line x1={0} x2={width} y1={y(0)} y2={y(0)} className="stroke-border-strong" strokeWidth={1} strokeDasharray="2 3" />}
+          {runs.map((d) => (
+            <path key={d} d={d} fill="none" strokeWidth={1.5} strokeLinejoin="round" strokeLinecap="round" className="stroke-text-primary" />
+          ))}
+          {dots.map((index) => (
+            <circle key={index} cx={x(index)} cy={y(values[index] as number)} r={2} className="fill-text-primary" />
+          ))}
+          {ticks.map((tick) => (
+            <text key={`t${tick}`} x={0} y={y(tick) - 6} className="mono fill-text-secondary text-[12px] [paint-order:stroke] [stroke-linejoin:round] [stroke-width:5px] stroke-surface">
+              {formatValue(tick)}
+            </text>
+          ))}
+          {cursor !== null && (
+            <g>
+              <line x1={x(cursor)} x2={x(cursor)} y1={TOP} y2={height - BOTTOM} className="stroke-border-strong" strokeWidth={1} />
+              {values[cursor] !== null && <circle cx={x(cursor)} cy={y(values[cursor] as number)} r={3.5} className="fill-text-primary stroke-surface" strokeWidth={1.5} />}
+            </g>
+          )}
+          {marks.map((mark) => (
+            <g key={mark.index}>
+              <line x1={x(mark.index)} x2={x(mark.index)} y1={height - BOTTOM} y2={height - BOTTOM + 4} className="stroke-border-strong" strokeWidth={1} />
+              <text x={Math.min(Math.max(x(mark.index), 22), width - 22)} y={height - 6} textAnchor="middle" className="mono fill-text-secondary text-[12px]">
+                {mark.label}
+              </text>
+            </g>
+          ))}
+        </svg>
+      )}
+      <span aria-live="polite" className="sr-only">
+        {spoken}
+      </span>
+      <RowTipCard anchor={anchor}>{cursor !== null && anchor ? tip(cursor) : null}</RowTipCard>
+    </div>
+  );
+}

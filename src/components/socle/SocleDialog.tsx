@@ -32,6 +32,8 @@ interface SocleDialogProps {
   returnFocusTo: RefObject<HTMLElement | null>;
   /** Written under the content when the data is a stand-in (the `/socle` demo). */
   demoNote?: string;
+  /** `wide` (760 px) for a window that holds a chart; the default 460 px suits a form. */
+  size?: "default" | "wide";
   children: ReactNode;
 }
 
@@ -43,7 +45,7 @@ interface SocleDialogProps {
  * while Privy's sign-in window is open and comes back after it, so the two
  * focus traps never fight.
  */
-export function SocleDialog({ open, onOpenChange, title, description, returnFocusTo, demoNote, children }: SocleDialogProps) {
+export function SocleDialog({ open, onOpenChange, title, description, returnFocusTo, demoNote, size = "default", children }: SocleDialogProps) {
   const { isOpen: privyOpen } = useModalStatus();
   const content = useRef<HTMLDivElement>(null);
 
@@ -54,7 +56,8 @@ export function SocleDialog({ open, onOpenChange, title, description, returnFocu
         hideClose
         overlayClassName="socle-dialog-veil bg-base/75 backdrop-blur-[3px]"
         className={cn(
-          "socle-dialog flex max-h-[calc(100dvh-48px)] w-[calc(100vw-32px)] max-w-[460px] flex-col gap-0 overflow-y-auto rounded-panel border-border-subtle bg-surface p-0 text-text-primary backdrop-blur-none",
+          size === "wide" ? "max-w-[760px]" : "max-w-[460px]",
+          "socle-dialog flex max-h-[calc(100dvh-48px)] w-[calc(100vw-32px)] flex-col gap-0 overflow-y-auto rounded-panel border-border-subtle bg-surface p-0 text-text-primary backdrop-blur-none",
           // On a phone: a sheet from the bottom, full width.
           "max-[760px]:bottom-0 max-[760px]:left-0 max-[760px]:top-auto max-[760px]:max-h-[92dvh] max-[760px]:w-full max-[760px]:max-w-none max-[760px]:translate-x-0 max-[760px]:translate-y-0 max-[760px]:rounded-b-none",
           "max-[760px]:data-[state=open]:slide-in-from-left-0 max-[760px]:data-[state=open]:slide-in-from-top-0 max-[760px]:data-[state=open]:zoom-in-100 max-[760px]:data-[state=closed]:slide-out-to-left-0 max-[760px]:data-[state=closed]:slide-out-to-top-0 max-[760px]:data-[state=closed]:zoom-out-100"

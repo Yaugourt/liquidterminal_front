@@ -1,10 +1,16 @@
+import { isAxiosError } from "axios";
 import { get } from "@/services/api/axios-config";
 import { ENDPOINTS } from "@/services/api/constants";
 import type { StandardError } from "@/services/api/types";
 import { withErrorHandling } from "@/services/api/error-handler";
-import { parseLiquidations, parseOverview } from "./parse";
+import { parseFunding, parseFundingHeat, parseFundingHistory, parseLiquidations, parseOverview } from "./parse";
+import type { PerpsFunding } from "./funding-types";
+import type { FundingHeatDays, FundingHistoryDays, PerpsFundingHeat, PerpsFundingHistory } from "./funding-history-types";
 import type { PerpsLiquidations, PerpsLiquidationsParams } from "./liquidations-types";
 import { marketsResponseSchema, perpsSeriesSchema, type MarketsResponse, type PerpsMarketsParams, type PerpsOverview, type PerpsSeries } from "./types";
+
+/** The reason a history block carries when the backend does not know the market (its 404). */
+export const UNKNOWN_MARKET_REASON = "PERPS_MARKET_UNKNOWN";
 
 /** The standard envelope of the backend: `{ success: true, data }`. */
 interface Envelope {
@@ -78,4 +84,54 @@ export const fetchPerpsLiquidations = async ({ period, scope }: PerpsLiquidation
   } catch (error) {
     throw hasNoCopyYet(error as StandardError) ? { ...(error as StandardError), message: LIQUIDATIONS_NOT_READY } : error;
   }
+};
+
+/**
+ * The Funding tab: who pays whom and how much, the highest and lowest rates, the dollars that move a day, the
+ * same asset on several DEXs, the cuts by DEX and category, and the history figures (sign changes and averages
+ * over 24 h, 7 d and 30 d), one block each. The backend answers from copies it keeps: asking never starts an
+ * upstream read. ETag and `no-cache`, as the overview. Before the first market snapshot it answers 503.
+ * @param signal Cancels the request.
+ */
+export const fetchPerpsFunding = async (signal?: AbortSignal): Promise<PerpsFunding> => {
+  return withErrorHandling(async () => {
+    const response = await get<Envelope>(ENDPOINTS.PERPS_FUNDING, undefined, { signal });
+    return parseFunding(response.data);
+  }, "fetching the perpetual funding");
+};
+
+/**
+ * The Funding tab's heat grid: the hourly rates of the 60 markets with the most open interest on one shared
+ * axis, over the last 14 days (the window the page reads; a 7 day grid is the end of the same arrays, so the page
+ * cuts it itself instead of asking twice). The backend rebuilds the grid once an hour and answers from that copy
+ * (ETag, `no-cache`, 304); the body is the heaviest of the tab (about 225 to 285 KB, 35 to 44 KB gzipped).
+ * @param days The window in days, 7 or 14.
+ * @param signal Cancels the request.
+ */
+export const fetchPerpsFundingHeat = async (days: FundingHeatDays = 14, signal?: AbortSignal): Promise<PerpsFundingHeat> => {
+  return withErrorHandling(async () => {
+    const response = await get<Envelope>(`${ENDPOINTS.PERPS_FUNDING_HEAT}?days=${days}`, undefined, { signal });
+    return parseFundingHeat(response.data);
+  }, "fetching the perpetual funding heat grid");
+};
+
+/**
+ * One market's hourly funding rates over 7, 14, 30 or 90 days, with its gaps and what the hourly table covers.
+ * Asked for one market and one window at a time, only when a visitor opens that market's history. A market the
+ * list does not know answers 404.
+ * @param market The market id as the list spells it (`BTC`, `xyz:SP500`).
+ * @param days The window in days.
+ * @param signal Cancels the request.
+ */
+export const fetchPerpsFundingHistory = async (market: string, days: FundingHistoryDays, signal?: AbortSignal): Promise<PerpsFundingHistory> => {
+  return withErrorHandling(async () => {
+    try {
+      const response = await get<Envelope>(`${ENDPOINTS.PERPS_FUNDING_HISTORY}?market=${encodeURIComponent(market)}&days=${days}`, undefined, { signal });
+      return parseFundingHistory(response.data);
+    } catch (error) {
+      // The backend answers 404 for a market that is not in its list: that is an answer ("not in the list"), not a failure to retry.
+      if (!isAxiosError(error) || error.response?.status !== 404) throw error;
+      return parseFundingHistory({ updatedAt: Date.now(), market, days, series: { status: "unavailable", readAt: null, source: [], reasons: [UNKNOWN_MARKET_REASON], data: null } });
+    }
+  }, "fetching the perpetual funding history");
 };

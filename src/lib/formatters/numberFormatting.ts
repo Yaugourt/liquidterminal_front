@@ -532,6 +532,18 @@ export function formatFundingYearPercent(percentPerYear: number | null | undefin
 }
 
 /**
+ * A gap between two annual rates, in percentage points with 1 decimal and no unit (the panel says "pts"):
+ * `45.4`, or `+2.1` / `-3.0` with `signed`.
+ */
+export function formatPoints(points: number | null | undefined, opts: { signed?: boolean; fallback?: string } = {}): string {
+  const { signed = false, fallback = '' } = opts;
+  if (points == null || !Number.isFinite(points)) return fallback;
+  const text = groupDigits(Math.abs(points), 1);
+  if (points < 0 && Number(text.replace(/,/g, '')) !== 0) return `-${text}`;
+  return signed ? `+${text}` : text;
+}
+
+/**
  * A ratio in basis points, no unit (the panel says "bp"): `+34.6` (a premium:
  * signed, 1 decimal) or `1.11` (an execution cost: `signed: false`,
  * `decimals: 2`).
