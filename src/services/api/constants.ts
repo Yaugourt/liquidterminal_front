@@ -108,6 +108,10 @@ export const ENDPOINTS = {
   PERPS_FUNDING_HISTORY: '/perps/funding/history',
   PERPS_OI: '/perps/oi',
   PERPS_OI_HISTORY: '/perps/oi/history',
+  PERPS_POSITIONING: '/perps/positioning',
+  PERPS_POSITIONING_COIN: '/perps/positioning/coin',
+  PERPS_POSITIONING_LEADERBOARD: '/perps/positioning/leaderboard',
+  PERPS_POSITIONING_HIP3_LEADERBOARD: '/perps/positioning/hip3-leaderboard',
 } as const;
 
 // Helper functions pour construire les URLs complètes

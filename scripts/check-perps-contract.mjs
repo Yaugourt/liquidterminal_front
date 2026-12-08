@@ -1,6 +1,6 @@
 // Parses the answers the backend recorded (scripts/fixtures/perps/*.json: the overview, markets and series
-// ones copied from the API repo's tests/fixtures/perps, the liquidations, funding, heat, history and open interest ones from the readings of 2026-12-08)
-// with the front's own copy of the contract (src/services/perps/types.ts, liquidations-types.ts, funding-types.ts, funding-history-types.ts and oi-types.ts), so a
+// ones copied from the API repo's tests/fixtures/perps, the liquidations, funding, heat, history, open interest and positioning ones from the readings of 2026-12-08)
+// with the front's own copy of the contract (src/services/perps/types.ts, liquidations-types.ts, funding-types.ts, funding-history-types.ts, oi-types.ts and positioning-types.ts), so a
 // drift between the two repos fails loudly.
 // No test runner in the repo: run it with `pnpm run check:perps-contract` (Node 22 strips types).
 import { register } from "node:module";
@@ -32,8 +32,9 @@ const liquidationTypes = await import(pathToFileURL(path.join(dir, "liquidations
 const fundingTypes = await import(pathToFileURL(path.join(dir, "funding-types.ts")).href);
 const historyTypes = await import(pathToFileURL(path.join(dir, "funding-history-types.ts")).href);
 const oiTypes = await import(pathToFileURL(path.join(dir, "oi-types.ts")).href);
+const positioningTypes = await import(pathToFileURL(path.join(dir, "positioning-types.ts")).href);
 const heatModel = await import(pathToFileURL(path.resolve("src/components/sections/perpetuals/funding/heat-model.ts")).href);
-const { parseOverview, parseLiquidations, parseFunding, parseFundingHeat, parseFundingHistory, parseOi, parseOiHistory, CONTRACT_MISMATCH } = await import(pathToFileURL(path.join(dir, "parse.ts")).href);
+const { parseOverview, parseLiquidations, parseFunding, parseFundingHeat, parseFundingHistory, parseOi, parseOiHistory, parsePositioning, parsePositioningCoin, parsePositioningLeaderboard, parsePositioningHip3Leaderboard, CONTRACT_MISMATCH } = await import(pathToFileURL(path.join(dir, "parse.ts")).href);
 
 const fixture = (name) => JSON.parse(readFileSync(path.resolve("scripts/fixtures/perps", name), "utf8")).data;
 const failures = [];
@@ -300,6 +301,144 @@ check("an oi history series that drifts becomes an unavailable block", () => {
   const parsed = parseOiHistory({ ...raw, series: { ...raw.series, data: { nonsense: true } } });
   assert.equal(parsed.series.status, "unavailable");
   assert.deepEqual(parsed.series.reasons, [CONTRACT_MISMATCH]);
+});
+
+// The Positioning tab: GET /perps/positioning, /coin, /leaderboard and /hip3-leaderboard (back branch feat/perps-positioning).
+// The answers are the back's own services run over recordings; the README of the recording says which pieces are synthetic (the members'
+// positions, the cohort columns of the 24 h file, the per-coin history), which the shapes do not care about.
+const posRaw = fixture("positioning-168h-response-2026-12-08.json");
+const posBlocks = Object.keys(positioningTypes.POSITIONING_BLOCK_SCHEMAS);
+for (const name of posBlocks) {
+  check(`positioning.${name} fits its schema`, () => positioningTypes.POSITIONING_BLOCK_SCHEMAS[name].parse(posRaw[name]));
+}
+check("positioning envelope", () => positioningTypes.positioningEnvelopeSchema.parse(posRaw));
+check("parsePositioning keeps every block as the answer gave it", () => {
+  const parsed = parsePositioning(posRaw);
+  for (const name of posBlocks) {
+    assert.notEqual(parsed[name].reasons[0], CONTRACT_MISMATCH, `${name} was replaced by a mismatch block`);
+    assert.deepEqual(parsed[name].status, posRaw[name].status, `${name} status`);
+  }
+});
+check("the first days after the deploy: the cohort is partial (warming), has no churn, and the history has no cohort column", () => {
+  const parsed = parsePositioning(posRaw);
+  assert.equal(parsed.cohort.status, "partial");
+  assert.deepEqual(parsed.cohort.reasons, ["POSITIONING_COHORT_WARMING"]);
+  assert.equal(parsed.cohort.data.churn, null);
+  const series = parsed.history.data;
+  assert.equal(series.times.length, 168);
+  for (const key of ["cohortSize", "entered", "left"]) assert.ok(series[key].every((value) => value === null), key);
+  assert.equal(parsed.coins.data.rows.length, 177);
+  assert.equal(parsed.members.data.rows.length, 80);
+});
+check("the synthetic-columns answer fills the churn and the cohort columns", () => {
+  const parsed = parsePositioning(fixture("positioning-24h-cohort-columns-response-2026-12-08.json"));
+  assert.equal(parsed.hours, 24);
+  assert.equal(parsed.history.data.times.length, 24);
+  assert.ok(parsed.cohort.data.churn !== null);
+  assert.ok(parsed.history.data.cohortSize.every((value) => value !== null));
+});
+check("every history array of a window is as long as its axis", () => {
+  for (const file of ["positioning-168h-response-2026-12-08.json", "positioning-24h-cohort-columns-response-2026-12-08.json"]) {
+    const series = parsePositioning(fixture(file)).history.data;
+    for (const key of ["longNotional", "shortNotional", "netNotional", "longShare", "tradersScanned", "cohortSize", "entered", "left"]) assert.equal(series[key].length, series.times.length, `${file} ${key}`);
+  }
+});
+check("the members-missing answer has no members and a cohort that still holds its size", () => {
+  const parsed = parsePositioning(fixture("positioning-members-missing-response-2026-12-08.json"));
+  assert.equal(parsed.members.status, "unavailable");
+  assert.equal(parsed.members.data, null);
+  assert.deepEqual(parsed.members.reasons, ["POSITIONING_MEMBERS_NO_COPY"]);
+  assert.equal(parsed.cohort.data.size, 80);
+  assert.equal(parsed.cohort.data.onBothLists, null);
+});
+check("the table-unreadable answer has no history and keeps the book", () => {
+  const parsed = parsePositioning(fixture("positioning-table-unreadable-response-2026-12-08.json"));
+  assert.equal(parsed.history.status, "unavailable");
+  assert.equal(parsed.history.data, null);
+  assert.deepEqual(parsed.history.reasons, ["POSITIONING_HISTORY_NO_COPY"]);
+  assert.equal(parsed.totals.status, "ok");
+});
+check("the loop-stopped answer is stale with its data, and its history lost its last hours", () => {
+  const parsed = parsePositioning(fixture("positioning-stale-response-2026-12-08.json"));
+  for (const name of ["totals", "coins", "members"]) {
+    assert.equal(parsed[name].status, "stale", name);
+    assert.notEqual(parsed[name].data, null, name);
+  }
+  assert.equal(parsed.history.status, "partial");
+  const series = parsed.history.data;
+  assert.deepEqual(series.longShare.slice(-3), [null, null, null]);
+});
+check("a positioning block that drifts becomes unavailable, the others stay", () => {
+  const parsed = parsePositioning({ ...posRaw, totals: { ...posRaw.totals, data: { nonsense: true } } });
+  assert.equal(parsed.totals.status, "unavailable");
+  assert.equal(parsed.totals.data, null);
+  assert.deepEqual(parsed.totals.reasons, [CONTRACT_MISMATCH]);
+  assert.equal(parsed.coins.status, posRaw.coins.status);
+});
+for (const [name, file, status, reasons, hours, present] of [
+  ["BTC", "positioning-coin-BTC-168h-response-2026-12-08.json", "partial", ["POSITIONING_HISTORY_GAPS"], 168, 161],
+  ["the first hour only", "positioning-coin-BTC-first-hour-response-2026-12-08.json", "partial", ["POSITIONING_HISTORY_WARMING"], 168, 1],
+]) {
+  check(`positioning coin history, ${name}, fits its schema and keeps its series`, () => {
+    const raw = fixture(file);
+    positioningTypes.positioningCoinEnvelopeSchema.parse(raw);
+    const parsed = parsePositioningCoin(raw);
+    assert.equal(parsed.market, "BTC");
+    assert.equal(parsed.hours, hours);
+    assert.equal(parsed.series.status, status);
+    assert.deepEqual(parsed.series.reasons, reasons);
+    const series = parsed.series.data;
+    for (const key of ["times", "longNotional", "shortNotional", "netNotional", "longShare", "longCount", "shortCount", "traderCount"]) assert.equal(series[key].length, hours, key);
+    assert.equal(series.coverage.present, present);
+    assert.equal(series.longShare.filter((value) => value !== null).length, present);
+  });
+}
+for (const [name, file, market, reason] of [
+  ["a coin with no stored hour", "positioning-coin-empty-response-2026-12-08.json", "BTC", "POSITIONING_HISTORY_WARMING"],
+  ["a HIP-3 market", "positioning-coin-not-covered-response-2026-12-08.json", "xyz:SOXL", "POSITIONING_COIN_NOT_COVERED"],
+]) {
+  check(`positioning coin history of ${name} is unavailable with no data and a known reason`, () => {
+    const parsed = parsePositioningCoin(fixture(file));
+    assert.equal(parsed.market, market);
+    assert.equal(parsed.series.status, "unavailable");
+    assert.equal(parsed.series.data, null);
+    assert.deepEqual(parsed.series.reasons, [reason]);
+  });
+}
+check("a coin series that drifts becomes an unavailable block", () => {
+  const raw = fixture("positioning-coin-BTC-168h-response-2026-12-08.json");
+  const parsed = parsePositioningCoin({ ...raw, series: { ...raw.series, data: { nonsense: true } } });
+  assert.equal(parsed.series.status, "unavailable");
+  assert.deepEqual(parsed.series.reasons, [CONTRACT_MISMATCH]);
+});
+for (const [name, file, window, by] of [
+  ["7 days by volume", "positioning-leaderboard-7d-volume-response-2026-12-08.json", "7d", "volume"],
+  ["30 days by result", "positioning-leaderboard-30d-pnl-response-2026-12-08.json", "30d", "pnl"],
+]) {
+  check(`positioning ranking over ${name} fits its schema and keeps its 100 rows`, () => {
+    const raw = fixture(file);
+    positioningTypes.positioningLeaderboardEnvelopeSchema.parse(raw);
+    const parsed = parsePositioningLeaderboard(raw);
+    assert.equal(parsed.window, window);
+    assert.equal(parsed.by, by);
+    assert.notEqual(parsed.ranking.reasons[0], CONTRACT_MISMATCH);
+    assert.equal(parsed.ranking.data.rows.length, 100);
+    assert.deepEqual(parsed.ranking.data.rows.map((row) => row.rank), Array.from({ length: 100 }, (_, i) => i + 1));
+    assert.ok(parsed.ranking.data.total >= 100);
+  });
+}
+check("the HIP-3 ranking fits its schema and keeps its 50 rows", () => {
+  const raw = fixture("positioning-hip3-leaderboard-response-2026-12-08.json");
+  positioningTypes.positioningHip3EnvelopeSchema.parse(raw);
+  const parsed = parsePositioningHip3Leaderboard(raw);
+  assert.notEqual(parsed.ranking.reasons[0], CONTRACT_MISMATCH);
+  assert.equal(parsed.ranking.data.rows.length, 50);
+});
+check("a ranking that drifts becomes an unavailable block", () => {
+  const raw = fixture("positioning-leaderboard-7d-volume-response-2026-12-08.json");
+  const parsed = parsePositioningLeaderboard({ ...raw, ranking: { ...raw.ranking, data: { nonsense: true } } });
+  assert.equal(parsed.ranking.status, "unavailable");
+  assert.deepEqual(parsed.ranking.reasons, [CONTRACT_MISMATCH]);
 });
 
 if (failures.length > 0) {

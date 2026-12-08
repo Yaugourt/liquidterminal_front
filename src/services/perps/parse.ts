@@ -1,6 +1,20 @@
 import type * as z from "@/lib/zod-mini";
 import { FUNDING_BLOCK_SCHEMAS, fundingEnvelopeSchema, type PerpsFunding } from "./funding-types";
 import { FUNDING_HEAT_BLOCK_SCHEMA, FUNDING_HISTORY_BLOCK_SCHEMA, fundingHeatEnvelopeSchema, fundingHistoryEnvelopeSchema, type PerpsFundingHeat, type PerpsFundingHistory } from "./funding-history-types";
+import {
+  POSITIONING_BLOCK_SCHEMAS,
+  POSITIONING_COIN_BLOCK_SCHEMA,
+  POSITIONING_HIP3_BLOCK_SCHEMA,
+  POSITIONING_LEADERBOARD_BLOCK_SCHEMA,
+  positioningCoinEnvelopeSchema,
+  positioningEnvelopeSchema,
+  positioningHip3EnvelopeSchema,
+  positioningLeaderboardEnvelopeSchema,
+  type PerpsPositioning,
+  type PerpsPositioningCoin,
+  type PerpsPositioningHip3Leaderboard,
+  type PerpsPositioningLeaderboard,
+} from "./positioning-types";
 import { OI_BLOCK_SCHEMAS, OI_HISTORY_BLOCK_SCHEMA, oiEnvelopeSchema, oiHistoryEnvelopeSchema, type PerpsOi, type PerpsOiHistory } from "./oi-types";
 import { LIQUIDATIONS_BLOCK_SCHEMAS, liquidationsEnvelopeSchema, type PerpsLiquidations } from "./liquidations-types";
 import { OVERVIEW_BLOCK_SCHEMAS, overviewEnvelopeSchema, type Block, type PerpsOverview } from "./types";
@@ -117,4 +131,37 @@ export function parseOi(raw: unknown): PerpsOi {
 export function parseOiHistory(raw: unknown): PerpsOiHistory {
   const envelope = oiHistoryEnvelopeSchema.parse(raw);
   return { ...envelope, series: blockReader(raw)(OI_HISTORY_BLOCK_SCHEMA, "series") };
+}
+
+/** Reads the `data` of a `GET /perps/positioning` answer, a block at a time like `parseOverview`. */
+export function parsePositioning(raw: unknown): PerpsPositioning {
+  const envelope = positioningEnvelopeSchema.parse(raw);
+  const read = blockReader(raw);
+  const s = POSITIONING_BLOCK_SCHEMAS;
+  return {
+    ...envelope,
+    totals: read(s.totals, "totals"),
+    coins: read(s.coins, "coins"),
+    cohort: read(s.cohort, "cohort"),
+    members: read(s.members, "members"),
+    history: read(s.history, "history"),
+  };
+}
+
+/** Reads the `data` of a `GET /perps/positioning/coin` answer: the envelope must be right, the series block becomes unavailable when it does not fit. */
+export function parsePositioningCoin(raw: unknown): PerpsPositioningCoin {
+  const envelope = positioningCoinEnvelopeSchema.parse(raw);
+  return { ...envelope, series: blockReader(raw)(POSITIONING_COIN_BLOCK_SCHEMA, "series") };
+}
+
+/** Reads the `data` of a `GET /perps/positioning/leaderboard` answer, the same way (its one block is `ranking`). */
+export function parsePositioningLeaderboard(raw: unknown): PerpsPositioningLeaderboard {
+  const envelope = positioningLeaderboardEnvelopeSchema.parse(raw);
+  return { ...envelope, ranking: blockReader(raw)(POSITIONING_LEADERBOARD_BLOCK_SCHEMA, "ranking") };
+}
+
+/** Reads the `data` of a `GET /perps/positioning/hip3-leaderboard` answer, the same way. */
+export function parsePositioningHip3Leaderboard(raw: unknown): PerpsPositioningHip3Leaderboard {
+  const envelope = positioningHip3EnvelopeSchema.parse(raw);
+  return { ...envelope, ranking: blockReader(raw)(POSITIONING_HIP3_BLOCK_SCHEMA, "ranking") };
 }
