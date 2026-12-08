@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useMemo, useState } from "react";
 import { DataTable, type DataTableColumn } from "@/components/socle/DataTable";
 import { MarketName } from "@/components/socle/DexTag";
@@ -10,9 +9,10 @@ import { Panel } from "@/components/socle/Panel";
 import { BarCell } from "@/components/socle/RankBar";
 import { PanelSegment } from "@/components/socle/PanelSegment";
 import { formatUtcClock, formatUtcDay } from "@/lib/formatters/dateFormatting";
-import { formatCount, formatMarketPrice, formatPct, formatShare, formatUsdFigure, truncateAddress } from "@/lib/formatters/numberFormatting";
+import { formatCount, formatMarketPrice, formatPct, formatShare, formatUsdFigure } from "@/lib/formatters/numberFormatting";
 import type { LiquidationTop, PerpsLiquidations } from "@/services/perps";
 import { marketHref, marketText } from "../../shared/labels";
+import { Wallet } from "../../shared/Wallet";
 import { largestTotals, periodWords, type LargestFacts } from "../model";
 import { useLiquidationsPanel } from "../useLiquidationsPanel";
 import type { LiquidationsRead } from "../useLiquidationsRead";
@@ -26,23 +26,6 @@ const SIDES = [
   { value: "Long", label: "Longs" },
   { value: "Short", label: "Shorts" },
 ] as const;
-
-/** Where a wallet's own page is today: the wallet tracker, which opens any address. */
-const walletHref = (address: string) => `/market/tracker/wallet/${encodeURIComponent(address)}`;
-
-/** The wallet liquidated: the shortened address (the full one in its title) and the door to its page in the tracker. */
-function Wallet({ address }: { address: string }) {
-  return (
-    <span className="inline-flex items-center gap-2">
-      <span title={address} className="mono text-text-secondary">
-        {truncateAddress(address)}
-      </span>
-      <Link href={walletHref(address)} aria-label={`Open ${truncateAddress(address)} in the wallet tracker`} className="focus-ring inline-flex h-6 items-center rounded-control border border-border-subtle px-2 text-[12px] leading-4 text-text-secondary transition-colors hover:border-border-strong hover:text-text-primary">
-        Tracker
-      </Link>
-    </span>
-  );
-}
 
 const sideCell = (row: LargestFacts) => (row.side === null ? null : <span className={row.side === "Long" ? "text-down" : "text-up"}>{row.side}</span>);
 

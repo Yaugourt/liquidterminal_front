@@ -3,11 +3,12 @@ import { get } from "@/services/api/axios-config";
 import { ENDPOINTS } from "@/services/api/constants";
 import type { StandardError } from "@/services/api/types";
 import { withErrorHandling } from "@/services/api/error-handler";
-import { parseFunding, parseFundingHeat, parseFundingHistory, parseLiquidations, parseOi, parseOiHistory, parseOverview } from "./parse";
+import { parseFunding, parseFundingHeat, parseFundingHistory, parseLiquidations, parseOi, parseOiHistory, parseOverview, parsePositioning, parsePositioningCoin, parsePositioningHip3Leaderboard, parsePositioningLeaderboard } from "./parse";
 import type { PerpsFunding } from "./funding-types";
 import type { FundingHeatDays, FundingHistoryDays, PerpsFundingHeat, PerpsFundingHistory } from "./funding-history-types";
 import type { PerpsLiquidations, PerpsLiquidationsParams } from "./liquidations-types";
 import type { OiHistoryHours, OiHistoryTarget, PerpsOi, PerpsOiHistory } from "./oi-types";
+import type { LeaderboardBy, LeaderboardWindow, PerpsPositioning, PerpsPositioningCoin, PerpsPositioningHip3Leaderboard, PerpsPositioningLeaderboard, PositioningHours } from "./positioning-types";
 import { marketsResponseSchema, perpsSeriesSchema, type MarketsResponse, type PerpsMarketsParams, type PerpsOverview, type PerpsSeries } from "./types";
 
 /** The reason a history block carries when the backend does not know the market (its 404). */
@@ -62,10 +63,10 @@ export const fetchPerpsSeries = async (signal?: AbortSignal): Promise<PerpsSerie
 /** The message of the error a period with no copy yet throws (503, code `PERPS_LIQUIDATIONS_UNAVAILABLE`): the page waits instead of failing. */
 export const LIQUIDATIONS_NOT_READY = "The liquidations of this period are not ready yet";
 
-/** True for the backend's answer before the first copy of a period exists. */
-function hasNoCopyYet(error: StandardError): boolean {
+/** True for the backend's 503 with the given code: the answer before the first copy of a period or a ranking exists. */
+function hasNoCopyYet(error: StandardError, code: string): boolean {
   const body = error.response?.data as { code?: unknown } | undefined;
-  return error.response?.status === 503 && body?.code === "PERPS_LIQUIDATIONS_UNAVAILABLE";
+  return error.response?.status === 503 && body?.code === code;
 }
 
 /**
@@ -83,7 +84,7 @@ export const fetchPerpsLiquidations = async ({ period, scope }: PerpsLiquidation
       return parseLiquidations(response.data);
     }, "fetching the perpetual liquidations");
   } catch (error) {
-    throw hasNoCopyYet(error as StandardError) ? { ...(error as StandardError), message: LIQUIDATIONS_NOT_READY } : error;
+    throw hasNoCopyYet(error as StandardError, "PERPS_LIQUIDATIONS_UNAVAILABLE") ? { ...(error as StandardError), message: LIQUIDATIONS_NOT_READY } : error;
   }
 };
 
@@ -172,4 +173,76 @@ export const fetchPerpsOiHistory = async (target: OiHistoryTarget, hours: OiHist
       return parseOiHistory({ updatedAt: Date.now(), scope: null, market: target.market, hours, series: { status: "unavailable", readAt: null, source: [], reasons: [UNKNOWN_MARKET_REASON], data: null } });
     }
   }, "fetching the perpetual open interest history");
+};
+
+/** The message of the error a ranking with no copy yet throws (503, `Retry-After: 5`): the panel waits and asks again instead of failing. */
+export const RANKING_NOT_READY = "The ranking is not ready yet";
+
+/**
+ * The Positioning tab: the cohort's book, its coins, who is in it, and the history of its long share over 24 h,
+ * 7 d or 30 d, one block each. The cohort is our own construct (80 wallets picked from two 24 h lists, native
+ * perpetuals only): every figure is about it, never about the market. The backend answers from copies it keeps:
+ * asking never starts an upstream read. ETag and `no-cache`, as the overview. With neither the book nor a stored
+ * hour it answers 503.
+ * @param hours The window of the history block.
+ * @param signal Cancels the request.
+ */
+export const fetchPerpsPositioning = async (hours: PositioningHours, signal?: AbortSignal): Promise<PerpsPositioning> => {
+  return withErrorHandling(async () => {
+    const response = await get<Envelope>(`${ENDPOINTS.PERPS_POSITIONING}?hours=${hours}`, undefined, { signal });
+    return parsePositioning(response.data);
+  }, "fetching the perpetual positioning");
+};
+
+/**
+ * What the cohort held on one coin, hour by hour over 24 h, 7 d or 30 d, with its gaps and what the hourly table
+ * covers. An hour with fewer than three wallets on the coin is not stored. Asked for one coin and one window at a
+ * time, only when a visitor opens that coin's history. A market the list does not know answers 404.
+ * @param market The market id as the list spells it (`BTC`).
+ * @param hours The window in hours.
+ * @param signal Cancels the request.
+ */
+export const fetchPerpsPositioningCoin = async (market: string, hours: PositioningHours, signal?: AbortSignal): Promise<PerpsPositioningCoin> => {
+  return withErrorHandling(async () => {
+    try {
+      const response = await get<Envelope>(`${ENDPOINTS.PERPS_POSITIONING_COIN}?market=${encodeURIComponent(market)}&hours=${hours}`, undefined, { signal });
+      return parsePositioningCoin(response.data);
+    } catch (error) {
+      // The backend answers 404 for a market that is not in its list: that is an answer ("not in the list"), not a failure to retry.
+      if (!isAxiosError(error) || error.response?.status !== 404) throw error;
+      return parsePositioningCoin({ updatedAt: Date.now(), market, hours, series: { status: "unavailable", readAt: null, source: [], reasons: [UNKNOWN_MARKET_REASON], data: null } });
+    }
+  }, "fetching the perpetual positioning history of a coin");
+};
+
+/**
+ * The first 100 addresses of a ranking of all the traders over 7 d, 30 d or all time, by volume or by result, with
+ * each address marked when it is in the cohort. The ranking is computed only while someone watches the tab: the
+ * first request of a ranking answers 503 (`Retry-After: 5`), and the error then carries `RANKING_NOT_READY`. The
+ * transport does not retry it: the panel's own loop asks again every 5 s and says so meanwhile, where a transport
+ * retry would hold a skeleton for about 7 s first.
+ * @param params The window and what the ranking is by.
+ * @param signal Cancels the request.
+ */
+export const fetchPerpsPositioningLeaderboard = async ({ window, by }: { window: LeaderboardWindow; by: LeaderboardBy }, signal?: AbortSignal): Promise<PerpsPositioningLeaderboard> => {
+  try {
+    return await withErrorHandling(async () => {
+      const response = await get<Envelope>(`${ENDPOINTS.PERPS_POSITIONING_LEADERBOARD}?window=${window}&by=${by}`, undefined, { signal, retryOnError: false });
+      return parsePositioningLeaderboard(response.data);
+    }, "fetching the traders ranking");
+  } catch (error) {
+    throw hasNoCopyYet(error as StandardError, "PERPS_POSITIONING_LEADERBOARD_UNAVAILABLE") ? { ...(error as StandardError), message: RANKING_NOT_READY } : error;
+  }
+};
+
+/** The first 50 traders by volume on every HIP-3 DEX, over a rolling window the provider does not publish. Computed while watched: a first request answers 503 like the other ranking. */
+export const fetchPerpsPositioningHip3Leaderboard = async (signal?: AbortSignal): Promise<PerpsPositioningHip3Leaderboard> => {
+  try {
+    return await withErrorHandling(async () => {
+      const response = await get<Envelope>(ENDPOINTS.PERPS_POSITIONING_HIP3_LEADERBOARD, undefined, { signal, retryOnError: false });
+      return parsePositioningHip3Leaderboard(response.data);
+    }, "fetching the HIP-3 traders ranking");
+  } catch (error) {
+    throw hasNoCopyYet(error as StandardError, "PERPS_POSITIONING_HIP3_LEADERBOARD_UNAVAILABLE") ? { ...(error as StandardError), message: RANKING_NOT_READY } : error;
+  }
 };
