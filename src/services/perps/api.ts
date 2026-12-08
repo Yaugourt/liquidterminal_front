@@ -3,10 +3,11 @@ import { get } from "@/services/api/axios-config";
 import { ENDPOINTS } from "@/services/api/constants";
 import type { StandardError } from "@/services/api/types";
 import { withErrorHandling } from "@/services/api/error-handler";
-import { parseFunding, parseFundingHeat, parseFundingHistory, parseLiquidations, parseOverview } from "./parse";
+import { parseFunding, parseFundingHeat, parseFundingHistory, parseLiquidations, parseOi, parseOiHistory, parseOverview } from "./parse";
 import type { PerpsFunding } from "./funding-types";
 import type { FundingHeatDays, FundingHistoryDays, PerpsFundingHeat, PerpsFundingHistory } from "./funding-history-types";
 import type { PerpsLiquidations, PerpsLiquidationsParams } from "./liquidations-types";
+import type { OiHistoryHours, OiHistoryTarget, PerpsOi, PerpsOiHistory } from "./oi-types";
 import { marketsResponseSchema, perpsSeriesSchema, type MarketsResponse, type PerpsMarketsParams, type PerpsOverview, type PerpsSeries } from "./types";
 
 /** The reason a history block carries when the backend does not know the market (its 404). */
@@ -134,4 +135,41 @@ export const fetchPerpsFundingHistory = async (market: string, days: FundingHist
       return parseFundingHistory({ updatedAt: Date.now(), market, days, series: { status: "unavailable", readAt: null, source: [], reasons: [UNKNOWN_MARKET_REASON], data: null } });
     }
   }, "fetching the perpetual funding history");
+};
+
+/**
+ * The Open interest tab: the ribbon, the cuts by DEX and by category, the concentration, the biggest movers, the
+ * markets at their cap, the DEX ceilings and the table of every market, one block each. The live figures cover
+ * every tradable market; every change (and the movers) exists only for the markets the hourly table has history
+ * for, and the answer says over how many. The backend answers from copies it keeps: asking never starts an
+ * upstream read. ETag and `no-cache`, as the overview. Before the first market snapshot it answers 503.
+ * @param signal Cancels the request.
+ */
+export const fetchPerpsOi = async (signal?: AbortSignal): Promise<PerpsOi> => {
+  return withErrorHandling(async () => {
+    const response = await get<Envelope>(ENDPOINTS.PERPS_OI, undefined, { signal });
+    return parseOi(response.data);
+  }, "fetching the perpetual open interest");
+};
+
+/**
+ * The hourly open interest of one perimeter (`scope`: all, native, HIP-3) or of one market, over 24 hours to a
+ * year, with its gaps and what the hourly table covers. A perimeter's series sums only the markets that have a
+ * row that hour (its `markets` array says how many). A market the list does not know answers 404.
+ * @param target A perimeter or a market id as the list spells it (`BTC`, `xyz:SP500`).
+ * @param hours The window in hours.
+ * @param signal Cancels the request.
+ */
+export const fetchPerpsOiHistory = async (target: OiHistoryTarget, hours: OiHistoryHours, signal?: AbortSignal): Promise<PerpsOiHistory> => {
+  return withErrorHandling(async () => {
+    const subject = "scope" in target ? `scope=${target.scope}` : `market=${encodeURIComponent(target.market)}`;
+    try {
+      const response = await get<Envelope>(`${ENDPOINTS.PERPS_OI_HISTORY}?${subject}&hours=${hours}`, undefined, { signal });
+      return parseOiHistory(response.data);
+    } catch (error) {
+      // The backend answers 404 for a market that is not in its list: that is an answer ("not in the list"), not a failure to retry.
+      if ("scope" in target || !isAxiosError(error) || error.response?.status !== 404) throw error;
+      return parseOiHistory({ updatedAt: Date.now(), scope: null, market: target.market, hours, series: { status: "unavailable", readAt: null, source: [], reasons: [UNKNOWN_MARKET_REASON], data: null } });
+    }
+  }, "fetching the perpetual open interest history");
 };

@@ -1,6 +1,6 @@
 // Parses the answers the backend recorded (scripts/fixtures/perps/*.json: the overview, markets and series
-// ones copied from the API repo's tests/fixtures/perps, the liquidations, funding, heat and history ones from the readings of 2026-12-08)
-// with the front's own copy of the contract (src/services/perps/types.ts, liquidations-types.ts, funding-types.ts and funding-history-types.ts), so a
+// ones copied from the API repo's tests/fixtures/perps, the liquidations, funding, heat, history and open interest ones from the readings of 2026-12-08)
+// with the front's own copy of the contract (src/services/perps/types.ts, liquidations-types.ts, funding-types.ts, funding-history-types.ts and oi-types.ts), so a
 // drift between the two repos fails loudly.
 // No test runner in the repo: run it with `pnpm run check:perps-contract` (Node 22 strips types).
 import { register } from "node:module";
@@ -31,8 +31,9 @@ const types = await import(pathToFileURL(path.join(dir, "types.ts")).href);
 const liquidationTypes = await import(pathToFileURL(path.join(dir, "liquidations-types.ts")).href);
 const fundingTypes = await import(pathToFileURL(path.join(dir, "funding-types.ts")).href);
 const historyTypes = await import(pathToFileURL(path.join(dir, "funding-history-types.ts")).href);
+const oiTypes = await import(pathToFileURL(path.join(dir, "oi-types.ts")).href);
 const heatModel = await import(pathToFileURL(path.resolve("src/components/sections/perpetuals/funding/heat-model.ts")).href);
-const { parseOverview, parseLiquidations, parseFunding, parseFundingHeat, parseFundingHistory, CONTRACT_MISMATCH } = await import(pathToFileURL(path.join(dir, "parse.ts")).href);
+const { parseOverview, parseLiquidations, parseFunding, parseFundingHeat, parseFundingHistory, parseOi, parseOiHistory, CONTRACT_MISMATCH } = await import(pathToFileURL(path.join(dir, "parse.ts")).href);
 
 const fixture = (name) => JSON.parse(readFileSync(path.resolve("scripts/fixtures/perps", name), "utf8")).data;
 const failures = [];
@@ -203,6 +204,100 @@ for (const [name, file] of [["BTC", "funding-history-BTC-30d-response-2026-12-08
 check("a history series that drifts becomes an unavailable block", () => {
   const raw = fixture("funding-history-BTC-30d-response-2026-12-08.json");
   const parsed = parseFundingHistory({ ...raw, series: { ...raw.series, data: { nonsense: true } } });
+  assert.equal(parsed.series.status, "unavailable");
+  assert.deepEqual(parsed.series.reasons, [CONTRACT_MISMATCH]);
+});
+
+// The Open interest tab: GET /perps/oi and GET /perps/oi/history (back branch feat/perps-oi).
+const oiRaw = fixture("oi-response-2026-12-08.json");
+const oiEmpty = fixture("oi-empty-table-response-2026-12-08.json");
+const oiBlocks = Object.keys(oiTypes.OI_BLOCK_SCHEMAS);
+for (const name of oiBlocks) {
+  check(`oi.${name} fits its schema`, () => oiTypes.OI_BLOCK_SCHEMAS[name].parse(oiRaw[name]));
+}
+check("oi envelope", () => oiTypes.oiEnvelopeSchema.parse(oiRaw));
+check("parseOi keeps every block as the answer gave it", () => {
+  const parsed = parseOi(oiRaw);
+  for (const name of oiBlocks) {
+    assert.notEqual(parsed[name].reasons[0], CONTRACT_MISMATCH, `${name} was replaced by a mismatch block`);
+    assert.deepEqual(parsed[name].status, oiRaw[name].status, `${name} status`);
+  }
+});
+check("the limits block is unavailable with no data and a known reason", () => {
+  const parsed = parseOi(oiRaw);
+  assert.equal(parsed.limits.status, "unavailable");
+  assert.equal(parsed.limits.data, null);
+  assert.deepEqual(parsed.limits.reasons, ["OI_LIMITS_NOT_READ"]);
+});
+check("an oi block that drifts becomes unavailable, the others stay", () => {
+  const parsed = parseOi({ ...oiRaw, ribbon: { ...oiRaw.ribbon, data: { nonsense: true } } });
+  assert.equal(parsed.ribbon.status, "unavailable");
+  assert.equal(parsed.ribbon.data, null);
+  assert.deepEqual(parsed.ribbon.reasons, [CONTRACT_MISMATCH]);
+  assert.equal(parsed.byDex.status, oiRaw.byDex.status);
+});
+check("the 365 markets of the list carry a change for 40 of them only, the others null and never 0", () => {
+  const rows = parseOi(oiRaw).markets.data.rows;
+  assert.equal(rows.length, 365);
+  assert.equal(rows.filter((row) => row.chg24h !== null).length, 40);
+  assert.equal(rows.filter((row) => row.chg24h === null && (row.chg1h !== null || row.chg7d !== null)).length, 0);
+  assert.equal(rows.filter((row) => row.chg24h === 0).length, 0);
+  assert.equal(parseOi(oiRaw).ribbon.data.all.change24h.markets, 40);
+});
+check("the empty-table answer keeps the live figures and has no change", () => {
+  const parsed = parseOi(oiEmpty);
+  assert.equal(parsed.ribbon.status, "partial");
+  assert.deepEqual(parsed.ribbon.reasons, ["OI_SAMPLES_WARMING"]);
+  assert.equal(parsed.ribbon.data.all.change24h.value, null);
+  assert.equal(parsed.ribbon.data.all.change24h.markets, 0);
+  assert.equal(parsed.movers.status, "unavailable");
+  assert.equal(parsed.movers.data, null);
+  assert.equal(parsed.markets.data.rows.length, 365);
+  assert.equal(parsed.markets.data.rows.filter((row) => row.chg1h !== null || row.chg24h !== null || row.chg7d !== null).length, 0);
+  for (const name of ["byDex", "byCategory", "concentration", "atCap"]) assert.equal(parsed[name].status, "ok", name);
+  assert.equal(parsed.windows["24h"].fromHourMs, null);
+});
+for (const [name, file, scope, market, hours, length] of [
+  ["all", "oi-history-all-168h-response-2026-12-08.json", "all", null, 168, 168],
+  ["native", "oi-history-native-168h-response-2026-12-08.json", "native", null, 168, 168],
+  ["hip3", "oi-history-hip3-168h-response-2026-12-08.json", "hip3", null, 168, 168],
+  ["BTC", "oi-history-BTC-168h-response-2026-12-08.json", null, "BTC", 168, 168],
+  ["xyz:SP500", "oi-history-xyz-SP500-720h-response-2026-12-08.json", null, "xyz:SP500", 720, 720],
+]) {
+  const raw = fixture(file);
+  check(`oi history of ${name} (${hours} h) fits its schema and keeps its series`, () => {
+    oiTypes.oiHistoryEnvelopeSchema.parse(raw);
+    const parsed = parseOiHistory(raw);
+    assert.notEqual(parsed.series.reasons[0], CONTRACT_MISMATCH);
+    assert.equal(parsed.scope, scope);
+    assert.equal(parsed.market, market);
+    assert.equal(parsed.hours, hours);
+    const series = parsed.series.data;
+    for (const key of ["times", "oiUsd", "volumeUsd"]) assert.equal(series[key].length, length, key);
+    assert.equal(series.coverage.present, length);
+    if (scope) {
+      assert.equal(series.oiUnits, null);
+      assert.equal(series.markets.length, length);
+    } else {
+      assert.equal(series.markets, null);
+      assert.equal(series.oiUnits.length, length);
+    }
+  });
+}
+check("a group history sums the 40 markets with history, not the 365 of the ribbon", () => {
+  const series = parseOiHistory(fixture("oi-history-all-168h-response-2026-12-08.json")).series.data;
+  assert.deepEqual([...new Set(series.markets)], [40]);
+  assert.equal(parseOi(oiRaw).ribbon.data.all.withOi, 365);
+});
+check("the empty-table history is unavailable with no data and a known reason", () => {
+  const parsed = parseOiHistory(fixture("oi-history-empty-response-2026-12-08.json"));
+  assert.equal(parsed.series.status, "unavailable");
+  assert.equal(parsed.series.data, null);
+  assert.deepEqual(parsed.series.reasons, ["OI_HISTORY_WARMING"]);
+});
+check("an oi history series that drifts becomes an unavailable block", () => {
+  const raw = fixture("oi-history-BTC-168h-response-2026-12-08.json");
+  const parsed = parseOiHistory({ ...raw, series: { ...raw.series, data: { nonsense: true } } });
   assert.equal(parsed.series.status, "unavailable");
   assert.deepEqual(parsed.series.reasons, [CONTRACT_MISMATCH]);
 });
