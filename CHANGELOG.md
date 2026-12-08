@@ -20,6 +20,7 @@ How to use it: every pull request whose change is visible to a user adds one lin
 ### Added
 
 - A "Skip to content" link at the start of every page, and the phone menu now closes with the Escape key.
+- Perpetuals, Markets tab (still a preview, not in the menu): every tradable perpetual market in one table you can sort, search and filter by perimeter, DEX and category, with the day's price moves, the markets at their open interest cap, volume by category and by maximum leverage, and the same page as a Report.
 
 ### Removed
 

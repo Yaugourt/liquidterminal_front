@@ -91,7 +91,7 @@ export function buildMarketsReport(data: MarketsResponse, facts: MarketsReportFa
       subject: "Concentration",
       title: `Ten markets carry ${share(top10Volume, total)} of the volume; ${count(g.active.atLeast)} markets trade ${floor} or more and carry ${share(sumOf(data.rows.filter((row) => (row.volume24hUsd ?? 0) >= MOVE_FLOOR_USD), (row) => row.volume24hUsd), total, 1)} of it.`,
       text:
-        (biggest.markets.length > 0 ? `The ${count(biggest.markets.length)} ${plural(biggest.markets.length, "market", "markets")} above $1B (${names(biggest.markets)}) carry ${share(biggest.volumeUsd, total)} of the volume. ` : "") +
+        (biggest.markets.length > 0 ? `The ${count(biggest.markets.length)} ${plural(biggest.markets.length, "market", "markets")} above $1B (${names(biggest.markets)}) ${plural(biggest.markets.length, "carries", "carry")} ${share(biggest.volumeUsd, total)} of the volume. ` : "") +
         `The ${count(smallest.markets.length)} markets under ${floor} carry ${share(smallest.volumeUsd, total, 1)} of it together.`,
     });
     const hip3 = sorted.find((row) => row.dex !== null);
