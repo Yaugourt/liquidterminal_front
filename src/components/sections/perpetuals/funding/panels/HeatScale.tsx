@@ -22,10 +22,10 @@ export function HeatScale() {
   const side = (token: string, direction: 1 | -1) => STOPS.map((percent) => `rgb(var(${token}) / ${stop(percent).alpha.toFixed(3)}) ${(50 + direction * stop(percent).strength * 50).toFixed(1)}%`);
   const gradient = `linear-gradient(to right, ${side("--series-2", -1).reverse().join(", ")}, ${side("--text-primary", 1).join(", ")})`;
   return (
-    <span className="inline-flex items-center gap-2 whitespace-nowrap">
+    <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
       <span>Shorts pay</span>
       <span className="mono text-text-tertiary">{formatPct(-HEAT_FULL_PERCENT, { from: "percent", decimals: 0 })}</span>
-      <span aria-hidden className="relative inline-block h-3 w-40 shrink-0 rounded-[2px]" style={{ backgroundImage: gradient }}>
+      <span aria-hidden className="relative inline-block h-3 w-32 shrink-0 min-[761px]:w-40 rounded-[2px]" style={{ backgroundImage: gradient }}>
         <i className="absolute -bottom-1 left-1/2 h-1 w-px bg-border-strong" />
       </span>
       <span className="mono text-text-tertiary">{formatPct(HEAT_FULL_PERCENT, { from: "percent", signed: true, decimals: 0 })}</span>

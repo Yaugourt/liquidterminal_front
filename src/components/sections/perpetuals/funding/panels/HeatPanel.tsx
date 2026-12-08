@@ -22,7 +22,7 @@ const HOUR_MS = 3_600_000;
 /** Rows drawn before "Show all": the grid is tall (16 px a row), so the page opens on the largest markets. */
 const FIRST_ROWS = 20;
 /** Rows the Capture image keeps: whole rows only, at the 14 px floor. */
-const CAPTURE_ROWS = 14;
+const CAPTURE_ROWS = 10;
 
 const pick = (answer: PerpsFundingHeat) => answer.grid;
 // A grid whose markets all lack a rate has nothing to draw: it says so instead of showing 60 empty rows.
@@ -95,6 +95,7 @@ export function HeatPanel({ read }: { read: HeatRead }) {
             rowCount={shown}
             columnCount={figures.times.length}
             captureRows={CAPTURE_ROWS}
+            className="mb-1"
             label={`Hourly funding of the ${formatCount(figures.rows.length)} largest markets over ${span?.words ?? ""}`}
             paint={paint}
             isEmptyRow={(row) => !figures.rows[row]?.hasData}

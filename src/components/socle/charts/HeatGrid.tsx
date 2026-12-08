@@ -19,6 +19,8 @@ const TONE_TOKEN: Record<HeatTone, string> = { ink: "--text-primary", series: "-
 const MIN_ALPHA = 0.14;
 /** The narrowest a column may be: a grid with more columns than the box holds at this width scrolls inside its box. */
 const MIN_COLUMN = 3;
+/** A label this far along the axis would run past the right edge of the grid, so it is left out (a Capture would widen to hold it). */
+const AXIS_LAST_SHARE = 0.92;
 /** Height of the row of day marks above the cells. */
 const AXIS_HEIGHT = 20;
 
@@ -186,7 +188,7 @@ export function HeatGrid({ rowCount, columnCount, rowLabel, paint, isEmptyRow, a
       <div ref={scroller} data-capture-stretch className="min-w-0 flex-1 overflow-x-auto overflow-y-hidden">
         <div ref={boxRef} style={{ minWidth: columnCount * MIN_COLUMN }} className="relative">
           <div style={{ height: AXIS_HEIGHT }} aria-hidden className="relative text-[12px] leading-4 text-text-secondary">
-            {axis.map((mark) => (
+            {axis.filter((mark) => mark.index / columnCount <= AXIS_LAST_SHARE).map((mark) => (
               <span key={mark.index} style={{ left: `${(mark.index / columnCount) * 100}%` }} className="mono absolute top-0 whitespace-nowrap">
                 {mark.label}
               </span>
@@ -195,7 +197,7 @@ export function HeatGrid({ rowCount, columnCount, rowLabel, paint, isEmptyRow, a
           <div
             ref={plot}
             data-heat-rows
-            style={{ height, ["--capture-rows" as string]: captureRows, ["--rh" as string]: `${rowHeight}px` }}
+            style={{ height, ["--capture-rows" as string]: captureRows, ["--rows" as string]: rowCount, ["--rh" as string]: `${rowHeight}px` }}
             role="group"
             aria-label={label}
             tabIndex={0}

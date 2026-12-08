@@ -182,7 +182,7 @@ const CAPTURE_CSS = `
 [data-capture-frame] [data-panel-legend]{padding-bottom:0!important}
 [data-capture-frame] [data-capture-stretch]{overflow:visible!important}
 [data-capture-frame] [data-capture-stretch]>*{min-width:0!important;width:100%!important}
-[data-capture-frame] [data-capture-stretch] img{width:100%!important}
+[data-capture-frame] [data-capture-stretch] img{width:100%!important;height:calc(var(--rows) * var(--rh))!important}
 [data-capture-frame] [data-heat-rows]{max-height:calc(var(--capture-rows) * var(--rh));overflow:hidden}
 `;
 

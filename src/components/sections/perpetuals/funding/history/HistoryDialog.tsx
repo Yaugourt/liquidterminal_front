@@ -61,6 +61,7 @@ export function HistoryButton({ market }: { market: string }) {
       label={`Funding history of ${marketText(market)}`}
       icon={<ChartLine size={14} aria-hidden />}
       aria-haspopup="dialog"
+      data-capture-hide
       onClick={(event) => api.open(market, event.currentTarget)}
       className="relative h-6 w-6 min-w-6 border-transparent px-0 after:absolute after:-inset-2 max-[760px]:h-6 max-[760px]:w-6"
     />

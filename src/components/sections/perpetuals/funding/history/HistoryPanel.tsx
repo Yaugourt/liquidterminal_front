@@ -25,7 +25,7 @@ const pick = (answer: PerpsFundingHistory) => answer.series;
 const isEmpty = (data: FundingHourlySeries) => data.coverage.present === 0;
 
 /** A tick of the vertical scale: whole percent, one decimal when the scale is narrow. */
-const tickText = (value: number) => formatPct(value, { from: "percent", signed: true, decimals: Math.abs(value) < 10 && !Number.isInteger(value) ? 1 : 0 });
+const tickText = (value: number) => (value === 0 ? "0%" : formatPct(value, { from: "percent", signed: true, decimals: Math.abs(value) < 10 && !Number.isInteger(value) ? 1 : 0 }));
 
 /** "1 gap of 3 hours" / "2 gaps, 5 hours": the holes the line shows, after the first rate. */
 function gapWords(series: FundingHourlySeries): string | null {
