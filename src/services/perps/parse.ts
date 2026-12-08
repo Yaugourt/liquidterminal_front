@@ -15,6 +15,7 @@ import {
   type PerpsPositioningHip3Leaderboard,
   type PerpsPositioningLeaderboard,
 } from "./positioning-types";
+import { ORDER_FLOW_BLOCK_SCHEMAS, orderFlowEnvelopeSchema, type PerpsOrderFlow } from "./order-flow-types";
 import { OI_BLOCK_SCHEMAS, OI_HISTORY_BLOCK_SCHEMA, oiEnvelopeSchema, oiHistoryEnvelopeSchema, type PerpsOi, type PerpsOiHistory } from "./oi-types";
 import { LIQUIDATIONS_BLOCK_SCHEMAS, liquidationsEnvelopeSchema, type PerpsLiquidations } from "./liquidations-types";
 import { OVERVIEW_BLOCK_SCHEMAS, overviewEnvelopeSchema, type Block, type PerpsOverview } from "./types";
@@ -164,4 +165,19 @@ export function parsePositioningLeaderboard(raw: unknown): PerpsPositioningLeade
 export function parsePositioningHip3Leaderboard(raw: unknown): PerpsPositioningHip3Leaderboard {
   const envelope = positioningHip3EnvelopeSchema.parse(raw);
   return { ...envelope, ranking: blockReader(raw)(POSITIONING_HIP3_BLOCK_SCHEMA, "ranking") };
+}
+
+/** Reads the `data` of a `GET /perps/order-flow` answer, a block at a time like `parseOverview`. */
+export function parseOrderFlow(raw: unknown): PerpsOrderFlow {
+  const envelope = orderFlowEnvelopeSchema.parse(raw);
+  const read = blockReader(raw);
+  const s = ORDER_FLOW_BLOCK_SCHEMAS;
+  return {
+    ...envelope,
+    twap: read(s.twap, "twap"),
+    running: read(s.running, "running"),
+    fills: read(s.fills, "fills"),
+    closed: read(s.closed, "closed"),
+    pnl: read(s.pnl, "pnl"),
+  };
 }
