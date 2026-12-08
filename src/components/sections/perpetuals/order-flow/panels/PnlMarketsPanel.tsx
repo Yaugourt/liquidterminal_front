@@ -57,7 +57,7 @@ export function PnlMarketsPanel({ read }: { read: OrderFlowRead }) {
       }
       legend={facts && <Legend items={[{ label: "Net gain", tone: "up" }, { label: "Net loss", tone: "down" }, { label: `${formatCount(facts.topGainers.length)} best and ${formatCount(facts.topLosers.length)} worst` }]} />}
       skeletonSize={8}
-      reserveHeight={320}
+      reserveHeight={200}
       {...state}
     >
       {block && <DataTable caption="Realized result by market over ten days" columns={columns} rows={rows} rowId={(row) => row.coin} rowHeight={32} defaultSort={{ column: "result", direction: "desc" }} captureRows={8} emptyLabel="No market" />}

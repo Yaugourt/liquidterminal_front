@@ -61,7 +61,7 @@ export function PnlPanel({ read }: { read: OrderFlowRead }) {
         )
       }
       skeleton="block"
-      reserveHeight={320}
+      reserveHeight={200}
       {...state}
     >
       {facts && (
