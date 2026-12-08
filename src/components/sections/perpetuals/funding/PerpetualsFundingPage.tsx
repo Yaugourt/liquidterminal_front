@@ -13,7 +13,7 @@ import { useReadState } from "../shared/read";
 import { ReportWaiting } from "../shared/report-parts";
 import { useTopOnViewSwitch } from "../shared/useTopOnViewSwitch";
 import { FUNDING_FAQ } from "./faq";
-import { FundingHistoryProvider } from "./history/HistoryDialog";
+import { FundingHistoryProvider } from "./history/FundingHistoryProvider";
 import { oldestRead } from "./model";
 import { AveragesPanel } from "./panels/AveragesPanel";
 import { ExtremesPanel } from "./panels/ExtremesPanel";

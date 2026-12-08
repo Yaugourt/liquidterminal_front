@@ -1,6 +1,7 @@
 import { HL_SECTIONS } from "@/lib/sidebar-config";
 import type { DoorTarget } from "@/components/socle/DoorLink";
 import { splitMarketId } from "@/components/socle/DexTag";
+import { formatUtcClock, formatUtcDay } from "@/lib/formatters/dateFormatting";
 
 /** The names the backend's lower-case category keys are written with. */
 const CATEGORY_LABELS: Record<string, string> = {
@@ -51,3 +52,6 @@ export function doorToTab(label: string): DoorTarget {
 export function doorToHip3(): DoorTarget {
   return { label: "HIP-3", href: HIP3?.href ?? "/market/perpdex" };
 }
+
+/** An hour of a history as a tip writes it: `7 Dec, 09:00 UTC`. */
+export const hourText = (time: number) => `${formatUtcDay(time)}, ${formatUtcClock(time)} UTC`;

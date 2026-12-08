@@ -22,11 +22,11 @@ export type FundingHistoryDays = 7 | 14 | 30 | 90;
 const nullableNumber = z.nullable(z.number());
 const count = z.int();
 
-const hourlyGapSchema = z.object({ fromMs: count, toMs: count });
+export const hourlyGapSchema = z.object({ fromMs: count, toMs: count });
 /** A run of hours with no rate, after the first hour that has one. */
 export type HourlyGap = z.infer<typeof hourlyGapSchema>;
 
-const hourlyCoverageSchema = z.object({
+export const hourlyCoverageSchema = z.object({
   /** The first and the last hour of the window that have a figure; null when none has. */
   firstHourMs: z.nullable(count),
   lastHourMs: z.nullable(count),

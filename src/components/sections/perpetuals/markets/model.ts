@@ -1,6 +1,7 @@
 import type { MarketRow, WeightedStats } from "@/services/perps";
 import { fractionOf } from "../shared/figures";
-import { categoryLabel, marketText } from "../shared/labels";
+import { marketText } from "../shared/labels";
+import { OTHER_CATEGORY } from "../shared/market-filters";
 
 /**
  * Every figure of the Markets tab, worked out from the rows of `GET /perps/markets` and nothing else:
@@ -19,8 +20,6 @@ export const MOVERS_LIST_SIZE = 10;
 export const CAP_LIST_USED = 8;
 /** Rows the table of the screen shows before "Show all"; the Report lists this many of the largest markets. */
 export const REPORT_MARKETS = 25;
-/** The category the backend gives a market it has no category for. */
-const OTHER_CATEGORY = "other";
 
 const isHip3 = (row: MarketRow) => row.dex !== null;
 
@@ -301,47 +300,7 @@ export function leverage(rows: readonly MarketRow[]): Leverage {
 /* The full table: perimeter, filters, search                          */
 /* ------------------------------------------------------------------ */
 
-export type Scope = "all" | "native" | "hip3";
-
-export interface TableFilters {
-  scope: Scope;
-  /** One HIP-3 DEX, or "" for every one. */
-  dex: string;
-  /** One category key, or "" for every one. */
-  category: string;
-  /** What the visitor typed: matched against the name, the DEX and the category, whatever the case. */
-  query: string;
-}
-
-export const NO_FILTERS: TableFilters = { scope: "all", dex: "", category: "", query: "" };
-
-/** The rows a set of filters keeps. */
-export function filterMarkets(rows: readonly MarketRow[], filters: TableFilters): MarketRow[] {
-  const query = filters.query.trim().toLowerCase();
-  return rows.filter((row) => {
-    if ((filters.scope === "native" && isHip3(row)) || (filters.scope === "hip3" && !isHip3(row))) return false;
-    if (filters.dex !== "" && row.dex !== filters.dex) return false;
-    if (filters.category !== "" && (row.category ?? OTHER_CATEGORY) !== filters.category) return false;
-    return query === "" || [row.name, row.dex ?? "", categoryLabel(row.category ?? OTHER_CATEGORY)].some((text) => text.toLowerCase().includes(query));
-  });
-}
-
-export interface FilterChoice {
-  value: string;
-  label: string;
-  markets: number;
-}
-
-/** The DEX and the categories a visitor can pick, each with its number of markets, the largest first. */
-export function filterChoices(rows: readonly MarketRow[]): { dexes: FilterChoice[]; categories: FilterChoice[] } {
-  const count = (keys: readonly string[]): Map<string, number> => keys.reduce((map, key) => map.set(key, (map.get(key) ?? 0) + 1), new Map<string, number>());
-  const choices = (counted: Map<string, number>, label: (key: string) => string): FilterChoice[] =>
-    [...counted].map(([value, markets]) => ({ value, label: label(value), markets })).sort((a, b) => b.markets - a.markets || a.label.localeCompare(b.label));
-  return {
-    dexes: choices(count(rows.flatMap((row) => (row.dex === null ? [] : [row.dex]))), (key) => key),
-    categories: choices(count(rows.map((row) => row.category ?? OTHER_CATEGORY)), categoryLabel),
-  };
-}
+export { filterChoices, filterMarkets, NO_FILTERS, type FilterChoice, type Scope, type TableFilters } from "../shared/market-filters";
 
 /* ------------------------------------------------------------------ */
 /* Report facts                                                        */

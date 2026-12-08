@@ -2,8 +2,9 @@ export * from "./types";
 export * from "./liquidations-types";
 export * from "./funding-types";
 export * from "./funding-history-types";
-export { CONTRACT_MISMATCH, parseFunding, parseFundingHeat, parseFundingHistory, parseLiquidations, parseOverview } from "./parse";
-export { fetchPerpsFunding, fetchPerpsFundingHeat, fetchPerpsFundingHistory, fetchPerpsLiquidations, LIQUIDATIONS_NOT_READY, UNKNOWN_MARKET_REASON, fetchPerpsMarkets, fetchPerpsOverview, fetchPerpsSeries } from "./api";
+export * from "./oi-types";
+export { CONTRACT_MISMATCH, parseFunding, parseFundingHeat, parseFundingHistory, parseLiquidations, parseOi, parseOiHistory, parseOverview } from "./parse";
+export { fetchPerpsFunding, fetchPerpsFundingHeat, fetchPerpsFundingHistory, fetchPerpsLiquidations, fetchPerpsOi, fetchPerpsOiHistory, LIQUIDATIONS_NOT_READY, UNKNOWN_MARKET_REASON, fetchPerpsMarkets, fetchPerpsOverview, fetchPerpsSeries } from "./api";
 export { PERPS_OVERVIEW_POLL_MS, usePerpsOverview } from "./hooks/usePerpsOverview";
 export { PERPS_MARKETS_POLL_MS, usePerpsMarkets } from "./hooks/usePerpsMarkets";
 export { PERPS_SERIES_POLL_MS, usePerpsSeries } from "./hooks/usePerpsSeries";
@@ -11,3 +12,5 @@ export { PERPS_LIQUIDATIONS_POLL_MS, usePerpsLiquidations } from "./hooks/usePer
 export { PERPS_FUNDING_POLL_MS, usePerpsFunding } from "./hooks/usePerpsFunding";
 export { PERPS_FUNDING_HEAT_POLL_MS, usePerpsFundingHeat } from "./hooks/usePerpsFundingHeat";
 export { usePerpsFundingHistory } from "./hooks/usePerpsFundingHistory";
+export { PERPS_OI_POLL_MS, usePerpsOi } from "./hooks/usePerpsOi";
+export { PERPS_OI_HISTORY_POLL_MS, usePerpsOiMarketHistory, usePerpsOiScopeHistory } from "./hooks/usePerpsOiHistory";

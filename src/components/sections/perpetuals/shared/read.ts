@@ -24,3 +24,13 @@ export function useReadState<T>(hook: { data: T | null; isLoading: boolean; erro
   const { data, isLoading, error, isStale, refetch } = hook;
   return useMemo(() => ({ data, isLoading, hasError: error !== null, isStale, refetch }), [data, isLoading, error, isStale, refetch]);
 }
+
+/**
+ * The read of a request that can change while the panel stays mounted (a window, a perimeter): the hook keeps the
+ * previous answer on screen while the new one loads, and only an answer `isFor` says belongs to the current
+ * request counts, so a switch shows the loading state instead of the old figures under a new label.
+ */
+export function useMatchedReadState<T>(hook: Parameters<typeof useReadState<T>>[0], isFor: (answer: T) => boolean): ReadState<T> {
+  const matched = hook.data && isFor(hook.data) ? hook.data : null;
+  return useReadState({ ...hook, data: matched });
+}

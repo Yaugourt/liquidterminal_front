@@ -11,7 +11,7 @@ import { formatCount, formatFundingYearPercent } from "@/lib/formatters/numberFo
 import type { FundingAverages, PerpsFunding } from "@/services/perps";
 import { marketHref, marketText } from "../../shared/labels";
 import { averageFigures, AVERAGE_WINDOWS, basisWords, cellCoverage, type AverageFacts } from "../model";
-import { historyColumn } from "../history/HistoryDialog";
+import { historyColumn } from "../../shared/history/MarketHistory";
 import { useHistoryPanel, type FundingRead } from "../useFundingPanel";
 
 /** Rows the table shows before "Show all". */

@@ -10,7 +10,7 @@ import { LineChart } from "@/components/socle/charts/LineChart";
 import { formatCount, formatFunding, formatFundingYear, formatFundingYearPercent, formatPct, formatShare } from "@/lib/formatters/numberFormatting";
 import { UNKNOWN_MARKET_REASON, usePerpsFundingHistory, type FundingHistoryDays, type FundingHourlySeries, type PerpsFundingHistory } from "@/services/perps";
 import { useBlockPanel } from "../../shared/useBlockPanel";
-import { useReadState } from "../../shared/read";
+import { useMatchedReadState } from "../../shared/read";
 import { heatBasisWords, HISTORY_WINDOWS, historyFigures, historyMarks } from "../heat-model";
 import { axisLabels, hourText } from "../heat-parts";
 import { historyIsWarming } from "../model";
@@ -43,9 +43,9 @@ function gapWords(series: FundingHourlySeries): string | null {
 export function HistoryPanel({ market }: { market: string }) {
   const [days, setDays] = useState<FundingHistoryDays>(DEFAULT_DAYS);
   const hook = usePerpsFundingHistory(market, days);
-  // The hook keeps the previous answer while a new window loads: only an answer for this market and window counts.
-  const matched = hook.data && hook.data.days === days && hook.data.market.toLowerCase() === market.toLowerCase() ? hook.data : null;
-  const read = useReadState({ data: matched, isLoading: hook.isLoading, error: hook.error, isStale: hook.isStale, refetch: hook.refetch });
+  // Only an answer for this market and window counts while a new one loads.
+  const read = useMatchedReadState(hook, (answer) => answer.days === days && answer.market.toLowerCase() === market.toLowerCase());
+  const matched = read.data;
   const state = useBlockPanel(read, pick, { expected: SOURCES, isEmpty });
   const series = matched?.series.data ?? null;
   const warming = matched !== null && matched.series.status === "unavailable" && historyIsWarming(matched.series.reasons);

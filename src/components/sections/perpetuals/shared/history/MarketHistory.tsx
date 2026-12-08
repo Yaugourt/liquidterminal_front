@@ -5,22 +5,33 @@ import { ChartLine } from "lucide-react";
 import type { DataTableColumn } from "@/components/socle/DataTable";
 import { PanelToolButton } from "@/components/socle/PanelToolButton";
 import { SocleDialog } from "@/components/socle/SocleDialog";
-import { marketText } from "../../shared/labels";
-import { HistoryPanel } from "./HistoryPanel";
+import { marketText } from "../labels";
 
-interface FundingHistoryApi {
+interface MarketHistoryApi {
   /** Opens the history of one market; `opener` gets the focus back when the window closes. */
   open: (market: string, opener: HTMLElement | null) => void;
+  /** What the history button of a market is called. */
+  buttonLabel: (market: string) => string;
 }
 
-const FundingHistoryContext = createContext<FundingHistoryApi | null>(null);
+const MarketHistoryContext = createContext<MarketHistoryApi | null>(null);
+
+interface MarketHistoryProviderProps {
+  /** The accessible name of a market's history button: "Funding history of BTC". */
+  buttonLabel: (market: string) => string;
+  /** What the window is about, for a screen reader: "The hourly funding rate of BTC over 7 to 90 days, annualized." */
+  description: (market: string) => string;
+  /** The panel of one market, mounted only while the window is open (it owns the read of that market). */
+  panel: (market: string) => ReactNode;
+  children: ReactNode;
+}
 
 /**
- * The one window of the Funding tab that shows a market's hourly history. Any panel that lists markets opens
- * it through `HistoryButton`. At most one history is open at a time, and nothing is read until one is opened:
- * the panel inside it owns the request and is only mounted while the window is open.
+ * The one window of a tab that shows a market's hourly history (funding, open interest). Any panel that lists
+ * markets opens it through `HistoryButton`. At most one history is open at a time, and nothing is read until one
+ * is opened: the panel inside it owns the request and is only mounted while the window is open.
  */
-export function FundingHistoryProvider({ children }: { children: ReactNode }) {
+export function MarketHistoryProvider({ buttonLabel, description, panel, children }: MarketHistoryProviderProps) {
   const [market, setMarket] = useState<string | null>(null);
   const opener = useRef<HTMLElement | null>(null);
   // The market stays set while the window plays its exit, so the content does not vanish first.
@@ -31,24 +42,17 @@ export function FundingHistoryProvider({ children }: { children: ReactNode }) {
     setMarket(next);
     setOpen(true);
   }, []);
-  const api = useMemo<FundingHistoryApi>(() => ({ open: show }), [show]);
+  const api = useMemo<MarketHistoryApi>(() => ({ open: show, buttonLabel }), [show, buttonLabel]);
 
   return (
-    <FundingHistoryContext.Provider value={api}>
+    <MarketHistoryContext.Provider value={api}>
       {children}
       {market && (
-        <SocleDialog
-          open={open}
-          onOpenChange={setOpen}
-          size="wide"
-          title={marketText(market)}
-          description={`The hourly funding rate of ${marketText(market)} over 7 to 90 days, annualized.`}
-          returnFocusTo={opener}
-        >
-          {open && <HistoryPanel key={market} market={market} />}
+        <SocleDialog open={open} onOpenChange={setOpen} size="wide" title={marketText(market)} description={description(market)} returnFocusTo={opener}>
+          {open && panel(market)}
         </SocleDialog>
       )}
-    </FundingHistoryContext.Provider>
+    </MarketHistoryContext.Provider>
   );
 }
 
@@ -58,11 +62,11 @@ export function FundingHistoryProvider({ children }: { children: ReactNode }) {
  * its neighbour's, and its hit area grows sideways only.
  */
 export function HistoryButton({ market, rowSize }: { market: string; rowSize?: number }) {
-  const api = useContext(FundingHistoryContext);
+  const api = useContext(MarketHistoryContext);
   if (!api) return null;
   return (
     <PanelToolButton
-      label={`Funding history of ${marketText(market)}`}
+      label={api.buttonLabel(market)}
       icon={<ChartLine size={14} aria-hidden />}
       aria-haspopup="dialog"
       data-capture-hide

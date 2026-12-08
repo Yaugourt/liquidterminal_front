@@ -1,6 +1,7 @@
 import type * as z from "@/lib/zod-mini";
 import { FUNDING_BLOCK_SCHEMAS, fundingEnvelopeSchema, type PerpsFunding } from "./funding-types";
 import { FUNDING_HEAT_BLOCK_SCHEMA, FUNDING_HISTORY_BLOCK_SCHEMA, fundingHeatEnvelopeSchema, fundingHistoryEnvelopeSchema, type PerpsFundingHeat, type PerpsFundingHistory } from "./funding-history-types";
+import { OI_BLOCK_SCHEMAS, OI_HISTORY_BLOCK_SCHEMA, oiEnvelopeSchema, oiHistoryEnvelopeSchema, type PerpsOi, type PerpsOiHistory } from "./oi-types";
 import { LIQUIDATIONS_BLOCK_SCHEMAS, liquidationsEnvelopeSchema, type PerpsLiquidations } from "./liquidations-types";
 import { OVERVIEW_BLOCK_SCHEMAS, overviewEnvelopeSchema, type Block, type PerpsOverview } from "./types";
 
@@ -92,4 +93,28 @@ export function parseFundingHeat(raw: unknown): PerpsFundingHeat {
 export function parseFundingHistory(raw: unknown): PerpsFundingHistory {
   const envelope = fundingHistoryEnvelopeSchema.parse(raw);
   return { ...envelope, series: blockReader(raw)(FUNDING_HISTORY_BLOCK_SCHEMA, "series") };
+}
+
+/** Reads the `data` of a `GET /perps/oi` answer, a block at a time like `parseOverview`. */
+export function parseOi(raw: unknown): PerpsOi {
+  const envelope = oiEnvelopeSchema.parse(raw);
+  const read = blockReader(raw);
+  const s = OI_BLOCK_SCHEMAS;
+  return {
+    ...envelope,
+    ribbon: read(s.ribbon, "ribbon"),
+    byDex: read(s.byDex, "byDex"),
+    byCategory: read(s.byCategory, "byCategory"),
+    concentration: read(s.concentration, "concentration"),
+    movers: read(s.movers, "movers"),
+    atCap: read(s.atCap, "atCap"),
+    limits: read(s.limits, "limits"),
+    markets: read(s.markets, "markets"),
+  };
+}
+
+/** Reads the `data` of a `GET /perps/oi/history` answer: the envelope must be right, the series block becomes unavailable when it does not fit. */
+export function parseOiHistory(raw: unknown): PerpsOiHistory {
+  const envelope = oiHistoryEnvelopeSchema.parse(raw);
+  return { ...envelope, series: blockReader(raw)(OI_HISTORY_BLOCK_SCHEMA, "series") };
 }
