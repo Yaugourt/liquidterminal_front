@@ -144,6 +144,10 @@ export function PositioningReport({ data, ranking, hip3, onRetry }: { data: Perp
           { id: "pnl", header: "Result 24h", width: "minmax(80px,auto)", numeric: true, cell: (row) => resultCell(row.pnl24hUsd) },
           { id: "win", header: "Win rate", width: "minmax(64px,auto)", numeric: true, cell: (row) => (row.winRate24h === null ? null : shareText(row.winRate24h, 0)) },
           { id: "trades", header: "Trades", width: "minmax(56px,auto)", numeric: true, cell: (row) => (row.trades24h === null ? null : formatCount(row.trades24h)) },
+        ];
+        // What the same wallets hold, in a table of its own: nine columns would not fit the Report's column.
+        const holdings: DataTableColumn<PositioningMember>[] = [
+          { id: "wallet", header: "Wallet", width: "max-content", cell: (row) => <Wallet address={row.address} /> },
           { id: "gross", header: "Exposure", width: "minmax(80px,auto)", numeric: true, cell: (row) => usd(row.grossNotional) },
           { id: "net", header: "Net", width: "minmax(80px,auto)", numeric: true, cell: (row) => signedUsd(row.netNotional) },
           { id: "account", header: "Account", width: "minmax(80px,auto)", numeric: true, cell: (row) => usd(row.accountValueUsd) },
@@ -151,8 +155,13 @@ export function PositioningReport({ data, ranking, hip3, onRetry }: { data: Perp
         return {
           label: label("table"),
           caption: `The ${formatCount(rows.length)} wallets of the cohort with the largest 24 hour volume`,
-          note: `Volume, result, win rate and trades are the last 24 hours of each wallet. Exposure is the sum of its open positions, long and short, net is long minus short, and account is its equity, all at the last reading. Source ${book("wallet states and 24 hour lists of the cohort")}.`,
-          figure: <ReportTable caption="The wallets of the cohort with the largest volume" columns={columns} rows={rows} rowId={(row) => row.address} />,
+          note: `Volume, result, win rate and trades are the last 24 hours of each wallet. The second table gives what the same wallets hold at the last reading: exposure is the sum of its open positions, long and short, net is long minus short, and account is its equity. Source ${book("wallet states and 24 hour lists of the cohort")}.`,
+          figure: (
+            <>
+              <ReportTable caption="The wallets of the cohort with the largest volume" columns={columns} rows={rows} rowId={(row) => row.address} />
+              <ReportTable caption="What those wallets hold: exposure, net and account value" columns={holdings} rows={rows} rowId={(row) => `holds:${row.address}`} />
+            </>
+          ),
         };
       }
       case "ranking": {
@@ -161,7 +170,7 @@ export function PositioningReport({ data, ranking, hip3, onRetry }: { data: Perp
         if (!r || rows.length === 0) return null;
         const columns: DataTableColumn<LeaderboardRow>[] = [
           { id: "rank", header: "#", width: "40px", numeric: true, cell: (row) => formatCount(row.rank) },
-          { id: "wallet", header: "Wallet", width: "minmax(0,1fr)", cell: (row) => <RankedWallet address={row.address} inCohort={row.inCohort} /> },
+          { id: "wallet", header: "Wallet", width: "max-content", cell: (row) => <RankedWallet address={row.address} inCohort={row.inCohort} /> },
           { id: "volume", header: "Volume", width: "minmax(80px,auto)", numeric: true, cell: (row) => usd(row.volumeUsd) },
           { id: "net", header: "Net result", width: "minmax(80px,auto)", numeric: true, cell: (row) => resultCell(row.netPnlUsd) },
           { id: "return", header: "Return", width: "minmax(64px,auto)", numeric: true, cell: (row) => (row.pnlPct === null ? null : formatPct(row.pnlPct, { from: "percent", decimals: 2, signed: true })) },
@@ -179,7 +188,7 @@ export function PositioningReport({ data, ranking, hip3, onRetry }: { data: Perp
         if (rows.length === 0) return null;
         const columns: DataTableColumn<Hip3LeaderboardRow>[] = [
           { id: "rank", header: "#", width: "40px", numeric: true, cell: (row) => formatCount(row.rank) },
-          { id: "wallet", header: "Wallet", width: "minmax(0,1fr)", cell: (row) => <RankedWallet address={row.address} inCohort={row.inCohort} /> },
+          { id: "wallet", header: "Wallet", width: "max-content", cell: (row) => <RankedWallet address={row.address} inCohort={row.inCohort} /> },
           { id: "volume", header: "Volume", width: "minmax(80px,auto)", numeric: true, cell: (row) => usd(row.volumeUsd) },
           { id: "result", header: "Realized result", width: "minmax(88px,auto)", numeric: true, cell: (row) => resultCell(row.realizedPnlUsd) },
           { id: "trades", header: "Trades", width: "minmax(64px,auto)", numeric: true, cell: (row) => formatCount(row.trades) },
