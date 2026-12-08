@@ -35,7 +35,7 @@ export function AveragesPanel({ read }: { read: FundingRead }) {
   const hours = block?.windows;
   const columns = useMemo<DataTableColumn<AverageFacts>[]>(
     () => [
-      { id: "market", header: "Market", width: "minmax(0,1fr)", sortValue: (row) => marketText(row.id), cell: (row) => <MarketName id={row.id} href={marketHref(row.id)} /> },
+      { id: "market", header: "Market", width: "minmax(104px,1fr)", sortValue: (row) => marketText(row.id), cell: (row) => <MarketName id={row.id} href={marketHref(row.id)} /> },
       ...AVERAGE_WINDOWS.map(
         (span): DataTableColumn<AverageFacts> => ({ id: span.value, header: span.label, width: "minmax(64px,auto)", numeric: true, sortValue: (row) => row.cells[span.value].avgYr, cell: (row) => formatFundingYearPercent(row.cells[span.value].avgYr) })
       ),

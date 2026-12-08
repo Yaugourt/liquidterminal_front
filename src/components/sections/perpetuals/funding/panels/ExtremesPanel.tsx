@@ -16,7 +16,7 @@ const isEmpty = (data: FundingLists) => data.highest.length === 0 && data.lowest
 
 /** Funding is not a direction: no up or down colour, only the sign. */
 const columns = (heading: string): DataTableColumn<MarketRow>[] => [
-  { id: "market", header: heading, width: "minmax(0,1fr)", sortValue: (m) => marketText(m.id), cell: (m) => <MarketName id={m.id} href={marketHref(m.id)} /> },
+  { id: "market", header: heading, width: "minmax(104px,1fr)", sortValue: (m) => marketText(m.id), cell: (m) => <MarketName id={m.id} href={marketHref(m.id)} /> },
   { id: "oi", header: "Open interest", width: "minmax(72px,auto)", numeric: true, sortValue: (m) => m.oiUsd, cell: (m) => formatUsdFigure(m.oiUsd) },
   { id: "hour", header: "Hourly", width: "minmax(72px,auto)", numeric: true, sortValue: (m) => m.fundingRate, cell: (m) => formatPct(m.fundingRate, { signed: true, decimals: 4 }) },
   { id: "year", header: "Per year", width: "minmax(72px,auto)", numeric: true, sortValue: (m) => m.fundingYr, cell: (m) => formatFundingYearPercent(m.fundingYr) },

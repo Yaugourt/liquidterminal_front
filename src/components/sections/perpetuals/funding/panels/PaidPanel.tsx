@@ -32,7 +32,7 @@ export function PaidPanel({ read }: { read: FundingRead }) {
   const max = Math.max(1, ...rows.map((row) => row.usd));
   const columns = useMemo<DataTableColumn<PaidFacts>[]>(
     () => [
-      { id: "market", header: "Market", width: "minmax(80px,1fr)", sortValue: (row) => marketText(row.id), cell: (row) => <MarketName id={row.id} href={marketHref(row.id)} /> },
+      { id: "market", header: "Market", width: "minmax(104px,1fr)", sortValue: (row) => marketText(row.id), cell: (row) => <MarketName id={row.id} href={marketHref(row.id)} /> },
       // Longs pay is the ink of the page, shorts pay the quiet fill: the same two tones as the ribbon's bar.
       { id: "bar", header: "", width: "minmax(24px,1.2fr)", cell: (row) => <BarCell segments={[{ value: row.usd, tone: row.payer === "longs" ? "native" : "muted" }]} max={max} /> },
       { id: "pays", header: "Pays", width: "auto", sortValue: (row) => row.payer, cell: (row) => (row.payer === "longs" ? "Longs" : "Shorts") },

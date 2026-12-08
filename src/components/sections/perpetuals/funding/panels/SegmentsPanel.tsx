@@ -15,7 +15,7 @@ const pick = (answer: PerpsFunding) => answer.cuts;
 const isEmpty = (data: FundingCuts) => data.byDex.length === 0;
 
 const columns: DataTableColumn<SegmentFacts>[] = [
-  { id: "segment", header: "Segment", width: "minmax(0,1fr)", sortValue: (row) => row.label, cell: (row) => row.label },
+  { id: "segment", header: "Segment", width: "minmax(80px,1fr)", sortValue: (row) => row.label, cell: (row) => row.label },
   { id: "markets", header: "Markets", width: "auto", numeric: true, sortValue: (row) => row.markets, cell: (row) => formatCount(row.markets) },
   { id: "oi", header: "Open interest", width: "auto", numeric: true, sortValue: (row) => row.oiUsd, cell: (row) => formatUsdFigure(row.oiUsd) },
   { id: "median", header: "Median", width: "auto", numeric: true, sortValue: (row) => row.median, cell: (row) => formatFundingYearPercent(row.median) },

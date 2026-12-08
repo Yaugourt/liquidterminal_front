@@ -21,10 +21,10 @@ const isEmpty = (data: FundingPairs) => data.rows.length === 0;
 
 const columns: DataTableColumn<FundingPair>[] = [
   { id: "asset", header: "Asset", width: "minmax(64px,.8fr)", sortValue: (row) => row.ticker, cell: (row) => row.ticker },
-  { id: "high", header: "Higher", width: "minmax(96px,1fr)", sortValue: (row) => marketText(row.high.id), cell: (row) => <MarketName id={row.high.id} href={marketHref(row.high.id)} /> },
+  { id: "high", header: "Higher", width: "minmax(112px,1fr)", sortValue: (row) => marketText(row.high.id), cell: (row) => <MarketName id={row.high.id} href={marketHref(row.high.id)} /> },
   { id: "highYr", header: "Funding · yr", width: "auto", numeric: true, sortValue: (row) => row.high.fundingYr, cell: (row) => formatFundingYearPercent(row.high.fundingYr) },
   { id: "highOi", captureHide: true, header: "Open interest", width: "auto", numeric: true, sortValue: (row) => row.high.oiUsd, cell: (row) => formatUsdFigure(row.high.oiUsd) },
-  { id: "low", header: "Lower", width: "minmax(96px,1fr)", sortValue: (row) => marketText(row.low.id), cell: (row) => <MarketName id={row.low.id} href={marketHref(row.low.id)} /> },
+  { id: "low", header: "Lower", width: "minmax(112px,1fr)", sortValue: (row) => marketText(row.low.id), cell: (row) => <MarketName id={row.low.id} href={marketHref(row.low.id)} /> },
   { id: "lowYr", header: "Funding · yr", width: "auto", numeric: true, sortValue: (row) => row.low.fundingYr, cell: (row) => formatFundingYearPercent(row.low.fundingYr) },
   { id: "lowOi", captureHide: true, header: "Open interest", width: "auto", numeric: true, sortValue: (row) => row.low.oiUsd, cell: (row) => formatUsdFigure(row.low.oiUsd) },
   { id: "gap", header: "Gap · pts", width: "auto", numeric: true, sortValue: (row) => row.gapYr, cell: (row) => formatPoints(row.gapYr) },

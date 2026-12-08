@@ -19,7 +19,7 @@ const pick = (answer: PerpsFunding) => answer.flips;
 const isEmpty = (data: FundingFlips) => data.windows["24h"].qualified === 0 && data.windows["7d"].qualified === 0;
 
 const columns: DataTableColumn<FundingFlipRow>[] = [
-  { id: "market", header: "Market", width: "minmax(0,1fr)", sortValue: (row) => marketText(row.id), cell: (row) => <MarketName id={row.id} href={marketHref(row.id)} /> },
+  { id: "market", header: "Market", width: "minmax(104px,1fr)", sortValue: (row) => marketText(row.id), cell: (row) => <MarketName id={row.id} href={marketHref(row.id)} /> },
   { id: "from", header: "From · yr", width: "auto", numeric: true, sortValue: (row) => row.from, cell: (row) => formatFundingYear(row.from) },
   { id: "to", header: "To · yr", width: "auto", numeric: true, sortValue: (row) => row.to, cell: (row) => formatFundingYear(row.to) },
   { id: "oi", header: "Open interest", width: "auto", numeric: true, sortValue: (row) => row.oiUsd, cell: (row) => formatUsdFigure(row.oiUsd) },

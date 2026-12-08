@@ -159,7 +159,7 @@ export interface SegmentFacts {
   longsShare: number | null;
 }
 
-const segmentLabel = (kind: SegmentKind, key: string) => (kind === "dex" ? key : categoryLabel(key));
+const segmentLabel = (kind: SegmentKind, key: string) => (kind === "category" ? categoryLabel(key) : key === "native" ? "Native" : key);
 
 const segmentFacts = (kind: SegmentKind, row: FundingCutRow): SegmentFacts => ({
   key: row.key,
