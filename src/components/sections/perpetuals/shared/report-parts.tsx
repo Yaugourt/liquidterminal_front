@@ -10,6 +10,19 @@ import type { MarketRow } from "@/services/perps";
 
 /** The pieces the Reports of the Perpetuals tabs are built from. */
 
+/** One chapter of a Report, as text: the figure is drawn by the component from the same data. */
+export interface ChapterText<Id extends string = string> {
+  /** Anchor, and the key of the figure the component draws. */
+  id: Id;
+  subject: string;
+  /** The finding: a full sentence that is also the chapter title and a line of the contents. */
+  title: string;
+  /** The prose under the title. */
+  text: string;
+  /** The part of the page it opens (the Report keeps the four questions, in the order of the screen). */
+  part?: string;
+}
+
 /** A figure or a table of a chapter: its numbered caption, the drawing, and a note. */
 export function ReportFigure({ label, caption, note, children }: { label: string; caption: string; note: ReactNode; children: ReactNode }) {
   return (
@@ -77,4 +90,18 @@ export function createSourceList() {
     },
     list: (): ReportSource[] => sources,
   };
+}
+
+/** The Report before any answer: a short line while it loads, or the failure with its retry. */
+export function ReportWaiting({ failed, onRetry, loadingText = "Reading the figures", failedText = "The Report could not be read" }: { failed: boolean; onRetry: () => void; loadingText?: string; failedText?: string }) {
+  return (
+    <div role="status" className="flex min-h-[240px] flex-col items-center justify-center gap-3 rounded-panel bg-surface text-[14px] text-text-secondary">
+      <span>{failed ? failedText : loadingText}</span>
+      {failed && (
+        <button type="button" onClick={onRetry} className="focus-ring inline-flex h-8 items-center rounded-control border border-border-strong px-3 text-[13px] font-medium text-text-primary hover:bg-surface-2">
+          Retry
+        </button>
+      )}
+    </div>
+  );
 }

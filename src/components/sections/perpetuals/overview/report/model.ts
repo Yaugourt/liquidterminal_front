@@ -2,19 +2,9 @@ import { formatReadTime } from "@/lib/formatters/dateFormatting";
 import { formatBasisPoints, formatCount, formatFundingYearPercent, formatPct, formatShare, formatUsdAxis, formatUsdFigure } from "@/lib/formatters/numberFormatting";
 import type { MarketRow, PerpsOverview, PerpsSeries } from "@/services/perps";
 import { categoryLabel, marketText } from "../../shared/labels";
+import type { ChapterText as SharedChapterText } from "../../shared/report-parts";
 
-/** One chapter of the Report, as text: the figure is drawn by the component from the same data. */
-export interface ChapterText {
-  /** Anchor, and the key of the figure the component draws. */
-  id: "volume" | "oi" | "prices" | "funding" | "categories" | "liquidity" | "liquidations" | "twap" | "caps" | "fees";
-  subject: string;
-  /** The finding: a full sentence that is also the chapter title and a line of the contents. */
-  title: string;
-  /** The prose under the title. */
-  text: string;
-  /** The part of the page it opens (the Report keeps the four questions, in the order of the screen). */
-  part?: string;
-}
+export type ChapterText = SharedChapterText<"volume" | "oi" | "prices" | "funding" | "categories" | "liquidity" | "liquidations" | "twap" | "caps" | "fees">;
 
 export interface ReportModel {
   title: string;

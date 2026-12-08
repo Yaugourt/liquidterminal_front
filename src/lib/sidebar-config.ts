@@ -123,7 +123,7 @@ export const HL_SECTIONS: NavSection[] = [
     id: 'perpetuals', name: 'Perpetuals', href: '/market/perp', v2Href: '/perpetuals', status: 'preview', IconComponent: PerpetualsIcon,
     v2Tabs: [
       { label: 'Overview', href: '/perpetuals' },
-      { label: 'Markets', href: '/perpetuals/markets', off: true },
+      { label: 'Markets', href: '/perpetuals/markets' },
       { label: 'Funding', href: '/perpetuals/funding', off: true },
       { label: 'Open interest', href: '/perpetuals/open-interest', off: true },
       { label: 'Liquidations', href: '/perpetuals/liquidations', off: true },
