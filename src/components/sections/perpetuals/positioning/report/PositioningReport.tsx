@@ -150,16 +150,17 @@ export function PositioningReport({ data, ranking, hip3, onRetry }: { data: Perp
           { id: "wallet", header: "Wallet", width: "max-content", cell: (row) => <Wallet address={row.address} /> },
           { id: "gross", header: "Exposure", width: "minmax(80px,auto)", numeric: true, cell: (row) => usd(row.grossNotional) },
           { id: "net", header: "Net", width: "minmax(80px,auto)", numeric: true, cell: (row) => signedUsd(row.netNotional) },
+          { id: "positions", header: "Positions", width: "minmax(72px,auto)", numeric: true, cell: (row) => formatCount(row.positions) },
           { id: "account", header: "Account", width: "minmax(80px,auto)", numeric: true, cell: (row) => usd(row.accountValueUsd) },
         ];
         return {
           label: label("table"),
           caption: `The ${formatCount(rows.length)} wallets of the cohort with the largest 24 hour volume`,
-          note: `Volume, result, win rate and trades are the last 24 hours of each wallet. The second table gives what the same wallets hold at the last reading: exposure is the sum of its open positions, long and short, net is long minus short, and account is its equity. Source ${book("wallet states and 24 hour lists of the cohort")}.`,
+          note: `Volume, result, win rate and trades are the last 24 hours of each wallet. The second table gives what the same wallets hold at the last reading: exposure is the sum of its open positions, long and short, net is long minus short, positions is how many it holds, and account is its equity. Source ${book("wallet states and 24 hour lists of the cohort")}.`,
           figure: (
             <>
               <ReportTable caption="The wallets of the cohort with the largest volume" columns={columns} rows={rows} rowId={(row) => row.address} />
-              <ReportTable caption="What those wallets hold: exposure, net and account value" columns={holdings} rows={rows} rowId={(row) => `holds:${row.address}`} />
+              <ReportTable caption="What those wallets hold: exposure, net, positions and account value" columns={holdings} rows={rows} rowId={(row) => `holds:${row.address}`} />
             </>
           ),
         };

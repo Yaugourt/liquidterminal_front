@@ -1,6 +1,6 @@
 import { MarketName } from "@/components/socle/DexTag";
 import { BAR_TONE_CLASS } from "@/components/socle/tones";
-import { formatUsdFigure } from "@/lib/formatters/numberFormatting";
+import { formatCount, formatUsdFigure } from "@/lib/formatters/numberFormatting";
 import type { PositioningMember } from "@/services/perps";
 import { directionTone } from "../shared/cells";
 import { marketHref, marketText } from "../shared/labels";
@@ -33,8 +33,10 @@ export const resultCell = (value: number | null) => {
  * long, muted tone short) before the coin, which is a link to its market page. The side is also in the square's
  * title and in text for a screen reader, so it never lives in a colour alone.
  */
-export function TopPositions({ positions }: { positions: PositioningMember["topCoins"] }) {
-  if (positions.length === 0) return null;
+export function TopPositions({ positions, total }: { positions: PositioningMember["topCoins"]; total: number }) {
+  if (positions.length === 0 && total <= 0) return null;
+  // The wallet's count of positions is not a column: it shows here only when it holds more than the coins listed.
+  const more = total - positions.length;
   return (
     <span className="inline-flex items-center gap-3">
       {positions.map((position) => (
@@ -44,6 +46,11 @@ export function TopPositions({ positions }: { positions: PositioningMember["topC
           <span className="sr-only">{position.side}</span>
         </span>
       ))}
+      {more > 0 && (
+        <span className="mono text-text-secondary" title={`${formatCount(more)} more positions`}>
+          +{formatCount(more)}
+        </span>
+      )}
     </span>
   );
 }

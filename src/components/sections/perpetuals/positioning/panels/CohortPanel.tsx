@@ -41,7 +41,7 @@ export function CohortPanel({ read }: { read: PositioningRead }) {
       { id: "wallet", header: "Wallet", width: "max-content", sortValue: (row) => row.address, cell: (row) => <Wallet address={row.address} /> },
       { id: "picked", header: "Picked by", width: "max-content", sortValue: (row) => pickedByWords(row.pickedBy), cell: (row) => pickedByWords(row.pickedBy) },
       { id: "volume", header: "Volume 24h", width: "auto", numeric: true, sortValue: (row) => row.volume24hUsd, cell: (row) => formatUsdFigure(row.volume24hUsd) },
-      { id: "bar", header: "", width: "minmax(48px,1.4fr)", captureHide: true, cell: (row) => <BarCell segments={[{ value: row.volume24hUsd ?? 0, tone: "native" }]} max={max} /> },
+      { id: "bar", header: "", width: "minmax(32px,1fr)", captureHide: true, cell: (row) => <BarCell segments={[{ value: row.volume24hUsd ?? 0, tone: "native" }]} max={max} /> },
       { id: "pnl", header: "Result 24h", width: "auto", numeric: true, sortValue: (row) => row.pnl24hUsd, cell: (row) => resultCell(row.pnl24hUsd) },
       { id: "win", header: "Win rate 24h", width: "auto", numeric: true, sortValue: (row) => row.winRate24h, cell: (row) => (row.winRate24h === null ? null : formatPct(row.winRate24h, { decimals: 0 })) },
       { id: "trades", header: "Trades 24h", width: "auto", numeric: true, captureHide: true, sortValue: (row) => row.trades24h, cell: (row) => (row.trades24h === null ? null : formatCount(row.trades24h)) },
@@ -50,7 +50,7 @@ export function CohortPanel({ read }: { read: PositioningRead }) {
       {
         id: "splitBar",
         header: "",
-        width: "minmax(48px,1.4fr)",
+        width: "minmax(32px,1fr)",
         captureHide: true,
         cell: (row) => (
           <BarCell
@@ -63,9 +63,8 @@ export function CohortPanel({ read }: { read: PositioningRead }) {
         ),
       },
       { id: "net", header: "Net", width: "auto", numeric: true, sortValue: (row) => row.netNotional, cell: (row) => formatUsdFigure(row.netNotional, { signed: true }) },
-      { id: "positions", header: "Positions", width: "auto", numeric: true, captureHide: true, sortValue: (row) => row.positions, cell: (row) => formatCount(row.positions) },
       { id: "account", header: "Account", width: "auto", numeric: true, captureHide: true, sortValue: (row) => row.accountValueUsd, cell: (row) => formatUsdFigure(row.accountValueUsd) },
-      { id: "top", header: "Largest positions", width: "max-content", captureHide: true, cell: (row) => <TopPositions positions={row.topCoins} /> },
+      { id: "top", header: "Largest positions", width: "max-content", captureHide: true, cell: (row) => <TopPositions positions={row.topCoins} total={row.positions} /> },
     ];
   }, [rows]);
 
