@@ -49,7 +49,7 @@ export function ExtremesPanel({ read }: { read: FundingRead }) {
       bell={<AlertBell preset={{ type: "funding", label: "Alert on extreme funding on any market" }} />}
       capture={{
         filename: "funding-highest-lowest",
-        claim: top && bottom ? `Among markets with ${formatUsdAxis(lists?.floorUsd ?? 1e6)} of open interest, ${marketText(top.id)} pays longs the most (${formatFundingYearPercent(top.fundingYr)} a year) and ${marketText(bottom.id)} pays shorts the most (${formatFundingYearPercent(bottom.fundingYr)}).` : undefined,
+        claim: top && bottom ? `Among markets with ${formatUsdAxis(lists?.floorUsd ?? 1e6)} of open interest, longs pay the most on ${marketText(top.id)} (${formatFundingYearPercent(top.fundingYr)} a year) and shorts pay the most on ${marketText(bottom.id)} (${formatFundingYearPercent(bottom.fundingYr)}).` : undefined,
       }}
       legend={lists && <Legend items={[{ label: `${formatUsdAxis(lists.floorUsd)}+ open interest` }, { label: `${formatCount(lists.eligible)} markets` }]} />}
       emptyLabel="No market at the open interest floor"

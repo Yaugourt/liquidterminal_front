@@ -160,7 +160,7 @@ export function buildFundingReport(answer: PerpsFunding, facts: FundingReportFac
       id: "extremes",
       subject: "The extremes",
       part: "What moves",
-      title: `Among the ${count(lists.eligible)} markets with ${formatUsdAxis(lists.floorUsd)} of open interest, ${marketText(top.id)} pays longs the most (${yr(top.fundingYr)}) and ${marketText(bottom.id)} pays shorts the most (${yr(bottom.fundingYr)}).`,
+      title: `Among the ${count(lists.eligible)} markets with ${formatUsdAxis(lists.floorUsd)} of open interest, longs pay the most on ${marketText(top.id)} (${yr(top.fundingYr)}) and shorts pay the most on ${marketText(bottom.id)} (${yr(bottom.fundingYr)}).`,
       text: `The ${count(lists.highest.length)} highest and the ${count(lists.lowest.length)} lowest rates among markets at or above the floor. Below that floor, the rates of markets with almost no position swing far and say little.`,
     });
   }
