@@ -8,7 +8,7 @@ import { TipFigure, TipLine, TipTitle } from "@/components/socle/RowTip";
 import type { SourceId } from "@/components/socle/sources";
 import { formatCount, formatShare, formatUsdFigure } from "@/lib/formatters/numberFormatting";
 import type { DexBlock, DexSummary, PerpsOverview } from "@/services/perps";
-import { doorToHip3 } from "../labels";
+import { doorToHip3 } from "../../shared/labels";
 import { useBlockPanel, type OverviewRead } from "../useBlockPanel";
 
 const EXPECTED: readonly SourceId[] = ["hyperliquid", "hypedexer"];

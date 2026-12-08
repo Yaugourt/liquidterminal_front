@@ -90,3 +90,11 @@ export function SortIcon({ direction }: { direction: "ascending" | "descending" 
     </svg>
   );
 }
+
+/** The magnifier of a search field. */
+export const SearchIcon = ({ size = 14 }: { size?: number }) => (
+  <Icon size={size}>
+    <circle cx="7" cy="7" r="4.5" />
+    <path d="m10.5 10.5 3.5 3.5" />
+  </Icon>
+);

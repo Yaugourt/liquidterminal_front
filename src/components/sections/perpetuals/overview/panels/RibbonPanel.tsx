@@ -5,7 +5,7 @@ import { Ribbon, RibbonCell } from "@/components/socle/Ribbon";
 import type { SourceId } from "@/components/socle/sources";
 import { formatCount, formatShare, formatUsdFigure } from "@/lib/formatters/numberFormatting";
 import type { PerpsOverview, Ribbon as RibbonData } from "@/services/perps";
-import { doorToTab } from "../labels";
+import { doorToTab } from "../../shared/labels";
 import { useBlockPanel, type OverviewRead } from "../useBlockPanel";
 
 const EXPECTED: readonly SourceId[] = ["hyperliquid", "liquidterminal", "hypedexer"];

@@ -5,64 +5,22 @@ import { PageSection } from "@/components/common";
 import { DayBars } from "@/components/socle/charts/DayBars";
 import { FlowBars } from "@/components/socle/charts/FlowBars";
 import { bucketSpan, StackedBars } from "@/components/socle/charts/StackedBars";
-import { DataTable, type DataTableColumn } from "@/components/socle/DataTable";
 import { MarketName } from "@/components/socle/DexTag";
 import { Legend } from "@/components/socle/Legend";
 import { TipFigure } from "@/components/socle/RowTip";
-import { RankBar } from "@/components/socle/RankBar";
-import { ReportChapter, ReportSheet, type ReportSource } from "@/components/socle/ReportSheet";
+import { ReportChapter, ReportSheet } from "@/components/socle/ReportSheet";
 import { formatReadTime } from "@/lib/formatters/dateFormatting";
 import { formatBasisPoints, formatCount, formatFundingYearPercent, formatMarketPrice, formatPct, formatShare, formatUsdAxis, formatUsdFigure } from "@/lib/formatters/numberFormatting";
 import type { MarketRow, PerpsOverview, PerpsSeries } from "@/services/perps";
-import { categoryLabel } from "../labels";
-import { changeCell } from "../panels/MovesPanel";
+import { changeCell } from "../../shared/cells";
+import { categoryLabel } from "../../shared/labels";
+import { createSourceList, marketColumn, NATIVE_HIP3_LEGEND, readNote, ReportFigure, ReportRanking, ReportTable } from "../../shared/report-parts";
 import { daySlots } from "../panels/RevenuePanel";
 import { oldestReadAt } from "../useBlockPanel";
 import { buildReportModel, type ChapterText } from "./model";
 
 const usd = (value: number | null) => formatUsdFigure(value);
 const cost = (bps: number | null) => formatBasisPoints(bps === null ? null : bps / 1e4, { decimals: 2, signed: false });
-const nativeHip3 = (id: string) => (id.includes(":") ? ("hip3" as const) : ("native" as const));
-
-/** A figure or a table of a chapter: its numbered caption, the drawing, and a note. */
-function Figure({ label, caption, note, children }: { label: string; caption: string; note: ReactNode; children: ReactNode }) {
-  return (
-    <figure>
-      <figcaption className="border-t-2 border-text-primary py-3 text-[15px] font-semibold leading-[22px]">
-        <span className="mr-2 text-brand">{label}</span>
-        {caption}
-      </figcaption>
-      {children}
-      <p className="mt-2 text-[13px] leading-5 text-text-tertiary">{note}</p>
-    </figure>
-  );
-}
-
-const NATIVE_HIP3_LEGEND = (
-  <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] leading-5 text-text-secondary">
-    <Legend items={[{ label: "Native", tone: "native" }, { label: "HIP-3", tone: "hip3" }]} />
-  </div>
-);
-
-/** A ranking of markets by one measure, on paper. */
-function Ranking({ rows, measure, caption }: { rows: readonly MarketRow[]; measure: "volume" | "oi"; caption: string }) {
-  return (
-    <RankBar
-      caption={caption}
-      head={["Market", "", measure === "volume" ? "24h volume" : "Open interest"]}
-      rows={rows.map((row) => {
-        const value = measure === "volume" ? row.volume24hUsd : row.oiUsd;
-        return { id: row.id, label: <MarketName id={row.id} />, segments: [{ value: value ?? 0, tone: nativeHip3(row.id) }], value: usd(value) };
-      })}
-    />
-  );
-}
-
-function Table<T>({ caption, columns, rows, rowId }: { caption: string; columns: DataTableColumn<T>[]; rows: readonly T[]; rowId: (row: T) => string }) {
-  return <DataTable caption={caption} rowHeight={30} columns={columns} rows={rows} rowId={rowId} />;
-}
-
-const marketColumn = <T extends { id: string }>(): DataTableColumn<T> => ({ id: "market", header: "Market", width: "minmax(0,1fr)", cell: (row) => <MarketName id={row.id} /> });
 
 /**
  * The Report of the Overview: the same page written on paper, from the data the screen already holds
@@ -74,16 +32,9 @@ export function OverviewReport({ overview, series }: { overview: PerpsOverview; 
   const readAt = oldestReadAt(overview);
   if (readAt === null || model.chapters.length === 0) return null;
 
-  // Source numbers are given in the order the sources are used, so the list never has a gap.
-  const sources: ReportSource[] = [];
-  const sourceNumber = (key: string, label: string): number => {
-    const found = sources.findIndex((s) => s.label.startsWith(`${key}|`));
-    if (found >= 0) return found + 1;
-    sources.push({ n: sources.length + 1, label: `${key}|${label}` });
-    return sources.length;
-  };
   // A source whose data carries no read time (the fee history written before the back recorded it) is named without one.
-  const readNote = (ms: number | null) => (ms === null || !Number.isFinite(ms) ? "" : `, read ${formatReadTime(ms, "stamp")}`);
+  const sources = createSourceList();
+  const sourceNumber = sources.cite;
   const hl = () => sourceNumber("hl", `Hyperliquid info API${readNote(overview.moves.readAt ?? overview.funding.readAt)}.`);
   const dexerReads = [overview.orderCost.readAt, overview.twapFlow.readAt, overview.largest.readAt].filter((v): v is number => v !== null);
   const dexer = () => sourceNumber("hd", `HypeDexer${readNote(dexerReads.length > 0 ? Math.min(...dexerReads) : null)}.`);
@@ -115,7 +66,7 @@ export function OverviewReport({ overview, series }: { overview: PerpsOverview; 
           caption: "The size of the market, as the first row of the screen shows it",
           note: `Tradable markets only: ${formatCount(dexes?.haltedMarkets ?? null)} halted or delisted HIP-3 markets are left out. Source ${hl()}.`,
           figure: (
-            <Table
+            <ReportTable
               caption="The size of the market"
               rows={[
                 { id: "vol", measure: "Volume, 24 hours", total: usd(ribbon.volumeUsd.total), split: `native ${usd(ribbon.volumeUsd.native)} · HIP-3 ${usd(ribbon.volumeUsd.hip3)}` },
@@ -141,7 +92,7 @@ export function OverviewReport({ overview, series }: { overview: PerpsOverview; 
           note: `Open interest in base units times the mark price. Source ${hl()}.`,
           figure: (
             <>
-              <Ranking rows={largest.byOi.rows} measure="oi" caption="Open interest by market" />
+              <ReportRanking rows={largest.byOi.rows} measure="oi" caption="Open interest by market" />
               {NATIVE_HIP3_LEGEND}
             </>
           ),
@@ -153,7 +104,7 @@ export function OverviewReport({ overview, series }: { overview: PerpsOverview; 
           caption: `The five largest gains and drops in 24 hours, markets with ${formatUsdAxis(moves.floorUsd)} of volume or more`,
           note: `The 24-hour change compares the mark price with the price 24 hours earlier.${t7 ? ` The 7-day change runs from ${formatReadTime(t7, "stamp")} to the reading.` : ""} Sources ${hl()}${series ? `, ${lines()}` : ""}.`,
           figure: (
-            <Table
+            <ReportTable
               caption="Largest gains and drops"
               rows={[...moves.gainers, ...moves.losers]}
               rowId={(row) => row.id}
@@ -174,7 +125,7 @@ export function OverviewReport({ overview, series }: { overview: PerpsOverview; 
           caption: `The five highest and lowest funding rates, markets with ${formatUsdAxis(funding.floorUsd)} of open interest or more`,
           note: `Hourly rate times 8,760; premium in basis points. Funding is paid every hour. Source ${hl()}.`,
           figure: (
-            <Table
+            <ReportTable
               caption="Highest and lowest funding"
               rows={[...funding.highest, ...funding.lowest]}
               rowId={(row) => row.id}
@@ -195,7 +146,7 @@ export function OverviewReport({ overview, series }: { overview: PerpsOverview; 
           caption: "Volume and open interest by category, 24 hours",
           note: `Categories as Hyperliquid lists them; native markets count as crypto. Source ${hl()}.`,
           figure: (
-            <Table
+            <ReportTable
               caption="Volume and open interest by category"
               rows={categories.list}
               rowId={(row) => row.key}
@@ -217,7 +168,7 @@ export function OverviewReport({ overview, series }: { overview: PerpsOverview; 
           caption: `Spread and cost of a market order, in basis points, the ${formatCount(orderCost.rows.length)} largest markets`,
           note: `Average of the current hour${minutes.length > 0 ? ` (${formatCount(Math.min(...minutes))} minutes recorded at the time of reading)` : ""}. Source ${dexer()}.`,
           figure: (
-            <Table
+            <ReportTable
               caption="Spread and order cost"
               rows={orderCost.rows}
               rowId={(row) => row.id}
@@ -315,12 +266,11 @@ export function OverviewReport({ overview, series }: { overview: PerpsOverview; 
   // The chapters are drawn first, so the source numbers they cite are known before the list is printed.
   const drawn = model.chapters.map((chapter) => ({ chapter, figure: draw(chapter) })).filter((entry) => entry.figure !== null);
   const titleFigure = largest ? (
-    <Figure label="Figure 1" caption="The ten largest markets by 24-hour volume, native and HIP-3 together" note={`Source ${hl()}.`}>
-      <Ranking rows={largest.byVolume.rows} measure="volume" caption="The ten largest markets by volume" />
+    <ReportFigure label="Figure 1" caption="The ten largest markets by 24-hour volume, native and HIP-3 together" note={`Source ${hl()}.`}>
+      <ReportRanking rows={largest.byVolume.rows} measure="volume" caption="The ten largest markets by volume" />
       {NATIVE_HIP3_LEGEND}
-    </Figure>
+    </ReportFigure>
   ) : undefined;
-  const finalSources = sources.map((source) => ({ ...source, label: source.label.slice(source.label.indexOf("|") + 1) }));
 
   return (
     <PageSection className="space-y-0">
@@ -331,7 +281,7 @@ export function OverviewReport({ overview, series }: { overview: PerpsOverview; 
         readAt={new Date(readAt)}
         findings={drawn.map(({ chapter }) => ({ id: `report-${chapter.id}`, text: chapter.title }))}
         figure={titleFigure}
-        sources={finalSources}
+        sources={sources.list()}
       >
         {drawn.map(({ chapter, figure }, index) => (
           <div key={chapter.id}>
@@ -341,7 +291,7 @@ export function OverviewReport({ overview, series }: { overview: PerpsOverview; 
               n={index + 1}
               subject={chapter.subject}
               title={chapter.title}
-              figure={figure ? <Figure label={figure.label} caption={figure.caption} note={figure.note}>{figure.figure}</Figure> : undefined}
+              figure={figure ? <ReportFigure label={figure.label} caption={figure.caption} note={figure.note}>{figure.figure}</ReportFigure> : undefined}
             >
               <p>{chapter.text}</p>
             </ReportChapter>

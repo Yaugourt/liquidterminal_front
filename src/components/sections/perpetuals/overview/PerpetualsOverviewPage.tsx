@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useRef } from "react";
 import { Faq } from "@/components/socle/Faq";
 import { useReportReadTime } from "@/components/socle/page-chrome";
 import { PERPETUALS_PHOTO } from "@/components/socle/photos/perpetuals";
@@ -10,6 +10,8 @@ import { ReportOnly, ScreenOnly, useViewMode, ViewModeProvider } from "@/compone
 import type { ViewMode } from "@/components/socle/view-mode";
 import { HL_SECTIONS, rebuiltGroup } from "@/lib/sidebar-config";
 import { usePerpsOverview, usePerpsSeries } from "@/services/perps";
+import { ReportWaiting } from "../shared/report-parts";
+import { useReadState } from "../shared/read";
 import { OVERVIEW_FAQ } from "./faq";
 import { CategoriesPanel } from "./panels/CategoriesPanel";
 import { DexPanel } from "./panels/DexPanel";
@@ -50,10 +52,7 @@ function OverviewBody() {
   useTopOnViewSwitch();
   const overview = usePerpsOverview();
   const lines = usePerpsSeries();
-  const read = useMemo<OverviewRead>(
-    () => ({ data: overview.data, isLoading: overview.isLoading, hasError: overview.error !== null, isStale: overview.isStale, refetch: overview.refetch }),
-    [overview.data, overview.isLoading, overview.error, overview.isStale, overview.refetch]
-  );
+  const read: OverviewRead = useReadState(overview);
   // The top bar says how old the page is: its oldest figure.
   useReportReadTime(oldestReadAt(overview.data));
   const series = lines.data;
@@ -94,20 +93,6 @@ function OverviewBody() {
         <PanelStack>{overview.data ? <OverviewReport overview={overview.data} series={series} /> : <ReportWaiting failed={read.hasError && !read.isLoading} onRetry={read.refetch} />}</PanelStack>
       </ReportOnly>
     </>
-  );
-}
-
-/** The Report before any answer: a short line while it loads, or the failure with its retry. */
-function ReportWaiting({ failed, onRetry }: { failed: boolean; onRetry: () => void }) {
-  return (
-    <div role="status" className="flex min-h-[240px] flex-col items-center justify-center gap-3 rounded-panel bg-surface text-[14px] text-text-secondary">
-      <span>{failed ? "The Report could not be read" : "Reading the figures"}</span>
-      {failed && (
-        <button type="button" onClick={onRetry} className="focus-ring inline-flex h-8 items-center rounded-control border border-border-strong px-3 text-[13px] font-medium text-text-primary hover:bg-surface-2">
-          Retry
-        </button>
-      )}
-    </div>
   );
 }
 
