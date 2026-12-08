@@ -62,7 +62,7 @@ export function LargeMarketsPanel({ read, selection }: { read: OrderFlowRead; se
     <Panel
       id="perps-of-large-markets"
       title="Large trades by market"
-      suffix={`${floorLabel(selection.floor)} and over${when ? `, ${when.label}` : ""}`}
+      suffix={`${floorLabel(selection.floor)} and over`}
       emptyLabel="No large trade held"
       capture={{ filename: "order-flow-large-trades-by-market", claim: lead && when ? `Of the trades of ${floorWords(selection.floor)} or more held ${when.label}, ${marketText(lead.coin)} printed the most: ${formatCount(lead.trades)} trades, ${formatUsdFigure(lead.volumeUsd)}.` : undefined }}
       figures={
@@ -77,7 +77,7 @@ export function LargeMarketsPanel({ read, selection }: { read: OrderFlowRead; se
       legend={
         <>
           <Legend items={[{ label: "Taker buy", tone: "native" }, { label: "Taker sell", tone: "muted" }]} />
-          <Legend items={[{ label: "Of the trades held" }]} />
+          <Legend items={[{ label: when ? `Of the trades held, ${when.label}` : "Of the trades held" }]} />
         </>
       }
       skeletonSize={8}

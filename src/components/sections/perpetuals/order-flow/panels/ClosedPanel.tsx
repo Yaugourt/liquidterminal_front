@@ -53,7 +53,7 @@ export function ClosedPanel({ read }: { read: OrderFlowRead }) {
       id="perps-of-closed"
       title="Closed trades"
       suffix={closedWords(window)}
-      emptyLabel="Window not read yet"
+      emptyLabel="No closed trades"
       control={<PanelSegment label="Window" options={CLOSED_WINDOWS} value={window} onChange={setWindow} />}
       capture={{ filename: "order-flow-closed-trades", claim: facts ? `${formatCount(facts.trades)} round trips closed over ${closedWords(window)} with a net result of ${formatUsdFigure(facts.pnlUsd, { signed: true })}.` : undefined }}
       figures={
@@ -61,8 +61,7 @@ export function ClosedPanel({ read }: { read: OrderFlowRead }) {
           <Figures>
             <Figure label="Closed trades" value={formatCount(facts.trades)} sub={facts.avgHoldS === null ? undefined : `${formatDuration(facts.avgHoldS)} average hold`} />
             <Figure size="sm" label="Net result" value={formatUsdFigure(facts.pnlUsd, { signed: true })} sub="before fees" tone={toneOf(facts.pnlUsd)} />
-            <Figure size="sm" label="Fees" value={formatUsdFigure(facts.feesUsd)} />
-            <Figure size="sm" label="Volume" value={formatUsdFigure(facts.volumeUsd)} sub="traded by them" />
+            <Figure size="sm" label="Fees" value={formatUsdFigure(facts.feesUsd)} sub={`on ${formatUsdFigure(facts.volumeUsd)} traded`} />
             <Figure size="sm" label="Longs" value={formatUsdFigure(facts.long.pnlUsd, { signed: true })} sub={`${formatCount(facts.long.count)} trades`} tone={toneOf(facts.long.pnlUsd)} />
             <Figure size="sm" label="Shorts" value={formatUsdFigure(facts.short.pnlUsd, { signed: true })} sub={`${formatCount(facts.short.count)} trades`} tone={toneOf(facts.short.pnlUsd)} />
           </Figures>

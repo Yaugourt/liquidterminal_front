@@ -134,7 +134,7 @@ export function buildOrderFlowReport(answer: PerpsOrderFlow, facts: OrderFlowRep
     : large && large.figures.trades > 0
       ? `${count(large.figures.trades)} large trades held, ${usd(large.figures.volumeUsd)} traded`
       : "Order flow on Hyperliquid perpetuals";
-  const deck = "The orders that are spread over time and still to come, the large trades that were just printed and who took them, the round trips that closed, and the realized result by day. Large trades and running orders are of what our service holds, and the page says since when.";
+  const deck = `The orders that are spread over time and still to come, the large trades that were just printed and who took them, the round trips that closed${pnl ? ", and the realized result by day" : ""}. Large trades and running orders are of what our service holds, and the page says since when.`;
   return { title, deck, chapters, method: methodNote(answer, facts) };
 }
 
@@ -142,7 +142,7 @@ function methodNote(answer: PerpsOrderFlow, facts: OrderFlowReportFacts): string
   const when = facts.large?.figures.held;
   const parts = [
     `A large trade here is a trade of ${floorWords(facts.floor)} or more in notional, on a perpetual market. Our service keeps the large trades it has seen since it started reading them, so a count or a sum is of the trades held and never of the whole window${when ? `: the trades of ${floorWords(facts.floor)} and over are ${when.clause}` : ""}.`,
-    "The taker is the side that took liquidity from the book. The exchange flags it on a fill when it can, otherwise we take the fill of the pair that paid the higher fee rate; a trade whose taker is not known is in neither side and its cell is empty. A liquidation marker that is not known is left empty too.",
+    "The taker is the side that took liquidity from the book. The exchange flags it on a fill when it can, otherwise we take the fill of the pair that paid the higher fee rate; a trade whose taker is not known is in neither side and its cell is empty. A liquidation is counted apart, not in the buys or the sells, and a liquidation marker that is not known is left empty.",
     "The executed amount of a running TWAP order is an estimate until the order is counted from its live book: it is the order's size at the market's mid price, times the share of its time that has elapsed, and the left to execute is the order's size minus it. An order counted from the live book from its start is exact; a live count that does not cover the whole order is marked partial. Spot orders have no mid price and are counted, not valued.",
     "TWAP orders of the day are the orders the source holds for the last 24 hours; when it holds fewer hours, the label says how many and every figure is of those orders. The finished and stopped orders give what was bought and sold, the others are not counted as flow.",
     "Closed trades are the provider's round trips over 24 hours and over all time, whatever their size; the result is before fees. The daily result is read only when it is switched on in our service; while it is off this Report has no chapter on it.",

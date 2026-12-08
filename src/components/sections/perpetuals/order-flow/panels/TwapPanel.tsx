@@ -53,7 +53,7 @@ export function TwapPanel({ read }: { read: OrderFlowRead }) {
       legend={
         facts && (
           <>
-            <Legend items={[{ label: "Perpetual markets only" }, { label: "Executed: the amount of the orders started in the window" }]} />
+            <Legend items={[{ label: "Perpetual markets only" }, { label: "Executed by the orders started" }]} />
             {facts.otherStatuses.length > 0 && <Legend items={[{ label: `Other: ${facts.otherStatuses.join(", ")}` }]} />}
           </>
         )

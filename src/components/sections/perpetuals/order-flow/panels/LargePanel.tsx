@@ -102,6 +102,7 @@ export function LargePanel({ read, selection, onSelect }: { read: OrderFlowRead;
             {held && <Legend items={[{ label: `Of the trades held, ${held.label}` }]} />}
             <Legend items={[{ label: `Newest ${formatCount(facts.listed)} of ${formatCount(facts.trades)} listed` }]} />
             {facts.takerInferred > 0 && <Legend items={[{ label: "Taker: the side that paid the higher fee rate" }]} />}
+            {facts.liquidations.count > 0 && <Legend items={[{ label: "Liquidations are counted apart from buys and sells" }]} />}
           </>
         )
       }

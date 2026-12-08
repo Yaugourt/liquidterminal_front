@@ -51,12 +51,12 @@ export function RibbonPanel({ read }: { read: OrderFlowRead }) {
           <Legend items={[{ label: "Buy", tone: "native" }, { label: "Sell", tone: "muted" }]} />
           {running && running.spotOrders > 0 && <Legend items={[{ label: `${formatCount(running.spotOrders)} spot orders not counted` }]} />}
           {running?.estimated && <Legend items={[{ label: "Left to execute is an estimate" }]} />}
-          {large?.held && <Legend items={[{ label: `Large trades are of the trades held, ${large.held.label}` }, { label: "Buys and sells are the taker's side" }]} />}
+          {large?.held && <Legend items={[{ label: `Large trades are of the trades held, ${large.held.label}` }, { label: "Buys and sells are the taker's side" }, ...(large.liquidations.count > 0 ? [{ label: "Liquidations are counted apart from buys and sells" }] : [])]} />}
         </>
       }
       {...state}
     >
-      {cells > 0 && (
+      {cells > 0 ? (
         <Ribbon count={cells}>
           {running && (
             <RibbonCell
@@ -125,7 +125,7 @@ export function RibbonPanel({ read }: { read: OrderFlowRead }) {
             />
           )}
         </Ribbon>
-      )}
+      ) : null}
     </Panel>
   );
 }

@@ -16,7 +16,7 @@ export const ORDER_FLOW_FAQ: readonly FaqEntry[] = [
   },
   {
     q: "Who is the taker, and why can it be empty?",
-    a: "The taker is the side that took liquidity from the book: a taker buy lifts an offer, a taker sell hits a bid. The exchange flags the taker on the fill when it can; otherwise we take the fill that paid the higher fee rate, which the tip says. When neither tells, the cell is empty, and the trade is in neither the buys nor the sells. We never guess a side.",
+    a: "The taker is the side that took liquidity from the book: a taker buy lifts an offer, a taker sell hits a bid. The exchange flags the taker on the fill when it can; otherwise we take the fill that paid the higher fee rate, which the tip says. When neither tells, the cell is empty, and the trade is in neither the buys nor the sells. We never guess a side. A trade that is a liquidation is counted in the liquidations and not in the buys or the sells, so the three groups never overlap.",
   },
   {
     q: "Why can the Liquidation tag be missing?",
