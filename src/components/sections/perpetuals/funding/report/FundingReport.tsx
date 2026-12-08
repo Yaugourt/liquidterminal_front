@@ -7,11 +7,13 @@ import { MarketName } from "@/components/socle/DexTag";
 import { RankBar } from "@/components/socle/RankBar";
 import { ReportChapter, ReportSheet } from "@/components/socle/ReportSheet";
 import { formatCount, formatFundingYear, formatFundingYearPercent, formatPct, formatPoints, formatShare, formatUsdAxis, formatUsdFigure } from "@/lib/formatters/numberFormatting";
-import type { FundingPair, MarketRow, PerpsFunding } from "@/services/perps";
+import type { Block, FundingHeatGrid, FundingPair, MarketRow, PerpsFunding } from "@/services/perps";
 import { marketText } from "../../shared/labels";
 import { createSourceList, marketColumn, ReportFigure, readNote, ReportTable } from "../../shared/report-parts";
+import { heatBasisWords, heatTopRows } from "../heat-model";
 import { AVERAGE_WINDOWS, basisWords, oldestRead, type PaidFacts, type SegmentFacts } from "../model";
-import { buildFundingReport, historyBasis, REPORT_AVERAGES, REPORT_EXTREMES, REPORT_PAID, REPORT_PAIRS, reportFacts, type ChapterText } from "./model";
+import { HeatFigure } from "./HeatFigure";
+import { buildFundingReport, historyBasis, REPORT_AVERAGES, REPORT_EXTREMES, REPORT_HEAT_ROWS, REPORT_PAID, REPORT_PAIRS, reportFacts, type ChapterText } from "./model";
 
 const usd = (value: number | null) => formatUsdFigure(value);
 const yr = (value: number | null) => formatFundingYearPercent(value);
@@ -22,8 +24,8 @@ const yr = (value: number | null) => formatFundingYearPercent(value);
  * or figure, then the method and the numbered sources with their read times. A block the answer could not give
  * leaves its chapter unwritten.
  */
-export function FundingReport({ data }: { data: PerpsFunding }) {
-  const facts = useMemo(() => reportFacts(data), [data]);
+export function FundingReport({ data, heat }: { data: PerpsFunding; heat: Block<FundingHeatGrid> | null }) {
+  const facts = useMemo(() => reportFacts(data, heat), [data, heat]);
   const model = useMemo(() => buildFundingReport(data, facts), [data, facts]);
   const readAt = oldestRead(data);
   if (readAt === null || model.chapters.length === 0) return null;
@@ -175,6 +177,18 @@ export function FundingReport({ data }: { data: PerpsFunding }) {
               rowId={(row) => row.id}
             />
           ),
+        };
+      }
+      case "hours": {
+        const grid = facts.heat;
+        if (!grid) return null;
+        const top = heatTopRows(grid.figures, REPORT_HEAT_ROWS);
+        const basis = heatBasisWords(grid.figures.basis);
+        return {
+          label: label("figure"),
+          caption: `Hourly funding of the ${formatCount(top.rows.length)} largest markets that have a rate, over 14 days`,
+          note: `One cell is one market and one hour (UTC), the largest open interest first. Ink: longs pay; blue: shorts pay; the stronger the cell, the larger the rate, up to 100% a year. An empty cell is an hour with no rate. Source ${sources.cite("heat", `Liquid Terminal, hourly table of funding rates (${basis ? basis.toLowerCase() : "hourly rates"}), the ${formatCount(grid.figures.rows.length)} markets with the most open interest, with the markets from Hyperliquid${readNote(grid.readAt)}.`)}.`,
+          figure: <HeatFigure figures={top} />,
         };
       }
       case "segments": {

@@ -11,6 +11,7 @@ import { formatCount, formatFundingYearPercent } from "@/lib/formatters/numberFo
 import type { FundingAverages, PerpsFunding } from "@/services/perps";
 import { marketHref, marketText } from "../../shared/labels";
 import { averageFigures, AVERAGE_WINDOWS, basisWords, cellCoverage, type AverageFacts } from "../model";
+import { historyColumn } from "../history/HistoryDialog";
 import { useHistoryPanel, type FundingRead } from "../useFundingPanel";
 
 /** Rows the table shows before "Show all". */
@@ -39,6 +40,7 @@ export function AveragesPanel({ read }: { read: FundingRead }) {
       ...AVERAGE_WINDOWS.map(
         (span): DataTableColumn<AverageFacts> => ({ id: span.value, header: span.label, width: "minmax(64px,auto)", numeric: true, sortValue: (row) => row.cells[span.value].avgYr, cell: (row) => formatFundingYearPercent(row.cells[span.value].avgYr) })
       ),
+      historyColumn((row) => row.id),
     ],
     []
   );

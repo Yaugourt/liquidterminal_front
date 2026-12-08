@@ -313,5 +313,5 @@ export function oldestRead(answer: PerpsFunding): number | null {
 
 /** True when a history block says the hourly table is not ready (still being built, or not computed yet): the panel waits instead of failing. */
 export function historyIsWarming(reasons: readonly string[]): boolean {
-  return reasons.includes("FUNDING_HISTORY_WARMING") || reasons.includes("FUNDING_HISTORY_NO_COPY");
+  return reasons.includes("FUNDING_HISTORY_WARMING") || reasons.includes("FUNDING_HISTORY_NO_COPY") || reasons.includes("FUNDING_HEAT_NO_COPY");
 }

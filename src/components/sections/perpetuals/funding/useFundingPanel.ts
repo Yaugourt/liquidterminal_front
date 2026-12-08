@@ -20,11 +20,12 @@ export function useFundingPanel<T>(read: FundingRead, pick: (answer: PerpsFundin
 }
 
 /**
- * The panel props of one history block (sign changes, averages). While the hourly table is still being built
+ * The panel props of one history block (sign changes, averages, the heat grid), of the Funding answer or of the
+ * heat read. While the hourly table is still being built
  * the block is `unavailable` for a known reason: the panel is then an empty panel that says so, not a failure
  * with a Retry, and the live panels around it stay complete.
  */
-export function useHistoryPanel<T>(read: FundingRead, pick: (answer: PerpsFunding) => Block<T>, options: Omit<BlockPanelOptions<T>, "expected"> = {}): BlockPanelProps & { emptyLabel?: string } {
+export function useHistoryPanel<A, T>(read: ReadState<A>, pick: (answer: A) => Block<T>, options: Omit<BlockPanelOptions<T>, "expected"> = {}): BlockPanelProps & { emptyLabel?: string } {
   const state = useBlockPanel(read, pick, { expected: HISTORY, ...options });
   const block = read.data ? pick(read.data) : null;
   return block && block.status === "unavailable" && historyIsWarming(block.reasons) ? { ...state, status: "empty", emptyLabel: "Building the history" } : state;

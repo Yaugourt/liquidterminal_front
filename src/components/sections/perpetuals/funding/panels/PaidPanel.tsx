@@ -11,6 +11,7 @@ import { formatShare, formatUsdFigure } from "@/lib/formatters/numberFormatting"
 import type { FundingPaid, PerpsFunding } from "@/services/perps";
 import { marketHref, marketText } from "../../shared/labels";
 import { paidFigures, paidRows, type PaidFacts } from "../model";
+import { historyColumn } from "../history/HistoryDialog";
 import { useFundingPanel, type FundingRead } from "../useFundingPanel";
 
 /** Rows the table shows before "Show all": the ten markets that move the most. */
@@ -37,6 +38,7 @@ export function PaidPanel({ read }: { read: FundingRead }) {
       { id: "bar", header: "", width: "minmax(24px,1.2fr)", cell: (row) => <BarCell segments={[{ value: row.usd, tone: row.payer === "longs" ? "native" : "muted" }]} max={max} /> },
       { id: "pays", header: "Pays", width: "auto", sortValue: (row) => row.payer, cell: (row) => (row.payer === "longs" ? "Longs" : "Shorts") },
       { id: "usd", header: "Per day", width: "auto", numeric: true, sortValue: (row) => row.usd, cell: (row) => formatUsdFigure(row.usd) },
+      historyColumn((row) => row.id),
     ],
     [max]
   );

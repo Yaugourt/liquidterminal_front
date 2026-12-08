@@ -8,32 +8,39 @@ import { SectionHeader } from "@/components/socle/SectionHeader";
 import { ReportOnly, ScreenOnly, ViewModeProvider } from "@/components/socle/ViewMode";
 import type { ViewMode } from "@/components/socle/view-mode";
 import { HL_SECTIONS, rebuiltGroup } from "@/lib/sidebar-config";
-import { usePerpsFunding } from "@/services/perps";
+import { usePerpsFunding, usePerpsFundingHeat } from "@/services/perps";
 import { useReadState } from "../shared/read";
 import { ReportWaiting } from "../shared/report-parts";
 import { useTopOnViewSwitch } from "../shared/useTopOnViewSwitch";
 import { FUNDING_FAQ } from "./faq";
+import { FundingHistoryProvider } from "./history/HistoryDialog";
 import { oldestRead } from "./model";
 import { AveragesPanel } from "./panels/AveragesPanel";
 import { ExtremesPanel } from "./panels/ExtremesPanel";
 import { FlipsPanel } from "./panels/FlipsPanel";
+import { HeatPanel } from "./panels/HeatPanel";
 import { PaidPanel } from "./panels/PaidPanel";
 import { PairsPanel } from "./panels/PairsPanel";
 import { RibbonPanel } from "./panels/RibbonPanel";
 import { SegmentsPanel } from "./panels/SegmentsPanel";
 import { FundingReport } from "./report/FundingReport";
+import type { HeatRead } from "./panels/HeatPanel";
 import type { FundingRead } from "./useFundingPanel";
 
 const PERPETUALS = HL_SECTIONS.find((section) => section.id === "perpetuals");
 
 /**
- * The Funding tab of the Perpetuals section. The answer is read once, here, and handed to the Screen view and
- * to the Report: switching view never reads again. Every panel shows its own states (loading, stale, partial,
- * empty, failed with a retry), and the two history panels wait on their own while the hourly table is built.
+ * The Funding tab of the Perpetuals section. Two reads are made here and handed to the Screen view and to the
+ * Report, so switching view never reads again: the live answer (`/perps/funding`, every panel but one) and the
+ * hourly heat grid (`/perps/funding/heat`, its own read on its own pace, so the rest of the page never waits for
+ * it). A market's hourly history is asked for only when a visitor opens one. Every panel shows its own states
+ * (loading, stale, partial, empty, failed with a retry), and the history panels wait on their own while the
+ * hourly table is built.
  */
 function FundingBody() {
   useTopOnViewSwitch();
   const read: FundingRead = useReadState(usePerpsFunding());
+  const heat: HeatRead = useReadState(usePerpsFundingHeat());
   const answer = read.data;
   // The top bar says how old the page is: its oldest figure.
   useReportReadTime(answer ? oldestRead(answer) : null);
@@ -41,7 +48,7 @@ function FundingBody() {
   if (!section) return null;
 
   return (
-    <>
+    <FundingHistoryProvider>
       <SectionHeader section={section} title="Perpetuals" photo={PERPETUALS_PHOTO} activeHref="/perpetuals/funding" />
       <ScreenOnly>
         <PanelStack>
@@ -60,6 +67,9 @@ function FundingBody() {
             <FlipsPanel read={read} />
           </PanelRow>
           <PanelRow variant="full">
+            <HeatPanel read={heat} />
+          </PanelRow>
+          <PanelRow variant="full">
             <PairsPanel read={read} />
           </PanelRow>
           <Faq items={FUNDING_FAQ} />
@@ -68,13 +78,13 @@ function FundingBody() {
       <ReportOnly>
         <PanelStack>
           {answer && answer.headline.data && answer.headline.data.withRate > 0 ? (
-            <FundingReport data={answer} />
+            <FundingReport data={answer} heat={heat.data?.grid ?? null} />
           ) : (
             <ReportWaiting failed={read.hasError && !read.isLoading} onRetry={read.refetch} loadingText={answer ? "No market has a funding rate" : "Reading the figures"} />
           )}
         </PanelStack>
       </ReportOnly>
-    </>
+    </FundingHistoryProvider>
   );
 }
 

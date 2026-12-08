@@ -12,6 +12,7 @@ import { formatCount, formatFundingYear, formatShare, formatUsdFigure } from "@/
 import type { FundingFlipRow, FundingFlips, PerpsFunding } from "@/services/perps";
 import { marketHref, marketText } from "../../shared/labels";
 import { basisWords, FLIP_WINDOWS, flipFigures, windowWords } from "../model";
+import { historyColumn } from "../history/HistoryDialog";
 import { useHistoryPanel, type FundingRead } from "../useFundingPanel";
 
 const pick = (answer: PerpsFunding) => answer.flips;
@@ -23,6 +24,7 @@ const columns: DataTableColumn<FundingFlipRow>[] = [
   { id: "from", header: "From · yr", width: "auto", numeric: true, sortValue: (row) => row.from, cell: (row) => formatFundingYear(row.from) },
   { id: "to", header: "To · yr", width: "auto", numeric: true, sortValue: (row) => row.to, cell: (row) => formatFundingYear(row.to) },
   { id: "oi", header: "Open interest", width: "auto", numeric: true, sortValue: (row) => row.oiUsd, cell: (row) => formatUsdFigure(row.oiUsd) },
+  historyColumn((row) => row.id),
 ];
 
 /**

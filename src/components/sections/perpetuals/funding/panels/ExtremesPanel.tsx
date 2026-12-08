@@ -9,6 +9,7 @@ import { TipFigure, TipLine, TipTitle } from "@/components/socle/RowTip";
 import { formatBasisPoints, formatCount, formatFundingYearPercent, formatPct, formatUsdAxis, formatUsdFigure } from "@/lib/formatters/numberFormatting";
 import type { FundingLists, MarketRow, PerpsFunding } from "@/services/perps";
 import { marketHref, marketText } from "../../shared/labels";
+import { historyColumn } from "../history/HistoryDialog";
 import { useFundingPanel, type FundingRead } from "../useFundingPanel";
 
 const pick = (answer: PerpsFunding) => answer.lists;
@@ -20,6 +21,7 @@ const columns = (heading: string): DataTableColumn<MarketRow>[] => [
   { id: "oi", header: "Open interest", width: "minmax(72px,auto)", numeric: true, sortValue: (m) => m.oiUsd, cell: (m) => formatUsdFigure(m.oiUsd) },
   { id: "hour", header: "Hourly", width: "minmax(72px,auto)", numeric: true, sortValue: (m) => m.fundingRate, cell: (m) => formatPct(m.fundingRate, { signed: true, decimals: 4 }) },
   { id: "year", header: "Per year", width: "minmax(72px,auto)", numeric: true, sortValue: (m) => m.fundingYr, cell: (m) => formatFundingYearPercent(m.fundingYr) },
+  historyColumn((m) => m.id),
 ];
 
 function ExtremeTip({ row }: { row: MarketRow }) {

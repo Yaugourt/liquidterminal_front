@@ -1,8 +1,9 @@
 import { formatUtcClock } from "@/lib/formatters/dateFormatting";
 import { formatCount, formatFundingYearPercent, formatPoints, formatShare, formatUsdAxis, formatUsdFigure } from "@/lib/formatters/numberFormatting";
-import type { FundingBasis, FundingFlips, PerpsFunding } from "@/services/perps";
+import type { Block, FundingBasis, FundingFlips, FundingHeatGrid, PerpsFunding } from "@/services/perps";
 import { marketText } from "../../shared/labels";
 import type { ChapterText as SharedChapterText } from "../../shared/report-parts";
+import { heatBalance, heatBasisWords, heatFigures, rowsWithoutData, type HeatBalance, type HeatFigures } from "../heat-model";
 import {
   averageFigures,
   basisSummary,
@@ -24,7 +25,7 @@ import {
   type SegmentFacts,
 } from "../model";
 
-export type FundingChapterId = "who" | "typical" | "dollars" | "extremes" | "changed" | "averages" | "segments" | "pairs";
+export type FundingChapterId = "who" | "typical" | "dollars" | "extremes" | "changed" | "averages" | "hours" | "segments" | "pairs";
 export type ChapterText = SharedChapterText<FundingChapterId>;
 
 /** Markets listed in the Report's table of the dollars. */
@@ -33,6 +34,8 @@ export const REPORT_PAID = 10;
 export const REPORT_EXTREMES = 10;
 /** Markets listed in the Report's table of the averages. */
 export const REPORT_AVERAGES = 10;
+/** Markets drawn in the Report's hour by hour figure (the largest ones that have a rate). */
+export const REPORT_HEAT_ROWS = 15;
 /** Pairs listed in the Report's table of the same asset. */
 export const REPORT_PAIRS = 15;
 
@@ -44,6 +47,8 @@ export interface FundingReportFacts {
   category: SegmentFacts[] | null;
   flips: FlipFigures | null;
   averages: AverageFigures | null;
+  /** The hour by hour grid over its whole window, with the read time of its block; `null` until that read is in (the Report then has no such chapter). */
+  heat: { figures: HeatFigures; balance: HeatBalance; readAt: number | null } | null;
 }
 
 export interface FundingReportModel {
@@ -54,8 +59,9 @@ export interface FundingReportModel {
 }
 
 /** The figures of the Report, from the answer of the route. */
-export function reportFacts(answer: PerpsFunding): FundingReportFacts {
+export function reportFacts(answer: PerpsFunding, heat: Block<FundingHeatGrid> | null): FundingReportFacts {
   const cuts = answer.cuts.data;
+  const grid = heat?.data ? heatFigures(heat.data, 14) : null;
   return {
     headline: answer.headline.data ? headlineFigures(answer.headline.data, answer.headline.readAt) : null,
     paid: answer.paid.data ? { figures: paidFigures(answer.paid.data), rows: paidRows(answer.paid.data) } : null,
@@ -63,6 +69,8 @@ export function reportFacts(answer: PerpsFunding): FundingReportFacts {
     category: cuts ? segmentRows(cuts, "category") : null,
     flips: answer.flips.data ? flipFigures(answer.flips.data, "7d") : null,
     averages: answer.averages.data ? averageFigures(answer.averages.data) : null,
+    // A grid with no market that has a rate says nothing: its chapter is not written.
+    heat: grid && grid.withData > 0 ? { figures: grid, balance: heatBalance(grid), readAt: heat?.readAt ?? null } : null,
   };
 }
 
@@ -95,7 +103,7 @@ export function historyBasis(answer: PerpsFunding): FundingBasis | null {
   ]);
 }
 
-function methodNote(answer: PerpsFunding): string {
+function methodNote(answer: PerpsFunding, heat: FundingReportFacts["heat"]): string {
   const missing = missingBlocks(answer);
   const list = missing.length > 1 ? `${missing.slice(0, -1).join(", ")} and ${missing[missing.length - 1]}` : (missing[0] ?? "");
   const basis = basisWords(historyBasis(answer));
@@ -107,6 +115,7 @@ function methodNote(answer: PerpsFunding): string {
     "Two listings are the same asset when their names are identical after the DEX prefix and their mark prices agree within the tolerance named in the table. " +
     "The averages and the sign changes come from our own hourly table of rates and cover only the markets it reaches; a figure needs at least 80% of the hours of its window and is left empty below that, never shown as zero." +
     (basis ? ` The hourly rates behind them are: ${basis.charAt(0).toLowerCase()}${basis.slice(1)}.` : "") +
+    (heat ? ` The hour by hour grid shows the hourly rate of the ${count(heat.figures.rows.length)} markets with the most open interest, one cell per market and hour, over 14 days to the last closed hour (${heatBasisWords(heat.figures.basis)?.toLowerCase() ?? "hourly rates"}); an hour with no rate is left empty and a market with no rate at all is not counted.` : "") +
     (list ? ` For this reading the answer does not give ${list}, so this Report does not describe them.` : "") +
     " A figure that could not be read is left empty, never written as zero."
   );
@@ -118,7 +127,7 @@ function methodNote(answer: PerpsFunding): string {
  * a figure it did not read. The chapters are numbered from 1 by the sheet.
  */
 export function buildFundingReport(answer: PerpsFunding, facts: FundingReportFacts): FundingReportModel {
-  const { headline, paid, flips, averages } = facts;
+  const { headline, paid, flips, averages, heat } = facts;
   const chapters: ChapterText[] = [];
 
   if (headline && headline.markets > 0) {
@@ -186,6 +195,17 @@ export function buildFundingReport(answer: PerpsFunding, facts: FundingReportFac
     });
   }
 
+  if (heat && heat.balance.hours > 0) {
+    const { balance, figures } = heat;
+    const missing = rowsWithoutData(figures);
+    chapters.push({
+      id: "hours",
+      subject: "Hour by hour",
+      title: `Over 14 days, longs paid in ${share(balance.longsPaid, balance.hours)} of the market hours among the ${count(balance.markets)} largest markets with a history, and shorts in ${share(balance.shortsPaid, balance.hours)}.`,
+      text: `One cell is one market and one hour of its funding rate; ${count(balance.hours)} hours across ${count(balance.markets)} markets are counted. An hour with no rate is not counted${balance.atZero > 0 ? `, and ${count(balance.atZero)} ${plural(balance.atZero, "hour sits", "hours sit")} at exactly zero` : ""}.${missing > 0 ? ` ${count(missing)} of the ${count(figures.rows.length)} largest markets have no rate in the window yet and are left out.` : ""}`,
+    });
+  }
+
   const extremes = facts.dex ? segmentExtremes(facts.dex, answer.headline.data?.floorUsd ?? null) : null;
   if (extremes && extremes.highest.median !== null && extremes.lowest.median !== null) {
     const categories = facts.category ? segmentExtremes(facts.category, answer.headline.data?.floorUsd ?? null) : null;
@@ -221,7 +241,7 @@ export function buildFundingReport(answer: PerpsFunding, facts: FundingReportFac
         ? `Funding moves about ${usd(paid.figures.totalUsd)} a day on Hyperliquid`
         : "Perpetual funding on Hyperliquid";
   const deck = "What it costs or pays to hold a perpetual position on Hyperliquid, market by market: the rate, who pays, the dollars involved and what is unusual.";
-  return { title, deck, chapters, method: methodNote(answer) };
+  return { title, deck, chapters, method: methodNote(answer, heat) };
 }
 
 /** True once the chapter that opens the "Where" part has been written. */
