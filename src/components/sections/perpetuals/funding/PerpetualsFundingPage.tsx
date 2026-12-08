@@ -67,7 +67,7 @@ function FundingBody() {
       </ScreenOnly>
       <ReportOnly>
         <PanelStack>
-          {answer && answer.headline.data ? (
+          {answer && answer.headline.data && answer.headline.data.withRate > 0 ? (
             <FundingReport data={answer} />
           ) : (
             <ReportWaiting failed={read.hasError && !read.isLoading} onRetry={read.refetch} loadingText={answer ? "No market has a funding rate" : "Reading the figures"} />
