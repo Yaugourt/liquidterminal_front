@@ -43,7 +43,7 @@ export function LeaderboardPanel({ read, selection, onSelect }: { read: Leaderbo
     const max = Math.max(1, ...(data?.rows ?? []).map((row) => row.volumeUsd));
     return [
       { id: "rank", header: "#", width: "40px", numeric: true, sortValue: (row) => row.rank, firstDirection: "asc", cell: (row) => formatCount(row.rank) },
-      { id: "wallet", header: "Wallet", width: "auto", sortValue: (row) => row.address, cell: (row) => <RankedWallet address={row.address} inCohort={row.inCohort} /> },
+      { id: "wallet", header: "Wallet", width: "max-content", sortValue: (row) => row.address, cell: (row) => <RankedWallet address={row.address} inCohort={row.inCohort} /> },
       { id: "volume", header: "Volume", width: "auto", numeric: true, sortValue: (row) => row.volumeUsd, cell: (row) => formatUsdFigure(row.volumeUsd) },
       { id: "bar", header: "", width: "minmax(40px,1fr)", captureHide: true, cell: (row) => <BarCell segments={[{ value: row.volumeUsd, tone: "native" }]} max={max} /> },
       { id: "net", header: "Net result", width: "auto", numeric: true, sortValue: (row) => row.netPnlUsd, cell: (row) => resultCell(row.netPnlUsd) },
