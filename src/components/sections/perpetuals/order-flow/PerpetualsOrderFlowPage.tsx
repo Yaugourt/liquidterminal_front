@@ -77,8 +77,10 @@ function OrderFlowBody() {
           <PanelRow variant="full">
             <ClosedPanel read={live} />
           </PanelRow>
-          <PanelRow variant="main-side">
+          <PanelRow variant="full">
             <PnlPanel read={live} />
+          </PanelRow>
+          <PanelRow variant="full">
             <PnlMarketsPanel read={live} />
           </PanelRow>
           <Faq items={ORDER_FLOW_FAQ} />

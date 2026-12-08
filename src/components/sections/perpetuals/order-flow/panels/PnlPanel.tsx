@@ -68,7 +68,7 @@ export function PnlPanel({ read }: { read: OrderFlowRead }) {
         <DayBars
           slots={slots}
           signed
-          height={240}
+          height={210}
           label="Realized result by UTC day over the last ten days"
           tip={(slot) => {
             const day = facts.days.find((candidate) => candidate.date === slot.day);

@@ -46,10 +46,12 @@ export function DayBars({ slots, height = 200, label, tip, signed = false }: Day
   const count = slots.length;
   const values = slots.map((slot) => slot.value ?? 0);
   const max = Math.max(1, ...values);
-  const min = signed ? Math.min(0, ...values) : 0;
+  const lowest = signed ? Math.min(0, ...values) : 0;
   // The bar that carries its value: the tallest, or with a signed scale the one furthest from zero.
   const tallest = signed ? values.reduce((best, value, index) => (Math.abs(value) > Math.abs(values[best]) ? index : best), 0) : values.indexOf(max);
   const plot = height - TOP - BOTTOM;
+  // A signed scale leaves 20 px under the lowest bar, so the figure written under a deep loss does not meet the day labels.
+  const min = signed && lowest < 0 ? lowest - ((max - lowest) * 20) / (plot - 20) : lowest;
   const y = (value: number) => TOP + plot * (1 - (value - min) / (max - min));
   const step = count > 0 ? width / count : 0;
   const gap = step >= 8 ? 2 : 1;
