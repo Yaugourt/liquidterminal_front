@@ -1,6 +1,6 @@
 import type { MarketRow, WeightedStats } from "@/services/perps";
 import { fractionOf } from "../shared/figures";
-import { categoryLabel, marketText } from "../shared/labels";
+import { marketText } from "../shared/labels";
 import { OTHER_CATEGORY } from "../shared/market-filters";
 
 /**

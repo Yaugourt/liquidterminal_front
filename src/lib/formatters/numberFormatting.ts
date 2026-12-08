@@ -503,6 +503,18 @@ export function formatShare(
   return `${groupDigits(share, decimals)}%`;
 }
 
+/**
+ * A part of a whole with one decimal, for a table where most rows are small (`21.2%`, `0.4%`), and `<0.1%` for a
+ * part that exists but rounds to nothing. A zero whole gives the fallback.
+ */
+export function formatShareFine(part: number | null | undefined, whole: number | null | undefined, opts: { fallback?: string } = {}): string {
+  const { fallback = '' } = opts;
+  if (part == null || whole == null || !Number.isFinite(part) || !Number.isFinite(whole) || whole === 0) return fallback;
+  const share = (part / whole) * 100;
+  if (part > 0 && share < 0.05) return '<0.1%';
+  return `${groupDigits(share, 1)}%`;
+}
+
 /** Hours in a year of funding payments: the DS annualises the hourly rate with it. */
 const FUNDING_PAYMENTS_PER_YEAR = 24 * 365;
 

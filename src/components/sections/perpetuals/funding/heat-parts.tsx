@@ -1,8 +1,8 @@
 import { TipFigure, TipLine, TipTitle } from "@/components/socle/RowTip";
 import type { HeatPaint } from "@/components/socle/charts/HeatGrid";
-import { formatUtcClock, formatUtcDay } from "@/lib/formatters/dateFormatting";
+import { formatUtcDay } from "@/lib/formatters/dateFormatting";
 import { formatFunding, formatFundingYear } from "@/lib/formatters/numberFormatting";
-import { marketText } from "../shared/labels";
+import { hourText, marketText } from "../shared/labels";
 import { heatCellFacts, heatLevel, SIDE_WORDS, type HeatFigures } from "./heat-model";
 
 /**
@@ -11,8 +11,8 @@ import { heatCellFacts, heatLevel, SIDE_WORDS, type HeatFigures } from "./heat-m
  * and the size the strength, on the scale the legend draws.
  */
 
-/** `8 Dec, 03:00 UTC`: an hour of the grid, as every tip and sentence writes it. */
-export const hourText = (time: number) => `${formatUtcDay(time)}, ${formatUtcClock(time)} UTC`;
+/** `8 Dec, 03:00 UTC`: an hour of the grid, as every tip and sentence writes it (the one in `shared/labels`). */
+export { hourText };
 
 /** The marks of a time axis written as the axis prints them: the day of each. */
 export const axisLabels = (marks: ReadonlyArray<{ index: number; time: number }>) => marks.map((mark) => ({ index: mark.index, label: formatUtcDay(mark.time) }));
