@@ -15,8 +15,8 @@ const pick = (answer: PerpsPositioning) => answer.history;
 // A series with no hour at all in the window (a table that has no row yet) has nothing to draw.
 const isEmpty = (data: PositioningSeries) => data.coverage.present === 0;
 
-/** Fills the height the Net positions panel beside it sets (12 rows), instead of leaving a gap under the line. */
-const HISTORY_CHART_HEIGHT = 400;
+/** Taller than a coin window's line to take up some of the height the Net positions panel beside it sets; any taller and its Capture no longer fits. */
+const HISTORY_CHART_HEIGHT = 260;
 
 /**
  * The net bias of the cohort over a window: its long share hour by hour (or its net exposure in dollars), the
