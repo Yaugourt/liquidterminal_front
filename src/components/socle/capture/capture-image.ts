@@ -24,6 +24,8 @@ const LAYOUT_VIEWPORT = 1600;
 
 /** Smallest text of the image must read at 14 px: 12 px text needs at least this scale. */
 const MIN_SCALE = 14 / 12;
+/** A table keeps at least this many data rows when the capture has to drop rows to fit. */
+const MIN_TABLE_ROWS = 3;
 const MAX_SCALE = 1.8;
 /** Row height of a table inside the image, in laid-out px (scaled up with the content). */
 const CAPTURE_ROW_HEIGHT = 20;
@@ -235,6 +237,7 @@ async function cloneContent(panelId: string): Promise<HTMLElement | null> {
     clone.querySelectorAll("[id]").forEach((el) => el.removeAttribute("id"));
     // The bars grow on screen; in the image they are drawn whole.
     clone.querySelectorAll(".socle-grow-x").forEach((el) => el.classList.remove("socle-grow-x"));
+    clone.querySelectorAll(".socle-grow-y").forEach((el) => el.classList.remove("socle-grow-y"));
     clone.querySelectorAll<HTMLElement>('[role="table"]').forEach(prepareTable);
     clone.removeAttribute("id");
     holder.appendChild(clone);
@@ -244,6 +247,8 @@ async function cloneContent(panelId: string): Promise<HTMLElement | null> {
     el.style.paddingLeft = "0";
     el.style.paddingRight = "0";
     el.style.setProperty("--pin", "0px");
+    // The frame has its own gap under the sentence: the figures row does not add the panel's top padding.
+    if (el.hasAttribute("data-panel-figures")) el.style.paddingTop = "0";
   });
   await inlineImages(holder);
   return holder;
@@ -302,20 +307,37 @@ async function layOut(css: string, frame: string, content: HTMLElement): Promise
     await doc.fonts.ready;
     const W = bodyZone.clientWidth;
     const H = bodyZone.clientHeight;
-    let z = MAX_SCALE;
-    let fits = false;
-    for (let attempt = 0; attempt < 8; attempt++) {
-      inner.style.width = `${W / z}px`;
-      inner.style.transform = `scale(${z})`;
-      await new Promise((r) => win.requestAnimationFrame(() => r(null)));
-      const need = inner.scrollHeight * z;
-      const wide = inner.scrollWidth > W / z + 1;
-      if (need <= H + 1 && !wide) {
-        fits = true;
-        break;
+    // The largest scale (down to MIN_SCALE) at which the content is whole in the zone, and whether it is.
+    const fitScale = async (): Promise<{ z: number; fits: boolean; wide: boolean }> => {
+      let z = MAX_SCALE;
+      let wide = false;
+      for (let attempt = 0; attempt < 12; attempt++) {
+        inner.style.width = `${W / z}px`;
+        inner.style.transform = `scale(${z})`;
+        await new Promise((r) => win.requestAnimationFrame(() => r(null)));
+        const need = inner.scrollHeight * z;
+        wide = inner.scrollWidth > W / z + 1;
+        if (need <= H + 1 && !wide) return { z, fits: true, wide };
+        if (z <= MIN_SCALE) break;
+        z = Math.max(MIN_SCALE, wide ? z * 0.92 : (z * H) / need * 0.98);
       }
-      if (z <= MIN_SCALE) break;
-      z = Math.max(MIN_SCALE, wide ? z * 0.92 : (z * H) / need * 0.98);
+      return { z, fits: false, wide };
+    };
+    let { z, fits, wide } = await fitScale();
+    // Too tall at the smallest scale: an image never cuts a row. Keep whole rows only (the last rows of the
+    // longest table go first, down to MIN_TABLE_ROWS), then, as a last resort, leave the legend out.
+    while (!fits && !wide) {
+      const tables = Array.from(inner.querySelectorAll<HTMLElement>('[role="table"]'));
+      const rowsOf = (table: HTMLElement) => Array.from(table.children).filter((el) => (el as HTMLElement).getAttribute("role") === "row");
+      const longest = tables.reduce<HTMLElement | null>((best, table) => (rowsOf(table).length > (best ? rowsOf(best).length : 0) ? table : best), null);
+      if (longest && rowsOf(longest).length - 1 > MIN_TABLE_ROWS) {
+        rowsOf(longest).at(-1)?.remove();
+      } else {
+        const legend = inner.querySelector("[data-panel-legend]");
+        if (!legend) break;
+        legend.remove();
+      }
+      ({ z, fits, wide } = await fitScale());
     }
     // The scale does not change the layout box: the content is top aligned in its zone, whole.
     const minTextPx = smallestText(inner, doc) * z;

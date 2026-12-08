@@ -10,20 +10,13 @@ import { formatCount, formatShare, formatUsdFigure } from "@/lib/formatters/numb
 import type { LiquidationTotals, PerpsLiquidations } from "@/services/perps";
 import { marketText } from "../../shared/labels";
 import { LiquidationsControls } from "../LiquidationsControls";
-import { periodWords, qualityFacts, ribbonFigures, scopeClause, windowTitle, type RibbonFigures } from "../model";
+import { qualityFacts, ribbonFigures, windowTitle, type RibbonFigures } from "../model";
 import type { LiquidationsParams } from "../useLiquidationsParams";
 import { useLiquidationsPanel } from "../useLiquidationsPanel";
 import type { LiquidationsRead } from "../useLiquidationsRead";
 
 const pick = (answer: PerpsLiquidations) => answer.totals;
 const isEmpty = (data: LiquidationTotals) => data.events === 0;
-
-/** The ribbon's sentence of the Capture image: never on screen. */
-function claim(figures: RibbonFigures, period: string, clause: string): string | undefined {
-  if (figures.volumeUsd <= 0) return undefined;
-  const longs = figures.long ? ` ${formatShare(figures.long.usd, figures.volumeUsd)} of it was longs.` : "";
-  return `${formatUsdFigure(figures.volumeUsd)} was liquidated ${clause ? `${clause} ` : ""}in ${period}, across ${formatCount(figures.events)} events.${longs}`;
-}
 
 const share = (value: number | null) => formatShare(value, 1);
 
@@ -48,8 +41,6 @@ export function RibbonPanel({ read, params, onChange }: { read: LiquidationsRead
   const quality = useMemo(() => (answer?.quality.data ? qualityFacts(answer.quality.data) : null), [answer]);
   // The `sides` block is part of this panel: without it the cells have no lines and the panel says it is partial.
   const status = state.status === "ready" && answer && !answer.sides.data ? "partial" : state.status;
-  const words = periodWords(params.period);
-  const clause = scopeClause(params.scope);
 
   return (
     <Panel
@@ -61,7 +52,8 @@ export function RibbonPanel({ read, params, onChange }: { read: LiquidationsRead
       flush
       skeleton="kpis"
       emptyLabel="Nothing was liquidated in this window"
-      capture={{ filename: "liquidations", claim: figures ? claim(figures, words, clause) : undefined }}
+      // No sentence: the ribbon is two rows of cells in the image, which leaves no line for it at 14 px text.
+      capture={{ filename: "liquidations" }}
       legend={
         quality && (
           <>

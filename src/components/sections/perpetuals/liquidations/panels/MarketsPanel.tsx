@@ -17,8 +17,6 @@ import type { LiquidationsRead } from "../useLiquidationsRead";
 
 /** Rows the table shows before "Show all": the panel ends about as high as By size beside it. */
 const PAGE_SIZE = 12;
-/** Rows of the Capture: the most that fit the 1200 x 675 image under the figures without cutting a row. */
-const CAPTURE_ROWS = 6;
 
 const pick = (answer: PerpsLiquidations) => answer.byMarket;
 const isEmpty = (data: LiquidationByMarket) => data.rows.length === 0;
@@ -109,7 +107,6 @@ export function MarketsPanel({ read }: { read: LiquidationsRead }) {
           rowHeight={32}
           defaultSort={{ column: "usd", direction: "desc" }}
           pageSize={PAGE_SIZE}
-          captureRows={CAPTURE_ROWS}
           emptyLabel="No market"
           rowTip={(row) => <MarketTip row={row} />}
         />

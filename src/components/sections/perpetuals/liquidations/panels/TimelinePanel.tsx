@@ -80,7 +80,7 @@ export function TimelinePanel({ read }: { read: LiquidationsRead }) {
           label={`Liquidations by ${step} over ${read.period}, longs and shorts stacked`}
           buckets={facts.bars.map((bar) => ({ t: bar.t, below: bar.longUsd, above: bar.shortUsd, partial: !bar.complete }))}
           axisLabel={axisMarks(read.period)}
-          height={220}
+          height={176}
           tip={(bucket) => {
             const bar = facts.bars.find((candidate) => candidate.t === bucket.t);
             return (
