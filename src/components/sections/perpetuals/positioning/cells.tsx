@@ -4,7 +4,7 @@ import { Wallet } from "../shared/Wallet";
 
 /** The small label of a wallet that is in the cohort of the last reading. */
 export function CohortTag() {
-  return <span className="inline-flex h-5 items-center whitespace-nowrap rounded-[3px] border border-brand/35 bg-brand/10 px-1.5 font-sans text-[12px] font-medium leading-4 text-text-primary">Cohort</span>;
+  return <span className="inline-flex items-center whitespace-nowrap rounded-[3px] border border-brand/35 bg-brand/10 px-1.5 font-sans text-[12px] font-medium leading-4 text-text-primary">Cohort</span>;
 }
 
 /** A ranked wallet: its address with the door to the tracker, and the Cohort label when it is one of the top traders the page follows. */
