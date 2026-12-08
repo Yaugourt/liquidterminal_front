@@ -6,7 +6,8 @@ import type { SourceId } from "@/components/socle/sources";
 import type { Block } from "@/services/perps";
 import type { BlockPanelProps, ReadState } from "./read";
 
-interface Options<T> {
+/** What a panel knows about its block, on top of the block's own status. */
+export interface BlockPanelOptions<T> {
   /** The foot names these while nothing is read yet, so a loading panel already says where its figures come from. */
   expected: readonly SourceId[];
   /** A block with data that has nothing to show (no market, no row). */
@@ -22,7 +23,7 @@ interface Options<T> {
  * - an answer on screen whose refresh failed: `stale`, the previous figures dated by their own read time;
  * - a block whose own reading is `ok` but that could only be built in part: `partial`.
  */
-export function useBlockPanel<A, T>(read: ReadState<A>, pick: (answer: A) => Block<T>, options: Options<T>): BlockPanelProps {
+export function useBlockPanel<A, T>(read: ReadState<A>, pick: (answer: A) => Block<T>, options: BlockPanelOptions<T>): BlockPanelProps {
   const { data, isLoading, hasError, isStale, refetch } = read;
   const { expected, isEmpty, isPartial } = options;
   return useMemo(() => {
