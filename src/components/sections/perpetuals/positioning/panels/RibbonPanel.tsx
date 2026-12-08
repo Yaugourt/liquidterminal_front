@@ -100,7 +100,7 @@ export function RibbonPanel({ read }: { read: PositioningRead }) {
               label="Top traders"
               value={formatCount(cohort.size)}
               lines={[
-                { label: "On both lists", value: formatCount(cohort.onBoth) },
+                { label: "On both lists", value: cohort.onBoth === null ? "" : formatCount(cohort.onBoth) },
                 cohort.churn ? { label: "In, out", value: `${formatCount(cohort.churn.entered)}, ${formatCount(cohort.churn.left)}` } : { label: "Read", value: `${formatCount(book.scanned)} of ${formatCount(cohort.size)}` },
               ]}
             />

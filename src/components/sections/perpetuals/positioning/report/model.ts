@@ -126,8 +126,8 @@ export function buildPositioningReport(answer: PerpsPositioning, facts: Position
     chapters.push({
       id: "traders",
       subject: "Who they are",
-      title: `The ${count(f.count)} wallets of the cohort traded ${usd(f.volumeUsd)} over 24 hours with a result of ${signedUsd(f.pnlUsd)}${cohort ? `; ${count(cohort.onBoth)} are on both lists` : ""}.`,
-      text: `The cohort takes the wallets with the largest 24 hour volume first, then the best 24 hour results${cohort ? `: ${count(cohort.onVolumeList)} are on the volume list, ${count(cohort.onResultList)} on the result list, ${count(cohort.onBoth)} on both` : ""}. The volume and the result are the last 24 hours of each wallet. The cohort is picked again at every reading, so it changes from one hour to the next.`,
+      title: `The ${count(f.count)} wallets of the cohort traded ${usd(f.volumeUsd)} over 24 hours with a result of ${signedUsd(f.pnlUsd)}${cohort && cohort.onBoth !== null ? `; ${count(cohort.onBoth)} are on both lists` : ""}.`,
+      text: `The cohort takes the wallets with the largest 24 hour volume first, then the best 24 hour results${cohort ? `: ${count(cohort.onVolumeList)} are on the volume list, ${count(cohort.onResultList)} on the result list${cohort.onBoth === null ? "" : `, ${count(cohort.onBoth)} on both`}` : ""}. The volume and the result are the last 24 hours of each wallet. The cohort is picked again at every reading, so it changes from one hour to the next.`,
     });
   }
   if (ranking) {

@@ -160,7 +160,7 @@ export function PositioningReport({ data, ranking, hip3, onRetry }: { data: Perp
           { id: "wallet", header: "Wallet", width: "minmax(0,1fr)", cell: (row) => <RankedWallet address={row.address} inCohort={row.inCohort} /> },
           { id: "volume", header: "Volume", width: "minmax(80px,auto)", numeric: true, cell: (row) => usd(row.volumeUsd) },
           { id: "net", header: "Net result", width: "minmax(80px,auto)", numeric: true, cell: (row) => resultCell(row.netPnlUsd) },
-          { id: "return", header: "Return", width: "minmax(64px,auto)", numeric: true, cell: (row) => (row.pnlPct === null ? null : formatPct(row.pnlPct, { from: "percent", decimals: 1, signed: true })) },
+          { id: "return", header: "Return", width: "minmax(64px,auto)", numeric: true, cell: (row) => (row.pnlPct === null ? null : formatPct(row.pnlPct, { from: "percent", decimals: 2, signed: true })) },
           { id: "win", header: "Win rate", width: "minmax(64px,auto)", numeric: true, cell: (row) => (row.winRate === null ? null : shareText(row.winRate, 0)) },
         ];
         return {

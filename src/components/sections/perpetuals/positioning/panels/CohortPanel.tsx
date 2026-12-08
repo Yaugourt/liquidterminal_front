@@ -62,7 +62,7 @@ export function CohortPanel({ read }: { read: PositioningRead }) {
             <Figure label="Wallets" value={formatCount(figures.count)} sub={makeup ? `${formatCount(makeup.onVolumeList)} on the volume list` : ""} />
             <Figure size="sm" label="Volume 24h" value={formatUsdFigure(figures.volumeUsd)} sub="of these wallets" />
             <Figure size="sm" label="Result 24h" value={formatUsdFigure(figures.pnlUsd, { signed: true })} sub="of these wallets" />
-            <Figure size="sm" label="On both lists" value={makeup ? formatCount(makeup.onBoth) : ""} sub={makeup ? `${formatCount(makeup.onResultList)} on the result list` : ""} />
+            <Figure size="sm" label="On both lists" value={makeup && makeup.onBoth !== null ? formatCount(makeup.onBoth) : ""} sub={makeup ? `${formatCount(makeup.onResultList)} on the result list` : ""} />
           </Figures>
         )
       }

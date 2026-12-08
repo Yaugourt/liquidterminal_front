@@ -125,20 +125,20 @@ export interface CohortFigures {
   /** Wallets on the volume list (picked by volume or by both), on the result list, and on both. */
   onVolumeList: number;
   onResultList: number;
-  onBoth: number;
+  onBoth: number | null;
   /** Who entered and left between the last two stored hours; null until two neighbouring hours are stored. */
   churn: { hourMs: number; entered: number; left: number; size: number } | null;
 }
 
 export function cohortFigures(cohort: PositioningCohort, members: readonly PositioningMember[] | null): CohortFigures {
   const count = (picked: PositioningPickedBy) => (members ? members.filter((member) => member.pickedBy === picked).length : null);
-  const both = cohort.onBothLists ?? count("both") ?? 0;
+  const both = cohort.onBothLists ?? count("both");
   const volumeOnly = count("volume");
   const resultOnly = count("result");
   return {
     size: cohort.size,
-    onVolumeList: volumeOnly === null ? cohort.definition.byVolume : volumeOnly + both,
-    onResultList: resultOnly === null ? cohort.definition.byResult : resultOnly + both,
+    onVolumeList: volumeOnly === null || both === null ? cohort.definition.byVolume : volumeOnly + both,
+    onResultList: resultOnly === null || both === null ? cohort.definition.byResult : resultOnly + both,
     onBoth: both,
     churn: cohort.churn ? { hourMs: cohort.churn.hourMs, entered: cohort.churn.entered, left: cohort.churn.left, size: cohort.churn.size } : null,
   };
@@ -306,11 +306,12 @@ export function coinSummary(rows: readonly CoinFacts[]): CoinSummary {
 /** Coins on each side of the lean list. */
 export const LEAN_SIDE = 6;
 
-/** The coins the cohort leans on most: the most net long first, then the most net short. */
+/** The coins the cohort leans on most: the six most net long and the six most net short, the largest net first whichever side it is on. */
 export function leanRows(rows: readonly CoinFacts[]): CoinFacts[] {
   const long = rows.filter((row) => row.netNotional > 0).sort((a, b) => b.netNotional - a.netNotional || a.coin.localeCompare(b.coin));
   const short = rows.filter((row) => row.netNotional < 0).sort((a, b) => a.netNotional - b.netNotional || a.coin.localeCompare(b.coin));
-  return [...long.slice(0, LEAN_SIDE), ...short.slice(0, LEAN_SIDE)];
+  // Largest net first, so an image that keeps the first rows keeps the strongest of each side.
+  return [...long.slice(0, LEAN_SIDE), ...short.slice(0, LEAN_SIDE)].sort((a, b) => Math.abs(b.netNotional) - Math.abs(a.netNotional) || a.coin.localeCompare(b.coin));
 }
 
 /** Rows the markets table shows before "Show all". */
