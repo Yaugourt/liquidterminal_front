@@ -131,6 +131,7 @@ check("the funding answer before the history exists keeps its live blocks and ha
     assert.notEqual(parsed[name].reasons[0], CONTRACT_MISMATCH, name);
   }
 });
+
 if (failures.length > 0) {
   console.error(`\n${failures.length} check(s) failed`);
   process.exit(1);
