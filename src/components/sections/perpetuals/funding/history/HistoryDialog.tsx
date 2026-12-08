@@ -52,8 +52,12 @@ export function FundingHistoryProvider({ children }: { children: ReactNode }) {
   );
 }
 
-/** The 24 px button at the end of a market row that opens its hourly history. */
-export function HistoryButton({ market }: { market: string }) {
+/**
+ * The button at the end of a market row that opens its hourly history. In a table row it is 24 px; in a row of the
+ * heat grid (`rowSize`, the row's own height) it is exactly as tall as the row, so the button of one row never covers
+ * its neighbour's, and its hit area grows sideways only.
+ */
+export function HistoryButton({ market, rowSize }: { market: string; rowSize?: number }) {
   const api = useContext(FundingHistoryContext);
   if (!api) return null;
   return (
@@ -63,7 +67,8 @@ export function HistoryButton({ market }: { market: string }) {
       aria-haspopup="dialog"
       data-capture-hide
       onClick={(event) => api.open(market, event.currentTarget)}
-      className="relative h-6 w-6 min-w-6 border-transparent px-0 after:absolute after:-inset-2 max-[760px]:h-6 max-[760px]:w-6"
+      style={rowSize ? { height: rowSize, width: rowSize } : undefined}
+      className={rowSize ? "relative min-w-0 border-transparent px-0 after:absolute after:-inset-x-1.5 after:inset-y-0" : "relative h-6 w-6 min-w-6 border-transparent px-0 after:absolute after:-inset-2 max-[760px]:h-6 max-[760px]:w-6"}
     />
   );
 }

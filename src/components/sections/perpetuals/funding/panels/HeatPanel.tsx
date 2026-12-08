@@ -13,6 +13,7 @@ import { dayMarks, heatBalance, heatBasisWords, heatFigures, HEAT_WINDOWS, rowsW
 import { axisLabels, describeCell, HeatTip, hourText, paintOf } from "../heat-parts";
 import { useHistoryPanel } from "../useFundingPanel";
 import { HeatScale } from "./HeatScale";
+import { useMinWidth } from "../../shared/useMinWidth";
 import { HistoryButton } from "../history/HistoryDialog";
 
 export type HeatRead = ReadState<PerpsFundingHeat>;
@@ -21,8 +22,11 @@ export type HeatRead = ReadState<PerpsFundingHeat>;
 const HOUR_MS = 3_600_000;
 /** Rows drawn before "Show all": the grid is tall (16 px a row), so the page opens on the largest markets. */
 const FIRST_ROWS = 20;
-/** Rows the Capture image keeps: whole rows only, at the 14 px floor. */
-const CAPTURE_ROWS = 10;
+/** A row is as tall as the button that opens its history: 20 px with a pointer, 28 px on a phone (the thumb). */
+const ROW_WIDE = 20;
+const ROW_NARROW = 28;
+/** The height of grid the Capture image keeps, in whole rows: more does not fit the image at the 14 px text floor. */
+const CAPTURE_GRID_HEIGHT = 168;
 
 const pick = (answer: PerpsFundingHeat) => answer.grid;
 // A grid whose markets all lack a rate has nothing to draw: it says so instead of showing 60 empty rows.
@@ -48,6 +52,8 @@ export function HeatPanel({ read }: { read: HeatRead }) {
   const marks = useMemo(() => (figures ? axisLabels(dayMarks(figures.times)) : []), [figures]);
   const basis = heatBasisWords(figures?.basis ?? null);
   const span = windowOf(days);
+  const wide = useMinWidth(761);
+  const rowHeight = wide ? ROW_WIDE : ROW_NARROW;
 
   const paint = useCallback((row: number, column: number) => paintOf(figures?.rows[row]?.rates[column]), [figures]);
 
@@ -94,13 +100,14 @@ export function HeatPanel({ read }: { read: HeatRead }) {
           <HeatGrid
             rowCount={shown}
             columnCount={figures.times.length}
-            captureRows={CAPTURE_ROWS}
+            rowHeight={rowHeight}
+            captureRows={Math.floor(CAPTURE_GRID_HEIGHT / rowHeight)}
             className="mb-1"
             label={`Hourly funding of the ${formatCount(figures.rows.length)} largest markets over ${span?.words ?? ""}`}
             paint={paint}
             isEmptyRow={(row) => !figures.rows[row]?.hasData}
             axis={marks}
-            rowLabel={(row) => <HeatRowLabel figures={figures} row={row} />}
+            rowLabel={(row) => <HeatRowLabel figures={figures} row={row} size={rowHeight} />}
             describe={(row, column) => describeCell(figures, row, column)}
             tip={(row, column) => <HeatTip figures={figures} row={row} column={column} />}
           />
@@ -125,7 +132,7 @@ export function HeatPanel({ read }: { read: HeatRead }) {
 }
 
 /** The name at the left of a row, and the button that opens its history. */
-function HeatRowLabel({ figures, row }: { figures: HeatFigures; row: number }) {
+function HeatRowLabel({ figures, row, size }: { figures: HeatFigures; row: number; size: number }) {
   const market = figures.rows[row];
   if (!market) return null;
   const { name, dex } = splitMarketId(market.id);
@@ -135,7 +142,7 @@ function HeatRowLabel({ figures, row }: { figures: HeatFigures; row: number }) {
         <span className="min-w-0 truncate">{name}</span>
         {dex && <DexTag>{dex}</DexTag>}
       </span>
-      {market.hasData && <HistoryButton market={market.id} />}
+      {market.hasData && <HistoryButton market={market.id} rowSize={size} />}
     </>
   );
 }
