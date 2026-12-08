@@ -17,6 +17,7 @@ import { oldestRead, pickedByWords, rankingByWords, rankingWindowWords, windowWo
 import { buildPositioningReport, REPORT_COINS, REPORT_FIGURE_COINS, REPORT_RANKED, REPORT_WALLETS, reportFacts, type ChapterText } from "./model";
 
 const usd = (value: number | null) => formatUsdFigure(value);
+const signedUsd = (value: number | null) => formatUsdFigure(value, { signed: true });
 const shareText = (value: number | null, decimals = 1) => formatPct(value, { decimals, fallback: "" });
 
 /** The two sides of a drawing, named under it. */
@@ -137,17 +138,20 @@ export function PositioningReport({ data, ranking, hip3, onRetry }: { data: Perp
         const rows = (data.members.data?.rows ?? []).slice().sort((a, b) => (b.volume24hUsd ?? -1) - (a.volume24hUsd ?? -1)).slice(0, REPORT_WALLETS);
         if (rows.length === 0) return null;
         const columns: DataTableColumn<PositioningMember>[] = [
-          { id: "wallet", header: "Wallet", width: "minmax(0,1fr)", cell: (row) => <Wallet address={row.address} /> },
+          { id: "wallet", header: "Wallet", width: "max-content", cell: (row) => <Wallet address={row.address} /> },
           { id: "picked", header: "Picked by", width: "minmax(64px,auto)", cell: (row) => pickedByWords(row.pickedBy) },
           { id: "volume", header: "Volume 24h", width: "minmax(80px,auto)", numeric: true, cell: (row) => usd(row.volume24hUsd) },
           { id: "pnl", header: "Result 24h", width: "minmax(80px,auto)", numeric: true, cell: (row) => resultCell(row.pnl24hUsd) },
           { id: "win", header: "Win rate", width: "minmax(64px,auto)", numeric: true, cell: (row) => (row.winRate24h === null ? null : shareText(row.winRate24h, 0)) },
           { id: "trades", header: "Trades", width: "minmax(56px,auto)", numeric: true, cell: (row) => (row.trades24h === null ? null : formatCount(row.trades24h)) },
+          { id: "gross", header: "Exposure", width: "minmax(80px,auto)", numeric: true, cell: (row) => usd(row.grossNotional) },
+          { id: "net", header: "Net", width: "minmax(80px,auto)", numeric: true, cell: (row) => signedUsd(row.netNotional) },
+          { id: "account", header: "Account", width: "minmax(80px,auto)", numeric: true, cell: (row) => usd(row.accountValueUsd) },
         ];
         return {
           label: label("table"),
           caption: `The ${formatCount(rows.length)} wallets of the cohort with the largest 24 hour volume`,
-          note: `Volume, result, win rate and trades are the last 24 hours of each wallet. Source ${book("wallet states and 24 hour lists of the cohort")}.`,
+          note: `Volume, result, win rate and trades are the last 24 hours of each wallet. Exposure is the sum of its open positions, long and short, net is long minus short, and account is its equity, all at the last reading. Source ${book("wallet states and 24 hour lists of the cohort")}.`,
           figure: <ReportTable caption="The wallets of the cohort with the largest volume" columns={columns} rows={rows} rowId={(row) => row.address} />,
         };
       }

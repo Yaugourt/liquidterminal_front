@@ -330,6 +330,26 @@ check("the first days after the deploy: the cohort is partial (warming), has no 
   assert.equal(parsed.coins.data.rows.length, 177);
   assert.equal(parsed.members.data.rows.length, 80);
 });
+check("every member carries what it holds: exposure by side, positions, account value and its three largest positions", () => {
+  const parsed = parsePositioning(fixture("positioning-168h-response-2026-12-08.json"));
+  for (const row of parsed.members.data.rows) {
+    assert.ok(Math.abs(row.longNotional + row.shortNotional - row.grossNotional) < 1, `${row.address}: long + short is its gross`);
+    assert.ok(Math.abs(row.longNotional - row.shortNotional - row.netNotional) < 1, `${row.address}: long - short is its net`);
+    assert.ok(Number.isInteger(row.positions) && row.positions >= 0);
+    assert.ok(row.accountValueUsd === null || typeof row.accountValueUsd === "number");
+    assert.ok(row.topCoins.length <= 3 && row.topCoins.every((p) => typeof p.coin === "string" && (p.side === "long" || p.side === "short") && p.notional >= 0));
+  }
+});
+check("a member whose account value is absent stays null, and a member that drifts turns the members block into unavailable", () => {
+  const raw = JSON.parse(JSON.stringify(posRaw));
+  raw.members.data.rows[0].accountValueUsd = null;
+  assert.equal(parsePositioning(raw).members.data.rows[0].accountValueUsd, null);
+  const drifted = JSON.parse(JSON.stringify(posRaw));
+  delete drifted.members.data.rows[0].positions;
+  const parsed = parsePositioning(drifted);
+  assert.equal(parsed.members.status, "unavailable");
+  assert.equal(parsed.members.data, null);
+});
 check("the synthetic-columns answer fills the churn and the cohort columns", () => {
   const parsed = parsePositioning(fixture("positioning-24h-cohort-columns-response-2026-12-08.json"));
   assert.equal(parsed.hours, 24);

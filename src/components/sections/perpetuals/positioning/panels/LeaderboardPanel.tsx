@@ -86,11 +86,14 @@ export function LeaderboardPanel({ read, selection, onSelect }: { read: Leaderbo
       }
       legend={
         figures && (
-          <Legend>
-            <span>Cohort: the wallet is one of the top traders the page follows</span>
-            <span>Net result: realized result minus fees</span>
-            <span>Unrealized and Account are of the moment the ranking was made</span>
-          </Legend>
+          <Legend
+            items={[
+              { label: "Cohort: the wallet is one of the top traders the page follows" },
+              { label: "Net result: realized result minus fees" },
+              // The two columns it speaks of are not in a Capture, so the note is not either.
+              { label: "Unrealized and Account are of the moment the ranking was made", captureHide: true },
+            ]}
+          />
         )
       }
       skeletonSize={10}

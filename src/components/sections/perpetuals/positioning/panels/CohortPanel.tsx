@@ -11,7 +11,7 @@ import { formatCount, formatPct, formatUsdFigure } from "@/lib/formatters/number
 import type { PerpsPositioning, PositioningMember, PositioningMembers } from "@/services/perps";
 import { doorToTab } from "../../shared/labels";
 import { Wallet } from "../../shared/Wallet";
-import { resultCell } from "../cells";
+import { resultCell, TopPositions } from "../cells";
 import { cohortFigures, cohortNoun, cohortRule, COHORT_NOT_MARKET, filterMembers, memberFigures, PICK_FILTERS, pickedByWords, type PickFilter } from "../model";
 import { usePositioningPanel, type PositioningRead } from "../usePositioningPanel";
 
@@ -20,7 +20,8 @@ const isEmpty = (data: PositioningMembers) => data.rows.length === 0;
 
 /**
  * The wallets of the cohort: the address (a door to the wallet tracker), which list picked it, its volume and
- * result over the last 24 hours, win rate and trades. The cohort is the first wallets by 24 hour volume, then the
+ * result over the last 24 hours, win rate and trades, and what it holds now: exposure (long over short), net,
+ * positions, account value and its three largest positions. The cohort is the first wallets by 24 hour volume, then the
  * best results, up to the cap: it is not the market and it changes at every reading. The members block is separate
  * from the book, so a book without its members leaves the rest of the page complete.
  */
@@ -35,6 +36,7 @@ export function CohortPanel({ read }: { read: PositioningRead }) {
   const makeup = useMemo(() => (cohort ? cohortFigures(cohort, members) : null), [cohort, members]);
   const columns = useMemo<DataTableColumn<PositioningMember>[]>(() => {
     const max = Math.max(1, ...rows.map((row) => row.volume24hUsd ?? 0));
+    const maxGross = Math.max(1, ...rows.map((row) => row.grossNotional));
     return [
       { id: "wallet", header: "Wallet", width: "max-content", sortValue: (row) => row.address, cell: (row) => <Wallet address={row.address} /> },
       { id: "picked", header: "Picked by", width: "max-content", sortValue: (row) => pickedByWords(row.pickedBy), cell: (row) => pickedByWords(row.pickedBy) },
@@ -42,7 +44,28 @@ export function CohortPanel({ read }: { read: PositioningRead }) {
       { id: "bar", header: "", width: "minmax(48px,1.4fr)", captureHide: true, cell: (row) => <BarCell segments={[{ value: row.volume24hUsd ?? 0, tone: "native" }]} max={max} /> },
       { id: "pnl", header: "Result 24h", width: "auto", numeric: true, sortValue: (row) => row.pnl24hUsd, cell: (row) => resultCell(row.pnl24hUsd) },
       { id: "win", header: "Win rate 24h", width: "auto", numeric: true, sortValue: (row) => row.winRate24h, cell: (row) => (row.winRate24h === null ? null : formatPct(row.winRate24h, { decimals: 0 })) },
-      { id: "trades", header: "Trades 24h", width: "auto", numeric: true, sortValue: (row) => row.trades24h, cell: (row) => (row.trades24h === null ? null : formatCount(row.trades24h)) },
+      { id: "trades", header: "Trades 24h", width: "auto", numeric: true, captureHide: true, sortValue: (row) => row.trades24h, cell: (row) => (row.trades24h === null ? null : formatCount(row.trades24h)) },
+      // What the wallet holds now, from the same wallet states as the cohort's book: its exposure drawn long over short as the Long and short table does.
+      { id: "gross", header: "Exposure", width: "auto", numeric: true, sortValue: (row) => row.grossNotional, cell: (row) => formatUsdFigure(row.grossNotional) },
+      {
+        id: "splitBar",
+        header: "",
+        width: "minmax(48px,1.4fr)",
+        captureHide: true,
+        cell: (row) => (
+          <BarCell
+            segments={[
+              { value: row.longNotional, tone: "native" },
+              { value: row.shortNotional, tone: "muted" },
+            ]}
+            max={maxGross}
+          />
+        ),
+      },
+      { id: "net", header: "Net", width: "auto", numeric: true, sortValue: (row) => row.netNotional, cell: (row) => formatUsdFigure(row.netNotional, { signed: true }) },
+      { id: "positions", header: "Positions", width: "auto", numeric: true, captureHide: true, sortValue: (row) => row.positions, cell: (row) => formatCount(row.positions) },
+      { id: "account", header: "Account", width: "auto", numeric: true, captureHide: true, sortValue: (row) => row.accountValueUsd, cell: (row) => formatUsdFigure(row.accountValueUsd) },
+      { id: "top", header: "Largest positions", width: "max-content", captureHide: true, cell: (row) => <TopPositions positions={row.topCoins} /> },
     ];
   }, [rows]);
 
@@ -68,7 +91,7 @@ export function CohortPanel({ read }: { read: PositioningRead }) {
       }
       legend={
         members && (
-          <Legend>
+          <Legend items={[{ label: "Long", tone: "native", captureHide: true }, { label: "Short", tone: "muted", captureHide: true }]}>
             <span>{`Picked: ${cohortRule(cohort)}`}</span>
             <span>Native perpetuals only</span>
             <span>{COHORT_NOT_MARKET}</span>

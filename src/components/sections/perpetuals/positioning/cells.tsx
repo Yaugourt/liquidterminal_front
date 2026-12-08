@@ -1,5 +1,9 @@
-import { directionTone } from "../shared/cells";
+import { MarketName } from "@/components/socle/DexTag";
+import { BAR_TONE_CLASS } from "@/components/socle/tones";
 import { formatUsdFigure } from "@/lib/formatters/numberFormatting";
+import type { PositioningMember } from "@/services/perps";
+import { directionTone } from "../shared/cells";
+import { marketHref, marketText } from "../shared/labels";
 import { Wallet } from "../shared/Wallet";
 
 /** The small label of a wallet that is in the cohort of the last reading. */
@@ -23,3 +27,23 @@ export const resultCell = (value: number | null) => {
   const tone = directionTone(value);
   return <span className={tone === "up" ? "text-up" : tone === "down" ? "text-down" : undefined}>{formatUsdFigure(value, { signed: true })}</span>;
 };
+
+/**
+ * The three largest positions of a wallet, as the Long and short legend draws a side: a small square (native tone
+ * long, muted tone short) before the coin, which is a link to its market page. The side is also in the square's
+ * title and in text for a screen reader, so it never lives in a colour alone.
+ */
+export function TopPositions({ positions }: { positions: PositioningMember["topCoins"] }) {
+  if (positions.length === 0) return null;
+  return (
+    <span className="inline-flex items-center gap-3">
+      {positions.map((position) => (
+        <span key={`${position.coin}:${position.side}`} className="inline-flex items-center gap-1.5" title={`${marketText(position.coin)}, ${position.side}, ${formatUsdFigure(position.notional)}`}>
+          <i aria-hidden className={`inline-block h-2.5 w-2.5 shrink-0 rounded-[2px] ${BAR_TONE_CLASS[position.side === "long" ? "native" : "muted"]}`} />
+          <MarketName id={position.coin} href={marketHref(position.coin)} />
+          <span className="sr-only">{position.side}</span>
+        </span>
+      ))}
+    </span>
+  );
+}
