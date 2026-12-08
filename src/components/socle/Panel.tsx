@@ -188,6 +188,7 @@ export function Panel({
 
         <div
           data-panel-body
+          data-flush={flush || undefined}
           className={cn("relative flex min-w-0 flex-1 flex-col", flush ? "p-0" : "px-[var(--pin)] py-4", status === "stale" && "opacity-70")}
           style={bodyMinHeight ? { minHeight: bodyMinHeight } : undefined}
         >

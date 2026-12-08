@@ -12,11 +12,11 @@ import type { OverviewRead } from "../useBlockPanel";
 const EXPECTED: readonly SourceId[] = ["hyperliquid", "liquidterminal", "hypedexer"];
 const pick = (overview: PerpsOverview) => overview.ribbon;
 
-/** The ribbon's sentence of the Capture image: never on screen. */
+/** The ribbon's sentence of the Capture image: never on screen. One line, because the two rows of cells need the height. */
 function claim(ribbon: RibbonData): string | undefined {
-  const { total, native, hip3 } = ribbon.volumeUsd;
-  if (total === null || native === null || hip3 === null || ribbon.markets.native === null || ribbon.markets.hip3 === null) return undefined;
-  return `Perpetuals traded ${formatUsdFigure(total)} in 24 hours: ${formatUsdFigure(native)} on ${ribbon.markets.native} native markets, ${formatUsdFigure(hip3)} on ${ribbon.markets.hip3} HIP-3 markets.`;
+  const { total } = ribbon.volumeUsd;
+  if (total === null || ribbon.markets.total === null) return undefined;
+  return `Perpetuals traded ${formatUsdFigure(total)} in 24 hours across ${formatCount(ribbon.markets.total)} markets.`;
 }
 
 /** The part of a whole as the two lines under a cell's bar: native and HIP-3, with their shares. */

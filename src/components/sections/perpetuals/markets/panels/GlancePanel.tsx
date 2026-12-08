@@ -8,9 +8,9 @@ import { doorToTab } from "../../shared/labels";
 import { glance, MOVE_FLOOR_USD, type Glance } from "../model";
 import { oldestOf, useMarketsPanel, type MarketsRead } from "../useMarketsPanel";
 
-/** The ribbon's sentence of the Capture image: never on screen. */
+/** The ribbon's sentence of the Capture image: never on screen. One line, because the two rows of cells need the height. */
 function claim(figures: Glance): string {
-  return `Hyperliquid lists ${formatCount(figures.markets.total)} tradable perpetual markets: ${formatCount(figures.markets.native)} native and ${formatCount(figures.markets.hip3)} HIP-3; ${formatCount(figures.active.atLeast)} of them trade ${formatUsdAxis(MOVE_FLOOR_USD)} or more a day.`;
+  return `Hyperliquid lists ${formatCount(figures.markets.total)} perpetual markets, ${formatCount(figures.markets.hip3)} of them HIP-3.`;
 }
 
 /** The door of a cell to a tab that is built, or nothing: an unbuilt tab gives the cell no link. */
