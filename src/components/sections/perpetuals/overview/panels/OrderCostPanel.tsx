@@ -9,7 +9,7 @@ import { TipFigure, TipLine, TipTitle } from "@/components/socle/RowTip";
 import type { SourceId } from "@/components/socle/sources";
 import { formatBasisPoints, formatCount, formatMarketPrice } from "@/lib/formatters/numberFormatting";
 import type { OrderCostBlock, OrderCostRow, PerpsOverview } from "@/services/perps";
-import { doorToTab, marketHref, marketText } from "../labels";
+import { doorToTab, marketHref, marketText } from "../../shared/labels";
 import { useBlockPanel, type OverviewRead } from "../useBlockPanel";
 
 const EXPECTED: readonly SourceId[] = ["hypedexer"];

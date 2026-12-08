@@ -12,7 +12,7 @@ import type { SourceId } from "@/components/socle/sources";
 import { formatUtcClock } from "@/lib/formatters/dateFormatting";
 import { formatBasisPoints, formatFundingYearPercent, formatPct, formatUsdAxis, formatUsdFigure } from "@/lib/formatters/numberFormatting";
 import type { FundingBlock, MarketRow, PerpsOverview, PerpsSeries } from "@/services/perps";
-import { doorToTab, marketHref, marketText } from "../labels";
+import { doorToTab, marketHref, marketText } from "../../shared/labels";
 import { fundingLine } from "../series";
 import { useBlockPanel, type OverviewRead } from "../useBlockPanel";
 

@@ -1,7 +1,7 @@
 import { formatReadTime } from "@/lib/formatters/dateFormatting";
 import { formatBasisPoints, formatCount, formatFundingYearPercent, formatPct, formatShare, formatUsdAxis, formatUsdFigure } from "@/lib/formatters/numberFormatting";
 import type { MarketRow, PerpsOverview, PerpsSeries } from "@/services/perps";
-import { categoryLabel, marketText } from "../labels";
+import { categoryLabel, marketText } from "../../shared/labels";
 
 /** One chapter of the Report, as text: the figure is drawn by the component from the same data. */
 export interface ChapterText {

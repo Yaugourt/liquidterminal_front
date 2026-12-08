@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useRef } from "react";
 import { Faq } from "@/components/socle/Faq";
 import { useReportReadTime } from "@/components/socle/page-chrome";
 import { PERPETUALS_PHOTO } from "@/components/socle/photos/perpetuals";
@@ -10,6 +10,7 @@ import { ReportOnly, ScreenOnly, useViewMode, ViewModeProvider } from "@/compone
 import type { ViewMode } from "@/components/socle/view-mode";
 import { HL_SECTIONS, rebuiltGroup } from "@/lib/sidebar-config";
 import { usePerpsOverview, usePerpsSeries } from "@/services/perps";
+import { useReadState } from "../shared/read";
 import { OVERVIEW_FAQ } from "./faq";
 import { CategoriesPanel } from "./panels/CategoriesPanel";
 import { DexPanel } from "./panels/DexPanel";
@@ -50,10 +51,7 @@ function OverviewBody() {
   useTopOnViewSwitch();
   const overview = usePerpsOverview();
   const lines = usePerpsSeries();
-  const read = useMemo<OverviewRead>(
-    () => ({ data: overview.data, isLoading: overview.isLoading, hasError: overview.error !== null, isStale: overview.isStale, refetch: overview.refetch }),
-    [overview.data, overview.isLoading, overview.error, overview.isStale, overview.refetch]
-  );
+  const read: OverviewRead = useReadState(overview);
   // The top bar says how old the page is: its oldest figure.
   useReportReadTime(oldestReadAt(overview.data));
   const series = lines.data;

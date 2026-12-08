@@ -6,12 +6,13 @@ import { MarketName } from "@/components/socle/DexTag";
 import { Figure, Figures } from "@/components/socle/Figure";
 import { Legend } from "@/components/socle/Legend";
 import { Panel } from "@/components/socle/Panel";
-import { TipFigure, TipLine, TipTitle } from "@/components/socle/RowTip";
 import { Spark } from "@/components/socle/Spark";
 import type { SourceId } from "@/components/socle/sources";
-import { formatCount, formatMarketPrice, formatPct, formatUsdAxis, formatUsdFigure } from "@/lib/formatters/numberFormatting";
+import { formatCount, formatPct, formatUsdAxis } from "@/lib/formatters/numberFormatting";
 import type { MarketRow, Moves, PerpsOverview, PerpsSeries } from "@/services/perps";
-import { doorToTab, marketHref, marketText } from "../labels";
+import { changeCell, directionTone } from "../../shared/cells";
+import { doorToTab, marketHref, marketText } from "../../shared/labels";
+import { MoveTip } from "../../shared/MarketTip";
 import { priceLine } from "../series";
 import { useBlockPanel, type OverviewRead } from "../useBlockPanel";
 
@@ -19,36 +20,12 @@ const EXPECTED: readonly SourceId[] = ["hyperliquid"];
 const pick = (overview: PerpsOverview) => overview.moves;
 const isEmpty = (data: Moves) => data.all.markets === 0;
 
-export const directionTone = (value: number | null) => (value === null ? undefined : value > 0 ? ("up" as const) : value < 0 ? ("down" as const) : undefined);
-
-/** A signed change, coloured by its direction. */
-export const changeCell = (value: number | null) => {
-  if (value === null) return null;
-  const tone = directionTone(value);
-  return <span className={tone === "up" ? "text-up" : tone === "down" ? "text-down" : undefined}>{formatPct(value, { signed: true, decimals: 2 })}</span>;
-};
-
 function columns(heading: string, series: PerpsSeries | null): DataTableColumn<MarketRow>[] {
   return [
     { id: "market", header: heading, width: "minmax(0,1fr)", cell: (m) => <MarketName id={m.id} href={marketHref(m.id)} /> },
     { id: "spark", header: "7d", width: "48px", cell: (m) => <Spark values={priceLine(series, m.id)} label={`${marketText(m.id)} 7 day price`} /> },
     { id: "change", header: "24h", width: "minmax(56px,auto)", numeric: true, cell: (m) => changeCell(m.chg24h) },
   ];
-}
-
-/** What a gains or drops row says on hover. */
-export function MoveTip({ row }: { row: MarketRow }) {
-  return (
-    <>
-      <TipTitle>{marketText(row.id)}</TipTitle>
-      <TipLine>
-        <TipFigure label="Price" value={formatMarketPrice(row.markPx)} />
-        <TipFigure label="24h ago" value={formatMarketPrice(row.prevDayPx)} />
-        {row.chg7d !== null && <TipFigure label="7d" value={formatPct(row.chg7d, { signed: true, decimals: 2 })} />}
-        <TipFigure label="Volume" value={formatUsdFigure(row.volume24hUsd)} />
-      </TipLine>
-    </>
-  );
 }
 
 /** O2, "Price moves": the volume weighted move of the markets above the floor, its breadth, and the five largest gains and drops. */

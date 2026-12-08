@@ -9,7 +9,7 @@ import { TipFigure, TipLine, TipTitle } from "@/components/socle/RowTip";
 import type { SourceId } from "@/components/socle/sources";
 import { formatCount, formatPct, formatShare, formatUsdFigure } from "@/lib/formatters/numberFormatting";
 import type { CategoriesBlock, CategorySummary, PerpsOverview } from "@/services/perps";
-import { categoryLabel, doorToTab } from "../labels";
+import { categoryLabel, doorToTab } from "../../shared/labels";
 import { useBlockPanel, type OverviewRead } from "../useBlockPanel";
 
 const EXPECTED: readonly SourceId[] = ["hyperliquid"];

@@ -9,7 +9,7 @@ import { TipFigure } from "@/components/socle/RowTip";
 import type { SourceId } from "@/components/socle/sources";
 import { formatCount, formatShare, formatUsdFigure } from "@/lib/formatters/numberFormatting";
 import type { Liquidations, PerpsOverview } from "@/services/perps";
-import { doorToTab, marketText } from "../labels";
+import { doorToTab, marketText } from "../../shared/labels";
 import { useBlockPanel, type OverviewRead } from "../useBlockPanel";
 
 const EXPECTED: readonly SourceId[] = ["liquidterminal"];

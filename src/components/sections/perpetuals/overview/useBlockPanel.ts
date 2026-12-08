@@ -4,22 +4,10 @@ import { useMemo } from "react";
 import { blockToPanelState, type PanelState } from "@/components/socle/panel-state";
 import type { SourceId } from "@/components/socle/sources";
 import type { Block, PerpsOverview } from "@/services/perps";
+import type { BlockPanelProps, ReadState } from "../shared/read";
 
-/** What a read of the overview is, for the panels: the answer, whether it is old, and whether it failed. */
-export interface OverviewRead {
-  data: PerpsOverview | null;
-  isLoading: boolean;
-  /** A read failed (with or without an older answer on screen). */
-  hasError: boolean;
-  /** An answer is on screen but the last refresh failed. */
-  isStale: boolean;
-  refetch: () => void;
-}
-
-/** What a `Panel` takes from its block: the state, the foot's sources and read time, and the retry. */
-export interface BlockPanelProps extends PanelState {
-  onRetry: () => void;
-}
+/** What a read of the overview is, for the panels. */
+export type OverviewRead = ReadState<PerpsOverview>;
 
 interface Options<T> {
   /** The foot names these while nothing is read yet, so a loading panel already says where its figures come from. */
