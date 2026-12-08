@@ -25,11 +25,12 @@ export function RibbonPanel({ read }: { read: PositioningRead }) {
   const book = useMemo(() => (answer?.totals.data ? bookFigures(answer.totals.data) : null), [answer]);
   const moved = useMemo(() => (answer?.history.data ? historyFigures(answer.history.data, "share") : null), [answer]);
   const cohort = useMemo(() => (answer?.cohort.data ? cohortFigures(answer.cohort.data, answer.members.data?.rows ?? null) : null), [answer]);
-  const missing = answer !== null && (answer.history.data === null || answer.cohort.data === null);
-  const status = state.status === "ready" && missing ? "partial" : state.status;
   // The history cell is about the window the answer was read for, which may be the previous one while a switch loads.
   const windowLabel = answer ? (HISTORY_WINDOWS.find((window) => window.value === answer.hours)?.label ?? `${answer.hours}h`) : "";
   const move = moved && moved.change !== null && moved.first ? { change: moved.change, start: moved.first.value, above: moved.hoursAboveHalf, present: moved.present } : null;
+  // A cell that cannot be drawn (no history block, or one with fewer than two hours) leaves the panel partial, never ready with a cell silently missing.
+  const missing = answer !== null && (move === null || cohort === null);
+  const status = state.status === "ready" && missing ? "partial" : state.status;
   // A cell is drawn only with its figures: the ribbon counts the ones that are.
   const cells = (book ? 3 : 0) + (move ? 1 : 0) + (cohort ? 1 : 0);
 

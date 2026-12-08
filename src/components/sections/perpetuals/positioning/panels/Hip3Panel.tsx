@@ -34,7 +34,7 @@ export function Hip3Panel({ read }: { read: Hip3Read }) {
     const max = Math.max(1, ...(data?.rows ?? []).map((row) => row.volumeUsd));
     return [
       { id: "rank", header: "#", width: "40px", numeric: true, sortValue: (row) => row.rank, firstDirection: "asc", cell: (row) => formatCount(row.rank) },
-      { id: "wallet", header: "Wallet", width: "minmax(0,1.4fr)", sortValue: (row) => row.address, cell: (row) => <RankedWallet address={row.address} inCohort={row.inCohort} /> },
+      { id: "wallet", header: "Wallet", width: "auto", sortValue: (row) => row.address, cell: (row) => <RankedWallet address={row.address} inCohort={row.inCohort} /> },
       { id: "volume", header: "Volume", width: "auto", numeric: true, sortValue: (row) => row.volumeUsd, cell: (row) => formatUsdFigure(row.volumeUsd) },
       { id: "bar", header: "", width: "minmax(40px,1fr)", captureHide: true, cell: (row) => <BarCell segments={[{ value: row.volumeUsd, tone: "hip3" }]} max={max} /> },
       { id: "result", header: "Realized result", width: "auto", numeric: true, sortValue: (row) => row.realizedPnlUsd, cell: (row) => resultCell(row.realizedPnlUsd) },

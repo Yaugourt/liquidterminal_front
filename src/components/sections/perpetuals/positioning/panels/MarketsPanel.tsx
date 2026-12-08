@@ -109,7 +109,8 @@ export function MarketsPanel({ read }: { read: PositioningRead }) {
             items={[
               { label: "Long", tone: "native" },
               { label: "Short", tone: "muted" },
-              { label: "Long of OI, Short of OI: the cohort's side over the market's open interest" },
+              { label: "Long of OI, Short of OI:" },
+              { label: "the cohort's side over the market's open interest" },
               { label: COHORT_NOT_MARKET },
             ]}
           />

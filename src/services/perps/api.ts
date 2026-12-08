@@ -218,14 +218,16 @@ export const fetchPerpsPositioningCoin = async (market: string, hours: Positioni
 /**
  * The first 100 addresses of a ranking of all the traders over 7 d, 30 d or all time, by volume or by result, with
  * each address marked when it is in the cohort. The ranking is computed only while someone watches the tab: the
- * first request of a ranking answers 503 (`Retry-After: 5`), and the error then carries `RANKING_NOT_READY`.
+ * first request of a ranking answers 503 (`Retry-After: 5`), and the error then carries `RANKING_NOT_READY`. The
+ * transport does not retry it: the panel's own loop asks again every 5 s and says so meanwhile, where a transport
+ * retry would hold a skeleton for about 7 s first.
  * @param params The window and what the ranking is by.
  * @param signal Cancels the request.
  */
 export const fetchPerpsPositioningLeaderboard = async ({ window, by }: { window: LeaderboardWindow; by: LeaderboardBy }, signal?: AbortSignal): Promise<PerpsPositioningLeaderboard> => {
   try {
     return await withErrorHandling(async () => {
-      const response = await get<Envelope>(`${ENDPOINTS.PERPS_POSITIONING_LEADERBOARD}?window=${window}&by=${by}`, undefined, { signal });
+      const response = await get<Envelope>(`${ENDPOINTS.PERPS_POSITIONING_LEADERBOARD}?window=${window}&by=${by}`, undefined, { signal, retryOnError: false });
       return parsePositioningLeaderboard(response.data);
     }, "fetching the traders ranking");
   } catch (error) {
@@ -237,7 +239,7 @@ export const fetchPerpsPositioningLeaderboard = async ({ window, by }: { window:
 export const fetchPerpsPositioningHip3Leaderboard = async (signal?: AbortSignal): Promise<PerpsPositioningHip3Leaderboard> => {
   try {
     return await withErrorHandling(async () => {
-      const response = await get<Envelope>(ENDPOINTS.PERPS_POSITIONING_HIP3_LEADERBOARD, undefined, { signal });
+      const response = await get<Envelope>(ENDPOINTS.PERPS_POSITIONING_HIP3_LEADERBOARD, undefined, { signal, retryOnError: false });
       return parsePositioningHip3Leaderboard(response.data);
     }, "fetching the HIP-3 traders ranking");
   } catch (error) {
