@@ -2,7 +2,6 @@ import { MarketName } from "@/components/socle/DexTag";
 import { BAR_TONE_CLASS } from "@/components/socle/tones";
 import { formatCount, formatUsdFigure } from "@/lib/formatters/numberFormatting";
 import type { PositioningMember } from "@/services/perps";
-import { directionTone } from "../shared/cells";
 import { marketHref, marketText } from "../shared/labels";
 import { Wallet } from "../shared/Wallet";
 
@@ -20,13 +19,6 @@ export function RankedWallet({ address, inCohort }: { address: string; inCohort:
     </span>
   );
 }
-
-/** A result in dollars, in the colour of its direction: a gain is up, a loss down (a result, not a side). */
-export const resultCell = (value: number | null) => {
-  if (value === null) return null;
-  const tone = directionTone(value);
-  return <span className={tone === "up" ? "text-up" : tone === "down" ? "text-down" : undefined}>{formatUsdFigure(value, { signed: true })}</span>;
-};
 
 /**
  * The three largest positions of a wallet, as the Long and short legend draws a side: a small square (native tone

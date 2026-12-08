@@ -12,7 +12,8 @@ import type { LeaderboardRow, PerpsPositioning, PerpsPositioningHip3Leaderboard,
 import { hourText } from "../../shared/labels";
 import { createSourceList, ReportFigure, readNote, ReportTable, ReportWaiting } from "../../shared/report-parts";
 import { Wallet } from "../../shared/Wallet";
-import { RankedWallet, resultCell } from "../cells";
+import { resultCell } from "../../shared/cells";
+import { RankedWallet } from "../cells";
 import { oldestRead, pickedByWords, rankingByWords, rankingWindowWords, windowWords } from "../model";
 import { buildPositioningReport, REPORT_COINS, REPORT_FIGURE_COINS, REPORT_RANKED, REPORT_WALLETS, reportFacts, type ChapterText } from "./model";
 

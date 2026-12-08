@@ -10,7 +10,8 @@ import { formatCount, formatUsdFigure } from "@/lib/formatters/numberFormatting"
 import type { Hip3LeaderboardData, Hip3LeaderboardRow, PerpsPositioningHip3Leaderboard } from "@/services/perps";
 import { doorToHip3 } from "../../shared/labels";
 import { useBlockPanel } from "../../shared/useBlockPanel";
-import { RankedWallet, resultCell } from "../cells";
+import { resultCell } from "../../shared/cells";
+import { RankedWallet } from "../cells";
 import { hip3Figures, RANKING_PAGE_SIZE } from "../model";
 import { RANKING_SOURCES, type RankingRead } from "../usePositioningPanel";
 

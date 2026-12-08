@@ -643,6 +643,11 @@ html {
   animation: socle-grow-y 0.7s cubic-bezier(0.2, 0, 0, 1) both;
 }
 
+/* A bar that hangs from a zero line (a loss) grows downwards from it. */
+.socle-grow-y.socle-grow-y--down {
+  transform-origin: 50% 0%;
+}
+
 /* Loading skeleton of a panel: a pale band passing over each block. */
 @keyframes socle-shimmer {
   to { transform: translateX(100%); }
