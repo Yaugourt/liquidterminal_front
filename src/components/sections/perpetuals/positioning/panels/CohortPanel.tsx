@@ -11,7 +11,8 @@ import { formatCount, formatPct, formatUsdFigure } from "@/lib/formatters/number
 import type { PerpsPositioning, PositioningMember, PositioningMembers } from "@/services/perps";
 import { doorToTab } from "../../shared/labels";
 import { Wallet } from "../../shared/Wallet";
-import { resultCell, TopPositions } from "../cells";
+import { resultCell } from "../../shared/cells";
+import { TopPositions } from "../cells";
 import { cohortFigures, cohortNoun, cohortRule, COHORT_NOT_MARKET, filterMembers, memberFigures, PICK_FILTERS, pickedByWords, type PickFilter } from "../model";
 import { usePositioningPanel, type PositioningRead } from "../usePositioningPanel";
 

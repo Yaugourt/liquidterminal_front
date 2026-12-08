@@ -1,0 +1,2770 @@
+{
+  "success": true,
+  "data": {
+    "updatedAt": 1796555840000,
+    "window": "24h",
+    "twap": {
+      "status": "partial",
+      "readAt": 1796555795575,
+      "source": [
+        "hypedexer"
+      ],
+      "reasons": [
+        "TWAP_ROWS_TRUNCATED"
+      ],
+      "data": {
+        "coverage": {
+          "complete": false,
+          "fromMs": 1796538845000,
+          "hours": 4.71,
+          "rowsRead": 500,
+          "rowCap": 6000
+        },
+        "byStatus": {
+          "running": {
+            "n": 116,
+            "usd": 0
+          },
+          "waiting": {
+            "n": 5,
+            "usd": 0
+          },
+          "finished": {
+            "n": 158,
+            "usd": 14334205.798930008
+          },
+          "stopped": {
+            "n": 118,
+            "usd": 1022879.3735050003
+          },
+          "error": {
+            "n": 6,
+            "usd": 70866.648193
+          },
+          "other": {
+            "n": 0,
+            "usd": 0
+          }
+        },
+        "started": 403,
+        "executedUsd": 15427951.820628008,
+        "running": 356,
+        "orders": 276,
+        "users": 88,
+        "markets": 54,
+        "boughtUsd": 9474455.240004001,
+        "soldUsd": 5882629.932430998,
+        "netUsd": 3591825.3075730028,
+        "top": [
+          {
+            "id": "HYPE",
+            "boughtUsd": 3287256.72664,
+            "soldUsd": 175803.95103,
+            "netUsd": 3111452.77561,
+            "orders": 48
+          },
+          {
+            "id": "XMR",
+            "boughtUsd": 2365329.56692,
+            "soldUsd": 109477.92473999999,
+            "netUsd": 2255851.64218,
+            "orders": 18
+          },
+          {
+            "id": "ZEC",
+            "boughtUsd": 520570.9199000001,
+            "soldUsd": 2458906.5522000003,
+            "netUsd": -1938335.6323000002,
+            "orders": 38
+          },
+          {
+            "id": "xyz:XYZ100",
+            "boughtUsd": 55799.268,
+            "soldUsd": 1195977.6515,
+            "netUsd": -1140178.3835,
+            "orders": 3
+          },
+          {
+            "id": "ETH",
+            "boughtUsd": 773714.2895900001,
+            "soldUsd": 203216.85965,
+            "netUsd": 570497.4299400001,
+            "orders": 17
+          },
+          {
+            "id": "XLM",
+            "boughtUsd": 502184.43147,
+            "soldUsd": 0,
+            "netUsd": 502184.43147,
+            "orders": 1
+          },
+          {
+            "id": "BTC",
+            "boughtUsd": 1059324.31853,
+            "soldUsd": 771801.5128200002,
+            "netUsd": 287522.80570999987,
+            "orders": 58
+          },
+          {
+            "id": "xyz:GOOGL",
+            "boughtUsd": 0,
+            "soldUsd": 254869.74049,
+            "netUsd": -254869.74049,
+            "orders": 1
+          },
+          {
+            "id": "xyz:AMZN",
+            "boughtUsd": 0,
+            "soldUsd": 252254.90043,
+            "netUsd": -252254.90043,
+            "orders": 1
+          },
+          {
+            "id": "xyz:SOXL",
+            "boughtUsd": 0,
+            "soldUsd": 199510.1139,
+            "netUsd": -199510.1139,
+            "orders": 2
+          }
+        ],
+        "otherStatuses": []
+      }
+    },
+    "running": {
+      "status": "partial",
+      "readAt": 1796555795575,
+      "source": [
+        "hypedexer"
+      ],
+      "reasons": [
+        "ORDER_FLOW_TWAP_ORDERS_TRUNCATED",
+        "ORDER_FLOW_TWAP_LIVE_OFF"
+      ],
+      "data": {
+        "perp": {
+          "orders": 356,
+          "buys": 260,
+          "sells": 96,
+          "remainingUsd": 27438202.805621482,
+          "buyRemainingUsd": 14059309.27815813,
+          "sellRemainingUsd": 13378893.527463354,
+          "withoutMid": 0,
+          "exact": 0
+        },
+        "spot": {
+          "orders": 144,
+          "buys": 131,
+          "sells": 13,
+          "remainingUsd": 0,
+          "buyRemainingUsd": 0,
+          "sellRemainingUsd": 0,
+          "withoutMid": 144,
+          "exact": 0
+        },
+        "orders": [
+          {
+            "twapId": 2978515,
+            "user": "0x7c4b71c1d8a11ed426f301c372a72e06f528e00b",
+            "market": "BTC",
+            "isPerp": true,
+            "side": "B",
+            "startedMs": 1796475313000,
+            "endsMs": 1796736313000,
+            "sz": 90,
+            "totalUsd": 4056255,
+            "executedSz": 27.767931034482757,
+            "executedUsd": 1251486.7677586207,
+            "remainingUsd": 2804768.2322413796,
+            "pctDone": 0.3085325670498084,
+            "exact": false,
+            "basis": "estimate",
+            "midPx": 45069.5
+          },
+          {
+            "twapId": 2979045,
+            "user": "0xbe3f79ae0ab3294aaa3230c1155e912c05b6a55b",
+            "market": "BTC",
+            "isPerp": true,
+            "side": "B",
+            "startedMs": 1796482453000,
+            "endsMs": 1797087253000,
+            "sz": 36,
+            "totalUsd": 1622502,
+            "executedSz": 4.36827380952381,
+            "executedUsd": 196875.91645833335,
+            "remainingUsd": 1425626.0835416666,
+            "pctDone": 0.12134093915343917,
+            "exact": false,
+            "basis": "estimate",
+            "midPx": 45069.5
+          },
+          {
+            "twapId": 2963904,
+            "user": "0x780825f3f0ad6799e304fb843387934c1fa06e70",
+            "market": "BTC",
+            "isPerp": true,
+            "side": "A",
+            "startedMs": 1796368169000,
+            "endsMs": 1796801969000,
+            "sz": 50,
+            "totalUsd": 2253475,
+            "executedSz": 21.631051175656985,
+            "executedUsd": 974900.6609612725,
+            "remainingUsd": 1278574.3390387276,
+            "pctDone": 0.4326210235131397,
+            "exact": false,
+            "basis": "estimate",
+            "midPx": 45069.5
+          },
+          {
+            "twapId": 2977055,
+            "user": "0xbe3f79ae0ab3294aaa3230c1155e912c05b6a55b",
+            "market": "HYPE",
+            "isPerp": true,
+            "side": "B",
+            "startedMs": 1796441186000,
+            "endsMs": 1797045986000,
+            "sz": 25000,
+            "totalUsd": 1548525,
+            "executedSz": 4739.335317460317,
+            "executedUsd": 293559.1688988095,
+            "remainingUsd": 1254965.8311011905,
+            "pctDone": 0.18957341269841269,
+            "exact": false,
+            "basis": "estimate",
+            "midPx": 61.941
+          },
+          {
+            "twapId": 2977866,
+            "user": "0x780825f3f0ad6799e304fb843387934c1fa06e70",
+            "market": "BTC",
+            "isPerp": true,
+            "side": "A",
+            "startedMs": 1796461030000,
+            "endsMs": 1796894830000,
+            "sz": 30,
+            "totalUsd": 1352085,
+            "executedSz": 6.5567081604426,
+            "executedUsd": 295507.5584370678,
+            "remainingUsd": 1056577.4415629322,
+            "pctDone": 0.21855693868142,
+            "exact": false,
+            "basis": "estimate",
+            "midPx": 45069.5
+          },
+          {
+            "twapId": 2977861,
+            "user": "0x72774e2fe1992d5da8c6e9cef73fd2ab980c0b98",
+            "market": "BTC",
+            "isPerp": true,
+            "side": "A",
+            "startedMs": 1796460809000,
+            "endsMs": 1796894609000,
+            "sz": 30,
+            "totalUsd": 1352085,
+            "executedSz": 6.571991701244813,
+            "executedUsd": 296196.3799792531,
+            "remainingUsd": 1055888.620020747,
+            "pctDone": 0.21906639004149378,
+            "exact": false,
+            "basis": "estimate",
+            "midPx": 45069.5
+          },
+          {
+            "twapId": 2977850,
+            "user": "0x72774e2fe1992d5da8c6e9cef73fd2ab980c0b98",
+            "market": "BTC",
+            "isPerp": true,
+            "side": "A",
+            "startedMs": 1796460687000,
+            "endsMs": 1796894487000,
+            "sz": 30,
+            "totalUsd": 1352085,
+            "executedSz": 6.58042876901798,
+            "executedUsd": 296576.63440525584,
+            "remainingUsd": 1055508.365594744,
+            "pctDone": 0.21934762563393267,
+            "exact": false,
+            "basis": "estimate",
+            "midPx": 45069.5
+          },
+          {
+            "twapId": 2961558,
+            "user": "0x780825f3f0ad6799e304fb843387934c1fa06e70",
+            "market": "BTC",
+            "isPerp": true,
+            "side": "A",
+            "startedMs": 1796354205000,
+            "endsMs": 1796788005000,
+            "sz": 40,
+            "totalUsd": 1802780,
+            "executedSz": 18.592438911940988,
+            "executedUsd": 837951.9255417243,
+            "remainingUsd": 964828.0744582757,
+            "pctDone": 0.4648109727985247,
+            "exact": false,
+            "basis": "estimate",
+            "midPx": 45069.5
+          },
+          {
+            "twapId": 2981080,
+            "user": "0x095c6ea30c511aab644eed4100e805bbb501bf21",
+            "market": "BTC",
+            "isPerp": true,
+            "side": "A",
+            "startedMs": 1796526909000,
+            "endsMs": 1796613309000,
+            "sz": 30,
+            "totalUsd": 1352085,
+            "executedSz": 10.04548611111111,
+            "executedUsd": 452745.03628472215,
+            "remainingUsd": 899339.9637152778,
+            "pctDone": 0.334849537037037,
+            "exact": false,
+            "basis": "estimate",
+            "midPx": 45069.5
+          },
+          {
+            "twapId": 2981078,
+            "user": "0x095c6ea30c511aab644eed4100e805bbb501bf21",
+            "market": "BTC",
+            "isPerp": true,
+            "side": "A",
+            "startedMs": 1796526902000,
+            "endsMs": 1796613302000,
+            "sz": 30,
+            "totalUsd": 1352085,
+            "executedSz": 10.047916666666667,
+            "executedUsd": 452854.5802083334,
+            "remainingUsd": 899230.4197916667,
+            "pctDone": 0.33493055555555556,
+            "exact": false,
+            "basis": "estimate",
+            "midPx": 45069.5
+          },
+          {
+            "twapId": 2981076,
+            "user": "0x095c6ea30c511aab644eed4100e805bbb501bf21",
+            "market": "BTC",
+            "isPerp": true,
+            "side": "A",
+            "startedMs": 1796526893000,
+            "endsMs": 1796613293000,
+            "sz": 30,
+            "totalUsd": 1352085,
+            "executedSz": 10.051041666666668,
+            "executedUsd": 452995.4223958334,
+            "remainingUsd": 899089.5776041665,
+            "pctDone": 0.33503472222222225,
+            "exact": false,
+            "basis": "estimate",
+            "midPx": 45069.5
+          },
+          {
+            "twapId": 2963900,
+            "user": "0x72774e2fe1992d5da8c6e9cef73fd2ab980c0b98",
+            "market": "BTC",
+            "isPerp": true,
+            "side": "A",
+            "startedMs": 1796368153000,
+            "endsMs": 1796801953000,
+            "sz": 31.33165,
+            "totalUsd": 1412101.799675,
+            "executedSz": 13.555886107768556,
+            "executedUsd": 610957.0089340749,
+            "remainingUsd": 801144.7907409251,
+            "pctDone": 0.4326579068695251,
+            "exact": false,
+            "basis": "estimate",
+            "midPx": 45069.5
+          },
+          {
+            "twapId": 2953809,
+            "user": "0x780825f3f0ad6799e304fb843387934c1fa06e70",
+            "market": "BTC",
+            "isPerp": true,
+            "side": "A",
+            "startedMs": 1796314486000,
+            "endsMs": 1796748286000,
+            "sz": 30,
+            "totalUsd": 1352085,
+            "executedSz": 16.6911479944675,
+            "executedUsd": 752261.694536653,
+            "remainingUsd": 599823.305463347,
+            "pctDone": 0.5563715998155833,
+            "exact": false,
+            "basis": "estimate",
+            "midPx": 45069.5
+          },
+          {
+            "twapId": 2981863,
+            "user": "0x91fd6db0942ae997db40f0b42049714adb359841",
+            "market": "BTC",
+            "isPerp": true,
+            "side": "A",
+            "startedMs": 1796554436000,
+            "endsMs": 1796590436000,
+            "sz": 12,
+            "totalUsd": 540834,
+            "executedSz": 0.46799999999999997,
+            "executedUsd": 21092.525999999998,
+            "remainingUsd": 519741.474,
+            "pctDone": 0.039,
+            "exact": false,
+            "basis": "estimate",
+            "midPx": 45069.5
+          },
+          {
+            "twapId": 2980529,
+            "user": "0x813478f7efe22ff94d05f909495982dd1abc2c37",
+            "market": "BTC",
+            "isPerp": true,
+            "side": "B",
+            "startedMs": 1796515789000,
+            "endsMs": 1797035989000,
+            "sz": 10,
+            "totalUsd": 450695,
+            "executedSz": 0.7699154171472511,
+            "executedUsd": 34699.70289311803,
+            "remainingUsd": 415995.297106882,
+            "pctDone": 0.07699154171472511,
+            "exact": false,
+            "basis": "estimate",
+            "midPx": 45069.5
+          },
+          {
+            "twapId": 2981875,
+            "user": "0x3bcae23e8c380dab4732e9a159c0456f12d866f3",
+            "market": "xyz:SP500",
+            "isPerp": true,
+            "side": "A",
+            "startedMs": 1796554738000,
+            "endsMs": 1796556538000,
+            "sz": 137.519,
+            "totalUsd": 1000485.10475,
+            "executedSz": 84.19218777777778,
+            "executedUsd": 612519.2141302777,
+            "remainingUsd": 387965.89061972225,
+            "pctDone": 0.6122222222222222,
+            "exact": false,
+            "basis": "estimate",
+            "midPx": 7275.25
+          },
+          {
+            "twapId": 2979195,
+            "user": "0xe86351e0f69bd808def36e7bb2f9107443838bb8",
+            "market": "BTC",
+            "isPerp": true,
+            "side": "B",
+            "startedMs": 1796485493000,
+            "endsMs": 1797005693000,
+            "sz": 9,
+            "totalUsd": 405625.5,
+            "executedSz": 1.2170761245674742,
+            "executedUsd": 54853.01239619378,
+            "remainingUsd": 350772.48760380625,
+            "pctDone": 0.13523068050749712,
+            "exact": false,
+            "basis": "estimate",
+            "midPx": 45069.5
+          },
+          {
+            "twapId": 2981535,
+            "user": "0xc179e03922afe8fa9533d3f896338b9fb87ce0c8",
+            "market": "XMR",
+            "isPerp": true,
+            "side": "B",
+            "startedMs": 1796542517000,
+            "endsMs": 1796645117000,
+            "sz": 1287.474,
+            "totalUsd": 376856.51453999995,
+            "executedSz": 167.18339280701753,
+            "executedUsd": 48936.2509085421,
+            "remainingUsd": 327920.26363145787,
+            "pctDone": 0.12985380116959064,
+            "exact": false,
+            "basis": "estimate",
+            "midPx": 292.71
+          },
+          {
+            "twapId": 2981638,
+            "user": "0xd7a46fef2cc321fdd9959dfabb58e92ae2085a06",
+            "market": "HYPE",
+            "isPerp": true,
+            "side": "B",
+            "startedMs": 1796545108000,
+            "endsMs": 1796633308000,
+            "sz": 6013.47,
+            "totalUsd": 372480.34527000005,
+            "executedSz": 731.7070299319728,
+            "executedUsd": 45322.665141016325,
+            "remainingUsd": 327157.6801289837,
+            "pctDone": 0.12167800453514739,
+            "exact": false,
+            "basis": "estimate",
+            "midPx": 61.941
+          },
+          {
+            "twapId": 2979286,
+            "user": "0xac487c027ffe32021bbba77e30786f8c8f353201",
+            "market": "BTC",
+            "isPerp": true,
+            "side": "A",
+            "startedMs": 1796487017000,
+            "endsMs": 1796573417000,
+            "sz": 35.56272,
+            "totalUsd": 1602794.00904,
+            "executedSz": 28.327929149999996,
+            "executedUsd": 1276725.6028259248,
+            "remainingUsd": 326068.40621407516,
+            "pctDone": 0.7965625,
+            "exact": false,
+            "basis": "estimate",
+            "midPx": 45069.5
+          },
+          {
+            "twapId": 2965954,
+            "user": "0xee7ada00c9e5f654c8f8ea0f355a1f3c50942732",
+            "market": "CC",
+            "isPerp": true,
+            "side": "B",
+            "startedMs": 1796379546000,
+            "endsMs": 1796638746000,
+            "sz": 12495305,
+            "totalUsd": 886791.7958500001,
+            "executedSz": 8498639.27341821,
+            "executedUsd": 603148.4292344905,
+            "remainingUsd": 283643.3666155096,
+            "pctDone": 0.6801466049382716,
+            "exact": false,
+            "basis": "estimate",
+            "midPx": 0.07097
+          },
+          {
+            "twapId": 2981903,
+            "user": "0x939f95036d2e7b6d7419ec072bf9d967352204d2",
+            "market": "HYPE",
+            "isPerp": true,
+            "side": "A",
+            "startedMs": 1796555313000,
+            "endsMs": 1796558913000,
+            "sz": 5000,
+            "totalUsd": 309705,
+            "executedSz": 731.9444444444445,
+            "executedUsd": 45337.370833333334,
+            "remainingUsd": 264367.6291666667,
+            "pctDone": 0.1463888888888889,
+            "exact": false,
+            "basis": "estimate",
+            "midPx": 61.941
+          },
+          {
+            "twapId": 2981355,
+            "user": "0xe86351e0f69bd808def36e7bb2f9107443838bb8",
+            "market": "xyz:GOOGL",
+            "isPerp": true,
+            "side": "B",
+            "startedMs": 1796535974000,
+            "endsMs": 1796667374000,
+            "sz": 1061.721,
+            "totalUsd": 301863.206115,
+            "executedSz": 160.5186406849315,
+            "executedUsd": 45637.8573263363,
+            "remainingUsd": 256225.34878866372,
+            "pctDone": 0.15118721461187215,
+            "exact": false,
+            "basis": "estimate",
+            "midPx": 284.315
+          },
+          {
+            "twapId": 2980565,
+            "user": "0x563bf0731cf71ad7cea05b9c48a802d8c53e7dc4",
+            "market": "BTC",
+            "isPerp": true,
+            "side": "A",
+            "startedMs": 1796516982000,
+            "endsMs": 1796605182000,
+            "sz": 9.55012,
+            "totalUsd": 430419.13334,
+            "executedSz": 4.207466700226757,
+            "executedUsd": 189628.42044586982,
+            "remainingUsd": 240790.71289413018,
+            "pctDone": 0.4405668934240362,
+            "exact": false,
+            "basis": "estimate",
+            "midPx": 45069.5
+          },
+          {
+            "twapId": 2981340,
+            "user": "0xe86351e0f69bd808def36e7bb2f9107443838bb8",
+            "market": "xyz:GOLD",
+            "isPerp": true,
+            "side": "B",
+            "startedMs": 1796535713000,
+            "endsMs": 1796753513000,
+            "sz": 65.9717,
+            "totalUsd": 250227.359515,
+            "executedSz": 6.096475692837465,
+            "executedUsd": 23123.62747914786,
+            "remainingUsd": 227103.73203585212,
+            "pctDone": 0.09241046831955922,
+            "exact": false,
+            "basis": "estimate",
+            "midPx": 3792.95
+          },
+          {
+            "twapId": 2981907,
+            "user": "0x9c2a2a966ed8e47f0c8b7e2ec2b91424f229f6a8",
+            "market": "BTC",
+            "isPerp": true,
+            "side": "B",
+            "startedMs": 1796555383000,
+            "endsMs": 1796557183000,
+            "sz": 6.63423,
+            "totalUsd": 299001.428985,
+            "executedSz": 1.6843572833333331,
+            "executedUsd": 75913.14058119166,
+            "remainingUsd": 223088.2884038083,
+            "pctDone": 0.2538888888888889,
+            "exact": false,
+            "basis": "estimate",
+            "midPx": 45069.5
+          },
+          {
+            "twapId": 2981873,
+            "user": "0x37b81ab9e3ab04b9e3738e4891621205aaa31fd5",
+            "market": "HYPE",
+            "isPerp": true,
+            "side": "A",
+            "startedMs": 1796554668000,
+            "endsMs": 1796558268000,
+            "sz": 5000,
+            "totalUsd": 309705,
+            "executedSz": 1627.7777777777776,
+            "executedUsd": 100826.18333333332,
+            "remainingUsd": 208878.8166666667,
+            "pctDone": 0.32555555555555554,
+            "exact": false,
+            "basis": "estimate",
+            "midPx": 61.941
+          },
+          {
+            "twapId": 2981870,
+            "user": "0xb829fd12a23c88e0f1eb85238799f8fd400a3a81",
+            "market": "HYPE",
+            "isPerp": true,
+            "side": "A",
+            "startedMs": 1796554635000,
+            "endsMs": 1796558235000,
+            "sz": 5000,
+            "totalUsd": 309705,
+            "executedSz": 1673.611111111111,
+            "executedUsd": 103665.14583333334,
+            "remainingUsd": 206039.85416666666,
+            "pctDone": 0.3347222222222222,
+            "exact": false,
+            "basis": "estimate",
+            "midPx": 61.941
+          },
+          {
+            "twapId": 2981760,
+            "user": "0x2179368d780953870da099744e43cd7a17349936",
+            "market": "BTC",
+            "isPerp": true,
+            "side": "B",
+            "startedMs": 1796550696000,
+            "endsMs": 1796984496000,
+            "sz": 4.50866,
+            "totalUsd": 203203.05187,
+            "executedSz": 0.053463686122637154,
+            "executedUsd": 2409.5816017041952,
+            "remainingUsd": 200793.47026829582,
+            "pctDone": 0.01185799907791609,
+            "exact": false,
+            "basis": "estimate",
+            "midPx": 45069.5
+          },
+          {
+            "twapId": 2981765,
+            "user": "0x2179368d780953870da099744e43cd7a17349936",
+            "market": "BTC",
+            "isPerp": true,
+            "side": "B",
+            "startedMs": 1796550941000,
+            "endsMs": 1797155741000,
+            "sz": 4.48209,
+            "totalUsd": 202005.555255,
+            "executedSz": 0.036305818303571435,
+            "executedUsd": 1636.2850780328129,
+            "remainingUsd": 200369.27017696723,
+            "pctDone": 0.008100198412698413,
+            "exact": false,
+            "basis": "estimate",
+            "midPx": 45069.5
+          },
+          {
+            "twapId": 2979237,
+            "user": "0xac487c027ffe32021bbba77e30786f8c8f353201",
+            "market": "ETH",
+            "isPerp": true,
+            "side": "B",
+            "startedMs": 1796486345000,
+            "endsMs": 1796594345000,
+            "sz": 388.4098,
+            "totalUsd": 548376.37613,
+            "executedSz": 249.9309171388889,
+            "executedUsd": 352864.9653625403,
+            "remainingUsd": 195511.41076745972,
+            "pctDone": 0.6434722222222222,
+            "exact": false,
+            "basis": "estimate",
+            "midPx": 1411.85
+          },
+          {
+            "twapId": 2979350,
+            "user": "0xac487c027ffe32021bbba77e30786f8c8f353201",
+            "market": "SOL",
+            "isPerp": true,
+            "side": "B",
+            "startedMs": 1796488031000,
+            "endsMs": 1796592431000,
+            "sz": 9242.16,
+            "totalUsd": 553702.42668,
+            "executedSz": 6002.889151724138,
+            "executedUsd": 359636.090524369,
+            "remainingUsd": 194066.336155631,
+            "pctDone": 0.6495114942528736,
+            "exact": false,
+            "basis": "estimate",
+            "midPx": 59.9105
+          },
+          {
+            "twapId": 2981773,
+            "user": "0x69443708e5135532d435b7d1a3b7e6bdc481a800",
+            "market": "BTC",
+            "isPerp": true,
+            "side": "B",
+            "startedMs": 1796551203000,
+            "endsMs": 1796617803000,
+            "sz": 4.61411,
+            "totalUsd": 207955.630645,
+            "executedSz": 0.3212556767267267,
+            "executedUsd": 14478.83272223521,
+            "remainingUsd": 193476.7979227648,
+            "pctDone": 0.06962462462462463,
+            "exact": false,
+            "basis": "estimate",
+            "midPx": 45069.5
+          },
+          {
+            "twapId": 2981509,
+            "user": "0x9f08dac303c518a4c781bcc0d701b8732dbdb6a7",
+            "market": "ETH",
+            "isPerp": true,
+            "side": "B",
+            "startedMs": 1796541754000,
+            "endsMs": 1797146554000,
+            "sz": 136.6457,
+            "totalUsd": 192923.231545,
+            "executedSz": 3.1825253475529105,
+            "executedUsd": 4493.248411942576,
+            "remainingUsd": 188429.98313305742,
+            "pctDone": 0.023290343915343917,
+            "exact": false,
+            "basis": "estimate",
+            "midPx": 1411.85
+          },
+          {
+            "twapId": 2981354,
+            "user": "0xe86351e0f69bd808def36e7bb2f9107443838bb8",
+            "market": "xyz:GOOGL",
+            "isPerp": true,
+            "side": "B",
+            "startedMs": 1796535972000,
+            "endsMs": 1796580972000,
+            "sz": 1061.721,
+            "totalUsd": 301863.206115,
+            "executedSz": 468.76161840000003,
+            "executedUsd": 133275.95953539602,
+            "remainingUsd": 168587.24657960396,
+            "pctDone": 0.44151111111111113,
+            "exact": false,
+            "basis": "estimate",
+            "midPx": 284.315
+          },
+          {
+            "twapId": 2975089,
+            "user": "0x041836d6c0617c694b70b57680f45905811076db",
+            "market": "BTC",
+            "isPerp": true,
+            "side": "B",
+            "startedMs": 1796425618000,
+            "endsMs": 1796629018000,
+            "sz": 10,
+            "totalUsd": 450695,
+            "executedSz": 6.402261553588987,
+            "executedUsd": 288546.72708947887,
+            "remainingUsd": 162148.27291052113,
+            "pctDone": 0.6402261553588987,
+            "exact": false,
+            "basis": "estimate",
+            "midPx": 45069.5
+          },
+          {
+            "twapId": 2977380,
+            "user": "0x041836d6c0617c694b70b57680f45905811076db",
+            "market": "ZEC",
+            "isPerp": true,
+            "side": "B",
+            "startedMs": 1796447465000,
+            "endsMs": 1796967665000,
+            "sz": 250,
+            "totalUsd": 203696.25,
+            "executedSz": 52.083333333333336,
+            "executedUsd": 42436.71875,
+            "remainingUsd": 161259.53125,
+            "pctDone": 0.20833333333333334,
+            "exact": false,
+            "basis": "estimate",
+            "midPx": 814.785
+          },
+          {
+            "twapId": 2980974,
+            "user": "0x65c252c410276e7aeb86154acf218b7ea6ca1ecf",
+            "market": "HYPE",
+            "isPerp": true,
+            "side": "A",
+            "startedMs": 1796524276000,
+            "endsMs": 1796612476000,
+            "sz": 4000,
+            "totalUsd": 247764,
+            "executedSz": 1431.4739229024945,
+            "executedUsd": 88666.92625850342,
+            "remainingUsd": 159097.0737414966,
+            "pctDone": 0.3578684807256236,
+            "exact": false,
+            "basis": "estimate",
+            "midPx": 61.941
+          },
+          {
+            "twapId": 2981511,
+            "user": "0x9f08dac303c518a4c781bcc0d701b8732dbdb6a7",
+            "market": "HYPE",
+            "isPerp": true,
+            "side": "B",
+            "startedMs": 1796541771000,
+            "endsMs": 1797146571000,
+            "sz": 2546.76,
+            "totalUsd": 157748.86116000003,
+            "executedSz": 59.24333075396826,
+            "executedUsd": 3669.591150231548,
+            "remainingUsd": 154079.2700097685,
+            "pctDone": 0.02326223544973545,
+            "exact": false,
+            "basis": "estimate",
+            "midPx": 61.941
+          },
+          {
+            "twapId": 2981901,
+            "user": "0xa4047eb14ba43a6c2168323f81bbfabcb5998c2f",
+            "market": "BTC",
+            "isPerp": true,
+            "side": "A",
+            "startedMs": 1796555247000,
+            "endsMs": 1796557047000,
+            "sz": 5,
+            "totalUsd": 225347.5,
+            "executedSz": 1.6472222222222221,
+            "executedUsd": 74239.48194444444,
+            "remainingUsd": 151108.01805555556,
+            "pctDone": 0.32944444444444443,
+            "exact": false,
+            "basis": "estimate",
+            "midPx": 45069.5
+          },
+          {
+            "twapId": 2981900,
+            "user": "0xe02e420ec55b4e03924d77c7b342c012541ba2d3",
+            "market": "XMR",
+            "isPerp": true,
+            "side": "A",
+            "startedMs": 1796555191000,
+            "endsMs": 1796556991000,
+            "sz": 795.325,
+            "totalUsd": 232799.58075,
+            "executedSz": 286.75884722222224,
+            "executedUsd": 83937.18217041667,
+            "remainingUsd": 148862.39857958333,
+            "pctDone": 0.3605555555555556,
+            "exact": false,
+            "basis": "estimate",
+            "midPx": 292.71
+          },
+          {
+            "twapId": 2981822,
+            "user": "0xb676a78f19227ffe9a97db93263fce675e547dbf",
+            "market": "HYPE",
+            "isPerp": true,
+            "side": "B",
+            "startedMs": 1796552772000,
+            "endsMs": 1796565372000,
+            "sz": 3000,
+            "totalUsd": 185823,
+            "executedSz": 730.4761904761905,
+            "executedUsd": 45246.42571428572,
+            "remainingUsd": 140576.5742857143,
+            "pctDone": 0.24349206349206348,
+            "exact": false,
+            "basis": "estimate",
+            "midPx": 61.941
+          },
+          {
+            "twapId": 2981341,
+            "user": "0xe86351e0f69bd808def36e7bb2f9107443838bb8",
+            "market": "xyz:GOLD",
+            "isPerp": true,
+            "side": "B",
+            "startedMs": 1796535715000,
+            "endsMs": 1796580715000,
+            "sz": 65.9717,
+            "totalUsd": 250227.359515,
+            "executedSz": 29.504010277777777,
+            "executedUsd": 111907.23578309722,
+            "remainingUsd": 138320.12373190274,
+            "pctDone": 0.44722222222222224,
+            "exact": false,
+            "basis": "estimate",
+            "midPx": 3792.95
+          },
+          {
+            "twapId": 2980997,
+            "user": "0x45974824c1c4e4d797aa8d057a5499b46cdefe33",
+            "market": "BTC",
+            "isPerp": true,
+            "side": "B",
+            "startedMs": 1796524753000,
+            "endsMs": 1796598553000,
+            "sz": 5,
+            "totalUsd": 225347.5,
+            "executedSz": 2.1061653116531165,
+            "executedUsd": 94923.81751355014,
+            "remainingUsd": 130423.68248644986,
+            "pctDone": 0.4212330623306233,
+            "exact": false,
+            "basis": "estimate",
+            "midPx": 45069.5
+          },
+          {
+            "twapId": 2977501,
+            "user": "0x92ae4209e3a5760903aff0c423312392eb3f86a8",
+            "market": "ETH",
+            "isPerp": true,
+            "side": "B",
+            "startedMs": 1796449990000,
+            "endsMs": 1796601190000,
+            "sz": 300,
+            "totalUsd": 423555,
+            "executedSz": 210.01984126984127,
+            "executedUsd": 296516.5128968254,
+            "remainingUsd": 127038.4871031746,
+            "pctDone": 0.7000661375661376,
+            "exact": false,
+            "basis": "estimate",
+            "midPx": 1411.85
+          },
+          {
+            "twapId": 2981221,
+            "user": "0x29998ebd5be758fdaa06f0ef48d6c890978b65de",
+            "market": "ETH",
+            "isPerp": true,
+            "side": "B",
+            "startedMs": 1796531589000,
+            "endsMs": 1796616189000,
+            "sz": 125.8022,
+            "totalUsd": 177613.83607,
+            "executedSz": 36.06181030969267,
+            "executedUsd": 50913.86688573959,
+            "remainingUsd": 126699.9691842604,
+            "pctDone": 0.2866548463356974,
+            "exact": false,
+            "basis": "estimate",
+            "midPx": 1411.85
+          },
+          {
+            "twapId": 2980383,
+            "user": "0xbe3f79ae0ab3294aaa3230c1155e912c05b6a55b",
+            "market": "XMR",
+            "isPerp": true,
+            "side": "B",
+            "startedMs": 1796509605000,
+            "endsMs": 1796777985000,
+            "sz": 500,
+            "totalUsd": 146355,
+            "executedSz": 86.13719353155973,
+            "executedUsd": 25213.217918622846,
+            "remainingUsd": 121141.78208137714,
+            "pctDone": 0.17227438706311946,
+            "exact": false,
+            "basis": "estimate",
+            "midPx": 292.71
+          },
+          {
+            "twapId": 2975148,
+            "user": "0xd42350dfad9884113f21109b5a7a6736fb4d50c3",
+            "market": "BTC",
+            "isPerp": true,
+            "side": "B",
+            "startedMs": 1796425794000,
+            "endsMs": 1797030594000,
+            "sz": 3.2,
+            "totalUsd": 144222.4,
+            "executedSz": 0.6880740740740742,
+            "executedUsd": 31011.154481481484,
+            "remainingUsd": 113211.24551851851,
+            "pctDone": 0.21502314814814816,
+            "exact": false,
+            "basis": "estimate",
+            "midPx": 45069.5
+          },
+          {
+            "twapId": 2981815,
+            "user": "0xd71a6221e12e9f0c6169f2bc027b640ac4b0f35e",
+            "market": "SKY",
+            "isPerp": true,
+            "side": "B",
+            "startedMs": 1796552468000,
+            "endsMs": 1796565068000,
+            "sz": 3311112,
+            "totalUsd": 150999.951648,
+            "executedSz": 886116.6400000001,
+            "executedUsd": 40410.46325056,
+            "remainingUsd": 110589.48839743999,
+            "pctDone": 0.26761904761904765,
+            "exact": false,
+            "basis": "estimate",
+            "midPx": 0.045604
+          },
+          {
+            "twapId": 2981339,
+            "user": "0xe86351e0f69bd808def36e7bb2f9107443838bb8",
+            "market": "xyz:SILVER",
+            "isPerp": true,
+            "side": "B",
+            "startedMs": 1796535703000,
+            "endsMs": 1796753503000,
+            "sz": 2600.38,
+            "totalUsd": 120300.07975000002,
+            "executedSz": 240.42172662993573,
+            "executedUsd": 11122.510128217402,
+            "remainingUsd": 109177.56962178262,
+            "pctDone": 0.09245638200183655,
+            "exact": false,
+            "basis": "estimate",
+            "midPx": 46.2625
+          }
+        ],
+        "complete": false,
+        "live": {
+          "connected": false,
+          "sinceMs": null
+        }
+      }
+    },
+    "fills": {
+      "status": "partial",
+      "readAt": 1796555840000,
+      "source": [
+        "hypedexer"
+      ],
+      "reasons": [
+        "ORDER_FLOW_FILLS_COVERAGE_PARTIAL"
+      ],
+      "data": {
+        "window": "24h",
+        "classes": [
+          {
+            "floorUsd": 100000,
+            "count": 98,
+            "volumeUsd": 26756620.429530002,
+            "takerBuy": {
+              "count": 65,
+              "usd": 15868745.689000001
+            },
+            "takerSell": {
+              "count": 30,
+              "usd": 8859836.157709999
+            },
+            "liquidation": {
+              "count": 3,
+              "usd": 2028038.5828200001
+            },
+            "unclassified": {
+              "count": 0,
+              "usd": 0
+            },
+            "liquidationUnknown": {
+              "count": 0,
+              "usd": 0
+            },
+            "takerBuyShare": 0.6842105263157895,
+            "largest": {
+              "tid": 433473340473689,
+              "time": 1796555100320,
+              "coin": "BTC",
+              "notionalUsd": 1097335.8745600001,
+              "px": 45278,
+              "takerSide": "A",
+              "takerBasis": "fee",
+              "liquidation": false,
+              "dir": "Open Short",
+              "buyer": "0xe2990ce029db870c805e90a1a8a1d8a1c52255d6",
+              "seller": "0xcb0afd0b4899e83b1988db59741c3fc0ed80526b"
+            },
+            "firstMs": 1796554966377,
+            "lastMs": 1796555786184,
+            "topCoins": [
+              {
+                "coin": "BTC",
+                "count": 57,
+                "volumeUsd": 18114069.724670008,
+                "takerBuyUsd": 9821224.4861,
+                "takerSellUsd": 6264806.655750001
+              },
+              {
+                "coin": "ETH",
+                "count": 38,
+                "volumeUsd": 8237549.102390001,
+                "takerBuyUsd": 5754464.13603,
+                "takerSellUsd": 2483084.96636
+              },
+              {
+                "coin": "xyz:XYZ100",
+                "count": 1,
+                "volumeUsd": 191392.568,
+                "takerBuyUsd": 191392.568,
+                "takerSellUsd": 0
+              },
+              {
+                "coin": "HYPE",
+                "count": 1,
+                "volumeUsd": 111944.5356,
+                "takerBuyUsd": 0,
+                "takerSellUsd": 111944.5356
+              },
+              {
+                "coin": "SOL",
+                "count": 1,
+                "volumeUsd": 101664.49887,
+                "takerBuyUsd": 101664.49887,
+                "takerSellUsd": 0
+              }
+            ],
+            "newest": [
+              {
+                "tid": 778115009807728,
+                "time": 1796555786184,
+                "coin": "ETH",
+                "notionalUsd": 403257.12606,
+                "px": 1412.3,
+                "takerSide": "B",
+                "takerBasis": "fee",
+                "liquidation": false,
+                "dir": "Close Short",
+                "buyer": "0xf71ab4e4172730ed096b832f37982942935c7215",
+                "seller": "0x34fb5ec7d4e939161946340ea2a1f29254b893de"
+              },
+              {
+                "tid": 210347265478207,
+                "time": 1796555786184,
+                "coin": "ETH",
+                "notionalUsd": 101359.49992999999,
+                "px": 1412.3,
+                "takerSide": "B",
+                "takerBasis": "fee",
+                "liquidation": false,
+                "dir": "Close Short",
+                "buyer": "0xf71ab4e4172730ed096b832f37982942935c7215",
+                "seller": "0xb8eb97eaed8367079894d2f1bed69bd220ec1dd5"
+              },
+              {
+                "tid": 57344252800970,
+                "time": 1796555786184,
+                "coin": "ETH",
+                "notionalUsd": 201642.83964,
+                "px": 1412.4,
+                "takerSide": "B",
+                "takerBasis": "fee",
+                "liquidation": false,
+                "dir": "Close Short",
+                "buyer": "0xf71ab4e4172730ed096b832f37982942935c7215",
+                "seller": "0x621c5551678189b9a6c94d929924c225ff1d63ab"
+              },
+              {
+                "tid": 527229071845030,
+                "time": 1796555777893,
+                "coin": "ETH",
+                "notionalUsd": 101360.50264,
+                "px": 1411.6,
+                "takerSide": "B",
+                "takerBasis": "fee",
+                "liquidation": false,
+                "dir": "Close Short",
+                "buyer": "0xf71ab4e4172730ed096b832f37982942935c7215",
+                "seller": "0xb8eb97eaed8367079894d2f1bed69bd220ec1dd5"
+              },
+              {
+                "tid": 261033474217030,
+                "time": 1796555777893,
+                "coin": "ETH",
+                "notionalUsd": 201528.62675999998,
+                "px": 1411.6,
+                "takerSide": "B",
+                "takerBasis": "fee",
+                "liquidation": false,
+                "dir": "Close Short",
+                "buyer": "0xf71ab4e4172730ed096b832f37982942935c7215",
+                "seller": "0xaa7a2106d961c66a8cf47dafa9deeaae7600af37"
+              },
+              {
+                "tid": 191469734556399,
+                "time": 1796555730732,
+                "coin": "HYPE",
+                "notionalUsd": 111944.5356,
+                "px": 61.77,
+                "takerSide": "A",
+                "takerBasis": "fee",
+                "liquidation": false,
+                "dir": "Close Long",
+                "buyer": "0x80196a7475464e06de641df6c66e6e278cd364d5",
+                "seller": "0xbd64d1bd0f1de58a56f8287036b36739de7897a1"
+              },
+              {
+                "tid": 605626617021389,
+                "time": 1796555636482,
+                "coin": "ETH",
+                "notionalUsd": 101354.68221000001,
+                "px": 1410.9,
+                "takerSide": "B",
+                "takerBasis": "fee",
+                "liquidation": false,
+                "dir": "Close Short",
+                "buyer": "0xf71ab4e4172730ed096b832f37982942935c7215",
+                "seller": "0xb8eb97eaed8367079894d2f1bed69bd220ec1dd5"
+              },
+              {
+                "tid": 395750699526902,
+                "time": 1796555636482,
+                "coin": "ETH",
+                "notionalUsd": 152790.69939999998,
+                "px": 1411,
+                "takerSide": "B",
+                "takerBasis": "fee",
+                "liquidation": false,
+                "dir": "Close Short",
+                "buyer": "0xf71ab4e4172730ed096b832f37982942935c7215",
+                "seller": "0x621c5551678189b9a6c94d929924c225ff1d63ab"
+              },
+              {
+                "tid": 567785155524141,
+                "time": 1796555630399,
+                "coin": "ETH",
+                "notionalUsd": 101354.51525999999,
+                "px": 1411.1,
+                "takerSide": "B",
+                "takerBasis": "fee",
+                "liquidation": false,
+                "dir": "Close Short",
+                "buyer": "0xf71ab4e4172730ed096b832f37982942935c7215",
+                "seller": "0xb8eb97eaed8367079894d2f1bed69bd220ec1dd5"
+              },
+              {
+                "tid": 812306411698466,
+                "time": 1796555567336,
+                "coin": "BTC",
+                "notionalUsd": 466434.54986,
+                "px": 45161,
+                "takerSide": "A",
+                "takerBasis": "fee",
+                "liquidation": false,
+                "dir": "Close Long",
+                "buyer": "0xd27f88aa425121c7957d466b92d4722361f169e3",
+                "seller": "0x0c06d146810410b5703561ce614e0cc9f6a5e618"
+              },
+              {
+                "tid": 168956365912834,
+                "time": 1796555567336,
+                "coin": "BTC",
+                "notionalUsd": 152998.46874,
+                "px": 45162,
+                "takerSide": "A",
+                "takerBasis": "fee",
+                "liquidation": false,
+                "dir": "Close Long",
+                "buyer": "0x8f63c88fccae90c1f9eb8b447f830bce7b71dd74",
+                "seller": "0x0c06d146810410b5703561ce614e0cc9f6a5e618"
+              },
+              {
+                "tid": 774085184522142,
+                "time": 1796555537232,
+                "coin": "BTC",
+                "notionalUsd": 247258.45150999998,
+                "px": 45257,
+                "takerSide": "B",
+                "takerBasis": "fee",
+                "liquidation": false,
+                "dir": "Open Long",
+                "buyer": "0x0c06d146810410b5703561ce614e0cc9f6a5e618",
+                "seller": "0x34fb5ec7d4e939161946340ea2a1f29254b893de"
+              },
+              {
+                "tid": 442872402780832,
+                "time": 1796555537232,
+                "coin": "BTC",
+                "notionalUsd": 325627.145,
+                "px": 45250,
+                "takerSide": "B",
+                "takerBasis": "fee",
+                "liquidation": false,
+                "dir": "Open Long",
+                "buyer": "0x0c06d146810410b5703561ce614e0cc9f6a5e618",
+                "seller": "0xecb63caa47c7c4e77f60f1ce858cf28dc2b82b00"
+              },
+              {
+                "tid": 317962698740881,
+                "time": 1796555537232,
+                "coin": "BTC",
+                "notionalUsd": 205749.01296,
+                "px": 45249,
+                "takerSide": "B",
+                "takerBasis": "fee",
+                "liquidation": false,
+                "dir": "Open Long",
+                "buyer": "0x0c06d146810410b5703561ce614e0cc9f6a5e618",
+                "seller": "0x621c5551678189b9a6c94d929924c225ff1d63ab"
+              },
+              {
+                "tid": 883454103262049,
+                "time": 1796555505632,
+                "coin": "ETH",
+                "notionalUsd": 105038.83652,
+                "px": 1413.8,
+                "takerSide": "B",
+                "takerBasis": "fee",
+                "liquidation": false,
+                "dir": "Open Long",
+                "buyer": "0xe4d1fa7e6141f9131345117bdb8b5701bca67662",
+                "seller": "0x621c5551678189b9a6c94d929924c225ff1d63ab"
+              },
+              {
+                "tid": 756587264219648,
+                "time": 1796555459920,
+                "coin": "BTC",
+                "notionalUsd": 133883.56973,
+                "px": 45167,
+                "takerSide": "B",
+                "takerBasis": "fee",
+                "liquidation": false,
+                "dir": "Close Short",
+                "buyer": "0xe4d1fa7e6141f9131345117bdb8b5701bca67662",
+                "seller": "0xd65f18eafd8a7cef494d47b31101affdd2e2d0c7"
+              },
+              {
+                "tid": 873078132153754,
+                "time": 1796555449349,
+                "coin": "BTC",
+                "notionalUsd": 112917.5,
+                "px": 45167,
+                "takerSide": "B",
+                "takerBasis": "fee",
+                "liquidation": false,
+                "dir": "Close Short",
+                "buyer": "0xe4d1fa7e6141f9131345117bdb8b5701bca67662",
+                "seller": "0x6177a78c04d745ffa619ae16a9436aa5a1b3dc9f"
+              },
+              {
+                "tid": 110136013728784,
+                "time": 1796555437192,
+                "coin": "BTC",
+                "notionalUsd": 189581.456,
+                "px": 45200,
+                "takerSide": "A",
+                "takerBasis": "fee",
+                "liquidation": false,
+                "dir": "Open Short",
+                "buyer": "0x611b3b3e20ea136fb36e46e6a6f0bd7be57f4015",
+                "seller": "0x6c2c8c6e60dfaf81145ffad13736a4847ad4a201"
+              },
+              {
+                "tid": 56625772974004,
+                "time": 1796555437192,
+                "coin": "BTC",
+                "notionalUsd": 411106.98047999997,
+                "px": 45206,
+                "takerSide": "A",
+                "takerBasis": "fee",
+                "liquidation": false,
+                "dir": "Open Short",
+                "buyer": "0x39475d17bcd20adc540e647dae6781b153fbf3b1",
+                "seller": "0x6c2c8c6e60dfaf81145ffad13736a4847ad4a201"
+              },
+              {
+                "tid": 43327738562907,
+                "time": 1796555437192,
+                "coin": "BTC",
+                "notionalUsd": 1027722.4328399999,
+                "px": 45204,
+                "takerSide": "A",
+                "takerBasis": "fee",
+                "liquidation": false,
+                "dir": "Open Short",
+                "buyer": "0x34fb5ec7d4e939161946340ea2a1f29254b893de",
+                "seller": "0x6c2c8c6e60dfaf81145ffad13736a4847ad4a201"
+              },
+              {
+                "tid": 605975206096108,
+                "time": 1796555412146,
+                "coin": "BTC",
+                "notionalUsd": 180920,
+                "px": 45230,
+                "takerSide": "B",
+                "takerBasis": "fee",
+                "liquidation": false,
+                "dir": "Close Short",
+                "buyer": "0xe4d1fa7e6141f9131345117bdb8b5701bca67662",
+                "seller": "0x611b3b3e20ea136fb36e46e6a6f0bd7be57f4015"
+              },
+              {
+                "tid": 888788198030157,
+                "time": 1796555393993,
+                "coin": "BTC",
+                "notionalUsd": 180720,
+                "px": 45180,
+                "takerSide": "B",
+                "takerBasis": "fee",
+                "liquidation": false,
+                "dir": "Close Short",
+                "buyer": "0xe4d1fa7e6141f9131345117bdb8b5701bca67662",
+                "seller": "0x9b6e3055863b16acfb31d6caa9ad667beed3e8e8"
+              },
+              {
+                "tid": 781489523879824,
+                "time": 1796555346258,
+                "coin": "ETH",
+                "notionalUsd": 208797.90765,
+                "px": 1416.5,
+                "takerSide": "A",
+                "takerBasis": "fee",
+                "liquidation": false,
+                "dir": "Open Short",
+                "buyer": "0x95995f302ad58138d791ce49f9f3b1274e80c60a",
+                "seller": "0xf71ab4e4172730ed096b832f37982942935c7215"
+              },
+              {
+                "tid": 372013691724210,
+                "time": 1796555302758,
+                "coin": "SOL",
+                "notionalUsd": 101664.49887,
+                "px": 60.159,
+                "takerSide": "B",
+                "takerBasis": "fee",
+                "liquidation": false,
+                "dir": "Open Long",
+                "buyer": "0x345359af77917c494f4282f389b534d64e1cb323",
+                "seller": "0x39475d17bcd20adc540e647dae6781b153fbf3b1"
+              },
+              {
+                "tid": 1076115421481972,
+                "time": 1796555247265,
+                "coin": "ETH",
+                "notionalUsd": 202428.05319,
+                "px": 1417.9,
+                "takerSide": "A",
+                "takerBasis": "fee",
+                "liquidation": false,
+                "dir": "Open Short",
+                "buyer": "0x621c5551678189b9a6c94d929924c225ff1d63ab",
+                "seller": "0xf71ab4e4172730ed096b832f37982942935c7215"
+              },
+              {
+                "tid": 1010091861417998,
+                "time": 1796555247265,
+                "coin": "ETH",
+                "notionalUsd": 404827.55315999995,
+                "px": 1417.8,
+                "takerSide": "A",
+                "takerBasis": "fee",
+                "liquidation": false,
+                "dir": "Open Short",
+                "buyer": "0x39475d17bcd20adc540e647dae6781b153fbf3b1",
+                "seller": "0xf71ab4e4172730ed096b832f37982942935c7215"
+              },
+              {
+                "tid": 311147467845488,
+                "time": 1796555247265,
+                "coin": "ETH",
+                "notionalUsd": 404856.10638,
+                "px": 1417.9,
+                "takerSide": "A",
+                "takerBasis": "fee",
+                "liquidation": false,
+                "dir": "Open Short",
+                "buyer": "0x34fb5ec7d4e939161946340ea2a1f29254b893de",
+                "seller": "0xf71ab4e4172730ed096b832f37982942935c7215"
+              },
+              {
+                "tid": 1016213585011001,
+                "time": 1796555241154,
+                "coin": "BTC",
+                "notionalUsd": 106132.1851,
+                "px": 45314,
+                "takerSide": "A",
+                "takerBasis": "fee",
+                "liquidation": false,
+                "dir": "Open Short",
+                "buyer": "0xa175cdfea874e94fccae4a9cfc05bf2325401932",
+                "seller": "0x0c4a3a7ac74d43732f9b5ea507f01ab72a381b19"
+              },
+              {
+                "tid": 948311207737408,
+                "time": 1796555241154,
+                "coin": "BTC",
+                "notionalUsd": 106139.21155,
+                "px": 45317,
+                "takerSide": "A",
+                "takerBasis": "fee",
+                "liquidation": false,
+                "dir": "Open Short",
+                "buyer": "0xa175cdfea874e94fccae4a9cfc05bf2325401932",
+                "seller": "0x0c4a3a7ac74d43732f9b5ea507f01ab72a381b19"
+              },
+              {
+                "tid": 932321169228152,
+                "time": 1796555241154,
+                "coin": "BTC",
+                "notionalUsd": 359667.65408,
+                "px": 45316,
+                "takerSide": "A",
+                "takerBasis": "fee",
+                "liquidation": false,
+                "dir": "Open Short",
+                "buyer": "0xe2990ce029db870c805e90a1a8a1d8a1c52255d6",
+                "seller": "0x0c4a3a7ac74d43732f9b5ea507f01ab72a381b19"
+              },
+              {
+                "tid": 898618662946001,
+                "time": 1796555241154,
+                "coin": "BTC",
+                "notionalUsd": 106143.89585,
+                "px": 45319,
+                "takerSide": "A",
+                "takerBasis": "fee",
+                "liquidation": false,
+                "dir": "Open Short",
+                "buyer": "0xa175cdfea874e94fccae4a9cfc05bf2325401932",
+                "seller": "0x0c4a3a7ac74d43732f9b5ea507f01ab72a381b19"
+              },
+              {
+                "tid": 104282171642891,
+                "time": 1796555241154,
+                "coin": "BTC",
+                "notionalUsd": 205999.10016,
+                "px": 45304,
+                "takerSide": "A",
+                "takerBasis": "fee",
+                "liquidation": false,
+                "dir": "Open Short",
+                "buyer": "0x621c5551678189b9a6c94d929924c225ff1d63ab",
+                "seller": "0x0c4a3a7ac74d43732f9b5ea507f01ab72a381b19"
+              },
+              {
+                "tid": 729023948937135,
+                "time": 1796555232840,
+                "coin": "ETH",
+                "notionalUsd": 202513.71284999998,
+                "px": 1418.5,
+                "takerSide": "A",
+                "takerBasis": "fee",
+                "liquidation": false,
+                "dir": "Open Short",
+                "buyer": "0x621c5551678189b9a6c94d929924c225ff1d63ab",
+                "seller": "0xf71ab4e4172730ed096b832f37982942935c7215"
+              },
+              {
+                "tid": 664983380417180,
+                "time": 1796555232840,
+                "coin": "ETH",
+                "notionalUsd": 101357.95852,
+                "px": 1418.3,
+                "takerSide": "A",
+                "takerBasis": "fee",
+                "liquidation": false,
+                "dir": "Open Short",
+                "buyer": "0xb8eb97eaed8367079894d2f1bed69bd220ec1dd5",
+                "seller": "0xf71ab4e4172730ed096b832f37982942935c7215"
+              },
+              {
+                "tid": 144536822617051,
+                "time": 1796555232840,
+                "coin": "ETH",
+                "notionalUsd": 118250.82107999998,
+                "px": 1418.1,
+                "takerSide": "A",
+                "takerBasis": "fee",
+                "liquidation": false,
+                "dir": "Open Short",
+                "buyer": "0xb8eb97eaed8367079894d2f1bed69bd220ec1dd5",
+                "seller": "0xf71ab4e4172730ed096b832f37982942935c7215"
+              },
+              {
+                "tid": 866965890347975,
+                "time": 1796555232304,
+                "coin": "ETH",
+                "notionalUsd": 202585.0959,
+                "px": 1419,
+                "takerSide": "A",
+                "takerBasis": "fee",
+                "liquidation": false,
+                "dir": "Open Short",
+                "buyer": "0x621c5551678189b9a6c94d929924c225ff1d63ab",
+                "seller": "0xf71ab4e4172730ed096b832f37982942935c7215"
+              },
+              {
+                "tid": 749946403689754,
+                "time": 1796555232304,
+                "coin": "ETH",
+                "notionalUsd": 101351.17566000001,
+                "px": 1418.9,
+                "takerSide": "A",
+                "takerBasis": "fee",
+                "liquidation": false,
+                "dir": "Open Short",
+                "buyer": "0xb8eb97eaed8367079894d2f1bed69bd220ec1dd5",
+                "seller": "0xf71ab4e4172730ed096b832f37982942935c7215"
+              },
+              {
+                "tid": 391768162603431,
+                "time": 1796555232304,
+                "coin": "ETH",
+                "notionalUsd": 333488.65624,
+                "px": 1418.8,
+                "takerSide": "A",
+                "takerBasis": "fee",
+                "liquidation": false,
+                "dir": "Open Short",
+                "buyer": "0x95995f302ad58138d791ce49f9f3b1274e80c60a",
+                "seller": "0xf71ab4e4172730ed096b832f37982942935c7215"
+              },
+              {
+                "tid": 139476975743608,
+                "time": 1796555232304,
+                "coin": "ETH",
+                "notionalUsd": 202627.92573,
+                "px": 1419.3,
+                "takerSide": "A",
+                "takerBasis": "fee",
+                "liquidation": false,
+                "dir": "Open Short",
+                "buyer": "0x621c5551678189b9a6c94d929924c225ff1d63ab",
+                "seller": "0xf71ab4e4172730ed096b832f37982942935c7215"
+              },
+              {
+                "tid": 862244746313228,
+                "time": 1796555228840,
+                "coin": "BTC",
+                "notionalUsd": 153001.7748,
+                "px": 45352,
+                "takerSide": "B",
+                "takerBasis": "fee",
+                "liquidation": false,
+                "dir": "Open Long",
+                "buyer": "0x007d76eec0ba411ce873a8819df50dd443d967a0",
+                "seller": "0x8f63c88fccae90c1f9eb8b447f830bce7b71dd74"
+              },
+              {
+                "tid": 287574818556997,
+                "time": 1796555223805,
+                "coin": "BTC",
+                "notionalUsd": 169574.04288000002,
+                "px": 45362,
+                "takerSide": "A",
+                "takerBasis": "fee",
+                "liquidation": false,
+                "dir": "Open Short",
+                "buyer": "0xe2990ce029db870c805e90a1a8a1d8a1c52255d6",
+                "seller": "0xd5ac4fa2cd568dd7573e081d405da541ff82cbec"
+              },
+              {
+                "tid": 63063263145431,
+                "time": 1796555217356,
+                "coin": "BTC",
+                "notionalUsd": 368773.75444,
+                "px": 45409,
+                "takerSide": "B",
+                "takerBasis": "fee",
+                "liquidation": false,
+                "dir": "Open Long",
+                "buyer": "0x007d76eec0ba411ce873a8819df50dd443d967a0",
+                "seller": "0x95995f302ad58138d791ce49f9f3b1274e80c60a"
+              },
+              {
+                "tid": 500223734139322,
+                "time": 1796555215823,
+                "coin": "BTC",
+                "notionalUsd": 113863.2,
+                "px": 45400,
+                "takerSide": "B",
+                "takerBasis": "fee",
+                "liquidation": false,
+                "dir": "Open Long",
+                "buyer": "0x007d76eec0ba411ce873a8819df50dd443d967a0",
+                "seller": "0x1a136792a33067b755cdef03ce77e5cdb702a5ae"
+              },
+              {
+                "tid": 1092877852313667,
+                "time": 1796555213202,
+                "coin": "BTC",
+                "notionalUsd": 128952.3586,
+                "px": 45377,
+                "takerSide": "B",
+                "takerBasis": "fee",
+                "liquidation": false,
+                "dir": "Close Short",
+                "buyer": "0xde240e41026f9aa9daf2650ef16f9d120ac44b45",
+                "seller": "0x69b05701f8175c276ecd0138387a197948e240bb"
+              },
+              {
+                "tid": 579654543715559,
+                "time": 1796555212749,
+                "coin": "xyz:XYZ100",
+                "notionalUsd": 191392.568,
+                "px": 26864,
+                "takerSide": "B",
+                "takerBasis": "fee",
+                "liquidation": false,
+                "dir": "Close Short",
+                "buyer": "0x5207fd45671d648c9e1a3f5b013fd3fc7b54dcef",
+                "seller": "0x8cbe593aa5b6fffb5254429d1812abdbd1f06959"
+              },
+              {
+                "tid": 659804791125717,
+                "time": 1796555212193,
+                "coin": "BTC",
+                "notionalUsd": 332143.00367999997,
+                "px": 45372,
+                "takerSide": "B",
+                "takerBasis": "fee",
+                "liquidation": false,
+                "dir": "Close Short",
+                "buyer": "0xa6c1b411a70fffef96cf30f14dd351140af82dc5",
+                "seller": "0x95995f302ad58138d791ce49f9f3b1274e80c60a"
+              },
+              {
+                "tid": 619832388991557,
+                "time": 1796555212193,
+                "coin": "BTC",
+                "notionalUsd": 138042.46306,
+                "px": 45362,
+                "takerSide": "B",
+                "takerBasis": "fee",
+                "liquidation": false,
+                "dir": "Close Short",
+                "buyer": "0xa6c1b411a70fffef96cf30f14dd351140af82dc5",
+                "seller": "0x8f63c88fccae90c1f9eb8b447f830bce7b71dd74"
+              },
+              {
+                "tid": 663392420390169,
+                "time": 1796555209583,
+                "coin": "BTC",
+                "notionalUsd": 149888.15944,
+                "px": 45368,
+                "takerSide": "B",
+                "takerBasis": "fee",
+                "liquidation": false,
+                "dir": "Open Long",
+                "buyer": "0x8b87ba04b378efc94d42f6d82ef7e6f52e48e4fd",
+                "seller": "0x43895491cb0ba13d9382fb276e7ba223b829719f"
+              },
+              {
+                "tid": 208918478058958,
+                "time": 1796555209173,
+                "coin": "BTC",
+                "notionalUsd": 796610.76095,
+                "px": 45365,
+                "takerSide": "B",
+                "takerBasis": "fee",
+                "liquidation": true,
+                "dir": "Close Short",
+                "buyer": "0x197d43e5a2c36eb3185718c7b30f590ebe2c0c2f",
+                "seller": "0xe2990ce029db870c805e90a1a8a1d8a1c52255d6"
+              },
+              {
+                "tid": 62135879768883,
+                "time": 1796555209173,
+                "coin": "BTC",
+                "notionalUsd": 1031428.27207,
+                "px": 45367,
+                "takerSide": "B",
+                "takerBasis": "fee",
+                "liquidation": true,
+                "dir": "Close Short",
+                "buyer": "0x197d43e5a2c36eb3185718c7b30f590ebe2c0c2f",
+                "seller": "0x34fb5ec7d4e939161946340ea2a1f29254b893de"
+              }
+            ]
+          },
+          {
+            "floorUsd": 500000,
+            "count": 26,
+            "volumeUsd": 36627135.81899999,
+            "takerBuy": {
+              "count": 14,
+              "usd": 22190194.00269
+            },
+            "takerSell": {
+              "count": 10,
+              "usd": 12608902.783289999
+            },
+            "liquidation": {
+              "count": 2,
+              "usd": 1828039.03302
+            },
+            "unclassified": {
+              "count": 0,
+              "usd": 0
+            },
+            "liquidationUnknown": {
+              "count": 0,
+              "usd": 0
+            },
+            "takerBuyShare": 0.5833333333333334,
+            "largest": {
+              "tid": 434384089393275,
+              "time": 1796551378054,
+              "coin": "BTC",
+              "notionalUsd": 9506253.7041,
+              "px": 44815,
+              "takerSide": "B",
+              "takerBasis": "fee",
+              "liquidation": false,
+              "dir": "Open Long",
+              "buyer": "0xcf3f419d08a5bdc2c6e5fbd9ad70904c5420f95f",
+              "seller": "0xf517639a8872e756ac98d3c65507d2ebc25cc032"
+            },
+            "firstMs": 1796550822645,
+            "lastMs": 1796555437192,
+            "topCoins": [
+              {
+                "coin": "BTC",
+                "count": 25,
+                "volumeUsd": 35785638.56099999,
+                "takerBuyUsd": 21348696.74469,
+                "takerSellUsd": 12608902.783289999
+              },
+              {
+                "coin": "xyz:SP500",
+                "count": 1,
+                "volumeUsd": 841497.258,
+                "takerBuyUsd": 841497.258,
+                "takerSellUsd": 0
+              }
+            ],
+            "newest": [
+              {
+                "tid": 43327738562907,
+                "time": 1796555437192,
+                "coin": "BTC",
+                "notionalUsd": 1027722.4328399999,
+                "px": 45204,
+                "takerSide": "A",
+                "takerBasis": "fee",
+                "liquidation": false,
+                "dir": "Open Short",
+                "buyer": "0x34fb5ec7d4e939161946340ea2a1f29254b893de",
+                "seller": "0x6c2c8c6e60dfaf81145ffad13736a4847ad4a201"
+              },
+              {
+                "tid": 208918478058958,
+                "time": 1796555209173,
+                "coin": "BTC",
+                "notionalUsd": 796610.76095,
+                "px": 45365,
+                "takerSide": "B",
+                "takerBasis": "fee",
+                "liquidation": true,
+                "dir": "Close Short",
+                "buyer": "0x197d43e5a2c36eb3185718c7b30f590ebe2c0c2f",
+                "seller": "0xe2990ce029db870c805e90a1a8a1d8a1c52255d6"
+              },
+              {
+                "tid": 62135879768883,
+                "time": 1796555209173,
+                "coin": "BTC",
+                "notionalUsd": 1031428.27207,
+                "px": 45367,
+                "takerSide": "B",
+                "takerBasis": "fee",
+                "liquidation": true,
+                "dir": "Close Short",
+                "buyer": "0x197d43e5a2c36eb3185718c7b30f590ebe2c0c2f",
+                "seller": "0x34fb5ec7d4e939161946340ea2a1f29254b893de"
+              },
+              {
+                "tid": 433473340473689,
+                "time": 1796555100320,
+                "coin": "BTC",
+                "notionalUsd": 1097335.8745600001,
+                "px": 45278,
+                "takerSide": "A",
+                "takerBasis": "fee",
+                "liquidation": false,
+                "dir": "Open Short",
+                "buyer": "0xe2990ce029db870c805e90a1a8a1d8a1c52255d6",
+                "seller": "0xcb0afd0b4899e83b1988db59741c3fc0ed80526b"
+              },
+              {
+                "tid": 746784883361823,
+                "time": 1796555049763,
+                "coin": "BTC",
+                "notionalUsd": 830082.5588,
+                "px": 45155,
+                "takerSide": "B",
+                "takerBasis": "fee",
+                "liquidation": false,
+                "dir": "Open Long",
+                "buyer": "0x007d76eec0ba411ce873a8819df50dd443d967a0",
+                "seller": "0xcc6b8977fefb539f1b9bfacbe7a94d1b08e49aa0"
+              },
+              {
+                "tid": 567290809050093,
+                "time": 1796554966377,
+                "coin": "BTC",
+                "notionalUsd": 639221.10462,
+                "px": 45234,
+                "takerSide": "B",
+                "takerBasis": "fee",
+                "liquidation": false,
+                "dir": "Close Short",
+                "buyer": "0xe4f50a994a31565a77013a8fc88421aab2eda0c4",
+                "seller": "0xe2990ce029db870c805e90a1a8a1d8a1c52255d6"
+              },
+              {
+                "tid": 504139659005513,
+                "time": 1796554966377,
+                "coin": "BTC",
+                "notionalUsd": 1028449.95956,
+                "px": 45236,
+                "takerSide": "B",
+                "takerBasis": "fee",
+                "liquidation": false,
+                "dir": "Close Short",
+                "buyer": "0xe4f50a994a31565a77013a8fc88421aab2eda0c4",
+                "seller": "0x34fb5ec7d4e939161946340ea2a1f29254b893de"
+              },
+              {
+                "tid": 328335764637613,
+                "time": 1796554963367,
+                "coin": "BTC",
+                "notionalUsd": 621936.59628,
+                "px": 45209,
+                "takerSide": "B",
+                "takerBasis": "fee",
+                "liquidation": false,
+                "dir": "Close Short",
+                "buyer": "0xa6c1b411a70fffef96cf30f14dd351140af82dc5",
+                "seller": "0xcc76b68ad97dc2516bdbb27d0e04c363037a28a4"
+              },
+              {
+                "tid": 158183146348026,
+                "time": 1796554844946,
+                "coin": "BTC",
+                "notionalUsd": 1755579.64071,
+                "px": 45037,
+                "takerSide": "B",
+                "takerBasis": "fee",
+                "liquidation": false,
+                "dir": "Close Short",
+                "buyer": "0x09bc1cf4d9f0b59e1425a8fde4d4b1f7d3c9410d",
+                "seller": "0x825c75fcf74b87bed35ef90df7acbfa84397465e"
+              },
+              {
+                "tid": 168992465700651,
+                "time": 1796554418935,
+                "coin": "xyz:SP500",
+                "notionalUsd": 841497.258,
+                "px": 7266,
+                "takerSide": "B",
+                "takerBasis": "fee",
+                "liquidation": false,
+                "dir": "Open Long",
+                "buyer": "0x835dedeae5419c377615701906675ce061de5f58",
+                "seller": "0x9475e4bfdfadb5cf4ce7cf805044c0db5a8a6f8e"
+              },
+              {
+                "tid": 254644981216827,
+                "time": 1796552946527,
+                "coin": "BTC",
+                "notionalUsd": 567708.50004,
+                "px": 44836,
+                "takerSide": "A",
+                "takerBasis": "fee",
+                "liquidation": false,
+                "dir": "Close Long",
+                "buyer": "0x34fb5ec7d4e939161946340ea2a1f29254b893de",
+                "seller": "0xaeaab54bbf65bfd6efed7d2eb68372298e3c2416"
+              },
+              {
+                "tid": 646886178632172,
+                "time": 1796552257528,
+                "coin": "BTC",
+                "notionalUsd": 819449.81118,
+                "px": 45054,
+                "takerSide": "B",
+                "takerBasis": "fee",
+                "liquidation": false,
+                "dir": "Open Long",
+                "buyer": "0xcf3f419d08a5bdc2c6e5fbd9ad70904c5420f95f",
+                "seller": "0xaf9f722a676230cc44045efe26fe9a85801ca4fa"
+              },
+              {
+                "tid": 544319406920334,
+                "time": 1796552257358,
+                "coin": "BTC",
+                "notionalUsd": 654827.4,
+                "px": 45000,
+                "takerSide": "B",
+                "takerBasis": "fee",
+                "liquidation": false,
+                "dir": "Open Long",
+                "buyer": "0xa6727cd11f50e42232d147f6eb4122a373975661",
+                "seller": "0x7a26c8c737efabf5b4edbf4938a6fa9224aa3ac8"
+              },
+              {
+                "tid": 164247346275090,
+                "time": 1796551811499,
+                "coin": "BTC",
+                "notionalUsd": 1119100,
+                "px": 44764,
+                "takerSide": "A",
+                "takerBasis": "fee",
+                "liquidation": false,
+                "dir": "Open Short",
+                "buyer": "0xf517639a8872e756ac98d3c65507d2ebc25cc032",
+                "seller": "0xa6c1b411a70fffef96cf30f14dd351140af82dc5"
+              },
+              {
+                "tid": 568862744821821,
+                "time": 1796551810747,
+                "coin": "BTC",
+                "notionalUsd": 504677.39352,
+                "px": 44764,
+                "takerSide": "A",
+                "takerBasis": "fee",
+                "liquidation": false,
+                "dir": "Open Short",
+                "buyer": "0xf517639a8872e756ac98d3c65507d2ebc25cc032",
+                "seller": "0x71d0e11ebb6150cebe20cf62f798be1a50108c26"
+              },
+              {
+                "tid": 322652518156563,
+                "time": 1796551802491,
+                "coin": "BTC",
+                "notionalUsd": 3446455.6821,
+                "px": 44790,
+                "takerSide": "A",
+                "takerBasis": "fee",
+                "liquidation": false,
+                "dir": "Open Short",
+                "buyer": "0xf517639a8872e756ac98d3c65507d2ebc25cc032",
+                "seller": "0x09bc1cf4d9f0b59e1425a8fde4d4b1f7d3c9410d"
+              },
+              {
+                "tid": 261021154619819,
+                "time": 1796551534562,
+                "coin": "BTC",
+                "notionalUsd": 965134.3033200001,
+                "px": 44726,
+                "takerSide": "A",
+                "takerBasis": "fee",
+                "liquidation": false,
+                "dir": "Open Short",
+                "buyer": "0x34fb5ec7d4e939161946340ea2a1f29254b893de",
+                "seller": "0xa6c1b411a70fffef96cf30f14dd351140af82dc5"
+              },
+              {
+                "tid": 434384089393275,
+                "time": 1796551378054,
+                "coin": "BTC",
+                "notionalUsd": 9506253.7041,
+                "px": 44815,
+                "takerSide": "B",
+                "takerBasis": "fee",
+                "liquidation": false,
+                "dir": "Open Long",
+                "buyer": "0xcf3f419d08a5bdc2c6e5fbd9ad70904c5420f95f",
+                "seller": "0xf517639a8872e756ac98d3c65507d2ebc25cc032"
+              },
+              {
+                "tid": 224669347630273,
+                "time": 1796551105442,
+                "coin": "BTC",
+                "notionalUsd": 907139.14984,
+                "px": 44572,
+                "takerSide": "A",
+                "takerBasis": "fee",
+                "liquidation": false,
+                "dir": "Open Short",
+                "buyer": "0xe2990ce029db870c805e90a1a8a1d8a1c52255d6",
+                "seller": "0xa6c1b411a70fffef96cf30f14dd351140af82dc5"
+              },
+              {
+                "tid": 1095228946121394,
+                "time": 1796550926877,
+                "coin": "BTC",
+                "notionalUsd": 974376.13302,
+                "px": 44626,
+                "takerSide": "A",
+                "takerBasis": "fee",
+                "liquidation": false,
+                "dir": "Open Short",
+                "buyer": "0xe2990ce029db870c805e90a1a8a1d8a1c52255d6",
+                "seller": "0xa6c1b411a70fffef96cf30f14dd351140af82dc5"
+              },
+              {
+                "tid": 16794498383863,
+                "time": 1796550843911,
+                "coin": "BTC",
+                "notionalUsd": 1999253.31405,
+                "px": 44805,
+                "takerSide": "A",
+                "takerBasis": "fee",
+                "liquidation": false,
+                "dir": "Open Short",
+                "buyer": "0xe2990ce029db870c805e90a1a8a1d8a1c52255d6",
+                "seller": "0xf71ab4e4172730ed096b832f37982942935c7215"
+              },
+              {
+                "tid": 650707366606353,
+                "time": 1796550841664,
+                "coin": "BTC",
+                "notionalUsd": 1773816.405,
+                "px": 44799,
+                "takerSide": "B",
+                "takerBasis": "fee",
+                "liquidation": false,
+                "dir": "Close Short",
+                "buyer": "0xe60dcdf2648394b6082452707210a23017607738",
+                "seller": "0xe2990ce029db870c805e90a1a8a1d8a1c52255d6"
+              },
+              {
+                "tid": 532293686916420,
+                "time": 1796550841664,
+                "coin": "BTC",
+                "notionalUsd": 645644.79756,
+                "px": 44766,
+                "takerSide": "B",
+                "takerBasis": "fee",
+                "liquidation": false,
+                "dir": "Close Short",
+                "buyer": "0xa6c1b411a70fffef96cf30f14dd351140af82dc5",
+                "seller": "0x34fb5ec7d4e939161946340ea2a1f29254b893de"
+              },
+              {
+                "tid": 125272809593840,
+                "time": 1796550825814,
+                "coin": "BTC",
+                "notionalUsd": 615814.76688,
+                "px": 44764,
+                "takerSide": "B",
+                "takerBasis": "fee",
+                "liquidation": false,
+                "dir": "Close Short",
+                "buyer": "0x59629e23c52a0d7c092436870ef2db1dc382ddf8",
+                "seller": "0xcc76b68ad97dc2516bdbb27d0e04c363037a28a4"
+              },
+              {
+                "tid": 858392745874963,
+                "time": 1796550822645,
+                "coin": "BTC",
+                "notionalUsd": 1117100,
+                "px": 44684,
+                "takerSide": "B",
+                "takerBasis": "fee",
+                "liquidation": false,
+                "dir": "Close Short",
+                "buyer": "0xa6c1b411a70fffef96cf30f14dd351140af82dc5",
+                "seller": "0xe2990ce029db870c805e90a1a8a1d8a1c52255d6"
+              },
+              {
+                "tid": 725039946548780,
+                "time": 1796550822645,
+                "coin": "BTC",
+                "notionalUsd": 1340520,
+                "px": 44684,
+                "takerSide": "B",
+                "takerBasis": "fee",
+                "liquidation": false,
+                "dir": "Close Short",
+                "buyer": "0xb245ed242d9f9a86e75cdb30892d9d922cd568ba",
+                "seller": "0xe2990ce029db870c805e90a1a8a1d8a1c52255d6"
+              }
+            ]
+          },
+          {
+            "floorUsd": 1000000,
+            "count": 12,
+            "volumeUsd": 26243015.28499,
+            "takerBuy": {
+              "count": 6,
+              "usd": 16521719.709369998
+            },
+            "takerSell": {
+              "count": 5,
+              "usd": 8689867.303550001
+            },
+            "liquidation": {
+              "count": 1,
+              "usd": 1031428.27207
+            },
+            "unclassified": {
+              "count": 0,
+              "usd": 0
+            },
+            "liquidationUnknown": {
+              "count": 0,
+              "usd": 0
+            },
+            "takerBuyShare": 0.5454545454545454,
+            "largest": {
+              "tid": 434384089393275,
+              "time": 1796551378054,
+              "coin": "BTC",
+              "notionalUsd": 9506253.7041,
+              "px": 44815,
+              "takerSide": "B",
+              "takerBasis": "fee",
+              "liquidation": false,
+              "dir": "Open Long",
+              "buyer": "0xcf3f419d08a5bdc2c6e5fbd9ad70904c5420f95f",
+              "seller": "0xf517639a8872e756ac98d3c65507d2ebc25cc032"
+            },
+            "firstMs": 1796550822645,
+            "lastMs": 1796555437192,
+            "topCoins": [
+              {
+                "coin": "BTC",
+                "count": 12,
+                "volumeUsd": 26243015.28499,
+                "takerBuyUsd": 16521719.709369998,
+                "takerSellUsd": 8689867.303550001
+              }
+            ],
+            "newest": [
+              {
+                "tid": 43327738562907,
+                "time": 1796555437192,
+                "coin": "BTC",
+                "notionalUsd": 1027722.4328399999,
+                "px": 45204,
+                "takerSide": "A",
+                "takerBasis": "fee",
+                "liquidation": false,
+                "dir": "Open Short",
+                "buyer": "0x34fb5ec7d4e939161946340ea2a1f29254b893de",
+                "seller": "0x6c2c8c6e60dfaf81145ffad13736a4847ad4a201"
+              },
+              {
+                "tid": 62135879768883,
+                "time": 1796555209173,
+                "coin": "BTC",
+                "notionalUsd": 1031428.27207,
+                "px": 45367,
+                "takerSide": "B",
+                "takerBasis": "fee",
+                "liquidation": true,
+                "dir": "Close Short",
+                "buyer": "0x197d43e5a2c36eb3185718c7b30f590ebe2c0c2f",
+                "seller": "0x34fb5ec7d4e939161946340ea2a1f29254b893de"
+              },
+              {
+                "tid": 433473340473689,
+                "time": 1796555100320,
+                "coin": "BTC",
+                "notionalUsd": 1097335.8745600001,
+                "px": 45278,
+                "takerSide": "A",
+                "takerBasis": "fee",
+                "liquidation": false,
+                "dir": "Open Short",
+                "buyer": "0xe2990ce029db870c805e90a1a8a1d8a1c52255d6",
+                "seller": "0xcb0afd0b4899e83b1988db59741c3fc0ed80526b"
+              },
+              {
+                "tid": 504139659005513,
+                "time": 1796554966377,
+                "coin": "BTC",
+                "notionalUsd": 1028449.95956,
+                "px": 45236,
+                "takerSide": "B",
+                "takerBasis": "fee",
+                "liquidation": false,
+                "dir": "Close Short",
+                "buyer": "0xe4f50a994a31565a77013a8fc88421aab2eda0c4",
+                "seller": "0x34fb5ec7d4e939161946340ea2a1f29254b893de"
+              },
+              {
+                "tid": 158183146348026,
+                "time": 1796554844946,
+                "coin": "BTC",
+                "notionalUsd": 1755579.64071,
+                "px": 45037,
+                "takerSide": "B",
+                "takerBasis": "fee",
+                "liquidation": false,
+                "dir": "Close Short",
+                "buyer": "0x09bc1cf4d9f0b59e1425a8fde4d4b1f7d3c9410d",
+                "seller": "0x825c75fcf74b87bed35ef90df7acbfa84397465e"
+              },
+              {
+                "tid": 164247346275090,
+                "time": 1796551811499,
+                "coin": "BTC",
+                "notionalUsd": 1119100,
+                "px": 44764,
+                "takerSide": "A",
+                "takerBasis": "fee",
+                "liquidation": false,
+                "dir": "Open Short",
+                "buyer": "0xf517639a8872e756ac98d3c65507d2ebc25cc032",
+                "seller": "0xa6c1b411a70fffef96cf30f14dd351140af82dc5"
+              },
+              {
+                "tid": 322652518156563,
+                "time": 1796551802491,
+                "coin": "BTC",
+                "notionalUsd": 3446455.6821,
+                "px": 44790,
+                "takerSide": "A",
+                "takerBasis": "fee",
+                "liquidation": false,
+                "dir": "Open Short",
+                "buyer": "0xf517639a8872e756ac98d3c65507d2ebc25cc032",
+                "seller": "0x09bc1cf4d9f0b59e1425a8fde4d4b1f7d3c9410d"
+              },
+              {
+                "tid": 434384089393275,
+                "time": 1796551378054,
+                "coin": "BTC",
+                "notionalUsd": 9506253.7041,
+                "px": 44815,
+                "takerSide": "B",
+                "takerBasis": "fee",
+                "liquidation": false,
+                "dir": "Open Long",
+                "buyer": "0xcf3f419d08a5bdc2c6e5fbd9ad70904c5420f95f",
+                "seller": "0xf517639a8872e756ac98d3c65507d2ebc25cc032"
+              },
+              {
+                "tid": 16794498383863,
+                "time": 1796550843911,
+                "coin": "BTC",
+                "notionalUsd": 1999253.31405,
+                "px": 44805,
+                "takerSide": "A",
+                "takerBasis": "fee",
+                "liquidation": false,
+                "dir": "Open Short",
+                "buyer": "0xe2990ce029db870c805e90a1a8a1d8a1c52255d6",
+                "seller": "0xf71ab4e4172730ed096b832f37982942935c7215"
+              },
+              {
+                "tid": 650707366606353,
+                "time": 1796550841664,
+                "coin": "BTC",
+                "notionalUsd": 1773816.405,
+                "px": 44799,
+                "takerSide": "B",
+                "takerBasis": "fee",
+                "liquidation": false,
+                "dir": "Close Short",
+                "buyer": "0xe60dcdf2648394b6082452707210a23017607738",
+                "seller": "0xe2990ce029db870c805e90a1a8a1d8a1c52255d6"
+              },
+              {
+                "tid": 858392745874963,
+                "time": 1796550822645,
+                "coin": "BTC",
+                "notionalUsd": 1117100,
+                "px": 44684,
+                "takerSide": "B",
+                "takerBasis": "fee",
+                "liquidation": false,
+                "dir": "Close Short",
+                "buyer": "0xa6c1b411a70fffef96cf30f14dd351140af82dc5",
+                "seller": "0xe2990ce029db870c805e90a1a8a1d8a1c52255d6"
+              },
+              {
+                "tid": 725039946548780,
+                "time": 1796550822645,
+                "coin": "BTC",
+                "notionalUsd": 1340520,
+                "px": 44684,
+                "takerSide": "B",
+                "takerBasis": "fee",
+                "liquidation": false,
+                "dir": "Close Short",
+                "buyer": "0xb245ed242d9f9a86e75cdb30892d9d922cd568ba",
+                "seller": "0xe2990ce029db870c805e90a1a8a1d8a1c52255d6"
+              }
+            ]
+          }
+        ],
+        "coverage": {
+          "windowMs": 86400000,
+          "windowFromMs": 1796469440000,
+          "fromMs": 1796554963368,
+          "toMs": 1796555840000,
+          "complete": false,
+          "classes": [
+            {
+              "floorUsd": 100000,
+              "fromMs": 1796554963368,
+              "complete": false
+            },
+            {
+              "floorUsd": 500000,
+              "fromMs": 1796550816725,
+              "complete": false
+            },
+            {
+              "floorUsd": 1000000,
+              "fromMs": 1796550816725,
+              "complete": false
+            }
+          ],
+          "connected": true,
+          "ring": {
+            "trades": 120,
+            "rowCap": 30000,
+            "capped": false,
+            "oldestMs": 1796550816724
+          },
+          "classification": {
+            "taker": "known",
+            "liquidation": "known",
+            "trades": 120,
+            "takerKnown": 120,
+            "takerInferred": 120,
+            "liquidationKnown": 120
+          }
+        }
+      }
+    },
+    "closed": {
+      "status": "ok",
+      "readAt": 1796555818000,
+      "source": [
+        "hypedexer"
+      ],
+      "reasons": [],
+      "data": {
+        "24h": {
+          "totalTrades": 606430,
+          "totalPnlUsd": -15588685.972511008,
+          "totalFeesUsd": 3463937.903010535,
+          "totalVolumeUsd": 17508919688.968452,
+          "avgPnlPct": -0.06629038989661722,
+          "avgDurationS": 49274.81513447554,
+          "long": {
+            "count": 307527,
+            "pnlUsd": -40781808.85713224
+          },
+          "short": {
+            "count": 298903,
+            "pnlUsd": 25193122.884621024
+          },
+          "longShare": 0.5071104661708689,
+          "topCoins": [
+            {
+              "coin": "BTC",
+              "trades": 150347,
+              "pnlUsd": -5858174.498204997,
+              "volumeUsd": 8793826033.148228
+            },
+            {
+              "coin": "ETH",
+              "trades": 40970,
+              "pnlUsd": -5094514.470367996,
+              "volumeUsd": 3241825060.8922343
+            },
+            {
+              "coin": "HYPE",
+              "trades": 34502,
+              "pnlUsd": -97545.65233000711,
+              "volumeUsd": 779166371.1641703
+            },
+            {
+              "coin": "STRK",
+              "trades": 26240,
+              "pnlUsd": -673938.5572220029,
+              "volumeUsd": 197185138.57995003
+            },
+            {
+              "coin": "ZEC",
+              "trades": 25999,
+              "pnlUsd": 177749.50888000347,
+              "volumeUsd": 893830111.0518004
+            },
+            {
+              "coin": "SOL",
+              "trades": 22076,
+              "pnlUsd": -376464.98546699807,
+              "volumeUsd": 565353642.7586703
+            },
+            {
+              "coin": "NEAR",
+              "trades": 12055,
+              "pnlUsd": -49237.009240999665,
+              "volumeUsd": 136524188.11446005
+            },
+            {
+              "coin": "XMR",
+              "trades": 10253,
+              "pnlUsd": 1397629.7051199987,
+              "volumeUsd": 112721556.58244012
+            },
+            {
+              "coin": "XRP",
+              "trades": 8367,
+              "pnlUsd": 87094.34869700005,
+              "volumeUsd": 119523901.72961001
+            },
+            {
+              "coin": "xyz:SP500",
+              "trades": 8160,
+              "pnlUsd": -95554.81648899996,
+              "volumeUsd": 159037072.22079995
+            }
+          ]
+        },
+        "all": {
+          "totalTrades": 140487510,
+          "totalPnlUsd": -326554395.24547344,
+          "totalFeesUsd": 736540082.9231185,
+          "totalVolumeUsd": 5002583623539.726,
+          "avgPnlPct": -0.054888475668565924,
+          "avgDurationS": null,
+          "long": {
+            "count": 76603149,
+            "pnlUsd": -1098060252.780768
+          },
+          "short": {
+            "count": 63884369,
+            "pnlUsd": 771506023.472568
+          },
+          "longShare": 0.5452665837544372,
+          "topCoins": [
+            {
+              "coin": "BTC",
+              "trades": 17936334,
+              "pnlUsd": -143639587.94433314,
+              "volumeUsd": 1789741474284.4785
+            },
+            {
+              "coin": "ETH",
+              "trades": 6425587,
+              "pnlUsd": 8494466.18860886,
+              "volumeUsd": 741649105160.6775
+            },
+            {
+              "coin": "HYPE",
+              "trades": 6156162,
+              "pnlUsd": 31771053.534850296,
+              "volumeUsd": 263962548449.97418
+            },
+            {
+              "coin": "xyz:XYZ100",
+              "trades": 5286849,
+              "pnlUsd": -3767638.615421692,
+              "volumeUsd": 179797290175.1382
+            },
+            {
+              "coin": "xyz:SILVER",
+              "trades": 4619616,
+              "pnlUsd": -8860595.477318034,
+              "volumeUsd": 129708272864.14088
+            },
+            {
+              "coin": "SOL",
+              "trades": 4402483,
+              "pnlUsd": -40662417.027872115,
+              "volumeUsd": 184403026346.8518
+            },
+            {
+              "coin": "ZEC",
+              "trades": 3118065,
+              "pnlUsd": 44585819.50284361,
+              "volumeUsd": 129083805833.92256
+            },
+            {
+              "coin": "xyz:CL",
+              "trades": 2771203,
+              "pnlUsd": -12557730.03992435,
+              "volumeUsd": 166224869607.91998
+            },
+            {
+              "coin": "io:SNDK",
+              "trades": 2618928,
+              "pnlUsd": -57167.85160199914,
+              "volumeUsd": 4575416059.7870655
+            },
+            {
+              "coin": "io:ANTH",
+              "trades": 2405445,
+              "pnlUsd": -1345296.3524646293,
+              "volumeUsd": 3778765298.71179
+            }
+          ]
+        }
+      }
+    },
+    "pnl": {
+      "status": "ok",
+      "readAt": 1796555834000,
+      "source": [
+        "hypedexer"
+      ],
+      "reasons": [],
+      "data": {
+        "days": [
+          {
+            "date": "2026-11-27",
+            "pnlUsd": 469061.7462459725,
+            "markets": 357,
+            "partial": false
+          },
+          {
+            "date": "2026-11-28",
+            "pnlUsd": 804634.391577048,
+            "markets": 356,
+            "partial": false
+          },
+          {
+            "date": "2026-11-29",
+            "pnlUsd": -3585846.2740679714,
+            "markets": 357,
+            "partial": false
+          },
+          {
+            "date": "2026-11-30",
+            "pnlUsd": 4237649.516479951,
+            "markets": 358,
+            "partial": false
+          },
+          {
+            "date": "2026-12-01",
+            "pnlUsd": 12230177.16887526,
+            "markets": 359,
+            "partial": false
+          },
+          {
+            "date": "2026-12-02",
+            "pnlUsd": 5362557.6519049965,
+            "markets": 357,
+            "partial": false
+          },
+          {
+            "date": "2026-12-03",
+            "pnlUsd": -57054177.55082507,
+            "markets": 363,
+            "partial": false
+          },
+          {
+            "date": "2026-12-04",
+            "pnlUsd": -125959530.23656006,
+            "markets": 364,
+            "partial": false
+          },
+          {
+            "date": "2026-12-05",
+            "pnlUsd": -13899461.404302023,
+            "markets": 363,
+            "partial": false
+          },
+          {
+            "date": "2026-12-06",
+            "pnlUsd": 57271.45178999941,
+            "markets": 360,
+            "partial": true
+          }
+        ],
+        "best": {
+          "date": "2026-12-01",
+          "pnlUsd": 12230177.16887526,
+          "markets": 359,
+          "partial": false
+        },
+        "worst": {
+          "date": "2026-12-04",
+          "pnlUsd": -125959530.23656006,
+          "markets": 364,
+          "partial": false
+        },
+        "topGainers": [
+          {
+            "coin": "xyz:BRENTOIL",
+            "pnlUsd": 5518296.965733228
+          },
+          {
+            "coin": "ZEC",
+            "pnlUsd": 5332050.036057999
+          },
+          {
+            "coin": "xyz:SKHX",
+            "pnlUsd": 4712078.516634028
+          },
+          {
+            "coin": "XMR",
+            "pnlUsd": 3363839.237171001
+          },
+          {
+            "coin": "xyz:SKHY",
+            "pnlUsd": 2563924.8909839867
+          },
+          {
+            "coin": "xyz:CXMT",
+            "pnlUsd": 2362527.451026005
+          }
+        ],
+        "topLosers": [
+          {
+            "coin": "BTC",
+            "pnlUsd": -101561432.37185094
+          },
+          {
+            "coin": "ETH",
+            "pnlUsd": -28610099.955831975
+          },
+          {
+            "coin": "SOL",
+            "pnlUsd": -12111377.928327
+          },
+          {
+            "coin": "NEAR",
+            "pnlUsd": -11717203.856277963
+          },
+          {
+            "coin": "xyz:ANT",
+            "pnlUsd": -8877634.149867987
+          },
+          {
+            "coin": "io:ANTH",
+            "pnlUsd": -5702861.602939026
+          }
+        ],
+        "markets": 365,
+        "marketsInGain": 167,
+        "totalPnlUsd": -177337663.53888217
+      }
+    }
+  }
+}

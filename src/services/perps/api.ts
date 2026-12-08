@@ -3,10 +3,11 @@ import { get } from "@/services/api/axios-config";
 import { ENDPOINTS } from "@/services/api/constants";
 import type { StandardError } from "@/services/api/types";
 import { withErrorHandling } from "@/services/api/error-handler";
-import { parseFunding, parseFundingHeat, parseFundingHistory, parseLiquidations, parseOi, parseOiHistory, parseOverview, parsePositioning, parsePositioningCoin, parsePositioningHip3Leaderboard, parsePositioningLeaderboard } from "./parse";
+import { parseOrderFlow, parseFunding, parseFundingHeat, parseFundingHistory, parseLiquidations, parseOi, parseOiHistory, parseOverview, parsePositioning, parsePositioningCoin, parsePositioningHip3Leaderboard, parsePositioningLeaderboard } from "./parse";
 import type { PerpsFunding } from "./funding-types";
 import type { FundingHeatDays, FundingHistoryDays, PerpsFundingHeat, PerpsFundingHistory } from "./funding-history-types";
 import type { PerpsLiquidations, PerpsLiquidationsParams } from "./liquidations-types";
+import type { OrderFlowWindow, PerpsOrderFlow } from "./order-flow-types";
 import type { OiHistoryHours, OiHistoryTarget, PerpsOi, PerpsOiHistory } from "./oi-types";
 import type { LeaderboardBy, LeaderboardWindow, PerpsPositioning, PerpsPositioningCoin, PerpsPositioningHip3Leaderboard, PerpsPositioningLeaderboard, PositioningHours } from "./positioning-types";
 import { marketsResponseSchema, perpsSeriesSchema, type MarketsResponse, type PerpsMarketsParams, type PerpsOverview, type PerpsSeries } from "./types";
@@ -245,4 +246,22 @@ export const fetchPerpsPositioningHip3Leaderboard = async (signal?: AbortSignal)
   } catch (error) {
     throw hasNoCopyYet(error as StandardError, "PERPS_POSITIONING_HIP3_LEADERBOARD_UNAVAILABLE") ? { ...(error as StandardError), message: RANKING_NOT_READY } : error;
   }
+};
+
+/**
+ * The Order flow tab: the TWAP orders of the last 24 hours by status and market, the running orders with what is left
+ * of them, the large trades held for a window (`1h` or `24h`), the closed trades summary and, when the back has it
+ * on, the daily realized result, one block each. The large trades are held by the back from the moment it started:
+ * the `fills` block says since when (`coverage`), and a running order's executed amount says whether it is an
+ * estimate (`basis`). The backend answers from what it holds in memory and in Redis: asking never starts an upstream
+ * read. ETag and `no-cache`, as the overview; the answer is rebuilt at most every 5 s. When every block is
+ * unavailable (a first start) it answers 503.
+ * @param window The window of the large trades.
+ * @param signal Cancels the request.
+ */
+export const fetchPerpsOrderFlow = async (window: OrderFlowWindow, signal?: AbortSignal): Promise<PerpsOrderFlow> => {
+  return withErrorHandling(async () => {
+    const response = await get<Envelope>(`${ENDPOINTS.PERPS_ORDER_FLOW}?window=${window}`, undefined, { signal });
+    return parseOrderFlow(response.data);
+  }, "fetching the perpetual order flow");
 };

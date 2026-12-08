@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { formatPct, formatShare } from "@/lib/formatters/numberFormatting";
+import { formatPct, formatShare, formatUsdFigure } from "@/lib/formatters/numberFormatting";
 
 /** The direction of a price move, for the colour of its figure. */
 export const directionTone = (value: number | null) => (value === null ? undefined : value > 0 ? ("up" as const) : value < 0 ? ("down" as const) : undefined);
@@ -21,3 +21,10 @@ export function AtCapTag() {
  * its cap in dollars that a HIP-3 market uses, and an empty cell for a native market (it has no cap in dollars).
  */
 export const capUsedCell = (atCap: boolean | null, capUsedPct: number | null): ReactNode => (atCap === true ? <AtCapTag /> : capUsedPct === null ? null : formatShare(capUsedPct, 100));
+
+/** A result in dollars, in the colour of its direction: a gain is up, a loss down (a result, not a side). */
+export const resultCell = (value: number | null) => {
+  if (value === null) return null;
+  const tone = directionTone(value);
+  return <span className={tone === "up" ? "text-up" : tone === "down" ? "text-down" : undefined}>{formatUsdFigure(value, { signed: true })}</span>;
+};

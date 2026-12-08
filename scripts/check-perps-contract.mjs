@@ -1,6 +1,7 @@
 // Parses the answers the backend recorded (scripts/fixtures/perps/*.json: the overview, markets and series
-// ones copied from the API repo's tests/fixtures/perps, the liquidations, funding, heat, history, open interest and positioning ones from the readings of 2026-12-08)
-// with the front's own copy of the contract (src/services/perps/types.ts, liquidations-types.ts, funding-types.ts, funding-history-types.ts, oi-types.ts and positioning-types.ts), so a
+// ones copied from the API repo's tests/fixtures/perps, the liquidations, funding, heat, history, open interest and positioning ones from the readings of 2026-12-08,
+// the order flow ones from the answers the back built from the provider's recorded pages of 2026-12-06)
+// with the front's own copy of the contract (src/services/perps/types.ts, liquidations-types.ts, funding-types.ts, funding-history-types.ts, oi-types.ts, positioning-types.ts and order-flow-types.ts), so a
 // drift between the two repos fails loudly.
 // No test runner in the repo: run it with `pnpm run check:perps-contract` (Node 22 strips types).
 import { register } from "node:module";
@@ -33,8 +34,9 @@ const fundingTypes = await import(pathToFileURL(path.join(dir, "funding-types.ts
 const historyTypes = await import(pathToFileURL(path.join(dir, "funding-history-types.ts")).href);
 const oiTypes = await import(pathToFileURL(path.join(dir, "oi-types.ts")).href);
 const positioningTypes = await import(pathToFileURL(path.join(dir, "positioning-types.ts")).href);
+const orderFlowTypes = await import(pathToFileURL(path.join(dir, "order-flow-types.ts")).href);
 const heatModel = await import(pathToFileURL(path.resolve("src/components/sections/perpetuals/funding/heat-model.ts")).href);
-const { parseOverview, parseLiquidations, parseFunding, parseFundingHeat, parseFundingHistory, parseOi, parseOiHistory, parsePositioning, parsePositioningCoin, parsePositioningLeaderboard, parsePositioningHip3Leaderboard, CONTRACT_MISMATCH } = await import(pathToFileURL(path.join(dir, "parse.ts")).href);
+const { parseOverview, parseLiquidations, parseFunding, parseFundingHeat, parseFundingHistory, parseOi, parseOiHistory, parsePositioning, parsePositioningCoin, parsePositioningLeaderboard, parsePositioningHip3Leaderboard, parseOrderFlow, CONTRACT_MISMATCH } = await import(pathToFileURL(path.join(dir, "parse.ts")).href);
 
 const fixture = (name) => JSON.parse(readFileSync(path.resolve("scripts/fixtures/perps", name), "utf8")).data;
 const failures = [];
@@ -459,6 +461,59 @@ check("a ranking that drifts becomes an unavailable block", () => {
   const parsed = parsePositioningLeaderboard({ ...raw, ranking: { ...raw.ranking, data: { nonsense: true } } });
   assert.equal(parsed.ranking.status, "unavailable");
   assert.deepEqual(parsed.ranking.reasons, [CONTRACT_MISMATCH]);
+});
+
+// The Order flow tab: GET /perps/order-flow (back branch feat/perps-order-flow), the three answers the back built from the provider's recorded pages.
+const orderFlowFiles = [
+  ["24h", "order-flow-24h-pnl-off-response-2026-12-06.json", "unavailable"],
+  ["24h", "order-flow-24h-response-2026-12-06.json", "ok"],
+  ["1h", "order-flow-1h-response-2026-12-06.json", "ok"],
+];
+const orderFlowBlocks = Object.keys(orderFlowTypes.ORDER_FLOW_BLOCK_SCHEMAS);
+for (const [window, file, pnlStatus] of orderFlowFiles) {
+  const raw = fixture(file);
+  check(`order flow ${file} envelope fits its schema`, () => {
+    orderFlowTypes.orderFlowEnvelopeSchema.parse(raw);
+    assert.equal(raw.window, window);
+  });
+  for (const name of orderFlowBlocks) {
+    check(`order flow ${file}, ${name} fits its schema`, () => orderFlowTypes.ORDER_FLOW_BLOCK_SCHEMAS[name].parse(raw[name]));
+  }
+  check(`parseOrderFlow keeps every block of ${file}`, () => {
+    const parsed = parseOrderFlow(raw);
+    for (const name of orderFlowBlocks) {
+      assert.notEqual(parsed[name].reasons[0], CONTRACT_MISMATCH, `${name} was replaced by a mismatch block`);
+      assert.equal(parsed[name].status, raw[name].status, `${name} status`);
+    }
+    assert.equal(parsed.window, window);
+    assert.equal(parsed.pnl.status, pnlStatus);
+  });
+}
+check("the daily result switched off is an unavailable block with its known reason and no data", () => {
+  const parsed = parseOrderFlow(fixture("order-flow-24h-pnl-off-response-2026-12-06.json"));
+  assert.equal(parsed.pnl.status, "unavailable");
+  assert.equal(parsed.pnl.data, null);
+  assert.deepEqual(parsed.pnl.reasons, ["ORDER_FLOW_PNL_OFF"]);
+});
+check("the recorded large trades say they are held in part, with the coverage of each class", () => {
+  const parsed = parseOrderFlow(fixture("order-flow-24h-pnl-off-response-2026-12-06.json"));
+  assert.equal(parsed.fills.status, "partial");
+  assert.deepEqual(parsed.fills.reasons, ["ORDER_FLOW_FILLS_COVERAGE_PARTIAL"]);
+  assert.equal(parsed.fills.data.coverage.complete, false);
+  assert.deepEqual(parsed.fills.data.coverage.classes.map((entry) => entry.floorUsd), [100000, 500000, 1000000]);
+});
+check("the recorded running orders are estimates and none is exact", () => {
+  const parsed = parseOrderFlow(fixture("order-flow-24h-pnl-off-response-2026-12-06.json"));
+  assert.ok(parsed.running.data.orders.length > 0);
+  assert.ok(parsed.running.data.orders.every((order) => order.basis === "estimate" && order.exact === false));
+});
+check("an order flow block that drifts becomes unavailable, the others stay", () => {
+  const raw = fixture("order-flow-1h-response-2026-12-06.json");
+  const parsed = parseOrderFlow({ ...raw, fills: { ...raw.fills, data: { nonsense: true } } });
+  assert.equal(parsed.fills.status, "unavailable");
+  assert.equal(parsed.fills.data, null);
+  assert.deepEqual(parsed.fills.reasons, [CONTRACT_MISMATCH]);
+  assert.equal(parsed.running.status, raw.running.status);
 });
 
 if (failures.length > 0) {
