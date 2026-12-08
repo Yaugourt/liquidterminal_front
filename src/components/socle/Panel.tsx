@@ -19,6 +19,11 @@ export interface PanelProps {
   suffix?: string;
   /** Control of the head (period or scope switch, filters). Dimmed while loading. */
   control?: ReactNode;
+  /**
+   * The control is a set of filters too wide for the head on a narrow screen: under 1360 px it drops to its
+   * own row under the title (the head wraps) and takes the whole width, from 1360 px it stays at the right.
+   */
+  controlWraps?: boolean;
   /** The alert bell of the head (a later change fills it). Omit when nothing here can be alerted. */
   bell?: ReactNode;
   /**
@@ -121,6 +126,7 @@ export function Panel({
   title,
   suffix,
   control,
+  controlWraps = false,
   bell,
   capture = {},
   figures,
@@ -157,13 +163,13 @@ export function Panel({
         aria-busy={loading || undefined}
         className={cn("relative flex min-w-0 flex-col rounded-panel bg-surface [--pin:20px] max-[760px]:[--pin:16px]", className)}
       >
-        <header className="flex items-center gap-2 pl-[var(--pin)] pr-4 pt-4 max-[760px]:pb-0 max-[760px]:pl-[var(--pin)] max-[760px]:pr-1 max-[760px]:pt-2">
+        <header className={cn("flex items-center gap-2 pl-[var(--pin)] pr-4 pt-4 max-[760px]:pb-0 max-[760px]:pl-[var(--pin)] max-[760px]:pr-1 max-[760px]:pt-2", controlWraps && "flex-wrap gap-y-2")}>
           <h2 id={`${id}-title`} className="mr-auto min-w-0 truncate text-[15px] font-semibold leading-5 tracking-[-0.005em]">
             {title}
             {suffix && <small className="ml-2 text-[13px] font-normal text-text-secondary">{suffix}</small>}
           </h2>
           {control && (
-            <div className={cn("shrink-0", loading && "pointer-events-none opacity-45")} inert={loading}>
+            <div className={cn("shrink-0", controlWraps && "order-3 basis-full max-[760px]:pr-3 min-[1360px]:order-none min-[1360px]:basis-auto", loading && "pointer-events-none opacity-45")} inert={loading}>
               {control}
             </div>
           )}
