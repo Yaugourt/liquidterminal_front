@@ -77,6 +77,7 @@ export function CohortPanel({ read }: { read: PositioningRead }) {
       title="Top traders"
       suffix={`${cohortNoun(cohort)}, 24h`}
       control={<PanelSegment label="Picked by" options={PICK_FILTERS} value={filter} onChange={setFilter} />}
+      controlWraps
       capture={{ filename: "positioning-top-traders", claim }}
       door={doorToTab("Order flow")}
       figures={
