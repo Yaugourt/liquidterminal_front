@@ -1,6 +1,6 @@
 // Parses the answers the backend recorded (scripts/fixtures/perps/*.json: the overview, markets and series
-// ones copied from the API repo's tests/fixtures/perps, the liquidations one from the reading of 2026-12-08)
-// with the front's own copy of the contract (src/services/perps/types.ts and liquidations-types.ts), so a
+// ones copied from the API repo's tests/fixtures/perps, the liquidations and funding ones from the readings of 2026-12-08)
+// with the front's own copy of the contract (src/services/perps/types.ts, liquidations-types.ts and funding-types.ts), so a
 // drift between the two repos fails loudly.
 // No test runner in the repo: run it with `pnpm run check:perps-contract` (Node 22 strips types).
 import { register } from "node:module";
@@ -29,7 +29,8 @@ register("data:text/javascript," + encodeURIComponent(hooks));
 const dir = path.resolve("src/services/perps");
 const types = await import(pathToFileURL(path.join(dir, "types.ts")).href);
 const liquidationTypes = await import(pathToFileURL(path.join(dir, "liquidations-types.ts")).href);
-const { parseOverview, parseLiquidations, CONTRACT_MISMATCH } = await import(pathToFileURL(path.join(dir, "parse.ts")).href);
+const fundingTypes = await import(pathToFileURL(path.join(dir, "funding-types.ts")).href);
+const { parseOverview, parseLiquidations, parseFunding, CONTRACT_MISMATCH } = await import(pathToFileURL(path.join(dir, "parse.ts")).href);
 
 const fixture = (name) => JSON.parse(readFileSync(path.resolve("scripts/fixtures/perps", name), "utf8")).data;
 const failures = [];
@@ -99,6 +100,37 @@ check("an unavailable liquidations block has no data and a reason", () => {
   assert.equal(parsed.totals.status, "partial");
 });
 
+const fundingRaw = fixture("funding-response-2026-12-08.json");
+const fundingBlocks = Object.keys(fundingTypes.FUNDING_BLOCK_SCHEMAS);
+for (const name of fundingBlocks) {
+  check(`funding.${name} fits its schema`, () => fundingTypes.FUNDING_BLOCK_SCHEMAS[name].parse(fundingRaw[name]));
+}
+check("funding envelope", () => fundingTypes.fundingEnvelopeSchema.parse(fundingRaw));
+check("parseFunding keeps every block available", () => {
+  const parsed = parseFunding(fundingRaw);
+  for (const name of fundingBlocks) {
+    assert.notEqual(parsed[name].reasons[0], CONTRACT_MISMATCH, `${name} was replaced by a mismatch block`);
+    assert.deepEqual(parsed[name].status, fundingRaw[name].status, `${name} status`);
+  }
+});
+check("a funding block that drifts becomes unavailable, the others stay", () => {
+  const broken = { ...fundingRaw, headline: { ...fundingRaw.headline, data: { nonsense: true } } };
+  const parsed = parseFunding(broken);
+  assert.equal(parsed.headline.status, "unavailable");
+  assert.equal(parsed.headline.data, null);
+  assert.deepEqual(parsed.headline.reasons, [CONTRACT_MISMATCH]);
+  assert.equal(parsed.paid.status, fundingRaw.paid.status);
+});
+check("the funding answer before the history exists keeps its live blocks and has no history data", () => {
+  const warming = fixture("funding-no-history-response-2026-12-08.json");
+  const parsed = parseFunding(warming);
+  for (const name of ["headline", "lists", "paid", "pairs", "cuts"]) assert.equal(parsed[name].status, "ok", name);
+  for (const name of ["flips", "averages"]) {
+    assert.equal(parsed[name].status, "unavailable", name);
+    assert.equal(parsed[name].data, null, name);
+    assert.notEqual(parsed[name].reasons[0], CONTRACT_MISMATCH, name);
+  }
+});
 if (failures.length > 0) {
   console.error(`\n${failures.length} check(s) failed`);
   process.exit(1);

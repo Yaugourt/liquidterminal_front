@@ -125,7 +125,7 @@ export const weightedStatsSchema = z.object({
 });
 export type WeightedStats = z.infer<typeof weightedStatsSchema>;
 
-const groupStatsSchema = z.object({ markets: count, stats: weightedStatsSchema });
+export const groupStatsSchema = z.object({ markets: count, stats: weightedStatsSchema });
 export type GroupStats = z.infer<typeof groupStatsSchema>;
 
 export const dexSummarySchema = z.object({

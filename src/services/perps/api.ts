@@ -2,7 +2,8 @@ import { get } from "@/services/api/axios-config";
 import { ENDPOINTS } from "@/services/api/constants";
 import type { StandardError } from "@/services/api/types";
 import { withErrorHandling } from "@/services/api/error-handler";
-import { parseLiquidations, parseOverview } from "./parse";
+import { parseFunding, parseLiquidations, parseOverview } from "./parse";
+import type { PerpsFunding } from "./funding-types";
 import type { PerpsLiquidations, PerpsLiquidationsParams } from "./liquidations-types";
 import { marketsResponseSchema, perpsSeriesSchema, type MarketsResponse, type PerpsMarketsParams, type PerpsOverview, type PerpsSeries } from "./types";
 
@@ -78,4 +79,18 @@ export const fetchPerpsLiquidations = async ({ period, scope }: PerpsLiquidation
   } catch (error) {
     throw hasNoCopyYet(error as StandardError) ? { ...(error as StandardError), message: LIQUIDATIONS_NOT_READY } : error;
   }
+};
+
+/**
+ * The Funding tab: who pays whom and how much, the highest and lowest rates, the dollars that move a day, the
+ * same asset on several DEXs, the cuts by DEX and category, and the history figures (sign changes and averages
+ * over 24 h, 7 d and 30 d), one block each. The backend answers from copies it keeps: asking never starts an
+ * upstream read. ETag and `no-cache`, as the overview. Before the first market snapshot it answers 503.
+ * @param signal Cancels the request.
+ */
+export const fetchPerpsFunding = async (signal?: AbortSignal): Promise<PerpsFunding> => {
+  return withErrorHandling(async () => {
+    const response = await get<Envelope>(ENDPOINTS.PERPS_FUNDING, undefined, { signal });
+    return parseFunding(response.data);
+  }, "fetching the perpetual funding");
 };
