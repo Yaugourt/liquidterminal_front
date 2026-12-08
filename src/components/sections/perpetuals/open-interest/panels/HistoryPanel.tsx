@@ -48,9 +48,11 @@ export function HistoryPanel({ read, ribbon, selection, onSelect }: { read: Hist
   const markets = coverage ? (coverage.complete ? `all ${formatCount(coverage.last)} markets` : of === null ? `${formatCount(coverage.last)} markets` : `${formatCount(coverage.last)} of ${formatCount(of)} markets`) : "";
   const subject = `${scopeWords(scope)}${markets ? `, ${markets}` : ""}`;
 
+  // One line in the image: the chart below needs the height a second line would take. The title's suffix, right above it, carries the count of markets for a perimeter; for All the claim says it too, because "all markets" would read as the total.
+  const claimSubject = scope === "all" ? markets || "all markets" : scopeWords(scope);
   const claim =
     figures && figures.last && figures.change !== null && metric === "oi"
-      ? `Open interest of ${subject} went from ${formatUsdFigure(figures.first?.value ?? null)} to ${formatUsdFigure(figures.last.value)}, ${formatPct(figures.change, { signed: true, decimals: 1 })} over ${windowWords(hours)}.`
+      ? `Open interest of ${claimSubject}: ${formatUsdFigure(figures.first?.value ?? null)} to ${formatUsdFigure(figures.last.value)}, ${formatPct(figures.change, { signed: true, decimals: 1 })} over ${windowWords(hours)}.`
       : undefined;
 
   return (
