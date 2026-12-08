@@ -76,7 +76,8 @@ export function RibbonPanel({ read }: { read: OiRead }) {
               value={changeCell(change.day)}
               lines={[
                 { label: "7 days", value: change.week === null ? "" : formatPct(change.week, { signed: true, decimals: 2 }) },
-                { label: "Over", value: change.of === null ? `${formatCount(change.markets)} markets` : `${formatCount(change.markets)} of ${formatCount(change.of)} markets` },
+                // Short enough for a half-width cell on a phone; the legend under the ribbon says "40 of 365 markets that have a history" in full.
+                { label: "Markets", value: change.of === null ? formatCount(change.markets) : `${formatCount(change.markets)} of ${formatCount(change.of)}` },
               ]}
             />
           )}
