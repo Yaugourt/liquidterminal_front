@@ -33,7 +33,6 @@ export function RibbonPanel({ read }: { read: OrderFlowRead }) {
   const takerUsd = large ? large.takerBuy.usd + large.takerSell.usd : 0;
   const statusFinished = answer?.twap.data?.byStatus.finished.usd ?? null;
   const statusStopped = answer?.twap.data?.byStatus.stopped.usd ?? null;
-  const statusErrors = answer?.twap.data?.byStatus.error.usd ?? null;
 
   const claim = running ? `${formatCount(running.orders)} perpetual TWAP orders are running with ${formatUsdFigure(running.leftUsd)} left to execute${running.estimated ? " (an estimate)" : ""}.` : undefined;
 
@@ -52,7 +51,7 @@ export function RibbonPanel({ read }: { read: OrderFlowRead }) {
           <Legend items={[{ label: "Buy", tone: "native" }, { label: "Sell", tone: "muted" }]} />
           {running && running.spotOrders > 0 && <Legend items={[{ label: `${formatCount(running.spotOrders)} spot orders not counted` }]} />}
           {running?.estimated && <Legend items={[{ label: "Left to execute is an estimate" }]} />}
-          {large?.held && <Legend items={[{ label: `Large trades are of the trades held, ${large.held.label}` }]} />}
+          {large?.held && <Legend items={[{ label: `Large trades are of the trades held, ${large.held.label}` }, { label: "Buys and sells are the taker's side" }]} />}
         </>
       }
       {...state}
@@ -84,7 +83,6 @@ export function RibbonPanel({ read }: { read: OrderFlowRead }) {
               lines={[
                 { label: "To buy", value: formatUsdFigure(running.buyLeftUsd), share: share(running.buyLeftUsd, running.leftUsd) },
                 { label: "To sell", value: formatUsdFigure(running.sellLeftUsd), share: share(running.sellLeftUsd, running.leftUsd) },
-                { label: "Net", value: formatUsdFigure(running.netLeftUsd, { signed: true }) },
               ]}
             />
           )}
@@ -94,12 +92,11 @@ export function RibbonPanel({ read }: { read: OrderFlowRead }) {
               value={formatUsdFigure(twap.executedUsd)}
               split={[
                 { value: statusFinished ?? 0, tone: "native" },
-                { value: (statusStopped ?? 0) + (statusErrors ?? 0), tone: "muted" },
+                { value: statusStopped ?? 0, tone: "muted" },
               ]}
               lines={[
                 { label: "Finished", value: formatUsdFigure(statusFinished), share: share(statusFinished, twap.executedUsd) },
                 { label: "Stopped", value: formatUsdFigure(statusStopped), share: share(statusStopped, twap.executedUsd) },
-                { label: "Errors", value: formatUsdFigure(statusErrors), share: share(statusErrors, twap.executedUsd) },
               ]}
             />
           )}
@@ -112,9 +109,8 @@ export function RibbonPanel({ read }: { read: OrderFlowRead }) {
                 { value: large.takerSell.usd, tone: "muted" },
               ]}
               lines={[
-                { label: "Taker buys", value: large.takerSeen ? formatUsdFigure(large.takerBuy.usd) : "", share: large.takerSeen ? share(large.takerBuy.usd, takerUsd) : "" },
-                { label: "Taker sells", value: large.takerSeen ? formatUsdFigure(large.takerSell.usd) : "", share: large.takerSeen ? share(large.takerSell.usd, takerUsd) : "" },
-                { label: "Trades", value: formatCount(large.trades), share: large.held?.label },
+                { label: "Buys", value: large.takerSeen ? formatUsdFigure(large.takerBuy.usd) : "", share: large.takerSeen ? share(large.takerBuy.usd, takerUsd) : "" },
+                { label: "Sells", value: large.takerSeen ? formatUsdFigure(large.takerSell.usd) : "", share: large.takerSeen ? share(large.takerSell.usd, takerUsd) : "" },
               ]}
             />
           )}
@@ -123,9 +119,8 @@ export function RibbonPanel({ read }: { read: OrderFlowRead }) {
               label="Closed trades, 24h"
               value={resultCell(closed.pnlUsd)}
               lines={[
-                { label: "Longs", value: resultCell(closed.long.pnlUsd), share: formatCount(closed.long.count) },
-                { label: "Shorts", value: resultCell(closed.short.pnlUsd), share: formatCount(closed.short.count) },
-                { label: "Fees", value: formatUsdFigure(closed.feesUsd) },
+                { label: "Longs", value: resultCell(closed.long.pnlUsd) },
+                { label: "Shorts", value: resultCell(closed.short.pnlUsd) },
               ]}
             />
           )}

@@ -97,7 +97,7 @@ export function buildOrderFlowReport(answer: PerpsOrderFlow, facts: OrderFlowRep
     chapters.push({
       id: "twap",
       subject: "TWAP orders",
-      title: `${count(f.started)} TWAP orders started over ${f.span.complete ? "24 hours" : f.span.label} and executed ${usd(f.executedUsd)}; the finished and stopped ones bought ${usd(f.boughtUsd)} and sold ${usd(f.soldUsd)}.`,
+      title: `${count(f.started)} TWAP orders started over ${f.span.complete ? "24 hours" : `the ${f.span.label}`} and executed ${usd(f.executedUsd)}; the finished and stopped ones bought ${usd(f.boughtUsd)} and sold ${usd(f.soldUsd)}.`,
       text: `The figures are of ${f.span.words}. ${count(f.errors)} orders ended in error${f.errorShare === null ? "" : ` (${shareText(f.errorShare, 1)})`}, and ${count(f.runningNow)} are running now. The finished and stopped orders of ${count(f.users)} traders bought and sold on ${count(f.markets)} markets, net ${signedUsd(f.netUsd)}.${lead ? ` The largest net purchase is ${usd(lead.netUsd)} on ${marketText(lead.id)}.` : ""}${sold ? ` The largest net sale is ${usd(Math.abs(sold.netUsd))} on ${marketText(sold.id)}.` : ""}`,
     });
   }
@@ -108,7 +108,7 @@ export function buildOrderFlowReport(answer: PerpsOrderFlow, facts: OrderFlowRep
       id: "large",
       subject: "Large trades",
       title: `${count(f.trades)} trades of ${floorWords(f.floorUsd)} or more are held ${when?.complete ? `for the whole ${windowWords(answer.fills.data?.window ?? "24h")}` : when?.label}, ${usd(f.volumeUsd)} in all.`,
-      text: `Every count and sum here is of the trades held, ${when?.clause}. ${f.takerSeen ? `Takers bought ${usd(f.takerBuy.usd)} in ${count(f.takerBuy.count)} trades and sold ${usd(f.takerSell.usd)} in ${count(f.takerSell.count)}${f.unclassified > 0 ? `; ${count(f.unclassified)} trades do not say who took and are in neither side` : ""}.` : "No trade held says who took the liquidity, so there is no taker side to report."} ${f.liquidationUnknown > 0 ? `${count(f.liquidationUnknown)} trades do not say whether they were liquidations.` : `${count(f.liquidations.count)} were liquidations, ${usd(f.liquidations.usd)}.`} ${f.largest ? `The largest is ${usd(f.largest.sizeUsd)} on ${marketText(f.largest.market)}.` : ""}`.replace(/\s+/g, " ").trim(),
+      text: `Every count and sum here is of the trades held and no more: they are ${when?.clause}. ${f.takerSeen ? `Takers bought ${usd(f.takerBuy.usd)} in ${count(f.takerBuy.count)} trades and sold ${usd(f.takerSell.usd)} in ${count(f.takerSell.count)}${f.unclassified > 0 ? `; ${count(f.unclassified)} trades do not say who took and are in neither side` : ""}.` : "No trade held says who took the liquidity, so there is no taker side to report."} ${f.liquidationUnknown > 0 ? `${count(f.liquidationUnknown)} trades do not say whether they were liquidations.` : `${count(f.liquidations.count)} were liquidations, ${usd(f.liquidations.usd)}.`} ${f.largest ? `The largest is ${usd(f.largest.sizeUsd)} on ${marketText(f.largest.market)}.` : ""}`.replace(/\s+/g, " ").trim(),
     });
   }
   if (closed) {
@@ -139,10 +139,9 @@ export function buildOrderFlowReport(answer: PerpsOrderFlow, facts: OrderFlowRep
 }
 
 function methodNote(answer: PerpsOrderFlow, facts: OrderFlowReportFacts): string {
-  const fills = answer.fills.data;
   const when = facts.large?.figures.held;
   const parts = [
-    `A large trade here is a trade of ${floorWords(facts.floor)} or more in notional, on a perpetual market. Our service keeps the large trades it has seen since it started reading them, so a count or a sum is of the trades held and never of the whole window${when ? `: the trades of ${floorWords(facts.floor)} and over are ${when.clause}` : ""}${fills ? `, for the ${windowWords(fills.window)} asked` : ""}.`,
+    `A large trade here is a trade of ${floorWords(facts.floor)} or more in notional, on a perpetual market. Our service keeps the large trades it has seen since it started reading them, so a count or a sum is of the trades held and never of the whole window${when ? `: the trades of ${floorWords(facts.floor)} and over are ${when.clause}` : ""}.`,
     "The taker is the side that took liquidity from the book. The exchange flags it on a fill when it can, otherwise we take the fill of the pair that paid the higher fee rate; a trade whose taker is not known is in neither side and its cell is empty. A liquidation marker that is not known is left empty too.",
     "The executed amount of a running TWAP order is an estimate until the order is counted from its live book: it is the order's size at the market's mid price, times the share of its time that has elapsed, and the left to execute is the order's size minus it. An order counted from the live book from its start is exact; a live count that does not cover the whole order is marked partial. Spot orders have no mid price and are counted, not valued.",
     "TWAP orders of the day are the orders the source holds for the last 24 hours; when it holds fewer hours, the label says how many and every figure is of those orders. The finished and stopped orders give what was bought and sold, the others are not counted as flow.",

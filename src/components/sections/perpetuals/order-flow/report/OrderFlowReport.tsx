@@ -7,13 +7,11 @@ import { MarketName } from "@/components/socle/DexTag";
 import { Legend } from "@/components/socle/Legend";
 import { RankBar } from "@/components/socle/RankBar";
 import { ReportChapter, ReportSheet } from "@/components/socle/ReportSheet";
-import { formatDuration } from "@/lib/formatters/dateFormatting";
 import { formatCount, formatShare, formatUsdFigure } from "@/lib/formatters/numberFormatting";
 import type { PerpsOrderFlow, TwapTopRow } from "@/services/perps";
 import { resultCell } from "../../shared/cells";
 import { marketHref } from "../../shared/labels";
 import { createSourceList, readNote, ReportFigure, ReportTable, ReportWaiting } from "../../shared/report-parts";
-import { Wallet } from "../../shared/Wallet";
 import { ExecutedTag, LiquidationTag, SideCell } from "../cells";
 import { closedWords, DEFAULT_CLOSED_WINDOW, floorWords, oldestRead, timeCell, tradeRows, fillClass, type RunningRow, type StatusRow, type TradeRow } from "../model";
 import { buildOrderFlowReport, REPORT_MARKETS, REPORT_RUNNING, REPORT_TRADES, reportFacts, type ChapterText } from "./model";
@@ -55,26 +53,12 @@ export function OrderFlowReport({ data, onRetry }: { data: PerpsOrderFlow; onRet
         const r = facts.running;
         if (!r || r.rows.length === 0) return null;
         const rows = r.rows.slice(0, REPORT_RUNNING);
+        // The Report's column is narrow: the amounts and their est. tags matter most, the wallet and the clock are on the screen.
         const columns: DataTableColumn<RunningRow>[] = [
-          { id: "market", header: "Market", width: "minmax(0,1fr)", cell: (row) => (row.isPerp ? <MarketName id={row.market} href={marketHref(row.market)} /> : row.market) },
-          { id: "side", header: "Side", width: "minmax(56px,auto)", cell: (row) => <SideCell side={row.side} /> },
-          { id: "ordered", header: "Ordered", width: "minmax(72px,auto)", numeric: true, cell: (row) => usd(row.orderedUsd) },
-          {
-            id: "executed",
-            header: "Executed",
-            width: "minmax(96px,auto)",
-            numeric: true,
-            cell: (row) => (row.executedUsd === null ? null : <>{usd(row.executedUsd)}<ExecutedTag kind={row.kind} /></>),
-          },
-          {
-            id: "left",
-            header: "Left",
-            width: "minmax(96px,auto)",
-            numeric: true,
-            cell: (row) => (row.leftUsd === null ? null : <>{usd(row.leftUsd)}<ExecutedTag kind={row.kind} /></>),
-          },
-          { id: "ends", header: "Ends in", width: "minmax(64px,auto)", numeric: true, cell: (row) => formatDuration(row.endsInMs / 1000) },
-          { id: "wallet", header: "Wallet", width: "max-content", cell: (row) => <Wallet address={row.user} /> },
+          { id: "market", header: "Market", width: "minmax(72px,1fr)", cell: (row) => (row.isPerp ? <MarketName id={row.market} href={marketHref(row.market)} /> : row.market) },
+          { id: "side", header: "Side", width: "minmax(64px,auto)", cell: (row) => <SideCell side={row.side} /> },
+          { id: "executed", header: "Executed", width: "minmax(100px,auto)", numeric: true, cell: (row) => (row.executedUsd === null ? null : <>{usd(row.executedUsd)}<ExecutedTag kind={row.kind} /></>) },
+          { id: "left", header: "Left", width: "minmax(100px,auto)", numeric: true, cell: (row) => (row.leftUsd === null ? null : <>{usd(row.leftUsd)}<ExecutedTag kind={row.kind} /></>) },
         ];
         return {
           label: label("table"),
@@ -87,13 +71,13 @@ export function OrderFlowReport({ data, onRetry }: { data: PerpsOrderFlow; onRet
         const t = facts.twap;
         if (!t) return null;
         const statusColumns: DataTableColumn<StatusRow>[] = [
-          { id: "status", header: "Status", width: "minmax(0,1fr)", cell: (row) => row.label },
+          { id: "status", header: "Status", width: "minmax(72px,1fr)", cell: (row) => row.label },
           { id: "orders", header: "Orders", width: "minmax(64px,auto)", numeric: true, cell: (row) => formatCount(row.orders) },
           { id: "share", header: "Share", width: "minmax(56px,auto)", numeric: true, cell: (row) => formatShare(row.share, 1, { decimals: 0 }) },
           { id: "executed", header: "Executed", width: "minmax(80px,auto)", numeric: true, cell: (row) => usd(row.executedUsd) },
         ];
         const pressureColumns: DataTableColumn<TwapTopRow>[] = [
-          { id: "market", header: "Market", width: "minmax(0,1fr)", cell: (row) => <MarketName id={row.id} href={marketHref(row.id)} /> },
+          { id: "market", header: "Market", width: "minmax(72px,1fr)", cell: (row) => <MarketName id={row.id} href={marketHref(row.id)} /> },
           { id: "bought", header: "Bought", width: "minmax(72px,auto)", numeric: true, cell: (row) => usd(row.boughtUsd) },
           { id: "sold", header: "Sold", width: "minmax(72px,auto)", numeric: true, cell: (row) => usd(row.soldUsd) },
           { id: "net", header: "Net", width: "minmax(72px,auto)", numeric: true, cell: (row) => formatUsdFigure(row.netUsd, { signed: true }) },
@@ -101,13 +85,13 @@ export function OrderFlowReport({ data, onRetry }: { data: PerpsOrderFlow; onRet
         ];
         return {
           label: label("table"),
-          caption: `TWAP orders started over ${t.figures.span.complete ? "24 hours" : t.figures.span.label}, by status, and the markets they pushed`,
+          caption: `TWAP orders started over ${t.figures.span.complete ? "24 hours" : `the ${t.figures.span.label}`}, by status, and the markets they pushed`,
           note: `Executed is the amount of the orders started in the window. The second table is what the finished and stopped orders bought and sold, for the ${formatCount(Math.min(REPORT_MARKETS, t.pressure.rows.length))} markets with the largest net. Source ${twapSource()}.`,
           figure: (
-            <>
+            <div className="space-y-5">
               <ReportTable caption="TWAP orders by status" columns={statusColumns} rows={t.status} rowId={(row) => row.id} />
               <ReportTable caption="What the finished and stopped TWAP orders bought and sold, by market" columns={pressureColumns} rows={t.pressure.rows.slice(0, REPORT_MARKETS)} rowId={(row) => row.id} />
-            </>
+            </div>
           ),
         };
       }
@@ -118,7 +102,7 @@ export function OrderFlowReport({ data, onRetry }: { data: PerpsOrderFlow; onRet
         const rows = tradeRows(entry.newest).slice(0, REPORT_TRADES);
         const tradeColumns: DataTableColumn<TradeRow>[] = [
           { id: "time", header: "Time · UTC", width: "minmax(104px,auto)", cell: (row) => timeCell(row.timeMs) },
-          { id: "market", header: "Market", width: "minmax(0,1fr)", cell: (row) => <MarketName id={row.market} href={marketHref(row.market)} /> },
+          { id: "market", header: "Market", width: "minmax(72px,1fr)", cell: (row) => <MarketName id={row.market} href={marketHref(row.market)} /> },
           { id: "side", header: "Taker side", width: "minmax(72px,auto)", cell: (row) => <SideCell side={row.takerSide} /> },
           { id: "size", header: "Size", width: "minmax(72px,auto)", numeric: true, cell: (row) => usd(row.sizeUsd) },
           {
@@ -129,7 +113,7 @@ export function OrderFlowReport({ data, onRetry }: { data: PerpsOrderFlow; onRet
           },
         ];
         const marketColumns: DataTableColumn<(typeof l.markets)[number]>[] = [
-          { id: "market", header: "Market", width: "minmax(0,1fr)", cell: (row) => <MarketName id={row.coin} href={marketHref(row.coin)} /> },
+          { id: "market", header: "Market", width: "minmax(72px,1fr)", cell: (row) => <MarketName id={row.coin} href={marketHref(row.coin)} /> },
           { id: "trades", header: "Trades", width: "minmax(56px,auto)", numeric: true, cell: (row) => formatCount(row.trades) },
           { id: "traded", header: "Traded", width: "minmax(72px,auto)", numeric: true, cell: (row) => usd(row.volumeUsd) },
           { id: "buys", header: "Taker buys", width: "minmax(80px,auto)", numeric: true, cell: (row) => usd(row.takerBuyUsd) },
@@ -138,12 +122,12 @@ export function OrderFlowReport({ data, onRetry }: { data: PerpsOrderFlow; onRet
         return {
           label: label("table"),
           caption: `The newest large trades of ${floorWords(facts.floor)} or more, and the markets they print on`,
-          note: `Of the trades held, ${l.figures.held?.clause}. A trade whose taker is not known has an empty side. Source ${fillsSource()}.`,
+          note: `Of the trades held; ${l.figures.held?.clause}. A trade whose taker is not known has an empty side. Source ${fillsSource()}.`,
           figure: (
-            <>
+            <div className="space-y-5">
               <ReportTable caption="The newest large trades held" columns={tradeColumns} rows={rows} rowId={(row) => String(row.id)} />
               <ReportTable caption="The markets with the most dollars of large trades held" columns={marketColumns} rows={l.markets.slice(0, REPORT_MARKETS)} rowId={(row) => row.coin} />
-            </>
+            </div>
           ),
         };
       }
@@ -151,7 +135,7 @@ export function OrderFlowReport({ data, onRetry }: { data: PerpsOrderFlow; onRet
         const c = facts.closed;
         if (!c) return null;
         const columns: DataTableColumn<(typeof c.markets)[number]>[] = [
-          { id: "market", header: "Market", width: "minmax(0,1fr)", cell: (row) => <MarketName id={row.coin} href={marketHref(row.coin)} /> },
+          { id: "market", header: "Market", width: "minmax(72px,1fr)", cell: (row) => <MarketName id={row.coin} href={marketHref(row.coin)} /> },
           { id: "trades", header: "Closed trades", width: "minmax(80px,auto)", numeric: true, cell: (row) => formatCount(row.trades) },
           { id: "volume", header: "Volume", width: "minmax(80px,auto)", numeric: true, cell: (row) => usd(row.volumeUsd) },
           { id: "result", header: "Result", width: "minmax(80px,auto)", numeric: true, cell: (row) => resultCell(row.pnlUsd) },
@@ -167,7 +151,7 @@ export function OrderFlowReport({ data, onRetry }: { data: PerpsOrderFlow; onRet
         const p = facts.pnl;
         if (!p) return null;
         const columns: DataTableColumn<(typeof p.days)[number]>[] = [
-          { id: "day", header: "Day · UTC", width: "minmax(0,1fr)", cell: (row) => `${row.date}${row.partial ? ", in progress" : ""}` },
+          { id: "day", header: "Day · UTC", width: "minmax(72px,1fr)", cell: (row) => `${row.date}${row.partial ? ", in progress" : ""}` },
           { id: "markets", header: "Markets", width: "minmax(56px,auto)", numeric: true, cell: (row) => formatCount(row.markets) },
           { id: "result", header: "Result", width: "minmax(88px,auto)", numeric: true, cell: (row) => resultCell(row.pnlUsd) },
         ];
