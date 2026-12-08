@@ -86,11 +86,7 @@ function OpenInterestBody() {
       </ScreenOnly>
       <ReportOnly>
         <PanelStack>
-          {answer && answer.ribbon.data && answer.ribbon.data.all.oiUsd !== null ? (
-            <OpenInterestReport data={answer} history={history.data} />
-          ) : (
-            <ReportWaiting failed={read.hasError && !read.isLoading} onRetry={read.refetch} loadingText={answer ? "No market has an open interest" : "Reading the figures"} />
-          )}
+          {answer ? <OpenInterestReport data={answer} history={history.data} onRetry={read.refetch} /> : <ReportWaiting failed={read.hasError && !read.isLoading} onRetry={read.refetch} loadingText="Reading the figures" />}
         </PanelStack>
       </ReportOnly>
     </OiHistoryProvider>

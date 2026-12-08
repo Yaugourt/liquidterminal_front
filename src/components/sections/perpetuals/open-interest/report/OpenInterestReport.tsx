@@ -10,7 +10,7 @@ import { formatCount, formatRatio, formatShare, formatShareFine, formatUsdFigure
 import type { OiCapRow, OiMarketRow, OiMoverRow, PerpsOi, PerpsOiHistory } from "@/services/perps";
 import { capUsedCell, changeCell } from "../../shared/cells";
 import { hourText } from "../../shared/labels";
-import { createSourceList, marketColumn, NATIVE_HIP3_LEGEND, nativeHip3, ReportFigure, readNote, ReportTable } from "../../shared/report-parts";
+import { createSourceList, marketColumn, NATIVE_HIP3_LEGEND, nativeHip3, ReportFigure, readNote, ReportTable, ReportWaiting } from "../../shared/report-parts";
 import { oldestRead, windowWords } from "../model";
 import { buildOiReport, historyMarketsWords, REPORT_LARGEST, REPORT_MOVERS, reportFacts, type ChapterText } from "./model";
 
@@ -22,11 +22,12 @@ const usd = (value: number | null) => formatUsdFigure(value);
  * findings, each chapter has its table or figure, then the method and the numbered sources with their read times.
  * A block the answer could not give leaves its chapter unwritten.
  */
-export function OpenInterestReport({ data, history }: { data: PerpsOi; history: PerpsOiHistory | null }) {
+export function OpenInterestReport({ data, history, onRetry }: { data: PerpsOi; history: PerpsOiHistory | null; onRetry: () => void }) {
   const facts = useMemo(() => reportFacts(data, history), [data, history]);
   const model = useMemo(() => buildOiReport(data, facts), [data, facts]);
   const readAt = oldestRead(data);
-  if (readAt === null || model.chapters.length === 0) return null;
+  // No block gives a figure: a short line, not a blank page.
+  if (readAt === null || model.chapters.length === 0) return <ReportWaiting failed={false} onRetry={onRetry} loadingText="No market has an open interest" />;
 
   // Source numbers are given in the order the sources are first cited, so the list never has a gap.
   const sources = createSourceList();

@@ -45,7 +45,7 @@ export function HistoryPanel({ read, ribbon, selection, onSelect }: { read: Hist
   const coverage = useMemo(() => (series ? marketCoverage(series.markets, series.oiUsd, of) : null), [series, of]);
 
   // What the line is made of, in few words: the number of markets it sums against the number with open interest now.
-  const markets = coverage ? (coverage.complete ? `all ${formatCount(coverage.last)} markets` : `${formatCount(coverage.last)} of ${of === null ? "?" : formatCount(of)} markets`) : "";
+  const markets = coverage ? (coverage.complete ? `all ${formatCount(coverage.last)} markets` : of === null ? `${formatCount(coverage.last)} markets` : `${formatCount(coverage.last)} of ${formatCount(of)} markets`) : "";
   const subject = `${scopeWords(scope)}${markets ? `, ${markets}` : ""}`;
 
   const claim =
@@ -71,7 +71,7 @@ export function HistoryPanel({ read, ribbon, selection, onSelect }: { read: Hist
       legend={
         figures && (
           <Legend>
-            <span>{coverage ? (coverage.complete ? `Sum of all ${formatCount(coverage.last)} markets with open interest` : `Sum of the ${formatCount(coverage.last)} of ${of === null ? "?" : formatCount(of)} markets that have an hourly history`) : scopeWords(scope)}</span>
+            <span>{coverage ? (coverage.complete ? `Sum of all ${formatCount(coverage.last)} markets with open interest` : `Sum of the ${of === null ? formatCount(coverage.last) : `${formatCount(coverage.last)} of ${formatCount(of)}`} markets that have an hourly history`) : scopeWords(scope)}</span>
             {coverage && coverage.min !== coverage.max && <span>{`${formatCount(coverage.min)} to ${formatCount(coverage.max)} markets by hour`}</span>}
             <span>{`${formatCount(figures.present)} of ${formatCount(figures.windowHours)} hours`}</span>
             <span>Scale fitted to the window</span>

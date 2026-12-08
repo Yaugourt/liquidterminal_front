@@ -91,7 +91,7 @@ export function historyMarketsWords(history: ReportHistory): string {
   const { coverage } = history;
   if (coverage === null) return "the markets that have a history";
   if (coverage.complete) return `all ${count(coverage.last)} markets`;
-  return `${count(coverage.last)} of ${coverage.of === null ? "?" : count(coverage.of)} markets`;
+  return coverage.of === null ? `${count(coverage.last)} markets` : `${count(coverage.last)} of ${count(coverage.of)} markets`;
 }
 
 /** The chapters of the Report, in the order of the screen: how much, where, what moves, what risk. A chapter whose block was not read is not written. */
@@ -200,7 +200,8 @@ function methodNote(answer: PerpsOi, facts: OiReportFacts): string {
     "The changes, the moves and the history line come from our hourly table, which holds the largest markets only: every one of them says how many markets it covers, and a market with no history has an empty cell, never a zero. The history line sums the markets that have a row for each hour and is not rescaled to the total.",
   ];
   if (answer.limits.data === null) parts.push("The open interest cap of each DEX is not read yet, so this Report has no chapter on it.");
-  if (facts.history === null) parts.push("The hourly history was not read when this Report was written, so it has no chapter on it.");
+  if (facts.history === null) parts.push("The hourly history is not available yet, so this Report has no chapter on the history of open interest.");
+  if (facts.movers === null) parts.push("The moves over 24 hours need that history too, so they are left out.");
   return parts.join(" ");
 }
 
