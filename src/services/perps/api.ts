@@ -1,7 +1,9 @@
 import { get } from "@/services/api/axios-config";
 import { ENDPOINTS } from "@/services/api/constants";
+import type { StandardError } from "@/services/api/types";
 import { withErrorHandling } from "@/services/api/error-handler";
-import { parseOverview } from "./parse";
+import { parseLiquidations, parseOverview } from "./parse";
+import type { PerpsLiquidations, PerpsLiquidationsParams } from "./liquidations-types";
 import { marketsResponseSchema, perpsSeriesSchema, type MarketsResponse, type PerpsMarketsParams, type PerpsOverview, type PerpsSeries } from "./types";
 
 /** The standard envelope of the backend: `{ success: true, data }`. */
@@ -48,4 +50,32 @@ export const fetchPerpsSeries = async (signal?: AbortSignal): Promise<PerpsSerie
     const response = await get<Envelope>(ENDPOINTS.PERPS_SERIES, undefined, { signal });
     return perpsSeriesSchema.parse(response.data);
   }, "fetching the perpetual hourly lines");
+};
+
+/** The message of the error a period with no copy yet throws (503, code `PERPS_LIQUIDATIONS_UNAVAILABLE`): the page waits instead of failing. */
+export const LIQUIDATIONS_NOT_READY = "The liquidations of this period are not ready yet";
+
+/** True for the backend's answer before the first copy of a period exists. */
+function hasNoCopyYet(error: StandardError): boolean {
+  const body = error.response?.data as { code?: unknown } | undefined;
+  return error.response?.status === 503 && body?.code === "PERPS_LIQUIDATIONS_UNAVAILABLE";
+}
+
+/**
+ * The Liquidations tab: totals, sides, the market table, size classes, the largest events, the busiest
+ * minutes, the timeline and the state of the table, for one period and one scope. The backend answers from a
+ * copy it keeps per (period, scope): asking never starts a query. ETag and `no-cache`, as the overview.
+ * A period with no copy yet answers 503: the error then carries `LIQUIDATIONS_NOT_READY` as its message.
+ * @param params The window (`1h`, `24h`, `7d`, `30d`) and the perimeter (`all`, `native`, `hip3`).
+ * @param signal Cancels the request.
+ */
+export const fetchPerpsLiquidations = async ({ period, scope }: PerpsLiquidationsParams, signal?: AbortSignal): Promise<PerpsLiquidations> => {
+  try {
+    return await withErrorHandling(async () => {
+      const response = await get<Envelope>(`${ENDPOINTS.PERPS_LIQUIDATIONS}?period=${period}&scope=${scope}`, undefined, { signal });
+      return parseLiquidations(response.data);
+    }, "fetching the perpetual liquidations");
+  } catch (error) {
+    throw hasNoCopyYet(error as StandardError) ? { ...(error as StandardError), message: LIQUIDATIONS_NOT_READY } : error;
+  }
 };

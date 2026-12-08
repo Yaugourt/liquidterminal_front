@@ -102,6 +102,7 @@ export const ENDPOINTS = {
   PERPS_OVERVIEW: '/perps/overview',
   PERPS_MARKETS: '/perps/markets',
   PERPS_SERIES: '/perps/series',
+  PERPS_LIQUIDATIONS: '/perps/liquidations',
 } as const;
 
 // Helper functions pour construire les URLs complètes

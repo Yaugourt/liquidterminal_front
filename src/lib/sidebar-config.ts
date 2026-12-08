@@ -126,7 +126,7 @@ export const HL_SECTIONS: NavSection[] = [
       { label: 'Markets', href: '/perpetuals/markets' },
       { label: 'Funding', href: '/perpetuals/funding', off: true },
       { label: 'Open interest', href: '/perpetuals/open-interest', off: true },
-      { label: 'Liquidations', href: '/perpetuals/liquidations', off: true },
+      { label: 'Liquidations', href: '/perpetuals/liquidations' },
       { label: 'Order flow', href: '/perpetuals/order-flow', off: true },
       { label: 'Liquidity', href: '/perpetuals/liquidity', off: true },
       { label: 'Positioning', href: '/perpetuals/positioning', off: true },

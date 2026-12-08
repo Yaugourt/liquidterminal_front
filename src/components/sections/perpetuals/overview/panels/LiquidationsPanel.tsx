@@ -10,7 +10,8 @@ import type { SourceId } from "@/components/socle/sources";
 import { formatCount, formatShare, formatUsdFigure } from "@/lib/formatters/numberFormatting";
 import type { Liquidations, PerpsOverview } from "@/services/perps";
 import { doorToTab, marketText } from "../../shared/labels";
-import { useBlockPanel, type OverviewRead } from "../useBlockPanel";
+import { useBlockPanel } from "../../shared/useBlockPanel";
+import type { OverviewRead } from "../useBlockPanel";
 
 const EXPECTED: readonly SourceId[] = ["liquidterminal"];
 const pick = (overview: PerpsOverview) => overview.liquidations;

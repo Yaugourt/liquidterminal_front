@@ -1,17 +1,17 @@
 "use client";
 
-import { useEffect, useRef } from "react";
 import { Faq } from "@/components/socle/Faq";
 import { useReportReadTime } from "@/components/socle/page-chrome";
 import { PERPETUALS_PHOTO } from "@/components/socle/photos/perpetuals";
 import { PanelRow, PanelStack } from "@/components/socle/PanelRow";
 import { SectionHeader } from "@/components/socle/SectionHeader";
-import { ReportOnly, ScreenOnly, useViewMode, ViewModeProvider } from "@/components/socle/ViewMode";
+import { ReportOnly, ScreenOnly, ViewModeProvider } from "@/components/socle/ViewMode";
 import type { ViewMode } from "@/components/socle/view-mode";
 import { HL_SECTIONS, rebuiltGroup } from "@/lib/sidebar-config";
 import { usePerpsMarkets } from "@/services/perps";
 import { useReadState } from "../shared/read";
 import { ReportWaiting } from "../shared/report-parts";
+import { useTopOnViewSwitch } from "../shared/useTopOnViewSwitch";
 import { MARKETS_FAQ } from "./faq";
 import { AllMarketsPanel } from "./panels/AllMarketsPanel";
 import { CapPanel } from "./panels/CapPanel";
@@ -23,21 +23,6 @@ import { MarketsReport } from "./report/MarketsReport";
 import { oldestOf } from "./useMarketsPanel";
 
 const PERPETUALS = HL_SECTIONS.find((section) => section.id === "perpetuals");
-
-/**
- * Switching between Screen and Report lands at the top of the new view: the two have different heights, so
- * the old offset would drop the reader in the middle of a chapter or past the end of the page. The first
- * paint is left alone (a link to a chapter of the Report keeps its anchor).
- */
-function useTopOnViewSwitch() {
-  const mode = useViewMode();
-  const previous = useRef(mode);
-  useEffect(() => {
-    if (previous.current === mode) return;
-    previous.current = mode;
-    window.scrollTo({ top: 0 });
-  }, [mode]);
-}
 
 /**
  * The Markets tab of the Perpetuals section. The list is read once, here, and handed to the Screen view and

@@ -10,7 +10,8 @@ import type { SourceId } from "@/components/socle/sources";
 import { formatBasisPoints, formatCount, formatMarketPrice } from "@/lib/formatters/numberFormatting";
 import type { OrderCostBlock, OrderCostRow, PerpsOverview } from "@/services/perps";
 import { doorToTab, marketHref, marketText } from "../../shared/labels";
-import { useBlockPanel, type OverviewRead } from "../useBlockPanel";
+import { useBlockPanel } from "../../shared/useBlockPanel";
+import type { OverviewRead } from "../useBlockPanel";
 
 const EXPECTED: readonly SourceId[] = ["hypedexer"];
 const pick = (overview: PerpsOverview) => overview.orderCost;

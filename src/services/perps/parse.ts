@@ -1,4 +1,5 @@
 import type * as z from "@/lib/zod-mini";
+import { LIQUIDATIONS_BLOCK_SCHEMAS, liquidationsEnvelopeSchema, type PerpsLiquidations } from "./liquidations-types";
 import { OVERVIEW_BLOCK_SCHEMAS, overviewEnvelopeSchema, type Block, type PerpsOverview } from "./types";
 
 /**
@@ -18,11 +19,7 @@ const mismatch = <T>(): Block<T> => ({ status: "unavailable", readAt: null, sour
  */
 export function parseOverview(raw: unknown): PerpsOverview {
   const envelope = overviewEnvelopeSchema.parse(raw);
-  const blocks = (raw ?? {}) as Record<string, unknown>;
-  const read = <T>(schema: z.ZodMiniType<Block<T>>, key: string): Block<T> => {
-    const parsed = schema.safeParse(blocks[key]);
-    return parsed.success ? parsed.data : mismatch<T>();
-  };
+  const read = blockReader(raw);
   const s = OVERVIEW_BLOCK_SCHEMAS;
   return {
     ...envelope,
@@ -36,5 +33,32 @@ export function parseOverview(raw: unknown): PerpsOverview {
     liquidations: read(s.liquidations, "liquidations"),
     twapFlow: read(s.twapFlow, "twapFlow"),
     revenue: read(s.revenue, "revenue"),
+  };
+}
+
+/** Reads one block of an answer by name: the block, or an unavailable one when it does not fit its schema. */
+function blockReader(raw: unknown) {
+  const blocks = (raw ?? {}) as Record<string, unknown>;
+  return <T>(schema: z.ZodMiniType<Block<T>>, key: string): Block<T> => {
+    const parsed = schema.safeParse(blocks[key]);
+    return parsed.success ? parsed.data : mismatch<T>();
+  };
+}
+
+/** Reads the `data` of a `GET /perps/liquidations` answer, a block at a time like `parseOverview`. */
+export function parseLiquidations(raw: unknown): PerpsLiquidations {
+  const envelope = liquidationsEnvelopeSchema.parse(raw);
+  const read = blockReader(raw);
+  const s = LIQUIDATIONS_BLOCK_SCHEMAS;
+  return {
+    ...envelope,
+    totals: read(s.totals, "totals"),
+    sides: read(s.sides, "sides"),
+    byMarket: read(s.byMarket, "byMarket"),
+    classes: read(s.classes, "classes"),
+    top: read(s.top, "top"),
+    cascades: read(s.cascades, "cascades"),
+    chart: read(s.chart, "chart"),
+    quality: read(s.quality, "quality"),
   };
 }

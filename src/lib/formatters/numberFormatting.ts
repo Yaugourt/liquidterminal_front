@@ -566,3 +566,14 @@ export function formatCount(n: number | null | undefined, opts: { fallback?: str
   if (n == null || !Number.isFinite(n)) return fallback;
   return groupDigits(Math.round(n), 0);
 }
+
+/**
+ * A multiple of a reference: `18.7x`, 1 decimal, none from 100 (`112x`). Empty when either side is missing or
+ * the reference is 0 (a multiple of nothing is not a figure).
+ */
+export function formatMultiple(value: number | null | undefined, reference: number | null | undefined, opts: { fallback?: string } = {}): string {
+  const { fallback = '' } = opts;
+  if (value == null || reference == null || !Number.isFinite(value) || !Number.isFinite(reference) || reference === 0) return fallback;
+  const multiple = value / reference;
+  return `${groupDigits(multiple, Math.abs(multiple) >= 100 ? 0 : 1)}x`;
+}

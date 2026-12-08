@@ -13,7 +13,8 @@ import { doorToTab, marketText } from "../../shared/labels";
 import { MarketTip } from "../../shared/MarketTip";
 import { marketColumns, type MarketMeasure } from "../../shared/market-columns";
 import { priceLine } from "../series";
-import { useBlockPanel, type OverviewRead } from "../useBlockPanel";
+import { useBlockPanel } from "../../shared/useBlockPanel";
+import type { OverviewRead } from "../useBlockPanel";
 
 const EXPECTED: readonly SourceId[] = ["hyperliquid", "hypedexer"];
 const pick = (overview: PerpsOverview) => overview.largest;
