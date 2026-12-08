@@ -86,14 +86,12 @@ export function LeaderboardPanel({ read, selection, onSelect }: { read: Leaderbo
       }
       legend={
         figures && (
-          <Legend
-            items={[
-              { label: "Cohort: the wallet is one of the top traders the page follows" },
-              { label: "Net result: realized result minus fees" },
-              // The two columns it speaks of are not in a Capture, so the note is not either.
-              { label: "Unrealized and Account are of the moment the ranking was made", captureHide: true },
-            ]}
-          />
+          <Legend>
+            <span>Cohort: the wallet is one of the top traders the page follows</span>
+            <span>Net result: realized result minus fees</span>
+            {/* The two columns it speaks of are not in a Capture, so the note is not either. A plain span, not a legend item, so it wraps on a phone. */}
+            <span data-capture-hide>Unrealized and Account are of the moment the ranking was made</span>
+          </Legend>
         )
       }
       skeletonSize={10}
