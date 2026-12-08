@@ -65,6 +65,9 @@ const cases = [
   ["price 6962.1", f.formatMarketPrice(6962.1), "6,962.10"],
   ["count", f.formatCount(35662), "35,662"],
   ["count absent", f.formatCount(undefined), ""],
+  ["ratio", f.formatRatio(1.8837), "1.88x"],
+  ["ratio grouped", f.formatRatio(1234.5), "1,234.50x"],
+  ["ratio absent", f.formatRatio(null), ""],
 ];
 let failed = 0;
 for (const [name, got, want] of cases) {

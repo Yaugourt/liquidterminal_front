@@ -642,6 +642,7 @@ Formats of the data panels (rebuilt pages, `socle/`), fixed to en-US whatever th
 - `formatFundingYear(hourlyRate)`: the hourly rate times 8,760, signed, one decimal (`+11.0%`). `formatBasisPoints(ratio, { decimals?, signed? })`: `+34.6` (premium) or `0.11` (cost, `signed: false`).
 - `formatMarketPrice(n)`: no currency sign, thousands grouped; 0 decimals from 10,000 (`58,004`), 2 from 100 (`128.54`), 3 from 1 (`25.313`), 5 below 1 (`0.28248`).
 - `formatCount(n)`: an integer with grouped thousands (`15,892`).
+- `formatRatio(ratio)`: a ratio already worked out, 2 decimals (`1.88x`, volume over open interest); `formatMultiple(value, reference)` divides two amounts and keeps 1 decimal.
 
 `scripts/check-formats.mjs` runs the 30 cases of these formats (`node scripts/check-formats.mjs`, Node 22+): the repo has no test runner, this is the check.
 

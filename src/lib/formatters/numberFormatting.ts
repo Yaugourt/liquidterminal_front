@@ -580,6 +580,16 @@ export function formatCount(n: number | null | undefined, opts: { fallback?: str
 }
 
 /**
+ * A ratio of two amounts that the screen already worked out (24 h volume over open interest): `1.88x`, 2 decimals,
+ * grouped. Empty when the ratio is absent. (`formatMultiple` divides two amounts itself and keeps 1 decimal.)
+ */
+export function formatRatio(ratio: number | null | undefined, opts: { fallback?: string } = {}): string {
+  const { fallback = '' } = opts;
+  if (ratio == null || !Number.isFinite(ratio)) return fallback;
+  return `${groupDigits(ratio, 2)}x`;
+}
+
+/**
  * A multiple of a reference: `18.7x`, 1 decimal, none from 100 (`112x`). Empty when either side is missing or
  * the reference is 0 (a multiple of nothing is not a figure).
  */

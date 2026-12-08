@@ -19,6 +19,12 @@ export interface LineChartProps {
   label: string;
   /** Height of the box in px. */
   height?: number;
+  /**
+   * `zero` (default): zero is always inside the scale, the side of a funding rate is the first thing the line says.
+   * `fit`: the scale is the window's own lowest and highest value, for a level that never crosses zero (open
+   * interest): a line that moves a few percent would otherwise be flat. The caller says it is fitted (its legend).
+   */
+  scale?: "zero" | "fit";
 }
 
 const TOP = 12;
@@ -32,7 +38,7 @@ const BOTTOM = 24;
  * only the axis. The tip follows the pointer along the slots; the arrow keys, Home and End move a cursor when
  * the chart has the focus.
  */
-export function LineChart({ values, marks, formatValue, tip, describe, label, height = 220 }: LineChartProps) {
+export function LineChart({ values, marks, formatValue, tip, describe, label, height = 220, scale = "zero" }: LineChartProps) {
   const [boxRef, width] = useMeasuredWidth<HTMLDivElement>();
   const [cursor, setCursor] = useState<number | null>(null);
   const [anchor, setAnchor] = useState<TipAnchor | null>(null);
@@ -40,10 +46,10 @@ export function LineChart({ values, marks, formatValue, tip, describe, label, he
 
   const count = values.length;
   const real = values.filter((value): value is number => value !== null);
-  // Zero is always inside the scale: the side of a funding rate is the first thing the line says.
-  let low = Math.min(0, ...real);
-  let high = Math.max(0, ...real);
-  if (high === low) high = low + 1;
+  let low = Math.min(...(scale === "zero" ? [0] : []), ...real);
+  let high = Math.max(...(scale === "zero" ? [0] : []), ...real);
+  if (real.length === 0) [low, high] = [0, 1];
+  else if (high === low) high = low + (scale === "zero" ? 1 : Math.abs(low) * 0.01 || 1);
   const pad = (high - low) * 0.06;
   low -= pad;
   high += pad;
