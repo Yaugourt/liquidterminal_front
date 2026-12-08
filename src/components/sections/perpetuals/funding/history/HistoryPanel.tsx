@@ -8,7 +8,7 @@ import { PanelSegment } from "@/components/socle/PanelSegment";
 import { TipFigure, TipLine, TipTitle } from "@/components/socle/RowTip";
 import { LineChart } from "@/components/socle/charts/LineChart";
 import { formatCount, formatFunding, formatFundingYear, formatFundingYearPercent, formatPct, formatShare } from "@/lib/formatters/numberFormatting";
-import { usePerpsFundingHistory, type FundingHistoryDays, type FundingHourlySeries, type PerpsFundingHistory } from "@/services/perps";
+import { UNKNOWN_MARKET_REASON, usePerpsFundingHistory, type FundingHistoryDays, type FundingHourlySeries, type PerpsFundingHistory } from "@/services/perps";
 import { useBlockPanel } from "../../shared/useBlockPanel";
 import { useReadState } from "../../shared/read";
 import { heatBasisWords, HISTORY_WINDOWS, historyFigures, historyMarks } from "../heat-model";
@@ -49,7 +49,7 @@ export function HistoryPanel({ market }: { market: string }) {
   const state = useBlockPanel(read, pick, { expected: SOURCES, isEmpty });
   const series = matched?.series.data ?? null;
   const warming = matched !== null && matched.series.status === "unavailable" && historyIsWarming(matched.series.reasons);
-  const unknown = hook.error !== null && (hook.error as { status?: number }).status === 404;
+  const unknown = matched !== null && matched.series.reasons.includes(UNKNOWN_MARKET_REASON);
   const figures = useMemo(() => (series ? historyFigures(series) : null), [series]);
   const marks = useMemo(() => (figures ? axisLabels(historyMarks(figures.times, days)) : []), [figures, days]);
   const words = heatBasisWords(figures?.basis ?? null);
@@ -90,7 +90,7 @@ export function HistoryPanel({ market }: { market: string }) {
       skeleton="block"
       reserveHeight={300}
       {...state}
-      status={unknown && state.status === "error" ? "empty" : warming ? "empty" : state.status}
+      status={unknown || warming ? "empty" : state.status}
     >
       {figures && (
         <LineChart

@@ -1,3 +1,4 @@
+import { isAxiosError } from "axios";
 import { get } from "@/services/api/axios-config";
 import { ENDPOINTS } from "@/services/api/constants";
 import type { StandardError } from "@/services/api/types";
@@ -7,6 +8,9 @@ import type { PerpsFunding } from "./funding-types";
 import type { FundingHeatDays, FundingHistoryDays, PerpsFundingHeat, PerpsFundingHistory } from "./funding-history-types";
 import type { PerpsLiquidations, PerpsLiquidationsParams } from "./liquidations-types";
 import { marketsResponseSchema, perpsSeriesSchema, type MarketsResponse, type PerpsMarketsParams, type PerpsOverview, type PerpsSeries } from "./types";
+
+/** The reason a history block carries when the backend does not know the market (its 404). */
+export const UNKNOWN_MARKET_REASON = "PERPS_MARKET_UNKNOWN";
 
 /** The standard envelope of the backend: `{ success: true, data }`. */
 interface Envelope {
@@ -121,7 +125,13 @@ export const fetchPerpsFundingHeat = async (days: FundingHeatDays = 14, signal?:
  */
 export const fetchPerpsFundingHistory = async (market: string, days: FundingHistoryDays, signal?: AbortSignal): Promise<PerpsFundingHistory> => {
   return withErrorHandling(async () => {
-    const response = await get<Envelope>(`${ENDPOINTS.PERPS_FUNDING_HISTORY}?market=${encodeURIComponent(market)}&days=${days}`, undefined, { signal });
-    return parseFundingHistory(response.data);
+    try {
+      const response = await get<Envelope>(`${ENDPOINTS.PERPS_FUNDING_HISTORY}?market=${encodeURIComponent(market)}&days=${days}`, undefined, { signal });
+      return parseFundingHistory(response.data);
+    } catch (error) {
+      // The backend answers 404 for a market that is not in its list: that is an answer ("not in the list"), not a failure to retry.
+      if (!isAxiosError(error) || error.response?.status !== 404) throw error;
+      return parseFundingHistory({ updatedAt: Date.now(), market, days, series: { status: "unavailable", readAt: null, source: [], reasons: [UNKNOWN_MARKET_REASON], data: null } });
+    }
   }, "fetching the perpetual funding history");
 };
