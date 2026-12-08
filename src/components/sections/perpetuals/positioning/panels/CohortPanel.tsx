@@ -37,7 +37,7 @@ export function CohortPanel({ read }: { read: PositioningRead }) {
     const max = Math.max(1, ...rows.map((row) => row.volume24hUsd ?? 0));
     return [
       { id: "wallet", header: "Wallet", width: "max-content", sortValue: (row) => row.address, cell: (row) => <Wallet address={row.address} /> },
-      { id: "picked", header: "Picked by", width: "auto", sortValue: (row) => pickedByWords(row.pickedBy), cell: (row) => pickedByWords(row.pickedBy) },
+      { id: "picked", header: "Picked by", width: "max-content", sortValue: (row) => pickedByWords(row.pickedBy), cell: (row) => pickedByWords(row.pickedBy) },
       { id: "volume", header: "Volume 24h", width: "auto", numeric: true, sortValue: (row) => row.volume24hUsd, cell: (row) => formatUsdFigure(row.volume24hUsd) },
       { id: "bar", header: "", width: "minmax(48px,1.4fr)", captureHide: true, cell: (row) => <BarCell segments={[{ value: row.volume24hUsd ?? 0, tone: "native" }]} max={max} /> },
       { id: "pnl", header: "Result 24h", width: "auto", numeric: true, sortValue: (row) => row.pnl24hUsd, cell: (row) => resultCell(row.pnl24hUsd) },
