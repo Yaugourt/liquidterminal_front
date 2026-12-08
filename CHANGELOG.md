@@ -22,6 +22,7 @@ How to use it: every pull request whose change is visible to a user adds one lin
 - A "Skip to content" link at the start of every page, and the phone menu now closes with the Escape key.
 - Perpetuals, Markets tab (still a preview, not in the menu): every tradable perpetual market in one table you can sort, search and filter by perimeter, DEX and category, with the day's price moves, the markets at their open interest cap, volume by category and by maximum leverage, and the same page as a Report.
 - Perpetuals, Liquidations tab (still a preview, not in the menu): how much was liquidated over 1 hour to 30 days, native or HIP-3, with the timeline and its busiest periods, every market, the size classes, the largest liquidations with a link to the wallet, the busiest minutes, and the same page as a Report.
+- Perpetuals, Funding tab (still a preview, not in the menu): the typical funding rate and who pays, the highest and lowest markets, the dollars that move each day, funding by DEX and category, the average by market over 1, 7 and 30 days, the markets that changed side and the same asset on several DEXs, with the same page as a Report.
 
 ### Removed
 
