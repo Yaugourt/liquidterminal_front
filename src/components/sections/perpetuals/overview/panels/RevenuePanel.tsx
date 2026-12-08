@@ -10,7 +10,8 @@ import type { SourceId } from "@/components/socle/sources";
 import { formatUtcDay } from "@/lib/formatters/dateFormatting";
 import { formatPct, formatUsdFigure } from "@/lib/formatters/numberFormatting";
 import type { PerpsOverview, RevenueBlock, RevenueDay } from "@/services/perps";
-import { useBlockPanel, type OverviewRead } from "../useBlockPanel";
+import { useBlockPanel } from "../../shared/useBlockPanel";
+import type { OverviewRead } from "../useBlockPanel";
 
 const EXPECTED: readonly SourceId[] = ["hypedexer", "liquidterminal"];
 const pick = (overview: PerpsOverview) => overview.revenue;

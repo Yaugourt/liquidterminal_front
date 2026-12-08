@@ -14,6 +14,8 @@ export interface StackedBucket {
   below: number;
   /** The amount on top (shorts liquidated). */
   above: number;
+  /** A bar that does not cover a whole period (cut by the window's start, or still running): drawn lighter. */
+  partial?: boolean;
 }
 
 interface StackedBarsProps {
@@ -26,20 +28,33 @@ interface StackedBarsProps {
   tip: (bucket: StackedBucket) => ReactNode;
   /** Tone of the bottom and the top parts. */
   tones?: { below: "down" | "up"; above: "down" | "up" };
+  /**
+   * The mark on the time axis under a bar: the label of a bar that carries one, `null` for the others. Default:
+   * every 6 hours on the hour (the day at midnight), which suits a 24 hour window; a shorter or longer window
+   * gives its own marks.
+   */
+  axisLabel?: (startMs: number) => string | null;
 }
 
 const TOP = 24;
 const BOTTOM = 24;
 
+/** The marks of a 24 hour axis: the time every 6 hours, the day at midnight. */
+export function sixHourMarks(startMs: number): string | null {
+  const d = new Date(startMs);
+  if (d.getUTCMinutes() !== 0 || d.getUTCHours() % 6 !== 0) return null;
+  return d.getUTCHours() === 0 ? formatUtcDay(startMs) : formatUtcClock(startMs);
+}
+
 /**
  * The stacked histogram of a series in time with two sides (the liquidations
  * of the last 24 hours, longs and shorts): one scale from zero to the tallest
  * bar, which carries its value; grid values sit above their lines; the time
- * axis marks every 6 hours. Drawn at the real pixel size of its box. The tip
+ * axis marks every 6 hours unless `axisLabel` says otherwise. Drawn at the real pixel size of its box. The tip
  * follows the pointer along the bars. A bar of zero is not drawn; an empty
  * period is empty, never a flat line.
  */
-export function StackedBars({ buckets, height = 220, label, tip, tones = { below: "down", above: "up" } }: StackedBarsProps) {
+export function StackedBars({ buckets, height = 220, label, tip, tones = { below: "down", above: "up" }, axisLabel = sixHourMarks }: StackedBarsProps) {
   const [boxRef, width] = useMeasuredWidth<HTMLDivElement>();
   const [anchor, setAnchor] = useState<(TipAnchor & { index: number }) | null>(null);
 
@@ -85,8 +100,8 @@ export function StackedBars({ buckets, height = 220, label, tip, tones = { below
             const aboveTop = bucket.above > 0 ? Math.min(y(bucket.below + bucket.above), belowTop - 1) : belowTop;
             return (
               <g key={bucket.t}>
-                {bucket.below > 0 && <rect x={x} y={belowTop} width={barWidth} height={base - belowTop} className={`${fill(tones.below)} socle-grow-y`} />}
-                {bucket.above > 0 && <rect x={x} y={aboveTop} width={barWidth} height={belowTop - aboveTop} className={`${fill(tones.above)} socle-grow-y`} />}
+                {bucket.below > 0 && <rect x={x} y={belowTop} width={barWidth} height={base - belowTop} fillOpacity={bucket.partial ? 0.5 : undefined} className={`${fill(tones.below)} socle-grow-y`} />}
+                {bucket.above > 0 && <rect x={x} y={aboveTop} width={barWidth} height={belowTop - aboveTop} fillOpacity={bucket.partial ? 0.5 : undefined} className={`${fill(tones.above)} socle-grow-y`} />}
               </g>
             );
           })}
@@ -102,14 +117,14 @@ export function StackedBars({ buckets, height = 220, label, tip, tones = { below
             {formatUsdFigure(max)}
           </text>
           {buckets.map((bucket, index) => {
-            const d = new Date(bucket.t);
-            if (d.getUTCMinutes() !== 0 || d.getUTCHours() % 6 !== 0) return null;
+            const mark = axisLabel(bucket.t);
+            if (mark === null) return null;
             const x = index * step;
             return (
               <g key={`x${bucket.t}`}>
                 <line x1={x} x2={x} y1={y(0)} y2={y(0) + 4} className="stroke-border-strong" strokeWidth={1} />
                 <text x={Math.min(Math.max(x, 22), width - 22)} y={height - 6} textAnchor="middle" className="mono fill-text-secondary text-[12px]">
-                  {d.getUTCHours() === 0 ? formatUtcDay(bucket.t) : formatUtcClock(bucket.t)}
+                  {mark}
                 </text>
               </g>
             );

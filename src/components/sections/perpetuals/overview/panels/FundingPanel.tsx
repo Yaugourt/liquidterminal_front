@@ -14,7 +14,8 @@ import { formatBasisPoints, formatFundingYearPercent, formatPct, formatUsdAxis, 
 import type { FundingBlock, MarketRow, PerpsOverview, PerpsSeries } from "@/services/perps";
 import { doorToTab, marketHref, marketText } from "../../shared/labels";
 import { fundingLine } from "../series";
-import { useBlockPanel, type OverviewRead } from "../useBlockPanel";
+import { useBlockPanel } from "../../shared/useBlockPanel";
+import type { OverviewRead } from "../useBlockPanel";
 
 const EXPECTED: readonly SourceId[] = ["hyperliquid"];
 const pick = (overview: PerpsOverview) => overview.funding;

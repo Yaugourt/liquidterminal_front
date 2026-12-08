@@ -6,7 +6,8 @@ import type { SourceId } from "@/components/socle/sources";
 import { formatCount, formatShare, formatUsdFigure } from "@/lib/formatters/numberFormatting";
 import type { PerpsOverview, Ribbon as RibbonData } from "@/services/perps";
 import { doorToTab } from "../../shared/labels";
-import { useBlockPanel, type OverviewRead } from "../useBlockPanel";
+import { useBlockPanel } from "../../shared/useBlockPanel";
+import type { OverviewRead } from "../useBlockPanel";
 
 const EXPECTED: readonly SourceId[] = ["hyperliquid", "liquidterminal", "hypedexer"];
 const pick = (overview: PerpsOverview) => overview.ribbon;

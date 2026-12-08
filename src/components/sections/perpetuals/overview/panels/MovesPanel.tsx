@@ -14,7 +14,8 @@ import { changeCell, directionTone } from "../../shared/cells";
 import { doorToTab, marketHref, marketText } from "../../shared/labels";
 import { MoveTip } from "../../shared/MarketTip";
 import { priceLine } from "../series";
-import { useBlockPanel, type OverviewRead } from "../useBlockPanel";
+import { useBlockPanel } from "../../shared/useBlockPanel";
+import type { OverviewRead } from "../useBlockPanel";
 
 const EXPECTED: readonly SourceId[] = ["hyperliquid"];
 const pick = (overview: PerpsOverview) => overview.moves;
