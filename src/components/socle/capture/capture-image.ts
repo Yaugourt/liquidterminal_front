@@ -176,7 +176,7 @@ const CAPTURE_CSS = `
 [data-capture-frame] [data-ribbon]>*{padding:6px 22px 8px!important}
 [data-capture-frame] [data-ribbon]>:first-child,[data-capture-frame] [data-ribbon][data-cells="5"]>:nth-child(3n+1),[data-capture-frame] [data-ribbon][data-cells="6"]>:nth-child(3n+1){padding-left:0!important}
 [data-capture-frame] [data-ribbon][data-cells="5"]>:nth-child(n+4),[data-capture-frame] [data-ribbon][data-cells="6"]>:nth-child(n+4){border-top:1px solid rgb(var(--border-subtle))!important}
-[data-capture-frame] [data-panel-body]{padding-top:8px!important;padding-bottom:0!important}
+[data-capture-frame] [data-panel-body]:not([data-flush]){padding-top:8px!important;padding-bottom:0!important}
 [data-capture-frame] [data-panel-legend]{padding-bottom:0!important}
 `;
 
