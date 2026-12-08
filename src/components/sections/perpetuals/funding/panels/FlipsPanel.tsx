@@ -12,7 +12,7 @@ import { formatCount, formatFundingYear, formatShare, formatUsdFigure } from "@/
 import type { FundingFlipRow, FundingFlips, PerpsFunding } from "@/services/perps";
 import { marketHref, marketText } from "../../shared/labels";
 import { basisWords, FLIP_WINDOWS, flipFigures, windowWords } from "../model";
-import { historyColumn } from "../history/HistoryDialog";
+import { historyColumn } from "../../shared/history/MarketHistory";
 import { useHistoryPanel, type FundingRead } from "../useFundingPanel";
 
 const pick = (answer: PerpsFunding) => answer.flips;

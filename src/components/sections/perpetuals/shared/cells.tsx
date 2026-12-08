@@ -1,4 +1,5 @@
-import { formatPct } from "@/lib/formatters/numberFormatting";
+import type { ReactNode } from "react";
+import { formatPct, formatShare } from "@/lib/formatters/numberFormatting";
 
 /** The direction of a price move, for the colour of its figure. */
 export const directionTone = (value: number | null) => (value === null ? undefined : value > 0 ? ("up" as const) : value < 0 ? ("down" as const) : undefined);
@@ -14,3 +15,9 @@ export const changeCell = (value: number | null) => {
 export function AtCapTag() {
   return <span className="inline-flex h-5 items-center whitespace-nowrap rounded-[3px] border border-brand/35 bg-brand/10 px-1.5 font-sans text-[12px] font-medium leading-4 text-text-primary">At cap</span>;
 }
+
+/**
+ * The Cap used cell of a market table: "At cap" for a market Hyperliquid lists at its cap, otherwise the share of
+ * its cap in dollars that a HIP-3 market uses, and an empty cell for a native market (it has no cap in dollars).
+ */
+export const capUsedCell = (atCap: boolean | null, capUsedPct: number | null): ReactNode => (atCap === true ? <AtCapTag /> : capUsedPct === null ? null : formatShare(capUsedPct, 100));

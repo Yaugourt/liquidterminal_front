@@ -2,9 +2,9 @@ import type { ReactNode } from "react";
 import type { DataTableColumn } from "@/components/socle/DataTable";
 import { MarketName } from "@/components/socle/DexTag";
 import { BarCell } from "@/components/socle/RankBar";
-import { formatBasisPoints, formatFundingYearPercent, formatMarketPrice, formatShare, formatUsdFigure } from "@/lib/formatters/numberFormatting";
+import { formatBasisPoints, formatFundingYearPercent, formatMarketPrice, formatUsdFigure } from "@/lib/formatters/numberFormatting";
 import type { MarketRow } from "@/services/perps";
-import { AtCapTag, changeCell } from "./cells";
+import { capUsedCell, changeCell } from "./cells";
 import { marketHref, marketText } from "./labels";
 
 export type MarketMeasure = "volume" | "openInterest";
@@ -49,7 +49,7 @@ export function marketColumns({ measure, rows, spark, cap = true, showAtCap = fa
       numeric: true,
       // A HIP-3 market shows how much of its cap in dollars it uses; a native market has no cap in dollars, so it only says "At cap" when Hyperliquid lists it there.
       sortValue: (m) => (showAtCap && m.atCap === true ? 100 : m.capUsedPct),
-      cell: (m): ReactNode => (showAtCap && m.atCap === true ? <AtCapTag /> : m.capUsedPct === null ? null : formatShare(m.capUsedPct, 100)),
+      cell: (m): ReactNode => capUsedCell(showAtCap ? m.atCap : null, m.capUsedPct),
     });
   }
   columns.push(

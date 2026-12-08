@@ -10,7 +10,7 @@ import { BarCell } from "@/components/socle/RankBar";
 import { TipFigure, TipLine, TipTitle } from "@/components/socle/RowTip";
 import { formatCount, formatShare, formatUsdFigure } from "@/lib/formatters/numberFormatting";
 import type { MarketRow } from "@/services/perps";
-import { AtCapTag } from "../../shared/cells";
+import { capUsedCell } from "../../shared/cells";
 import { doorToTab, marketHref, marketText } from "../../shared/labels";
 import { capRows, type CapRows } from "../model";
 import { oldestOf, useMarketsPanel, type MarketsRead } from "../useMarketsPanel";
@@ -20,7 +20,7 @@ const used = (row: MarketRow) => (row.atCap === true ? 100 : (row.capUsedPct ?? 
 const COLUMNS: DataTableColumn<MarketRow>[] = [
   { id: "market", header: "Market", width: "minmax(0,1fr)", cell: (m) => <MarketName id={m.id} href={marketHref(m.id)} /> },
   { id: "bar", header: "", width: "minmax(36px,.8fr)", cell: (m) => <BarCell segments={[{ value: used(m), tone: m.dex === null ? "native" : "hip3" }]} max={100} /> },
-  { id: "used", header: "Used", width: "auto", numeric: true, cell: (m) => (m.atCap === true ? <AtCapTag /> : formatShare(m.capUsedPct, 100)) },
+  { id: "used", header: "Used", width: "auto", numeric: true, cell: (m) => capUsedCell(m.atCap, m.capUsedPct) },
   { id: "cap", header: "Cap", width: "auto", numeric: true, cell: (m) => formatUsdFigure(m.capUsd) },
 ];
 

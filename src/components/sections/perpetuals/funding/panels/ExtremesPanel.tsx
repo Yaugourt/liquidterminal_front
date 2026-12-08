@@ -9,7 +9,7 @@ import { TipFigure, TipLine, TipTitle } from "@/components/socle/RowTip";
 import { formatBasisPoints, formatCount, formatFundingYearPercent, formatPct, formatUsdAxis, formatUsdFigure } from "@/lib/formatters/numberFormatting";
 import type { FundingLists, MarketRow, PerpsFunding } from "@/services/perps";
 import { marketHref, marketText } from "../../shared/labels";
-import { historyColumn } from "../history/HistoryDialog";
+import { historyColumn } from "../../shared/history/MarketHistory";
 import { useFundingPanel, type FundingRead } from "../useFundingPanel";
 
 const pick = (answer: PerpsFunding) => answer.lists;

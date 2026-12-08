@@ -14,7 +14,7 @@ import { axisLabels, describeCell, HeatTip, hourText, paintOf } from "../heat-pa
 import { useHistoryPanel } from "../useFundingPanel";
 import { HeatScale } from "./HeatScale";
 import { useMinWidth } from "../../shared/useMinWidth";
-import { HistoryButton } from "../history/HistoryDialog";
+import { HistoryButton } from "../../shared/history/MarketHistory";
 
 export type HeatRead = ReadState<PerpsFundingHeat>;
 

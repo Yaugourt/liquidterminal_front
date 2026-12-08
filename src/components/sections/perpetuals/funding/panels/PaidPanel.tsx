@@ -11,7 +11,7 @@ import { formatShare, formatUsdFigure } from "@/lib/formatters/numberFormatting"
 import type { FundingPaid, PerpsFunding } from "@/services/perps";
 import { marketHref, marketText } from "../../shared/labels";
 import { paidFigures, paidRows, type PaidFacts } from "../model";
-import { historyColumn } from "../history/HistoryDialog";
+import { historyColumn } from "../../shared/history/MarketHistory";
 import { useFundingPanel, type FundingRead } from "../useFundingPanel";
 
 /** Rows the table shows before "Show all": the ten markets that move the most. */
