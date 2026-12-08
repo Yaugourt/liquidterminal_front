@@ -15,9 +15,6 @@ const pick = (answer: PerpsPositioning) => answer.history;
 // A series with no hour at all in the window (a table that has no row yet) has nothing to draw.
 const isEmpty = (data: PositioningSeries) => data.coverage.present === 0;
 
-/** Taller than a coin window's line to take up some of the height the Net positions panel beside it sets; any taller and its Capture no longer fits. */
-const HISTORY_CHART_HEIGHT = 260;
-
 /**
  * The net bias of the cohort over a window: its long share hour by hour (or its net exposure in dollars), the
  * change, the highest and the lowest hour. The window switch re-reads the whole answer; `read` is already matched
@@ -70,7 +67,7 @@ export function HistoryPanel({ read, hours, onHours }: { read: PositioningRead; 
       {...state}
       status={warming ? "empty" : state.status}
     >
-      {figures && <HistoryChart figures={figures} hours={hours} subject={noun} height={HISTORY_CHART_HEIGHT} />}
+      {figures && <HistoryChart figures={figures} hours={hours} subject={noun} />}
     </Panel>
   );
 }

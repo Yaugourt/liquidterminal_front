@@ -41,17 +41,16 @@ const axisText = (metric: HistoryMetric, value: number) => {
 /**
  * The line of a history: hourly values with holes left as holes. The long share is drawn around the even book
  * (the dotted line, when the line crosses it); the net exposure around zero. The scale is fitted to the window and
- * the legend of the panel says so. `height` is taller in the page's panel, which sits next to the longer Net positions
- * panel, than in a coin's window. `subject` is what the line is about, in the words of the accessible name.
+ * the legend of the panel says so. `subject` is what the line is about, in the words of the accessible name.
  */
-export function HistoryChart({ figures, hours, subject, height = 220 }: { figures: HistoryFigures; hours: PositioningHours; subject: string; height?: number }) {
+export function HistoryChart({ figures, hours, subject }: { figures: HistoryFigures; hours: PositioningHours; subject: string }) {
   const marks = useMemo(() => historyMarks(figures.times, hours).map((mark) => ({ index: mark.index, label: mark.clock ? formatUtcClock(mark.time) : formatUtcDay(mark.time) })), [figures.times, hours]);
   const net = figures.metric === "net";
   return (
     <LineChart
       values={figures.values}
       marks={marks}
-      height={height}
+      height={220}
       scale="fit"
       formatValue={(value) => axisText(figures.metric, value)}
       label={`${net ? "Net exposure" : "Long share"} of ${subject}, hourly, over ${windowWords(hours)}`}
