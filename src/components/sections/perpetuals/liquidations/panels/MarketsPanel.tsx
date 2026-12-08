@@ -11,7 +11,7 @@ import { TipFigure, TipLine, TipTitle } from "@/components/socle/RowTip";
 import { formatCount, formatPct, formatShare, formatUsdFigure } from "@/lib/formatters/numberFormatting";
 import type { LiquidationByMarket, PerpsLiquidations } from "@/services/perps";
 import { marketHref, marketText } from "../../shared/labels";
-import { marketRows, marketTotals, windowTitle, type MarketFacts } from "../model";
+import { marketRows, marketTotals, smallShare, windowTitle, type MarketFacts } from "../model";
 import { useLiquidationsPanel } from "../useLiquidationsPanel";
 import type { LiquidationsRead } from "../useLiquidationsRead";
 
@@ -20,9 +20,6 @@ const PAGE_SIZE = 50;
 
 const pick = (answer: PerpsLiquidations) => answer.byMarket;
 const isEmpty = (data: LiquidationByMarket) => data.rows.length === 0;
-
-/** The part of the amount as a figure with one decimal, and `<0.1%` for a part that exists but rounds to nothing. */
-const part = (value: number | null) => (value === null ? "" : value > 0 && value < 0.0005 ? "<0.1%" : formatShare(value, 1, { decimals: 1 }));
 
 function MarketTip({ row }: { row: MarketFacts }) {
   return (
@@ -54,11 +51,11 @@ export function MarketsPanel({ read }: { read: LiquidationsRead }) {
   const max = Math.max(1, ...rows.map((row) => row.usd));
   const columns = useMemo<DataTableColumn<MarketFacts>[]>(
     () => [
-      { id: "market", header: "Market", width: "minmax(104px,1.1fr)", sortValue: (row) => marketText(row.market), cell: (row) => <MarketName id={row.market} href={marketHref(row.market)} /> },
+      { id: "market", header: "Market", width: "minmax(80px,1fr)", sortValue: (row) => marketText(row.market), cell: (row) => <MarketName id={row.market} href={marketHref(row.market)} /> },
       {
         id: "bar",
         header: "",
-        width: "minmax(56px,2fr)",
+        width: "minmax(24px,1.4fr)",
         cell: (row) => (
           <BarCell
             segments={[
@@ -70,7 +67,7 @@ export function MarketsPanel({ read }: { read: LiquidationsRead }) {
         ),
       },
       { id: "usd", header: "Liquidated", width: "auto", numeric: true, sortValue: (row) => row.usd, cell: (row) => formatUsdFigure(row.usd) },
-      { id: "share", header: "Share", width: "auto", numeric: true, sortValue: (row) => row.share, cell: (row) => part(row.share) },
+      { id: "share", header: "Share", width: "auto", numeric: true, sortValue: (row) => row.share, cell: (row) => smallShare(row.share) },
       { id: "events", header: "Events", width: "auto", numeric: true, sortValue: (row) => row.events, cell: (row) => formatCount(row.events) },
       { id: "longs", header: "Longs", width: "auto", numeric: true, sortValue: (row) => row.longShare, cell: (row) => formatShare(row.longShare, 1) },
       { id: "largest", captureHide: true, header: "Largest", width: "auto", numeric: true, sortValue: (row) => row.largestUsd, cell: (row) => formatUsdFigure(row.largestUsd) },
@@ -90,9 +87,9 @@ export function MarketsPanel({ read }: { read: LiquidationsRead }) {
       figures={
         block && (
           <Figures>
-            <Figure label="Top market" value={formatShare(lead?.share ?? null, 1, { decimals: 1 })} sub={lead ? marketText(lead.market) : undefined} />
+            <Figure label="Top market" value={smallShare(lead?.share)} sub={lead ? marketText(lead.market) : undefined} />
             <Figure label="Markets" value={formatCount(totals.markets)} sub={`${formatCount(totals.native)} native · ${formatCount(totals.hip3)} HIP-3`} size="sm" />
-            <Figure label="HIP-3" value={formatUsdFigure(totals.hip3Usd)} sub={totals.hip3Share === null ? undefined : formatShare(totals.hip3Share, 1, { decimals: 1 })} size="sm" />
+            <Figure label="HIP-3" value={formatUsdFigure(totals.hip3Usd)} sub={totals.hip3Share === null ? undefined : smallShare(totals.hip3Share)} size="sm" />
           </Figures>
         )
       }

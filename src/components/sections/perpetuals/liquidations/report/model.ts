@@ -130,7 +130,7 @@ export function buildLiquidationsReport(answer: PerpsLiquidations, facts: Liquid
 
   if (ribbon && ribbon.events > 0) {
     const sidePart = ribbon.long && ribbon.short ? `: ${usd(ribbon.long.usd)} on longs (${share(ribbon.long.usd, ribbon.volumeUsd)}) and ${usd(ribbon.short.usd)} on shorts (${share(ribbon.short.usd, ribbon.volumeUsd)})` : "";
-    const noSide = ribbon.noSide && ribbon.noSide.count > 0 ? `; ${count(ribbon.noSide.count)} ${plural(ribbon.noSide.count, "event", "events")}, ${usd(ribbon.noSide.usd)}, carry no side` : "";
+    const noSide = ribbon.noSide && ribbon.noSide.count > 0 ? `; ${count(ribbon.noSide.count)} ${plural(ribbon.noSide.count, "event", "events")}, ${usd(ribbon.noSide.usd)}, ${plural(ribbon.noSide.count, "carries", "carry")} no side` : "";
     const averages = [ribbon.avgUsd !== null ? `The average event is ${usd(ribbon.avgUsd)}` : "", ribbon.long?.avgUsd != null ? `the average long ${usd(ribbon.long.avgUsd)}` : "", ribbon.short?.avgUsd != null ? `the average short ${usd(ribbon.short.avgUsd)}` : ""].filter((part) => part !== "");
     chapters.push({
       id: "totals",

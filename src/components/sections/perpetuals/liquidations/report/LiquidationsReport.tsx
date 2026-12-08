@@ -10,15 +10,15 @@ import { RankBar } from "@/components/socle/RankBar";
 import { ReportChapter, ReportSheet } from "@/components/socle/ReportSheet";
 import { TipFigure } from "@/components/socle/RowTip";
 import { formatUtcClock, formatUtcDay } from "@/lib/formatters/dateFormatting";
-import { formatCount, formatMarketPrice, formatMultiple, formatPct, formatShare, formatUsdFigure } from "@/lib/formatters/numberFormatting";
+import { formatCount, formatMarketPrice, formatMultiple, formatPct, formatShare, formatUsdAxis, formatUsdFigure } from "@/lib/formatters/numberFormatting";
 import type { PerpsLiquidations } from "@/services/perps";
 import { createSourceList, ReportFigure, readNote, ReportTable } from "../../shared/report-parts";
-import { axisMarks, oldestRead, periodWords, stepWords, type CascadeFacts, type LargestFacts, type MarketFacts, type SizeFacts } from "../model";
+import { axisMarks, oldestRead, periodWords, smallShare, stepWords, type CascadeFacts, type LargestFacts, type MarketFacts, type SizeFacts } from "../model";
 import { buildLiquidationsReport, REPORT_FIGURE_MARKETS, REPORT_LARGEST, REPORT_MARKETS, REPORT_MINUTES, reportFacts, type ChapterText } from "./model";
 
 const usd = (value: number | null) => formatUsdFigure(value);
 const timeUtc = (ms: number) => `${formatUtcDay(ms)} ${formatUtcClock(ms)}`;
-const part = (value: number | null) => formatShare(value, 1, { decimals: 1 });
+const part = (value: number | null) => smallShare(value);
 
 const LONGS_SHORTS_LEGEND = (
   <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] leading-5 text-text-secondary">
@@ -203,7 +203,7 @@ export function LiquidationsReport({ data }: { data: PerpsLiquidations }) {
         return {
           label: label("table"),
           caption: `The busiest minutes of ${words}`,
-          note: `Minutes that liquidated at least ${usd(c.floorUsd)}; at most ${formatCount(c.rows.length)} are listed. Source ${cite("cascades", "busiest minutes")}.`,
+          note: `Minutes that liquidated at least ${formatUsdAxis(c.floorUsd)}; at most ${formatCount(c.rows.length)} are listed. Source ${cite("cascades", "busiest minutes")}.`,
           figure: <ReportTable caption="The busiest minutes" columns={columns} rows={c.rows.slice(0, REPORT_MINUTES)} rowId={(row) => String(row.startMs)} />,
         };
       }

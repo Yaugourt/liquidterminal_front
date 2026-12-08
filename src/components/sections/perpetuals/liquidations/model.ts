@@ -1,5 +1,5 @@
 import { formatUtcClock, formatUtcDay } from "@/lib/formatters/dateFormatting";
-import { formatUsdAxis } from "@/lib/formatters/numberFormatting";
+import { formatShare, formatUsdAxis } from "@/lib/formatters/numberFormatting";
 import type {
   LiquidationByMarket,
   LiquidationCascades,
@@ -469,4 +469,11 @@ export function oldestRead(answer: PerpsLiquidations): number | null {
   const blocks = [answer.totals, answer.sides, answer.byMarket, answer.classes, answer.top, answer.cascades, answer.chart, answer.quality];
   const reads = blocks.map((block) => block.readAt).filter((readAt): readAt is number => readAt !== null);
   return reads.length > 0 ? Math.min(...reads) : null;
+}
+
+/** A part of a whole at one decimal; `<0.1%` for a part that exists but rounds to nothing, empty when it cannot be worked out. */
+export function smallShare(part: number | null | undefined, whole: number | null | undefined = 1): string {
+  if (part == null || whole == null || !Number.isFinite(part) || !Number.isFinite(whole) || whole === 0) return "";
+  const share = (part / whole) * 100;
+  return part > 0 && share < 0.05 ? "<0.1%" : formatShare(part, whole, { decimals: 1 });
 }

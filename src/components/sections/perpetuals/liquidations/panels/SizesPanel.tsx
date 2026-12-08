@@ -7,9 +7,9 @@ import { Legend } from "@/components/socle/Legend";
 import { Panel } from "@/components/socle/Panel";
 import { BarCell } from "@/components/socle/RankBar";
 import { TipFigure, TipLine, TipTitle } from "@/components/socle/RowTip";
-import { formatCount, formatShare, formatUsdFigure } from "@/lib/formatters/numberFormatting";
+import { formatCount, formatUsdFigure } from "@/lib/formatters/numberFormatting";
 import type { LiquidationClasses, PerpsLiquidations } from "@/services/perps";
-import { sizes, windowTitle, type SizeFacts } from "../model";
+import { sizes, smallShare, windowTitle, type SizeFacts } from "../model";
 import { useLiquidationsPanel } from "../useLiquidationsPanel";
 import type { LiquidationsRead } from "../useLiquidationsRead";
 
@@ -27,9 +27,9 @@ export function SizesPanel({ read }: { read: LiquidationsRead }) {
       { id: "size", header: "Size", width: "minmax(0,auto)", cell: (row) => row.label },
       { id: "bar", header: "", width: "minmax(24px,1fr)", cell: (row) => <BarCell segments={[{ value: row.usd, tone: "native" }]} max={max} /> },
       { id: "events", header: "Events", width: "auto", numeric: true, cell: (row) => formatCount(row.events) },
-      { id: "eventShare", header: "% events", width: "auto", numeric: true, cell: (row) => formatShare(row.eventShare, 1, { decimals: 1 }) },
+      { id: "eventShare", header: "% events", width: "auto", numeric: true, cell: (row) => smallShare(row.eventShare) },
       { id: "usd", header: "Amount", width: "auto", numeric: true, cell: (row) => formatUsdFigure(row.usd) },
-      { id: "usdShare", header: "% amount", width: "auto", numeric: true, cell: (row) => formatShare(row.usdShare, 1, { decimals: 1 }) },
+      { id: "usdShare", header: "% amount", width: "auto", numeric: true, cell: (row) => smallShare(row.usdShare) },
     ],
     [max]
   );
@@ -47,8 +47,8 @@ export function SizesPanel({ read }: { read: LiquidationsRead }) {
       figures={
         facts && (
           <Figures>
-            <Figure label="Most events" value={facts.mostEvents?.label ?? ""} sub={facts.mostEvents ? `${formatShare(facts.mostEvents.eventShare, 1, { decimals: 1 })} of events` : undefined} word />
-            <Figure label="Most dollars" value={facts.mostUsd?.label ?? ""} sub={facts.mostUsd ? `${formatShare(facts.mostUsd.usdShare, 1, { decimals: 1 })} of the amount` : undefined} size="sm" word />
+            <Figure label="Most events" value={facts.mostEvents?.label ?? ""} sub={facts.mostEvents ? `${smallShare(facts.mostEvents.eventShare)} of events` : undefined} word />
+            <Figure label="Most dollars" value={facts.mostUsd?.label ?? ""} sub={facts.mostUsd ? `${smallShare(facts.mostUsd.usdShare)} of the amount` : undefined} size="sm" word />
             <Figure label="Largest" value={formatUsdFigure(facts.largestUsd)} sub="single event" size="sm" />
           </Figures>
         )

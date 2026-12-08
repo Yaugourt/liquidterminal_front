@@ -104,7 +104,7 @@ export function RibbonPanel({ read, params, onChange }: { read: LiquidationsRead
                     { label: "Time", value: `${formatUtcDay(figures.largestEvent.timeMs)} ${formatUtcClock(figures.largestEvent.timeMs)}` },
                   ]
                 : []),
-              { label: "Of the total", value: share(figures.largestShare) },
+              { label: "Of the total", value: formatShare(figures.largestShare, 1, { decimals: 1 }) },
             ]}
           />
           <RibbonCell
