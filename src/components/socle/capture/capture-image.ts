@@ -29,6 +29,13 @@ const MIN_TABLE_ROWS = 3;
 const MAX_SCALE = 1.8;
 /** Row height of a table inside the image, in laid-out px (scaled up with the content). */
 const CAPTURE_ROW_HEIGHT = 20;
+/** Side margins of the frame, in px: the content zone is the frame minus both. */
+const FRAME_PADDING_X = 48;
+/**
+ * Widest a chart can be drawn in the image: the zone's width at the smallest scale. A chart is drawn at the pixel
+ * width of its box, so one wider than this could never keep its 12 px text at 14 px in the image.
+ */
+const MAX_CHART_WIDTH = Math.floor((CAPTURE_WIDTH - 2 * FRAME_PADDING_X) / MIN_SCALE);
 
 export interface CaptureRequest {
   /** Id of the `Panel` section element on the page. */
@@ -160,7 +167,8 @@ function collectCss(): Promise<string> {
 
 /**
  * Rules of the image only. The ribbon is drawn 3 + 2 (DS section 10): five cells in a row would be
- * 220 px wide each, too tight for their two lines at this size.
+ * 220 px wide each, too tight for their two lines at this size. The body and the legend give back the
+ * bottom padding they have on screen: the frame has its own margins, and the 14 px floor leaves little height.
  */
 const CAPTURE_CSS = `
 [data-capture-frame] [data-ribbon][data-cells="5"],[data-capture-frame] [data-ribbon][data-cells="6"]{grid-template-columns:repeat(3,minmax(0,1fr))!important}
@@ -168,6 +176,8 @@ const CAPTURE_CSS = `
 [data-capture-frame] [data-ribbon]>*{padding:6px 22px 8px!important}
 [data-capture-frame] [data-ribbon]>:first-child,[data-capture-frame] [data-ribbon][data-cells="5"]>:nth-child(3n+1),[data-capture-frame] [data-ribbon][data-cells="6"]>:nth-child(3n+1){padding-left:0!important}
 [data-capture-frame] [data-ribbon][data-cells="5"]>:nth-child(n+4),[data-capture-frame] [data-ribbon][data-cells="6"]>:nth-child(n+4){border-top:1px solid rgb(var(--border-subtle))!important}
+[data-capture-frame] [data-panel-body]{padding-top:8px!important;padding-bottom:0!important}
+[data-capture-frame] [data-panel-legend]{padding-bottom:0!important}
 `;
 
 /** Inline every `<img>` of a clone (the image document cannot reach the network), dropping the ones that cannot be read. */
@@ -207,10 +217,42 @@ function prepareTable(table: HTMLElement): void {
   table.style.minWidth = "0";
 }
 
+const nextFrame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+
+/**
+ * Narrows the charts of the live panel that are wider than the image can hold, and runs `read` once they have
+ * redrawn at the new width (a chart measures its own box). The width is given back afterwards, so the screen
+ * is as it was. The dialog covers the panel while this happens.
+ */
+async function withNarrowCharts<T>(panel: HTMLElement, read: () => Promise<T>): Promise<T> {
+  const wide = Array.from(panel.querySelectorAll<HTMLElement>("[data-chart]")).filter((box) => box.clientWidth > MAX_CHART_WIDTH);
+  const before = wide.map((box) => box.style.maxWidth);
+  wide.forEach((box) => {
+    box.style.maxWidth = `${MAX_CHART_WIDTH}px`;
+  });
+  try {
+    if (wide.length > 0) {
+      // The resize observer, then React's render, then the paint.
+      await nextFrame();
+      await nextFrame();
+      await nextFrame();
+    }
+    return await read();
+  } finally {
+    wide.forEach((box, i) => {
+      box.style.maxWidth = before[i];
+    });
+  }
+}
+
 /** The part of a panel the image shows, cloned and cleaned. Returns null when the panel is not on the page. */
 async function cloneContent(panelId: string): Promise<HTMLElement | null> {
   const panel = document.getElementById(panelId);
   if (!panel) return null;
+  return withNarrowCharts(panel, () => cloneParts(panel));
+}
+
+async function cloneParts(panel: HTMLElement): Promise<HTMLElement> {
   const holder = document.createElement("div");
   holder.setAttribute("data-capture-content", "");
   for (const selector of ["[data-panel-figures]", "[data-panel-body]", "[data-panel-legend]"]) {
@@ -260,7 +302,7 @@ const esc = (text: string) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").
 function frameHtml(req: CaptureRequest, address: string): string {
   const quiet = "color:rgb(var(--text-secondary))";
   return (
-    `<div data-capture-frame style="width:${CAPTURE_WIDTH}px;height:${CAPTURE_HEIGHT}px;box-sizing:border-box;display:flex;flex-direction:column;padding:40px 48px 32px;overflow:hidden;position:relative;background:rgb(var(--bg-base));color:rgb(var(--text-primary))">` +
+    `<div data-capture-frame style="width:${CAPTURE_WIDTH}px;height:${CAPTURE_HEIGHT}px;box-sizing:border-box;display:flex;flex-direction:column;padding:40px ${FRAME_PADDING_X}px 32px;overflow:hidden;position:relative;background:rgb(var(--bg-base));color:rgb(var(--text-primary))">` +
     `<div style="display:flex;align-items:center;gap:12px;font-size:22px;font-weight:600;line-height:36px;flex:none">${MARK_SVG}<span>Liquid Terminal</span><span style="margin-left:auto;font-size:20px;font-weight:400;${quiet}">${esc(address)}</span></div>` +
     `<div style="margin-top:28px;font-size:44px;line-height:52px;font-weight:600;letter-spacing:-0.025em;flex:none">${esc(req.title)}${req.suffix ? `<small style="font-size:28px;font-weight:400;margin-left:16px;letter-spacing:0;${quiet}">${esc(req.suffix)}</small>` : ""}</div>` +
     (req.claim ? `<div style="margin-top:8px;font-size:24px;line-height:32px;max-width:1040px;flex:none;${quiet}">${esc(req.claim)}</div>` : "") +
