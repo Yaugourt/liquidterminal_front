@@ -31,13 +31,20 @@ const columns: DataTableColumn<OiLimitRow>[] = [
   { id: "cap", header: "Cap", width: "auto", numeric: true, cell: (row) => formatUsdFigure(row.totalOiCapUsd) },
 ];
 
+/** The reason the backend gives while it does not read the DEX ceilings: a known state, not a failed read. */
+const NOT_READ = "OI_LIMITS_NOT_READ";
+
 /**
- * The open interest cap of each HIP-3 DEX against its open interest. The backend does not read the DEX ceilings
- * yet, so the block is `unavailable` and the panel shows its standard state: it is neither hidden nor filled in.
- * It draws its table from the first answer that carries rows.
+ * The open interest cap of each HIP-3 DEX against its open interest. While the backend does not read the DEX
+ * ceilings the block is `unavailable` for that one known reason: the panel is then an empty panel that says so
+ * (a Retry would promise something a new read cannot give). It is neither hidden nor filled in, and it draws its
+ * table from the first answer that carries rows.
  */
 export function LimitsPanel({ read }: { read: OiRead }) {
-  const state = useOiPanel(read, pick, { isEmpty });
+  const live = useOiPanel(read, pick, { isEmpty });
+  const limits = read.data?.limits ?? null;
+  const notRead = limits !== null && limits.status === "unavailable" && limits.reasons.includes(NOT_READ);
+  const state = notRead ? { ...live, status: "empty" as const } : live;
   const block = read.data?.limits.data ?? null;
   const most = useMemo(() => (block ? block.rows.reduce<OiLimitRow | null>((best, row) => (row.usedPct !== null && (best === null || row.usedPct > (best.usedPct ?? 0)) ? row : best), null) : null), [block]);
 
@@ -57,7 +64,7 @@ export function LimitsPanel({ read }: { read: OiRead }) {
       legend={<Legend items={[{ label: "Cap of the whole DEX" }]} />}
       skeletonSize={4}
       reserveHeight={260}
-      emptyLabel="No DEX cap"
+      emptyLabel={notRead ? "Not read yet" : "No DEX cap"}
       {...state}
     >
       {block && <DataTable caption="Open interest against the cap of each DEX" columns={columns} rows={block.rows} rowId={(row) => row.dex} rowHeight={38} />}

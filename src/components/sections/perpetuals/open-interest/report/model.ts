@@ -141,7 +141,7 @@ export function buildOiReport(answer: PerpsOi, facts: OiReportFacts): OiReportMo
       id: "history",
       subject: "History",
       part: "What moves",
-      title: `Open interest of ${scopeWords(history.scope)} (${markets}) ${figures.change === null ? "stands at" : `moved ${signed(figures.change)} over ${windowWords(history.hours)} to`} ${usd(figures.last?.value ?? null)}.`,
+      title: `Open interest of ${history.scope === "all" ? markets : `${scopeWords(history.scope)} (${markets})`} ${figures.change === null ? "stands at" : `moved ${signed(figures.change)} over ${windowWords(history.hours)} to`} ${usd(figures.last?.value ?? null)}.`,
       text:
         `The line sums the markets the hourly table has a row for each hour: ${markets}${history.coverage && !history.coverage.complete ? `, not every market with an open interest, so its last point is not the total of ${usd(ribbon?.all.oiUsd ?? null)}` : ""}. ` +
         `The highest hour was ${usd(figures.highest?.value ?? null)} and the lowest ${usd(figures.lowest?.value ?? null)}. ${figures.missingHours > 0 ? `${count(figures.missingHours)} hours of the window have no row and are left as holes.` : ""}`.trim(),
