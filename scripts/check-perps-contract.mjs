@@ -1,6 +1,7 @@
-// Parses the three answers the backend recorded (scripts/fixtures/perps/*.json, copied from the
-// API repo's tests/fixtures/perps) with the front's own copy of the contract
-// (src/services/perps/types.ts), so a drift between the two repos fails loudly.
+// Parses the answers the backend recorded (scripts/fixtures/perps/*.json: the overview, markets and series
+// ones copied from the API repo's tests/fixtures/perps, the liquidations one from the reading of 2026-12-08)
+// with the front's own copy of the contract (src/services/perps/types.ts and liquidations-types.ts), so a
+// drift between the two repos fails loudly.
 // No test runner in the repo: run it with `pnpm run check:perps-contract` (Node 22 strips types).
 import { register } from "node:module";
 import { pathToFileURL } from "node:url";
@@ -27,7 +28,8 @@ register("data:text/javascript," + encodeURIComponent(hooks));
 
 const dir = path.resolve("src/services/perps");
 const types = await import(pathToFileURL(path.join(dir, "types.ts")).href);
-const { parseOverview, CONTRACT_MISMATCH } = await import(pathToFileURL(path.join(dir, "parse.ts")).href);
+const liquidationTypes = await import(pathToFileURL(path.join(dir, "liquidations-types.ts")).href);
+const { parseOverview, parseLiquidations, CONTRACT_MISMATCH } = await import(pathToFileURL(path.join(dir, "parse.ts")).href);
 
 const fixture = (name) => JSON.parse(readFileSync(path.resolve("scripts/fixtures/perps", name), "utf8")).data;
 const failures = [];
@@ -66,6 +68,35 @@ check("markets answer fits its schema", () => types.marketsResponseSchema.parse(
 check("series answer fits its schema", () => types.perpsSeriesSchema.parse(fixture("series-response-2026-11-21.json")));
 check("overview and markets come from the same snapshot", () => {
   assert.equal(overviewRaw.seq, fixture("markets-response-2026-11-21.json").seq);
+});
+
+const liquidationsRaw = fixture("liquidations-response-2026-12-08.json");
+const liquidationBlocks = Object.keys(liquidationTypes.LIQUIDATIONS_BLOCK_SCHEMAS);
+for (const name of liquidationBlocks) {
+  check(`liquidations.${name} fits its schema`, () => liquidationTypes.LIQUIDATIONS_BLOCK_SCHEMAS[name].parse(liquidationsRaw[name]));
+}
+check("liquidations envelope", () => liquidationTypes.liquidationsEnvelopeSchema.parse(liquidationsRaw));
+check("parseLiquidations keeps every block available", () => {
+  const parsed = parseLiquidations(liquidationsRaw);
+  for (const name of liquidationBlocks) {
+    assert.notEqual(parsed[name].reasons[0], CONTRACT_MISMATCH, `${name} was replaced by a mismatch block`);
+    assert.deepEqual(parsed[name].status, liquidationsRaw[name].status, `${name} status`);
+  }
+});
+check("a liquidations block that drifts becomes unavailable, the others stay", () => {
+  const broken = { ...liquidationsRaw, totals: { ...liquidationsRaw.totals, data: { nonsense: true } } };
+  const parsed = parseLiquidations(broken);
+  assert.equal(parsed.totals.status, "unavailable");
+  assert.equal(parsed.totals.data, null);
+  assert.deepEqual(parsed.totals.reasons, [CONTRACT_MISMATCH]);
+  assert.equal(parsed.sides.status, liquidationsRaw.sides.status);
+});
+check("an unavailable liquidations block has no data and a reason", () => {
+  const gap = { ...liquidationsRaw, totals: { ...liquidationsRaw.totals, status: "partial", reasons: ["READING_MARKETS_COUNT_NOT_AVAILABLE"] }, byMarket: { status: "unavailable", readAt: null, source: [], reasons: ["READING_NOT_AVAILABLE"], data: null } };
+  const parsed = parseLiquidations(gap);
+  assert.equal(parsed.byMarket.status, "unavailable");
+  assert.equal(parsed.byMarket.data, null);
+  assert.equal(parsed.totals.status, "partial");
 });
 
 if (failures.length > 0) {
