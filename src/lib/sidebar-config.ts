@@ -141,7 +141,7 @@ export const HL_SECTIONS: NavSection[] = [
     id: 'hip3', name: 'HIP-3', href: '/market/perpdex', v2Href: '/hip3', status: 'preview', IconComponent: Hip3Icon,
     v2Tabs: [
       { label: 'Overview', href: '/hip3' },
-      { label: 'DEXs', href: '/hip3/dexs', off: true },
+      { label: 'DEXs', href: '/hip3/dexs' },
       { label: 'Auctions', href: '/hip3/auctions', off: true },
     ],
     tabs: [
