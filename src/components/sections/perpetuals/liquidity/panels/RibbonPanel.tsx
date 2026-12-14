@@ -49,11 +49,11 @@ export function RibbonPanel({ read, scope, onScope }: { read: LiquidityRead; sco
     ];
   };
 
-  const claim = figures && figures.spread.median !== null ? `Median spread ${bpText(figures.spread.median)} bp across ${formatCount(figures.withRead)} markets${figures.spread.widest ? `, widest ${marketText(figures.spread.widest.id)} at ${bpText(figures.spread.widest.row.spreadBp)} bp` : ""}.` : undefined;
-  // The cost is read for a few markets only: how many is said once, in the head, not under each cost.
+  // The cost is read for a few markets only: how many is said once, in the legend (and in the image's sentence), not under each cost.
   const priced = costed.map((size) => figures!.cost[size.value].priced);
   const pricedText = priced.length === 0 ? "" : Math.min(...priced) === Math.max(...priced) ? `${formatCount(priced[0])}` : `${formatCount(Math.min(...priced))} to ${formatCount(Math.max(...priced))}`;
-  const suffix = answer?.rows.data ? `${formatCount(answer.rows.data.withRead)} markets${pricedText ? `, cost priced for ${pricedText}` : ""}` : undefined;
+  const suffix = answer?.rows.data ? `${formatCount(answer.rows.data.withRead)} markets` : undefined;
+  const claim = figures && figures.spread.median !== null ? `Median spread ${bpText(figures.spread.median)} bp across ${formatCount(figures.withRead)} markets${figures.spread.widest ? `, widest ${marketText(figures.spread.widest.id)} at ${bpText(figures.spread.widest.row.spreadBp)} bp` : ""}${pricedText ? `, cost priced for ${pricedText}` : ""}.` : undefined;
 
   return (
     <Panel
@@ -76,6 +76,7 @@ export function RibbonPanel({ read, scope, onScope }: { read: LiquidityRead; sco
                 ...(figures.depth.deepest ? [{ label: `Deepest: ${marketText(figures.depth.deepest.id)}, ${formatUsdFigure(figures.depth.deepest.row.bands[figures.depth.band].totalUsd)}` }] : []),
                 { label: figures.depth.exact ? "Depth: both sides" : "Depth: both sides, at least" },
                 { label: "Spread and cost: median of the markets, in bp" },
+                ...(pricedText ? [{ label: `Cost priced for ${pricedText} markets` }] : []),
               ]}
             />
           </>
