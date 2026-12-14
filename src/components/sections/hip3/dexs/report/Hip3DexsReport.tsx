@@ -85,10 +85,10 @@ export function Hip3DexsReport({ data, onRetry }: { data: Hip3Dexs; onRetry: () 
           caption: "The DEXs of the registry, and what each trades",
           note: chapterNote("An active DEX has a tradable market. Since: month of the first market registered on the DEX. Live markets of the markets listed.", [registrySource(), registrationsSource()]),
           figure: (
-            <>
+            <div className="space-y-6">
               <DataTable caption="The DEXs of the registry" columns={who} rows={rows} rowId={(row) => row.dex} rowHeight={38} isDimmed={(row) => row.status === "halted"} />
               <DataTable caption="What each DEX trades" columns={trade} rows={rows} rowId={(row) => `trade:${row.dex}`} rowHeight={38} isDimmed={(row) => row.status === "halted"} />
-            </>
+            </div>
           ),
         };
       }
