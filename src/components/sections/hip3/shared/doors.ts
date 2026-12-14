@@ -12,3 +12,13 @@ export function hip3Door(label: string): DoorTarget {
   if (!tab) throw new Error(`The HIP-3 section has no tab named ${label}`);
   return { label, href: tab.href, off: tab.off };
 }
+
+/**
+ * The door to a tab of the Perpetuals section, by its exact name ("Open interest"). Same rule as `hip3Door`: a tab the
+ * registry marks as not built gives a disabled door.
+ */
+export function perpetualsDoor(label: string): DoorTarget {
+  const tab = HL_SECTIONS.find((section) => section.id === "perpetuals")?.v2Tabs?.find((candidate) => candidate.label === label);
+  if (!tab) throw new Error(`The Perpetuals section has no tab named ${label}`);
+  return { label, href: tab.href, off: tab.off };
+}
