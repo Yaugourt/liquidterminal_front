@@ -1,0 +1,1 @@
+{"success":true,"data":{"updatedAt":1796604220000,"seq":1795254222000,"market":"ATOM","sort":"depth50","row":{"status":"unavailable","readAt":null,"source":[],"reasons":["LIQUIDITY_MARKETS_MISSING"],"data":null},"cost":{"status":"unavailable","readAt":null,"source":[],"reasons":["LIQUIDITY_COST_NO_COPY","LIQUIDITY_COST_NOT_TIER_A"],"data":null}}}
