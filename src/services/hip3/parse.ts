@@ -1,0 +1,43 @@
+import type * as z from "@/lib/zod-mini";
+import { HIP3_HISTORY_BLOCK_SCHEMA, HIP3_OVERVIEW_BLOCK_SCHEMAS, hip3HistoryEnvelopeSchema, hip3OverviewEnvelopeSchema, type Block, type Hip3History, type Hip3Overview } from "./types";
+
+/** Reason given to a block whose data does not fit the contract: the panel reads it as an unavailable block, the others are not touched. */
+export const CONTRACT_MISMATCH = "CONTRACT_MISMATCH";
+
+const mismatch = <T>(): Block<T> => ({ status: "unavailable", readAt: null, source: [], reasons: [CONTRACT_MISMATCH], data: null });
+
+/** Reads one block of an answer by name: the block, or an unavailable one when it does not fit its schema. */
+function blockReader(raw: unknown) {
+  const blocks = (raw ?? {}) as Record<string, unknown>;
+  return <T>(schema: z.ZodMiniType<Block<T>>, key: string): Block<T> => {
+    const parsed = schema.safeParse(blocks[key]);
+    return parsed.success ? parsed.data : mismatch<T>();
+  };
+}
+
+/**
+ * Reads the `data` of a `GET /hip3/overview` answer. The envelope (`updatedAt`, `seq`, `inputs`) must be right or this
+ * throws; each block is checked on its own, and a block that does not fit the contract becomes an unavailable one
+ * (reason `CONTRACT_MISMATCH`) instead of failing the whole page.
+ */
+export function parseHip3Overview(raw: unknown): Hip3Overview {
+  const envelope = hip3OverviewEnvelopeSchema.parse(raw);
+  const read = blockReader(raw);
+  const s = HIP3_OVERVIEW_BLOCK_SCHEMAS;
+  return {
+    ...envelope,
+    glance: read(s.glance, "glance"),
+    byDex: read(s.byDex, "byDex"),
+    history: read(s.history, "history"),
+    oracleGap: read(s.oracleGap, "oracleGap"),
+    auction: read(s.auction, "auction"),
+    halted: read(s.halted, "halted"),
+    registrations: read(s.registrations, "registrations"),
+  };
+}
+
+/** Reads the `data` of a `GET /hip3/history?range=` answer: the envelope strictly, the history block on its own. */
+export function parseHip3History(raw: unknown): Hip3History {
+  const envelope = hip3HistoryEnvelopeSchema.parse(raw);
+  return { ...envelope, history: blockReader(raw)(HIP3_HISTORY_BLOCK_SCHEMA, "history") };
+}

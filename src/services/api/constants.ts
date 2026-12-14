@@ -121,6 +121,10 @@ export const ENDPOINTS = {
   PERPS_PRICE_HISTORY: '/perps/price/history',
   /** One market's live figures: the route takes the market id as its last path segment (`/perps/market/BTC`) */
   PERPS_MARKET: '/perps/market',
+
+  // HIP-3 Overview (docs/DATA_BUDGET.md FR-171, FR-172)
+  HIP3_OVERVIEW: '/hip3/overview',
+  HIP3_HISTORY: '/hip3/history',
 } as const;
 
 // Helper functions pour construire les URLs complètes
