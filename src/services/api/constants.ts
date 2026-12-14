@@ -125,6 +125,8 @@ export const ENDPOINTS = {
   // HIP-3 Overview (docs/DATA_BUDGET.md FR-171, FR-172)
   HIP3_OVERVIEW: '/hip3/overview',
   HIP3_HISTORY: '/hip3/history',
+  // HIP-3 DEXs tab (docs/DATA_BUDGET.md FR-173)
+  HIP3_DEXS: '/hip3/dexs',
 } as const;
 
 // Helper functions pour construire les URLs complètes

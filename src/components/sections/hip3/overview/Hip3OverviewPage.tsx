@@ -28,12 +28,12 @@ import { HistoryPanel } from "./panels/HistoryPanel";
 import { OraclePanel } from "./panels/OraclePanel";
 import { RegistrationsPanel } from "./panels/RegistrationsPanel";
 import { Hip3Report } from "./report/Hip3Report";
-import { reportReadAt } from "./report/model";
+import { newestReadAt } from "./report/model";
 
 const HIP3 = HL_SECTIONS.find((section) => section.id === "hip3");
 
-/** The routine reasons of a block that is not drawn at all are said in its line; this is the oldest read time of the page, for the top bar. */
-const pageReadAt = reportReadAt;
+/** The newest read time of the page, for the top bar: never older than the time a panel shows. */
+const pageReadAt = newestReadAt;
 
 /** The summary line a phone shows on a collapsed panel (one short line of figures). */
 function summaries(data: Hip3Overview | null) {
