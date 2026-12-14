@@ -1,0 +1,236 @@
+"use client";
+
+import { useMemo, type ReactNode } from "react";
+import { PageSection } from "@/components/common";
+import { DataTable, type DataTableColumn } from "@/components/socle/DataTable";
+import { Legend } from "@/components/socle/Legend";
+import { RankBar } from "@/components/socle/RankBar";
+import { ReportChapter, ReportSheet } from "@/components/socle/ReportSheet";
+import { formatCount, formatUsdFigure, formatPoints, compactHype } from "@/lib/formatters/numberFormatting";
+import { useHip3DexEvents, useHip3DexHistory, useHip3DexRegistrations, useHip3DexTraders, type Hip3DexEvent, type Hip3DexMarketRow, type Hip3DexPage, type Hip3DexRegistrationRow, type Hip3DexTrader } from "@/services/hip3";
+import { useReportedRead } from "../../../perpetuals/market/reads";
+import { NoData } from "../../../perpetuals/shared/checkup/NoData";
+import { createSourceList, readNote, ReportFigure, ReportWaiting } from "../../../perpetuals/shared/report-parts";
+import { Wallet } from "../../../perpetuals/shared/Wallet";
+import { dateText, instantText, pctText, signedBpText } from "../../shared/labels";
+import { CAUSE_TEXT, EVENT_KIND_TEXT, eventChange } from "../labels";
+import { MarketLink } from "../MarketLink";
+import { liveByOi, oldestReadAt, recordedSince } from "../model";
+import { buildDexReport, type DexChapter } from "./model";
+
+const usd = (value: number | null, reason = "This figure is not read") => (value === null ? <NoData reason={reason} /> : formatUsdFigure(value));
+const chapterNote = (text: string, sources: readonly number[]) => `${text} Source${sources.length > 1 ? "s" : ""} ${sources.join(" and ")}.`;
+const nameOf = (market: string) => market.slice(market.indexOf(":") + 1);
+const signed = (value: number) => `${value < 0 ? "-" : ""}${formatUsdFigure(Math.abs(value))}`;
+
+/**
+ * The Report of the page of one DEX: the same page written on paper, from the answer the screen holds. The four lazy
+ * reads (history, traders, changes, registrations) are asked when the Report opens, because the Report has no panel to
+ * come near the screen. A block that was not read leaves its chapter unwritten, and every table has the columns of its
+ * chapter only, so none scrolls.
+ */
+export function Hip3DexReport({ page, dex, onRetry }: { page: Hip3DexPage; dex: string; onRetry: () => void }) {
+  const halted = page.identity.data?.status === "halted";
+  const historyHook = useHip3DexHistory(dex, halted ? "all" : "30d");
+  const tradersHook = useHip3DexTraders(dex);
+  const eventsHook = useHip3DexEvents(dex);
+  const registrationsHook = useHip3DexRegistrations(dex, "all", 1);
+  const history = historyHook.data?.history ?? null;
+  const traders = tradersHook.data?.traders ?? null;
+  const events = eventsHook.data?.events ?? null;
+  const registrations = registrationsHook.data ?? null;
+  useReportedRead("history", history?.data ? history.readAt : null);
+  useReportedRead("traders", traders?.data ? traders.readAt : null);
+  useReportedRead("events", events?.data ? events.readAt : null);
+  useReportedRead("registrations", registrations?.data ? registrations.readAt : null);
+
+  const historyData = history?.data && history.data.series.volumeUsd.length > 0 ? history.data : null;
+  const tradersRows = traders?.data?.rows ?? [];
+  const eventRows = events?.data?.rows ?? [];
+  const registrationRows = registrations?.data?.rows ?? [];
+  const model = useMemo(
+    () =>
+      buildDexReport(page, {
+        history: historyData ? { data: historyData, range: historyData.range } : null,
+        traders: tradersRows.length > 0 ? { rows: tradersRows.length, first: null } : null,
+        events: events?.data && eventRows.length > 0 ? { matching: events.data.matching, since: events.data.since } : null,
+        registrations: registrations?.data && registrations.data.counts.ok + registrations.data.counts.failed > 0 ? { ok: registrations.data.counts.ok, failed: registrations.data.counts.failed, firstAt: registrations.data.firstAt } : null,
+      }),
+    [page, historyData, tradersRows.length, events, eventRows.length, registrations],
+  );
+  const readAt = oldestReadAt(page);
+  if (model.chapters.length === 0 || readAt === null) return <ReportWaiting failed={false} onRetry={onRetry} loadingText="Reading the DEX" />;
+
+  const sources = createSourceList();
+  const hlSource = () => sources.cite("page", `Hyperliquid, the markets, caps, settings and roles of the DEX${readNote(page.markets.readAt)}.`);
+  const feesSource = () => sources.cite("fees", `HypeDexer, fees and trades${readNote(page.ribbon.readAt)}.`);
+  const historySource = () => sources.cite("history", `Liquid Terminal, the daily table of the DEXs${readNote(history?.readAt)}.`);
+  const tradersSource = () => sources.cite("traders", `HypeDexer, top traders of the DEX${readNote(traders?.readAt)}.`);
+  const eventsSource = () => sources.cite("events", `Liquid Terminal, the journal of changes${readNote(events?.readAt)}.`);
+  const registrationsSource = () => sources.cite("registrations", `Liquid Terminal, record of the market registrations${readNote(registrations?.readAt)}.`);
+  const counters = { figure: 1, table: 0 };
+  const label = (kind: "figure" | "table") => `${kind === "figure" ? "Figure" : "Table"} ${++counters[kind]}`;
+
+  const identity = page.identity.data;
+  const ribbon = page.ribbon.data;
+  const caps = page.caps.data;
+  const oracle = page.oracle.data;
+  const roles = page.roles.data;
+  const markets = page.markets.data?.rows ?? [];
+
+  const draw = (chapter: DexChapter): { label: string; caption: string; note: ReactNode; figure: ReactNode } | null => {
+    switch (chapter.id) {
+      case "now": {
+        if (!ribbon || !identity) return null;
+        type Line = { id: string; measure: string; value: ReactNode };
+        const lines: Line[] = [
+          { id: "volume", measure: "Volume, 24 hours", value: usd(ribbon.volumeUsd) },
+          { id: "oi", measure: "Open interest", value: usd(ribbon.oiUsd) },
+          { id: "markets", measure: "Live markets", value: `${formatCount(identity.marketsLive)} of ${formatCount(identity.marketsListed)}` },
+          { id: "fees", measure: "Fees, 24 hours", value: usd(ribbon.feesUsd) },
+          { id: "stake", measure: "Stake, HYPE", value: ribbon.stake === null ? <NoData reason="The stake of the deployer is not read" /> : formatCount(Math.round(ribbon.stake.delegatedHype)) },
+          { id: "registrations", measure: "Markets registered", value: ribbon.registrations === null ? <NoData reason="The registrations are not read" /> : formatCount(ribbon.registrations.registered) },
+        ];
+        const columns: DataTableColumn<Line>[] = [
+          { id: "measure", header: "Measure", width: "minmax(0,1fr)", cell: (row) => row.measure },
+          { id: "value", header: "Value", width: "minmax(96px,auto)", numeric: true, cell: (row) => row.value },
+        ];
+        return { label: label("table"), caption: "The DEX in six measures", note: chapterNote("Volume is the rolling 24 hours.", [hlSource(), feesSource()]), figure: <DataTable caption="The DEX in six measures" columns={columns} rows={lines} rowId={(row) => row.id} rowHeight={30} /> };
+      }
+      case "history": {
+        if (!historyData) return null;
+        const days = historyData.days.map((day, index) => ({ day, volume: historyData.series.volumeUsd[index] ?? null, oi: historyData.series.oiUsd[index] ?? null })).filter((row) => row.day !== historyData.incomplete?.day);
+        const recent = days.slice(-10).reverse();
+        const columns: DataTableColumn<(typeof recent)[number]>[] = [
+          { id: "day", header: "Day, UTC", width: "minmax(0,1fr)", cell: (row) => dateText(row.day) },
+          { id: "volume", header: "Volume", width: "minmax(88px,auto)", numeric: true, cell: (row) => usd(row.volume, "The table has no reading for this day") },
+          { id: "oi", header: "Open interest", width: "minmax(96px,auto)", numeric: true, cell: (row) => usd(row.oi, "The table has no reading for this day") },
+        ];
+        const since = recordedSince(historyData);
+        return {
+          label: label("table"),
+          caption: "The latest recorded days",
+          note: chapterNote(`Volume is the rolling 24 hours at 23:00 UTC; open interest is its value then. The day in progress is left out.${since ? ` The table begins on ${dateText(since)}.` : ""}`, [historySource()]),
+          figure: <DataTable caption="The latest recorded days" columns={columns} rows={recent} rowId={(row) => row.day} rowHeight={30} />,
+        };
+      }
+      case "caps": {
+        if (!caps) return null;
+        const near = caps.marketCaps.nearest.slice(0, 8);
+        if (near.length === 0) return null;
+        return {
+          label: label("figure"),
+          caption: "Share of its own cap used, the nearest markets",
+          note: chapterNote("Open interest of a market over its own cap.", [hlSource()]),
+          figure: (
+            <>
+              <RankBar caption="Open interest cap used by market" head={["Market", "", "Used"]} max={100} rows={near.map((row) => ({ id: row.market, label: <MarketLink id={row.market} />, segments: [{ value: row.usedPct, tone: "hip3" as const }], value: pctText(row.usedPct / 100) }))} />
+              <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] leading-5 text-text-secondary">
+                <Legend items={[{ label: "HIP-3", tone: "hip3" }]} />
+              </div>
+            </>
+          ),
+        };
+      }
+      case "markets": {
+        const rows = liveByOi(markets).slice(0, 10);
+        if (rows.length === 0) return null;
+        const columns: DataTableColumn<Hip3DexMarketRow>[] = [
+          { id: "market", header: "Market", width: "minmax(0,1fr)", cell: (row) => <MarketLink id={row.id} /> },
+          { id: "volume", header: "Volume", width: "minmax(80px,auto)", numeric: true, cell: (row) => usd(row.volumeUsd) },
+          { id: "oi", header: "Open int.", width: "minmax(80px,auto)", numeric: true, cell: (row) => usd(row.oiUsd) },
+          { id: "used", header: "Cap used", width: "minmax(64px,auto)", numeric: true, cell: (row) => (row.capUsedPct === null ? <NoData reason="This market has no cap of its own" /> : pctText(row.capUsedPct / 100)) },
+        ];
+        return { label: label("table"), caption: "The live markets with the most open interest", note: chapterNote("24 hour volume and open interest in dollars.", [hlSource()]), figure: <DataTable caption="The live markets with the most open interest" columns={columns} rows={rows} rowId={(row) => row.id} rowHeight={30} /> };
+      }
+      case "oracle": {
+        if (!oracle || oracle.widest.length === 0) return null;
+        type Line = (typeof oracle.widest)[number];
+        const columns: DataTableColumn<Line>[] = [
+          { id: "market", header: "Market", width: "minmax(0,1fr)", cell: (row) => <MarketLink id={row.market} /> },
+          { id: "gap", header: "Mark to oracle, bp", width: "minmax(112px,auto)", numeric: true, cell: (row) => signedBpText(row.gapBp) },
+          { id: "oi", header: "Open int.", width: "minmax(80px,auto)", numeric: true, cell: (row) => usd(row.oiUsd) },
+        ];
+        return { label: label("table"), caption: "The widest gaps between mark and oracle", note: chapterNote(`A positive gap means the mark is above its oracle. The weighted average is ${oracle.weighted.head === null ? "not read" : `${formatPoints(oracle.weighted.head)} bp`}.`, [hlSource()]), figure: <DataTable caption="The widest gaps between mark and oracle" columns={columns} rows={oracle.widest} rowId={(row) => row.market} rowHeight={30} /> };
+      }
+      case "roles": {
+        if (!roles) return null;
+        type Line = { id: string; role: string; address: string | null; alsoOn: readonly string[] };
+        const lines: Line[] = [
+          { id: "deployer", role: "Deployer", address: roles.deployer?.address ?? null, alsoOn: roles.deployer?.alsoOn ?? [] },
+          { id: "fee", role: "Fee recipient", address: roles.feeRecipient?.address ?? null, alsoOn: roles.feeRecipient?.alsoOn ?? [] },
+          { id: "oracle", role: "Oracle updater", address: roles.oracleUpdater?.address ?? null, alsoOn: roles.oracleUpdater?.alsoOn ?? [] },
+          ...roles.subDeployers.map((holder) => ({ id: `sub-${holder.address}`, role: "Sub-deployer", address: holder.address, alsoOn: holder.alsoOn })),
+        ];
+        const columns: DataTableColumn<Line>[] = [
+          { id: "role", header: "Role", width: "minmax(104px,auto)", cell: (row) => row.role },
+          { id: "address", header: "Address", width: "max-content", cell: (row) => (row.address === null ? <span className="text-text-secondary">None set</span> : <Wallet address={row.address} />) },
+          { id: "also", header: "Also on", width: "minmax(0,1fr)", cell: (row) => (row.alsoOn.length === 0 ? <span className="text-text-secondary">{row.address === null ? "" : "Only this DEX"}</span> : row.alsoOn.join(", ")) },
+        ];
+        return { label: label("table"), caption: "Who holds each role", note: chapterNote("A role nobody holds is None set.", [hlSource()]), figure: <DataTable caption="Who holds each role" columns={columns} rows={lines} rowId={(row) => row.id} rowHeight={32} /> };
+      }
+      case "registrations": {
+        const rows = registrationRows.slice(0, 10);
+        if (rows.length === 0) return null;
+        const columns: DataTableColumn<Hip3DexRegistrationRow>[] = [
+          { id: "time", header: "Time, UTC", width: "minmax(124px,auto)", cell: (row) => instantText(row.time) },
+          { id: "market", header: "Market", width: "minmax(0,1fr)", cell: (row) => (row.dex === null ? row.market : <MarketLink id={row.market} />) },
+          { id: "gas", header: "Gas, HYPE", width: "minmax(72px,auto)", numeric: true, cell: (row) => (row.gasAbs === null ? <NoData reason="The feed gives no gas for this attempt" /> : compactHype(row.gasAbs, { decimals: 2 })) },
+          { id: "result", header: "Result", width: "minmax(120px,auto)", cell: (row) => (row.status === "ok" ? "Registered" : row.cause === null ? "Failed" : `Failed: ${CAUSE_TEXT[row.cause]}`) },
+        ];
+        return { label: label("table"), caption: "The latest attempts to register a market", note: chapterNote("Gas as the feed gives it, unsigned, never converted to dollars.", [registrationsSource()]), figure: <DataTable caption="The latest attempts to register a market" columns={columns} rows={rows} rowId={(row) => `${row.hash}-${row.market}`} rowHeight={30} /> };
+      }
+      case "traders": {
+        const rows = tradersRows.slice(0, 10);
+        if (rows.length === 0) return null;
+        const columns: DataTableColumn<Hip3DexTrader>[] = [
+          { id: "rank", header: "#", width: "32px", numeric: true, cell: (row) => row.rank },
+          { id: "trader", header: "Trader", width: "minmax(0,1fr)", cell: (row) => (row.zeroAddress ? <span title="The null address is not a wallet">Null address</span> : <Wallet address={row.address} />) },
+          { id: "volume", header: "Volume", width: "minmax(80px,auto)", numeric: true, cell: (row) => formatUsdFigure(row.volumeUsd) },
+          { id: "pnl", header: "Realised", width: "minmax(80px,auto)", numeric: true, cell: (row) => signed(row.realizedPnlUsd) },
+        ];
+        return { label: label("table"), caption: "The top traders by volume", note: chapterNote("Over a rolling window the provider does not publish.", [tradersSource()]), figure: <DataTable caption="The top traders by volume" columns={columns} rows={rows} rowId={(row) => `${row.rank}-${row.address}`} rowHeight={30} /> };
+      }
+      case "changes": {
+        const rows = eventRows.slice(0, 10);
+        if (rows.length === 0) return null;
+        const columns: DataTableColumn<Hip3DexEvent>[] = [
+          { id: "time", header: "First seen, UTC", width: "minmax(124px,auto)", cell: (row) => instantText(row.time) },
+          { id: "kind", header: "Change", width: "minmax(0,1fr)", cell: (row) => `${EVENT_KIND_TEXT[row.kind]}${row.market !== null ? `, ${nameOf(row.market)}` : ""}` },
+          { id: "change", header: "From and to", width: "minmax(112px,auto)", cell: (row) => eventChange(row) ?? <NoData reason="The journal keeps no value for this change" /> },
+        ];
+        return { label: label("table"), caption: "The latest changes", note: chapterNote("Times are when the service first saw the change.", [eventsSource()]), figure: <DataTable caption="The latest changes" columns={columns} rows={rows} rowId={(row) => `${row.time}-${row.kind}-${row.market ?? ""}`} rowHeight={30} /> };
+      }
+    }
+  };
+
+  const drawn = model.chapters.map((chapter) => ({ chapter, figure: draw(chapter) })).filter((entry) => entry.figure !== null);
+  return (
+    <PageSection className="space-y-0">
+      <ReportSheet
+        kicker="HIP-3 · DEX"
+        title={model.title}
+        deck={model.deck}
+        readAt={new Date(readAt)}
+        findings={drawn.map(({ chapter }) => ({ id: `report-${chapter.id}`, text: chapter.title }))}
+        sources={sources.list()}
+      >
+        {drawn.map(({ chapter, figure }, index) => (
+          <div key={chapter.id}>
+            <ReportChapter id={`report-${chapter.id}`} n={index + 1} subject={chapter.subject} title={chapter.title} figure={figure ? <ReportFigure label={figure.label} caption={figure.caption} note={figure.note}>{figure.figure}</ReportFigure> : undefined}>
+              <p>{chapter.text}</p>
+            </ReportChapter>
+          </div>
+        ))}
+        <section aria-label="Method" className="mt-10 grid grid-cols-[56px_minmax(0,1fr)] gap-x-10 border-t-2 border-text-primary pt-5 max-[900px]:grid-cols-1">
+          <h3 className="col-start-2 mb-1 text-[15px] font-semibold leading-6 max-[900px]:col-start-1">Method</h3>
+          <div className="col-start-2 max-w-[72ch] space-y-3 text-[14px] leading-[22px] text-text-secondary max-[900px]:col-start-1">
+            {model.method.map((paragraph) => (
+              <p key={paragraph}>{paragraph}</p>
+            ))}
+          </div>
+        </section>
+      </ReportSheet>
+    </PageSection>
+  );
+}
