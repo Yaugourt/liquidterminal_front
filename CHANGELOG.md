@@ -19,6 +19,7 @@ How to use it: every pull request whose change is visible to a user adds one lin
 
 ### Added
 
+- Perpetuals, Liquidity tab (still a preview): how tight and how deep the books of the Hyperliquid perpetual markets are, the cost of a $10K, $100K or $1M market order where it is read, the hourly history of one market, a ranking of the cheapest and costliest, and the same page as a Report.
 - A "Skip to content" link at the start of every page, and the phone menu now closes with the Escape key.
 - Perpetuals, Markets tab (still a preview, not in the menu): every tradable perpetual market in one table you can sort, search and filter by perimeter, DEX and category, with the day's price moves, the markets at their open interest cap, volume by category and by maximum leverage, and the same page as a Report.
 - Perpetuals, Liquidations tab (still a preview, not in the menu): how much was liquidated over 1 hour to 30 days, native or HIP-3, with the timeline and its busiest periods, every market, the size classes, the largest liquidations with a link to the wallet, the busiest minutes, and the same page as a Report.

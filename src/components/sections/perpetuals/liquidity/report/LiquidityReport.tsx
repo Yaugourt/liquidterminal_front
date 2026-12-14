@@ -11,13 +11,13 @@ import { formatCount, formatUsdFigure } from "@/lib/formatters/numberFormatting"
 import type { LiquiditySeries, PerpsLiquidity } from "@/services/perps";
 import { hourText, marketHref, marketText } from "../../shared/labels";
 import { createSourceList, readNote, ReportFigure, ReportTable, ReportWaiting } from "../../shared/report-parts";
-import { NoData, costCell, depthCell, imbalanceCell, spreadCell } from "../cells";
+import { NoData, costCell, depthCell, spreadCell } from "../cells";
 import { groupName } from "../panels/DexPanel";
 import { HistoryProbe } from "../panels/HistoryPanel";
 import { bandOf, bpText, costOf, COST_SIZES, DEFAULT_BAND, DEFAULT_COST_SIZE, historyFigures, historyValues, rankLists, REPORT_ROWS, sortCards, type HistoryFigures, type LiquidityMarket } from "../model";
 import { buildLiquidityReport, REPORT_HISTORY_HOURS, reportFacts, type ChapterText } from "./model";
 
-const marketColumn = (): DataTableColumn<LiquidityMarket> => ({ id: "market", header: "Market", width: "minmax(72px,1fr)", cell: (m) => <MarketName id={m.id} href={marketHref(m.id)} /> });
+const marketColumn = (): DataTableColumn<LiquidityMarket> => ({ id: "market", header: "Market", width: "minmax(132px,1fr)", cell: (m) => <MarketName id={m.id} href={marketHref(m.id)} /> });
 
 /** Colours of a native / HIP-3 drawing, named under it. */
 const LEGEND = (
@@ -73,8 +73,7 @@ function ReportBody({ data, history, onRetry }: { data: PerpsLiquidity; history:
         const columns: DataTableColumn<LiquidityMarket>[] = [
           marketColumn(),
           { id: "spread", header: "Spread · bp", width: "minmax(80px,auto)", numeric: true, cell: spreadCell },
-          { id: "d10", header: "Depth 10 bp", width: "minmax(100px,auto)", numeric: true, cell: (m) => depthCell(m, 10) },
-          { id: "d50", header: "Depth 50 bp", width: "minmax(100px,auto)", numeric: true, cell: (m) => depthCell(m, 50) },
+          { id: "d50", header: "Depth 50 bp", width: "minmax(150px,auto)", numeric: true, cell: (m) => depthCell(m, 50) },
         ];
         return {
           label: label("table"),
@@ -87,15 +86,13 @@ function ReportBody({ data, history, onRetry }: { data: PerpsLiquidity; history:
         const rows = sortCards(markets, "depth", DEFAULT_BAND, DEFAULT_COST_SIZE).slice(0, REPORT_ROWS);
         const columns: DataTableColumn<LiquidityMarket>[] = [
           marketColumn(),
-          { id: "d10", header: "10 bp", width: "minmax(88px,auto)", numeric: true, cell: (m) => depthCell(m, 10) },
-          { id: "d50", header: "50 bp", width: "minmax(88px,auto)", numeric: true, cell: (m) => depthCell(m, 50) },
-          { id: "d100", header: "100 bp", width: "minmax(88px,auto)", numeric: true, cell: (m) => depthCell(m, 100) },
-          { id: "imb", header: "Imbalance 50 bp", width: "minmax(100px,auto)", numeric: true, cell: (m) => imbalanceCell(m, DEFAULT_BAND) },
+          { id: "d50", header: "50 bp", width: "minmax(150px,auto)", numeric: true, cell: (m) => depthCell(m, 50) },
+          { id: "d100", header: "100 bp", width: "minmax(150px,auto)", numeric: true, cell: (m) => depthCell(m, 100) },
         ];
         return {
           label: label("table"),
-          caption: `The ${formatCount(rows.length)} deepest markets, depth within 10, 50 and 100 bp`,
-          note: `Both sides together; ≥ is a lower bound where a book is aggregated and a range is written where the books leave a wide gap. The imbalance is the bid depth minus the ask depth over their sum. Source ${booksSource()}.`,
+          caption: `The ${formatCount(rows.length)} deepest markets, depth within 50 and 100 bp`,
+          note: `Both sides together; ≥ is a lower bound where a book is aggregated and a range is written where the books leave a wide gap. Source ${booksSource()}.`,
           figure: <ReportTable caption="The deepest markets" columns={columns} rows={rows} rowId={(m) => m.id} />,
         };
       }
