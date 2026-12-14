@@ -3,7 +3,7 @@ import type { Hip3DexEvent, Hip3EventKind, Hip3RegistrationCause } from "@/servi
 import { hypeText } from "../dexs/labels";
 
 /** The code as the page writes it in a sentence: what the registry gave, never the visitor's spelling. */
-export const dexLabel = (dex: string, fullName: string | null) => (fullName !== null && fullName !== dex ? `${fullName} (${dex})` : dex);
+export const dexLabel = (dex: string, fullName: string | null) => (fullName !== null && fullName.toLowerCase() !== dex.toLowerCase() ? `${fullName} (${dex})` : fullName ?? dex);
 
 /** The windows of the history of one DEX: the four the back answers. */
 export const DEX_HISTORY_WINDOWS = [

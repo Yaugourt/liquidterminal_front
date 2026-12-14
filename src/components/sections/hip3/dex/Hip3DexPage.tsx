@@ -138,7 +138,7 @@ function Hip3DexBody({ dex }: { dex: string }) {
   const oracleLine = oracleData === null || oracleData.markets === 0;
   const settingsLine = page.settings.data === null && page.roles.data === null;
 
-  const ribbonNode = ribbonLine ? <BlockLine name="The figures of this DEX" block={page.ribbon} onRetry={retry} /> : <RibbonPanel read={read} />;
+  const ribbonNode = ribbonLine ? <BlockLine name="This DEX's figures" block={page.ribbon} onRetry={retry} /> : <RibbonPanel read={read} />;
   const capsNode = capsLine ? (
     capsData === null ? <BlockLine name="The caps" block={page.caps} onRetry={retry} /> : <StatusLine title="No cap to show">{`${code} has no open interest cap read and no live market with a cap of its own.`}</StatusLine>
   ) : (

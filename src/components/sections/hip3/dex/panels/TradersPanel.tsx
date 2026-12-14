@@ -27,7 +27,8 @@ function Trader({ row }: { row: Hip3DexTrader }) {
   return <Wallet address={row.address} />;
 }
 
-const signed = (value: number) => formatUsdFigure(value, { signed: true });
+/** A signed dollar figure; a real zero carries no sign. */
+const signed = (value: number) => formatUsdFigure(value, { signed: value !== 0 });
 
 /**
  * The ten traders with the most volume on the DEX, as the provider ranks them over a rolling window it does not size:

@@ -3,7 +3,7 @@
 import { Legend } from "@/components/socle/Legend";
 import { Panel } from "@/components/socle/Panel";
 import { Ribbon, RibbonCell } from "@/components/socle/Ribbon";
-import { formatCount, formatPoints, formatRatio, formatUsdFigure, fullUsdParts } from "@/lib/formatters/numberFormatting";
+import { compactCount, formatCount, formatPoints, formatRatio, formatUsdFigure, fullUsdParts } from "@/lib/formatters/numberFormatting";
 import type { Hip3DexPage, Hip3DexRibbon } from "@/services/hip3";
 import { NoData } from "../../../perpetuals/shared/checkup/NoData";
 import { useBlocksPanel } from "../../../perpetuals/shared/useBlocksPanel";
@@ -29,6 +29,9 @@ export function RibbonPanel({ read }: { read: Hip3DexPageRead }) {
   const ribbon: Hip3DexRibbon | null = answer?.ribbon.data ?? null;
   const identity = answer?.identity.data ?? null;
   const growth = answer?.settings.data?.growth ?? null;
+  // Before the first answer the panel holds its place with the skeleton of the ribbon; once an answer is there and has no
+  // ribbon, the page draws one line instead.
+  if (!answer) return <Panel id="hip3-dex-now" title="DEX now" suffix="24h" flush skeleton="kpis" skeletonSize={6} {...state} />;
   if (!ribbon || !identity) return null;
 
   const halted = identity.status === "halted";
@@ -94,8 +97,8 @@ export function RibbonPanel({ read }: { read: Hip3DexPageRead }) {
           label="Fees"
           value={usd(ribbon.feesUsd, "The fees of this DEX are not read")}
           lines={[
-            { label: "Trades", value: ribbon.trades === null ? <NoData reason="The trades of this DEX are not read" /> : formatCount(ribbon.trades) },
-            { label: "Fees / volume", value: ribbon.feeRateBp === null ? <NoData reason={halted ? "A halted DEX has no volume to divide by" : "Fees over volume is not read"} /> : `${formatPoints(ribbon.feeRateBp)} bp` },
+            { label: "Trades", value: ribbon.trades === null ? <NoData reason="The trades of this DEX are not read" /> : compactCount(ribbon.trades) },
+            { label: "Fee rate", value: ribbon.feeRateBp === null ? <NoData reason={halted ? "A halted DEX has no volume to divide by" : "Fees over volume is not read"} /> : `${formatPoints(ribbon.feeRateBp)} bp` },
             { label: "Per trade", value: perTrade(ribbon.feesPerTradeUsd) },
           ]}
         />
@@ -105,7 +108,7 @@ export function RibbonPanel({ read }: { read: Hip3DexPageRead }) {
           lines={[
             { label: "Required", value: ribbon.stake === null ? <NoData reason={stakeReason} /> : hypeText(ribbon.stake.requiredHype) },
             { label: "Leaving", value: ribbon.stake === null ? <NoData reason={stakeReason} /> : hypeText(ribbon.stake.pendingWithdrawalHype) },
-            { label: "Net deposit", value: ribbon.netDepositUsd === null ? <NoData reason={stakeReason} /> : formatUsdFigure(ribbon.netDepositUsd) },
+            { label: "Deposit", value: ribbon.netDepositUsd === null ? <NoData reason={stakeReason} /> : formatUsdFigure(ribbon.netDepositUsd) },
           ]}
         />
         <RibbonCell

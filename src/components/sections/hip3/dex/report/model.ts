@@ -128,7 +128,7 @@ export function buildDexReport(page: Hip3DexPage, reads: DexReportReads): DexRep
   }
 
   return {
-    title: halted ? `${name}: a halted HIP-3 DEX` : `${name}: a HIP-3 DEX on Hyperliquid`,
+    title: halted ? `${name}, a halted DEX on HIP-3` : `${name}, a DEX on HIP-3`,
     deck: halted ? "Who runs it, how it is set, and what its markets were." : "How much it trades, how full its caps are, how it is set and who runs it.",
     chapters,
     method: [

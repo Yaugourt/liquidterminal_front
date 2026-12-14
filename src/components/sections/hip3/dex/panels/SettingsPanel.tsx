@@ -20,6 +20,13 @@ import { collateralText, pctText } from "../../shared/labels";
 import { growthWords } from "../model";
 import type { Hip3DexPageRead } from "../read";
 
+/** The permissions of a sub-deployer in one short line: all of them up to three, else the first two and how many more (the whole list is in the row's tip). */
+const permissionSummary = (permissions: readonly string[]): string => {
+  const names = permissions.map(permissionText);
+  if (names.length <= 3) return names.join(", ");
+  return `${formatCount(names.length)} permissions: ${names.slice(0, 2).join(", ")} and ${formatCount(names.length - 2)} more`;
+};
+
 const pick = (answer: Hip3DexPage) => [answer.settings, answer.roles];
 const EXPECTED = ["hyperliquid"] as const;
 
@@ -83,13 +90,13 @@ export function SettingsPanel({ read, dex }: { read: Hip3DexPageRead; dex: strin
   const [boxRef, boxWidth] = useMeasuredWidth<HTMLDivElement>();
 
   const none = () => (notRead ? <NoData reason="The roles of this DEX are not read yet" /> : <span className="text-text-secondary">None set</span>);
-  const permissionsText = (line: RoleLine) => (line.permissions === null ? null : line.permissions.map(permissionText).join(", "));
+  const permissionsText = (line: RoleLine) => (line.permissions === null ? null : permissionSummary(line.permissions));
 
   const columns = useMemo(() => {
     const list: FitColumn<RoleLine>[] = [
       { id: "role", header: "Role", width: track(112), need: 112, fold: 0, cell: (line) => line.role },
       { id: "address", header: "Address", width: track(176), need: 176, fold: 0, cell: (line) => (line.address === null ? none() : <Wallet address={line.address} />) },
-      { id: "permissions", header: "Permissions", width: "minmax(120px,1fr)", need: 160, fold: 2, cell: (line) => { const text = permissionsText(line); return text === null ? (line.address === null ? <NoData reason="No address holds this role" /> : <span className="text-text-tertiary">Whole role</span>) : <span className="block truncate" title={text}>{formatCount(line.permissions?.length ?? 0)}: {text}</span>; } },
+      { id: "permissions", header: "Permissions", width: "minmax(120px,1fr)", need: 160, fold: 2, cell: (line) => { const text = permissionsText(line); return text === null ? (line.address === null ? <NoData reason="No address holds this role" /> : <span className="text-text-tertiary">Whole role</span>) : <span className="block truncate" title={(line.permissions ?? []).map(permissionText).join(", ")}>{text}</span>; } },
       { id: "also", header: "Also on", width: track(96), need: 96, fold: 1, cell: (line) => (line.alsoOn.length === 0 ? line.address === null ? <NoData reason="No address holds this role" /> : <span className="text-text-tertiary">Only this DEX</span> : <DexTags dexes={line.alsoOn} />) },
     ];
     return fitColumns(list, phone ? 0 : boxWidth);

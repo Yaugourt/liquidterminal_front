@@ -42,7 +42,7 @@ export function CapsPanel({ read, dex }: { read: Hip3DexPageRead; dex: string })
         <Figures>
           <Figure label="DEX cap used" value={caps.dex === null ? <NoData reason={capReason} /> : caps.dex.usedPct === null ? <NoData reason="The cap of this DEX is 0" /> : pctText(caps.dex.usedPct / 100)} sub={caps.dex?.totalUsd != null ? `of ${formatUsdFigure(caps.dex.totalUsd)}` : undefined} />
           <Figure label="Room left" size="sm" value={caps.dex?.roomUsd == null ? <NoData reason={capReason} /> : formatUsdFigure(caps.dex.roomUsd)} />
-          <Figure label="Over half" size="sm" value={`${formatCount(caps.marketCaps.overHalf)} of ${formatCount(caps.marketCaps.liveWithCap)}`} sub="markets, of their own cap" />
+          <Figure label="Markets over half" size="sm" value={`${formatCount(caps.marketCaps.overHalf)} of ${formatCount(caps.marketCaps.liveWithCap)}`} sub="past half their cap" />
         </Figures>
       }
       legend={<Legend items={[{ label: "Share of the market's own cap used" }, ...(caps.marketsWithCap !== null ? [{ label: `${formatCount(caps.marketsWithCap)} of ${formatCount(caps.marketsListed)} markets have a cap` }] : [])]} />}
