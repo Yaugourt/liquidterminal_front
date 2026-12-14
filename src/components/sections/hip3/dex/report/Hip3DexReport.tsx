@@ -15,7 +15,7 @@ import { NoData } from "../../../perpetuals/shared/checkup/NoData";
 import { createSourceList, readNote, ReportFigure, ReportWaiting } from "../../../perpetuals/shared/report-parts";
 import { Wallet } from "../../../perpetuals/shared/Wallet";
 import { fitColumns, track, type FitColumn } from "../../shared/fitColumns";
-import { dateText, instantText, pctText, signedBpText } from "../../shared/labels";
+import { dateText, pctText, signedBpText } from "../../shared/labels";
 import { CAUSE_TEXT, EVENT_KIND_TEXT, eventChange } from "../labels";
 import { MarketLink } from "../MarketLink";
 import { liveByOi, oldestReadAt, recordedSince } from "../model";
@@ -25,6 +25,59 @@ const usd = (value: number | null, reason = "This figure is not read") => (value
 const chapterNote = (text: string, sources: readonly number[]) => `${text} Source${sources.length > 1 ? "s" : ""} ${sources.join(" and ")}.`;
 const nameOf = (market: string) => market.slice(market.indexOf(":") + 1);
 const signed = (value: number) => `${value < 0 ? "-" : ""}${formatUsdFigure(Math.abs(value))}`;
+
+/** The top traders, written for a narrow column: the Realised column leaves first. */
+function TradersTable({ rows }: { rows: readonly Hip3DexTrader[] }) {
+  const [boxRef, boxWidth] = useMeasuredWidth<HTMLDivElement>();
+  const columns = useMemo(() => {
+    const list: FitColumn<Hip3DexTrader>[] = [
+      { id: "rank", header: "#", width: "32px", need: 32, fold: 0, numeric: true, cell: (row) => row.rank },
+      { id: "trader", header: "Trader", width: track(190, true), need: 190, fold: 0, cell: (row) => (row.zeroAddress ? <span title="The null address is not a wallet">Null address</span> : <Wallet address={row.address} />) },
+      { id: "volume", header: "Volume", width: track(80), need: 80, fold: 0, numeric: true, cell: (row) => formatUsdFigure(row.volumeUsd) },
+      { id: "pnl", header: "Realised", width: track(84), need: 84, fold: 1, numeric: true, cell: (row) => signed(row.realizedPnlUsd) },
+    ];
+    return fitColumns(list, boxWidth);
+  }, [boxWidth]);
+  return (
+    <div ref={boxRef} className="min-w-0">
+      <DataTable caption="The top traders by volume" columns={columns} rows={rows} rowId={(row) => `${row.rank}-${row.address}`} rowHeight={30} />
+    </div>
+  );
+}
+
+/** The journal of changes: three columns when the column is wide enough, else the from and to sits under the change. */
+function ChangesTable({ rows }: { rows: readonly Hip3DexEvent[] }) {
+  const [boxRef, boxWidth] = useMeasuredWidth<HTMLDivElement>();
+  const narrow = boxWidth > 0 && boxWidth < 560;
+  const what = (row: Hip3DexEvent) => `${EVENT_KIND_TEXT[row.kind]}${row.market !== null ? `, ${nameOf(row.market)}` : ""}`;
+  const fromTo = (row: Hip3DexEvent) => eventChange(row) ?? <NoData reason="The journal keeps no value for this change" />;
+  const time = (row: Hip3DexEvent) => `${formatUtcDay(row.time)}, ${formatUtcClock(row.time)}`;
+  const columns: DataTableColumn<Hip3DexEvent>[] = narrow
+    ? [
+        { id: "time", header: "First seen, UTC", width: "minmax(104px,auto)", cell: time },
+        {
+          id: "kind",
+          header: "Change",
+          width: "minmax(0,1fr)",
+          cell: (row) => (
+            <span className="flex min-w-0 flex-col leading-4">
+              <span className="truncate">{what(row)}</span>
+              <span className="text-text-secondary">{fromTo(row)}</span>
+            </span>
+          ),
+        },
+      ]
+    : [
+        { id: "time", header: "First seen, UTC", width: "minmax(124px,auto)", cell: time },
+        { id: "kind", header: "Change", width: "minmax(0,1fr)", cell: what },
+        { id: "change", header: "From and to", width: "minmax(112px,auto)", cell: fromTo },
+      ];
+  return (
+    <div ref={boxRef} className="min-w-0">
+      <DataTable caption="The latest changes" columns={columns} rows={rows} rowId={(row) => `${row.time}-${row.kind}-${row.market ?? ""}`} rowHeight={narrow ? 38 : 30} />
+    </div>
+  );
+}
 
 /** The attempts to register a market, written for a column as narrow as the Report's: the gas column leaves first, then nothing else has to. */
 function RegistrationsTable({ rows }: { rows: readonly Hip3DexRegistrationRow[] }) {
@@ -199,23 +252,12 @@ export function Hip3DexReport({ page, dex, onRetry }: { page: Hip3DexPage; dex: 
       case "traders": {
         const rows = tradersRows.slice(0, 10);
         if (rows.length === 0) return null;
-        const columns: DataTableColumn<Hip3DexTrader>[] = [
-          { id: "rank", header: "#", width: "32px", numeric: true, cell: (row) => row.rank },
-          { id: "trader", header: "Trader", width: "minmax(0,1fr)", cell: (row) => (row.zeroAddress ? <span title="The null address is not a wallet">Null address</span> : <Wallet address={row.address} />) },
-          { id: "volume", header: "Volume", width: "minmax(80px,auto)", numeric: true, cell: (row) => formatUsdFigure(row.volumeUsd) },
-          { id: "pnl", header: "Realised", width: "minmax(80px,auto)", numeric: true, cell: (row) => signed(row.realizedPnlUsd) },
-        ];
-        return { label: label("table"), caption: "The top traders by volume", note: chapterNote("Over a rolling window the provider does not publish.", [tradersSource()]), figure: <DataTable caption="The top traders by volume" columns={columns} rows={rows} rowId={(row) => `${row.rank}-${row.address}`} rowHeight={30} /> };
+        return { label: label("table"), caption: "The top traders by volume", note: chapterNote("Over a rolling window the provider does not publish; the Realised column leaves when the table is too narrow for it.", [tradersSource()]), figure: <TradersTable rows={rows} /> };
       }
       case "changes": {
         const rows = eventRows.slice(0, 10);
         if (rows.length === 0) return null;
-        const columns: DataTableColumn<Hip3DexEvent>[] = [
-          { id: "time", header: "First seen, UTC", width: "minmax(124px,auto)", cell: (row) => instantText(row.time) },
-          { id: "kind", header: "Change", width: "minmax(0,1fr)", cell: (row) => `${EVENT_KIND_TEXT[row.kind]}${row.market !== null ? `, ${nameOf(row.market)}` : ""}` },
-          { id: "change", header: "From and to", width: "minmax(112px,auto)", cell: (row) => eventChange(row) ?? <NoData reason="The journal keeps no value for this change" /> },
-        ];
-        return { label: label("table"), caption: "The latest changes", note: chapterNote("Times are when the service first saw the change.", [eventsSource()]), figure: <DataTable caption="The latest changes" columns={columns} rows={rows} rowId={(row) => `${row.time}-${row.kind}-${row.market ?? ""}`} rowHeight={30} /> };
+        return { label: label("table"), caption: "The latest changes", note: chapterNote("Times are when the service first saw the change.", [eventsSource()]), figure: <ChangesTable rows={rows} /> };
       }
     }
   };
