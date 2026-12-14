@@ -14,7 +14,8 @@ import { formatReadTime } from "@/lib/formatters/dateFormatting";
 import type { LiquidityBandBp, PerpsLiquidity } from "@/services/perps";
 import { marketHref, marketText } from "../../shared/labels";
 import { useMinWidth } from "../../shared/useMinWidth";
-import { costCell, DepthBar, depthCell, imbalanceCell, NoData, spreadCell, StaleTag } from "../cells";
+import { NoData } from "../../shared/checkup/NoData";
+import { costCell, DepthBar, depthCell, imbalanceCell, spreadCell, StaleTag } from "../cells";
 import {
   BAND_OPTIONS,
   bandOf,
@@ -39,7 +40,7 @@ import {
   type Perimeter,
   type SortKey,
 } from "../model";
-import { PhoneFold, useIsPhone } from "../PhoneFold";
+import { PhoneFold, useIsPhone } from "../../shared/checkup/PhoneFold";
 import { useLiquidityPanel, type LiquidityRead } from "../useLiquidityPanel";
 
 /** Rows the table shows before "Show all". */

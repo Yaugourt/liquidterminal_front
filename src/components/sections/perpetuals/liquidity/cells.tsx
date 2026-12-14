@@ -1,22 +1,10 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { NoData } from "../shared/checkup/NoData";
 import { bpText, bookWords, costReason, depthReading, depthReason, depthText, imbalanceText, spreadReason, type LiquidityMarket } from "./model";
 import type { LiquidityBandBp } from "@/services/perps";
 import type { CostSize } from "./model";
 import { costOf } from "./model";
-
-/**
- * The cell of a figure that does not exist: an en dash with the reason in a tooltip and in the accessible name. A
- * blank cell and a 0 both say something false ("nothing here", "zero"), so an unknown figure is always this.
- * To move into the kit: the table primitives should draw it for a `null` cell.
- */
-export function NoData({ reason, className }: { reason: string; className?: string }) {
-  return (
-    <span data-no-data role="img" aria-label={`No data: ${reason}`} title={reason} className={cn("text-text-tertiary", className)}>
-      {"–"}
-    </span>
-  );
-}
 
 /** The spread of a market in basis points, or the dash with the reason its book gave no spread. */
 export const spreadCell = (market: LiquidityMarket): ReactNode => (market.row.spreadBp === null ? <NoData reason={spreadReason(market)} /> : bpText(market.row.spreadBp));

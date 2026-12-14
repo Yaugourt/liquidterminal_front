@@ -11,7 +11,8 @@ import { formatCount, formatUsdFigure } from "@/lib/formatters/numberFormatting"
 import type { LiquiditySeries, PerpsLiquidity } from "@/services/perps";
 import { hourText, marketHref, marketText } from "../../shared/labels";
 import { createSourceList, readNote, ReportFigure, ReportTable, ReportWaiting } from "../../shared/report-parts";
-import { NoData, costCell, depthCell, imbalanceCell, spreadCell } from "../cells";
+import { NoData } from "../../shared/checkup/NoData";
+import { costCell, depthCell, imbalanceCell, spreadCell } from "../cells";
 import { groupName } from "../panels/DexPanel";
 import { HistoryProbe } from "../panels/HistoryPanel";
 import { bandOf, bpText, costOf, COST_SIZES, DEFAULT_BAND, DEFAULT_COST_SIZE, historyFigures, historyValues, rankLists, REPORT_ROWS, sortCards, type HistoryFigures, type LiquidityMarket } from "../model";
