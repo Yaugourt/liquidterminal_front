@@ -142,9 +142,9 @@ export function Hip3DexsReport({ data, onRetry }: { data: Hip3Dexs; onRetry: () 
       case "stake": {
         const columns: DataTableColumn<DeployerRow>[] = [
           { id: "address", header: "Deployer", width: "max-content", cell: (row) => <Wallet address={row.address} /> },
-          { id: "dexes", header: "DEXs", width: "minmax(88px,1fr)", cell: (row) => <DexTags dexes={row.dexes} /> },
-          { id: "stake", header: "Delegated", width: "minmax(72px,auto)", numeric: true, cell: (row) => (row.stake === null ? <NoData reason="The stake of this deployer is not read yet" /> : hypeText(row.stake.delegatedHype, 2)) },
-          { id: "leaving", header: "Leaving", width: "minmax(60px,auto)", numeric: true, cell: (row) => (row.stake === null ? <NoData reason="The stake of this deployer is not read yet" /> : hypeText(row.stake.pendingWithdrawalHype)) },
+          { id: "dexes", header: "DEXs", width: "minmax(80px,1fr)", cell: (row) => <DexTags dexes={row.dexes} /> },
+          { id: "stake", header: "Delegated", width: "minmax(68px,auto)", numeric: true, cell: (row) => (row.stake === null ? <NoData reason="The stake of this deployer is not read yet" /> : hypeText(row.stake.delegatedHype, 2)) },
+          { id: "leaving", header: "Leaving", width: "minmax(56px,auto)", numeric: true, cell: (row) => (row.stake === null ? <NoData reason="The stake of this deployer is not read yet" /> : hypeText(row.stake.pendingWithdrawalHype)) },
         ];
         return {
           label: label("table"),
