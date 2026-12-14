@@ -2,7 +2,8 @@ import { get } from "@/services/api/axios-config";
 import { ENDPOINTS } from "@/services/api/constants";
 import { withErrorHandling } from "@/services/api/error-handler";
 import type { StandardError } from "@/services/api/types";
-import { parseHip3History, parseHip3Overview } from "./parse";
+import type { Hip3Dexs } from "./dexs-types";
+import { parseHip3Dexs, parseHip3History, parseHip3Overview } from "./parse";
 import type { Hip3History, Hip3HistoryRange, Hip3Overview } from "./types";
 
 /** The standard envelope of the backend: `{ success: true, data }`. */
@@ -56,4 +57,17 @@ export const fetchHip3History = async (range: Hip3HistoryRange, signal?: AbortSi
       return parseHip3History({ updatedAt: Date.now(), range, history: { status: "unavailable", readAt: null, source: [], reasons: [reason], data: null } });
     }
   }, "fetching the HIP-3 history");
+};
+
+/**
+ * The DEXs tab: the ribbon, the registry of every DEX, the growth-mode split, the shared addresses and the deployers'
+ * stake, one block each. Like the Overview, the backend answers from copies it keeps (asking never starts an upstream
+ * read) and sends an ETag with `Cache-Control: no-cache`, so a poll that finds nothing new is a 304.
+ * @param signal Cancels the request.
+ */
+export const fetchHip3Dexs = async (signal?: AbortSignal): Promise<Hip3Dexs> => {
+  return withErrorHandling(async () => {
+    const response = await get<Envelope>(ENDPOINTS.HIP3_DEXS, undefined, { signal });
+    return parseHip3Dexs(response.data);
+  }, "fetching the HIP-3 DEXs");
 };

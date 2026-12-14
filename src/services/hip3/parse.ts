@@ -1,4 +1,5 @@
 import type * as z from "@/lib/zod-mini";
+import { HIP3_DEXS_BLOCK_SCHEMAS, hip3DexsEnvelopeSchema, type Hip3Dexs } from "./dexs-types";
 import { HIP3_HISTORY_BLOCK_SCHEMA, HIP3_OVERVIEW_BLOCK_SCHEMAS, hip3HistoryEnvelopeSchema, hip3OverviewEnvelopeSchema, type Block, type Hip3History, type Hip3Overview } from "./types";
 
 /** Reason given to a block whose data does not fit the contract: the panel reads it as an unavailable block, the others are not touched. */
@@ -40,4 +41,23 @@ export function parseHip3Overview(raw: unknown): Hip3Overview {
 export function parseHip3History(raw: unknown): Hip3History {
   const envelope = hip3HistoryEnvelopeSchema.parse(raw);
   return { ...envelope, history: blockReader(raw)(HIP3_HISTORY_BLOCK_SCHEMA, "history") };
+}
+
+/**
+ * Reads the `data` of a `GET /hip3/dexs` answer. The envelope (`updatedAt`, `seq`) must be right or this throws; each
+ * block is checked on its own, and a block that does not fit the contract becomes an unavailable one (reason
+ * `CONTRACT_MISMATCH`) instead of failing the whole page.
+ */
+export function parseHip3Dexs(raw: unknown): Hip3Dexs {
+  const envelope = hip3DexsEnvelopeSchema.parse(raw);
+  const read = blockReader(raw);
+  const s = HIP3_DEXS_BLOCK_SCHEMAS;
+  return {
+    ...envelope,
+    ribbon: read(s.ribbon, "ribbon"),
+    registry: read(s.registry, "registry"),
+    growth: read(s.growth, "growth"),
+    addresses: read(s.addresses, "addresses"),
+    stake: read(s.stake, "stake"),
+  };
 }
