@@ -33,7 +33,7 @@ const EXPECTED = ["hyperliquid"] as const;
 /** One line of a list of facts: the name at the left, its value at the right. */
 function Fact({ label, value, title }: { label: string; value: ReactNode; title?: string }) {
   return (
-    <div className="flex items-baseline justify-between gap-4 border-t border-border-subtle py-2 first:border-t-0 first:pt-0">
+    <div className="flex items-baseline justify-between gap-4 border-t border-border-subtle py-1.5 first:border-t-0 first:pt-0">
       <dt className="shrink-0 text-[13px] leading-5 text-text-secondary" title={title}>
         {label}
       </dt>
