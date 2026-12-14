@@ -1,0 +1,217 @@
+"use client";
+
+import { useMemo, type ReactNode } from "react";
+import { Faq } from "@/components/socle/Faq";
+import { useReportReadTime } from "@/components/socle/page-chrome";
+import { PERPETUALS_PHOTO } from "@/components/socle/photos/perpetuals";
+import { PanelRow, PanelStack } from "@/components/socle/PanelRow";
+import { SectionHeader } from "@/components/socle/SectionHeader";
+import { ReportOnly, ScreenOnly, ViewModeProvider } from "@/components/socle/ViewMode";
+import type { ViewMode } from "@/components/socle/view-mode";
+import { formatCount, formatUsdFigure } from "@/lib/formatters/numberFormatting";
+import { HL_SECTIONS, rebuiltGroup } from "@/lib/sidebar-config";
+import { useHip3Overview, type Hip3Overview } from "@/services/hip3";
+import { PhoneFold, useIsPhone } from "../../perpetuals/shared/checkup/PhoneFold";
+import { StatusLine } from "../../perpetuals/shared/checkup/StatusLine";
+import { ReportWaiting } from "../../perpetuals/shared/report-parts";
+import { useReadState } from "../../perpetuals/shared/read";
+import { useTopOnViewSwitch } from "../../perpetuals/shared/useTopOnViewSwitch";
+import { bpText, changeText, pctText, spanText } from "../shared/labels";
+import { activeDexOrder } from "../shared/palette";
+import { HIP3_FAQ } from "./faq";
+import { activeRows, historyFigures, historyWords, paletteFor } from "./model";
+import { AuctionPanel } from "./panels/AuctionPanel";
+import { DexPanel } from "./panels/DexPanel";
+import { GlancePanel } from "./panels/GlancePanel";
+import { HaltedPanel } from "./panels/HaltedPanel";
+import { HistoryPanel } from "./panels/HistoryPanel";
+import { OraclePanel } from "./panels/OraclePanel";
+import { RegistrationsPanel } from "./panels/RegistrationsPanel";
+import { Hip3Report } from "./report/Hip3Report";
+import { reportReadAt } from "./report/model";
+
+const HIP3 = HL_SECTIONS.find((section) => section.id === "hip3");
+
+/** The routine reasons of a block that is not drawn at all are said in its line; this is the oldest read time of the page, for the top bar. */
+const pageReadAt = reportReadAt;
+
+/** The summary line a phone shows on a collapsed panel (one short line of figures). */
+function summaries(data: Hip3Overview | null) {
+  if (!data) return null;
+  const history = data.history.data;
+  const fig = history ? historyFigures(history, "volume") : null;
+  const rows = data.byDex.data ? activeRows(data.byDex.data.rows) : [];
+  const gap = data.oracleGap.data;
+  const auction = data.auction.data;
+  const g = data.glance.data;
+  const regs = data.registrations.data;
+  return {
+    history: fig && fig.totalUsd !== null ? `30 days ${formatUsdFigure(fig.totalUsd)}${fig.last7VsPrev7 !== null ? `, ${changeText(fig.last7VsPrev7)} this week` : ""}` : "Daily volume by DEX",
+    dexs: rows[0] && rows[0].volumeShare !== null ? `${formatCount(rows.length)} active, ${rows[0].dex} ${pctText(rows[0].volumeShare)} of volume` : `${formatCount(rows.length)} active`,
+    oracle: gap && gap.all.weighted.head !== null ? `${bpText(gap.all.weighted.head)} bp weighted, ${formatCount(gap.all.over.count)} over ${formatCount(gap.thresholdBp)} bp` : "Mark against oracle",
+    auction: auction && auction.status === "open" && auction.priceAtReadHype !== null ? `${auction.priceAtReadHype.toLocaleString("en-US", { maximumFractionDigits: 2 })} HYPE, ends in ${spanText(auction.timeLeftAtReadS)}` : "The deploy auction",
+    halted: g ? `${formatCount(g.dexes.halted)} of ${formatCount(g.dexes.active + g.dexes.halted)} DEXs` : "The halted DEXs",
+    registrations: regs ? `${formatCount(regs.counts.registered30d)} registered in the last 30 days` : "The latest registered markets",
+  };
+}
+
+/**
+ * The HIP-3 Overview. One read (`/hip3/overview`, every 15 s while mounted, a 304 when nothing changed) feeds every
+ * panel and the Report, so switching view never reads again; the 7 and 90 day windows of the history are the only thing
+ * that asks for another answer, once, when picked. A block the back could not read is one line, not an empty box, and
+ * the row it was in gives its width to its neighbour. On a phone the ribbon comes first and every other panel is folded.
+ */
+function Hip3Body() {
+  useTopOnViewSwitch();
+  const phone = useIsPhone();
+  const hook = useHip3Overview();
+  const read = useReadState(hook);
+  const data = read.data;
+
+  const order = useMemo(() => (data ? activeDexOrder(data) : []), [data]);
+  const palette = useMemo(() => paletteFor(order, data?.history.data ?? null), [order, data]);
+  const overviewHistory = useMemo(() => (data ? { history: data.history } : null), [data]);
+  const historyRead = useMemo(() => ({ ...read, data: overviewHistory }), [read, overviewHistory]);
+  const words = data ? historyWords(data.history) : null;
+  const summary = summaries(data);
+
+  useReportReadTime(data ? pageReadAt(data) : null);
+  const section = HIP3 ? rebuiltGroup(HIP3) : undefined;
+  if (!section) return null;
+
+  const auctionLine = data !== null && data.auction.data === null;
+  const registrationsLine = data !== null && (data.registrations.data === null || data.registrations.data.latest.length === 0);
+  const haltedLine = data !== null && data.halted.data !== null && data.halted.data.rows.length === 0;
+
+  const historyLine = words && (
+    <StatusLine title={words.title} action={words.retry ? { label: "Retry", onClick: read.refetch } : undefined}>
+      {words.text}
+    </StatusLine>
+  );
+  const auctionNode = auctionLine ? <AuctionLineFor data={data} onRetry={read.refetch} /> : <AuctionPanel read={read} />;
+  const haltedNode = haltedLine ? <StatusLine title="No DEX is halted">Every HIP-3 DEX has a tradable market.</StatusLine> : <HaltedPanel read={read} />;
+  const registrationsNode = registrationsLine ? <RegistrationsLine data={data} onRetry={read.refetch} /> : <RegistrationsPanel read={read} />;
+  /** A panel alone on its row. A line already spans the page, so it is not wrapped. */
+  const alone = (node: ReactNode, isLine: boolean) => (isLine ? node : <PanelRow variant="full">{node}</PanelRow>);
+
+  return (
+    <>
+      <SectionHeader section={section} title="HIP-3" photo={PERPETUALS_PHOTO} activeHref="/hip3" />
+      <ScreenOnly>
+        <PanelStack>
+          <PanelRow variant="full">
+            <GlancePanel read={read} />
+          </PanelRow>
+          {phone ? (
+            <>
+              {historyLine ?? (
+                <PhoneFold title="Volume by DEX" summary={summary?.history ?? "Daily volume by DEX"}>
+                  <HistoryPanel overview={historyRead} order={order} />
+                </PhoneFold>
+              )}
+              <PhoneFold title="DEXs" summary={summary?.dexs ?? "Active DEXs"}>
+                <DexPanel read={read} palette={palette} />
+              </PhoneFold>
+              <PhoneFold title="Oracle gap" summary={summary?.oracle ?? "Mark against oracle"}>
+                <OraclePanel read={read} palette={palette} />
+              </PhoneFold>
+              {auctionLine ? (
+                auctionNode
+              ) : (
+                <PhoneFold title="Deploy auction" summary={summary?.auction ?? "The deploy auction"}>
+                  {auctionNode}
+                </PhoneFold>
+              )}
+              {haltedLine ? (
+                haltedNode
+              ) : (
+                <PhoneFold title="Halted DEXs" summary={summary?.halted ?? "The halted DEXs"}>
+                  {haltedNode}
+                </PhoneFold>
+              )}
+              {registrationsLine ? (
+                registrationsNode
+              ) : (
+                <PhoneFold title="Latest registrations" summary={summary?.registrations ?? "The latest registered markets"}>
+                  {registrationsNode}
+                </PhoneFold>
+              )}
+            </>
+          ) : (
+            <>
+              {historyLine ? (
+                <>
+                  {historyLine}
+                  {alone(<DexPanel read={read} palette={palette} />, false)}
+                </>
+              ) : (
+                <PanelRow variant="main-side" className="items-start">
+                  <HistoryPanel overview={historyRead} order={order} />
+                  <DexPanel read={read} palette={palette} />
+                </PanelRow>
+              )}
+              {auctionLine ? (
+                <>
+                  {auctionNode}
+                  {alone(<OraclePanel read={read} palette={palette} />, false)}
+                </>
+              ) : (
+                <PanelRow variant="halves" className="items-start">
+                  <OraclePanel read={read} palette={palette} />
+                  {auctionNode}
+                </PanelRow>
+              )}
+              {haltedLine || registrationsLine ? (
+                <>
+                  {alone(haltedNode, haltedLine)}
+                  {alone(registrationsNode, registrationsLine)}
+                </>
+              ) : (
+                <PanelRow variant="halves" className="items-start">
+                  {haltedNode}
+                  {registrationsNode}
+                </PanelRow>
+              )}
+            </>
+          )}
+          <Faq items={HIP3_FAQ} />
+        </PanelStack>
+      </ScreenOnly>
+      <ReportOnly>
+        <PanelStack>{data ? <Hip3Report data={data} onRetry={read.refetch} /> : <ReportWaiting failed={read.hasError && !read.isLoading} onRetry={read.refetch} loadingText="Reading the figures" />}</PanelStack>
+      </ReportOnly>
+    </>
+  );
+}
+
+/** The line that stands in for the auction panel when the back has no copy of the auction. */
+function AuctionLineFor({ data, onRetry }: { data: Hip3Overview | null; onRetry: () => void }) {
+  const reasons = data?.auction.reasons ?? [];
+  const mismatch = reasons.includes("CONTRACT_MISMATCH");
+  return (
+    <StatusLine title="Deploy auction is not read" action={mismatch ? { label: "Retry", onClick: onRetry } : undefined}>
+      {reasons.includes("HIP3_AUCTION_NO_COPY") ? "The service has no copy of the auction yet. It is read again by itself." : "The price of the slot in progress did not come back."}
+    </StatusLine>
+  );
+}
+
+/** The line that stands in for the registrations panel when there is nothing to list. */
+function RegistrationsLine({ data, onRetry }: { data: Hip3Overview | null; onRetry: () => void }) {
+  const block = data?.registrations;
+  if (block && block.data !== null) return <StatusLine title="No registration on record">No market has been registered on a HIP-3 DEX since the service began to record.</StatusLine>;
+  const noCopy = block?.reasons.includes("HIP3_REGISTRATIONS_NO_COPY");
+  return (
+    <StatusLine title="Registrations are not read" action={noCopy ? undefined : { label: "Retry", onClick: onRetry }}>
+      {noCopy ? "The service has no copy of the registrations yet. They are read again by itself." : "The latest registrations did not come back."}
+    </StatusLine>
+  );
+}
+
+/** The page of `/hip3`: the Overview tab of the HIP-3 section, in a view mode the server read from the address. */
+export function Hip3OverviewPage({ initialView }: { initialView: ViewMode }) {
+  return (
+    <ViewModeProvider initial={initialView}>
+      <Hip3Body />
+    </ViewModeProvider>
+  );
+}
