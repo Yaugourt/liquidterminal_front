@@ -5,3 +5,11 @@ export { fetchHip3Dexs, fetchHip3History, fetchHip3Overview, HIP3_HISTORY_OFF, H
 export { HIP3_OVERVIEW_POLL_MS, useHip3Overview } from "./hooks/useHip3Overview";
 export { useHip3History } from "./hooks/useHip3History";
 export { HIP3_DEXS_POLL_MS, useHip3Dexs } from "./hooks/useHip3Dexs";
+export * from "./dex-types";
+export { parseHip3Dex, parseHip3DexEvents, parseHip3DexHistory, parseHip3DexRegistrations, parseHip3DexTraders, unavailableBlock } from "./parse";
+export { fetchHip3Dex, fetchHip3DexEvents, fetchHip3DexHistory, fetchHip3DexRegistrations, fetchHip3DexTraders } from "./api";
+export { HIP3_DEX_POLL_MS, useHip3Dex } from "./hooks/useHip3Dex";
+export { useHip3DexHistory } from "./hooks/useHip3DexHistory";
+export { HIP3_DEX_TRADERS_POLL_MS, useHip3DexTraders } from "./hooks/useHip3DexTraders";
+export { HIP3_DEX_EVENTS_POLL_MS, useHip3DexEvents } from "./hooks/useHip3DexEvents";
+export { useHip3DexRegistrations } from "./hooks/useHip3DexRegistrations";

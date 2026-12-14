@@ -1,0 +1,23 @@
+{
+  "success": true,
+  "data": {
+    "updatedAt": 1796735741843,
+    "dex": "cash",
+    "status": "halted",
+    "traders": {
+      "status": "partial",
+      "readAt": 1796735741843,
+      "source": [
+        "hypedexer"
+      ],
+      "reasons": [
+        "HIP3_TRADERS_NONE"
+      ],
+      "data": {
+        "window": "rolling",
+        "rows": [],
+        "unreadRows": 0
+      }
+    }
+  }
+}

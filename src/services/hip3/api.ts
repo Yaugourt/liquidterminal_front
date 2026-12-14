@@ -3,7 +3,15 @@ import { ENDPOINTS } from "@/services/api/constants";
 import { withErrorHandling } from "@/services/api/error-handler";
 import type { StandardError } from "@/services/api/types";
 import type { Hip3Dexs } from "./dexs-types";
-import { parseHip3Dexs, parseHip3History, parseHip3Overview } from "./parse";
+import type {
+  Hip3DexEvents,
+  Hip3DexHistory,
+  Hip3DexRead,
+  Hip3DexRegistrations,
+  Hip3DexTraders,
+  Hip3RegistrationStatusFilter,
+} from "./dex-types";
+import { parseHip3Dex, parseHip3DexEvents, parseHip3DexHistory, parseHip3DexRegistrations, parseHip3DexTraders, parseHip3Dexs, parseHip3History, parseHip3Overview, unavailableBlock } from "./parse";
 import type { Hip3History, Hip3HistoryRange, Hip3Overview } from "./types";
 
 /** The standard envelope of the backend: `{ success: true, data }`. */
@@ -70,4 +78,124 @@ export const fetchHip3Dexs = async (signal?: AbortSignal): Promise<Hip3Dexs> => 
     const response = await get<Envelope>(ENDPOINTS.HIP3_DEXS, undefined, { signal });
     return parseHip3Dexs(response.data);
   }, "fetching the HIP-3 DEXs");
+};
+
+/** The status and `code` of a failed read, or nulls for a failure that carries none (the shared HTTP layer hands errors over as `StandardError`). */
+function failureOf(error: unknown): { status: number | null; code: string | null } {
+  const failure = error as Partial<StandardError> | null;
+  const status = failure?.response?.status;
+  const code = (failure?.response?.data as { code?: unknown } | undefined)?.code;
+  return { status: typeof status === "number" ? status : null, code: typeof code === "string" ? code : null };
+}
+
+/** The path segment of a DEX code: the registry's codes are letters, digits, `_` and `-`, so encoding is a guard, not a change. */
+const dexSegment = (dex: string) => encodeURIComponent(dex);
+
+/**
+ * The page of one DEX: identity, ribbon, caps, markets, oracle, settings and roles, one block each, from the same copies
+ * as the DEXs tab (nothing is read upstream when asking). The code is matched against the registry in any case. A code
+ * the registry does not list is a 404 `HIP3_DEX_UNKNOWN`: it comes back as `{ known: false }`, an answer, not a failure.
+ * Any other failure (including 503 `HIP3_DEX_UNAVAILABLE`, the snapshot not built yet) is thrown for the page to retry.
+ * @param dex The DEX code, any case.
+ * @param signal Cancels the request.
+ */
+export const fetchHip3Dex = async (dex: string, signal?: AbortSignal): Promise<Hip3DexRead> => {
+  return withErrorHandling(async () => {
+    try {
+      const response = await get<Envelope>(`${ENDPOINTS.HIP3_DEXS}/${dexSegment(dex)}`, undefined, { signal });
+      return { known: true, page: parseHip3Dex(response.data) } as const;
+    } catch (error) {
+      const { status, code } = failureOf(error);
+      if (status === 404 && code === "HIP3_DEX_UNKNOWN") return { known: false } as const;
+      throw error;
+    }
+  }, "fetching the HIP-3 DEX");
+};
+
+/**
+ * The daily volume and open interest of one DEX over a window, a slice of the section's view. A 503 that says the table
+ * is warming, switched off or not built is an answer ("not ready", "off"), not a failure: it comes back as an
+ * unavailable block carrying the reason (so does a 404, which the page never reaches for a DEX it has read).
+ * @param dex The DEX code.
+ * @param range The window: `7d`, `30d`, `90d` or `all`.
+ * @param signal Cancels the request.
+ */
+export const fetchHip3DexHistory = async (dex: string, range: Hip3HistoryRange, signal?: AbortSignal): Promise<Hip3DexHistory> => {
+  return withErrorHandling(async () => {
+    try {
+      const response = await get<Envelope>(`${ENDPOINTS.HIP3_DEXS}/${dexSegment(dex)}/history?range=${range}`, undefined, { signal });
+      return parseHip3DexHistory(response.data);
+    } catch (error) {
+      const { status, code } = failureOf(error);
+      if ((status === 503 || status === 404) && code !== null) {
+        return { updatedAt: Date.now(), range, dex, history: unavailableBlock(code) };
+      }
+      throw error;
+    }
+  }, "fetching the HIP-3 DEX history");
+};
+
+/**
+ * The ten top traders of one DEX, over the provider's rolling window. 503 `HIP3_TRADERS_WARMING` (the first look at a
+ * DEX starts the read) and the other 503 codes come back as an unavailable block carrying the code, which the hook
+ * reads to ask again a few times.
+ * @param dex The DEX code.
+ * @param signal Cancels the request.
+ */
+export const fetchHip3DexTraders = async (dex: string, signal?: AbortSignal): Promise<Hip3DexTraders> => {
+  return withErrorHandling(async () => {
+    try {
+      const response = await get<Envelope>(`${ENDPOINTS.HIP3_DEXS}/${dexSegment(dex)}/traders`, undefined, { signal });
+      return parseHip3DexTraders(response.data);
+    } catch (error) {
+      const { status, code } = failureOf(error);
+      if ((status === 503 || status === 404) && code !== null) {
+        return { updatedAt: null, dex, status: null, traders: unavailableBlock(code) };
+      }
+      throw error;
+    }
+  }, "fetching the HIP-3 DEX traders");
+};
+
+/**
+ * The journal of what changed on one DEX and its markets (at most 50 rows, newest first). A 503 (warming, switched off,
+ * no snapshot) is an unavailable block carrying the code.
+ * @param dex The DEX code.
+ * @param signal Cancels the request.
+ */
+export const fetchHip3DexEvents = async (dex: string, signal?: AbortSignal): Promise<Hip3DexEvents> => {
+  return withErrorHandling(async () => {
+    try {
+      const response = await get<Envelope>(`${ENDPOINTS.HIP3_EVENTS}?dex=${dexSegment(dex)}`, undefined, { signal });
+      return parseHip3DexEvents(response.data);
+    } catch (error) {
+      const { status, code } = failureOf(error);
+      if ((status === 503 || status === 404) && code !== null) {
+        return { updatedAt: Date.now(), events: unavailableBlock(code) };
+      }
+      throw error;
+    }
+  }, "fetching the HIP-3 DEX events");
+};
+
+/**
+ * One page of the attempts to register a market on one DEX, newest first, 50 a page, over every row the backend keeps.
+ * A 503 (no copy yet) is an unavailable block carrying the code.
+ * @param dex The DEX code.
+ * @param status `all`, `ok` (registered) or `failed`.
+ * @param page The page, from 1.
+ * @param signal Cancels the request.
+ */
+export const fetchHip3DexRegistrations = async (dex: string, status: Hip3RegistrationStatusFilter, page: number, signal?: AbortSignal): Promise<Hip3DexRegistrations> => {
+  return withErrorHandling(async () => {
+    try {
+      const query = `status=${status}&dex=${dexSegment(dex)}&window=all&page=${page}`;
+      const response = await get<Envelope>(`${ENDPOINTS.HIP3_REGISTRATIONS}?${query}`, undefined, { signal });
+      return parseHip3DexRegistrations(response.data);
+    } catch (error) {
+      const failure = failureOf(error);
+      if ((failure.status === 503 || failure.status === 404) && failure.code !== null) return unavailableBlock(failure.code);
+      throw error;
+    }
+  }, "fetching the HIP-3 DEX registrations");
 };

@@ -1,6 +1,7 @@
 // Parses the answers the backend recorded (scripts/fixtures/hip3/*.json, copied from the API repo's recordings of
 // 2026-12-07 and 2026-12-08: the overview and DEXs ones are real, the history ones are SYNTHETIC because the daily sampler
-// is not deployed in production yet) with the front's own copy of the contract (src/services/hip3/types.ts), so a drift
+// is not deployed in production yet; the DEX page's history, events, halted-since and empty-traders ones are SYNTHETIC too,
+// the traders and DEX pages of 2026-12-07 and 2026-12-08 are real) with the front's own copy of the contract (src/services/hip3/types.ts), so a drift
 // between the two repos fails loudly.
 // No test runner in the repo: run it with `pnpm run check:hip3-contract` (Node 22 strips types).
 import { register } from "node:module";
@@ -29,7 +30,8 @@ register("data:text/javascript," + encodeURIComponent(hooks));
 const dir = path.resolve("src/services/hip3");
 const types = await import(pathToFileURL(path.join(dir, "types.ts")).href);
 const dexsTypes = await import(pathToFileURL(path.join(dir, "dexs-types.ts")).href);
-const { parseHip3Overview, parseHip3History, parseHip3Dexs, CONTRACT_MISMATCH } = await import(pathToFileURL(path.join(dir, "parse.ts")).href);
+const dexTypes = await import(pathToFileURL(path.join(dir, "dex-types.ts")).href);
+const { parseHip3Overview, parseHip3History, parseHip3Dexs, parseHip3Dex, parseHip3DexHistory, parseHip3DexTraders, parseHip3DexEvents, parseHip3DexRegistrations, CONTRACT_MISMATCH } = await import(pathToFileURL(path.join(dir, "parse.ts")).href);
 
 const fixtureDir = path.resolve("scripts/fixtures/hip3");
 const fixture = (name) => JSON.parse(readFileSync(path.join(fixtureDir, name), "utf8")).data;
@@ -188,6 +190,222 @@ check("registry copy missing: the stake block is unavailable and no stake is 0",
   assert.equal(missing.stake.data, null);
   assert.equal(missing.ribbon.data.stakeHype, null);
   assert.ok(missing.registry.data.rows.every((row) => row.stakeHype === null && row.netDepositUsd === null));
+});
+
+/* ------------------------------------------------------------------ */
+/* The page of one DEX: /hip3/dexs/:dex and its history, traders, events, registrations */
+/* ------------------------------------------------------------------ */
+
+const dexPageBlocks = Object.keys(dexTypes.HIP3_DEX_BLOCK_SCHEMAS);
+const dexPageFiles = files.filter((file) => file.startsWith("hip3-dex-") && !file.includes("-history-") && !file.includes("-traders"));
+check("the DEX page fixtures are all there", () => {
+  for (const wanted of ["hip3-dex-xyz-full.json", "hip3-dex-hyna-halted.json", "hip3-dex-mkts-one-market.json", "hip3-dex-xyz-limits-off.json", "hip3-dex-xyz-registry-copy-missing.json"]) {
+    assert.ok(dexPageFiles.includes(wanted), wanted);
+  }
+});
+for (const name of dexPageFiles) {
+  const raw = fixture(name);
+  check(`${name}: envelope fits`, () => dexTypes.hip3DexEnvelopeSchema.parse(raw));
+  for (const block of dexPageBlocks) check(`${name}: ${block} fits its schema`, () => dexTypes.HIP3_DEX_BLOCK_SCHEMAS[block].parse(raw[block]));
+  check(`${name}: parseHip3Dex keeps every block as the back sent it`, () => {
+    const parsed = parseHip3Dex(raw);
+    for (const block of dexPageBlocks) {
+      assert.notEqual(parsed[block].reasons[0], CONTRACT_MISMATCH, `${block} was replaced by a mismatch block`);
+      assert.deepEqual(parsed[block], raw[block], block);
+    }
+  });
+  check(`${name}: markets, identity and ribbon agree`, () => {
+    const identity = raw.identity.data;
+    const rows = raw.markets.data.rows;
+    assert.equal(rows.length, identity.marketsListed);
+    assert.equal(rows.filter((row) => row.status === "live").length, identity.marketsLive);
+    assert.equal(rows.filter((row) => row.status === "halted").length, identity.marketsHalted);
+    assert.ok(rows.every((row) => row.id === `${identity.dex}:${row.name}`), "every market id is dex:name");
+    // The SYNTHETIC halted-since page is the live `para` page with its identity edited by hand: its figures are those of an active DEX.
+    if (!name.includes("SYNTHETIC")) assert.equal(raw.ribbon.data.rank === null, identity.status === "halted", "a rank exists exactly for an active DEX");
+    assert.ok((identity.haltedSince === null) === (identity.haltedSinceReason !== null || identity.status === "active"), "a halted DEX has a date or a reason");
+    for (const row of name.includes("SYNTHETIC") ? [] : rows.filter((row) => row.status === "halted")) {
+      assert.deepEqual([row.volumeUsd, row.oiUsd, row.feesUsd, row.trades], [0, 0, 0, 0], `${row.id}: a halted market has real zeros`);
+      assert.deepEqual([row.markPx, row.oraclePx, row.fundingYr, row.gapBp, row.capUsedPct, row.category], [null, null, null, null, null, null], `${row.id}: and no price`);
+    }
+    const nearest = raw.caps.data.marketCaps.nearest.map((market) => market.usedPct);
+    assert.deepEqual([...nearest].sort((a, b) => b - a), nearest, "the nearest caps are the fullest first");
+    assert.equal(raw.settings.data.marketsListed, identity.marketsListed);
+  });
+}
+const dexXyz = fixture("hip3-dex-xyz-full.json");
+const dexHyna = fixture("hip3-dex-hyna-halted.json");
+check("a DEX page block that drifts becomes unavailable, the others stay", () => {
+  const broken = { ...dexXyz, markets: { ...dexXyz.markets, data: { nonsense: true } } };
+  const parsed = parseHip3Dex(broken);
+  assert.equal(parsed.markets.status, "unavailable");
+  assert.equal(parsed.markets.data, null);
+  assert.deepEqual(parsed.markets.reasons, [CONTRACT_MISMATCH]);
+  assert.equal(parsed.roles.status, dexXyz.roles.status);
+  assert.throws(() => parseHip3Dex({ ...dexXyz, updatedAt: "now" }));
+});
+check("the DEX page agrees with its row of the DEXs tab where the two are read together", () => {
+  for (const [raw, code] of [[dexXyz, "xyz"], [dexHyna, "hyna"]]) {
+    const row = dexsFull.registry.data.rows.find((candidate) => candidate.dex === code);
+    assert.ok(row, code);
+    assert.equal(raw.identity.data.status, row.status);
+    assert.equal(raw.identity.data.marketsListed, row.markets.listed);
+    assert.equal(raw.identity.data.deployer, row.deployer);
+    assert.deepEqual(raw.identity.data.collateral, row.collateral);
+  }
+});
+check("a halted DEX is a full page with its real zeros", () => {
+  assert.equal(dexHyna.identity.data.status, "halted");
+  assert.deepEqual([dexHyna.ribbon.data.volumeUsd, dexHyna.ribbon.data.oiUsd, dexHyna.ribbon.data.feesUsd, dexHyna.ribbon.data.trades], [0, 0, 0, 0]);
+  assert.equal(dexHyna.ribbon.data.feeRateBp, null);
+  assert.equal(dexHyna.oracle.data.markets, 0);
+  assert.deepEqual(dexHyna.oracle.data.widest, []);
+  assert.equal(dexHyna.identity.data.haltedSinceReason !== null, true);
+  assert.equal(fixture("hip3-dex-para-halted-since-SYNTHETIC.json").identity.data.haltedSince !== null, true);
+});
+check("limits off: no DEX cap, the market caps are still there; registry copy missing: no stake, no net deposit", () => {
+  const off = fixture("hip3-dex-xyz-limits-off.json");
+  assert.equal(off.caps.data.dex, null);
+  assert.equal(off.ribbon.data.cap, null);
+  assert.equal(off.settings.data.szCapPerPerp, null);
+  assert.ok(off.caps.data.marketCaps.nearest.length > 0);
+  assert.deepEqual([off.caps.status, off.ribbon.status, off.settings.status], ["partial", "partial", "partial"]);
+  const missing = fixture("hip3-dex-xyz-registry-copy-missing.json");
+  assert.equal(missing.ribbon.data.stake, null);
+  assert.equal(missing.ribbon.data.netDepositUsd, null);
+  assert.equal(missing.settings.status, "partial");
+});
+
+const dexHistoryFiles = files.filter((file) => file.startsWith("hip3-dex-") && file.includes("-history-"));
+for (const name of dexHistoryFiles) {
+  const raw = fixture(name);
+  check(`${name}: answer fits its schema`, () => {
+    dexTypes.hip3DexHistoryEnvelopeSchema.parse(raw);
+    dexTypes.HIP3_DEX_HISTORY_BLOCK_SCHEMA.parse(raw.history);
+  });
+  check(`${name}: parseHip3DexHistory keeps the block as the back sent it`, () => {
+    const parsed = parseHip3DexHistory(raw);
+    assert.notEqual(parsed.history.reasons[0], CONTRACT_MISMATCH);
+    assert.deepEqual(parsed.history, raw.history);
+  });
+  check(`${name}: the series is aligned on the days or empty with a reason`, () => {
+    const data = raw.history.data;
+    assert.equal(data.series.dex, raw.dex);
+    for (const key of ["volumeUsd", "oiUsd", "markets"]) {
+      assert.ok(data.series[key].length === data.days.length || (data.series[key].length === 0 && data.series.reason !== null), key);
+    }
+  });
+}
+check("the DEX history shares its days with the section's history and its series is one of that view's", () => {
+  const section = fixture("hip3-history-30d.json").history.data;
+  const one = fixture("hip3-dex-xyz-history-30d.json").history.data;
+  assert.deepEqual(one.days, section.days);
+  assert.deepEqual(one.series, section.dexes.find((series) => series.dex === "xyz"));
+});
+check("a halted DEX with no row in the table has empty series, a reason and no zero to draw", () => {
+  const cash = fixture("hip3-dex-cash-history-30d-no-rows.json").history;
+  assert.equal(cash.status, "partial");
+  assert.deepEqual(cash.reasons, ["HIP3_HISTORY_DEX_NO_ROWS"]);
+  assert.deepEqual([cash.data.series.volumeUsd, cash.data.series.oiUsd, cash.data.series.markets], [[], [], []]);
+  assert.equal(cash.data.series.figures.volume.totalUsd, null);
+});
+
+const tradersFiles = files.filter((file) => file.startsWith("hip3-dex-") && file.includes("-traders") && !file.includes("503"));
+const ZERO = "0x0000000000000000000000000000000000000000";
+for (const name of tradersFiles) {
+  const raw = fixture(name);
+  check(`${name}: answer fits its schema`, () => {
+    dexTypes.hip3DexTradersEnvelopeSchema.parse(raw);
+    dexTypes.HIP3_DEX_TRADERS_BLOCK_SCHEMA.parse(raw.traders);
+  });
+  check(`${name}: parseHip3DexTraders keeps the block as the back sent it`, () => {
+    const parsed = parseHip3DexTraders(raw);
+    assert.notEqual(parsed.traders.reasons[0], CONTRACT_MISMATCH);
+    assert.deepEqual(parsed.traders, raw.traders);
+  });
+  check(`${name}: ranks only go up, volume only goes down, the zero address is flagged and nothing else is`, () => {
+    const rows = raw.traders.data?.rows ?? [];
+    for (let i = 1; i < rows.length; i += 1) {
+      assert.ok(rows[i].rank > rows[i - 1].rank, "rank");
+      assert.ok(rows[i].volumeUsd <= rows[i - 1].volumeUsd, "volume");
+    }
+    for (const row of rows) assert.equal(row.zeroAddress, row.address === ZERO, row.address);
+    if (raw.traders.data) assert.equal(raw.traders.data.window, "rolling");
+  });
+}
+check("the first trader of a one-market DEX can be the zero address, kept as the provider gives it", () => {
+  const mkts = fixture("hip3-dex-mkts-traders.json").traders.data.rows;
+  assert.equal(mkts[0].zeroAddress, true);
+  assert.equal(mkts[0].rank, 1);
+  assert.ok(fixture("hip3-dex-xyz-traders.json").traders.data.rows.some((row) => row.feesUsd < 0), "a trader with a negative fee stays negative");
+});
+check("traders off: an unavailable block with no data and no read time; stale and unread-row keep their rows", () => {
+  const off = fixture("hip3-dex-xyz-traders-off.json");
+  assert.equal(off.traders.status, "unavailable");
+  assert.equal(off.traders.data, null);
+  assert.equal(off.updatedAt, null);
+  assert.equal(fixture("hip3-dex-xyz-traders-stale.json").traders.status, "stale");
+  const unread = fixture("hip3-dex-xyz-traders-unread-row-SYNTHETIC.json").traders;
+  assert.equal(unread.data.unreadRows, 1);
+  assert.deepEqual(unread.data.rows.map((row) => row.rank), [1, 3, 4]);
+});
+
+const eventsFiles = files.filter((file) => file.startsWith("hip3-events-"));
+for (const name of eventsFiles) {
+  const raw = fixture(name);
+  check(`${name}: answer fits its schema`, () => {
+    dexTypes.hip3DexEventsEnvelopeSchema.parse(raw);
+    dexTypes.HIP3_DEX_EVENTS_BLOCK_SCHEMA.parse(raw.events);
+  });
+  check(`${name}: parseHip3DexEvents keeps the block as the back sent it`, () => {
+    const parsed = parseHip3DexEvents(raw);
+    assert.notEqual(parsed.events.reasons[0], CONTRACT_MISMATCH);
+    assert.deepEqual(parsed.events, raw.events);
+  });
+  check(`${name}: newest first, at most 50, a market row names its market and a DEX row none`, () => {
+    const rows = raw.events.data?.rows ?? [];
+    assert.ok(rows.length <= 50);
+    for (let i = 1; i < rows.length; i += 1) assert.ok(rows[i].time <= rows[i - 1].time, "newest first");
+    for (const row of rows) assert.equal(row.scope === "market", row.market !== null, row.kind);
+    if (raw.query.dex) assert.ok(rows.every((row) => row.dex.toLowerCase() === raw.query.dex.toLowerCase()));
+  });
+}
+check("events: a journal not started says nothing and is partial, an empty list of a started one is ok", () => {
+  const notStarted = fixture("hip3-events-journal-not-started.json").events;
+  assert.equal(notStarted.status, "partial");
+  assert.deepEqual(notStarted.reasons, ["HIP3_EVENTS_NOT_STARTED"]);
+  assert.equal(notStarted.data.since, null);
+  const empty = fixture("hip3-events-dex-vntl-empty.json").events;
+  assert.equal(empty.status, "ok");
+  assert.equal(empty.data.rows.length, 0);
+  assert.notEqual(empty.data.since, null);
+});
+
+const registrationFiles = files.filter((file) => file.startsWith("hip3-registrations-"));
+for (const name of registrationFiles) {
+  const raw = fixture(name);
+  check(`${name}: answer fits its schema and parses into a block`, () => {
+    dexTypes.registrationsPageSchema.parse(raw);
+    const block = parseHip3DexRegistrations(raw);
+    assert.notEqual(block.reasons[0], CONTRACT_MISMATCH);
+    assert.equal(block.status, raw.status);
+    assert.equal(block.readAt, raw.readAt);
+    assert.deepEqual(block.data.rows, raw.rows);
+    assert.equal(block.data.total, raw.total);
+  });
+  check(`${name}: pages add up, a registered row has no cause and a failed one has`, () => {
+    assert.equal(raw.pages, Math.ceil(raw.total / raw.pageSize));
+    assert.ok(raw.rows.length <= raw.pageSize);
+    for (const row of raw.rows) assert.equal(row.status === "failed", row.cause !== null, row.hash);
+    for (let i = 1; i < raw.rows.length; i += 1) assert.ok(raw.rows[i].time <= raw.rows[i - 1].time, "newest first");
+    if (raw.query.dex && raw.query.dex !== "none") assert.ok(raw.rows.every((row) => row.dex === raw.query.dex));
+  });
+}
+check("registrations: a DEX with nothing in the window is an empty page with no page at all", () => {
+  const empty = fixture("hip3-registrations-empty-dex-window.json");
+  assert.deepEqual([empty.total, empty.pages, empty.rows.length], [0, 0, 0]);
+  assert.equal(parseHip3DexRegistrations(empty).data.rows.length, 0);
+  assert.equal(parseHip3DexRegistrations({ ...empty, readAt: "now" }).status, "unavailable");
 });
 
 if (failures.length > 0) {
