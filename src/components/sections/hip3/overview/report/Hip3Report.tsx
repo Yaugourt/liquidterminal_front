@@ -107,7 +107,7 @@ export function Hip3Report({ data, onRetry }: { data: Hip3Overview; onRetry: () 
       }
       case "dexs": {
         const columns: DataTableColumn<Hip3ByDexRow>[] = [
-          { id: "dex", header: "DEX", width: "minmax(96px,1fr)", cell: (r) => dexTitle(r) },
+          { id: "dex", header: "DEX", width: "minmax(56px,1fr)", cell: (r) => r.dex },
           { id: "live", header: "Live markets", width: "minmax(92px,auto)", numeric: true, cell: (r) => `${formatCount(r.markets.live)} of ${formatCount(r.markets.listed)}` },
           { id: "volume", header: "24h volume", width: "minmax(84px,auto)", numeric: true, cell: (r) => usd(r.volumeUsd) },
           { id: "vshare", header: "Share", width: "minmax(56px,auto)", numeric: true, cell: (r) => share(r.volumeShare) },
