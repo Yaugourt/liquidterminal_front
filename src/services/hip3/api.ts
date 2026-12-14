@@ -112,6 +112,12 @@ export const fetchHip3Dex = async (dex: string, signal?: AbortSignal): Promise<H
   }, "fetching the HIP-3 DEX");
 };
 
+/*
+ * The four lazy reads of the DEX page (history, traders, events, registrations) pass `retryOnError: false`: a 503 there is
+ * an answer with a code (warming, switched off, no copy) that the hooks and panels read, and the transport's own
+ * three retries would multiply the reads of a service that said "ask again in 5 s".
+ */
+
 /**
  * The daily volume and open interest of one DEX over a window, a slice of the section's view. A 503 that says the table
  * is warming, switched off or not built is an answer ("not ready", "off"), not a failure: it comes back as an
@@ -123,7 +129,7 @@ export const fetchHip3Dex = async (dex: string, signal?: AbortSignal): Promise<H
 export const fetchHip3DexHistory = async (dex: string, range: Hip3HistoryRange, signal?: AbortSignal): Promise<Hip3DexHistory> => {
   return withErrorHandling(async () => {
     try {
-      const response = await get<Envelope>(`${ENDPOINTS.HIP3_DEXS}/${dexSegment(dex)}/history?range=${range}`, undefined, { signal });
+      const response = await get<Envelope>(`${ENDPOINTS.HIP3_DEXS}/${dexSegment(dex)}/history?range=${range}`, undefined, { signal, retryOnError: false });
       return parseHip3DexHistory(response.data);
     } catch (error) {
       const { status, code } = failureOf(error);
@@ -145,7 +151,7 @@ export const fetchHip3DexHistory = async (dex: string, range: Hip3HistoryRange, 
 export const fetchHip3DexTraders = async (dex: string, signal?: AbortSignal): Promise<Hip3DexTraders> => {
   return withErrorHandling(async () => {
     try {
-      const response = await get<Envelope>(`${ENDPOINTS.HIP3_DEXS}/${dexSegment(dex)}/traders`, undefined, { signal });
+      const response = await get<Envelope>(`${ENDPOINTS.HIP3_DEXS}/${dexSegment(dex)}/traders`, undefined, { signal, retryOnError: false });
       return parseHip3DexTraders(response.data);
     } catch (error) {
       const { status, code } = failureOf(error);
@@ -166,7 +172,7 @@ export const fetchHip3DexTraders = async (dex: string, signal?: AbortSignal): Pr
 export const fetchHip3DexEvents = async (dex: string, signal?: AbortSignal): Promise<Hip3DexEvents> => {
   return withErrorHandling(async () => {
     try {
-      const response = await get<Envelope>(`${ENDPOINTS.HIP3_EVENTS}?dex=${dexSegment(dex)}`, undefined, { signal });
+      const response = await get<Envelope>(`${ENDPOINTS.HIP3_EVENTS}?dex=${dexSegment(dex)}`, undefined, { signal, retryOnError: false });
       return parseHip3DexEvents(response.data);
     } catch (error) {
       const { status, code } = failureOf(error);
@@ -190,7 +196,7 @@ export const fetchHip3DexRegistrations = async (dex: string, status: Hip3Registr
   return withErrorHandling(async () => {
     try {
       const query = `status=${status}&dex=${dexSegment(dex)}&window=all&page=${page}`;
-      const response = await get<Envelope>(`${ENDPOINTS.HIP3_REGISTRATIONS}?${query}`, undefined, { signal });
+      const response = await get<Envelope>(`${ENDPOINTS.HIP3_REGISTRATIONS}?${query}`, undefined, { signal, retryOnError: false });
       return parseHip3DexRegistrations(response.data);
     } catch (error) {
       const failure = failureOf(error);

@@ -191,29 +191,16 @@ function Hip3DexBody({ dex }: { dex: string }) {
             </>
           ) : (
             <>
-              {lines.history || capsLine ? (
-                <>
-                  {alone(lazy(historyNode, HEIGHT.history))}
-                  {alone(capsNode)}
-                </>
-              ) : (
-                <PanelRow variant="main-side" className="items-start">
-                  {lazy(historyNode, HEIGHT.history)}
-                  {capsNode}
-                </PanelRow>
-              )}
+              {/* One row element whatever the layout: a lazy panel that changes row would be unmounted, lose its read and wait for the screen again. */}
+              <PanelRow variant={lines.history || capsLine ? "full" : "main-side"} className="items-start">
+                {lazy(historyNode, HEIGHT.history)}
+                {capsNode}
+              </PanelRow>
               {alone(marketsNode)}
-              {oracleLine || lines.traders || !paired ? (
-                <>
-                  {alone(oracleNode)}
-                  {alone(lazy(tradersNode, HEIGHT.traders))}
-                </>
-              ) : (
-                <PanelRow variant="halves" className="items-start">
-                  {oracleNode}
-                  {lazy(tradersNode, HEIGHT.traders)}
-                </PanelRow>
-              )}
+              <PanelRow variant={oracleLine || lines.traders || !paired ? "full" : "halves"} className="items-start">
+                {oracleNode}
+                {lazy(tradersNode, HEIGHT.traders)}
+              </PanelRow>
               {alone(settingsNode)}
               {alone(lazy(eventsNode, HEIGHT.events))}
               {alone(lazy(registrationsNode, HEIGHT.registrations))}
