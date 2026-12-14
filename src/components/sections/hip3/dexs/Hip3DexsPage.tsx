@@ -28,7 +28,7 @@ import { RegistryPanel } from "./panels/RegistryPanel";
 import { RibbonPanel } from "./panels/RibbonPanel";
 import { StakePanel } from "./panels/StakePanel";
 import { Hip3DexsReport } from "./report/Hip3DexsReport";
-import { reportReadAt } from "./report/model";
+import { newestReadAt } from "./report/model";
 import { hypeText } from "./labels";
 
 const HIP3 = HL_SECTIONS.find((section) => section.id === "hip3");
@@ -69,7 +69,7 @@ function Hip3DexsBody() {
   const palette = useMemo(() => buildPalette(data?.registry.data ? colourOrder(data.registry.data.rows) : []), [data]);
   const summary = summaries(data);
 
-  useReportReadTime(data ? reportReadAt(data) : null);
+  useReportReadTime(data ? newestReadAt(data) : null);
   const section = HIP3 ? rebuiltGroup(HIP3) : undefined;
   if (!section) return null;
 

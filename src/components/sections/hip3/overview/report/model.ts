@@ -25,6 +25,12 @@ export function reportReadAt(data: Hip3Overview): number | null {
   return times.length === 0 ? null : Math.min(...times);
 }
 
+/** The newest read time among the blocks that were read: what the top bar shows, so it is never older than a panel. */
+export function newestReadAt(data: Hip3Overview): number | null {
+  const times = [data.glance, data.byDex, data.history, data.oracleGap, data.auction, data.halted, data.registrations].flatMap((block) => (block.data !== null && block.readAt !== null ? [block.readAt] : []));
+  return times.length === 0 ? null : Math.max(...times);
+}
+
 /**
  * The Report of the HIP-3 Overview as text: one chapter per block that was read, each with its finding (also its title
  * and a line of the contents) and a sentence of prose, then the method. A block that was not read leaves its chapter

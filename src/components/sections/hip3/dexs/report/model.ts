@@ -23,6 +23,12 @@ export function reportReadAt(data: Hip3Dexs): number | null {
   return times.length === 0 ? null : Math.min(...times);
 }
 
+/** The newest read time among the blocks that were read: what the top bar shows, so it is never older than a panel. */
+export function newestReadAt(data: Hip3Dexs): number | null {
+  const times = [data.ribbon, data.registry, data.growth, data.addresses, data.stake].flatMap((block) => (block.data !== null && block.readAt !== null ? [block.readAt] : []));
+  return times.length === 0 ? null : Math.max(...times);
+}
+
 /** The active DEXs that have a cap and its use, the fullest first. */
 export function capRanking(data: Hip3Dexs) {
   const rows = activeDexes(data.registry.data?.rows ?? []);
