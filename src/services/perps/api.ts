@@ -3,9 +3,10 @@ import { get } from "@/services/api/axios-config";
 import { ENDPOINTS } from "@/services/api/constants";
 import type { StandardError } from "@/services/api/types";
 import { withErrorHandling } from "@/services/api/error-handler";
-import { parseLiquidity, parseLiquidityHistory, parseOrderFlow, parseFunding, parseFundingHeat, parseFundingHistory, parseLiquidations, parseOi, parseOiHistory, parseOverview, parsePositioning, parsePositioningCoin, parsePositioningHip3Leaderboard, parsePositioningLeaderboard } from "./parse";
+import { parseLiquidity, parseLiquidityHistory, parseLiquidityMarket, parseMarket, parseMarketLiquidations, parsePositioningMarket, parsePriceHistory, parseOrderFlow, parseFunding, parseFundingHeat, parseFundingHistory, parseLiquidations, parseOi, parseOiHistory, parseOverview, parsePositioning, parsePositioningCoin, parsePositioningHip3Leaderboard, parsePositioningLeaderboard } from "./parse";
 import type { PerpsFunding } from "./funding-types";
 import type { FundingHeatDays, FundingHistoryDays, PerpsFundingHeat, PerpsFundingHistory } from "./funding-history-types";
+import type { MarketLiquidationsWindow, MarketWindow, PerpsLiquidityMarket, PerpsMarket, PerpsMarketLiquidations, PerpsPositioningMarket, PerpsPriceHistory, PriceHistoryHours } from "./market-types";
 import type { LiquidityHistoryHours, LiquidityScope, LiquiditySort, PerpsLiquidity, PerpsLiquidityHistory } from "./liquidity-types";
 import type { PerpsLiquidations, PerpsLiquidationsParams } from "./liquidations-types";
 import type { OrderFlowWindow, PerpsOrderFlow } from "./order-flow-types";
@@ -304,4 +305,109 @@ export const fetchPerpsLiquidityHistory = async (market: string, hours: Liquidit
       return parseLiquidityHistory({ updatedAt: Date.now(), market, hours, series: { status: "unavailable", readAt: null, source: [], reasons: [UNKNOWN_MARKET_REASON], data: null } });
     }
   }, "fetching the perpetual liquidity history");
+};
+
+/** True for the backend's 404 that says the market is not in its list (code `PERPS_MARKET_UNKNOWN`), and for nothing else: a missing route is a failure to retry, not an unknown market. */
+function isUnknownMarket(error: unknown): boolean {
+  return isAxiosError(error) && error.response?.status === 404 && (error.response.data as { code?: unknown } | undefined)?.code === UNKNOWN_MARKET_REASON;
+}
+
+/** A block the backend could not give for a market it does not know. */
+const unknownBlock = { status: "unavailable", readAt: null, source: [], reasons: [UNKNOWN_MARKET_REASON], data: null } as const;
+
+/**
+ * The live figures of one market, in blocks: its row and where it stands among the markets of its DEX, its large
+ * trades over `1h` or `24h`, its TWAPs, its closed trades (switched off for the public until the paid read is
+ * approved) and the journal of its changes. The backend answers from copies it keeps: asking never starts an
+ * upstream read. A market it does not know answers 404, which is an answer here: every block comes back `unavailable`
+ * with `PERPS_MARKET_UNKNOWN`.
+ * @param market The market id as the list spells it (`BTC`, `xyz:SP500`), in any case.
+ * @param window The window of the large trades.
+ * @param signal Cancels the request.
+ */
+export const fetchPerpsMarket = async (market: string, window: MarketWindow, signal?: AbortSignal): Promise<PerpsMarket> => {
+  return withErrorHandling(async () => {
+    try {
+      const response = await get<Envelope>(`${ENDPOINTS.PERPS_MARKET}/${encodeURIComponent(market)}?window=${window}`, undefined, { signal });
+      return parseMarket(response.data);
+    } catch (error) {
+      if (!isUnknownMarket(error)) throw error;
+      return parseMarket({ updatedAt: Date.now(), market, window, row: unknownBlock, trades: unknownBlock, twaps: unknownBlock, closed: unknownBlock, events: unknownBlock });
+    }
+  }, "fetching the perpetual market");
+};
+
+/**
+ * One market's mark price by the hour over 24 hours, 7 days or 30 days, with its gaps and what the hourly table
+ * covers. It is our own sample of the mark at the end of each hour, not a candle. Asked for one market and one
+ * window at a time, only while the price panel is on screen.
+ * @param market The market id as the list spells it.
+ * @param hours The window in hours.
+ * @param signal Cancels the request.
+ */
+export const fetchPerpsPriceHistory = async (market: string, hours: PriceHistoryHours, signal?: AbortSignal): Promise<PerpsPriceHistory> => {
+  return withErrorHandling(async () => {
+    try {
+      const response = await get<Envelope>(`${ENDPOINTS.PERPS_PRICE_HISTORY}?market=${encodeURIComponent(market)}&hours=${hours}`, undefined, { signal });
+      return parsePriceHistory(response.data);
+    } catch (error) {
+      if (!isUnknownMarket(error)) throw error;
+      return parsePriceHistory({ updatedAt: Date.now(), market, hours, series: unknownBlock });
+    }
+  }, "fetching the perpetual price history");
+};
+
+/**
+ * One market's liquidations over 24 hours, 7 days or 30 days: the totals, the two sides, the largest events and the
+ * timeline, the blocks of the Liquidations tab that apply to one market.
+ * @param market The market id as the list spells it.
+ * @param window The window.
+ * @param signal Cancels the request.
+ */
+export const fetchPerpsMarketLiquidations = async (market: string, window: MarketLiquidationsWindow, signal?: AbortSignal): Promise<PerpsMarketLiquidations> => {
+  return withErrorHandling(async () => {
+    try {
+      const response = await get<Envelope>(`${ENDPOINTS.PERPS_LIQUIDATIONS_MARKET}?market=${encodeURIComponent(market)}&window=${window}`, undefined, { signal });
+      return parseMarketLiquidations(response.data);
+    } catch (error) {
+      if (!isUnknownMarket(error)) throw error;
+      return parseMarketLiquidations({ updatedAt: Date.now(), market, window, totals: unknownBlock, sides: unknownBlock, top: unknownBlock, chart: unknownBlock });
+    }
+  }, "fetching the perpetual market liquidations");
+};
+
+/**
+ * One market's spread, depth within 10, 50 and 100 basis points and order cost now: its own row of the liquidity
+ * list (1.4 KB, not the whole list), the same figures and the same rank.
+ * @param market The market id as the list spells it.
+ * @param signal Cancels the request.
+ */
+export const fetchPerpsLiquidityMarket = async (market: string, signal?: AbortSignal): Promise<PerpsLiquidityMarket> => {
+  return withErrorHandling(async () => {
+    try {
+      const response = await get<Envelope>(`${ENDPOINTS.PERPS_LIQUIDITY_MARKET}?market=${encodeURIComponent(market)}&sort=depth50`, undefined, { signal });
+      return parseLiquidityMarket(response.data);
+    } catch (error) {
+      if (!isUnknownMarket(error)) throw error;
+      return parseLiquidityMarket({ updatedAt: Date.now(), seq: null, market, sort: "depth50", row: unknownBlock, cost: unknownBlock });
+    }
+  }, "fetching the perpetual market liquidity");
+};
+
+/**
+ * What the Positioning cohort holds on one native coin now: long and short dollars, wallets, and the coin's place
+ * among the coins the cohort holds. A HIP-3 market answers `unavailable` (`POSITIONING_COIN_NOT_COVERED`).
+ * @param market The market id as the list spells it.
+ * @param signal Cancels the request.
+ */
+export const fetchPerpsPositioningMarket = async (market: string, signal?: AbortSignal): Promise<PerpsPositioningMarket> => {
+  return withErrorHandling(async () => {
+    try {
+      const response = await get<Envelope>(`${ENDPOINTS.PERPS_POSITIONING_MARKET}?market=${encodeURIComponent(market)}`, undefined, { signal });
+      return parsePositioningMarket(response.data);
+    } catch (error) {
+      if (!isUnknownMarket(error)) throw error;
+      return parsePositioningMarket({ updatedAt: null, market, now: unknownBlock });
+    }
+  }, "fetching the perpetual market positioning");
 };

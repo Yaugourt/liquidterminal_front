@@ -115,6 +115,12 @@ export const ENDPOINTS = {
   PERPS_ORDER_FLOW: '/perps/order-flow',
   PERPS_LIQUIDITY: '/perps/liquidity',
   PERPS_LIQUIDITY_HISTORY: '/perps/liquidity/history',
+  PERPS_LIQUIDITY_MARKET: '/perps/liquidity/market',
+  PERPS_LIQUIDATIONS_MARKET: '/perps/liquidations/market',
+  PERPS_POSITIONING_MARKET: '/perps/positioning/market',
+  PERPS_PRICE_HISTORY: '/perps/price/history',
+  /** One market's live figures: the route takes the market id as its last path segment (`/perps/market/BTC`) */
+  PERPS_MARKET: '/perps/market',
 } as const;
 
 // Helper functions pour construire les URLs complètes
