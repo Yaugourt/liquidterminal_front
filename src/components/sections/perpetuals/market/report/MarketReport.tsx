@@ -295,7 +295,7 @@ function ReportBody({ market, answer, traders }: { market: string; answer: Perps
       text: `The latest change: ${eventWords(events.rows[0]).text.toLowerCase()}.`,
       caption: "Changes the service saw",
       note: `Newest first. Source ${own("journal", "journal of listing, leverage, margin and cap changes", answer.events.readAt)}.`,
-      facts: events.rows.slice(0, 8).map((event) => ({ id: `${event.time}-${event.kind}`, label: `${formatUtcDay(event.time)} ${formatUtcClock(event.time)} UTC`, value: eventWords(event).label })),
+      facts: events.rows.slice(0, 8).map((event) => ({ id: `${event.time}-${event.kind}`, label: `${formatUtcDay(event.time)} ${formatUtcClock(event.time)} UTC`, value: eventWords(event).text })),
     });
   }
 
