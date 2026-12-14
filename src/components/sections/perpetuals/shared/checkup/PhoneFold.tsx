@@ -3,7 +3,7 @@
 import { useId, useState, type ReactNode } from "react";
 import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { useMinWidth } from "../shared/useMinWidth";
+import { useMinWidth } from "../useMinWidth";
 
 /** Phones are 760 px and under, as everywhere in the kit. */
 export const PHONE_MAX = 760;

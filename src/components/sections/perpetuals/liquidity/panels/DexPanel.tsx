@@ -6,7 +6,7 @@ import { Legend } from "@/components/socle/Legend";
 import { Panel } from "@/components/socle/Panel";
 import { formatCount, formatUsdFigure } from "@/lib/formatters/numberFormatting";
 import type { LiquidityBandBp, LiquidityGroup, PerpsLiquidity } from "@/services/perps";
-import { NoData } from "../cells";
+import { NoData } from "../../shared/checkup/NoData";
 import { bpText } from "../model";
 import { useLiquidityPanel, type LiquidityRead } from "../useLiquidityPanel";
 

@@ -14,10 +14,10 @@ import { UNKNOWN_MARKET_REASON, usePerpsLiquidityHistory, type LiquidityBandBp, 
 import { hourText, marketText } from "../../shared/labels";
 import { useMatchedReadState, type ReadState } from "../../shared/read";
 import { useBlockPanel } from "../../shared/useBlockPanel";
-import { NoData } from "../cells";
+import { NoData } from "../../shared/checkup/NoData";
 import { bpText, BAND_OPTIONS, costSize, COST_SIZES, hasCostHistory, historyFigures, historyIsWarming, historyMarks, historyValues, HISTORY_WINDOWS, MIN_HOURS_TO_DRAW, windowWords, type HistoryMeasure, type HistorySelection, type LiquidityMarket } from "../model";
 import { settled } from "../useLiquidityPanel";
-import { StatusLine } from "../StatusLine";
+import { StatusLine } from "../../shared/checkup/StatusLine";
 
 export type HistoryRead = ReadState<PerpsLiquidityHistory>;
 

@@ -22,9 +22,9 @@ import { HistoryLine, HistoryPanel, HistoryProbe, historyView, type HistoryRead 
 import { DEFAULT_FILTERS, MarketsSection, type MarketFilters } from "./panels/MarketsPanel";
 import { RankPanel } from "./panels/RankPanel";
 import { RibbonPanel } from "./panels/RibbonPanel";
-import { PhoneFold, useIsPhone } from "./PhoneFold";
+import { PhoneFold, useIsPhone } from "../shared/checkup/PhoneFold";
 import { LiquidityReport } from "./report/LiquidityReport";
-import { StatusLine } from "./StatusLine";
+import { StatusLine } from "../shared/checkup/StatusLine";
 
 const PERPETUALS = HL_SECTIONS.find((section) => section.id === "perpetuals");
 

@@ -8,7 +8,7 @@ import { Ribbon, RibbonCell, type RibbonLine } from "@/components/socle/Ribbon";
 import { formatCount, formatShare, formatUsdFigure } from "@/lib/formatters/numberFormatting";
 import type { LiquidityScope, PerpsLiquidity } from "@/services/perps";
 import { marketText } from "../../shared/labels";
-import { NoData } from "../cells";
+import { NoData } from "../../shared/checkup/NoData";
 import { bpText, COST_SIZES, DEFAULT_BAND, marketsOf, ribbonFigures, type CostSize } from "../model";
 import { useLiquidityBlocksPanel, type LiquidityRead } from "../useLiquidityPanel";
 
