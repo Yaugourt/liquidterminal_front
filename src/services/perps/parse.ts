@@ -15,6 +15,7 @@ import {
   type PerpsPositioningHip3Leaderboard,
   type PerpsPositioningLeaderboard,
 } from "./positioning-types";
+import { LIQUIDITY_BLOCK_SCHEMAS, LIQUIDITY_HISTORY_BLOCK_SCHEMA, liquidityEnvelopeSchema, liquidityHistoryEnvelopeSchema, type PerpsLiquidity, type PerpsLiquidityHistory } from "./liquidity-types";
 import { ORDER_FLOW_BLOCK_SCHEMAS, orderFlowEnvelopeSchema, type PerpsOrderFlow } from "./order-flow-types";
 import { OI_BLOCK_SCHEMAS, OI_HISTORY_BLOCK_SCHEMA, oiEnvelopeSchema, oiHistoryEnvelopeSchema, type PerpsOi, type PerpsOiHistory } from "./oi-types";
 import { LIQUIDATIONS_BLOCK_SCHEMAS, liquidationsEnvelopeSchema, type PerpsLiquidations } from "./liquidations-types";
@@ -180,4 +181,18 @@ export function parseOrderFlow(raw: unknown): PerpsOrderFlow {
     closed: read(s.closed, "closed"),
     pnl: read(s.pnl, "pnl"),
   };
+}
+
+/** Reads the `data` of a `GET /perps/liquidity` answer, a block at a time like `parseOverview`. */
+export function parseLiquidity(raw: unknown): PerpsLiquidity {
+  const envelope = liquidityEnvelopeSchema.parse(raw);
+  const read = blockReader(raw);
+  const s = LIQUIDITY_BLOCK_SCHEMAS;
+  return { ...envelope, rows: read(s.rows, "rows"), groups: read(s.groups, "groups"), cost: read(s.cost, "cost") };
+}
+
+/** Reads the `data` of a `GET /perps/liquidity/history` answer: the envelope must be right, the series block becomes unavailable when it does not fit. */
+export function parseLiquidityHistory(raw: unknown): PerpsLiquidityHistory {
+  const envelope = liquidityHistoryEnvelopeSchema.parse(raw);
+  return { ...envelope, series: blockReader(raw)(LIQUIDITY_HISTORY_BLOCK_SCHEMA, "series") };
 }
