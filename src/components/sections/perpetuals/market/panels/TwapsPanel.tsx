@@ -9,10 +9,12 @@ import { TipFigure, TipLine, TipTitle } from "@/components/socle/RowTip";
 import { formatDuration, formatUtcClock, formatUtcDay } from "@/lib/formatters/dateFormatting";
 import { formatCount, formatMarketPrice, formatPct, formatUsdFigure } from "@/lib/formatters/numberFormatting";
 import type { MarketTwapsData, PerpsMarket } from "@/services/perps";
+import { StatusLine } from "../../shared/checkup/StatusLine";
 import { CardValue, PhoneCard, PhoneCards } from "../../shared/checkup/PhoneCards";
 import { useIsPhone } from "../../shared/checkup/PhoneFold";
 import type { ReadState } from "../../shared/read";
 import { useBlockPanel } from "../../shared/useBlockPanel";
+import { settleBlock } from "../../shared/useBlocksPanel";
 import { useMinWidth } from "../../shared/useMinWidth";
 import { Wallet } from "../../shared/Wallet";
 import { ExecutedTag, SideCell } from "../../order-flow/cells";
@@ -20,7 +22,9 @@ import { EXECUTED_WORDS, SIDE_WORDS, timeCell, type RunningRow } from "../../ord
 import { doorToTab, marketText } from "../../shared/labels";
 import { twapFacts, twapRows } from "../model";
 
-const pick = (answer: PerpsMarket) => answer.twaps;
+/** The rows are cut at 50 and the live feed may be off: the legend and the column headers say so, so neither makes the panel partial. */
+const ROUTINE: ReadonlySet<string> = new Set(["TWAP_ROWS_TRUNCATED", "ORDER_FLOW_TWAP_LIVE_OFF"]);
+const pick = (answer: PerpsMarket) => settleBlock(answer.twaps, ROUTINE);
 const EXPECTED = ["hypedexer"] as const;
 const isEmpty = (data: MarketTwapsData) => data.started === 0 && data.running === 0 && data.orders.length === 0;
 
@@ -59,13 +63,14 @@ export function TwapsPanel({ read, market }: { read: ReadState<PerpsMarket>; mar
   }, [allEstimates, showWallet]);
   const claim = facts ? `${formatCount(facts.running)} TWAP orders run on ${marketText(market)} with ${formatUsdFigure(facts.leftUsd)} left to execute${facts.estimated ? " (an estimate)" : ""}; ${formatCount(facts.started)} started in the last 24 hours.` : undefined;
 
+  if (data && isEmpty(data)) return <StatusLine title="No TWAP order">{`No TWAP order on ${marketText(market)} started in the last 24 hours, and none is running.`}</StatusLine>;
+
   return (
     <Panel
       id="perps-mkt-twaps"
       door={doorToTab("Order flow")}
       title="TWAPs"
       suffix="24 hours"
-      emptyLabel="No TWAP order on this market in the last 24 hours"
       capture={{ filename: "market-twaps", claim }}
       figures={
         facts && (

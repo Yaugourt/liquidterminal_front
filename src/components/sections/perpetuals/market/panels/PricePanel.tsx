@@ -10,12 +10,15 @@ import { usePerpsPriceHistory, type MarkPriceSeries, type PerpsPriceHistory, typ
 import { hourText, marketText } from "../../shared/labels";
 import { useMatchedReadState } from "../../shared/read";
 import { useBlockPanel } from "../../shared/useBlockPanel";
+import { settleBlock } from "../../shared/useBlocksPanel";
 import { changeOver, DEFAULT_PRICE_HOURS, PRICE_WINDOWS, seriesFigures, wordsOf } from "../model";
 import { useReportedRead } from "../reads";
 import { HistoryChart, HistoryShell } from "./HistoryChart";
 import { lineView, sinceText } from "./lineView";
 
-const pick = (answer: PerpsPriceHistory) => answer.series;
+/** A young table and the odd missing hour are the normal state of a history: the legend counts the hours, so they do not make the panel partial. */
+const ROUTINE: ReadonlySet<string> = new Set(["PRICE_HISTORY_WARMING", "PRICE_HISTORY_GAPS"]);
+const pick = (answer: PerpsPriceHistory) => settleBlock(answer.series, ROUTINE);
 const EXPECTED = ["liquidterminal"] as const;
 
 /**

@@ -20,10 +20,9 @@ const EXPECTED = ["hyperliquid"] as const;
 const MISSING = "Hyperliquid gave no figure for this market";
 
 const signedBp = (bp: number) => `${bp > 0 ? "+" : ""}${bpText(bp)} bp`;
-const rankLine = (rank: { rank: number; of: number } | null, scope: string): RibbonLine => ({
+const rankLine = (rank: { rank: number; of: number } | null): RibbonLine => ({
   label: "Rank",
   value: rank === null ? <NoData reason="The market has no figure to rank" /> : `${formatCount(rank.rank)} of ${formatCount(rank.of)}`,
-  share: rank === null ? undefined : scope,
 });
 
 /** The six figures of the market now, from the live read: the head of the page. Native and HIP-3 differ only in the cap of the open interest. */
@@ -35,7 +34,7 @@ export function RibbonPanel({ read, market }: { read: ReadState<PerpsMarket>; ma
   const claim = facts && facts.price !== null ? `${marketText(market)} trades at ${formatMarketPrice(facts.price)}, ${formatPct(facts.change24h, { signed: true, decimals: 2 })} in 24 hours, with ${formatUsdFigure(facts.volumeUsd)} traded and ${formatUsdFigure(facts.oiUsd)} of open interest.` : undefined;
 
   return (
-    <Panel id="perps-mkt-now" title="Now" suffix="24 hours" flush skeleton="kpis" skeletonSize={6} emptyLabel="No figure for this market" capture={{ filename: "market-now", claim }} legend={facts && <Legend items={[{ label: "Funding: positive means longs pay shorts" }, { label: "Mark and oracle: gap in basis points of the oracle" }]} />} {...state}>
+    <Panel id="perps-mkt-now" title="Now" suffix="24 hours" flush skeleton="kpis" skeletonSize={6} emptyLabel="No figure for this market" capture={{ filename: "market-now", claim }} legend={facts && <Legend items={[{ label: `Ranks among the ${facts.rankScope} markets` }, { label: "Funding: positive means longs pay shorts" }, { label: "Mark and oracle: gap in basis points of the oracle" }]} />} {...state}>
       {facts && (
         <Ribbon count={6}>
           <RibbonCell
@@ -50,7 +49,7 @@ export function RibbonPanel({ read, market }: { read: ReadState<PerpsMarket>; ma
             label="Volume"
             value={facts.volumeUsd === null ? none : formatUsdFigure(facts.volumeUsd)}
             lines={[
-              rankLine(facts.volumeRank, facts.rankScope),
+              rankLine(facts.volumeRank),
               { label: "Over OI", value: facts.volumeOverOi === null ? <NoData reason="No open interest to compare with" /> : `${facts.volumeOverOi.toFixed(2)}x` },
             ]}
           />
@@ -62,9 +61,9 @@ export function RibbonPanel({ read, market }: { read: ReadState<PerpsMarket>; ma
               facts.cap
                 ? [
                     { label: "Cap", value: formatUsdFigure(facts.cap.capUsd), share: facts.cap.atCap ? "at cap" : facts.cap.usedPct === null ? undefined : formatShare(facts.cap.usedPct, 100) },
-                    rankLine(facts.oiRank, facts.rankScope),
+                    rankLine(facts.oiRank),
                   ]
-                : [rankLine(facts.oiRank, facts.rankScope), { label: "Of native", value: facts.oiShareOfDex === null ? <NoData reason="No total to compare with" /> : formatShare(facts.oiShareOfDex, 1, { decimals: 1 }) }]
+                : [rankLine(facts.oiRank), { label: "Of native", value: facts.oiShareOfDex === null ? <NoData reason="No total to compare with" /> : formatShare(facts.oiShareOfDex, 1, { decimals: 1 }) }]
             }
           />
           <RibbonCell
@@ -87,7 +86,7 @@ export function RibbonPanel({ read, market }: { read: ReadState<PerpsMarket>; ma
             label="Max leverage"
             value={facts.maxLeverage === null ? none : `${formatCount(facts.maxLeverage)}x`}
             lines={[
-              { label: "Margin", value: facts.onlyIsolated === null ? <NoData reason="Margin mode not reported" /> : facts.onlyIsolated ? "isolated only" : "cross or isolated" },
+              { label: "Margin", value: facts.onlyIsolated === null ? <NoData reason="Margin mode not reported" /> : facts.onlyIsolated ? "isolated" : "cross" },
               { label: "Category", value: facts.category === null ? <NoData reason="No category for this market" /> : categoryLabel(facts.category) },
             ]}
           />

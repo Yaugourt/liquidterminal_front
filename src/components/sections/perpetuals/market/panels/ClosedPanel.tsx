@@ -8,6 +8,7 @@ import { SplitBar } from "@/components/socle/SplitBar";
 import { formatDuration } from "@/lib/formatters/dateFormatting";
 import { formatCount, formatPct, formatShare, formatUsdFigure } from "@/lib/formatters/numberFormatting";
 import type { MarketClosedData, PerpsMarket } from "@/services/perps";
+import { StatusLine } from "../../shared/checkup/StatusLine";
 import { directionTone } from "../../shared/cells";
 import type { ReadState } from "../../shared/read";
 import { useBlockPanel } from "../../shared/useBlockPanel";
@@ -32,13 +33,14 @@ export function ClosedPanel({ read, market }: { read: ReadState<PerpsMarket>; ma
   const facts = useMemo(() => (data ? closedFacts(data) : null), [data]);
   const claim = facts ? `${formatCount(facts.trades)} round trips closed on ${marketText(market)} over all time with a net result of ${formatUsdFigure(facts.pnlUsd, { signed: true })}.` : undefined;
 
+  if (data && isEmpty(data)) return <StatusLine title="No closed trade">{`No closed trade of ${marketText(market)} is on record.`}</StatusLine>;
+
   return (
     <Panel
       id="perps-mkt-closed"
       door={doorToTab("Order flow")}
       title="Closed trades"
       suffix="all time"
-      emptyLabel="No closed trade on this market"
       capture={{ filename: "market-closed-trades", claim }}
       figures={
         facts && (

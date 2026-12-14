@@ -1,13 +1,12 @@
 "use client";
 
-import { useMemo, type ReactNode } from "react";
+import { useMemo } from "react";
 import { DataTable, type DataTableColumn } from "@/components/socle/DataTable";
 import { Figure, Figures } from "@/components/socle/Figure";
 import { Legend } from "@/components/socle/Legend";
 import { Panel } from "@/components/socle/Panel";
 import { formatCount } from "@/lib/formatters/numberFormatting";
 import { usePerpsLiquidityMarket, type LiquidityBandBp, type PerpsLiquidityMarket } from "@/services/perps";
-import { NoData } from "../../shared/checkup/NoData";
 import { StatusLine } from "../../shared/checkup/StatusLine";
 import { useMatchedReadState } from "../../shared/read";
 import { useBlocksPanel } from "../../shared/useBlocksPanel";
@@ -50,12 +49,18 @@ export function CostPanel({ market }: { market: string }) {
     ],
     [entry]
   );
+  const costColumns = useMemo<DataTableColumn<(typeof COST_SIZES)[number]>[]>(
+    () => [
+      { id: "order", header: "Order", width: "minmax(64px,1fr)", cell: (size) => size.label },
+      { id: "cost", header: "Cost · bp", width: "minmax(120px,auto)", numeric: true, cell: (size) => (entry ? costCell(entry, size.value) : null) },
+    ],
+    [entry]
+  );
   const rows = useMemo<DepthRow[]>(() => (row ? row.bandsBp.map((band) => ({ band })) : []), [row]);
 
   if (answer && answer.row.status === "unavailable") {
     return <StatusLine title="Order book not read yet">{`The books of ${marketText(market)} have not been read yet. The 48 largest markets are read every 5 minutes, the others once an hour.`}</StatusLine>;
   }
-  const cost = (size: (typeof COST_SIZES)[number]): ReactNode => (entry && costRow ? costCell(entry, size.value) : <NoData reason={costWhy} />);
   const claim = entry && entry.row.spreadBp !== null ? `${marketText(market)} trades at a spread of ${bpText(entry.row.spreadBp)} bp${costRow?.costBps?.usd100k != null ? `, and a $100K order costs ${bpText(costRow.costBps.usd100k)} bp` : ""}.` : undefined;
 
   return (
@@ -72,23 +77,25 @@ export function CostPanel({ market }: { market: string }) {
         entry && row ? (
           <Figures>
             <Figure label="Spread · bp" value={spreadCell(entry)} sub={row.row.rank === null ? "" : `depth rank ${formatCount(row.row.rank)} of ${formatCount(row.ranked)}`} />
-            {COST_SIZES.map((size) => (
-              <Figure key={size.value} size="sm" label={`Cost of ${size.label} · bp`} value={cost(size)} sub="mean of buy and sell" />
-            ))}
           </Figures>
         ) : undefined
       }
       legend={
         row && (
           <Legend>
-            <span>Cost: what a market order pays against the mid</span>
-            <span>Depth is a lower bound where a book is aggregated</span>
+            <span>Depth: a lower bound where a book is aggregated</span>
+            {costRow ? <span>Cost: what a market order pays against the mid, mean of a buy and a sell</span> : <span>{`Order cost not read: ${costWhy.charAt(0).toLowerCase()}${costWhy.slice(1)}`}</span>}
           </Legend>
         )
       }
       {...state}
     >
-      {entry && <DataTable caption={`Depth of ${marketText(market)} within 10, 50 and 100 basis points of the mid`} columns={columns} rows={rows} rowId={(r) => String(r.band)} rowHeight={32} emptyLabel="No depth" />}
+      {entry && (
+        <div className="grid gap-3">
+          <DataTable caption={`Depth of ${marketText(market)} within 10, 50 and 100 basis points of the mid`} columns={columns} rows={rows} rowId={(r) => String(r.band)} rowHeight={32} emptyLabel="No depth" />
+          {costRow && <DataTable caption={`Cost of a market order on ${marketText(market)}, in basis points of the mid`} columns={costColumns} rows={COST_SIZES} rowId={(size) => size.value} rowHeight={32} />}
+        </div>
+      )}
     </Panel>
   );
 }

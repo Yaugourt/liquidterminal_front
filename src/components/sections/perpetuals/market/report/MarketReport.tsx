@@ -16,6 +16,7 @@ import {
   type PerpsMarket,
   type PerpsPositioningMarket,
 } from "@/services/perps";
+import { formatUtcClock, formatUtcDay } from "@/lib/formatters/dateFormatting";
 import { NoData } from "../../shared/checkup/NoData";
 import { hourText, marketText } from "../../shared/labels";
 import { createSourceList, readNote, ReportFigure, ReportTable } from "../../shared/report-parts";
@@ -290,11 +291,11 @@ function ReportBody({ market, answer, traders }: { market: string; answer: Perps
     chapters.push({
       id: "changes",
       subject: "Changes",
-      title: `${formatCount(events.rows.length)} changes on record`,
+      title: events.rows.length === 1 ? "1 change on record" : `${formatCount(events.rows.length)} changes on record`,
       text: `The latest change: ${eventWords(events.rows[0]).text.toLowerCase()}.`,
       caption: "Changes the service saw",
       note: `Newest first. Source ${own("journal", "journal of listing, leverage, margin and cap changes", answer.events.readAt)}.`,
-      facts: events.rows.slice(0, 8).map((event) => ({ id: `${event.time}-${event.kind}`, label: new Date(event.time).toISOString().slice(0, 16).replace("T", " "), value: eventWords(event).label })),
+      facts: events.rows.slice(0, 8).map((event) => ({ id: `${event.time}-${event.kind}`, label: `${formatUtcDay(event.time)} ${formatUtcClock(event.time)} UTC`, value: eventWords(event).label })),
     });
   }
 

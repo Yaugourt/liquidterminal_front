@@ -11,6 +11,7 @@ import { TipFigure } from "@/components/socle/RowTip";
 import { formatCount, formatMultiple, formatShare, formatUsdFigure } from "@/lib/formatters/numberFormatting";
 import { usePerpsMarketLiquidations, type MarketLiquidationsWindow, type PerpsMarketLiquidations } from "@/services/perps";
 import { NoData } from "../../shared/checkup/NoData";
+import { StatusLine } from "../../shared/checkup/StatusLine";
 import { useMatchedReadState } from "../../shared/read";
 import { useBlocksPanel } from "../../shared/useBlocksPanel";
 import { axisMarks, stepWords, timeline, timelineIsEmpty } from "../../liquidations/model";
@@ -45,6 +46,14 @@ export function LiquidationsPanel({ market }: { market: string }) {
   const control = <PanelSegment label="Liquidations window" options={LIQUIDATION_WINDOWS.map((entry) => ({ value: entry.value, label: entry.label }))} value={window} onChange={setWindow} />;
   const claim = totals ? `${formatCount(totals.events)} liquidations of ${marketText(market)} in ${words}, ${formatUsdFigure(totals.volumeUsd)} in all${totals.largestUsd === null ? "" : `, the largest ${formatUsdFigure(totals.largestUsd)}`}.` : undefined;
 
+  if (empty && state.status === "ready") {
+    return (
+      <StatusLine title="No liquidation" control={control}>
+        {`${marketText(market)} had no liquidation in ${words}.`}
+      </StatusLine>
+    );
+  }
+
   return (
     <Panel
       id="perps-mkt-liquidations"
@@ -53,7 +62,6 @@ export function LiquidationsPanel({ market }: { market: string }) {
       suffix={step ? `bars of ${step}` : undefined}
       control={control}
       controlWraps
-      emptyLabel={`No liquidation of ${marketText(market)} in ${words}`}
       capture={{ filename: "market-liquidations", claim }}
       bell={<AlertBell preset={{ type: "liq_cascade", params: { coin: market }, label: `Alert on a liquidation cascade of ${marketText(market)}`, reference: totals?.largestUsd == null ? undefined : { label: `Largest single liquidation, ${words}`, value: formatUsdFigure(totals.largestUsd) } }} />}
       figures={
@@ -78,9 +86,9 @@ export function LiquidationsPanel({ market }: { market: string }) {
       }
       skeleton="block"
       reserveHeight={260}
-      {...(empty && state.status === "ready" ? { ...state, status: "empty" as const } : state)}
+      {...state}
     >
-      {facts && !empty && (
+      {facts && (
         <StackedBars
           label={`Liquidations of ${marketText(market)} by ${step} over ${words}, longs and shorts stacked`}
           buckets={facts.bars.map((bar) => ({ t: bar.t, below: bar.longUsd, above: bar.shortUsd, partial: !bar.complete }))}

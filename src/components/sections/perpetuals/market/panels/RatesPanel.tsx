@@ -19,6 +19,7 @@ import {
 import { doorToTab, hourText, marketText } from "../../shared/labels";
 import { useMatchedReadState } from "../../shared/read";
 import { useBlockPanel } from "../../shared/useBlockPanel";
+import { settleBlock } from "../../shared/useBlocksPanel";
 import { changeOver, DEFAULT_FUNDING_DAYS, DEFAULT_OI_HOURS, FUNDING_WINDOWS, fundingYearValues, longsPaid, OI_WINDOWS, seriesFigures, wordsOf } from "../model";
 import { useReportedRead } from "../reads";
 import { HistoryChart, HistoryShell } from "./HistoryChart";
@@ -31,8 +32,11 @@ const MEASURES: ReadonlyArray<{ value: RateMeasure; label: string }> = [
   { value: "oi", label: "Open interest" },
 ];
 
-const fundingPick = (answer: PerpsFundingHistory) => answer.series;
-const oiPick = (answer: PerpsOiHistory) => answer.series;
+/** A young table and the odd missing hour are the normal state of a history: the legend counts the hours, so they do not make the panel partial. */
+const FUNDING_ROUTINE: ReadonlySet<string> = new Set(["FUNDING_HISTORY_WARMING", "FUNDING_HISTORY_GAPS"]);
+const OI_ROUTINE: ReadonlySet<string> = new Set(["OI_HISTORY_WARMING", "OI_HISTORY_GAPS"]);
+const fundingPick = (answer: PerpsFundingHistory) => settleBlock(answer.series, FUNDING_ROUTINE);
+const oiPick = (answer: PerpsOiHistory) => settleBlock(answer.series, OI_ROUTINE);
 const FUNDING_SOURCES = ["liquidterminal", "hyperliquid"] as const;
 const OI_SOURCES = ["liquidterminal"] as const;
 

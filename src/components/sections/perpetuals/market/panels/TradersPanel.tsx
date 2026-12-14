@@ -8,6 +8,7 @@ import { SplitBar } from "@/components/socle/SplitBar";
 import { formatCount, formatShare, formatUsdFigure } from "@/lib/formatters/numberFormatting";
 import { usePerpsPositioningMarket, type PerpsPositioningMarket, type PositioningMarket } from "@/services/perps";
 import { NoData } from "../../shared/checkup/NoData";
+import { StatusLine } from "../../shared/checkup/StatusLine";
 import { useMatchedReadState } from "../../shared/read";
 import { useBlockPanel } from "../../shared/useBlockPanel";
 import { doorToTab, marketText } from "../../shared/labels";
@@ -33,13 +34,14 @@ export function TradersPanel({ market }: { market: string }) {
   const facts = useMemo(() => (now ? traderFacts(now) : null), [now]);
   const claim = facts ? `The top traders hold ${formatUsdFigure(facts.longNotional)} long and ${formatUsdFigure(facts.shortNotional)} short on ${marketText(market)}, ${formatShare(facts.longShare, 1)} of it long.` : undefined;
 
+  if (read.data && !read.hasError && state.status === "empty") return <StatusLine title="Top traders">{`The top traders hold no position on ${marketText(market)}.`}</StatusLine>;
+
   return (
     <Panel
       id="perps-mkt-traders"
       door={doorToTab("Positioning")}
       title="Top traders"
       suffix={now ? `${formatCount(now.cohortSize)} wallets followed` : undefined}
-      emptyLabel={`The top traders hold nothing on ${marketText(market)}`}
       capture={{ filename: "market-top-traders", claim }}
       figures={
         facts && (

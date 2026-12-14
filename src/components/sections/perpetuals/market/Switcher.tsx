@@ -54,7 +54,8 @@ function SwitcherList({ current, onPick }: { current: string; onPick: () => void
   const found = useMemo(() => (data ? matches(data, query, current) : []), [data, query, current]);
   return (
     <div className={`${dialogStyle.side} pb-5`}>
-      <div data-autofocus tabIndex={-1} className="outline-none">
+      {/* The dialog focuses this wrapper when it opens; the search field inside takes the focus on from it. */}
+      <div data-autofocus tabIndex={-1} onFocus={(event) => event.target === event.currentTarget && event.currentTarget.querySelector("input")?.focus()} className="outline-none">
         <PanelSearch value={query} onChange={setQuery} placeholder="Search market" className="w-full [&>input]:w-full" />
       </div>
       {!data && isLoading && <p className="py-4 text-[13px] text-text-secondary">Reading the markets</p>}

@@ -17,6 +17,7 @@ import { WhenVisible } from "../shared/checkup/WhenVisible";
 import { marketText } from "../shared/labels";
 import { useMatchedReadState } from "../shared/read";
 import { ReportWaiting } from "../shared/report-parts";
+import { useMinWidth } from "../shared/useMinWidth";
 import { useTopOnViewSwitch } from "../shared/useTopOnViewSwitch";
 import { DEFAULT_FLOOR, DEFAULT_WINDOW } from "../order-flow/model";
 import { MARKET_FAQ } from "./faq";
@@ -40,6 +41,9 @@ const PERPETUALS = HL_SECTIONS.find((section) => section.id === "perpetuals");
 /** The reason the back gives for a market whose closed trades are switched off for the public: the page leaves the panel out. */
 const CLOSED_OFF = "MARKET_CLOSED_OFF";
 
+/** Two figure rows side by side need this much width; under it the panels of a pair stack, each at the full width. */
+const PAIR_FROM = 1400;
+
 /** Height the page keeps for a history panel until its place is near the screen: about what the panel is. */
 const HISTORY_HEIGHT = 420;
 
@@ -54,6 +58,7 @@ const whenText = (ms: number) => `${formatUtcDay(ms)} ${formatUtcClock(ms)} UTC`
 function MarketBody({ market }: { market: string }) {
   useTopOnViewSwitch();
   const phone = useIsPhone();
+  const paired = useMinWidth(PAIR_FROM);
   const [trades, setTrades] = useState<TradesSelection>({ window: DEFAULT_WINDOW, floor: DEFAULT_FLOOR });
   const hook = usePerpsMarket(market, trades.window);
   const read = useMatchedReadState(hook, (answer) => answer.market.toLowerCase() === market.toLowerCase());
@@ -83,6 +88,21 @@ function MarketBody({ market }: { market: string }) {
         <MarketBar market={market} category={null} />
         <PanelStack>
           <StatusLine title="Unknown market">{`${market} is not a perpetual market on Hyperliquid, or has been delisted. Open the Markets tab, or switch market, to find the one you want.`}</StatusLine>
+        </PanelStack>
+      </>
+    );
+  }
+
+  // Until the live read answers, nothing else asks for anything: a market the list does not know has no history to read.
+  if (answer === null && !read.hasError) {
+    return (
+      <>
+        {header}
+        <MarketBar market={market} category={null} />
+        <PanelStack>
+          <PanelRow variant="full">
+            <RibbonPanel read={read} market={market} />
+          </PanelRow>
         </PanelStack>
       </>
     );
@@ -160,7 +180,7 @@ function MarketBody({ market }: { market: string }) {
                 </PanelRow>
               )}
               {lazy(
-                <PanelRow variant="halves" className="items-start">
+                <PanelRow variant={paired ? "halves" : "full"} className="items-start">
                   <CostHistoryPanel market={market} />
                   <LiquidationsPanel market={market} />
                 </PanelRow>
@@ -172,7 +192,7 @@ function MarketBody({ market }: { market: string }) {
                 <TwapsPanel read={read} market={market} />
               </PanelRow>
               {(showClosed && !closedMissing) || isNative ? (
-                <PanelRow variant={showClosed && !closedMissing && isNative ? "halves" : "full"} className="items-start">
+                <PanelRow variant={paired && showClosed && !closedMissing && isNative ? "halves" : "full"} className="items-start">
                   {showClosed && !closedMissing && <ClosedPanel read={read} market={market} />}
                   {isNative && lazy(<TradersPanel market={market} />, 220)}
                 </PanelRow>

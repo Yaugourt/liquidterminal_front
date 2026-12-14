@@ -10,6 +10,7 @@ import { TipFigure, TipLine, TipTitle } from "@/components/socle/RowTip";
 import { formatCount, formatMarketPrice, formatUsdFigure } from "@/lib/formatters/numberFormatting";
 import type { FillFloor, FillsBlockData, OrderFlowWindow, PerpsMarket } from "@/services/perps";
 import { NoData } from "../../shared/checkup/NoData";
+import { StatusLine } from "../../shared/checkup/StatusLine";
 import { CardValue, PhoneCard, PhoneCards } from "../../shared/checkup/PhoneCards";
 import { useIsPhone } from "../../shared/checkup/PhoneFold";
 import { useMinWidth } from "../../shared/useMinWidth";
@@ -83,9 +84,23 @@ export function TradesPanel({ read, selection, onSelect, market }: { read: ReadS
     ];
     return all.filter((column): column is DataTableColumn<TradeRow> => column !== null);
   }, [rows, showWallets]);
+  const control = (
+    <>
+      <PanelSegment label="Size" options={FLOORS.map((entry) => ({ value: String(entry.value), label: entry.label }))} value={String(selection.floor)} onChange={(value) => onSelect({ floor: Number(value) as FillFloor })} />
+      <PanelSegment label="Trades window" options={WINDOWS} value={selection.window} onChange={(window: OrderFlowWindow) => onSelect({ window })} />
+    </>
+  );
   const held = facts?.held ?? null;
   const claim = facts && held ? `${formatCount(facts.trades)} trades of ${floorWords(facts.floorUsd)} or more on ${marketText(market)} are held ${held.label}, ${formatUsdFigure(facts.volumeUsd)} in all.` : undefined;
   const noTaker = <NoData reason="No trade held says who took the liquidity" />;
+
+  if (block && isEmpty(block)) {
+    return (
+      <StatusLine title="No large trade held" control={control}>
+        {`No trade of ${floorWords(selection.floor)} or more on ${marketText(market)} is held for this window.`}
+      </StatusLine>
+    );
+  }
 
   return (
     <Panel
@@ -93,13 +108,7 @@ export function TradesPanel({ read, selection, onSelect, market }: { read: ReadS
       door={doorToTab("Order flow")}
       title="Large trades"
       suffix={`${floorLabel(selection.floor)} and over`}
-      emptyLabel="No trade of this size held"
-      control={
-        <>
-          <PanelSegment label="Size" options={FLOORS.map((entry) => ({ value: String(entry.value), label: entry.label }))} value={String(selection.floor)} onChange={(value) => onSelect({ floor: Number(value) as FillFloor })} />
-          <PanelSegment label="Trades window" options={WINDOWS} value={selection.window} onChange={(window: OrderFlowWindow) => onSelect({ window })} />
-        </>
-      }
+      control={control}
       controlWraps
       capture={{ filename: "market-large-trades", claim }}
       figures={
