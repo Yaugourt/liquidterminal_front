@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import { DataTable } from "@/components/socle/DataTable";
 import { Legend } from "@/components/socle/Legend";
@@ -20,6 +21,7 @@ import { perpetualsDoor } from "../../shared/doors";
 import { fitColumns, track, type FitColumn } from "../../shared/fitColumns";
 import { collateralText, dateText, pctText } from "../../shared/labels";
 import type { DexPalette } from "../../shared/palette";
+import { dexPath } from "../../dex/model";
 import { feeScaleText, hypeText, monthYear } from "../labels";
 import { activeDexes, columnEmpty, dexTitle, fullestCap, sinceOf } from "../model";
 import type { Hip3DexsRead } from "../read";
@@ -28,16 +30,16 @@ const pick = (answer: Hip3Dexs) => answer.registry;
 const EXPECTED = ["hyperliquid", "hypedexer"] as const;
 const isEmpty = (data: { rows: readonly Hip3DexRow[] }) => data.rows.length === 0;
 
-/** A DEX in a row: its colour (the one of the Overview), its code, and its full name under it. */
+/** A DEX in a row: its colour (the one of the Overview), its code, and its full name under it; a link to the page of the DEX. */
 function DexName({ row, palette, withName = true }: { row: Hip3DexRow; palette: DexPalette; withName?: boolean }) {
   return (
-    <span className="inline-flex min-w-0 items-center gap-2" title={dexTitle(row)}>
+    <Link href={dexPath(row.dex)} className="focus-ring group/dx inline-flex min-w-0 items-center gap-2 rounded-[2px] text-inherit" title={dexTitle(row)}>
       <DexSwatch className={palette.of(row.dex).swatch} />
       <span className="flex min-w-0 flex-col">
-        <span className="mono truncate leading-[18px]">{row.dex}</span>
+        <span className="mono truncate leading-[18px] group-hover/dx:underline group-hover/dx:decoration-text-tertiary group-hover/dx:underline-offset-[3px]">{row.dex}</span>
         {withName && row.fullName !== null && row.fullName !== row.dex && <span className="truncate text-[12px] leading-4 text-text-secondary">{row.fullName}</span>}
       </span>
-    </span>
+    </Link>
   );
 }
 
