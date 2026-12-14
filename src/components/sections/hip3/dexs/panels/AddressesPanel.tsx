@@ -39,9 +39,9 @@ export function AddressesPanel({ read }: { read: Hip3DexsRead }) {
   const columns = useMemo(() => {
     const list: FitColumn<SharedRow>[] = [
       { id: "address", header: "Address", width: track(176), need: 176, fold: 0, cell: (row) => <Wallet address={row.address} /> },
-      { id: "role", header: "Role", width: track(150, true), need: 150, fold: 0, cell: (row) => rolesText(row.roles) },
-      { id: "permissions", header: "Sub-deployer permissions", width: track(176, true), need: 176, fold: 1, cell: (row) => row.permissions ?? NONE },
-      { id: "dexes", header: "DEXs", width: track(110), need: 110, fold: 0, cell: (row) => <DexTags dexes={row.dexes} /> },
+      { id: "role", header: "Role", width: track(150), need: 150, fold: 0, cell: (row) => rolesText(row.roles) },
+      { id: "permissions", header: "Sub-deployer permissions", width: track(176), need: 176, fold: 1, cell: (row) => row.permissions ?? NONE },
+      { id: "dexes", header: "DEXs", width: track(110, true), need: 110, fold: 0, cell: (row) => <DexTags dexes={row.dexes} /> },
     ];
     return fitColumns(list, phone ? 0 : boxWidth);
   }, [phone, boxWidth]);

@@ -62,6 +62,22 @@ export function growthLines(growth: Hip3DexsGrowth): GrowthLine[] {
     .map((row) => ({ dex: row.dex, growth: row.growth?.growth ?? null, standard: row.growth?.standard ?? null, volumeShare: row.flow?.volumeShare ?? null, feeScale: row.feeScale }));
 }
 
+/** A line of the growth table: a DEX, or the whole of the active DEXs (`total`). */
+export type GrowthTableLine = GrowthLine & { total?: true };
+
+/**
+ * The lines of the growth table: each active DEX, then the whole of them. The scale of the whole is the range over the
+ * active DEXs, and is unknown as soon as one DEX's scale is.
+ */
+export function growthTable(growth: Hip3DexsGrowth): GrowthTableLine[] {
+  const lines = growthLines(growth);
+  const figures = growthFigures(growth);
+  const scales = lines.map((row) => row.feeScale);
+  const known = scales.length > 0 && scales.every((scale) => scale !== null && scale.min !== null && scale.max !== null);
+  const feeScale = known ? { min: Math.min(...scales.map((scale) => scale?.min ?? Infinity)), max: Math.max(...scales.map((scale) => scale?.max ?? -Infinity)), atOne: figures.atOne ?? 0 } : null;
+  return [...lines, { dex: "All active", growth: figures.growthMarkets, standard: figures.standardMarkets, volumeShare: figures.volumeShare, feeScale, total: true }];
+}
+
 /** The figures over the live markets of the active DEXs. */
 export interface GrowthFigures {
   growthMarkets: number;

@@ -45,8 +45,8 @@ export function RibbonPanel({ read }: { read: Hip3DexsRead }) {
     ...(split?.severalDexes ? [`${joinNames(split.severalDexes)} share one deployer`] : []),
   ];
   const claim = first
-    ? `HIP-3 registers ${formatCount(totalDexes)} DEXs${ribbon.deployersDistinct !== null ? ` under ${formatCount(ribbon.deployersDistinct)} deployers` : ""}: ${formatCount(ribbon.dexes.active)} trade and ${formatCount(ribbon.dexes.halted)} are halted. ${first.dex} has used ${pctText(first.usedPct / 100)} of its open interest cap.`
-    : `HIP-3 registers ${formatCount(totalDexes)} DEXs: ${formatCount(ribbon.dexes.active)} trade and ${formatCount(ribbon.dexes.halted)} are halted.`;
+    ? `HIP-3 has ${formatCount(totalDexes)} DEXs, ${formatCount(ribbon.dexes.active)} of them trading; ${first.dex} has used ${pctText(first.usedPct / 100)} of its cap.`
+    : `HIP-3 has ${formatCount(totalDexes)} DEXs, ${formatCount(ribbon.dexes.active)} of them trading.`;
 
   return (
     <Panel

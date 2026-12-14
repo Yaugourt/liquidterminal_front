@@ -61,9 +61,9 @@ export function StakePanel({ read }: { read: Hip3DexsRead }) {
 
   const columns = useMemo(() => {
     const list: FitColumn<DeployerRow>[] = [
-      { id: "dexes", header: "Deployer of", width: track(96, true), need: 96, fold: 0, cell: (row) => <DexTags dexes={row.dexes} /> },
+      { id: "dexes", header: "Deployer of", width: track(96), need: 96, fold: 0, cell: (row) => <DexTags dexes={row.dexes} /> },
       { id: "address", header: "Address", width: track(176), need: 176, fold: 2, cell: (row) => <Wallet address={row.address} /> },
-      { id: "bar", header: `Stake against ${requiredText}`, width: track(120), need: 150, fold: 1, cell: (row) => <StakeBar row={row} scale={scale} required={required} /> },
+      { id: "bar", header: `Stake against ${requiredText}`, width: track(120, true), need: 150, fold: 1, cell: (row) => <StakeBar row={row} scale={scale} required={required} /> },
       { id: "hype", header: "HYPE", width: track(64), need: 64, fold: 0, numeric: true, cell: (row) => (row.stake === null ? <NoData reason={NOT_READ} /> : <span title={stakeTitle(row)}>{hypeText(row.stake.delegatedHype)}</span>) },
     ];
     return fitColumns(list, phone ? 0 : boxWidth);

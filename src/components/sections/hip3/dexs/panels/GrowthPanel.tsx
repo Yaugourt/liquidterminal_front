@@ -19,17 +19,15 @@ import { fitColumns, track, type FitColumn } from "../../shared/fitColumns";
 import { pctText } from "../../shared/labels";
 import type { DexPalette } from "../../shared/palette";
 import { feeScaleText } from "../labels";
-import { growthFigures, growthLines, type GrowthLine } from "../model";
+import { growthFigures, growthLines, growthTable, type GrowthTableLine } from "../model";
 import type { Hip3DexsRead } from "../read";
 
 const pick = (answer: Hip3Dexs) => answer.growth;
 const EXPECTED = ["hyperliquid"] as const;
 const NO_METAS = "The growth mode of this DEX's markets is not read";
 
-/** The line under the table: the whole of the active DEXs, in the same columns. */
-const TOTAL = "total";
 
-type Line = GrowthLine & { total?: true };
+type Line = GrowthTableLine;
 
 /**
  * Growth mode: Hyperliquid cuts the fees of a new market by at least 90 percent while its builder develops it. For
@@ -45,20 +43,13 @@ export function GrowthPanel({ read, palette }: { read: Hip3DexsRead; palette: De
   const lines = useMemo(() => (growth ? growthLines(growth) : []), [growth]);
   const [boxRef, boxWidth] = useMeasuredWidth<HTMLDivElement>();
 
-  const rows = useMemo<Line[]>(() => {
-    if (!growth || !figures) return lines;
-    // The scale of the whole is the range over the active DEXs; it is unknown as soon as one DEX's scale is.
-    const scales = lines.map((row) => row.feeScale);
-    const known = scales.every((scale) => scale !== null && scale.min !== null && scale.max !== null);
-    const feeScale = known ? { min: Math.min(...scales.map((scale) => scale?.min ?? Infinity)), max: Math.max(...scales.map((scale) => scale?.max ?? -Infinity)), atOne: figures.atOne ?? 0 } : null;
-    return [...lines, { dex: TOTAL, growth: figures.growthMarkets, standard: figures.standardMarkets, volumeShare: figures.volumeShare, feeScale, total: true }];
-  }, [growth, figures, lines]);
+  const rows = useMemo<Line[]>(() => (growth ? growthTable(growth) : []), [growth]);
   const count = (value: number | null) => (value === null ? <NoData reason={NO_METAS} /> : formatCount(value));
 
   const columns = useMemo(() => {
     const list: Array<FitColumn<Line> | false> = [
-      { id: "dex", header: "DEX", width: track(88, true), need: 88, fold: 0, cell: (row) => (row.total ? <b className="font-semibold">All active</b> : <span className="inline-flex min-w-0 items-center gap-2"><DexSwatch className={palette.of(row.dex).swatch} /><span className="mono truncate">{row.dex}</span></span>) },
-      { id: "bar", header: "Markets", width: track(88), need: 88, fold: 2, cell: (row) => (row.growth === null || row.standard === null ? <NoData reason={NO_METAS} /> : <span className="block w-full"><SplitBar parts={[{ value: row.growth, tone: "hip3" }, { value: row.standard, tone: "muted" }]} /></span>) },
+      { id: "dex", header: "DEX", width: track(88), need: 88, fold: 0, cell: (row) => (row.total ? <b className="font-semibold">All active</b> : <span className="inline-flex min-w-0 items-center gap-2"><DexSwatch className={palette.of(row.dex).swatch} /><span className="mono truncate">{row.dex}</span></span>) },
+      { id: "bar", header: "Markets", width: track(88, true), need: 88, fold: 2, cell: (row) => (row.growth === null || row.standard === null ? <NoData reason={NO_METAS} /> : <span className="block w-full"><SplitBar parts={[{ value: row.growth, tone: "hip3" }, { value: row.standard, tone: "muted" }]} /></span>) },
       { id: "growth", header: "Growth", width: track(64), need: 64, fold: 0, numeric: true, cell: (row) => count(row.growth) },
       { id: "standard", header: "Standard", width: track(74), need: 74, fold: 0, numeric: true, cell: (row) => count(row.standard) },
       { id: "volume", header: "Volume", width: track(64), need: 64, fold: 0, numeric: true, cell: (row) => (row.volumeShare === null ? <NoData reason={row.total ? "The volume of the active DEXs is 0" : "This DEX has no volume to share"} /> : pctText(row.volumeShare)) },

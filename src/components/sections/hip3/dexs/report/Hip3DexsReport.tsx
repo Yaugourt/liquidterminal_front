@@ -10,11 +10,11 @@ import { formatCount, formatUsdFigure } from "@/lib/formatters/numberFormatting"
 import type { Hip3DexRow, Hip3Dexs } from "@/services/hip3";
 import { NoData } from "../../../perpetuals/shared/checkup/NoData";
 import { createSourceList, readNote, ReportFigure, ReportWaiting } from "../../../perpetuals/shared/report-parts";
-import { AddressText } from "../../shared/AddressText";
+import { Wallet } from "../../../perpetuals/shared/Wallet";
 import { DexTags } from "../../shared/DexTags";
 import { collateralText, pctText } from "../../shared/labels";
 import { feeScaleText, hypeText, monthYear, rolesText } from "../labels";
-import { activeDexes, dexTitle, deployerRows, growthFigures, growthLines, sharedRows, sinceOf, statusByDex, type DeployerRow, type GrowthLine, type SharedRow } from "../model";
+import { activeDexes, dexTitle, deployerRows, growthFigures, growthTable, sharedRows, sinceOf, statusByDex, type DeployerRow, type GrowthTableLine, type SharedRow } from "../model";
 import { buildDexsReport, capRanking, reportReadAt, type DexsChapter } from "./model";
 
 const usd = (value: number | null) => (value === null ? <NoData reason="This figure is not read" /> : formatUsdFigure(value));
@@ -91,12 +91,12 @@ export function Hip3DexsReport({ data, onRetry }: { data: Hip3Dexs; onRetry: () 
         const columns: DataTableColumn<Hip3DexRow>[] = [
           { id: "dex", header: "DEX", width: "minmax(40px,1fr)", cell: (row) => <span className="mono">{row.dex}</span> },
           { id: "cap", header: "Cap", width: "minmax(72px,auto)", numeric: true, cell: (row) => usd(row.cap?.totalUsd ?? null) },
-          { id: "oi", header: "Open interest", width: "minmax(92px,auto)", numeric: true, cell: (row) => usd(row.oiUsd) },
+          { id: "oi", header: "Open int.", width: "minmax(72px,auto)", numeric: true, cell: (row) => usd(row.oiUsd) },
           { id: "used", header: "Used", width: "minmax(56px,auto)", numeric: true, cell: (row) => (row.cap?.usedPct == null ? <NoData reason="This DEX has no open interest cap" /> : pctText(row.cap.usedPct / 100)) },
           {
             id: "fullest",
             header: "Fullest market",
-            width: "minmax(132px,auto)",
+            width: "minmax(100px,auto)",
             cell: (row) =>
               row.fullestMarket === null ? (
                 <NoData reason="No live market of this DEX has a cap of its own" />
@@ -117,15 +117,15 @@ export function Hip3DexsReport({ data, onRetry }: { data: Hip3Dexs; onRetry: () 
       }
       case "growth": {
         if (!growth || !growthTotal) return null;
-        type Line = GrowthLine & { total?: true };
-        const lines: Line[] = [...growthLines(growth), { dex: "All active", growth: growthTotal.growthMarkets, standard: growthTotal.standardMarkets, volumeShare: growthTotal.volumeShare, feeScale: null, total: true }];
+        type Line = GrowthTableLine;
+        const lines: Line[] = growthTable(growth);
         const count = (value: number | null) => (value === null ? <NoData reason="The growth mode of this DEX's markets is not read" /> : formatCount(value));
         const columns: DataTableColumn<Line>[] = [
           { id: "dex", header: "DEX", width: "minmax(56px,1fr)", cell: (row) => (row.total ? <b className="font-semibold">{row.dex}</b> : <span className="mono">{row.dex}</span>) },
           { id: "growth", header: "Growth", width: "minmax(56px,auto)", numeric: true, cell: (row) => count(row.growth) },
           { id: "standard", header: "Standard", width: "minmax(64px,auto)", numeric: true, cell: (row) => count(row.standard) },
           { id: "volume", header: "Growth volume", width: "minmax(100px,auto)", numeric: true, cell: (row) => (row.volumeShare === null ? <NoData reason="This DEX has no volume to share" /> : pctText(row.volumeShare)) },
-          { id: "fee", header: "Fee scale", width: "minmax(84px,auto)", numeric: true, cell: (row) => (row.total ? <NoData reason="A scale is set for each market, not for the whole" /> : (feeScaleText(row.feeScale) ?? <NoData reason="The fee scale of this DEX is not read" />)) },
+          { id: "fee", header: "Fee scale", width: "minmax(84px,auto)", numeric: true, cell: (row) => (feeScaleText(row.feeScale) ?? <NoData reason="The fee scale of this DEX is not read" />) },
         ];
         return {
           label: label("table"),
@@ -136,7 +136,7 @@ export function Hip3DexsReport({ data, onRetry }: { data: Hip3Dexs; onRetry: () 
       }
       case "stake": {
         const columns: DataTableColumn<DeployerRow>[] = [
-          { id: "address", header: "Deployer", width: "minmax(104px,auto)", cell: (row) => <AddressText address={row.address} /> },
+          { id: "address", header: "Deployer", width: "max-content", cell: (row) => <Wallet address={row.address} /> },
           { id: "dexes", header: "DEXs", width: "minmax(0,1fr)", cell: (row) => <DexTags dexes={row.dexes} /> },
           { id: "stake", header: "Delegated, HYPE", width: "minmax(104px,auto)", numeric: true, cell: (row) => (row.stake === null ? <NoData reason="The stake of this deployer is not read yet" /> : hypeText(row.stake.delegatedHype, 2)) },
           { id: "leaving", header: "Leaving", width: "minmax(64px,auto)", numeric: true, cell: (row) => (row.stake === null ? <NoData reason="The stake of this deployer is not read yet" /> : hypeText(row.stake.pendingWithdrawalHype)) },
@@ -150,7 +150,7 @@ export function Hip3DexsReport({ data, onRetry }: { data: Hip3Dexs; onRetry: () 
       }
       case "addresses": {
         const columns: DataTableColumn<SharedRow>[] = [
-          { id: "address", header: "Address", width: "minmax(104px,auto)", cell: (row) => <AddressText address={row.address} /> },
+          { id: "address", header: "Address", width: "max-content", cell: (row) => <Wallet address={row.address} /> },
           { id: "role", header: "Role", width: "minmax(0,1fr)", cell: (row) => <span className="whitespace-normal">{rolesText(row.roles)}</span> },
           { id: "permissions", header: "Permissions", width: "minmax(88px,auto)", cell: (row) => row.permissions ?? <span className="text-text-secondary">None</span> },
           { id: "dexes", header: "DEXs", width: "minmax(72px,auto)", cell: (row) => <DexTags dexes={row.dexes} /> },

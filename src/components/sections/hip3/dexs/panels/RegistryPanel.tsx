@@ -49,7 +49,7 @@ function CapCell({ row }: { row: Hip3DexRow }) {
   if (used == null) return <NoData reason={row.cap === null ? "The open interest cap of this DEX is not read" : "This DEX has no open interest cap"} />;
   return (
     <span className="inline-flex items-center gap-2" title={`Open interest cap of ${row.fullName ?? row.dex}: ${formatUsdFigure(row.cap?.totalUsd)}`}>
-      <span aria-hidden className="relative h-1.5 w-10 shrink-0 overflow-hidden rounded-[1px] bg-surface-3">
+      <span aria-hidden className="relative h-1.5 w-14 shrink-0 overflow-hidden rounded-[1px] bg-surface-3">
         <i className={`absolute inset-y-0 left-0 block rounded-[1px] ${BAR_TONE_CLASS.hip3}`} style={{ width: `${used > 0 ? Math.max(2, Math.min(100, used)) : 0}%` }} />
       </span>
       {pctText(used / 100)}
@@ -87,16 +87,16 @@ export function RegistryPanel({ read, palette }: { read: Hip3DexsRead; palette: 
     const list: Array<FitColumn<Hip3DexRow> | false> = [
       { id: "dex", header: "DEX", width: track(112, true), need: 112, fold: 0, sortValue: (row) => row.dex, firstDirection: "asc", cell: (row) => <DexName row={row} palette={palette} /> },
       shown === "all" && { id: "status", header: "Status", width: track(70), need: 70, fold: 5, sortValue: (row) => row.status, firstDirection: "asc", cell: (row) => (row.status === "active" ? "Active" : <span className="text-text-tertiary">Halted</span>) },
-      some((row) => row.collateral) && { id: "collateral", header: "Collateral", width: track(86), need: 86, fold: 7, sortValue: (row) => collateralText(row.collateral).text || null, firstDirection: "asc", cell: (row) => (row.collateral === null ? <NoData reason="The collateral of this DEX is not read" /> : collateralText(row.collateral).text) },
-      { id: "markets", header: "Markets", width: track(96), need: 96, fold: 2, numeric: true, sortValue: (row) => row.markets.live, cell: (row) => <span>{formatCount(row.markets.live)} <span className="text-text-tertiary">of {formatCount(row.markets.listed)}</span></span> },
+      some((row) => row.collateral) && { id: "collateral", header: "Collateral", width: track(80), need: 80, fold: 9, sortValue: (row) => collateralText(row.collateral).text || null, firstDirection: "asc", cell: (row) => (row.collateral === null ? <NoData reason="The collateral of this DEX is not read" /> : collateralText(row.collateral).text) },
+      { id: "markets", header: "Markets", width: track(88), need: 88, fold: 2, numeric: true, sortValue: (row) => row.markets.live, cell: (row) => <span>{formatCount(row.markets.live)} <span className="text-text-tertiary">of {formatCount(row.markets.listed)}</span></span> },
       { id: "volume", header: "24h volume", width: track(92), need: 92, fold: 0, numeric: true, sortValue: (row) => row.volumeUsd, cell: (row) => usdCell(row.volumeUsd) },
-      { id: "oi", header: "Open interest", width: track(104), need: 104, fold: 0, numeric: true, sortValue: (row) => row.oiUsd, cell: (row) => usdCell(row.oiUsd) },
-      some((row) => row.cap) && { id: "cap", header: "Cap used", width: track(112), need: 112, fold: 0, numeric: true, sortValue: (row) => row.cap?.usedPct ?? null, cell: (row) => <CapCell row={row} /> },
-      some((row) => row.growth) && { id: "growth", header: "Growth", width: track(78), need: 78, fold: 3, numeric: true, sortValue: (row) => row.growth?.share ?? null, cell: (row) => (row.growth === null || row.growth.share === null ? <NoData reason={NO_METAS} /> : <span title={row.growth.basis === "live" ? "Share of the live markets in growth mode" : "Share of the listed markets in growth mode (no market is live)"}>{pctText(row.growth.share)}</span>) },
-      some((row) => feeScaleText(row.feeScale)) && { id: "fee", header: "Fee scale", width: track(92), need: 92, fold: 6, numeric: true, sortValue: (row) => row.feeScale?.min ?? null, cell: (row) => feeScaleText(row.feeScale) ?? <NoData reason={NO_METAS} /> },
+      { id: "oi", header: "Open interest", width: track(100), need: 100, fold: 0, numeric: true, sortValue: (row) => row.oiUsd, cell: (row) => usdCell(row.oiUsd) },
+      some((row) => row.cap) && { id: "cap", header: "Cap used", width: track(116), need: 116, fold: 0, numeric: true, sortValue: (row) => row.cap?.usedPct ?? null, cell: (row) => <CapCell row={row} /> },
+      some((row) => row.growth) && { id: "growth", header: "Growth", width: track(74), need: 74, fold: 3, numeric: true, sortValue: (row) => row.growth?.share ?? null, cell: (row) => (row.growth === null || row.growth.share === null ? <NoData reason={NO_METAS} /> : <span title={row.growth.basis === "live" ? "Share of the live markets in growth mode" : "Share of the listed markets in growth mode (no market is live)"}>{pctText(row.growth.share)}</span>) },
+      some((row) => feeScaleText(row.feeScale)) && { id: "fee", header: "Fee scale", width: track(88), need: 88, fold: 6, numeric: true, sortValue: (row) => row.feeScale?.min ?? null, cell: (row) => feeScaleText(row.feeScale) ?? <NoData reason={NO_METAS} /> },
       some((row) => row.stakeHype) && { id: "stake", header: "Stake", width: track(70), need: 70, fold: 4, numeric: true, sortValue: (row) => row.stakeHype, cell: stakeCell },
-      some(sinceOf) && { id: "since", header: "Since", width: track(88), need: 88, fold: 8, numeric: true, sortValue: (row) => sinceOf(row), cell: (row) => { const since = sinceOf(row); return since === null ? <NoData reason="No market of this DEX is on record as registered" /> : <span title={dateText(since)}>{monthYear(since)}</span>; } },
-      some((row) => row.deployer) && { id: "deployer", header: "Deployer", width: track(176), need: 176, fold: 9, cell: (row) => (row.deployer === null ? <NoData reason="The deployer of this DEX is not read" /> : <Wallet address={row.deployer} />) },
+      some(sinceOf) && { id: "since", header: "Since", width: track(80), need: 80, fold: 7, numeric: true, sortValue: (row) => sinceOf(row), cell: (row) => { const since = sinceOf(row); return since === null ? <NoData reason="No market of this DEX is on record as registered" /> : <span title={dateText(since)}>{monthYear(since)}</span>; } },
+      some((row) => row.deployer) && { id: "deployer", header: "Deployer", width: track(168), need: 168, fold: 8, cell: (row) => (row.deployer === null ? <NoData reason="The deployer of this DEX is not read" /> : <Wallet address={row.deployer} />) },
     ];
     return fitColumns(list.filter((column): column is FitColumn<Hip3DexRow> => column !== false), phone ? 0 : boxWidth);
   }, [rows, shown, palette, phone, boxWidth]);
