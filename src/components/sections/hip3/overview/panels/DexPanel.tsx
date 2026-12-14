@@ -7,6 +7,7 @@ import { Legend } from "@/components/socle/Legend";
 import { Panel } from "@/components/socle/Panel";
 import { TipFigure, TipLine, TipTitle } from "@/components/socle/RowTip";
 import { Spark } from "@/components/socle/Spark";
+import { useMeasuredWidth } from "@/components/socle/charts/useMeasuredWidth";
 import { formatCount, formatRatio, formatUsdFigure } from "@/lib/formatters/numberFormatting";
 import type { Hip3ByDexRow, Hip3Overview } from "@/services/hip3";
 import { CardValue, PhoneCard, PhoneCards } from "../../../perpetuals/shared/checkup/PhoneCards";
@@ -34,6 +35,10 @@ function DexName({ row, palette }: { row: Hip3ByDexRow; palette: DexPalette }) {
   );
 }
 
+/** The 30 day line is 56 px wide; the table with it needs this much room (columns plus their 12 px gaps), else the column is folded. */
+const SPARK_WIDTH = 56;
+const WITH_SPARK = 356;
+
 const usdCell = (value: number | null) => (value === null ? <NoData reason="This figure is not read" /> : formatUsdFigure(value));
 const shareCell = (value: number | null) => (value === null ? <NoData reason="HIP-3 has no volume to share" /> : pctText(value));
 
@@ -48,21 +53,28 @@ export function DexPanel({ read, palette }: { read: Hip3Read; palette: DexPalett
   const rows = useMemo(() => activeRows(read.data?.byDex.data?.rows ?? []), [read.data]);
   const history = read.data?.history.data ?? null;
   const top = rows[0];
+  // The table is drawn inside the panel's padding: where the 30 day line does not fit, its column (and its legend) is left out.
+  const [boxRef, boxWidth] = useMeasuredWidth<HTMLDivElement>();
+  const showSpark = boxWidth === 0 || boxWidth >= WITH_SPARK;
 
   const columns = useMemo<DataTableColumn<Hip3ByDexRow>[]>(
     () => [
-      { id: "dex", header: "DEX", width: "minmax(72px,1fr)", cell: (row) => <DexName row={row} palette={palette} /> },
+      { id: "dex", header: "DEX", width: "minmax(60px,1fr)", cell: (row) => <DexName row={row} palette={palette} /> },
       { id: "volume", header: "Volume", width: "minmax(64px,auto)", numeric: true, cell: (row) => usdCell(row.volumeUsd) },
       { id: "share", header: "Share", width: "minmax(48px,auto)", numeric: true, cell: (row) => shareCell(row.volumeShare) },
       { id: "oi", header: "Open interest", width: "minmax(80px,auto)", numeric: true, cell: (row) => usdCell(row.oiUsd) },
-      {
-        id: "spark",
-        header: "30d",
-        width: "48px",
-        cell: (row) => (row.spark === null ? <NoData reason="This DEX has no daily history in the last 30 days" /> : <Spark values={row.spark} label={`Daily volume of ${row.dex} over 30 days`} />),
-      },
+      ...(showSpark
+        ? [
+            {
+              id: "spark",
+              header: "30d",
+              width: `${SPARK_WIDTH}px`,
+              cell: (row: Hip3ByDexRow) => (row.spark === null ? <NoData reason="This DEX has no daily history in the last 30 days" /> : <Spark values={row.spark} width={SPARK_WIDTH} label={`Daily volume of ${row.dex} over 30 days`} />),
+            },
+          ]
+        : []),
     ],
-    [palette]
+    [palette, showSpark]
   );
 
   const tip = (row: Hip3ByDexRow) => {
@@ -96,7 +108,7 @@ export function DexPanel({ read, palette }: { read: Hip3Read; palette: DexPalett
           </Figures>
         )
       }
-      legend={<Legend items={[{ label: "Live markets" }, { label: "30d: own scale" }]} />}
+      legend={<Legend items={showSpark ? [{ label: "Live markets" }, { label: "30d: own scale" }] : [{ label: "Live markets" }]} />}
       door={hip3Door("DEXs")}
       capture={{
         filename: "hip3-dexs",
@@ -116,7 +128,9 @@ export function DexPanel({ read, palette }: { read: Hip3Read; palette: DexPalett
           card={(row) => <PhoneCard head={<DexName row={row} palette={palette} />} values={[<CardValue key="v" label="Volume" value={usdCell(row.volumeUsd)} />, <CardValue key="s" label="Share" value={shareCell(row.volumeShare)} />, <CardValue key="o" label="Open interest" value={usdCell(row.oiUsd)} />]} />}
         />
       ) : (
-        <DataTable caption="Active HIP-3 DEXs by 24 hour volume" columns={columns} rows={rows} rowId={(row) => row.dex} rowHeight={38} rowTip={tip} captureRows={8} emptyLabel="No DEX is active" />
+        <div ref={boxRef} className="min-w-0">
+          <DataTable caption="Active HIP-3 DEXs by 24 hour volume" columns={columns} rows={rows} rowId={(row) => row.dex} rowHeight={38} rowTip={tip} captureRows={8} emptyLabel="No DEX is active" />
+        </div>
       )}
     </Panel>
   );

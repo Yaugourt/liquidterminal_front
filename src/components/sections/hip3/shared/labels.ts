@@ -2,8 +2,12 @@ import { formatUtcClock, formatUtcDay } from "@/lib/formatters/dateFormatting";
 import { formatPct, formatPoints } from "@/lib/formatters/numberFormatting";
 import type { Hip3Collateral } from "@/services/hip3";
 
-/** A fraction as a percent with one decimal (`0.194` is `19.4%`); empty when it is not known. */
-export const pctText = (fraction: number | null | undefined) => formatPct(fraction, { decimals: 1, fallback: "" });
+/**
+ * A fraction as a percent with one decimal (`0.194` is `19.4%`); empty when it is not known. A share that is not zero
+ * but rounds to `0.0%` reads `<0.1%`: only a real zero reads `0.0%`.
+ */
+export const pctText = (fraction: number | null | undefined) =>
+  typeof fraction === "number" && fraction > 0 && fraction < 0.0005 ? "<0.1%" : formatPct(fraction, { decimals: 1, fallback: "" });
 
 /** A signed change as a percent with one decimal (`+8.9%`); empty when it is not known. */
 export const changeText = (fraction: number | null | undefined) => formatPct(fraction, { decimals: 1, signed: true, fallback: "" });

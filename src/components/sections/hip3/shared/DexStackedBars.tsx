@@ -30,12 +30,16 @@ interface DexStackedBarsProps {
 
 const TOP = 24;
 const BOTTOM = 24;
+/** The width of one character of a 12 px mono label, and the room kept between a label and the plot. */
+const CHAR = 7.4;
+const GUTTER_PAD = 10;
 
 /**
  * The stacked daily bars of a series split by DEX (the kit's `StackedBars` has two sides only): one scale from zero to
  * the tallest bar, which carries its value; the day axis marks about one day in `ceil(64 / bar width)`, counted back
  * from the last bar; the tip follows the pointer along the bars. A day with no reading has no bar and says so in its
- * tip; a part of zero is not drawn. Drawn at the real pixel size of its box.
+ * tip; a part of zero is not drawn. The scale labels sit in a left gutter as wide as the widest one, so a label is
+ * beside the plot and never over a bar. Drawn at the real pixel size of its box.
  * To move into the kit.
  */
 export function DexStackedBars({ days, stacks, runningIndex = null, height = 220, label, tip }: DexStackedBarsProps) {
@@ -48,17 +52,19 @@ export function DexStackedBars({ days, stacks, runningIndex = null, height = 220
   const tallest = totals.indexOf(Math.max(...totals));
   const plot = height - TOP - BOTTOM;
   const y = (value: number) => TOP + plot * (1 - value / max);
-  const step = count > 0 ? width / count : 0;
+  const ticks = niceTicks(0, max, 3).filter((tick) => tick > 0 && y(tick) - TOP > 16);
+  const gutter = ticks.length > 0 ? Math.ceil(Math.max(...ticks.map((tick) => formatUsdAxis(tick).length)) * CHAR) + GUTTER_PAD : 0;
+  const span = Math.max(0, width - gutter);
+  const step = count > 0 ? span / count : 0;
   const gap = step >= 8 ? 2 : 1;
   const barWidth = Math.max(1, step - gap);
   const every = step > 0 ? Math.max(1, Math.ceil(64 / step)) : 1;
-  const ticks = niceTicks(0, max, 3).filter((tick) => tick > 0 && y(tick) - TOP > 16);
-  const maxX = Math.min(Math.max(tallest * step + step / 2, 28), Math.max(28, width - 28));
+  const maxX = Math.min(Math.max(gutter + tallest * step + step / 2, gutter + 28), Math.max(gutter + 28, width - 28));
 
   const move = (clientX: number, clientY: number, rect: DOMRect) => {
     if (count === 0) return;
-    const index = Math.min(count - 1, Math.max(0, Math.floor((clientX - rect.left) / step)));
-    setAnchor({ key: String(index), index, x: rect.left + index * step + step / 2, y: Math.max(rect.top + y(totals[index]), clientY - 24, rect.top + 4) });
+    const index = Math.min(count - 1, Math.max(0, Math.floor((clientX - rect.left - gutter) / step)));
+    setAnchor({ key: String(index), index, x: rect.left + gutter + index * step + step / 2, y: Math.max(rect.top + y(totals[index]), clientY - 24, rect.top + 4) });
   };
 
   return (
@@ -74,11 +80,11 @@ export function DexStackedBars({ days, stacks, runningIndex = null, height = 220
       {width > 0 && count > 0 && (
         <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} role="img" aria-label={label} className="block overflow-visible">
           {ticks.map((tick) => (
-            <line key={tick} x1={0} x2={width} y1={y(tick)} y2={y(tick)} className="stroke-border-subtle" strokeWidth={1} />
+            <line key={tick} x1={gutter} x2={width} y1={y(tick)} y2={y(tick)} className="stroke-border-subtle" strokeWidth={1} />
           ))}
-          {anchor && <rect x={anchor.index * step} y={TOP} width={step} height={plot} className="fill-text-primary" fillOpacity={0.06} />}
+          {anchor && <rect x={gutter + anchor.index * step} y={TOP} width={step} height={plot} className="fill-text-primary" fillOpacity={0.06} />}
           {days.map((day, index) => {
-            const x = index * step + gap / 2;
+            const x = gutter + index * step + gap / 2;
             let top = y(0);
             return (
               <g key={day}>
@@ -93,24 +99,22 @@ export function DexStackedBars({ days, stacks, runningIndex = null, height = 220
               </g>
             );
           })}
-          <line x1={0} x2={width} y1={y(0)} y2={y(0)} className="stroke-border-strong" strokeWidth={1} />
-          {ticks.map((tick) =>
-            Math.abs(maxX - 20) > 70 || y(tick) - (TOP - 8) > 20 ? (
-              <text key={tick} x={0} y={y(tick) - 6} className="mono fill-text-secondary text-[12px] [paint-order:stroke] [stroke-linejoin:round] [stroke-width:5px] stroke-surface">
-                {formatUsdAxis(tick)}
-              </text>
-            ) : null
-          )}
-          <text x={maxX} y={TOP - 8} textAnchor="middle" className="mono fill-text-primary text-[12px] [paint-order:stroke] [stroke-linejoin:round] [stroke-width:5px] stroke-surface">
+          <line x1={gutter} x2={width} y1={y(0)} y2={y(0)} className="stroke-border-strong" strokeWidth={1} />
+          {ticks.map((tick) => (
+            <text key={tick} x={gutter - GUTTER_PAD + 4} y={y(tick) + 4} textAnchor="end" data-axis-label className="mono fill-text-secondary text-[12px]">
+              {formatUsdAxis(tick)}
+            </text>
+          ))}
+          <text x={maxX} y={TOP - 8} textAnchor="middle" data-axis-label className="mono fill-text-primary text-[12px] [paint-order:stroke] [stroke-linejoin:round] [stroke-width:5px] stroke-surface">
             {formatUsdFigure(max)}
           </text>
           {days.map((day, index) => {
             if ((count - 1 - index) % every !== 0) return null;
-            const x = index * step + step / 2;
+            const x = gutter + index * step + step / 2;
             return (
               <g key={`x${day}`}>
                 <line x1={x} x2={x} y1={y(0)} y2={y(0) + 4} className="stroke-border-strong" strokeWidth={1} />
-                <text x={Math.min(Math.max(x, 22), width - 22)} y={height - 6} textAnchor="middle" className="mono fill-text-secondary text-[12px]">
+                <text x={Math.min(Math.max(x, gutter + 22), width - 22)} y={height - 6} textAnchor="middle" data-axis-label className="mono fill-text-secondary text-[12px]">
                   {formatUtcDay(day)}
                 </text>
               </g>
