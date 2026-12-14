@@ -6,6 +6,7 @@ import { DataTable, type DataTableColumn } from "@/components/socle/DataTable";
 import { Legend } from "@/components/socle/Legend";
 import { RankBar } from "@/components/socle/RankBar";
 import { ReportChapter, ReportSheet } from "@/components/socle/ReportSheet";
+import { formatUtcClock, formatUtcDay } from "@/lib/formatters/dateFormatting";
 import { formatCount, formatUsdFigure, formatPoints, compactHype } from "@/lib/formatters/numberFormatting";
 import { useHip3DexEvents, useHip3DexHistory, useHip3DexRegistrations, useHip3DexTraders, type Hip3DexEvent, type Hip3DexMarketRow, type Hip3DexPage, type Hip3DexRegistrationRow, type Hip3DexTrader } from "@/services/hip3";
 import { useMeasuredWidth } from "@/components/socle/charts/useMeasuredWidth";
@@ -30,10 +31,10 @@ function RegistrationsTable({ rows }: { rows: readonly Hip3DexRegistrationRow[] 
   const [boxRef, boxWidth] = useMeasuredWidth<HTMLDivElement>();
   const columns = useMemo(() => {
     const list: FitColumn<Hip3DexRegistrationRow>[] = [
-      { id: "time", header: "Time, UTC", width: track(126), need: 126, fold: 0, cell: (row) => instantText(row.time) },
-      { id: "market", header: "Market", width: track(84, true), need: 84, fold: 0, cell: (row) => (row.dex === null ? row.market : <MarketLink id={row.market} />) },
-      { id: "gas", header: "Gas, HYPE", width: track(72), need: 72, fold: 1, numeric: true, cell: (row) => (row.gasAbs === null ? <NoData reason="The feed gives no gas for this attempt" /> : compactHype(row.gasAbs, { decimals: 2 })) },
-      { id: "result", header: "Result", width: track(210), need: 210, fold: 0, cell: (row) => (row.status === "ok" ? "Registered" : row.cause === null ? "Failed" : CAUSE_TEXT[row.cause]) },
+      { id: "time", header: "Time, UTC", width: track(104), need: 104, fold: 0, cell: (row) => `${formatUtcDay(row.time)}, ${formatUtcClock(row.time)}` },
+      { id: "market", header: "Market", width: track(70, true), need: 70, fold: 0, cell: (row) => (row.dex === null ? row.market : <MarketLink id={row.market} />) },
+      { id: "gas", header: "Gas, HYPE", width: track(80), need: 80, fold: 1, numeric: true, cell: (row) => (row.gasAbs === null ? <NoData reason="The feed gives no gas for this attempt" /> : compactHype(row.gasAbs, { decimals: 2 })) },
+      { id: "result", header: "Result", width: track(220), need: 220, fold: 0, cell: (row) => (row.status === "ok" ? "Registered" : row.cause === null ? "Failed" : CAUSE_TEXT[row.cause]) },
     ];
     return fitColumns(list, boxWidth);
   }, [boxWidth]);
