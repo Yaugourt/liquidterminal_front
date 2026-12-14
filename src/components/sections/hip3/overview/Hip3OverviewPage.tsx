@@ -10,7 +10,7 @@ import { ReportOnly, ScreenOnly, ViewModeProvider } from "@/components/socle/Vie
 import type { ViewMode } from "@/components/socle/view-mode";
 import { formatCount, formatUsdFigure } from "@/lib/formatters/numberFormatting";
 import { HL_SECTIONS, rebuiltGroup } from "@/lib/sidebar-config";
-import { useHip3Overview, type Hip3Overview } from "@/services/hip3";
+import { useHip3Overview, type Block, type Hip3Overview } from "@/services/hip3";
 import { PhoneFold, useIsPhone } from "../../perpetuals/shared/checkup/PhoneFold";
 import { StatusLine } from "../../perpetuals/shared/checkup/StatusLine";
 import { ReportWaiting } from "../../perpetuals/shared/report-parts";
@@ -79,18 +79,35 @@ function Hip3Body() {
   const section = HIP3 ? rebuiltGroup(HIP3) : undefined;
   if (!section) return null;
 
-  const auctionLine = data !== null && data.auction.data === null;
+  const lineOf = (block: Block<unknown> | undefined) => data !== null && block !== undefined && block.data === null;
+  const glanceLine = lineOf(data?.glance);
+  const dexsLine = lineOf(data?.byDex);
+  const oracleLine = lineOf(data?.oracleGap);
+  const auctionLine = lineOf(data?.auction);
   const registrationsLine = data !== null && (data.registrations.data === null || data.registrations.data.latest.length === 0);
-  const haltedLine = data !== null && data.halted.data !== null && data.halted.data.rows.length === 0;
+  const haltedEmpty = data !== null && data.halted.data !== null && data.halted.data.rows.length === 0;
+  const haltedLine = lineOf(data?.halted) || haltedEmpty;
+  const retry = read.refetch;
 
   const historyLine = words && (
-    <StatusLine title={words.title} action={words.retry ? { label: "Retry", onClick: read.refetch } : undefined}>
+    <StatusLine title={words.title} action={words.retry ? { label: "Retry", onClick: retry } : undefined}>
       {words.text}
     </StatusLine>
   );
-  const auctionNode = auctionLine ? <AuctionLineFor data={data} onRetry={read.refetch} /> : <AuctionPanel read={read} />;
-  const haltedNode = haltedLine ? <StatusLine title="No DEX is halted">Every HIP-3 DEX has a tradable market.</StatusLine> : <HaltedPanel read={read} />;
-  const registrationsNode = registrationsLine ? <RegistrationsLine data={data} onRetry={read.refetch} /> : <RegistrationsPanel read={read} />;
+  const glanceNode = glanceLine ? <BlockLine name="The glance figures" block={data?.glance} onRetry={retry} /> : <GlancePanel read={read} />;
+  const dexsNode = dexsLine ? <BlockLine name="The DEX list" block={data?.byDex} onRetry={retry} /> : <DexPanel read={read} palette={palette} />;
+  const oracleNode = oracleLine ? <BlockLine name="The oracle gap" block={data?.oracleGap} onRetry={retry} /> : <OraclePanel read={read} palette={palette} />;
+  const auctionNode = auctionLine ? <AuctionLineFor data={data} onRetry={retry} /> : <AuctionPanel read={read} />;
+  const haltedNode = haltedEmpty ? <StatusLine title="No DEX is halted">Every HIP-3 DEX has a tradable market.</StatusLine> : haltedLine ? <BlockLine name="The halted DEXs" block={data?.halted} onRetry={retry} /> : <HaltedPanel read={read} />;
+  const registrationsNode = registrationsLine ? <RegistrationsLine data={data} onRetry={retry} /> : <RegistrationsPanel read={read} />;
+  const failed = data === null && read.hasError && !read.isLoading;
+  /** A phone folds a panel under its summary; a line is shown as it is. */
+  const folded = (title: string, summaryText: string, node: ReactNode, isLine: boolean) =>
+    isLine ? node : (
+      <PhoneFold title={title} summary={summaryText}>
+        {node}
+      </PhoneFold>
+    );
   /** A panel alone on its row. A line already spans the page, so it is not wrapped. */
   const alone = (node: ReactNode, isLine: boolean) => (isLine ? node : <PanelRow variant="full">{node}</PanelRow>);
 
@@ -99,65 +116,47 @@ function Hip3Body() {
       <SectionHeader section={section} title="HIP-3" photo={PERPETUALS_PHOTO} activeHref="/hip3" />
       <ScreenOnly>
         <PanelStack>
-          <PanelRow variant="full">
-            <GlancePanel read={read} />
-          </PanelRow>
-          {phone ? (
+          {failed ? (
+            <StatusLine title="HIP-3 could not be read" action={{ label: "Retry", onClick: retry }}>
+              The overview did not come back.
+            </StatusLine>
+          ) : (
+            alone(glanceNode, glanceLine)
+          )}
+          {failed ? null : phone ? (
             <>
               {historyLine ?? (
                 <PhoneFold title="Volume by DEX" summary={summary?.history ?? "Daily volume by DEX"}>
                   <HistoryPanel overview={historyRead} order={order} />
                 </PhoneFold>
               )}
-              <PhoneFold title="DEXs" summary={summary?.dexs ?? "Active DEXs"}>
-                <DexPanel read={read} palette={palette} />
-              </PhoneFold>
-              <PhoneFold title="Oracle gap" summary={summary?.oracle ?? "Mark against oracle"}>
-                <OraclePanel read={read} palette={palette} />
-              </PhoneFold>
-              {auctionLine ? (
-                auctionNode
-              ) : (
-                <PhoneFold title="Deploy auction" summary={summary?.auction ?? "The deploy auction"}>
-                  {auctionNode}
-                </PhoneFold>
-              )}
-              {haltedLine ? (
-                haltedNode
-              ) : (
-                <PhoneFold title="Halted DEXs" summary={summary?.halted ?? "The halted DEXs"}>
-                  {haltedNode}
-                </PhoneFold>
-              )}
-              {registrationsLine ? (
-                registrationsNode
-              ) : (
-                <PhoneFold title="Latest registrations" summary={summary?.registrations ?? "The latest registered markets"}>
-                  {registrationsNode}
-                </PhoneFold>
-              )}
+              {folded("DEXs", summary?.dexs ?? "Active DEXs", dexsNode, dexsLine)}
+              {folded("Oracle gap", summary?.oracle ?? "Mark against oracle", oracleNode, oracleLine)}
+              {folded("Deploy auction", summary?.auction ?? "The deploy auction", auctionNode, auctionLine)}
+              {folded("Halted DEXs", summary?.halted ?? "The halted DEXs", haltedNode, haltedLine)}
+              {folded("Latest registrations", summary?.registrations ?? "The latest registered markets", registrationsNode, registrationsLine)}
             </>
           ) : (
             <>
-              {historyLine ? (
+              {historyLine || dexsLine ? (
                 <>
                   {historyLine}
-                  {alone(<DexPanel read={read} palette={palette} />, false)}
+                  {alone(dexsNode, dexsLine)}
                 </>
               ) : (
                 <PanelRow variant="main-side" className="items-start">
                   <HistoryPanel overview={historyRead} order={order} />
-                  <DexPanel read={read} palette={palette} />
+                  {dexsNode}
                 </PanelRow>
               )}
-              {auctionLine ? (
+              {oracleLine || auctionLine ? (
                 <>
-                  {auctionNode}
-                  {alone(<OraclePanel read={read} palette={palette} />, false)}
+                  {alone(oracleNode, oracleLine)}
+                  {alone(auctionNode, auctionLine)}
                 </>
               ) : (
                 <PanelRow variant="halves" className="items-start">
-                  <OraclePanel read={read} palette={palette} />
+                  {oracleNode}
                   {auctionNode}
                 </PanelRow>
               )}
@@ -181,6 +180,16 @@ function Hip3Body() {
         <PanelStack>{data ? <Hip3Report data={data} onRetry={read.refetch} /> : <ReportWaiting failed={read.hasError && !read.isLoading} onRetry={read.refetch} loadingText="Reading the figures" />}</PanelStack>
       </ReportOnly>
     </>
+  );
+}
+
+/** The line that stands in for a panel whose block the back could not read (or read for nobody yet). */
+function BlockLine({ name, block, onRetry }: { name: string; block: Block<unknown> | undefined; onRetry: () => void }) {
+  const noCopy = block?.reasons.some((reason) => reason.endsWith("_NO_COPY")) ?? false;
+  return (
+    <StatusLine title={`${name} ${name.endsWith("s") ? "are" : "is"} not read`} action={noCopy ? undefined : { label: "Retry", onClick: onRetry }}>
+      {noCopy ? "The service has no copy of it yet. It is read again by itself." : "It did not come back."}
+    </StatusLine>
   );
 }
 

@@ -31,7 +31,7 @@ export function GlancePanel({ read }: { read: Hip3Read }) {
     { label: "Native", value: usdOrDash(native, `${label} of the native markets is not read`), share: share === null ? undefined : pctText(1 - share) },
   ];
   const feesCover = g && g.fees.markets > 0 && g.fees.markets < g.markets.listed ? `Fees cover ${formatCount(g.fees.markets)} of ${formatCount(g.markets.listed)} markets` : null;
-  const claim = g && g.volumeUsd !== null && g.oiUsd !== null ? `HIP-3 traded ${formatUsdFigure(g.volumeUsd)} in 24 hours${g.volumeShare !== null ? `, ${pctText(g.volumeShare)} of all Hyperliquid perps` : ""}, with ${formatUsdFigure(g.oiUsd)} of open interest across ${formatCount(g.markets.live)} live markets.` : undefined;
+  const claim = g && g.volumeUsd !== null ? `HIP-3 traded ${formatUsdFigure(g.volumeUsd)} in 24 hours${g.volumeShare !== null ? `, ${pctText(g.volumeShare)} of all Hyperliquid perps` : ""}.` : undefined;
 
   return (
     <Panel

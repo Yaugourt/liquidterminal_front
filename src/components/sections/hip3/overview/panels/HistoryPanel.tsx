@@ -5,6 +5,7 @@ import { Figure, Figures } from "@/components/socle/Figure";
 import { Legend } from "@/components/socle/Legend";
 import { Panel } from "@/components/socle/Panel";
 import { PanelSegment } from "@/components/socle/PanelSegment";
+import { StatusLine } from "../../../perpetuals/shared/checkup/StatusLine";
 import { TipFigure, TipLine, TipTitle } from "@/components/socle/RowTip";
 import { formatUtcClock, formatUtcDay } from "@/lib/formatters/dateFormatting";
 import { formatUsdFigure } from "@/lib/formatters/numberFormatting";
@@ -17,7 +18,7 @@ import { DexStackedBars } from "../../shared/DexStackedBars";
 import { DexSwatch } from "../../shared/DexSwatch";
 import { hip3Door } from "../../shared/doors";
 import { changeText, dateText } from "../../shared/labels";
-import { DEFAULT_HISTORY_WINDOW, HISTORY_ROUTINE, HISTORY_WINDOWS, historyFigures, historyView, paletteFor, recordedSince, settle, windowWords, type HistoryMeasure, type HistoryWindow } from "../model";
+import { DEFAULT_HISTORY_WINDOW, HISTORY_ROUTINE, HISTORY_WINDOWS, historyFigures, historyWords, historyView, paletteFor, recordedSince, settle, windowWords, type HistoryMeasure, type HistoryWindow } from "../model";
 
 /** What the panel reads: an answer with a `history` block (the overview for 30 days, `/hip3/history` for the others). */
 type HistoryRead = ReadState<{ history: Block<Hip3HistoryData> }>;
@@ -82,7 +83,17 @@ function HistoryBody({ read, range, measure, order, control }: { read: HistoryRe
     </Figures>
   );
 
-  const claim = fig && measure === "volume" && fig.totalUsd !== null ? `The HIP-3 DEXs traded ${formatUsdFigure(fig.totalUsd)} over ${words}${fig.last7VsPrev7 !== null ? `; the last 7 days are ${changeText(fig.last7VsPrev7)} against the 7 days before` : ""}.` : undefined;
+  const claim = fig && measure === "volume" && fig.totalUsd !== null ? `HIP-3 DEXs traded ${formatUsdFigure(fig.totalUsd)} in ${words}${fig.last7VsPrev7 !== null ? `, the last 7 days ${changeText(fig.last7VsPrev7)} on the 7 before` : ""}.` : undefined;
+
+  // A window the back could not read is ONE line that keeps the window switch, so the visitor can go back to another one.
+  const failure = read.data ? historyWords(read.data.history) : null;
+  if (failure) {
+    return (
+      <StatusLine title={failure.title} control={control} action={failure.retry ? { label: "Retry", onClick: read.refetch } : undefined}>
+        {failure.text}
+      </StatusLine>
+    );
+  }
 
   return (
     <Panel

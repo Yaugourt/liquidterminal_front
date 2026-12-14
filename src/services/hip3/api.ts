@@ -1,7 +1,7 @@
-import { isAxiosError } from "axios";
 import { get } from "@/services/api/axios-config";
 import { ENDPOINTS } from "@/services/api/constants";
 import { withErrorHandling } from "@/services/api/error-handler";
+import type { StandardError } from "@/services/api/types";
 import { parseHip3History, parseHip3Overview } from "./parse";
 import type { Hip3History, Hip3HistoryRange, Hip3Overview } from "./types";
 
@@ -28,10 +28,11 @@ export const fetchHip3Overview = async (signal?: AbortSignal): Promise<Hip3Overv
   }, "fetching the HIP-3 overview");
 };
 
-/** The reason a 503 of `/hip3/history` carries (its `code`), or null for any other failure. */
+/** The reason a 503 of `/hip3/history` carries (its `code`), or null for any other failure. The shared HTTP layer hands errors over as `StandardError`. */
 function historyUnavailableReason(error: unknown): string | null {
-  if (!isAxiosError(error) || error.response?.status !== 503) return null;
-  const code = (error.response.data as { code?: unknown } | undefined)?.code;
+  const failure = error as Partial<StandardError> | null;
+  if (failure?.response?.status !== 503) return null;
+  const code = (failure.response.data as { code?: unknown } | undefined)?.code;
   if (code === "HIP3_HISTORY_WARMING") return HIP3_HISTORY_WARMING;
   if (code === "HIP3_HISTORY_DISABLED") return HIP3_HISTORY_OFF;
   return null;
