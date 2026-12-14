@@ -3,9 +3,10 @@ import { get } from "@/services/api/axios-config";
 import { ENDPOINTS } from "@/services/api/constants";
 import type { StandardError } from "@/services/api/types";
 import { withErrorHandling } from "@/services/api/error-handler";
-import { parseOrderFlow, parseFunding, parseFundingHeat, parseFundingHistory, parseLiquidations, parseOi, parseOiHistory, parseOverview, parsePositioning, parsePositioningCoin, parsePositioningHip3Leaderboard, parsePositioningLeaderboard } from "./parse";
+import { parseLiquidity, parseLiquidityHistory, parseOrderFlow, parseFunding, parseFundingHeat, parseFundingHistory, parseLiquidations, parseOi, parseOiHistory, parseOverview, parsePositioning, parsePositioningCoin, parsePositioningHip3Leaderboard, parsePositioningLeaderboard } from "./parse";
 import type { PerpsFunding } from "./funding-types";
 import type { FundingHeatDays, FundingHistoryDays, PerpsFundingHeat, PerpsFundingHistory } from "./funding-history-types";
+import type { LiquidityHistoryHours, LiquidityScope, LiquiditySort, PerpsLiquidity, PerpsLiquidityHistory } from "./liquidity-types";
 import type { PerpsLiquidations, PerpsLiquidationsParams } from "./liquidations-types";
 import type { OrderFlowWindow, PerpsOrderFlow } from "./order-flow-types";
 import type { OiHistoryHours, OiHistoryTarget, PerpsOi, PerpsOiHistory } from "./oi-types";
@@ -264,4 +265,43 @@ export const fetchPerpsOrderFlow = async (window: OrderFlowWindow, signal?: Abor
     const response = await get<Envelope>(`${ENDPOINTS.PERPS_ORDER_FLOW}?window=${window}`, undefined, { signal });
     return parseOrderFlow(response.data);
   }, "fetching the perpetual order flow");
+};
+
+/**
+ * The Liquidity tab: how deep and how cheap to trade the markets are. Three blocks: `rows` (the markets that have a
+ * book read, with their mid, spread and depth within 10, 50 and 100 basis points on each side, as a range where the
+ * book was aggregated), `groups` (the sums and the median spread of the scope and of each DEX) and `cost` (the cost
+ * of a market order of $10K, $100K and $1M, read only for a few markets: the others say why not). `scope=top` is the
+ * 48 largest markets, read every 5 minutes; `scope=all` every market, the others read once an hour. A market with no
+ * read yet is not in `rows`: `cost` still lists it. `sort` ranks the rows (`rank`, 1 = deepest, tightest or cheapest).
+ * The backend answers from copies it keeps: asking never starts a book read. ETag and `no-cache`, as the overview.
+ * @param scope The markets the answer covers.
+ * @param sort The figure the rows are ranked by.
+ * @param signal Cancels the request.
+ */
+export const fetchPerpsLiquidity = async (scope: LiquidityScope, sort: LiquiditySort, signal?: AbortSignal): Promise<PerpsLiquidity> => {
+  return withErrorHandling(async () => {
+    const response = await get<Envelope>(`${ENDPOINTS.PERPS_LIQUIDITY}?scope=${scope}&sort=${sort}`, undefined, { signal });
+    return parseLiquidity(response.data);
+  }, "fetching the perpetual liquidity");
+};
+
+/**
+ * One market's hourly spread, depth on each side and order cost over 24 hours, 7 days or 30 days, with its gaps and
+ * what the hourly table covers. A market the list does not know answers 404.
+ * @param market A market id as the list spells it (`BTC`, `xyz:SP500`).
+ * @param hours The window in hours.
+ * @param signal Cancels the request.
+ */
+export const fetchPerpsLiquidityHistory = async (market: string, hours: LiquidityHistoryHours, signal?: AbortSignal): Promise<PerpsLiquidityHistory> => {
+  return withErrorHandling(async () => {
+    try {
+      const response = await get<Envelope>(`${ENDPOINTS.PERPS_LIQUIDITY_HISTORY}?market=${encodeURIComponent(market)}&hours=${hours}`, undefined, { signal });
+      return parseLiquidityHistory(response.data);
+    } catch (error) {
+      // The backend answers 404 for a market that is not in its list: that is an answer ("not in the list"), not a failure to retry.
+      if (!isAxiosError(error) || error.response?.status !== 404) throw error;
+      return parseLiquidityHistory({ updatedAt: Date.now(), market, hours, series: { status: "unavailable", readAt: null, source: [], reasons: [UNKNOWN_MARKET_REASON], data: null } });
+    }
+  }, "fetching the perpetual liquidity history");
 };

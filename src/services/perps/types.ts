@@ -176,7 +176,7 @@ export type CategorySummary = z.infer<typeof categorySummarySchema>;
 /* Order cost (O7)                                                     */
 /* ------------------------------------------------------------------ */
 
-const perSizeSchema = z.object({ usd10k: nullableNumber, usd100k: nullableNumber, usd1m: nullableNumber });
+export const perSizeSchema = z.object({ usd10k: nullableNumber, usd100k: nullableNumber, usd1m: nullableNumber });
 export type PerSize = z.infer<typeof perSizeSchema>;
 
 /** One market's row: the cost of a market order of $10K, $100K and $1M. */

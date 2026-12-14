@@ -113,6 +113,8 @@ export const ENDPOINTS = {
   PERPS_POSITIONING_LEADERBOARD: '/perps/positioning/leaderboard',
   PERPS_POSITIONING_HIP3_LEADERBOARD: '/perps/positioning/hip3-leaderboard',
   PERPS_ORDER_FLOW: '/perps/order-flow',
+  PERPS_LIQUIDITY: '/perps/liquidity',
+  PERPS_LIQUIDITY_HISTORY: '/perps/liquidity/history',
 } as const;
 
 // Helper functions pour construire les URLs complètes
