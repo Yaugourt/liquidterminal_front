@@ -12,7 +12,6 @@ import { formatCount } from "@/lib/formatters/numberFormatting";
 import { HL_SECTIONS, rebuiltGroup } from "@/lib/sidebar-config";
 import { usePerpsLiquidity, type LiquidityScope } from "@/services/perps";
 import { useMatchedReadState, useReadState } from "../shared/read";
-import { useMinWidth } from "../shared/useMinWidth";
 import { ReportWaiting } from "../shared/report-parts";
 import { marketText } from "../shared/labels";
 import { useTopOnViewSwitch } from "../shared/useTopOnViewSwitch";
@@ -26,9 +25,6 @@ import { RibbonPanel } from "./panels/RibbonPanel";
 import { PhoneFold, useIsPhone } from "./PhoneFold";
 import { LiquidityReport } from "./report/LiquidityReport";
 import { StatusLine } from "./StatusLine";
-
-/** The history and the ranking share a row from this width up; under it each takes the whole width. */
-const SIDE_BY_SIDE_MIN_WIDTH = 1360;
 
 const PERPETUALS = HL_SECTIONS.find((section) => section.id === "perpetuals");
 
@@ -49,8 +45,6 @@ function writeMarketToAddress(market: string) {
 function LiquidityBody({ initialMarket }: { initialMarket: string | null }) {
   useTopOnViewSwitch();
   const phone = useIsPhone();
-  // Beside the ranking the history has the room for its five figures only from this width.
-  const sideBySide = useMinWidth(SIDE_BY_SIDE_MIN_WIDTH);
   const [scope, setScope] = useState<LiquidityScope>("top");
   const [filters, setFilters] = useState<MarketFilters>(DEFAULT_FILTERS);
   const [rankSize, setRankSize] = useState<CostSize>(DEFAULT_COST_SIZE);
@@ -146,24 +140,13 @@ function LiquidityBody({ initialMarket }: { initialMarket: string | null }) {
               {selection && (
                 <HistoryProbe market={selection.market} hours={selection.hours} onRead={reportOnRead}>
                   {(hread) => {
-                    const view = historyView(hread, selection.market);
-                    const chart = view.kind !== "line";
                     return (
                       <>
-                        {chart && showRank && sideBySide ? (
-                          <PanelRow variant="main-side">
-                            {historyBlock(hread)}
-                            {rank(false)}
+                        {historyBlock(hread)}
+                        {showRank && (
+                          <PanelRow variant="full" className="items-start">
+                            {rank(true)}
                           </PanelRow>
-                        ) : (
-                          <>
-                            {historyBlock(hread)}
-                            {showRank && (
-                              <PanelRow variant="full" className="items-start">
-                                {rank(true)}
-                              </PanelRow>
-                            )}
-                          </>
                         )}
                       </>
                     );

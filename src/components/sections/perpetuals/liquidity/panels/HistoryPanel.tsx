@@ -14,7 +14,6 @@ import { UNKNOWN_MARKET_REASON, usePerpsLiquidityHistory, type LiquidityBandBp, 
 import { hourText, marketText } from "../../shared/labels";
 import { useMatchedReadState, type ReadState } from "../../shared/read";
 import { useBlockPanel } from "../../shared/useBlockPanel";
-import { GrowingBox } from "../GrowingBox";
 import { NoData } from "../cells";
 import { bpText, BAND_OPTIONS, costSize, COST_SIZES, hasCostHistory, historyFigures, historyIsWarming, historyMarks, historyValues, HISTORY_WINDOWS, MIN_HOURS_TO_DRAW, windowWords, type HistoryMeasure, type HistorySelection, type LiquidityMarket } from "../model";
 import { settled } from "../useLiquidityPanel";
@@ -92,6 +91,9 @@ function measureWords(selection: HistorySelection): string {
  * the median of the window, the last hour, the highest and the lowest hour, and "Book now": the market's current
  * read, which has its own time.
  */
+/** The chart's height in px: what the image of the panel can hold whole beside its figures. */
+const HISTORY_CHART_HEIGHT = 220;
+
 export function HistoryPanel({ read, view, markets, live, selection, onSelect }: { read: HistoryRead; view: HistoryView; markets: readonly LiquidityMarket[]; live: LiquidityMarket | null; selection: HistorySelection; onSelect: (change: Partial<HistorySelection>) => void }) {
   const { market, hours, measure, band, size } = selection;
   const state = useBlockPanel(read, (answer) => settled(answer.series), { expected: ["liquidterminal"], isEmpty: () => false });
@@ -120,7 +122,9 @@ export function HistoryPanel({ read, view, markets, live, selection, onSelect }:
   const missing = series?.coverage.missingHours ?? 0;
   const first = series?.coverage.firstHourMs ?? null;
   const startsLate = series !== null && first !== null && first > series.times[0];
-  const claim = figures && figures.median !== null && figures.highest && figures.lowest ? `${marketText(market)} ${measureWords(active).toLowerCase()} over ${windowWords(hours)}: median ${text(figures.median)}, from ${text(figures.lowest.value)} to ${text(figures.highest.value)}.` : undefined;
+  // One line in the image: the chart below needs the height a second line would take.
+  const subject = isDepth ? `depth within ${band} bp` : effective === "cost" ? `${costSize(size).label} order cost` : "spread";
+  const claim = figures && figures.median !== null && figures.highest && figures.lowest ? `${marketText(market)} ${subject}, ${windowWords(hours)}: median ${text(figures.median)}, ${text(figures.lowest.value)} to ${text(figures.highest.value)}.` : undefined;
 
   return (
     <Panel
@@ -170,12 +174,10 @@ export function HistoryPanel({ read, view, markets, live, selection, onSelect }:
       {...state}
     >
       {figures && (
-        <GrowingBox min={240}>
-          {(height) => (
         <LineChart
           values={figures.values}
           marks={marks}
-          height={height}
+          height={HISTORY_CHART_HEIGHT}
           scale={isDepth ? "fit" : "zero"}
           formatValue={(value) => (isDepth ? formatUsdAxis(value) : String(Number(value.toFixed(2))))}
           label={`${measureWords(active)} of ${marketText(market)}, hourly, over ${windowWords(hours)}`}
@@ -189,8 +191,6 @@ export function HistoryPanel({ read, view, markets, live, selection, onSelect }:
             </>
           )}
         />
-          )}
-        </GrowingBox>
       )}
     </Panel>
   );

@@ -46,12 +46,14 @@ export function RibbonPanel({ read, scope, onScope }: { read: LiquidityRead; sco
     return [
       { label: "Native", value: bpLine(cost.native) },
       { label: "HIP-3", value: bpLine(cost.hip3) },
-      { label: "Priced", value: `${formatCount(cost.priced)} of ${formatCount(cost.of)}` },
     ];
   };
 
-  const claim = figures && figures.spread.median !== null ? `The median perpetual market quotes a spread of ${bpText(figures.spread.median)} bp across ${formatCount(figures.withRead)} markets.` : undefined;
-  const suffix = answer?.rows.data ? `${formatCount(answer.rows.data.withRead)} markets` : undefined;
+  const claim = figures && figures.spread.median !== null ? `Median spread ${bpText(figures.spread.median)} bp across ${formatCount(figures.withRead)} markets${figures.spread.widest ? `, widest ${marketText(figures.spread.widest.id)} at ${bpText(figures.spread.widest.row.spreadBp)} bp` : ""}.` : undefined;
+  // The cost is read for a few markets only: how many is said once, in the head, not under each cost.
+  const priced = costed.map((size) => figures!.cost[size.value].priced);
+  const pricedText = priced.length === 0 ? "" : Math.min(...priced) === Math.max(...priced) ? `${formatCount(priced[0])}` : `${formatCount(Math.min(...priced))} to ${formatCount(Math.max(...priced))}`;
+  const suffix = answer?.rows.data ? `${formatCount(answer.rows.data.withRead)} markets${pricedText ? `, cost priced for ${pricedText}` : ""}` : undefined;
 
   return (
     <Panel
@@ -68,7 +70,14 @@ export function RibbonPanel({ read, scope, onScope }: { read: LiquidityRead; sco
         figures && (
           <>
             {figures.withRead < figures.inScope && <Legend items={[{ label: `Books read for ${formatCount(figures.withRead)} of ${formatCount(figures.inScope)} markets` }]} />}
-            <Legend items={[{ label: "Spread and cost: median of the markets, in bp" }, { label: figures.depth.exact ? "Depth: both sides" : "Depth: both sides, at least" }]} />
+            <Legend
+              items={[
+                ...(figures.spread.widest ? [{ label: `Widest spread: ${marketText(figures.spread.widest.id)}, ${bpText(figures.spread.widest.row.spreadBp)} bp` }] : []),
+                ...(figures.depth.deepest ? [{ label: `Deepest: ${marketText(figures.depth.deepest.id)}, ${formatUsdFigure(figures.depth.deepest.row.bands[figures.depth.band].totalUsd)}` }] : []),
+                { label: figures.depth.exact ? "Depth: both sides" : "Depth: both sides, at least" },
+                { label: "Spread and cost: median of the markets, in bp" },
+              ]}
+            />
           </>
         )
       }
@@ -82,7 +91,6 @@ export function RibbonPanel({ read, scope, onScope }: { read: LiquidityRead; sco
             lines={[
               { label: "Native", value: bpLine(figures.spread.native) },
               { label: "HIP-3", value: bpLine(figures.spread.hip3) },
-              { label: "Widest", value: figures.spread.widest ? bpText(figures.spread.widest.row.spreadBp) : "", share: figures.spread.widest ? marketText(figures.spread.widest.id) : "" },
             ]}
           />
           {figures.depth.total !== null && (
@@ -96,7 +104,6 @@ export function RibbonPanel({ read, scope, onScope }: { read: LiquidityRead; sco
               lines={[
                 { label: "Native", value: usdLine(figures.depth.native), share: share(figures.depth.native, figures.depth.total) },
                 { label: "HIP-3", value: usdLine(figures.depth.hip3), share: share(figures.depth.hip3, figures.depth.total) },
-                { label: "Deepest", value: figures.depth.deepest ? formatUsdFigure(figures.depth.deepest.row.bands[figures.depth.band].totalUsd) : "", share: figures.depth.deepest ? marketText(figures.depth.deepest.id) : "" },
               ]}
             />
           )}
