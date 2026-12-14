@@ -12,7 +12,7 @@ import { NoData } from "../../../perpetuals/shared/checkup/NoData";
 import { createSourceList, readNote, ReportFigure, ReportWaiting } from "../../../perpetuals/shared/report-parts";
 import { Wallet } from "../../../perpetuals/shared/Wallet";
 import { DexTags } from "../../shared/DexTags";
-import { collateralText, pctText } from "../../shared/labels";
+import { collateralText, dateText, pctText } from "../../shared/labels";
 import { feeScaleText, hypeText, monthYear, rolesText } from "../labels";
 import { activeDexes, dexTitle, deployerRows, growthFigures, growthTable, sharedRows, sinceOf, statusByDex, type DeployerRow, type GrowthTableLine, type SharedRow } from "../model";
 import { buildDexsReport, capRanking, reportReadAt, type DexsChapter } from "./model";
@@ -24,18 +24,12 @@ const HIP3_LEGEND = (
   </div>
 );
 
-/** The DEX of a row of a table on paper: its code and full name, then what the table has no column for (status, collateral, first market). */
+/** The DEX of a row of a table on paper: its code, and its full name under it. */
 function DexCell({ row }: { row: Hip3DexRow }) {
-  const collateral = collateralText(row.collateral).text;
-  const since = sinceOf(row);
-  const facts = [row.status === "active" ? "Active" : "Halted", collateral, since === null ? null : `since ${monthYear(since)}`].filter((fact): fact is string => fact !== null && fact !== "");
   return (
-    <span className="flex min-w-0 flex-col">
-      <span className="truncate leading-[18px]" title={dexTitle(row)}>
-        <span className="mono">{row.dex}</span>
-        {row.fullName !== null && row.fullName !== row.dex && <span className="text-text-secondary"> {row.fullName}</span>}
-      </span>
-      <span className="truncate text-[12px] leading-4 text-text-secondary">{facts.join(", ")}</span>
+    <span className="flex min-w-0 flex-col" title={dexTitle(row)}>
+      <span className="mono truncate leading-[18px]">{row.dex}</span>
+      {row.fullName !== null && row.fullName !== row.dex && <span className="truncate text-[12px] leading-4 text-text-secondary">{row.fullName}</span>}
     </span>
   );
 }
@@ -74,17 +68,28 @@ export function Hip3DexsReport({ data, onRetry }: { data: Hip3Dexs; onRetry: () 
   const draw = (chapter: DexsChapter): { label: string; caption: string; note: ReactNode; figure: ReactNode } | null => {
     switch (chapter.id) {
       case "registry": {
-        const columns: DataTableColumn<Hip3DexRow>[] = [
-          { id: "dex", header: "DEX", width: "minmax(0,1fr)", cell: (row) => <DexCell row={row} /> },
+        const who: DataTableColumn<Hip3DexRow>[] = [
+          { id: "dex", header: "DEX", width: "minmax(124px,1fr)", cell: (row) => <DexCell row={row} /> },
+          { id: "status", header: "Status", width: "minmax(56px,auto)", cell: (row) => (row.status === "active" ? "Active" : <span className="text-text-secondary">Halted</span>) },
+          { id: "collateral", header: "Collateral", width: "minmax(70px,auto)", cell: (row) => (row.collateral === null ? <NoData reason="The collateral of this DEX is not read" /> : collateralText(row.collateral).text) },
+          { id: "since", header: "Since", width: "minmax(64px,auto)", numeric: true, cell: (row) => { const since = sinceOf(row); return since === null ? <NoData reason="No market of this DEX is on record as registered" /> : <span title={dateText(since)}>{monthYear(since)}</span>; } },
+        ];
+        const trade: DataTableColumn<Hip3DexRow>[] = [
+          { id: "dex", header: "DEX", width: "minmax(124px,1fr)", cell: (row) => <DexCell row={row} /> },
           { id: "markets", header: "Live markets", width: "minmax(84px,auto)", numeric: true, cell: (row) => `${formatCount(row.markets.live)} of ${formatCount(row.markets.listed)}` },
           { id: "volume", header: "24h volume", width: "minmax(72px,auto)", numeric: true, cell: (row) => usd(row.volumeUsd) },
           { id: "oi", header: "Open int.", width: "minmax(72px,auto)", numeric: true, cell: (row) => usd(row.oiUsd) },
         ];
         return {
           label: label("table"),
-          caption: "The DEXs of the registry",
-          note: chapterNote("Live markets of the markets listed. A DEX is active when it has a tradable market. Since: month of the first market registered on the DEX.", [registrySource(), registrationsSource()]),
-          figure: <DataTable caption="The DEXs of the registry" columns={columns} rows={rows} rowId={(row) => row.dex} rowHeight={38} isDimmed={(row) => row.status === "halted"} />,
+          caption: "The DEXs of the registry, and what each trades",
+          note: chapterNote("An active DEX has a tradable market. Since: month of the first market registered on the DEX. Live markets of the markets listed.", [registrySource(), registrationsSource()]),
+          figure: (
+            <>
+              <DataTable caption="The DEXs of the registry" columns={who} rows={rows} rowId={(row) => row.dex} rowHeight={38} isDimmed={(row) => row.status === "halted"} />
+              <DataTable caption="What each DEX trades" columns={trade} rows={rows} rowId={(row) => `trade:${row.dex}`} rowHeight={38} isDimmed={(row) => row.status === "halted"} />
+            </>
+          ),
         };
       }
       case "cap": {
@@ -151,14 +156,13 @@ export function Hip3DexsReport({ data, onRetry }: { data: Hip3Dexs; onRetry: () 
       case "addresses": {
         const columns: DataTableColumn<SharedRow>[] = [
           { id: "address", header: "Address", width: "max-content", cell: (row) => <Wallet address={row.address} /> },
-          { id: "role", header: "Role", width: "minmax(0,1fr)", cell: (row) => <span className="whitespace-normal">{rolesText(row.roles)}</span> },
-          { id: "permissions", header: "Permissions", width: "minmax(88px,auto)", cell: (row) => row.permissions ?? <span className="text-text-secondary">None</span> },
+          { id: "role", header: "Role and permissions", width: "minmax(104px,1fr)", cell: (row) => <span className="block whitespace-normal leading-[18px]">{row.permissions ? `${rolesText(row.roles)}: ${row.permissions}` : rolesText(row.roles)}</span> },
           { id: "dexes", header: "DEXs", width: "minmax(72px,auto)", cell: (row) => <DexTags dexes={row.dexes} /> },
         ];
         return {
           label: label("table"),
           caption: "Addresses that serve more than one DEX",
-          note: chapterNote(`All roles of the registry: deployer, fee recipient, oracle updater and the addresses under a sub-deployer permission. ${formatCount(data.addresses.data?.distinct ?? 0)} addresses in all.`, [addressesSource()]),
+          note: chapterNote(`All roles of the registry: deployer, fee recipient, oracle updater and sub-deployer; after the colon, what a sub-deployer may do. ${formatCount(data.addresses.data?.distinct ?? 0)} addresses in all.`, [addressesSource()]),
           figure: <DataTable caption="Addresses that serve more than one DEX" columns={columns} rows={shared} rowId={(row) => row.address} rowHeight={38} />,
         };
       }

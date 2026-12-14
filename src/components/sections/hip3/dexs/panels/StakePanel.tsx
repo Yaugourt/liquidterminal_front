@@ -34,8 +34,8 @@ function StakeBar({ row, scale, required }: { row: DeployerRow; scale: number; r
   if (row.stake === null) return <NoData reason={NOT_READ} />;
   const reached = row.stake.delegatedHype >= required;
   return (
-    <span aria-hidden className="relative block h-2 w-full overflow-hidden rounded-[1px] bg-surface-3">
-      <i className={`absolute inset-y-0 left-0 block rounded-[1px] ${reached ? BAR_TONE_CLASS.hip3 : BAR_TONE_CLASS.muted}`} style={{ width: `${row.stake.delegatedHype > 0 ? Math.max(0.5, (row.stake.delegatedHype / scale) * 100) : 0}%` }} />
+    <span role="img" aria-label={`${hypeText(row.stake.delegatedHype)} of ${hypeText(required)} HYPE required`} className="relative block h-2 w-full overflow-hidden rounded-[1px] bg-surface-3">
+      <i data-bar data-value={row.stake.delegatedHype} className={`absolute inset-y-0 left-0 block rounded-[1px] ${reached ? BAR_TONE_CLASS.hip3 : BAR_TONE_CLASS.muted}`} style={{ width: `${row.stake.delegatedHype > 0 ? Math.max(0.5, (row.stake.delegatedHype / scale) * 100) : 0}%` }} />
       <u className="absolute inset-y-0 w-0.5 bg-text-primary no-underline" style={{ left: `${(required / scale) * 100}%` }} />
     </span>
   );

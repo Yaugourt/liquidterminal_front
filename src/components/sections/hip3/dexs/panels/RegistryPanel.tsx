@@ -50,7 +50,7 @@ function CapCell({ row }: { row: Hip3DexRow }) {
   return (
     <span className="inline-flex items-center gap-2" title={`Open interest cap of ${row.fullName ?? row.dex}: ${formatUsdFigure(row.cap?.totalUsd)}`}>
       <span aria-hidden className="relative h-1.5 w-14 shrink-0 overflow-hidden rounded-[1px] bg-surface-3">
-        <i className={`absolute inset-y-0 left-0 block rounded-[1px] ${BAR_TONE_CLASS.hip3}`} style={{ width: `${used > 0 ? Math.max(2, Math.min(100, used)) : 0}%` }} />
+        <i data-bar data-value={used} className={`absolute inset-y-0 left-0 block rounded-[1px] ${BAR_TONE_CLASS.hip3}`} style={{ width: `${used > 0 ? Math.max(2, Math.min(100, used)) : 0}%` }} />
       </span>
       {pctText(used / 100)}
     </span>
