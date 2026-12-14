@@ -8,10 +8,12 @@ import { RankBar } from "@/components/socle/RankBar";
 import { ReportChapter, ReportSheet } from "@/components/socle/ReportSheet";
 import { formatCount, formatUsdFigure, formatPoints, compactHype } from "@/lib/formatters/numberFormatting";
 import { useHip3DexEvents, useHip3DexHistory, useHip3DexRegistrations, useHip3DexTraders, type Hip3DexEvent, type Hip3DexMarketRow, type Hip3DexPage, type Hip3DexRegistrationRow, type Hip3DexTrader } from "@/services/hip3";
+import { useMeasuredWidth } from "@/components/socle/charts/useMeasuredWidth";
 import { useReportedRead } from "../../../perpetuals/market/reads";
 import { NoData } from "../../../perpetuals/shared/checkup/NoData";
 import { createSourceList, readNote, ReportFigure, ReportWaiting } from "../../../perpetuals/shared/report-parts";
 import { Wallet } from "../../../perpetuals/shared/Wallet";
+import { fitColumns, track, type FitColumn } from "../../shared/fitColumns";
 import { dateText, instantText, pctText, signedBpText } from "../../shared/labels";
 import { CAUSE_TEXT, EVENT_KIND_TEXT, eventChange } from "../labels";
 import { MarketLink } from "../MarketLink";
@@ -22,6 +24,25 @@ const usd = (value: number | null, reason = "This figure is not read") => (value
 const chapterNote = (text: string, sources: readonly number[]) => `${text} Source${sources.length > 1 ? "s" : ""} ${sources.join(" and ")}.`;
 const nameOf = (market: string) => market.slice(market.indexOf(":") + 1);
 const signed = (value: number) => `${value < 0 ? "-" : ""}${formatUsdFigure(Math.abs(value))}`;
+
+/** The attempts to register a market, written for a column as narrow as the Report's: the gas column leaves first, then nothing else has to. */
+function RegistrationsTable({ rows }: { rows: readonly Hip3DexRegistrationRow[] }) {
+  const [boxRef, boxWidth] = useMeasuredWidth<HTMLDivElement>();
+  const columns = useMemo(() => {
+    const list: FitColumn<Hip3DexRegistrationRow>[] = [
+      { id: "time", header: "Time, UTC", width: track(126), need: 126, fold: 0, cell: (row) => instantText(row.time) },
+      { id: "market", header: "Market", width: track(84, true), need: 84, fold: 0, cell: (row) => (row.dex === null ? row.market : <MarketLink id={row.market} />) },
+      { id: "gas", header: "Gas, HYPE", width: track(72), need: 72, fold: 1, numeric: true, cell: (row) => (row.gasAbs === null ? <NoData reason="The feed gives no gas for this attempt" /> : compactHype(row.gasAbs, { decimals: 2 })) },
+      { id: "result", header: "Result", width: track(210), need: 210, fold: 0, cell: (row) => (row.status === "ok" ? "Registered" : row.cause === null ? "Failed" : CAUSE_TEXT[row.cause]) },
+    ];
+    return fitColumns(list, boxWidth);
+  }, [boxWidth]);
+  return (
+    <div ref={boxRef} className="min-w-0">
+      <DataTable caption="The latest attempts to register a market" columns={columns} rows={rows} rowId={(row) => `${row.hash}-${row.market}`} rowHeight={30} />
+    </div>
+  );
+}
 
 /**
  * The Report of the page of one DEX: the same page written on paper, from the answer the screen holds. The four lazy
@@ -165,20 +186,14 @@ export function Hip3DexReport({ page, dex, onRetry }: { page: Hip3DexPage; dex: 
         const columns: DataTableColumn<Line>[] = [
           { id: "role", header: "Role", width: "minmax(104px,auto)", cell: (row) => row.role },
           { id: "address", header: "Address", width: "max-content", cell: (row) => (row.address === null ? <span className="text-text-secondary">None set</span> : <Wallet address={row.address} />) },
-          { id: "also", header: "Also on", width: "minmax(0,1fr)", cell: (row) => (row.alsoOn.length === 0 ? <span className="text-text-secondary">{row.address === null ? "" : "Only this DEX"}</span> : row.alsoOn.join(", ")) },
+          { id: "also", header: "Also on", width: "minmax(0,1fr)", cell: (row) => (row.alsoOn.length === 0 ? row.address === null ? <NoData reason="Nobody holds this role" /> : <span className="text-text-secondary">Only this DEX</span> : row.alsoOn.join(", ")) },
         ];
         return { label: label("table"), caption: "Who holds each role", note: chapterNote("A role nobody holds is None set.", [hlSource()]), figure: <DataTable caption="Who holds each role" columns={columns} rows={lines} rowId={(row) => row.id} rowHeight={32} /> };
       }
       case "registrations": {
         const rows = registrationRows.slice(0, 10);
         if (rows.length === 0) return null;
-        const columns: DataTableColumn<Hip3DexRegistrationRow>[] = [
-          { id: "time", header: "Time, UTC", width: "minmax(124px,auto)", cell: (row) => instantText(row.time) },
-          { id: "market", header: "Market", width: "minmax(0,1fr)", cell: (row) => (row.dex === null ? row.market : <MarketLink id={row.market} />) },
-          { id: "gas", header: "Gas, HYPE", width: "minmax(72px,auto)", numeric: true, cell: (row) => (row.gasAbs === null ? <NoData reason="The feed gives no gas for this attempt" /> : compactHype(row.gasAbs, { decimals: 2 })) },
-          { id: "result", header: "Result", width: "minmax(120px,auto)", cell: (row) => (row.status === "ok" ? "Registered" : row.cause === null ? "Failed" : `Failed: ${CAUSE_TEXT[row.cause]}`) },
-        ];
-        return { label: label("table"), caption: "The latest attempts to register a market", note: chapterNote("Gas as the feed gives it, unsigned, never converted to dollars.", [registrationsSource()]), figure: <DataTable caption="The latest attempts to register a market" columns={columns} rows={rows} rowId={(row) => `${row.hash}-${row.market}`} rowHeight={30} /> };
+        return { label: label("table"), caption: "The latest attempts to register a market", note: chapterNote("Gas as the feed gives it, unsigned, never converted to dollars; the column leaves when the table is too narrow for it.", [registrationsSource()]), figure: <RegistrationsTable rows={rows} /> };
       }
       case "traders": {
         const rows = tradersRows.slice(0, 10);
