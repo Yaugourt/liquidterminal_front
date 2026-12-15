@@ -31,6 +31,8 @@ const EXPECTED = ["liquidterminal"] as const;
 const PAGE_ROWS = 10;
 /** The "no DEX named" choice of the DEX filter: the attempts whose market name carries no DEX. */
 const NO_DEX = "none";
+/** The room the result needs so the longest cause ("Failed: Name: capitals and digits only") is written whole. */
+const RESULT_NEED = 264;
 
 const resultText = (row: Hip3DexRegistrationRow) => (row.status === "ok" ? "Registered" : row.cause === null ? "Failed" : `Failed: ${causeText(row.cause)}`);
 const gasText = (row: Hip3DexRegistrationRow) => (row.gasAbs === null ? null : compactHype(row.gasAbs, { decimals: 2 }));
@@ -80,10 +82,10 @@ export function RegistrationsPanel({ dexes }: { dexes: readonly string[] }) {
     const list: Array<FitColumn<Hip3DexRegistrationRow> | false> = [
       { id: "time", header: "Time, UTC", width: track(132), need: 132, fold: 0, sortValue: (row) => row.time, cell: (row) => <span title={dateText(row.time)}>{instantText(row.time)}</span> },
       { id: "market", header: "Market", width: track(140), need: 140, fold: 0, firstDirection: "asc", sortValue: (row) => row.market, cell: (row) => <MarketCell row={row} /> },
-      !columnEmpty(rows, (row) => row.gasAbs) && { id: "gas", header: "Gas used, HYPE", width: track(112), need: 112, fold: 4, numeric: true, sortValue: (row) => row.gasAbs, cell: (row) => <span title={GAS_WORDS}>{gasText(row) ?? <NoData reason={GAS_NONE} />}</span> },
-      { id: "signer", header: "Signed by", width: track(176), need: 176, fold: 2, cell: (row) => <Wallet address={row.user} /> },
-      { id: "hash", header: "Transaction", width: track(112), need: 112, fold: 3, cell: (row) => <span className="mono text-text-secondary" title={row.hash}>{truncateAddress(row.hash)}</span> },
-      status !== "ok" && { id: "result", header: "Result", width: "minmax(130px,1fr)", need: status === "failed" ? 230 : 150, fold: 0, sortValue: (row) => (row.status === "ok" ? "a" : `b${row.cause ?? ""}`), firstDirection: "asc", cell: (row) => <span className="block truncate" title={row.error ?? undefined}>{row.status === "failed" ? <span className="text-down">{resultText(row)}</span> : resultText(row)}</span> },
+      !columnEmpty(rows, (row) => row.gasAbs) && { id: "gas", header: "Gas used, HYPE", width: track(112), need: 112, fold: 2, numeric: true, sortValue: (row) => row.gasAbs, cell: (row) => <span title={GAS_WORDS}>{gasText(row) ?? <NoData reason={GAS_NONE} />}</span> },
+      { id: "signer", header: "Signed by", width: track(176), need: 176, fold: 3, cell: (row) => <Wallet address={row.user} /> },
+      { id: "hash", header: "Transaction", width: track(112), need: 112, fold: 4, cell: (row) => <span className="mono text-text-secondary" title={row.hash}>{truncateAddress(row.hash)}</span> },
+      status !== "ok" && { id: "result", header: "Result", width: "minmax(130px,1fr)", need: RESULT_NEED, fold: 0, sortValue: (row) => (row.status === "ok" ? "a" : `b${row.cause ?? ""}`), firstDirection: "asc", cell: (row) => <span className="block truncate" title={row.error ?? undefined}>{row.status === "failed" ? <span className="text-down">{resultText(row)}</span> : resultText(row)}</span> },
     ];
     return fitColumns(list.filter((column): column is FitColumn<Hip3DexRegistrationRow> => column !== false), phone ? 0 : boxWidth);
   }, [rows, status, phone, boxWidth]);

@@ -2,7 +2,7 @@
 
 import { useState, type KeyboardEvent, type ReactNode } from "react";
 import { RowTipCard, type TipAnchor } from "@/components/socle/RowTip";
-import { niceTicks, useMeasuredWidth } from "@/components/socle/charts/useMeasuredWidth";
+import { useMeasuredWidth } from "@/components/socle/charts/useMeasuredWidth";
 import { formatUtcDay } from "@/lib/formatters/dateFormatting";
 import { FLOOR_HYPE, hypeFigure } from "./labels";
 import type { ChartSlot } from "./model";
@@ -22,6 +22,15 @@ const BOTTOM = 26;
 const CHAR = 7.4;
 const GUTTER_PAD = 10;
 const MIN_LABEL_GAP = 64;
+/** The steps a price gridline may take; the first that gives four lines or fewer above the floor is used. */
+const TICK_STEPS = [50, 100, 200, 250, 500, 1000, 2000, 2500, 5000, 10000];
+/** The price gridlines: the floor first (the line every slot falls to), then round steps up to the highest start price. */
+const priceTicks = (top: number): number[] => {
+  const step = TICK_STEPS.find((candidate) => (top - FLOOR_HYPE) / candidate <= 4) ?? TICK_STEPS[TICK_STEPS.length - 1];
+  const ticks: number[] = [];
+  for (let tick = FLOOR_HYPE; tick <= top; tick += step) ticks.push(tick);
+  return ticks;
+};
 
 /**
  * The deploy auctions on one time axis: each slot is a line that falls from its start price. A slot that found a taker
@@ -43,7 +52,7 @@ export function AuctionChart({ slots, label, tip, height = 208 }: AuctionChartPr
   const high = top + (top - FLOOR_HYPE) * 0.04;
   const plot = height - TOP - BOTTOM;
   const y = (price: number) => TOP + plot * (1 - (price - low) / (high - low));
-  const ticks = niceTicks(FLOOR_HYPE, top, 3);
+  const ticks = priceTicks(top);
   const gutter = Math.ceil(Math.max(...ticks.map((tick) => hypeFigure(tick).length)) * CHAR) + GUTTER_PAD;
   const span = Math.max(1, width - gutter);
   const x = (time: number) => gutter + ((time - first) / (last - first)) * span;

@@ -74,8 +74,8 @@ function LatestTable({ rows }: { rows: readonly Hip3DexRegistrationRow[] }) {
       : [
           { id: "time", header: "Time, UTC", width: track(104), need: 104, fold: 0, cell: (row) => stamp(row.time) },
           { id: "market", header: "Market", width: track(140, true), need: 140, fold: 0, cell: (row) => <TwoLine main={nameOf(row.market)} sub={row.dex ?? undefined} /> },
-          { id: "gas", header: "Gas, HYPE", width: track(84), need: 84, fold: 2, numeric: true, cell: gas },
-          { id: "signer", header: "Signed by", width: track(176), need: 176, fold: 1, cell: (row) => <Wallet address={row.user} /> },
+          { id: "gas", header: "Gas, HYPE", width: track(84), need: 84, fold: 1, numeric: true, cell: gas },
+          { id: "signer", header: "Signed by", width: track(176), need: 176, fold: 2, cell: (row) => <Wallet address={row.user} /> },
         ];
     return fitColumns(list, boxWidth);
   }, [boxWidth, narrow]);
@@ -89,6 +89,8 @@ function LatestTable({ rows }: { rows: readonly Hip3DexRegistrationRow[] }) {
 interface Line {
   id: string;
   label: string;
+  /** The instant the line is about, written under its label so a narrow sheet never wraps it. */
+  when?: string;
   value: ReactNode;
 }
 
@@ -118,8 +120,8 @@ export function Hip3AuctionsReport({ data, onRetry }: { data: Hip3Auctions; onRe
   const sources = createSourceList();
   const auctionSource = () => sources.cite("auction", `Hyperliquid, state of the deploy auction${readNote(data.current.readAt)}.`);
   const historySource = () => sources.cite("history", `HypeDexer, history of the deploy auctions, read through Liquid Terminal${readNote(data.history.readAt)}.`);
-  const registrationsSource = () => sources.cite("registrations", `Liquid Terminal, record of the market registrations${readNote(data.byDex.readAt)}.`);
-  const latestSource = () => sources.cite("latest", `Liquid Terminal, record of the market registrations${readNote(registrations?.readAt)}.`);
+  const registrationsSource = () => sources.cite("registrations", `Liquid Terminal, counts of the market registrations by DEX and of the failed attempts by cause${readNote(data.byDex.readAt)}.`);
+  const latestSource = () => sources.cite("latest", `Liquid Terminal, list of the latest registered markets${readNote(registrations?.readAt)}.`);
   const counters = { figure: 1, table: 0 };
   const label = (kind: "figure" | "table") => `${kind === "figure" ? "Figure" : "Table"} ${++counters[kind]}`;
 
@@ -134,21 +136,21 @@ export function Hip3AuctionsReport({ data, onRetry }: { data: Hip3Auctions; onRe
         if (!auction) return null;
         const open = now.status === "open" && now.price !== null;
         const lines: Line[] = [
-          { id: "price", label: `Price at the read, ${formatUtcClock(data.current.readAt ?? 0)} UTC`, value: open ? `${hypeFigure(now.price as number)} HYPE` : <NoData reason={now.line ?? REASON.price} /> },
-          { id: "start", label: `Start, ${stamp(auction.slot.startsAt)} UTC`, value: `${hypeFigure(auction.slot.startGasHype)} HYPE` },
+          { id: "price", label: "Price at the read", when: `${formatUtcClock(data.current.readAt ?? 0)} UTC`, value: open ? `${hypeFigure(now.price as number)} HYPE` : <NoData reason={now.line ?? REASON.price} /> },
+          { id: "start", label: "Start", when: `${stamp(auction.slot.startsAt)} UTC`, value: `${hypeFigure(auction.slot.startGasHype)} HYPE` },
           { id: "floor", label: "Floor", value: `${hypeFigure(FLOOR_HYPE)} HYPE` },
-          { id: "end", label: `End, ${stamp(auction.slot.endsAt)} UTC`, value: open && now.timeLeftS !== null ? `${spanText(now.timeLeftS)} after the read` : <NoData reason="The slot is not plainly open: no time left is given" /> },
-          ...(auction.lastCleared ? [{ id: "last", label: `Last cleared, ${stamp(auction.lastCleared.endedAt)} UTC`, value: `${hypeFigure(auction.lastCleared.priceHype)} HYPE` }] : []),
+          { id: "end", label: "End", when: `${stamp(auction.slot.endsAt)} UTC`, value: open && now.timeLeftS !== null ? `${spanText(now.timeLeftS)} after the read` : <NoData reason="The slot is not plainly open: no time left is given" /> },
+          ...(auction.lastCleared ? [{ id: "last", label: "Last cleared", when: `${stamp(auction.lastCleared.endedAt)} UTC`, value: `${hypeFigure(auction.lastCleared.priceHype)} HYPE` }] : []),
         ];
         const columns: DataTableColumn<Line>[] = [
-          { id: "what", header: "Deploy auction", width: "minmax(0,1fr)", cell: (row) => <span className="block whitespace-normal leading-[18px]">{row.label}</span> },
+          { id: "what", header: "Deploy auction", width: "minmax(0,1fr)", cell: (row) => <TwoLine main={row.label} sub={row.when} /> },
           { id: "value", header: "Value", width: "minmax(96px,auto)", numeric: true, cell: (row) => row.value },
         ];
         return {
           label: label("table"),
           caption: "The deploy auction at the read",
           note: chapterNote(`Floor: the rule of the auction.${now.line !== null ? ` ${now.line}` : ""}`, [auctionSource()]),
-          figure: <DataTable caption="The deploy auction at the read" columns={columns} rows={lines} rowId={(row) => row.id} rowHeight={30} />,
+          figure: <DataTable caption="The deploy auction at the read" columns={columns} rows={lines} rowId={(row) => row.id} rowHeight={38} />,
         };
       }
       case "past": {
@@ -157,7 +159,7 @@ export function Hip3AuctionsReport({ data, onRetry }: { data: Hip3Auctions; onRe
         return {
           label: label("table"),
           caption: `The last ${formatCount(rows.length)} auctions, the latest first`,
-          note: chapterNote("Taken after: worked out from the price on the straight fall; a dash means no fall to measure or no taker.", [historySource()]),
+          note: chapterNote("", [historySource()]),
           figure: <PastTable rows={rows} />,
         };
       }
