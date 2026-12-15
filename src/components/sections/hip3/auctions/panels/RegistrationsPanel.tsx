@@ -189,7 +189,7 @@ export function RegistrationsPanel({ dexes }: { dexes: readonly string[] }) {
                   <span className="ml-auto text-[12px] text-text-secondary">{instantText(row.time)}</span>
                 </>
               }
-              values={[<CardValue key="r" label="Result" words value={resultText(row)} />, <CardValue key="g" label="Gas used" value={gasText(row) ?? <NoData reason={GAS_NONE} />} />, <CardValue key="s" label="Signed by" value={<Wallet address={row.user} />} />]}
+              values={[<CardValue key="r" label="Result" words value={resultText(row)} />, <CardValue key="g" label="Gas used" value={gasText(row) ?? <NoData reason={GAS_NONE} />} />]}
             />
           )}
         />
