@@ -14,13 +14,13 @@ interface Envelope {
  * backend answers from the copies a loop keeps: asking never starts an upstream read. The route sends an ETag with
  * `Cache-Control: no-cache`, so the browser revalidates each poll by itself and a 304 hands back the copy it holds
  * (setting the header by hand would need it in the backend's CORS lists). A 503 (`HIP4_OVERVIEW_UNAVAILABLE`, no copy yet,
- * `Retry-After: 5`; `HIP4_DISABLED`, the section is off) is thrown like any failure: the page shows one status line with
+ * `Retry-After: 5`; `HIP4_DISABLED`, the section is off) is thrown like any failure, with no transport retry (the hook polls again by itself): the page shows one status line with
  * a Retry, and the poll asks again by itself.
  * @param signal Cancels the request.
  */
 export const fetchHip4Overview = async (signal?: AbortSignal): Promise<Hip4Overview> => {
   return withErrorHandling(async () => {
-    const response = await get<Envelope>(ENDPOINTS.HIP4_OVERVIEW, undefined, { signal });
+    const response = await get<Envelope>(ENDPOINTS.HIP4_OVERVIEW, undefined, { signal, retryOnError: false });
     return parseHip4Overview(response.data);
   }, "fetching the HIP-4 overview");
 };

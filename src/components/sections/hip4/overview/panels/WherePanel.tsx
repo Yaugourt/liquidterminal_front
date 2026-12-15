@@ -83,7 +83,7 @@ export function WherePanel({ read }: { read: Hip4Read }) {
     const noShare = columnEmpty(rows, (row) => row.shareOfContracts);
     const noFee = columnEmpty(rows, (row) => (row.deployer?.feeScale ? feeScaleText(row.deployer.feeScale) : null));
     const list: Array<FitColumn<GroupRow> | false> = [
-      { id: "name", header: view === "category" ? "Category" : "Deployer", width: track(150, true), need: 150, fold: 0, cell: (row) => <NameCell row={row} /> },
+      { id: "name", header: view === "category" ? "Category" : "Deployer", width: track(view === "deployer" ? 230 : 150, true), need: view === "deployer" ? 230 : 150, fold: 0, cell: (row) => <NameCell row={row} /> },
       { id: "markets", header: "Markets", width: track(68), need: 68, fold: 0, numeric: true, cell: (row) => formatCount(row.marketsOpen) },
       { id: "outcomes", header: "Outcomes", width: track(76), need: 76, fold: 3, numeric: true, cell: (row) => formatCount(row.outcomesOpen) },
       !noContracts && { id: "contracts", header: "Contracts, 24h", width: track(112), need: 112, fold: 0, numeric: true, cell: contractsCell },

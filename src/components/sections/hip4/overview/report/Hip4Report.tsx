@@ -114,7 +114,7 @@ function GroupsTable({ rows, view }: { rows: readonly GroupRow[]; view: "categor
             : { id: "markets", header: "Markets", width: track(68), need: 68, fold: 0, numeric: true, cell: (row) => formatCount(row.marketsOpen) },
         ]
       : [
-          { id: "name", header: view === "category" ? "Category" : "Deployer", width: track(140, true), need: 140, fold: 0, cell: (row) => <TwoLine main={name(row)} sub={row.note ?? undefined} /> },
+          { id: "name", header: view === "category" ? "Category" : "Deployer", width: track(view === "deployer" ? 230 : 140, true), need: view === "deployer" ? 230 : 140, fold: 0, cell: (row) => <TwoLine main={name(row)} sub={row.note ?? undefined} /> },
           { id: "markets", header: "Markets", width: track(68), need: 68, fold: 0, numeric: true, cell: (row) => formatCount(row.marketsOpen) },
           { id: "outcomes", header: "Outcomes", width: track(76), need: 76, fold: 3, numeric: true, cell: (row) => formatCount(row.outcomesOpen) },
           anyContracts && { id: "contracts", header: "Contracts, 24h", width: track(112), need: 112, fold: 0, numeric: true, cell: contracts },

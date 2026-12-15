@@ -48,7 +48,7 @@ export function RibbonPanel({ read }: { read: Hip4Read }) {
         <Legend
           items={[
             { label: "Contracts are shares of an outcome, not dollars" },
-            { label: "Collateral is in USDC by our own method: Hyperliquid does not publish it" },
+            { label: "Collateral: our own method, not Hyperliquid's" },
             { label: "Each closing window contains the one before" },
           ]}
         />
