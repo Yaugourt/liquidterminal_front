@@ -132,6 +132,9 @@ export const ENDPOINTS = {
   HIP3_REGISTRATIONS: '/hip3/registrations',
   // HIP-3 Auctions tab (docs/DATA_BUDGET.md FR-179, FR-180)
   HIP3_AUCTIONS: '/hip3/auctions',
+
+  // HIP-4 Overview tab (docs/DATA_BUDGET.md FR-181)
+  HIP4_OVERVIEW: '/hip4/overview',
 } as const;
 
 // Helper functions pour construire les URLs complètes

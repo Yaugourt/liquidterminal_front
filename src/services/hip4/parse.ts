@@ -1,0 +1,35 @@
+import type * as z from "@/lib/zod-mini";
+import { HIP4_OVERVIEW_BLOCK_SCHEMAS, hip4OverviewEnvelopeSchema, type Block, type Hip4Overview } from "./types";
+
+/** Reason given to a block whose data does not fit the contract: the panel reads it as an unavailable block, the others are not touched. */
+export const CONTRACT_MISMATCH = "CONTRACT_MISMATCH";
+
+const mismatch = <T>(): Block<T> => ({ status: "unavailable", readAt: null, source: [], reasons: [CONTRACT_MISMATCH], data: null });
+
+/** Reads one block of an answer by name: the block, or an unavailable one when it does not fit its schema. */
+function blockReader(raw: unknown) {
+  const blocks = (raw ?? {}) as Record<string, unknown>;
+  return <T>(schema: z.ZodMiniType<Block<T>>, key: string): Block<T> => {
+    const parsed = schema.safeParse(blocks[key]);
+    return parsed.success ? parsed.data : mismatch<T>();
+  };
+}
+
+/**
+ * Reads the `data` of a `GET /hip4/overview` answer. The envelope (`asOf`) must be right or this throws; each of the five
+ * blocks is checked on its own, and a block that does not fit the contract becomes an unavailable one (reason
+ * `CONTRACT_MISMATCH`) instead of failing the whole page. The three blocks the back has not built are not read.
+ */
+export function parseHip4Overview(raw: unknown): Hip4Overview {
+  const envelope = hip4OverviewEnvelopeSchema.parse(raw);
+  const read = blockReader(raw);
+  const s = HIP4_OVERVIEW_BLOCK_SCHEMAS;
+  return {
+    ...envelope,
+    glance: read(s.glance, "glance"),
+    mostTraded: read(s.mostTraded, "mostTraded"),
+    byCategory: read(s.byCategory, "byCategory"),
+    byDeployer: read(s.byDeployer, "byDeployer"),
+    closingSoon: read(s.closingSoon, "closingSoon"),
+  };
+}
