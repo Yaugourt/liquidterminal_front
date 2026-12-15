@@ -14,7 +14,7 @@ export type DexChapter = ChapterText<DexChapterId>;
 /** What the lazy reads gave the Report: each may be absent (not read, or a line instead of a table). */
 export interface DexReportReads {
   history: { data: Hip3DexHistoryData; range: string } | null;
-  traders: { rows: number; first: { volumeUsd: number; zeroAddress: boolean } | null } | null;
+  traders: { rows: number; hasNullAddress: boolean; first: { volumeUsd: number; zeroAddress: boolean } | null } | null;
   events: { matching: number; since: number | null } | null;
   registrations: { ok: number; failed: number; firstAt: number | null } | null;
 }
@@ -107,7 +107,7 @@ export function buildDexReport(page: Hip3DexPage, reads: DexReportReads): DexRep
       id: "registrations",
       subject: "Registrations",
       title: `${formatCount(ok)} markets were registered on ${identity.dex} and ${formatCount(failed)} attempts failed.`,
-      text: reads.registrations.firstAt !== null ? `The first attempt on record is from ${dateText(reads.registrations.firstAt)}. Gas is shown in HYPE as the feed gives it.` : "Gas is shown in HYPE as the feed gives it.",
+      text: `${reads.registrations.firstAt !== null ? `The first attempt on record is from ${dateText(reads.registrations.firstAt)}. ` : ""}An attempt counts whether it registered a market or failed.`,
     });
   }
   if (reads.traders && reads.traders.rows > 0) {
@@ -115,7 +115,7 @@ export function buildDexReport(page: Hip3DexPage, reads: DexReportReads): DexRep
       id: "traders",
       subject: "Traders",
       title: `The top ${formatCount(reads.traders.rows)} traders are ranked over a rolling window the provider does not publish.`,
-      text: "The null address is ranked as the provider ranks it and is not a wallet.",
+      text: reads.traders.hasNullAddress ? "The null address is ranked as the provider ranks it and is not a wallet." : "The ranking is the provider's own; the window it covers is not all time.",
     });
   }
   if (reads.events && reads.events.matching > 0) {

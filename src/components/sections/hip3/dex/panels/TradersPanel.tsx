@@ -30,6 +30,9 @@ function Trader({ row }: { row: Hip3DexTrader }) {
 /** A signed dollar figure; a real zero carries no sign. */
 const signed = (value: number) => formatUsdFigure(value, { signed: value !== 0 });
 
+/** Fees paid: a plain amount, and a minus only when the rebates were larger than the fees (a plus would read as a gain). */
+const feesText = (value: number) => `${value < 0 ? "-" : ""}${formatUsdFigure(Math.abs(value))}`;
+
 /**
  * The ten traders with the most volume on the DEX, as the provider ranks them over a rolling window it does not size:
  * so the panel never says "all time". Fees are signed (a trader paid back in rebates more than he paid), and so is the
@@ -54,7 +57,7 @@ export function TradersPanel({ dex, onLine }: { dex: string; onLine?: (isLine: b
       { id: "rank", header: "#", width: "32px", need: 32, fold: 0, numeric: true, cell: (row) => row.rank },
       { id: "trader", header: "Trader", width: track(150, true), need: 150, fold: 0, cell: (row) => <Trader row={row} /> },
       { id: "volume", header: "Volume", width: track(76), need: 76, fold: 0, numeric: true, sortValue: (row) => row.volumeUsd, cell: (row) => formatUsdFigure(row.volumeUsd) },
-      { id: "fees", header: "Fees", width: track(64), need: 64, fold: 2, numeric: true, sortValue: (row) => row.feesUsd, cell: (row) => signed(row.feesUsd) },
+      { id: "fees", header: "Fees", width: track(64), need: 64, fold: 2, numeric: true, sortValue: (row) => row.feesUsd, cell: (row) => feesText(row.feesUsd) },
       { id: "trades", header: "Trades", width: track(72), need: 72, fold: 1, numeric: true, sortValue: (row) => row.trades, cell: (row) => formatCount(row.trades) },
       { id: "pnl", header: "Realised", width: track(84), need: 84, fold: 0, numeric: true, sortValue: (row) => row.realizedPnlUsd, cell: pnl },
     ];
@@ -68,7 +71,7 @@ export function TradersPanel({ dex, onLine }: { dex: string; onLine?: (isLine: b
         <TipFigure label="Trades" value={formatCount(row.trades)} />
       </TipLine>
       <TipLine>
-        <TipFigure label="Fees" value={signed(row.feesUsd)} />
+        <TipFigure label="Fees" value={feesText(row.feesUsd)} />
         <TipFigure label="Realised" value={signed(row.realizedPnlUsd)} tone={row.realizedPnlUsd > 0 ? "up" : row.realizedPnlUsd < 0 ? "down" : undefined} />
       </TipLine>
     </>

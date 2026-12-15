@@ -123,15 +123,16 @@ export function Hip3DexReport({ page, dex, onRetry }: { page: Hip3DexPage; dex: 
   const tradersRows = traders?.data?.rows ?? [];
   const eventRows = events?.data?.rows ?? [];
   const registrationRows = registrations?.data?.rows ?? [];
+  const hasNullAddress = tradersRows.some((row) => row.zeroAddress);
   const model = useMemo(
     () =>
       buildDexReport(page, {
         history: historyData ? { data: historyData, range: historyData.range } : null,
-        traders: tradersRows.length > 0 ? { rows: tradersRows.length, first: null } : null,
+        traders: tradersRows.length > 0 ? { rows: tradersRows.length, hasNullAddress, first: null } : null,
         events: events?.data && eventRows.length > 0 ? { matching: events.data.matching, since: events.data.since } : null,
         registrations: registrations?.data && registrations.data.counts.ok + registrations.data.counts.failed > 0 ? { ok: registrations.data.counts.ok, failed: registrations.data.counts.failed, firstAt: registrations.data.firstAt } : null,
       }),
-    [page, historyData, tradersRows.length, events, eventRows.length, registrations],
+    [page, historyData, tradersRows.length, hasNullAddress, events, eventRows.length, registrations],
   );
   const readAt = oldestReadAt(page);
   if (model.chapters.length === 0 || readAt === null) return <ReportWaiting failed={false} onRetry={onRetry} loadingText="Reading the DEX" />;
@@ -247,12 +248,12 @@ export function Hip3DexReport({ page, dex, onRetry }: { page: Hip3DexPage; dex: 
       case "registrations": {
         const rows = registrationRows.slice(0, 10);
         if (rows.length === 0) return null;
-        return { label: label("table"), caption: "The latest attempts to register a market", note: chapterNote("Gas as the feed gives it, unsigned, never converted to dollars; the column leaves when the table is too narrow for it.", [registrationsSource()]), figure: <RegistrationsTable rows={rows} /> };
+        return { label: label("table"), caption: "The latest attempts to register a market", note: chapterNote("A failed attempt gives its cause in place of the result.", [registrationsSource()]), figure: <RegistrationsTable rows={rows} /> };
       }
       case "traders": {
         const rows = tradersRows.slice(0, 10);
         if (rows.length === 0) return null;
-        return { label: label("table"), caption: "The top traders by volume", note: chapterNote("Over a rolling window the provider does not publish; the Realised column leaves when the table is too narrow for it.", [tradersSource()]), figure: <TradersTable rows={rows} /> };
+        return { label: label("table"), caption: "The top traders by volume", note: chapterNote("Over a rolling window the provider does not publish.", [tradersSource()]), figure: <TradersTable rows={rows} /> };
       }
       case "changes": {
         const rows = eventRows.slice(0, 10);
