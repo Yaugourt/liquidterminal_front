@@ -79,21 +79,89 @@ function ChangesTable({ rows }: { rows: readonly Hip3DexEvent[] }) {
   );
 }
 
-/** The attempts to register a market, written for a column as narrow as the Report's: the gas column leaves first, then nothing else has to. */
+/**
+ * The attempts to register a market, written for a column as narrow as the Report's: the gas column leaves first; on a
+ * phone the result sits under the market, so a long cause is never cut.
+ */
 function RegistrationsTable({ rows }: { rows: readonly Hip3DexRegistrationRow[] }) {
   const [boxRef, boxWidth] = useMeasuredWidth<HTMLDivElement>();
+  const narrow = boxWidth > 0 && boxWidth < 420;
   const columns = useMemo(() => {
+    const time = (row: Hip3DexRegistrationRow) => `${formatUtcDay(row.time)}, ${formatUtcClock(row.time)}`;
+    const market = (row: Hip3DexRegistrationRow) => (row.dex === null ? row.market : <MarketLink id={row.market} />);
+    const result = (row: Hip3DexRegistrationRow) => (row.status === "ok" ? "Registered" : row.cause === null ? "Failed" : CAUSE_TEXT[row.cause]);
+    if (narrow) {
+      const list: DataTableColumn<Hip3DexRegistrationRow>[] = [
+        { id: "time", header: "Time, UTC", width: "minmax(104px,auto)", cell: time },
+        {
+          id: "market",
+          header: "Market and result",
+          width: "minmax(0,1fr)",
+          cell: (row) => (
+            <span className="flex min-w-0 flex-col leading-4">
+              <span className="truncate">{market(row)}</span>
+              <span className="truncate text-text-secondary">{result(row)}</span>
+            </span>
+          ),
+        },
+      ];
+      return list;
+    }
     const list: FitColumn<Hip3DexRegistrationRow>[] = [
-      { id: "time", header: "Time, UTC", width: track(104), need: 104, fold: 0, cell: (row) => `${formatUtcDay(row.time)}, ${formatUtcClock(row.time)}` },
-      { id: "market", header: "Market", width: track(70, true), need: 70, fold: 0, cell: (row) => (row.dex === null ? row.market : <MarketLink id={row.market} />) },
+      { id: "time", header: "Time, UTC", width: track(104), need: 104, fold: 0, cell: time },
+      { id: "market", header: "Market", width: track(70, true), need: 70, fold: 0, cell: market },
       { id: "gas", header: "Gas, HYPE", width: track(80), need: 80, fold: 1, numeric: true, cell: (row) => (row.gasAbs === null ? <NoData reason="The feed gives no gas for this attempt" /> : compactHype(row.gasAbs, { decimals: 2 })) },
-      { id: "result", header: "Result", width: track(220), need: 220, fold: 0, cell: (row) => (row.status === "ok" ? "Registered" : row.cause === null ? "Failed" : CAUSE_TEXT[row.cause]) },
+      { id: "result", header: "Result", width: track(220), need: 220, fold: 0, cell: result },
     ];
     return fitColumns(list, boxWidth);
-  }, [boxWidth]);
+  }, [boxWidth, narrow]);
   return (
     <div ref={boxRef} className="min-w-0">
-      <DataTable caption="The latest attempts to register a market" columns={columns} rows={rows} rowId={(row) => `${row.hash}-${row.market}`} rowHeight={30} />
+      <DataTable caption="The latest attempts to register a market" columns={columns} rows={rows} rowId={(row) => `${row.hash}-${row.market}`} rowHeight={narrow ? 38 : 30} />
+    </div>
+  );
+}
+
+interface RoleLine {
+  id: string;
+  role: string;
+  address: string | null;
+  alsoOn: readonly string[];
+}
+
+/** Who holds each role: three columns when the column is wide enough, else the other DEXs sit under the role, so nothing is cut. */
+function RolesTable({ rows }: { rows: readonly RoleLine[] }) {
+  const [boxRef, boxWidth] = useMeasuredWidth<HTMLDivElement>();
+  const narrow = boxWidth > 0 && boxWidth < 420;
+  const holder = (row: RoleLine) => (row.address === null ? <span className="text-text-secondary">None set</span> : <Wallet address={row.address} />);
+  const alsoOn = (row: RoleLine) => (row.alsoOn.length === 0 ? row.address === null ? <NoData reason="Nobody holds this role" /> : <span className="text-text-secondary">Only this DEX</span> : row.alsoOn.join(", "));
+  const columns: DataTableColumn<RoleLine>[] = narrow
+    ? [
+        {
+          id: "role",
+          header: "Role, also on",
+          width: "minmax(0,1fr)",
+          cell: (row) => (
+            <span className="flex min-w-0 flex-col leading-4">
+              <span className="truncate">{row.role}</span>
+              {row.address !== null && (
+                <span className="truncate text-text-secondary" title={row.alsoOn.length === 0 ? undefined : row.alsoOn.join(", ")}>
+                  {row.alsoOn.length === 0 ? "Only this DEX" : row.alsoOn.join(", ")}
+                </span>
+              )}
+            </span>
+          ),
+        },
+        { id: "address", header: "Address", width: "max-content", cell: holder },
+      ]
+    : [
+        { id: "role", header: "Role", width: "minmax(104px,auto)", cell: (row) => row.role },
+        { id: "address", header: "Address", width: "max-content", cell: holder },
+        { id: "also", header: "Also on", width: "minmax(0,1fr)", cell: alsoOn },
+      ];
+  return (
+    <div ref={boxRef} className="min-w-0">
+      <DataTable caption="Who holds each role" columns={columns} rows={rows} rowId={(row) => row.id} rowHeight={narrow ? 38 : 32} />
     </div>
   );
 }
@@ -231,19 +299,13 @@ export function Hip3DexReport({ page, dex, onRetry }: { page: Hip3DexPage; dex: 
       }
       case "roles": {
         if (!roles) return null;
-        type Line = { id: string; role: string; address: string | null; alsoOn: readonly string[] };
-        const lines: Line[] = [
+        const lines: RoleLine[] = [
           { id: "deployer", role: "Deployer", address: roles.deployer?.address ?? null, alsoOn: roles.deployer?.alsoOn ?? [] },
           { id: "fee", role: "Fee recipient", address: roles.feeRecipient?.address ?? null, alsoOn: roles.feeRecipient?.alsoOn ?? [] },
           { id: "oracle", role: "Oracle updater", address: roles.oracleUpdater?.address ?? null, alsoOn: roles.oracleUpdater?.alsoOn ?? [] },
           ...roles.subDeployers.map((holder) => ({ id: `sub-${holder.address}`, role: "Sub-deployer", address: holder.address, alsoOn: holder.alsoOn })),
         ];
-        const columns: DataTableColumn<Line>[] = [
-          { id: "role", header: "Role", width: "minmax(104px,auto)", cell: (row) => row.role },
-          { id: "address", header: "Address", width: "max-content", cell: (row) => (row.address === null ? <span className="text-text-secondary">None set</span> : <Wallet address={row.address} />) },
-          { id: "also", header: "Also on", width: "minmax(0,1fr)", cell: (row) => (row.alsoOn.length === 0 ? row.address === null ? <NoData reason="Nobody holds this role" /> : <span className="text-text-secondary">Only this DEX</span> : row.alsoOn.join(", ")) },
-        ];
-        return { label: label("table"), caption: "Who holds each role", note: chapterNote("A role nobody holds is None set.", [hlSource()]), figure: <DataTable caption="Who holds each role" columns={columns} rows={lines} rowId={(row) => row.id} rowHeight={32} /> };
+        return { label: label("table"), caption: "Who holds each role", note: chapterNote("A role nobody holds is None set.", [hlSource()]), figure: <RolesTable rows={lines} /> };
       }
       case "registrations": {
         const rows = registrationRows.slice(0, 10);
