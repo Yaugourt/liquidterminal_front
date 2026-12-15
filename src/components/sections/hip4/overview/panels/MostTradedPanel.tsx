@@ -82,7 +82,7 @@ export function MostTradedPanel({ read }: { read: Hip4Read }) {
   );
 
   const showsClose = columns.some((column) => column.id === "closes");
-  const legend = [...(showsClose ? [{ label: "Closes: the time of the key named in the tip" }] : []), ...(block && titlesAreNumbers(block.reasons) ? [{ label: "A market shows its number while its title is not read" }] : [])];
+  const legend = [...(showsClose ? [{ label: "Closes: the date the market gives, the tip says which one" }] : []), ...(block && titlesAreNumbers(block.reasons) ? [{ label: "A market shows its number while its title is not read" }] : [])];
   const main = figures.main;
   const other = figures.other;
   const claim =

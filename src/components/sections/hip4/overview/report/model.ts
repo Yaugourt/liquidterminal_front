@@ -104,7 +104,7 @@ export function buildHip4Report(data: Hip4Overview): Hip4ReportModel {
     chapters,
     method: [
       "The markets, their templates, and the 24 hour volume and tokens in circulation of every outcome are Hyperliquid's, read by Liquid Terminal about once a minute (the templates once an hour) and dated in the sources. Contracts are never dollars; collateral is in USDC and is Liquid Terminal's own method, not a figure Hyperliquid publishes.",
-      "A closing time is read from a key of the market's description, and the closing counts are cumulative windows. A figure that was not read is an en dash with its reason, never 0, and a real 0 stays 0.",
+      "A closing time is read from the market's description, and the closing counts are cumulative windows. A figure that was not read is an en dash with its reason, never 0, and a real 0 stays 0.",
       "Not shown: the daily activity (fills, fees and users), the biggest price moves, the latest results, and any price or implied probability, because the service does not read them.",
     ],
   };

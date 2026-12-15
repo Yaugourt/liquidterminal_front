@@ -12,7 +12,7 @@ import { createSourceList, readNote, ReportFigure, ReportWaiting } from "../../.
 import { fitColumns, track, type FitColumn } from "../../../hip3/shared/fitColumns";
 import { pctText } from "../../../hip3/shared/labels";
 import { categoryText, collateralText, contractsText, deployerNote, feeScaleText, REASON } from "../../shared/labels";
-import { ClosesCell, MarketCell } from "../../shared/MarketCell";
+import { ClosesCell, MarketTitle } from "../../shared/MarketCell";
 import { oldestReadAt } from "../model";
 import { buildHip4Report, type Hip4Chapter } from "./model";
 
@@ -38,21 +38,23 @@ const collateralCell = (row: Hip4MarketRow) => (row.collateralUsdc === null ? <N
 type MarketsKind = "contracts" | "collateral" | "closing";
 
 /**
- * A list of markets on paper. The title is the market's own words in a cell of its own. A narrow box keeps two columns:
- * the market, and the main figure with the secondary one under it.
+ * A list of markets on paper. The title is the market's own words in a cell of its own, on up to two lines so the sheet
+ * reads it whole. A narrow box keeps the market and the main figure with the secondary one under it; the deployer has its
+ * own column wherever it fits.
  */
 function MarketsTable({ rows, kind, readAt }: { rows: readonly Hip4MarketRow[]; kind: MarketsKind; readAt: number | null }) {
   const [boxRef, boxWidth] = useMeasuredWidth<HTMLDivElement>();
   const narrow = boxWidth > 0 && boxWidth < NARROW;
   const columns = useMemo(() => {
+    const market: FitColumn<Hip4MarketRow> = { id: "market", header: "Market", width: track(180, true), need: 180, fold: 0, cell: (row) => <MarketTitle row={row} /> };
+    // The deployer leaves first when the box is too narrow for it: the chapter "By deployer" still gives every deployer.
+    const deployer: FitColumn<Hip4MarketRow> = { id: "deployer", header: "Deployer", width: track(60), need: 60, fold: 9, cell: (row) => <span className="mono">{row.deployer}</span> };
     const list: Array<FitColumn<Hip4MarketRow>> = narrow
       ? kind === "closing"
-        ? [
-            { id: "market", header: "Market", width: track(140, true), need: 140, fold: 0, cell: (row) => <MarketCell row={row} /> },
-            { id: "closes", header: "Closes, UTC", width: track(104), need: 104, fold: 0, numeric: true, cell: (row) => <ClosesCell row={row} readAt={readAt} until /> },
-          ]
+        ? [market, deployer, { id: "closes", header: "Closes, UTC", width: track(104), need: 104, fold: 0, numeric: true, cell: (row) => <ClosesCell row={row} readAt={readAt} until /> }]
         : [
-            { id: "market", header: "Market", width: track(140, true), need: 140, fold: 0, cell: (row) => <MarketCell row={row} /> },
+            market,
+            deployer,
             {
               id: "figure",
               header: kind === "contracts" ? "Contracts, 24h" : "Collateral, USDC",
@@ -64,16 +66,8 @@ function MarketsTable({ rows, kind, readAt }: { rows: readonly Hip4MarketRow[]; 
             },
           ]
       : kind === "closing"
-        ? [
-            { id: "closes", header: "Closes, UTC", width: track(96), need: 96, fold: 0, cell: (row) => <ClosesCell row={row} readAt={readAt} until /> },
-            { id: "market", header: "Market", width: track(200, true), need: 200, fold: 0, cell: (row) => <MarketCell row={row} /> },
-            { id: "contracts", header: "Contracts, 24h", width: track(100), need: 100, fold: 1, numeric: true, cell: contractsCell },
-          ]
-        : [
-            { id: "market", header: "Market", width: track(200, true), need: 200, fold: 0, cell: (row) => <MarketCell row={row} /> },
-            { id: "contracts", header: "Contracts, 24h", width: track(100), need: 100, fold: 0, numeric: true, cell: contractsCell },
-            { id: "collateral", header: "Collateral, USDC", width: track(112), need: 112, fold: 0, numeric: true, cell: collateralCell },
-          ];
+        ? [{ id: "closes", header: "Closes, UTC", width: track(96), need: 96, fold: 0, cell: (row) => <ClosesCell row={row} readAt={readAt} until /> }, market, deployer, { id: "contracts", header: "Contracts, 24h", width: track(100), need: 100, fold: 1, numeric: true, cell: contractsCell }]
+        : [market, deployer, { id: "contracts", header: "Contracts, 24h", width: track(100), need: 100, fold: 0, numeric: true, cell: contractsCell }, { id: "collateral", header: "Collateral, USDC", width: track(112), need: 112, fold: 0, numeric: true, cell: collateralCell }];
     return fitColumns(list, boxWidth);
   }, [kind, narrow, boxWidth, readAt]);
   return (

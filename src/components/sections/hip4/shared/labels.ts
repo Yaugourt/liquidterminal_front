@@ -60,7 +60,7 @@ export function feeScaleText(scale: NonNullable<Hip4DeployerRow["feeScale"]>): s
 export const REASON = {
   contracts: "The contracts are not read: the service has no copy of the 24 hour volumes",
   collateral: "The collateral is not read: the service has no copy of the tokens in circulation",
-  closes: "No key of the market's description gives a closing time",
+  closes: "The market's description gives no closing time",
   feeScale: "No open outcome of this deployer carries a fee scale",
   share: "The share is not computed: the contracts are not read",
 } as const;

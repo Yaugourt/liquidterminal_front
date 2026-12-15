@@ -76,7 +76,7 @@ export function RibbonPanel({ read }: { read: Hip4Read }) {
         <RibbonCell
           label="Collateral, USDC"
           value={collateral === null ? <NoData reason={why} /> : collateralText(collateral)}
-          lines={[{ label: "Method", value: <span title="Hyperliquid does not publish the collateral of a market: Liquid Terminal works it out from the tokens in circulation">ours</span> }]}
+          lines={collateral === null || total === 0 ? [] : [{ label: "Per open market", value: <span title="The collateral divided by the number of open markets. Hyperliquid does not publish the collateral of a market: Liquid Terminal works it out from the tokens in circulation">{collateralText(collateral / total)}</span> }]}
         />
         <RibbonCell
           label="Closing within 7 days"

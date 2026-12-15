@@ -84,7 +84,7 @@ export function ClosingPanel({ read }: { read: Hip4Read }) {
         g && (
           <Figures>
             <Figure label="Closing later" value={formatCount(g.closes.later)} sub="after 7 days" />
-            <Figure label="No closing time" size="sm" value={formatCount(g.closes.noKey)} sub="no key gives one" />
+            <Figure label="No closing time" size="sm" value={formatCount(g.closes.noKey)} sub="the market gives no date" />
           </Figures>
         )
       }

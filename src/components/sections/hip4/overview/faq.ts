@@ -24,7 +24,7 @@ export const HIP4_FAQ: readonly FaqEntry[] = [
   },
   {
     q: "What does Closes mean?",
-    a: "The time given by a key of the market's description: time, scheduled start, scheduled decision, expiry or decision deadline. The tip of a cell names the key. For a match the key is its scheduled start, not the end of trading. A market whose description has no such key shows an en dash.",
+    a: "The time the market's description gives: its time, scheduled start, scheduled decision, expiry or decision deadline. The tip of a cell says which one. For a match it is the scheduled start, not the end of trading. A market whose description gives none shows an en dash.",
   },
   {
     q: "Why do the closing counts not add up?",
