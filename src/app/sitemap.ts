@@ -68,7 +68,7 @@ const STATIC_ROUTES: Array<{ path: string; changeFrequency: MetadataRoute.Sitema
   ...['', '/start', '/ecosystem', '/launchpads', '/network', '/simulate', '/check', '/tx', '/decode', '/contracts', '/tokens', '/dex', '/bridge', '/users', '/economics', '/fees', '/node', '/share'].map(
     (p) => ({ path: `/elysium${p}`, changeFrequency: 'daily' as const, priority: p === '' ? 0.7 : 0.6 })
   ),
-  // HIP-4 docs: /hip4 itself only redirects to /hip4/home, so list the chapters
+  // HIP-4 docs: the chapters live under /hip4 (the Overview tab of the rebuilt section is /hip4 itself, a preview, not listed)
   ...HIP4_SLUGS.map((slug) => ({ path: `/hip4/${slug}`, changeFrequency: 'monthly' as const, priority: slug === 'home' ? 0.6 : 0.4 })),
   // Ecosystem (the bare /ecosystem route does not exist — never list it)
   { path: '/ecosystem/publicgoods', changeFrequency: 'weekly', priority: 0.9 },
