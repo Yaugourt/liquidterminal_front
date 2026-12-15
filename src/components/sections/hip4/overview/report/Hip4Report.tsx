@@ -17,7 +17,7 @@ import { oldestReadAt } from "../model";
 import { buildHip4Report, type Hip4Chapter } from "./model";
 
 /** Under this width of its box a table of the Report puts the secondary value under the main one. */
-const NARROW = 420;
+const NARROW = 520;
 
 const chapterNote = (text: string, sources: readonly number[]) => `${text} Source${sources.length > 1 ? "s" : ""} ${sources.join(" and ")}.`.trim();
 
@@ -108,8 +108,10 @@ function GroupsTable({ rows, view }: { rows: readonly GroupRow[]; view: "categor
     const share = (row: GroupRow) => (row.shareOfContracts === null ? <NoData reason={REASON.share} /> : pctText(row.shareOfContracts));
     const list: Array<FitColumn<GroupRow> | false> = narrow
       ? [
-          { id: "name", header: view === "category" ? "Category" : "Deployer", width: track(120, true), need: 120, fold: 0, cell: (row) => <TwoLine main={name(row)} sub={`${formatCount(row.marketsOpen)} markets`} /> },
-          anyContracts && { id: "contracts", header: "Contracts, 24h", width: track(112), need: 112, fold: 0, numeric: true, cell: (row) => <TwoLine main={contracts(row)} sub={row.shareOfContracts === null ? undefined : pctText(row.shareOfContracts)} /> },
+          { id: "name", header: view === "category" ? "Category" : "Deployer", width: track(120, true), need: 120, fold: 0, cell: (row) => <TwoLine main={name(row)} sub={row.note ?? undefined} /> },
+          anyContracts
+            ? { id: "contracts", header: "Contracts, 24h", width: track(132), need: 132, fold: 0, numeric: true, cell: (row) => <TwoLine main={contracts(row)} sub={`${formatCount(row.marketsOpen)} markets${row.shareOfContracts === null ? "" : ` · ${pctText(row.shareOfContracts)}`}`} /> }
+            : { id: "markets", header: "Markets", width: track(68), need: 68, fold: 0, numeric: true, cell: (row) => formatCount(row.marketsOpen) },
         ]
       : [
           { id: "name", header: view === "category" ? "Category" : "Deployer", width: track(140, true), need: 140, fold: 0, cell: (row) => <TwoLine main={name(row)} sub={row.note ?? undefined} /> },
@@ -176,7 +178,7 @@ export function Hip4Report({ data, onRetry }: { data: Hip4Overview; onRetry: () 
           { id: "questions", label: "Questions", value: formatCount(g.marketsOpen.questions) },
           { id: "isolated", label: "Isolated outcomes", value: formatCount(g.marketsOpen.isolated) },
         ];
-        return { label: label(), caption: "The open markets", note: chapterNote(`The ${formatCount(g.outcomesOpen)} outcomes of the open markets are counted in them.`, [listSource()]), figure: <LinesTable caption="The open markets" head="Markets" rows={rows} /> };
+        return { label: label(), caption: "The open markets", note: chapterNote(`The ${formatCount(g.outcomesOpen)} outcomes of the open markets are counted in them.`, [listSource()]), figure: <LinesTable caption="The open markets" head="Open" rows={rows} /> };
       }
       case "contracts":
         if (!traded) return null;

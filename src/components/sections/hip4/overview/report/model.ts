@@ -56,7 +56,7 @@ export function buildHip4Report(data: Hip4Overview): Hip4ReportModel {
     chapters.push({
       id: "collateral",
       subject: "Collateral",
-      title: `${collateralText(collateral)} USDC is locked in the open markets${sum !== null && collateral > 0 ? `, and the ten markets with the most collateral hold ${pctText(sum / collateral)} of it` : ""}.`,
+      title: `${collateralText(collateral)} of collateral, in USDC, is locked in the open markets${sum !== null && collateral > 0 ? `, and the ten markets with the most collateral hold ${pctText(sum / collateral)} of it` : ""}.`,
       text: "The collateral is in USDC and comes from Liquid Terminal's own method. The list is ordered by collateral, and by nothing else.",
     });
   }
@@ -74,7 +74,7 @@ export function buildHip4Report(data: Hip4Overview): Hip4ReportModel {
     chapters.push({
       id: "deployer",
       subject: "By deployer",
-      title: `${deployer.deployer} holds ${pctText(deployer.shareOfContracts as number)} of the contracts, in ${formatCount(deployer.marketsOpen)} of the open markets.`,
+      title: `The deployer ${deployer.deployer} holds ${pctText(deployer.shareOfContracts as number)} of the contracts, in ${formatCount(deployer.marketsOpen)} of the open markets.`,
       text: `${plural(withMarkets, "deployer has", "deployers have")} open markets. The name protocol stands for the recurring markets Hyperliquid runs itself.`,
     });
   }
