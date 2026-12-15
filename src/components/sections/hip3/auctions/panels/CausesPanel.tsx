@@ -71,10 +71,12 @@ export function CausesPanel({ read, window, onWindow }: { read: Hip3AuctionsRead
                 <span>{causeText(row.cause)}</span>
                 <em className="shrink-0 rounded-[3px] border border-border-subtle px-1 font-sans text-[12px] not-italic leading-4 text-text-secondary">{groupText(row.group)}</em>
               </div>
-              <div className="mt-1 grid grid-cols-[minmax(56px,1fr)_auto_44px] items-center gap-x-2">
-                <BarCell segments={[{ value: row.count, tone: "hip3" }]} max={rows[0]?.count ?? 1} />
+              <div className="mt-1 flex items-center gap-x-2">
+                <span className="min-w-[56px] flex-1">
+                  <BarCell segments={[{ value: row.count, tone: "hip3" }]} max={rows[0]?.count ?? 1} />
+                </span>
                 <span className="mono text-[14px]">{formatCount(row.count)}</span>
-                <span className="mono text-right text-[12px] text-text-secondary">{row.share === null ? "" : pctText(row.share)}</span>
+                <span className="mono w-11 shrink-0 text-right text-[12px] text-text-secondary">{row.share === null ? "" : pctText(row.share)}</span>
               </div>
             </li>
           ))}
