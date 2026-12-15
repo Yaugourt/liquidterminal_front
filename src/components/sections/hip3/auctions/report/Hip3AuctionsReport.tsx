@@ -111,7 +111,7 @@ export function Hip3AuctionsReport({ data, onRetry }: { data: Hip3Auctions; onRe
   const chapters: AuctionsChapter[] = useMemo(() => {
     const first = latest[0];
     if (!first) return model.chapters;
-    return [...model.chapters, { id: "latest", subject: "Latest registrations", title: `The latest registered market is ${nameOf(first.market)}${first.dex ? ` on ${first.dex}` : ""}, on ${dateText(first.time)}, ${formatUtcClock(first.time)} UTC.`, text: `The ${formatCount(latest.length)} latest registrations, with the address that signed each one.` }];
+    return [...model.chapters, { id: "latest", subject: "Latest registrations", title: `The latest registered market is ${nameOf(first.market)}${first.dex ? ` on ${first.dex}` : ""}, on ${dateText(first.time)}, ${formatUtcClock(first.time)} UTC.`, text: `The ${formatCount(latest.length)} latest registered markets, newest first.` }];
   }, [model, latest]);
   if (chapters.length === 0 || readAt === null) return <ReportWaiting failed={false} onRetry={onRetry} loadingText="No auction to report" />;
 
