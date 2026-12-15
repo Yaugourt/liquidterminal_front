@@ -31,7 +31,8 @@ const dir = path.resolve("src/services/hip3");
 const types = await import(pathToFileURL(path.join(dir, "types.ts")).href);
 const dexsTypes = await import(pathToFileURL(path.join(dir, "dexs-types.ts")).href);
 const dexTypes = await import(pathToFileURL(path.join(dir, "dex-types.ts")).href);
-const { parseHip3Overview, parseHip3History, parseHip3Dexs, parseHip3Dex, parseHip3DexHistory, parseHip3DexTraders, parseHip3DexEvents, parseHip3DexRegistrations, CONTRACT_MISMATCH } = await import(pathToFileURL(path.join(dir, "parse.ts")).href);
+const auctionTypes = await import(pathToFileURL(path.join(dir, "auctions-types.ts")).href);
+const { parseHip3Overview, parseHip3History, parseHip3Dexs, parseHip3Dex, parseHip3DexHistory, parseHip3DexTraders, parseHip3DexEvents, parseHip3DexRegistrations, parseHip3Auctions, CONTRACT_MISMATCH } = await import(pathToFileURL(path.join(dir, "parse.ts")).href);
 
 const fixtureDir = path.resolve("scripts/fixtures/hip3");
 const fixture = (name) => JSON.parse(readFileSync(path.join(fixtureDir, name), "utf8")).data;
@@ -406,6 +407,53 @@ check("registrations: a DEX with nothing in the window is an empty page with no 
   assert.deepEqual([empty.total, empty.pages, empty.rows.length], [0, 0, 0]);
   assert.equal(parseHip3DexRegistrations(empty).data.rows.length, 0);
   assert.equal(parseHip3DexRegistrations({ ...empty, readAt: "now" }).status, "unavailable");
+});
+
+const auctionBlockNames = Object.keys(auctionTypes.HIP3_AUCTIONS_BLOCK_SCHEMAS);
+const auctionFiles = files.filter((file) => file.startsWith("hip3-auctions-"));
+for (const name of auctionFiles) {
+  const raw = fixture(name);
+  check(`${name}: envelope fits`, () => auctionTypes.hip3AuctionsEnvelopeSchema.parse(raw));
+  for (const block of auctionBlockNames) check(`${name}: ${block} fits its schema`, () => auctionTypes.HIP3_AUCTIONS_BLOCK_SCHEMAS[block].parse(raw[block]));
+  check(`${name}: parseHip3Auctions keeps every block as the back sent it`, () => {
+    const parsed = parseHip3Auctions(raw);
+    for (const block of auctionBlockNames) {
+      assert.notEqual(parsed[block].reasons[0], CONTRACT_MISMATCH, `${block} was replaced by a mismatch block`);
+      assert.deepEqual(parsed[block], raw[block], block);
+    }
+  });
+  check(`${name}: data is null exactly when a block is unavailable`, () => {
+    for (const block of auctionBlockNames) assert.equal(raw[block].data === null, raw[block].status === "unavailable", block);
+  });
+  check(`${name}: history newest first, an expired slot has no price and no wait, a cleared one has a price`, () => {
+    const rows = raw.history.data?.rows ?? [];
+    for (let i = 1; i < rows.length; i += 1) assert.ok(rows[i].startedAt < rows[i - 1].startedAt, "newest first");
+    for (const row of rows) {
+      assert.equal(row.status === "closed", row.clearedPriceHype !== null, String(row.startedAt));
+      if (row.status === "expired") assert.equal(row.takenAfterS, null);
+    }
+  });
+}
+check("auctions: the current block of the answer is the auction block of the overview", () => {
+  const auction = fixture("hip3-overview-full.json").auction;
+  const current = fixture("hip3-auctions-default.json").current;
+  assert.deepEqual(current.data, auction.data);
+});
+check("auctions: a window moves byDex and causes only, a history size moves nothing the recording holds beyond its 20 slots", () => {
+  const base = fixture("hip3-auctions-default.json");
+  for (const name of ["hip3-auctions-window-30d.json", "hip3-auctions-window-90d.json"]) {
+    const other = fixture(name);
+    for (const block of ["ribbon", "current", "history"]) assert.deepEqual(other[block], base[block], `${name} ${block}`);
+    assert.notDeepEqual(other.byDex, base.byDex);
+  }
+  for (const name of ["hip3-auctions-history-50.json", "hip3-auctions-history-100.json"]) assert.deepEqual(fixture(name).history.data.rows, base.history.data.rows);
+});
+check("auctions: a bad answer becomes unavailable blocks, a bad envelope throws", () => {
+  const base = fixture("hip3-auctions-default.json");
+  const parsed = parseHip3Auctions({ ...base, history: { ...base.history, data: { nonsense: true } } });
+  assert.deepEqual(parsed.history.reasons, [CONTRACT_MISMATCH]);
+  assert.equal(parsed.current.status, "ok");
+  assert.throws(() => parseHip3Auctions({ ...base, updatedAt: "now" }));
 });
 
 if (failures.length > 0) {
