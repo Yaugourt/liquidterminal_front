@@ -130,6 +130,8 @@ export const ENDPOINTS = {
   // HIP-3 DEX page: `/hip3/dexs/<dex>` (+ `/history`, `/traders`), the journal and the registrations feed (docs/DATA_BUDGET.md FR-174 to FR-178)
   HIP3_EVENTS: '/hip3/events',
   HIP3_REGISTRATIONS: '/hip3/registrations',
+  // HIP-3 Auctions tab (docs/DATA_BUDGET.md FR-179, FR-180)
+  HIP3_AUCTIONS: '/hip3/auctions',
 } as const;
 
 // Helper functions pour construire les URLs complètes

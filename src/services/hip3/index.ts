@@ -13,3 +13,8 @@ export { useHip3DexHistory } from "./hooks/useHip3DexHistory";
 export { HIP3_DEX_TRADERS_POLL_MS, useHip3DexTraders } from "./hooks/useHip3DexTraders";
 export { HIP3_DEX_EVENTS_POLL_MS, useHip3DexEvents } from "./hooks/useHip3DexEvents";
 export { useHip3DexRegistrations } from "./hooks/useHip3DexRegistrations";
+export * from "./auctions-types";
+export { parseHip3Auctions } from "./parse";
+export { fetchHip3Auctions, fetchHip3Registrations } from "./api";
+export { HIP3_AUCTIONS_POLL_MS, useHip3Auctions } from "./hooks/useHip3Auctions";
+export { useHip3Registrations } from "./hooks/useHip3Registrations";

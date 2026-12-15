@@ -15,6 +15,7 @@ import {
   type Hip3DexRegistrations,
   type Hip3DexTraders,
 } from "./dex-types";
+import { HIP3_AUCTIONS_BLOCK_SCHEMAS, hip3AuctionsEnvelopeSchema, type Hip3Auctions } from "./auctions-types";
 import { HIP3_DEXS_BLOCK_SCHEMAS, hip3DexsEnvelopeSchema, type Hip3Dexs } from "./dexs-types";
 import { HIP3_HISTORY_BLOCK_SCHEMA, HIP3_OVERVIEW_BLOCK_SCHEMAS, hip3HistoryEnvelopeSchema, hip3OverviewEnvelopeSchema, type Block, type Hip3History, type Hip3Overview } from "./types";
 
@@ -130,4 +131,23 @@ export function parseHip3DexRegistrations(raw: unknown): Hip3DexRegistrations {
   if (!parsed.success) return mismatch();
   const { status, readAt, source, reasons, rows, ...rest } = parsed.data;
   return { status, readAt, source, reasons, data: { ...rest, rows } };
+}
+
+/**
+ * Reads the `data` of a `GET /hip3/auctions` answer. The envelope (`updatedAt`, `query`) must be right or this throws;
+ * each of the five blocks is checked on its own, and a block that does not fit the contract becomes an unavailable one
+ * (reason `CONTRACT_MISMATCH`) instead of failing the whole tab.
+ */
+export function parseHip3Auctions(raw: unknown): Hip3Auctions {
+  const envelope = hip3AuctionsEnvelopeSchema.parse(raw);
+  const read = blockReader(raw);
+  const s = HIP3_AUCTIONS_BLOCK_SCHEMAS;
+  return {
+    ...envelope,
+    ribbon: read(s.ribbon, "ribbon"),
+    current: read(s.current, "current"),
+    history: read(s.history, "history"),
+    byDex: read(s.byDex, "byDex"),
+    causes: read(s.causes, "causes"),
+  };
 }

@@ -142,7 +142,7 @@ export const HL_SECTIONS: NavSection[] = [
     v2Tabs: [
       { label: 'Overview', href: '/hip3' },
       { label: 'DEXs', href: '/hip3/dexs' },
-      { label: 'Auctions', href: '/hip3/auctions', off: true },
+      { label: 'Auctions', href: '/hip3/auctions' },
     ],
     tabs: [
       { label: 'Perp DEXs', href: '/market/perpdex' },

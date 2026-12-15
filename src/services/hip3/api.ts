@@ -2,6 +2,8 @@ import { get } from "@/services/api/axios-config";
 import { ENDPOINTS } from "@/services/api/constants";
 import { withErrorHandling } from "@/services/api/error-handler";
 import type { StandardError } from "@/services/api/types";
+import type { Hip3AuctionHistorySize, Hip3AuctionWindow, Hip3Auctions } from "./auctions-types";
+import { HIP3_AUCTIONS_UNAVAILABLE, HIP3_DISABLED } from "./auctions-types";
 import type { Hip3Dexs } from "./dexs-types";
 import type {
   Hip3DexEvents,
@@ -11,7 +13,7 @@ import type {
   Hip3DexTraders,
   Hip3RegistrationStatusFilter,
 } from "./dex-types";
-import { parseHip3Dex, parseHip3DexEvents, parseHip3DexHistory, parseHip3DexRegistrations, parseHip3DexTraders, parseHip3Dexs, parseHip3History, parseHip3Overview, unavailableBlock } from "./parse";
+import { parseHip3Auctions, parseHip3Dex, parseHip3DexEvents, parseHip3DexHistory, parseHip3DexRegistrations, parseHip3DexTraders, parseHip3Dexs, parseHip3History, parseHip3Overview, unavailableBlock } from "./parse";
 import type { Hip3History, Hip3HistoryRange, Hip3Overview } from "./types";
 
 /** The standard envelope of the backend: `{ success: true, data }`. */
@@ -204,4 +206,57 @@ export const fetchHip3DexRegistrations = async (dex: string, status: Hip3Registr
       throw error;
     }
   }, "fetching the HIP-3 DEX registrations");
+};
+
+/** The codes of a 503 of `/hip3/auctions` that say the whole tab is not readable (no copy at all, the section switched off). */
+const AUCTIONS_UNREADABLE: ReadonlySet<string> = new Set([HIP3_AUCTIONS_UNAVAILABLE, HIP3_DISABLED]);
+
+/**
+ * The Auctions tab: the ribbon, the slot in progress, the past slots, the registrations by DEX and the failed causes of a
+ * window, one block each. Like the other tabs, the backend answers from copies it keeps (asking never starts an upstream
+ * read) and sends an ETag with `Cache-Control: no-cache`, so a poll that finds nothing new is a 304. A 503
+ * `HIP3_AUCTIONS_UNAVAILABLE` or `HIP3_DISABLED` is an answer, not a failure to retry (the poll asks again in a minute):
+ * it comes back as an answer whose five blocks are unavailable and carry the code.
+ * @param window The window of the registrations by DEX and of the failed causes: `30d`, `90d` or `all`.
+ * @param history How many past slots the history holds: 20, 50 or 100.
+ * @param signal Cancels the request.
+ */
+export const fetchHip3Auctions = async (window: Hip3AuctionWindow, history: Hip3AuctionHistorySize, signal?: AbortSignal): Promise<Hip3Auctions> => {
+  return withErrorHandling(async () => {
+    try {
+      const response = await get<Envelope>(`${ENDPOINTS.HIP3_AUCTIONS}?window=${window}&history=${history}`, undefined, { signal, retryOnError: false });
+      return parseHip3Auctions(response.data);
+    } catch (error) {
+      const { status, code } = failureOf(error);
+      if (status === 503 && code !== null && AUCTIONS_UNREADABLE.has(code)) {
+        const block = unavailableBlock<never>(code);
+        return { updatedAt: Date.now(), query: { window, history }, ribbon: block, current: block, history: block, byDex: block, causes: block };
+      }
+      throw error;
+    }
+  }, "fetching the HIP-3 auctions");
+};
+
+/**
+ * One page of the attempts to register a market, newest first, 50 a page: every DEX (`dex` null), one DEX, or the
+ * attempts that name none (`"none"`). The same route and parser as the page of one DEX, with the filters the Auctions
+ * tab needs. A 503 (no copy yet) is an unavailable block carrying the code.
+ * @param status `all`, `ok` (registered) or `failed`.
+ * @param dex A DEX code, `none`, or null for every DEX.
+ * @param window `30d`, `90d` or `all`.
+ * @param page The page, from 1.
+ * @param signal Cancels the request.
+ */
+export const fetchHip3Registrations = async (status: Hip3RegistrationStatusFilter, dex: string | null, window: Hip3AuctionWindow, page: number, signal?: AbortSignal): Promise<Hip3DexRegistrations> => {
+  return withErrorHandling(async () => {
+    try {
+      const query = `status=${status}${dex === null ? "" : `&dex=${dexSegment(dex)}`}&window=${window}&page=${page}`;
+      const response = await get<Envelope>(`${ENDPOINTS.HIP3_REGISTRATIONS}?${query}`, undefined, { signal, retryOnError: false });
+      return parseHip3DexRegistrations(response.data);
+    } catch (error) {
+      const failure = failureOf(error);
+      if ((failure.status === 503 || failure.status === 404) && failure.code !== null) return unavailableBlock(failure.code);
+      throw error;
+    }
+  }, "fetching the HIP-3 registrations");
 };
