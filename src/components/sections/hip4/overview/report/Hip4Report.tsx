@@ -65,14 +65,14 @@ function MarketsTable({ rows, kind, readAt }: { rows: readonly Hip4MarketRow[]; 
           ]
       : kind === "closing"
         ? [
-            { id: "closes", header: "Closes, UTC", width: track(120), need: 120, fold: 0, cell: (row) => <ClosesCell row={row} readAt={readAt} until /> },
+            { id: "closes", header: "Closes, UTC", width: track(96), need: 96, fold: 0, cell: (row) => <ClosesCell row={row} readAt={readAt} until /> },
             { id: "market", header: "Market", width: track(200, true), need: 200, fold: 0, cell: (row) => <MarketCell row={row} /> },
-            { id: "contracts", header: "Contracts, 24h", width: track(112), need: 112, fold: 1, numeric: true, cell: contractsCell },
+            { id: "contracts", header: "Contracts, 24h", width: track(100), need: 100, fold: 1, numeric: true, cell: contractsCell },
           ]
         : [
             { id: "market", header: "Market", width: track(200, true), need: 200, fold: 0, cell: (row) => <MarketCell row={row} /> },
-            { id: "contracts", header: "Contracts, 24h", width: track(112), need: 112, fold: 0, numeric: true, cell: contractsCell },
-            { id: "collateral", header: "Collateral, USDC", width: track(124), need: 124, fold: 0, numeric: true, cell: collateralCell },
+            { id: "contracts", header: "Contracts, 24h", width: track(100), need: 100, fold: 0, numeric: true, cell: contractsCell },
+            { id: "collateral", header: "Collateral, USDC", width: track(112), need: 112, fold: 0, numeric: true, cell: collateralCell },
           ];
     return fitColumns(list, boxWidth);
   }, [kind, narrow, boxWidth, readAt]);
@@ -117,7 +117,7 @@ function GroupsTable({ rows, view }: { rows: readonly GroupRow[]; view: "categor
           { id: "name", header: view === "category" ? "Category" : "Deployer", width: track(view === "deployer" ? 230 : 140, true), need: view === "deployer" ? 230 : 140, fold: 0, cell: (row) => <TwoLine main={name(row)} sub={row.note ?? undefined} /> },
           { id: "markets", header: "Markets", width: track(68), need: 68, fold: 0, numeric: true, cell: (row) => formatCount(row.marketsOpen) },
           { id: "outcomes", header: "Outcomes", width: track(76), need: 76, fold: 3, numeric: true, cell: (row) => formatCount(row.outcomesOpen) },
-          anyContracts && { id: "contracts", header: "Contracts, 24h", width: track(112), need: 112, fold: 0, numeric: true, cell: contracts },
+          anyContracts && { id: "contracts", header: "Contracts, 24h", width: track(100), need: 100, fold: 0, numeric: true, cell: contracts },
           anyContracts && { id: "share", header: "Share", width: track(64), need: 64, fold: 1, numeric: true, cell: share },
           view === "deployer" && anyFee && { id: "fee", header: "Fee scale", width: track(84), need: 84, fold: 2, numeric: true, cell: (row) => { const text = row.deployer?.feeScale ? feeScaleText(row.deployer.feeScale) : null; return text === null ? <NoData reason={REASON.feeScale} /> : text; } },
         ];

@@ -53,9 +53,9 @@ export function MostTradedPanel({ read }: { read: Hip4Read }) {
     const list: Array<FitColumn<Hip4MarketRow> | false> = [
       { id: "rank", header: "#", width: track(28), need: 28, fold: 0, numeric: true, cell: (row) => String(rows.indexOf(row) + 1) },
       { id: "market", header: "Market", width: track(240, true), need: 240, fold: 0, cell: (row) => <MarketCell row={row} /> },
-      { id: "contracts", header: "Contracts, 24h", width: track(112), need: 112, fold: 0, numeric: true, cell: contractsCell },
-      { id: "collateral", header: "Collateral, USDC", width: track(124), need: 124, fold: 0, numeric: true, cell: collateralCell },
-      !noClose && { id: "closes", header: "Closes, UTC", width: track(116), need: 116, fold: 1, cell: (row) => <ClosesCell row={row} readAt={readAt} /> },
+      { id: "contracts", header: "Contracts, 24h", width: track(100), need: 100, fold: 0, numeric: true, cell: contractsCell },
+      { id: "collateral", header: "Collateral, USDC", width: track(112), need: 112, fold: 0, numeric: true, cell: collateralCell },
+      !noClose && { id: "closes", header: "Closes, UTC", width: track(96), need: 96, fold: 1, cell: (row) => <ClosesCell row={row} readAt={readAt} /> },
     ];
     return fitColumns(list.filter((column): column is FitColumn<Hip4MarketRow> => column !== false), phone ? 0 : boxWidth);
   }, [rows, readAt, phone, boxWidth]);
