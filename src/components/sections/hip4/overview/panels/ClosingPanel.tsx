@@ -42,9 +42,9 @@ export function ClosingPanel({ read }: { read: Hip4Read }) {
   const columns = useMemo(() => {
     const noContracts = columnEmpty(rows, (row) => row.contracts24h);
     const list: Array<FitColumn<Hip4MarketRow> | false> = [
-      { id: "closes", header: "Closes, UTC", width: track(96), need: 96, fold: 0, cell: (row) => <ClosesCell row={row} readAt={readAt} until /> },
+      { id: "closes", header: "Closes, UTC", width: track(88), need: 88, fold: 0, cell: (row) => <ClosesCell row={row} readAt={readAt} until /> },
       { id: "market", header: "Market", width: track(220, true), need: 220, fold: 0, cell: (row) => <MarketCell row={row} /> },
-      !noContracts && { id: "contracts", header: "Contracts, 24h", width: track(100), need: 100, fold: 1, numeric: true, cell: contractsCell },
+      !noContracts && { id: "contracts", header: "Contracts, 24h", width: track(92), need: 92, fold: 1, numeric: true, cell: contractsCell },
     ];
     return fitColumns(list.filter((column): column is FitColumn<Hip4MarketRow> => column !== false), phone ? 0 : boxWidth);
   }, [rows, readAt, phone, boxWidth]);
