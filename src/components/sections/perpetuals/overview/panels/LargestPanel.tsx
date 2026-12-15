@@ -62,7 +62,7 @@ export function LargestPanel({ read, series }: { read: OverviewRead; series: Per
       {...state}
     >
       {largest && (
-        <DataTable
+        <DataTable phoneColumns={["market", "first", "change"]}
           key={measure}
           caption="Largest perpetual markets"
           columns={tableColumns}

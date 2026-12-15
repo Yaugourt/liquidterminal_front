@@ -64,7 +64,7 @@ export function DexPanel({ read }: { read: OiRead }) {
       emptyLabel="No DEX"
       {...state}
     >
-      {figures && <DataTable caption="Open interest by DEX" columns={columns(max)} rows={figures.rows} rowId={(row) => row.dex} rowHeight={38} />}
+      {figures && <DataTable phoneColumns={["dex", "oi", "share"]} caption="Open interest by DEX" columns={columns(max)} rows={figures.rows} rowId={(row) => row.dex} rowHeight={38} />}
     </Panel>
   );
 }

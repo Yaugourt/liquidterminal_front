@@ -27,6 +27,12 @@ export function oldestOf(...times: Array<number | null>): number | null {
   return known.length > 0 ? Math.min(...known) : null;
 }
 
+/** The newest of read times, for the top bar's "updated": each panel shows its own read time. */
+export function newestOf(...times: Array<number | null>): number | null {
+  const known = times.filter((time): time is number => time !== null);
+  return known.length > 0 ? Math.max(...known) : null;
+}
+
 /**
  * The panel props of the markets route. One answer feeds every panel, each reads its own inputs:
  * - no answer yet: `loading`, and `error` once the first read failed (with a retry, never a blank);

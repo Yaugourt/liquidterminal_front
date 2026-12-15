@@ -1,5 +1,6 @@
 "use client";
 
+import { useMeasuredHeight } from "@/components/socle/charts/useMeasuredHeight";
 import { useMemo } from "react";
 import { Figure, Figures } from "@/components/socle/Figure";
 import { LineChart } from "@/components/socle/charts/LineChart";
@@ -36,7 +37,26 @@ export function HistoryFiguresRow({ figures, hours }: { figures: HistoryFigures;
  * interest never crosses zero) and the legend of the panel says so. `subject` is what the line is about, in the
  * words of the accessible name ("Open interest of 40 of 365 markets").
  */
-export function HistoryChart({ figures, hours, subject }: { figures: HistoryFigures; hours: OiHistoryHours; subject: string }) {
+/** The chart's height when it does not fill its panel, and its floor when it does. */
+const CHART_HEIGHT = 220;
+
+/**
+ * The history line. With `fill`, it takes the free height of its panel (never under 220 px), so a panel set beside a
+ * taller one has no empty band under its chart: the chart sits in a box that grows with the panel, and reads its height.
+ */
+export function HistoryChart({ figures, hours, subject, fill = false }: { figures: HistoryFigures; hours: OiHistoryHours; subject: string; fill?: boolean }) {
+  const [box, boxHeight] = useMeasuredHeight<HTMLDivElement>();
+  if (!fill) return <HistoryLine figures={figures} hours={hours} subject={subject} height={CHART_HEIGHT} />;
+  return (
+    <div ref={box} className="relative min-h-[220px] flex-1">
+      <div className="absolute inset-x-0 top-0">
+        <HistoryLine figures={figures} hours={hours} subject={subject} height={Math.max(CHART_HEIGHT, boxHeight)} />
+      </div>
+    </div>
+  );
+}
+
+function HistoryLine({ figures, hours, subject, height }: { figures: HistoryFigures; hours: OiHistoryHours; subject: string; height: number }) {
   const marks = useMemo(() => historyMarks(figures.times, hours).map((mark) => ({ index: mark.index, label: mark.clock ? formatUtcClock(mark.time) : formatUtcDay(mark.time) })), [figures.times, hours]);
   const words = windowWords(hours);
   const turnover = figures.metric === "turnover";
@@ -44,7 +64,7 @@ export function HistoryChart({ figures, hours, subject }: { figures: HistoryFigu
     <LineChart
       values={figures.values}
       marks={marks}
-      height={220}
+      height={height}
       scale="fit"
       formatValue={(value) => (turnover ? formatRatio(value) : formatUsdAxis(value))}
       label={`${turnover ? "Volume over open interest" : "Open interest"} of ${subject}, hourly, over ${words}`}

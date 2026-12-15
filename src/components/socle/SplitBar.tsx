@@ -16,8 +16,8 @@ export function SplitBar({ parts, className }: { parts: readonly SplitPart[]; cl
   const drawn = parts.filter((part) => part.value > 0 && Number.isFinite(part.value));
   return (
     <span aria-hidden className={cn("flex h-1.5 gap-0.5", className)}>
-      {drawn.map((part, index) => (
-        // A part keeps a hairline of width however small its share, so it never disappears.
+      {drawn.map((part, index) => part.value > 0 && (
+        // A part keeps a hairline of width however small its share, so it never disappears; a zero part is not drawn.
         <i key={index} style={{ flexGrow: part.value }} className={cn("socle-grow-x block h-full min-w-px basis-0 rounded-[1px]", BAR_TONE_CLASS[part.tone])} />
       ))}
     </span>

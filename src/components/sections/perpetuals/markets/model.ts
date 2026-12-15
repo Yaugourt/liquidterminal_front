@@ -17,7 +17,9 @@ export const MOVE_FLOOR_USD = 1_000_000;
 /** Length of each list of the largest gains and drops. */
 export const MOVERS_LIST_SIZE = 10;
 /** The HIP-3 markets that use the most of their cap, listed after the markets at their cap. */
-export const CAP_LIST_USED = 8;
+export const CAP_LIST_USED = 10;
+/** The closest markets the panel lists when Price moves stacks its two lists (under 1,400 px): the two panels keep one height. */
+export const CAP_LIST_USED_TALL = 22;
 /** Rows the table of the screen shows before "Show all"; the Report lists this many of the largest markets. */
 export const REPORT_MARKETS = 25;
 
@@ -181,17 +183,17 @@ export interface CapRows {
   at: MarketRow[];
   /** HIP-3 markets with a cap in dollars that are not at it, the one that uses most of it first. */
   used: MarketRow[];
-  /** The panel's list: the markets at their cap, then the `CAP_LIST_USED` closest. */
+  /** The panel's list: the markets at their cap, then the `used` closest (`CAP_LIST_USED` by default). */
   list: MarketRow[];
   /** HIP-3 markets that use half of their cap or more. */
   aboveHalf: number;
 }
 
 /** The markets at their open interest cap, and the HIP-3 markets that come closest to theirs. */
-export function capRows(rows: readonly MarketRow[]): CapRows {
+export function capRows(rows: readonly MarketRow[], closest: number = CAP_LIST_USED): CapRows {
   const at = rows.filter((row) => row.atCap === true).sort((a, b) => (b.volume24hUsd ?? 0) - (a.volume24hUsd ?? 0) || a.id.localeCompare(b.id));
   const used = rows.filter((row) => row.atCap !== true && row.capUsedPct !== null).sort((a, b) => (b.capUsedPct as number) - (a.capUsedPct as number) || a.id.localeCompare(b.id));
-  return { at, used, list: [...at, ...used.slice(0, CAP_LIST_USED)], aboveHalf: used.filter((row) => (row.capUsedPct as number) >= 50).length };
+  return { at, used, list: [...at, ...used.slice(0, closest)], aboveHalf: used.filter((row) => (row.capUsedPct as number) >= 50).length };
 }
 
 /* ------------------------------------------------------------------ */

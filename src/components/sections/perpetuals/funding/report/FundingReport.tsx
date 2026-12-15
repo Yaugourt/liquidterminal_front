@@ -45,16 +45,18 @@ export function FundingReport({ data, heat }: { data: PerpsFunding; heat: Block<
       case "who": {
         const h = facts.headline;
         if (!h) return null;
+        // Figure 1 already draws the count of markets by side: the table adds what each side pays in a day.
+        const paid = facts.paid?.figures ?? null;
         const rows = [
-          { id: "longs", side: "Longs pay", markets: h.longsPay },
-          { id: "shorts", side: "Shorts pay", markets: h.shortsPay },
-          { id: "zero", side: "At zero", markets: h.atZero },
+          { id: "longs", side: "Longs pay", markets: h.longsPay, usd: paid?.longsPayUsd ?? null },
+          { id: "shorts", side: "Shorts pay", markets: h.shortsPay, usd: paid?.shortsPayUsd ?? null },
+          { id: "zero", side: "At zero", markets: h.atZero, usd: 0 },
         ];
         const total = h.markets;
         return {
           label: label("table"),
-          caption: "Markets by the side that pays funding",
-          note: `Markets with a funding rate: ${formatCount(total)}. Funding is paid every hour. Source ${live("headline", "market contexts of every DEX")}.`,
+          caption: "Markets by the side that pays funding, and what that side pays in a day",
+          note: `Markets with a funding rate: ${formatCount(total)}. Funding is paid every hour. Paid per day: hourly rate times open interest at the mark price times 24, approximate. Source ${live("headline", "market contexts of every DEX")}.`,
           figure: (
             <ReportTable
               caption="Markets by the side that pays funding"
@@ -64,6 +66,7 @@ export function FundingReport({ data, heat }: { data: PerpsFunding; heat: Block<
                 { id: "side", header: "Side", width: "minmax(0,1fr)", cell: (row) => row.side },
                 { id: "markets", header: "Markets", width: "minmax(64px,auto)", numeric: true, cell: (row) => formatCount(row.markets) },
                 { id: "share", header: "Share", width: "minmax(56px,auto)", numeric: true, cell: (row) => formatShare(row.markets, total) },
+                { id: "usd", header: "Paid per day", width: "minmax(80px,auto)", numeric: true, cell: (row) => usd(row.usd) },
               ]}
             />
           ),
@@ -74,8 +77,8 @@ export function FundingReport({ data, heat }: { data: PerpsFunding; heat: Block<
         if (!h) return null;
         const rows = [
           { id: "all", scope: "All markets", markets: h.markets, head: h.head, other: h.other },
-          ...(h.native ? [{ id: "native", scope: "Native", markets: h.native.markets, head: h.native.value, other: null }] : []),
-          ...(h.hip3 ? [{ id: "hip3", scope: "HIP-3", markets: h.hip3.markets, head: h.hip3.value, other: null }] : []),
+          ...(h.native ? [{ id: "native", scope: "Native", markets: h.native.markets, head: h.native.value, other: h.native.other }] : []),
+          ...(h.hip3 ? [{ id: "hip3", scope: "HIP-3", markets: h.hip3.markets, head: h.hip3.value, other: h.hip3.other }] : []),
         ];
         const lead = h.headKind === "med" ? "Median" : "Average";
         return {
@@ -115,23 +118,28 @@ export function FundingReport({ data, heat }: { data: PerpsFunding; heat: Block<
       case "extremes": {
         const lists = data.lists.data;
         if (!lists) return null;
-        const rows = [...lists.highest.slice(0, REPORT_EXTREMES), ...lists.lowest.slice(0, REPORT_EXTREMES)];
         return {
           label: label("table"),
           caption: `Highest and lowest funding rates, markets with ${formatUsdAxis(lists.floorUsd)} of open interest or more`,
-          note: `The first ${formatCount(Math.min(REPORT_EXTREMES, lists.highest.length))} rows are the highest, the last ${formatCount(Math.min(REPORT_EXTREMES, lists.lowest.length))} the lowest. Hourly rate times 8,760. Source ${live("lists", "market contexts of every DEX")}.`,
+          note: `Hourly rate times 8,760. Source ${live("lists", "market contexts of every DEX")}.`,
           figure: (
-            <ReportTable
-              caption="Highest and lowest funding"
-              columns={[
-                marketColumn<MarketRow>(),
-                { id: "year", header: "Per year", width: "minmax(72px,auto)", numeric: true, cell: (row) => yr(row.fundingYr) },
-                { id: "hour", header: "Hourly", width: "minmax(72px,auto)", numeric: true, cell: (row) => formatPct(row.fundingRate, { signed: true, decimals: 4 }) },
-                { id: "oi", header: "Open interest", width: "minmax(80px,auto)", numeric: true, cell: (row) => usd(row.oiUsd) },
-              ]}
-              rows={rows}
-              rowId={(row) => row.id}
-            />
+            // Highest and lowest are two tables, each headed by what it lists.
+            <>
+              {(["highest", "lowest"] as const).map((side) => (
+                <ReportTable
+                  key={side}
+                  caption={side === "highest" ? "Highest funding" : "Lowest funding"}
+                  columns={[
+                    { ...marketColumn<MarketRow>(), header: side === "highest" ? "Highest" : "Lowest" },
+                    { id: "year", header: "Per year", width: "minmax(72px,auto)", numeric: true, cell: (row) => yr(row.fundingYr) },
+                    { id: "hour", header: "Hourly", width: "minmax(72px,auto)", numeric: true, cell: (row) => formatPct(row.fundingRate, { signed: true, decimals: 4 }) },
+                    { id: "oi", header: "Open interest", width: "minmax(80px,auto)", numeric: true, cell: (row) => usd(row.oiUsd) },
+                  ]}
+                  rows={lists[side].slice(0, REPORT_EXTREMES)}
+                  rowId={(row) => row.id}
+                />
+              ))}
+            </>
           ),
         };
       }
@@ -165,7 +173,7 @@ export function FundingReport({ data, heat }: { data: PerpsFunding; heat: Block<
         return {
           label: label("table"),
           caption: `Average funding of the ${formatCount(rows.length)} largest markets that have a history, annualized`,
-          note: `Average of the hourly rates over the window; an empty cell has less than 80% of the hours. ${formatCount(a.rows.length)} of ${formatCount(a.markets)} markets have a figure. Source ${history("averages", "averages")}.`,
+          note: `Average of the hourly rates over the window; a dash marks a window with less than 80% of its hours read. ${formatCount(a.rows.length)} of ${formatCount(a.markets)} markets have a figure. Source ${history("averages", "averages")}.`,
           figure: (
             <ReportTable
               caption="Average funding by market"

@@ -4,6 +4,7 @@ import { Faq } from "@/components/socle/Faq";
 import { useReportReadTime } from "@/components/socle/page-chrome";
 import { PERPETUALS_PHOTO } from "@/components/socle/photos/perpetuals";
 import { PanelRow, PanelStack } from "@/components/socle/PanelRow";
+import { PhoneFold } from "../shared/checkup/PhoneFold";
 import { SectionHeader } from "@/components/socle/SectionHeader";
 import { ReportOnly, ScreenOnly, ViewModeProvider } from "@/components/socle/ViewMode";
 import type { ViewMode } from "@/components/socle/view-mode";
@@ -14,7 +15,7 @@ import { ReportWaiting } from "../shared/report-parts";
 import { useTopOnViewSwitch } from "../shared/useTopOnViewSwitch";
 import { FUNDING_FAQ } from "./faq";
 import { FundingHistoryProvider } from "./history/FundingHistoryProvider";
-import { oldestRead } from "./model";
+import { newestRead } from "./model";
 import { AveragesPanel } from "./panels/AveragesPanel";
 import { ExtremesPanel } from "./panels/ExtremesPanel";
 import { FlipsPanel } from "./panels/FlipsPanel";
@@ -43,7 +44,7 @@ function FundingBody() {
   const heat: HeatRead = useReadState(usePerpsFundingHeat());
   const answer = read.data;
   // The top bar says how old the page is: its oldest figure.
-  useReportReadTime(answer ? oldestRead(answer) : null);
+  useReportReadTime(answer ? newestRead(answer) : null);
   const section = PERPETUALS ? rebuiltGroup(PERPETUALS) : undefined;
   if (!section) return null;
 
@@ -56,21 +57,35 @@ function FundingBody() {
             <RibbonPanel read={read} />
           </PanelRow>
           <PanelRow variant="full">
-            <ExtremesPanel read={read} />
+            <PhoneFold title="Highest and lowest" summary="Highest and lowest annual rates">
+              <ExtremesPanel read={read} />
+            </PhoneFold>
           </PanelRow>
-          <PanelRow variant="halves">
-            <PaidPanel read={read} />
-            <SegmentsPanel read={read} />
+          <PanelRow align="start" variant="halves">
+            <PhoneFold title="Funding in dollars" summary="What each market pays in a day">
+              <PaidPanel read={read} />
+            </PhoneFold>
+            <PhoneFold title="By segment" summary="Median rate by DEX and by category">
+              <SegmentsPanel read={read} />
+            </PhoneFold>
           </PanelRow>
-          <PanelRow variant="main-side">
-            <AveragesPanel read={read} />
-            <FlipsPanel read={read} />
+          <PanelRow align="start" variant="main-side">
+            <PhoneFold title="Average by market" summary="Average rate over 24 hours and 7 days">
+              <AveragesPanel read={read} />
+            </PhoneFold>
+            <PhoneFold title="Changed side" summary="Markets where the paying side changed">
+              <FlipsPanel read={read} />
+            </PhoneFold>
           </PanelRow>
           <PanelRow variant="full">
-            <HeatPanel read={heat} />
+            <PhoneFold title="Hourly funding" summary="Hour by hour, the 60 largest markets">
+              <HeatPanel read={heat} />
+            </PhoneFold>
           </PanelRow>
           <PanelRow variant="full">
-            <PairsPanel read={read} />
+            <PhoneFold title="Same asset, several DEXs" summary="One asset, its rates on each DEX">
+              <PairsPanel read={read} />
+            </PhoneFold>
           </PanelRow>
           <Faq items={FUNDING_FAQ} />
         </PanelStack>

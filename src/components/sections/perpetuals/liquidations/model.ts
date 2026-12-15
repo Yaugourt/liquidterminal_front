@@ -471,6 +471,13 @@ export function oldestRead(answer: PerpsLiquidations): number | null {
   return reads.length > 0 ? Math.min(...reads) : null;
 }
 
+/** The newest read of the page's blocks, for the top bar's "updated": each panel shows its own read time and says when it is stale. */
+export function newestRead(answer: PerpsLiquidations): number | null {
+  const blocks = [answer.totals, answer.sides, answer.byMarket, answer.classes, answer.top, answer.cascades, answer.chart, answer.quality];
+  const reads = blocks.map((block) => block.readAt).filter((readAt): readAt is number => readAt !== null);
+  return reads.length > 0 ? Math.max(...reads) : null;
+}
+
 /** A part of a whole at one decimal; `<0.1%` for a part that exists but rounds to nothing, empty when it cannot be worked out. */
 export function smallShare(part: number | null | undefined, whole: number | null | undefined = 1): string {
   if (part == null || whole == null || !Number.isFinite(part) || !Number.isFinite(whole) || whole === 0) return "";

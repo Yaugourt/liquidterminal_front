@@ -51,9 +51,11 @@ export function useReportAvailable(): boolean {
 
 /**
  * Publishes the time a page's data was read to the top bar ("updated 09:43:25
- * UTC"). Pass the page's OLDEST read: a page is as old as its oldest figure.
- * `null` (nothing read yet) or no call at all shows no time: the bar never
- * invents one. Several components may publish; the bar shows the oldest.
+ * UTC"). Pass the page's NEWEST read: the bar says when the page last got
+ * data, and each panel shows its own read time and says when it is stale, so
+ * the bar is never older than a time a panel shows. `null` (nothing read yet)
+ * or no call at all shows no time: the bar never invents one. Several
+ * components may publish; the bar shows the newest.
  */
 export function useReportReadTime(readAt: Date | number | null | undefined): void {
   const id = useId();
@@ -65,10 +67,10 @@ export function useReportReadTime(readAt: Date | number | null | undefined): voi
   }, [id, ms, setRead]);
 }
 
-/** The oldest read time any component published, or null when none did. */
+/** The newest read time any component published, or null when none did. */
 export function useTopBarReadTime(): number | null {
   return usePageChromeStore((s) => {
     const times = Object.values(s.reads);
-    return times.length ? Math.min(...times) : null;
+    return times.length ? Math.max(...times) : null;
   });
 }

@@ -116,8 +116,8 @@ export function OrderFlowReport({ data, onRetry }: { data: PerpsOrderFlow; onRet
           { id: "market", header: "Market", width: "minmax(72px,1fr)", cell: (row) => <MarketName id={row.coin} href={marketHref(row.coin)} /> },
           { id: "trades", header: "Trades", width: "minmax(56px,auto)", numeric: true, cell: (row) => formatCount(row.trades) },
           { id: "traded", header: "Traded", width: "minmax(72px,auto)", numeric: true, cell: (row) => usd(row.volumeUsd) },
-          { id: "buys", header: "Taker buys", width: "minmax(80px,auto)", numeric: true, cell: (row) => usd(row.takerBuyUsd) },
-          { id: "sells", header: "Taker sells", width: "minmax(80px,auto)", numeric: true, cell: (row) => usd(row.takerSellUsd) },
+          { id: "buys", header: "Taker buys", absent: "Taker side not known for these trades", width: "minmax(80px,auto)", numeric: true, cell: (row) => usd(row.takerBuyUsd) },
+          { id: "sells", header: "Taker sells", absent: "Taker side not known for these trades", width: "minmax(80px,auto)", numeric: true, cell: (row) => usd(row.takerSellUsd) },
         ];
         return {
           label: label("table"),

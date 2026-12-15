@@ -65,7 +65,7 @@ export function PairsPanel({ read }: { read: FundingRead }) {
       reserveHeight={380}
       {...state}
     >
-      {block && <DataTable caption="The same asset on several DEXs" columns={columns} rows={rows} rowId={(row) => row.ticker} rowHeight={32} pageSize={PAGE_SIZE} emptyLabel="No pair at the floor" />}
+      {block && <DataTable phoneColumns={["asset", "highYr", "gap"]} caption="The same asset on several DEXs" columns={columns} rows={rows} rowId={(row) => row.ticker} rowHeight={32} pageSize={PAGE_SIZE} emptyLabel="No pair at the floor" />}
     </Panel>
   );
 }

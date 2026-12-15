@@ -102,6 +102,7 @@ export function RibbonPanel({ read }: { read: OverviewRead }) {
                 ? [
                     { label: "Errors", value: formatCount(twap.errors.n), share: formatShare(twap.errors.share, 1) },
                     { label: "Executed", value: usd(twap.executedUsd) },
+                    ...((twap.refused ?? 0) > 0 ? [{ label: "Refused at start", value: formatCount(twap.refused ?? 0) }] : []),
                   ]
                 : undefined
             }

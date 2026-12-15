@@ -9,7 +9,7 @@ import { BarCell } from "@/components/socle/RankBar";
 import { TipFigure, TipLine, TipTitle } from "@/components/socle/RowTip";
 import { formatCount, formatPct, formatShare, formatUsdAxis, formatUsdFigure } from "@/lib/formatters/numberFormatting";
 import { changeCell } from "../../shared/cells";
-import { categoryLabel } from "../../shared/labels";
+import { categoryLabel, hasOtherCategory, OTHER_CATEGORY_NOTE } from "../../shared/labels";
 import { categories, MOVE_FLOOR_USD, type CategoryFacts } from "../model";
 import { oldestOf, useMarketsPanel, type MarketsRead } from "../useMarketsPanel";
 
@@ -57,12 +57,12 @@ export function CategoriesPanel({ read }: { read: MarketsRead }) {
           </Figures>
         )
       }
-      legend={<Legend items={[{ label: "Native", tone: "native" }, { label: "HIP-3", tone: "hip3" }, { label: `Move: ${formatUsdAxis(MOVE_FLOOR_USD)}+ volume` }]} />}
+      legend={<Legend items={[{ label: "Native", tone: "native" }, { label: "HIP-3", tone: "hip3" }, { label: `Move: ${formatUsdAxis(MOVE_FLOOR_USD)}+ volume` }, ...(figures && hasOtherCategory(figures.list) ? [{ label: OTHER_CATEGORY_NOTE }] : [])]} />}
       skeletonSize={8}
       {...state}
     >
       {figures && (
-        <DataTable
+        <DataTable phoneColumns={["name", "volume", "move"]}
           caption="Markets, volume and open interest by category"
           rowHeight={28}
           rowId={(row) => row.key}
@@ -87,7 +87,7 @@ export function CategoriesPanel({ read }: { read: MarketsRead }) {
             { id: "markets", header: "Markets", width: "auto", numeric: true, cell: (row) => formatCount(row.markets) },
             { id: "volume", header: "Volume", width: "auto", numeric: true, cell: (row) => formatUsdFigure(row.volumeUsd) },
             { id: "oi", header: "OI", width: "auto", numeric: true, cell: (row) => formatUsdFigure(row.oiUsd) },
-            { id: "move", header: "Move", width: "auto", numeric: true, cell: (row) => changeCell(row.move) },
+            { id: "move", header: "Move", absent: "No market of this group has both a 24h move and $1M of volume", width: "auto", numeric: true, cell: (row) => changeCell(row.move) },
           ]}
         />
       )}

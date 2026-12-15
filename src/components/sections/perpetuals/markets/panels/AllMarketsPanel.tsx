@@ -106,7 +106,7 @@ export function AllMarketsPanel({ read }: { read: MarketsRead }) {
       {...state}
     >
       {data && (
-        <DataTable
+        <DataTable phoneColumns={["market", "first", "change"]}
           caption="Every tradable perpetual market"
           columns={columns}
           rows={rows}

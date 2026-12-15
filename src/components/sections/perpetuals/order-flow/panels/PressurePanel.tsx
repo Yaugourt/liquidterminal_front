@@ -83,7 +83,7 @@ export function PressurePanel({ read }: { read: OrderFlowRead }) {
       reserveHeight={420}
       {...state}
     >
-      {block && <DataTable caption="What the TWAP orders bought and sold, by market" columns={columns} rows={block.top} rowId={(row) => row.id} rowHeight={32} defaultSort={{ column: "net", direction: "desc" }} captureRows={8} emptyLabel="No market" />}
+      {block && <DataTable phoneColumns={["market", "net", "orders"]} caption="What the TWAP orders bought and sold, by market" columns={columns} rows={block.top} rowId={(row) => row.id} rowHeight={32} defaultSort={{ column: "net", direction: "desc" }} captureRows={8} emptyLabel="No market" />}
     </Panel>
   );
 }

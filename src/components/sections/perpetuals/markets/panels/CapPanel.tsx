@@ -12,7 +12,8 @@ import { formatCount, formatShare, formatUsdFigure } from "@/lib/formatters/numb
 import type { MarketRow } from "@/services/perps";
 import { capUsedCell } from "../../shared/cells";
 import { doorToTab, marketHref, marketText } from "../../shared/labels";
-import { capRows, type CapRows } from "../model";
+import { CAP_LIST_USED, CAP_LIST_USED_TALL, capRows, type CapRows } from "../model";
+import { useMinWidth } from "../../shared/useMinWidth";
 import { oldestOf, useMarketsPanel, type MarketsRead } from "../useMarketsPanel";
 
 const used = (row: MarketRow) => (row.atCap === true ? 100 : (row.capUsedPct ?? 0));
@@ -20,8 +21,8 @@ const used = (row: MarketRow) => (row.atCap === true ? 100 : (row.capUsedPct ?? 
 const COLUMNS: DataTableColumn<MarketRow>[] = [
   { id: "market", header: "Market", width: "minmax(0,1fr)", cell: (m) => <MarketName id={m.id} href={marketHref(m.id)} /> },
   { id: "bar", header: "", width: "minmax(36px,.8fr)", cell: (m) => <BarCell segments={[{ value: used(m), tone: m.dex === null ? "native" : "hip3" }]} max={100} /> },
-  { id: "used", header: "Used", width: "auto", numeric: true, cell: (m) => capUsedCell(m.atCap, m.capUsedPct) },
-  { id: "cap", header: "Cap", width: "auto", numeric: true, cell: (m) => formatUsdFigure(m.capUsd) },
+  { id: "used", header: "Used", absent: "No cap in dollars: Hyperliquid publishes none for a native market", width: "auto", numeric: true, cell: (m) => capUsedCell(m.atCap, m.capUsedPct) },
+  { id: "cap", header: "Cap", absent: "No cap in dollars: Hyperliquid publishes none for a native market", width: "auto", numeric: true, cell: (m) => formatUsdFigure(m.capUsd) },
 ];
 
 function CapTip({ row }: { row: MarketRow }) {
@@ -59,7 +60,12 @@ export function CapPanel({ read }: { read: MarketsRead }) {
     isEmpty: (data) => capRows(data.rows).list.length === 0,
   });
   const data = read.data;
-  const caps = useMemo(() => (data ? capRows(data.rows) : null), [data]);
+  // From 901 to 1,400 px Price moves, beside this panel, stacks its two lists: list more markets so both keep one
+  // height. Above, its lists sit side by side; below, the two panels stack and the short list is enough.
+  const movesSideBySide = useMinWidth(1401);
+  const besideMoves = useMinWidth(901);
+  const tall = besideMoves && !movesSideBySide;
+  const caps = useMemo(() => (data ? capRows(data.rows, tall ? CAP_LIST_USED_TALL : CAP_LIST_USED) : null), [data, tall]);
   const closest = caps?.used[0];
 
   return (

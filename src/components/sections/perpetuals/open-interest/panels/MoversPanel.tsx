@@ -2,7 +2,6 @@
 
 import { useMemo } from "react";
 import { DataTable, type DataTableColumn } from "@/components/socle/DataTable";
-import { Figure, Figures } from "@/components/socle/Figure";
 import { Legend } from "@/components/socle/Legend";
 import { MarketName } from "@/components/socle/DexTag";
 import { Panel } from "@/components/socle/Panel";
@@ -41,18 +40,11 @@ export function MoversPanel({ read }: { read: OiRead }) {
     <Panel
       id="perps-oi-movers"
       title="Moves"
-      suffix="24h"
+      suffix={figures ? `24h, ${formatCount(figures.eligible)} markets with an hourly history` : "24h"}
       capture={{
         filename: "open-interest-moves",
         claim: top && low ? `Open interest rose most on ${marketText(top.id)}, ${formatUsdFigure(top.deltaUsd, { signed: true })}, and fell most on ${marketText(low.id)}, ${formatUsdFigure(low.deltaUsd, { signed: true })}, over 24 hours.` : undefined,
       }}
-      figures={
-        figures && (
-          <Figures>
-            <Figure label="Markets compared" value={formatCount(figures.eligible)} sub="with an hourly history" />
-          </Figures>
-        )
-      }
       legend={figures && <Legend items={[{ label: `${formatUsdAxis(figures.floorUsd)}+ open interest at both ends` }]} />}
       skeletonSize={10}
       reserveHeight={380}

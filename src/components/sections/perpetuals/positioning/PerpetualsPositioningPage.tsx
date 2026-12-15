@@ -5,6 +5,7 @@ import { Faq } from "@/components/socle/Faq";
 import { useReportReadTime } from "@/components/socle/page-chrome";
 import { PERPETUALS_PHOTO } from "@/components/socle/photos/perpetuals";
 import { PanelRow, PanelStack } from "@/components/socle/PanelRow";
+import { PhoneFold } from "../shared/checkup/PhoneFold";
 import { SectionHeader } from "@/components/socle/SectionHeader";
 import { ReportOnly, ScreenOnly, ViewModeProvider } from "@/components/socle/ViewMode";
 import type { ViewMode } from "@/components/socle/view-mode";
@@ -15,7 +16,7 @@ import { ReportWaiting } from "../shared/report-parts";
 import { useTopOnViewSwitch } from "../shared/useTopOnViewSwitch";
 import { POSITIONING_FAQ } from "./faq";
 import { PositioningHistoryProvider } from "./history/PositioningHistoryProvider";
-import { DEFAULT_HOURS, oldestRead } from "./model";
+import { DEFAULT_HOURS, newestRead } from "./model";
 import { CohortPanel } from "./panels/CohortPanel";
 import { Hip3Panel } from "./panels/Hip3Panel";
 import { HistoryPanel } from "./panels/HistoryPanel";
@@ -53,7 +54,7 @@ function PositioningBody() {
 
   const answer = live.data;
   // The top bar says how old the page is: its oldest figure.
-  useReportReadTime(answer ? oldestRead(answer) : null);
+  useReportReadTime(answer ? newestRead(answer) : null);
   const section = PERPETUALS ? rebuiltGroup(PERPETUALS) : undefined;
   if (!section) return null;
 
@@ -65,21 +66,34 @@ function PositioningBody() {
           <PanelRow variant="full">
             <RibbonPanel read={live} />
           </PanelRow>
+          {/* Stretched: Net bias's chart takes the height the coins list gives the row. */}
           <PanelRow variant="main-side">
-            <HistoryPanel read={history} hours={hours} onHours={setHours} />
-            <LeanPanel read={live} />
+            <PhoneFold title="Net bias" summary="Long share of the top traders, hourly">
+              <HistoryPanel read={history} hours={hours} onHours={setHours} />
+            </PhoneFold>
+            <PhoneFold title="Net positions" summary="Coins the cohort is most net long and short">
+              <LeanPanel read={live} />
+            </PhoneFold>
           </PanelRow>
           <PanelRow variant="full">
-            <MarketsPanel read={live} />
+            <PhoneFold title="Long and short" summary="Long and short by coin, cohort only">
+              <MarketsPanel read={live} />
+            </PhoneFold>
           </PanelRow>
           <PanelRow variant="full">
-            <CohortPanel read={live} />
+            <PhoneFold title="Top traders" summary="The wallets of the cohort">
+              <CohortPanel read={live} />
+            </PhoneFold>
           </PanelRow>
           <PanelRow variant="full">
-            <LeaderboardPanel read={leaderboard} selection={selection} onSelect={select} />
+            <PhoneFold title="Leaderboard" summary="The first 100 traders, all traders ranked">
+              <LeaderboardPanel read={leaderboard} selection={selection} onSelect={select} />
+            </PhoneFold>
           </PanelRow>
           <PanelRow variant="full">
-            <Hip3Panel read={hip3} />
+            <PhoneFold title="HIP-3 leaderboard" summary="The first 50 traders by volume on HIP-3">
+              <Hip3Panel read={hip3} />
+            </PhoneFold>
           </PanelRow>
           <Faq items={POSITIONING_FAQ} />
         </PanelStack>

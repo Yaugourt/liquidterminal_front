@@ -67,7 +67,7 @@ export function HistoryPanel({ read, hours, onHours }: { read: PositioningRead; 
       {...state}
       status={warming ? "empty" : state.status}
     >
-      {figures && <HistoryChart figures={figures} hours={hours} subject={noun} />}
+      {figures && <HistoryChart figures={figures} hours={hours} subject={noun} fill />}
     </Panel>
   );
 }

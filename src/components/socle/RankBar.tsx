@@ -15,7 +15,8 @@ export interface BarSegment {
 export function BarCell({ segments, max, className }: { segments: readonly BarSegment[]; max: number; className?: string }) {
   return (
     <span aria-hidden className={cn("flex w-full min-w-0 items-center gap-0.5", className)}>
-      {segments.map((segment, index) => (
+      {/* A zero has no bar: the smallest drawn width is kept for a value above zero only. */}
+      {segments.map((segment, index) => segment.value > 0 && (
         <i
           key={index}
           style={{ width: `${Math.max(0.3, (segment.value / max) * 100).toFixed(2)}%` }}

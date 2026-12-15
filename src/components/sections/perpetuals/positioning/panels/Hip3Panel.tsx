@@ -11,7 +11,7 @@ import type { Hip3LeaderboardData, Hip3LeaderboardRow, PerpsPositioningHip3Leade
 import { doorToHip3 } from "../../shared/labels";
 import { useBlockPanel } from "../../shared/useBlockPanel";
 import { resultCell } from "../../shared/cells";
-import { RankedWallet } from "../cells";
+import { CohortTag, RankedWallet } from "../cells";
 import { hip3Figures, RANKING_PAGE_SIZE } from "../model";
 import { RANKING_SOURCES, type RankingRead } from "../usePositioningPanel";
 
@@ -36,6 +36,7 @@ export function Hip3Panel({ read }: { read: Hip3Read }) {
     return [
       { id: "rank", header: "#", width: "40px", numeric: true, sortValue: (row) => row.rank, firstDirection: "asc", cell: (row) => formatCount(row.rank) },
       { id: "wallet", header: "Wallet", width: "max-content", sortValue: (row) => row.address, cell: (row) => <RankedWallet address={row.address} inCohort={row.inCohort} /> },
+      { id: "cohort", header: "Top traders cohort", width: "auto", foldOnly: true, blankWhenAbsent: true, cell: (row) => (row.inCohort === true ? <CohortTag /> : row.inCohort === false ? "No" : null) },
       { id: "volume", header: "Volume", width: "auto", numeric: true, sortValue: (row) => row.volumeUsd, cell: (row) => formatUsdFigure(row.volumeUsd) },
       { id: "bar", header: "", width: "minmax(40px,1fr)", captureHide: true, cell: (row) => <BarCell segments={[{ value: row.volumeUsd, tone: "hip3" }]} max={max} /> },
       { id: "result", header: "Realized result", width: "auto", numeric: true, sortValue: (row) => row.realizedPnlUsd, cell: (row) => resultCell(row.realizedPnlUsd) },
@@ -69,6 +70,8 @@ export function Hip3Panel({ read }: { read: Hip3Read }) {
           <Legend>
             <Legend items={[{ label: "HIP-3 volume", tone: "hip3" }]} />
             <span>Cohort: the wallet is one of the top traders the page follows, read on native perpetuals</span>
+            {/* Hyperliquid pays makers a rebate at the higher maker volume tiers: such a wallet's fees add up below zero. */}
+            {data?.rows.some((row) => row.feesUsd !== null && row.feesUsd < 0) && <span>Fees below zero: maker rebates received</span>}
           </Legend>
         )
       }
@@ -77,7 +80,7 @@ export function Hip3Panel({ read }: { read: Hip3Read }) {
       emptyLabel="No address ranked"
       {...state}
     >
-      {data && <DataTable caption="Traders ranked by volume on HIP-3 markets" columns={columns} rows={data.rows} rowId={(row) => row.address} rowHeight={32} defaultSort={{ column: "rank", direction: "asc" }} pageSize={RANKING_PAGE_SIZE} captureRows={8} emptyLabel="No address" />}
+      {data && <DataTable phoneColumns={["wallet", "result"]} caption="Traders ranked by volume on HIP-3 markets" columns={columns} rows={data.rows} rowId={(row) => row.address} rowHeight={32} defaultSort={{ column: "rank", direction: "asc" }} pageSize={RANKING_PAGE_SIZE} captureRows={8} emptyLabel="No address" />}
     </Panel>
   );
 }

@@ -57,7 +57,23 @@ export function LineChart({ values, marks, formatValue, tip, describe, label, he
   const step = count > 1 ? width / (count - 1) : 0;
   const x = (index: number) => (count > 1 ? index * step : width / 2);
   const y = (value: number) => TOP + plot * (1 - (value - low) / (high - low));
-  const ticks = niceTicks(low, high, 4).filter((tick) => y(tick) - TOP > 14 && y(tick) < height - BOTTOM - 2);
+  // Every mark keeps its tick, but a label that would touch the one before is left out (seven days on a phone): a
+  // label of the 12 px mono face takes about 7.4 px a character, plus 10 px of air.
+  const labelled = new Set<number>();
+  let lastRight = -Infinity;
+  for (const mark of marks) {
+    const half = (mark.label.length * 7.4) / 2;
+    const at = Math.min(Math.max(x(mark.index), 22), width - 22);
+    if (at - half >= lastRight + 10) {
+      labelled.add(mark.index);
+      lastRight = at + half;
+    }
+  }
+  // A tick whose label reads the same as the one before says nothing (a flat line on a fitted scale gave "44.6%"
+  // three times): only the first of such a run is drawn.
+  const ticks = niceTicks(low, high, 4)
+    .filter((tick) => y(tick) - TOP > 14 && y(tick) < height - BOTTOM - 2)
+    .filter((tick, index, all) => index === 0 || formatValue(tick) !== formatValue(all[index - 1]));
 
   // One path per run of consecutive values; a lone value is a dot.
   const runs: string[] = [];
@@ -137,9 +153,11 @@ export function LineChart({ values, marks, formatValue, tip, describe, label, he
           {marks.map((mark) => (
             <g key={mark.index}>
               <line x1={x(mark.index)} x2={x(mark.index)} y1={height - BOTTOM} y2={height - BOTTOM + 4} className="stroke-border-strong" strokeWidth={1} />
-              <text x={Math.min(Math.max(x(mark.index), 22), width - 22)} y={height - 6} textAnchor="middle" className="mono fill-text-secondary text-[12px]">
-                {mark.label}
-              </text>
+              {labelled.has(mark.index) && (
+                <text x={Math.min(Math.max(x(mark.index), 22), width - 22)} y={height - 6} textAnchor="middle" className="mono fill-text-secondary text-[12px]">
+                  {mark.label}
+                </text>
+              )}
             </g>
           ))}
         </svg>

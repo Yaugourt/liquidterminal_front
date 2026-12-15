@@ -82,7 +82,7 @@ export function DexPanel({ read }: { read: OverviewRead }) {
       {...state}
     >
       {dexes && (
-        <DataTable
+        <DataTable phoneColumns={["dex", "volume"]}
           caption="Volume by DEX"
           rowHeight={38}
           rowId={(line) => (line.kind === "dex" ? line.dex.dex : "halted")}

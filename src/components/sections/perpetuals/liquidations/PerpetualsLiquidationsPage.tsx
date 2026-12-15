@@ -4,6 +4,7 @@ import { Faq } from "@/components/socle/Faq";
 import { useReportReadTime } from "@/components/socle/page-chrome";
 import { PERPETUALS_PHOTO } from "@/components/socle/photos/perpetuals";
 import { PanelRow, PanelStack } from "@/components/socle/PanelRow";
+import { PhoneFold } from "../shared/checkup/PhoneFold";
 import { SectionHeader } from "@/components/socle/SectionHeader";
 import { ReportOnly, ScreenOnly, ViewModeProvider } from "@/components/socle/ViewMode";
 import type { ViewMode } from "@/components/socle/view-mode";
@@ -12,7 +13,7 @@ import { ReportWaiting } from "../shared/report-parts";
 import { useTopOnViewSwitch } from "../shared/useTopOnViewSwitch";
 import { LIQUIDATIONS_FAQ } from "./faq";
 import { LiquidationsControls } from "./LiquidationsControls";
-import { oldestRead } from "./model";
+import { newestRead } from "./model";
 import { BusiestPanel } from "./panels/BusiestPanel";
 import { CascadesPanel } from "./panels/CascadesPanel";
 import { LargestPanel } from "./panels/LargestPanel";
@@ -38,7 +39,7 @@ function LiquidationsBody({ initial }: { initial: LiquidationsParams }) {
   const read = useLiquidationsRead(params);
   const answer = read.data;
   // The top bar says how old the page is: its oldest figure.
-  useReportReadTime(answer ? oldestRead(answer) : null);
+  useReportReadTime(answer ? newestRead(answer) : null);
   const section = PERPETUALS ? rebuiltGroup(PERPETUALS) : undefined;
   if (!section) return null;
 
@@ -51,18 +52,30 @@ function LiquidationsBody({ initial }: { initial: LiquidationsParams }) {
             <RibbonPanel read={read} params={params} onChange={setParams} />
           </PanelRow>
           <PanelRow variant="main-side">
-            <TimelinePanel read={read} />
-            <BusiestPanel read={read} />
+            <PhoneFold title="Timeline" summary="Longs and shorts liquidated over time">
+              <TimelinePanel read={read} />
+            </PhoneFold>
+            <PhoneFold title="Busiest periods" summary="The busiest periods against the median">
+              <BusiestPanel read={read} />
+            </PhoneFold>
           </PanelRow>
-          <PanelRow variant="halves">
-            <MarketsPanel read={read} />
-            <SizesPanel read={read} />
+          <PanelRow align="start" variant="halves">
+            <PhoneFold title="By market" summary="Liquidated amount of each market">
+              <MarketsPanel read={read} />
+            </PhoneFold>
+            <PhoneFold title="By size" summary="Events and dollars by size of event">
+              <SizesPanel read={read} />
+            </PhoneFold>
           </PanelRow>
           <PanelRow variant="full">
-            <LargestPanel read={read} />
+            <PhoneFold title="Largest liquidations" summary="The largest single liquidations">
+              <LargestPanel read={read} />
+            </PhoneFold>
           </PanelRow>
           <PanelRow variant="full">
-            <CascadesPanel read={read} />
+            <PhoneFold title="Busiest minutes" summary="The minutes that liquidated the most">
+              <CascadesPanel read={read} />
+            </PhoneFold>
           </PanelRow>
           <Faq items={LIQUIDATIONS_FAQ} />
         </PanelStack>

@@ -12,6 +12,7 @@ import { BarCell } from "@/components/socle/RankBar";
 import { TipFigure, TipLine, TipTitle } from "@/components/socle/RowTip";
 import { formatCount, formatPct, formatShareFine, formatUsdFigure } from "@/lib/formatters/numberFormatting";
 import type { PerpsPositioning, PositioningCoins } from "@/services/perps";
+import { useMinWidth } from "../../shared/useMinWidth";
 import { HistoryButton } from "../../shared/history/MarketHistory";
 import { doorToTab, marketHref, marketText } from "../../shared/labels";
 import { coinFacts, coinSummary, COHORT_NOT_MARKET, COINS_PAGE_SIZE, filterCoins, SIDE_FILTERS, type CoinFacts, type SideFilter } from "../model";
@@ -44,9 +45,12 @@ export function MarketsPanel({ read }: { read: PositioningRead }) {
   const all = useMemo(() => (coins ? coinFacts(coins) : null), [coins]);
   const summary = useMemo(() => (all ? coinSummary(all) : null), [all]);
   const rows = useMemo(() => (all ? filterCoins(all, side, query) : []), [all, side, query]);
+  const desk = useMinWidth(1280);
+  // On a phone every column is kept: the table folds what it cannot show into each row.
+  const phone = !useMinWidth(761);
   const columns = useMemo<DataTableColumn<CoinFacts>[]>(() => {
     const max = Math.max(1, ...rows.map((row) => row.grossNotional));
-    return [
+    const all: DataTableColumn<CoinFacts>[] = [
       { id: "market", header: "Market", width: "minmax(88px,.9fr)", sortValue: (row) => marketText(row.coin), cell: (row) => <MarketName id={row.coin} href={marketHref(row.coin)} /> },
       {
         id: "bar",
@@ -75,7 +79,9 @@ export function MarketsPanel({ read }: { read: PositioningRead }) {
       // The history button only exists where the hourly table keeps the coin (three wallets or more).
       { id: "history", header: "History", headerHidden: true, width: "28px", captureHide: true, cell: (row) => (row.hasHistory ? <HistoryButton market={row.coin} /> : null) },
     ];
-  }, [rows]);
+    // Between a phone and 1280 px the counts of long and short wallets give way, so the table fits its panel.
+    return desk || phone ? all : all.filter((column) => !["longs", "shorts"].includes(column.id));
+  }, [rows, desk, phone]);
 
   const control = (
     <div className="flex flex-wrap items-center justify-end gap-2 max-[1359px]:justify-start max-[760px]:flex-col max-[760px]:items-stretch">
@@ -122,7 +128,7 @@ export function MarketsPanel({ read }: { read: PositioningRead }) {
       {...state}
     >
       {all && (
-        <DataTable
+        <DataTable phoneColumns={["market", "gross", "net"]}
           caption="Every coin the cohort of top traders holds, long and short"
           columns={columns}
           rows={rows}

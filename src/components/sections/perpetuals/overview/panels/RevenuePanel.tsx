@@ -15,7 +15,8 @@ import type { OverviewRead } from "../useBlockPanel";
 
 const EXPECTED: readonly SourceId[] = ["hypedexer", "liquidterminal"];
 const pick = (overview: PerpsOverview) => overview.revenue;
-const isEmpty = (data: RevenueBlock) => data.daily.length === 0;
+/** Empty only when neither the 24-hour figure nor a single day was read: a missing history never hides the 24 hours. */
+const isEmpty = (data: RevenueBlock) => !Number.isFinite(data.fees24hUsd) && data.daily.length === 0;
 
 const DAY_MS = 86_400_000;
 
@@ -68,12 +69,15 @@ export function RevenuePanel({ read }: { read: OverviewRead }) {
           </Figures>
         )
       }
-      legend={<Legend items={[{ label: "Bars: fees of each UTC day" }, ...(block && block.coverage.missing.length > 0 ? [{ label: "Hatched: no reading" }] : [])]} />}
+      legend={block && block.daily.length > 0 ? <Legend items={[{ label: "Bars: fees of each UTC day" }, ...(block.coverage.missing.length > 0 ? [{ label: "Hatched: no reading" }] : [])]} /> : undefined}
       skeleton="block"
       reserveHeight={200}
       {...state}
     >
-      {block && days && (
+      {block && block.daily.length === 0 && (
+        <p className="text-[13px] text-text-secondary">No UTC day stored yet: the daily bars appear once a full day of readings is kept.</p>
+      )}
+      {block && days && block.daily.length > 0 && (
         <DayBars
           label="Hyperliquid fees paid by UTC day over the last 30 days"
           slots={days.slots}

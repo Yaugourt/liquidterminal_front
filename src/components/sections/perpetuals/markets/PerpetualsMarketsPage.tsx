@@ -4,6 +4,7 @@ import { Faq } from "@/components/socle/Faq";
 import { useReportReadTime } from "@/components/socle/page-chrome";
 import { PERPETUALS_PHOTO } from "@/components/socle/photos/perpetuals";
 import { PanelRow, PanelStack } from "@/components/socle/PanelRow";
+import { PhoneFold } from "../shared/checkup/PhoneFold";
 import { SectionHeader } from "@/components/socle/SectionHeader";
 import { ReportOnly, ScreenOnly, ViewModeProvider } from "@/components/socle/ViewMode";
 import type { ViewMode } from "@/components/socle/view-mode";
@@ -20,7 +21,7 @@ import { GlancePanel } from "./panels/GlancePanel";
 import { LeveragePanel } from "./panels/LeveragePanel";
 import { MovesPanel } from "./panels/MovesPanel";
 import { MarketsReport } from "./report/MarketsReport";
-import { oldestOf } from "./useMarketsPanel";
+import { newestOf } from "./useMarketsPanel";
 
 const PERPETUALS = HL_SECTIONS.find((section) => section.id === "perpetuals");
 
@@ -35,7 +36,7 @@ function MarketsBody() {
   const read = useReadState(markets);
   const answer = markets.data;
   // The top bar says how old the page is: its oldest figure.
-  useReportReadTime(answer ? oldestOf(answer.readAt, answer.capsReadAt, answer.categoriesReadAt) : null);
+  useReportReadTime(answer ? newestOf(answer.readAt, answer.capsReadAt, answer.categoriesReadAt) : null);
   const section = PERPETUALS ? rebuiltGroup(PERPETUALS) : undefined;
   if (!section) return null;
 
@@ -47,16 +48,26 @@ function MarketsBody() {
           <PanelRow variant="full">
             <GlancePanel read={read} />
           </PanelRow>
-          <PanelRow variant="halves">
-            <MovesPanel read={read} />
-            <CapPanel read={read} />
+          <PanelRow align="start" variant="halves">
+            <PhoneFold title="Price moves" summary="Largest rises and drops over 24 hours">
+              <MovesPanel read={read} />
+            </PhoneFold>
+            <PhoneFold title="Open interest cap" summary="Markets closest to their cap">
+              <CapPanel read={read} />
+            </PhoneFold>
           </PanelRow>
           <PanelRow variant="full">
-            <AllMarketsPanel read={read} />
+            <PhoneFold title="All perpetuals" summary="Every market, its volume, open interest and funding">
+              <AllMarketsPanel read={read} />
+            </PhoneFold>
           </PanelRow>
           <PanelRow variant="halves">
-            <CategoriesPanel read={read} />
-            <LeveragePanel read={read} />
+            <PhoneFold title="By category" summary="Markets and volume of each category">
+              <CategoriesPanel read={read} />
+            </PhoneFold>
+            <PhoneFold title="By max leverage" summary="Markets and volume by their maximum leverage">
+              <LeveragePanel read={read} />
+            </PhoneFold>
           </PanelRow>
           <Faq items={MARKETS_FAQ} />
         </PanelStack>

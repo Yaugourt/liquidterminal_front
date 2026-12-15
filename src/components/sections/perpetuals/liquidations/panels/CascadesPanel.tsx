@@ -91,7 +91,7 @@ export function CascadesPanel({ read }: { read: LiquidationsRead }) {
       reserveHeight={320}
       {...state}
     >
-      {facts && <DataTable caption="The busiest minutes of the window" columns={columns} rows={facts.rows} rowId={(row) => String(row.startMs)} rowHeight={32} defaultSort={{ column: "usd", direction: "desc" }} />}
+      {facts && <DataTable phoneColumns={["minute", "usd", "events"]} caption="The busiest minutes of the window" columns={columns} rows={facts.rows} rowId={(row) => String(row.startMs)} rowHeight={32} defaultSort={{ column: "usd", direction: "desc" }} />}
     </Panel>
   );
 }

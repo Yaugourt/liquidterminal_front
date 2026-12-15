@@ -3,8 +3,10 @@ import { cn } from "@/lib/utils";
 
 /**
  * The layouts a row of panels may take (DS: the size follows the quantity of
- * data). All of them put the panels at the same height, one gutter apart, and
- * stack on one column under 901 px.
+ * data). The panels sit one gutter apart and stack on one column under 901 px.
+ * By default they share the row's height; `align="start"` lets each panel keep
+ * its own height, for a row whose panels hold unequal amounts of data (a short
+ * panel stretched to a tall neighbour shows an empty band inside it).
  *
  * - `full`: one panel, the whole width (a ribbon, a table of 8 columns or more).
  * - `halves`: two equal panels of the same shape.
@@ -21,8 +23,8 @@ const VARIANT_CLASS: Record<PanelRowVariant, string> = {
 };
 
 /** One row of a rebuilt page: the panels of the row side by side, as `variant` says. */
-export function PanelRow({ variant = "full", className, children }: { variant?: PanelRowVariant; className?: string; children: ReactNode }) {
-  return <div className={cn("grid items-stretch gap-[var(--page-gut)]", VARIANT_CLASS[variant], className)}>{children}</div>;
+export function PanelRow({ variant = "full", align = "stretch", className, children }: { variant?: PanelRowVariant; align?: "stretch" | "start"; className?: string; children: ReactNode }) {
+  return <div className={cn("grid gap-[var(--page-gut)]", align === "start" ? "items-start" : "items-stretch", VARIANT_CLASS[variant], className)}>{children}</div>;
 }
 
 /**
