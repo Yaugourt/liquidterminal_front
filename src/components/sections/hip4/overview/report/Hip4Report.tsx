@@ -22,9 +22,9 @@ const NARROW = 520;
 const chapterNote = (text: string, sources: readonly number[]) => `${text} Source${sources.length > 1 ? "s" : ""} ${sources.join(" and ")}.`.trim();
 
 /** A value and, under it, its secondary value: the two-line cell a narrow table uses instead of a further column. */
-function TwoLine({ main, sub, title }: { main: ReactNode; sub?: ReactNode; title?: string }) {
+function TwoLine({ main, sub, title, end = false }: { main: ReactNode; sub?: ReactNode; title?: string; end?: boolean }) {
   return (
-    <span className="flex min-w-0 flex-col" title={title}>
+    <span className={end ? "flex min-w-0 flex-col items-end" : "flex min-w-0 flex-col"} title={title}>
       <span className="truncate leading-[18px]">{main}</span>
       {sub !== undefined && sub !== null && <span className="truncate text-[12px] leading-4 text-text-secondary">{sub}</span>}
     </span>
@@ -60,7 +60,7 @@ function MarketsTable({ rows, kind, readAt }: { rows: readonly Hip4MarketRow[]; 
               need: 112,
               fold: 0,
               numeric: true,
-              cell: (row) => <TwoLine main={kind === "contracts" ? contractsCell(row) : collateralCell(row)} sub={kind === "contracts" ? (row.collateralUsdc === null ? undefined : `${collateralText(row.collateralUsdc)} USDC`) : row.contracts24h === null ? undefined : `${contractsText(row.contracts24h)} contracts`} />,
+              cell: (row) => <TwoLine end main={kind === "contracts" ? contractsCell(row) : collateralCell(row)} sub={kind === "contracts" ? (row.collateralUsdc === null ? undefined : `${collateralText(row.collateralUsdc)} USDC`) : row.contracts24h === null ? undefined : `${contractsText(row.contracts24h)} contracts`} />,
             },
           ]
       : kind === "closing"
@@ -110,7 +110,7 @@ function GroupsTable({ rows, view }: { rows: readonly GroupRow[]; view: "categor
       ? [
           { id: "name", header: view === "category" ? "Category" : "Deployer", width: track(120, true), need: 120, fold: 0, cell: (row) => <TwoLine main={name(row)} sub={row.note ?? undefined} /> },
           anyContracts
-            ? { id: "contracts", header: "Contracts, 24h", width: track(132), need: 132, fold: 0, numeric: true, cell: (row) => <TwoLine main={contracts(row)} sub={`${formatCount(row.marketsOpen)} ${row.marketsOpen === 1 ? "market" : "markets"}${row.shareOfContracts === null ? "" : ` · ${pctText(row.shareOfContracts)}`}`} /> }
+            ? { id: "contracts", header: "Contracts, 24h", width: track(132), need: 132, fold: 0, numeric: true, cell: (row) => <TwoLine end main={contracts(row)} sub={`${formatCount(row.marketsOpen)} ${row.marketsOpen === 1 ? "market" : "markets"}${row.shareOfContracts === null ? "" : ` · ${pctText(row.shareOfContracts)}`}`} /> }
             : { id: "markets", header: "Markets", width: track(68), need: 68, fold: 0, numeric: true, cell: (row) => formatCount(row.marketsOpen) },
         ]
       : [
