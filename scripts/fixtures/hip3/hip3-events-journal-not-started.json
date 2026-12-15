@@ -1,0 +1,26 @@
+{
+  "success": true,
+  "data": {
+    "updatedAt": 1796625270000,
+    "query": {
+      "dex": null,
+      "kind": null
+    },
+    "events": {
+      "status": "partial",
+      "readAt": 1796625270000,
+      "source": [
+        "liquidterminal"
+      ],
+      "reasons": [
+        "HIP3_EVENTS_NOT_STARTED"
+      ],
+      "data": {
+        "since": null,
+        "lookedAt": null,
+        "matching": 0,
+        "rows": []
+      }
+    }
+  }
+}

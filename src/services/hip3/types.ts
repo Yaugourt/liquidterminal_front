@@ -210,7 +210,7 @@ const historySeriesShape = {
 const historySeriesSchema = z.object(historySeriesShape);
 export type Hip3HistorySeries = z.infer<typeof historySeriesSchema>;
 
-const historyDexSeriesSchema = z.object({
+export const historyDexSeriesSchema = z.object({
   ...historySeriesShape,
   dex: z.string(),
   status: z.nullable(z.enum(["active", "halted"])),

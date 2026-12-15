@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo } from "react";
 import { DataTable, type DataTableColumn } from "@/components/socle/DataTable";
 import { Figure, Figures } from "@/components/socle/Figure";
@@ -14,6 +15,7 @@ import { CardValue, PhoneCard, PhoneCards } from "../../../perpetuals/shared/che
 import { NoData } from "../../../perpetuals/shared/checkup/NoData";
 import { useIsPhone } from "../../../perpetuals/shared/checkup/PhoneFold";
 import { useBlockPanel } from "../../../perpetuals/shared/useBlockPanel";
+import { dexPath } from "../../dex/model";
 import { DexSwatch } from "../../shared/DexSwatch";
 import { hip3Door } from "../../shared/doors";
 import { collateralText, pctText } from "../../shared/labels";
@@ -25,13 +27,13 @@ const pick = (answer: Hip3Overview) => settle(answer.byDex, DEX_ROUTINE);
 const EXPECTED = ["hyperliquid", "hypedexer"] as const;
 const isEmpty = (data: { rows: readonly Hip3ByDexRow[] }) => activeRows(data.rows).length === 0;
 
-/** A DEX in a row: its colour (the one of the history), then its code, with its full name in the tooltip. */
+/** A DEX in a row: its colour (the one of the history), then its code, with its full name in the tooltip; a link to the page of the DEX. */
 function DexName({ row, palette }: { row: Hip3ByDexRow; palette: DexPalette }) {
   return (
-    <span className="inline-flex min-w-0 items-center gap-2" title={dexTitle(row)}>
+    <Link href={dexPath(row.dex)} className="focus-ring group/dx inline-flex min-w-0 items-center gap-2 rounded-[2px] text-inherit" title={dexTitle(row)}>
       <DexSwatch className={palette.of(row.dex).swatch} />
-      <span className="mono truncate">{row.dex}</span>
-    </span>
+      <span className="mono truncate group-hover/dx:underline group-hover/dx:decoration-text-tertiary group-hover/dx:underline-offset-[3px]">{row.dex}</span>
+    </Link>
   );
 }
 
