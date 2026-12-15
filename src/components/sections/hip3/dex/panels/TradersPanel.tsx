@@ -98,6 +98,7 @@ export function TradersPanel({ dex, onLine }: { dex: string; onLine?: (isLine: b
   const first = rows[0];
   const notes = [
     "Rolling window set by the provider, not all time",
+    ...(rows.some((row) => row.feesUsd < 0) ? ["A negative fee is a rebate larger than the fees paid"] : []),
     ...(rows.some((row) => row.zeroAddress) ? ["The null address is not a wallet"] : []),
     ...(data && data.unreadRows > 0 ? [`${formatCount(data.unreadRows)} ${data.unreadRows === 1 ? "row" : "rows"} could not be read`] : []),
   ];
