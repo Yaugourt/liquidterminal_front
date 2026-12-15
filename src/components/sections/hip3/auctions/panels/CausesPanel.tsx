@@ -3,9 +3,10 @@
 import { useMemo } from "react";
 import { Figure, Figures } from "@/components/socle/Figure";
 import { Panel } from "@/components/socle/Panel";
-import { RankBar } from "@/components/socle/RankBar";
+import { BarCell, RankBar } from "@/components/socle/RankBar";
 import { formatCount } from "@/lib/formatters/numberFormatting";
 import type { Hip3AuctionWindow, Hip3Auctions } from "@/services/hip3";
+import { useIsPhone } from "../../../perpetuals/shared/checkup/PhoneFold";
 import { StatusLine } from "../../../perpetuals/shared/checkup/StatusLine";
 import { useBlockPanel } from "../../../perpetuals/shared/useBlockPanel";
 import { pctText } from "../../shared/labels";
@@ -22,6 +23,7 @@ const EXPECTED = ["liquidterminal"] as const;
  * registrations by DEX. The share of attempts that failed is shown only when the registrations of the same window are read.
  */
 export function CausesPanel({ read, window, onWindow }: { read: Hip3AuctionsRead; window: Hip3AuctionWindow; onWindow: (window: Hip3AuctionWindow) => void }) {
+  const phone = useIsPhone();
   const state = useBlockPanel(read, pick, { expected: EXPECTED });
   const data = read.data?.causes.data ?? null;
   const registered = read.data?.byDex.data?.total ?? null;
@@ -60,22 +62,41 @@ export function CausesPanel({ read, window, onWindow }: { read: Hip3AuctionsRead
       reserveHeight={260}
       {...state}
     >
-      <RankBar
-        caption={`Failed attempts by cause, ${windowWords(window)}`}
-        head={["Cause", "", "Attempts", "Share"]}
-        rows={rows.map((row) => ({
-          id: row.cause,
-          label: (
-            <span className="inline-flex min-w-0 items-center">
-              <span className="truncate">{causeText(row.cause)}</span>
-              <em className="ml-1.5 shrink-0 rounded-[3px] border border-border-subtle px-1 font-sans text-[12px] not-italic leading-4 text-text-secondary">{groupText(row.group)}</em>
-            </span>
-          ),
-          segments: [{ value: row.count, tone: "hip3" as const }],
-          value: formatCount(row.count),
-          share: row.share === null ? undefined : pctText(row.share),
-        }))}
-      />
+      {phone ? (
+        // A cause is a sentence: on a phone it takes the whole line, and its bar, count and share sit under it.
+        <ul aria-label={`Failed attempts by cause, ${windowWords(window)}`} className="-mt-1">
+          {rows.map((row) => (
+            <li key={row.cause} className="border-t border-border-subtle py-2 first:border-t-0">
+              <div className="flex flex-wrap items-center gap-x-1.5 text-[14px] leading-5">
+                <span>{causeText(row.cause)}</span>
+                <em className="shrink-0 rounded-[3px] border border-border-subtle px-1 font-sans text-[12px] not-italic leading-4 text-text-secondary">{groupText(row.group)}</em>
+              </div>
+              <div className="mt-1 grid grid-cols-[minmax(56px,1fr)_auto_44px] items-center gap-x-2">
+                <BarCell segments={[{ value: row.count, tone: "hip3" }]} max={rows[0]?.count ?? 1} />
+                <span className="mono text-[14px]">{formatCount(row.count)}</span>
+                <span className="mono text-right text-[12px] text-text-secondary">{row.share === null ? "" : pctText(row.share)}</span>
+              </div>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <RankBar
+          caption={`Failed attempts by cause, ${windowWords(window)}`}
+          head={["Cause", "", "Attempts", "Share"]}
+          rows={rows.map((row) => ({
+            id: row.cause,
+            label: (
+              <span className="inline-flex min-w-0 items-center">
+                <span className="truncate">{causeText(row.cause)}</span>
+                <em className="ml-1.5 shrink-0 rounded-[3px] border border-border-subtle px-1 font-sans text-[12px] not-italic leading-4 text-text-secondary">{groupText(row.group)}</em>
+              </span>
+            ),
+            segments: [{ value: row.count, tone: "hip3" as const }],
+            value: formatCount(row.count),
+            share: row.share === null ? undefined : pctText(row.share),
+          }))}
+        />
+      )}
     </Panel>
   );
 }

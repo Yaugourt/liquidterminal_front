@@ -57,7 +57,7 @@ export function ChartPanel({ read }: { read: Hip3AuctionsRead }) {
   const wasOpen = slots.some((slot) => slot.status === "open");
   const shown = Math.min(CHART_SLOTS, held);
   const behind = answer?.history.reasons.includes("HIP3_AUCTION_HISTORY_BEHIND") ?? false;
-  const claim = stats.medianClearedHype !== null ? `Of the last ${formatCount(stats.closed + stats.expired)} deploy auctions, ${formatCount(stats.closed)} found a taker; the median price that cleared is ${hypeFigure(stats.medianClearedHype)} HYPE.` : undefined;
+  const claim = stats.medianClearedHype !== null ? `${formatCount(stats.closed)} of the last ${formatCount(stats.closed + stats.expired)} auctions found a taker, at ${hypeFigure(stats.medianClearedHype)} HYPE at the median.` : undefined;
 
   return (
     <Panel

@@ -100,7 +100,7 @@ export function buildAuctionsReport(data: Hip3Auctions): AuctionsReportModel {
     deck: "What it costs to launch a market on HIP-3 now, how the last auctions fell and where they were taken, who registered, and what went wrong.",
     chapters,
     method: [
-      "The auction state is Hyperliquid's, the past auctions are HypeDexer's and the registrations are the service's own record of the deploy feed; each is dated in the sources. The price of the slot in progress is the price at the time of the read, not a live price. A slot clears at the price shown; one that ends with no taker is followed by a slot that starts at the floor.",
+      "The auction state is Hyperliquid's, the past auctions are HypeDexer's and the registrations are the service's own record of the deploy feed; each is dated in the sources. A slot clears at the price shown; one that ends with no taker is followed by a slot that starts at the floor.",
       "The time a taker came is worked out from the price on the straight fall of the slot, so it is an estimate; the price is the source's. The winner of an auction is given for only some of the cleared slots, and the page never pairs an auction with a registration. Gas is the size of the figure the feed gives, in HYPE, never added up.",
       "Not shown: the gas of each registration over time and where it goes, because the service has no series of it and the feed does not say.",
     ],

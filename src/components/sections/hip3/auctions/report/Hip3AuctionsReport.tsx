@@ -19,7 +19,7 @@ import { FLOOR_HYPE, REASON, causeText, groupText, hypeFigure, windowWords } fro
 import { chartSlots, nowView, oldestReadAt } from "../model";
 import { buildAuctionsReport, type AuctionsChapter } from "./model";
 
-const chapterNote = (text: string, sources: readonly number[]) => `${text} Source${sources.length > 1 ? "s" : ""} ${sources.join(" and ")}.`;
+const chapterNote = (text: string, sources: readonly number[]) => `${text} Source${sources.length > 1 ? "s" : ""} ${sources.join(" and ")}.`.trim();
 /** `6 Dec 06:00`: the day and the time of an instant; the header of the column says UTC. */
 const stamp = (ms: number) => `${formatUtcDay(ms)} ${formatUtcClock(ms)}`;
 const nameOf = (market: string) => market.slice(market.indexOf(":") + 1);
@@ -147,7 +147,7 @@ export function Hip3AuctionsReport({ data, onRetry }: { data: Hip3Auctions; onRe
         return {
           label: label("table"),
           caption: "The deploy auction at the read",
-          note: chapterNote(`The price is the one at the read, not a live price. Floor: the rule of the auction.${now.line !== null ? ` ${now.line}` : ""}`, [auctionSource()]),
+          note: chapterNote(`Floor: the rule of the auction.${now.line !== null ? ` ${now.line}` : ""}`, [auctionSource()]),
           figure: <DataTable caption="The deploy auction at the read" columns={columns} rows={lines} rowId={(row) => row.id} rowHeight={30} />,
         };
       }
@@ -157,7 +157,7 @@ export function Hip3AuctionsReport({ data, onRetry }: { data: Hip3Auctions; onRe
         return {
           label: label("table"),
           caption: `The last ${formatCount(rows.length)} auctions, the latest first`,
-          note: chapterNote("Taken after: worked out from the price on the straight fall; a dash means no fall to measure or no taker. A winner or a market is given for only some of the cleared auctions.", [historySource()]),
+          note: chapterNote("Taken after: worked out from the price on the straight fall; a dash means no fall to measure or no taker.", [historySource()]),
           figure: <PastTable rows={rows} />,
         };
       }
@@ -171,7 +171,7 @@ export function Hip3AuctionsReport({ data, onRetry }: { data: Hip3Auctions; onRe
         return {
           label: label("table"),
           caption: `Registered markets by DEX, ${windowWords(byDex.window)}`,
-          note: chapterNote("A registration is the purchase of a market slot on a DEX.", [registrationsSource()]),
+          note: chapterNote(byDex.rows.some((row) => row.dex === null) ? "No DEX named: the market name does not carry its DEX." : "", [registrationsSource()]),
           figure: <DataTable caption="Registered markets by DEX" columns={columns} rows={byDex.rows} rowId={(row) => row.dex ?? "none"} rowHeight={30} />,
         };
       }
@@ -190,7 +190,7 @@ export function Hip3AuctionsReport({ data, onRetry }: { data: Hip3Auctions; onRe
         };
       }
       case "latest":
-        return { label: label("table"), caption: "The latest registered markets", note: chapterNote("Registered markets only, the latest first. Gas: the size of the figure the feed gives.", [latestSource()]), figure: <LatestTable rows={latest} /> };
+        return { label: label("table"), caption: "The latest registered markets", note: chapterNote("Registered markets only, the latest first.", [latestSource()]), figure: <LatestTable rows={latest} /> };
     }
   };
 

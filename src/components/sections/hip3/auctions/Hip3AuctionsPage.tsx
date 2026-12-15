@@ -156,7 +156,8 @@ function Hip3AuctionsBody() {
               {causesNode}
             </PanelRow>
           )}
-          {alone(<WhenVisible height={REGISTRATIONS_HEIGHT}>{registrationsNode}</WhenVisible>, false)}
+          {/* Until the answer is held the panels above are short, so the place would be near the screen: it waits for them. */}
+          {alone(data === null ? <div aria-hidden style={{ minHeight: REGISTRATIONS_HEIGHT }} /> : <WhenVisible height={REGISTRATIONS_HEIGHT}>{registrationsNode}</WhenVisible>, false)}
         </>
       )}
     </>

@@ -32,7 +32,7 @@ const MIN_LABEL_GAP = 64;
  * walk the slots. Drawn at the real pixel size of its box.
  * To move into the kit.
  */
-export function AuctionChart({ slots, label, tip, height = 224 }: AuctionChartProps) {
+export function AuctionChart({ slots, label, tip, height = 208 }: AuctionChartProps) {
   const [boxRef, width] = useMeasuredWidth<HTMLDivElement>();
   const [anchor, setAnchor] = useState<(TipAnchor & { index: number }) | null>(null);
 
@@ -85,6 +85,7 @@ export function AuctionChart({ slots, label, tip, height = 224 }: AuctionChartPr
           {ticks.map((tick) => (
             <line key={tick} x1={gutter} x2={width} y1={y(tick)} y2={y(tick)} className={tick === FLOOR_HYPE ? "stroke-border-strong" : "stroke-border-subtle"} strokeWidth={1} />
           ))}
+          <rect data-plot x={gutter} y={TOP} width={Math.max(0, width - gutter)} height={plot} fill="none" pointerEvents="none" />
           {anchor && <rect x={x(slots[anchor.index].startsAt)} y={TOP} width={Math.max(1, x(slots[anchor.index].endsAt) - x(slots[anchor.index].startsAt))} height={plot} className="fill-text-primary" fillOpacity={0.06} />}
           {slots.map((slot) => {
             const x0 = x(slot.startsAt);
