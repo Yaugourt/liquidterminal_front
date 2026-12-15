@@ -49,7 +49,8 @@ interface RibbonCellProps {
 
 /** A cell of the ribbon: label (the door), head figure, split bar, and the lines of its parts. */
 export function RibbonCell({ label, href, value, split, lines }: RibbonCellProps) {
-  const labelClass = "inline-flex items-center gap-1 whitespace-nowrap text-[12px] leading-4 text-text-secondary";
+  // A label that is too long for its cell (a window written on it) goes onto a second line, never past the cell.
+  const labelClass = "inline-flex max-w-full items-center gap-1 text-[12px] leading-4 text-text-secondary [text-wrap:balance]";
   return (
     <div className="min-w-0 px-[var(--pin)] pb-5 pt-3 max-[1180px]:px-4">
       {href ? (
@@ -67,7 +68,7 @@ export function RibbonCell({ label, href, value, split, lines }: RibbonCellProps
       </b>
       {split ? <SplitBar parts={split} /> : <span aria-hidden className="block h-1.5" />}
       {lines && lines.length > 0 && (
-        <div className="mt-3 grid grid-cols-[max-content_max-content_max-content] gap-x-3 whitespace-nowrap text-[12px] leading-5 text-text-secondary">
+        <div className="mt-3 grid grid-cols-[minmax(0,max-content)_max-content_max-content] gap-x-3 text-[12px] leading-5 text-text-secondary">
           {lines.map((line) => (
             <LineRow key={line.label} line={line} />
           ))}
@@ -80,9 +81,10 @@ export function RibbonCell({ label, href, value, split, lines }: RibbonCellProps
 function LineRow({ line }: { line: RibbonLine }) {
   return (
     <>
-      <span>{line.label}</span>
-      <i className="mono justify-self-end rounded-[2px] not-italic text-text-primary">{line.value}</i>
-      <em className="mono justify-self-end not-italic">{line.share}</em>
+      {/* The label is the one part that may wrap, so a narrow cell never pushes a figure past its edge. */}
+      <span className="min-w-0">{line.label}</span>
+      <i className="mono justify-self-end whitespace-nowrap rounded-[2px] not-italic text-text-primary">{line.value}</i>
+      <em className="mono justify-self-end whitespace-nowrap not-italic">{line.share}</em>
     </>
   );
 }

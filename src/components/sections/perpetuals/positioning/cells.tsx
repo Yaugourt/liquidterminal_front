@@ -6,8 +6,8 @@ import { marketHref, marketText } from "../shared/labels";
 import { Wallet } from "../shared/Wallet";
 
 /** The small label of a wallet that is in the cohort of the last reading. */
-export function CohortTag() {
-  return <span className="inline-flex items-center whitespace-nowrap rounded-[3px] border border-brand/35 bg-brand/10 px-1.5 font-sans text-[12px] font-medium leading-4 text-text-primary">Cohort</span>;
+export function CohortTag({ className }: { className?: string } = {}) {
+  return <span className={`${className ?? ""} inline-flex items-center whitespace-nowrap rounded-[3px] border border-brand/35 bg-brand/10 px-1.5 font-sans text-[12px] font-medium leading-4 text-text-primary`}>Cohort</span>;
 }
 
 /** A ranked wallet: its address with the door to the tracker, and the Cohort label when it is one of the top traders the page follows. */
@@ -15,7 +15,8 @@ export function RankedWallet({ address, inCohort }: { address: string; inCohort:
   return (
     <span className="inline-flex items-center gap-2">
       <Wallet address={address} />
-      {inCohort === true && <CohortTag />}
+      {/* On a phone the tag is a line of the row's fold (the "cohort" column), so the wallet cell stays narrow. */}
+      {inCohort === true && <CohortTag className="max-[760px]:!hidden" />}
     </span>
   );
 }

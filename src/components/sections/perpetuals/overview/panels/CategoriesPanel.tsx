@@ -9,7 +9,7 @@ import { TipFigure, TipLine, TipTitle } from "@/components/socle/RowTip";
 import type { SourceId } from "@/components/socle/sources";
 import { formatCount, formatPct, formatShare, formatUsdFigure } from "@/lib/formatters/numberFormatting";
 import type { CategoriesBlock, CategorySummary, PerpsOverview } from "@/services/perps";
-import { categoryLabel, doorToTab } from "../../shared/labels";
+import { categoryLabel, doorToTab, hasOtherCategory, OTHER_CATEGORY_NOTE } from "../../shared/labels";
 import { useBlockPanel } from "../../shared/useBlockPanel";
 import type { OverviewRead } from "../useBlockPanel";
 
@@ -59,7 +59,7 @@ export function CategoriesPanel({ read }: { read: OverviewRead }) {
           </Figures>
         )
       }
-      legend={<Legend items={[{ label: "Native", tone: "native" }, { label: "HIP-3", tone: "hip3" }]} />}
+      legend={<Legend items={[{ label: "Native", tone: "native" }, { label: "HIP-3", tone: "hip3" }, ...(categories && hasOtherCategory(categories.list) ? [{ label: OTHER_CATEGORY_NOTE }] : [])]} />}
       door={doorToTab("Markets")}
       skeletonSize={8}
       {...state}

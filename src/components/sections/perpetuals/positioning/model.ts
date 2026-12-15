@@ -73,8 +73,8 @@ export function cohortNoun(cohort: PositioningCohort | null): string {
 /** How the cohort is picked, from its definition: "the first 50 by 24h volume, then the best 24h results, up to 80 wallets". */
 export function cohortRule(cohort: PositioningCohort | null): string {
   if (!cohort) return "the largest 24h volumes, then the best 24h results";
-  const { cap, byVolume } = cohort.definition;
-  return `the first ${byVolume} by 24h volume, then the best 24h results, up to ${cap} wallets`;
+  const { cap, byVolume, nativeOnly } = cohort.definition;
+  return `the first ${byVolume} by 24h volume, then the best 24h results, up to ${cap} wallets${nativeOnly ? ", leaving out a wallet with no 24h volume on the native markets" : ""}`;
 }
 
 /* ------------------------------------------------------------------ */
@@ -431,4 +431,10 @@ export const coinNotCovered = (reasons: readonly string[]) => reasons.includes("
 export function oldestRead(answer: PerpsPositioning): number | null {
   const times = [answer.totals, answer.coins, answer.cohort, answer.members, answer.history].flatMap((block) => (block.data !== null && block.readAt !== null ? [block.readAt] : []));
   return times.length === 0 ? null : Math.min(...times);
+}
+
+/** The newest read of the page's blocks, for the top bar's "updated": each panel shows its own read time and says when it is stale. */
+export function newestRead(answer: PerpsPositioning): number | null {
+  const times = [answer.totals, answer.coins, answer.cohort, answer.members, answer.history].flatMap((block) => (block.data !== null && block.readAt !== null ? [block.readAt] : []));
+  return times.length === 0 ? null : Math.max(...times);
 }

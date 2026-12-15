@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { DataTable, type DataTableColumn } from "@/components/socle/DataTable";
-import { DexTag, MarketName } from "@/components/socle/DexTag";
+import { MarketName } from "@/components/socle/DexTag";
 import { Figure, Figures } from "@/components/socle/Figure";
 import { Legend } from "@/components/socle/Legend";
 import { Panel } from "@/components/socle/Panel";
@@ -16,7 +16,7 @@ import type { PerpsOrderFlow, RunningBlockData } from "@/services/perps";
 import { marketHref, marketText } from "../../shared/labels";
 import { Wallet } from "../../shared/Wallet";
 import { ExecutedTag, SideCell } from "../cells";
-import { EXECUTED_WORDS, runningFigures, runningRows, SIDE_WORDS, timeCell, type RunningRow } from "../model";
+import { EXECUTED_TAG, EXECUTED_WORDS, runningFigures, runningRows, SIDE_WORDS, timeCell, type RunningRow } from "../model";
 import { useOrderFlowPanel, type OrderFlowRead } from "../useOrderFlowPanel";
 
 const pick = (answer: PerpsOrderFlow) => answer.running;
@@ -45,7 +45,12 @@ export function RunningPanel({ read }: { read: OrderFlowRead }) {
   const [side, setSide] = useState<SideFilter>("all");
   const [query, setQuery] = useState("");
   const facts = useMemo(() => (block ? runningFigures(block) : null), [block]);
-  const all = useMemo(() => (block ? runningRows(block, nowMs) : []), [block, nowMs]);
+  // A perpetuals list: the spot orders are counted apart in the legend, never listed among the markets.
+  const all = useMemo(() => (block ? runningRows(block, nowMs).filter((row) => row.isPerp) : []), [block, nowMs]);
+  // When every row's amounts are of one kind (all estimates, say), the headings say it once instead of every cell;
+  // otherwise one tag per row, after Left, speaks for both amounts of the row (they are known the same way).
+  const sharedKind = all.length > 0 && all.every((row) => row.kind === all[0].kind) ? all[0].kind : null;
+  const headTag = sharedKind !== null && EXECUTED_TAG[sharedKind] !== null ? `, ${EXECUTED_TAG[sharedKind]}` : "";
   const rows = useMemo(() => {
     const needle = query.trim().toLowerCase();
     return all.filter((row) => (side === "all" || row.side === side) && (needle === "" || marketText(row.market).toLowerCase().includes(needle)));
@@ -58,15 +63,7 @@ export function RunningPanel({ read }: { read: OrderFlowRead }) {
         header: "Market",
         width: "minmax(88px,max-content)",
         sortValue: (row) => marketText(row.market),
-        cell: (row) =>
-          row.isPerp ? (
-            <MarketName id={row.market} href={marketHref(row.market)} />
-          ) : (
-            <span className="inline-flex items-center">
-              <span className="truncate">{row.market}</span>
-              <DexTag>spot</DexTag>
-            </span>
-          ),
+        cell: (row) => <MarketName id={row.market} href={marketHref(row.market)} />,
       },
       { id: "side", header: "Side", width: "auto", sortValue: (row) => row.side, cell: (row) => <SideCell side={row.side} /> },
       { id: "ordered", header: "Ordered", width: "auto", numeric: true, sortValue: (row) => row.orderedUsd, cell: (row) => formatUsdFigure(row.orderedUsd) },
@@ -88,21 +85,15 @@ export function RunningPanel({ read }: { read: OrderFlowRead }) {
       },
       {
         id: "executed",
-        header: "Executed",
+        header: `Executed${headTag}`,
         width: "auto",
         numeric: true,
         sortValue: (row) => row.executedUsd,
-        cell: (row) =>
-          row.executedUsd === null ? null : (
-            <>
-              {formatUsdFigure(row.executedUsd)}
-              <ExecutedTag kind={row.kind} />
-            </>
-          ),
+        cell: (row) => formatUsdFigure(row.executedUsd),
       },
       {
         id: "left",
-        header: "Left",
+        header: `Left${headTag}`,
         width: "auto",
         numeric: true,
         sortValue: (row) => row.leftUsd,
@@ -110,7 +101,7 @@ export function RunningPanel({ read }: { read: OrderFlowRead }) {
           row.leftUsd === null ? null : (
             <>
               {formatUsdFigure(row.leftUsd)}
-              <ExecutedTag kind={row.kind} />
+              {sharedKind === null && <ExecutedTag kind={row.kind} />}
             </>
           ),
       },
@@ -118,7 +109,7 @@ export function RunningPanel({ read }: { read: OrderFlowRead }) {
       { id: "ends", header: "Ends in", width: "auto", numeric: true, sortValue: (row) => row.endsInMs, firstDirection: "asc", cell: (row) => formatDuration(row.endsInMs / 1000) },
       { id: "wallet", header: "Wallet", width: "max-content", captureHide: true, cell: (row) => <Wallet address={row.user} /> },
     ];
-  }, [all]);
+  }, [all, headTag, sharedKind]);
   const lead = all.find((row) => row.leftUsd !== null);
 
   return (
@@ -153,7 +144,7 @@ export function RunningPanel({ read }: { read: OrderFlowRead }) {
         facts && (
           <>
             <Legend items={[{ label: "Executed", tone: "native" }, { label: "Left", tone: "muted" }]} />
-            <Legend items={[{ label: `Largest ${formatCount(facts.listed)} by what is left` }]} />
+            <Legend items={[{ label: `Largest ${formatCount(all.length)} perpetual orders by what is left` }]} />
             {facts.estimated && <Legend items={[{ label: "est.: size at the mid times the share of the time elapsed" }]} />}
             {facts.spotOrders > 0 && <Legend items={[{ label: `${formatCount(facts.spotOrders)} spot orders not counted, no mid price` }]} />}
             {!facts.complete && <Legend items={[{ label: "Older orders not read" }]} />}
@@ -165,7 +156,7 @@ export function RunningPanel({ read }: { read: OrderFlowRead }) {
       {...state}
     >
       {block && (
-        <DataTable
+        <DataTable phoneColumns={["market", "left", "ends"]}
           caption="The running TWAP orders with the most left to execute"
           columns={columns}
           rows={rows}

@@ -86,7 +86,7 @@ export function HistoryPanel({ read, ribbon, selection, onSelect }: { read: Hist
       {...state}
       status={warming ? "empty" : state.status}
     >
-      {figures && <HistoryChart figures={figures} hours={hours} subject={subject} />}
+      {figures && <HistoryChart figures={figures} hours={hours} subject={subject} fill />}
     </Panel>
   );
 }

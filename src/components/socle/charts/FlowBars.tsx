@@ -68,10 +68,10 @@ export function FlowBars({ rows, caption, name, tip, rowHeight = 28 }: FlowBarsP
                 {name(row)}
               </span>
               <span role="cell" {...handlers} className={cn(cell, "justify-end group-hover/row:bg-surface-2")}>
-                <i aria-hidden style={{ width: `${Math.max(0.3, (row.sold / max) * 100).toFixed(1)}%` }} className="socle-grow-x socle-grow-x--right block h-2 min-w-px rounded-[1px] bg-down" />
+                {row.sold > 0 && <i aria-hidden style={{ width: `${Math.max(0.3, (row.sold / max) * 100).toFixed(1)}%` }} className="socle-grow-x socle-grow-x--right block h-2 min-w-px rounded-[1px] bg-down" />}
               </span>
               <span role="cell" {...handlers} className={cn(cell, "border-l border-l-border-strong group-hover/row:bg-surface-2")}>
-                <i aria-hidden style={{ width: `${Math.max(0.3, (row.bought / max) * 100).toFixed(1)}%` }} className="socle-grow-x block h-2 min-w-px rounded-[1px] bg-up" />
+                {row.bought > 0 && <i aria-hidden style={{ width: `${Math.max(0.3, (row.bought / max) * 100).toFixed(1)}%` }} className="socle-grow-x block h-2 min-w-px rounded-[1px] bg-up" />}
               </span>
               <span role="cell" {...handlers} className={cn(cell, "mono justify-end whitespace-nowrap group-hover/row:bg-surface-2", net >= 0 ? "text-up" : "text-down")}>
                 {formatUsdFigure(net, { signed: true })}

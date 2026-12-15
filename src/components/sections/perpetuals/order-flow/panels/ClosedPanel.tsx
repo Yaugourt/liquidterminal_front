@@ -79,7 +79,7 @@ export function ClosedPanel({ read }: { read: OrderFlowRead }) {
       reserveHeight={420}
       {...shown}
     >
-      {facts && <DataTable caption={`Markets with the most closed trades, ${closedWords(window)}`} columns={columns} rows={facts.markets} rowId={(row) => row.coin} rowHeight={32} defaultSort={{ column: "trades", direction: "desc" }} captureRows={8} emptyLabel="No market" />}
+      {facts && <DataTable phoneColumns={["market", "volume", "result"]} caption={`Markets with the most closed trades, ${closedWords(window)}`} columns={columns} rows={facts.markets} rowId={(row) => row.coin} rowHeight={32} defaultSort={{ column: "trades", direction: "desc" }} captureRows={8} emptyLabel="No market" />}
     </Panel>
   );
 }

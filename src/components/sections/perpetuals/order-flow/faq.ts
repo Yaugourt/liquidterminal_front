@@ -15,12 +15,12 @@ export const ORDER_FLOW_FAQ: readonly FaqEntry[] = [
     a: "A trade whose size, in dollars, is at or above a floor you choose: 100,000, 500,000 or 1,000,000. We keep the large trades from the moment our service started reading them, so right after a start the page holds only a few minutes of a 24 hour window. Every count and sum of large trades is of the trades held, never of the whole window, and the label says since when (for example since 11:02 UTC). It says whole 24h only when the trades are held for the whole window.",
   },
   {
-    q: "Who is the taker, and why can it be empty?",
-    a: "The taker is the side that took liquidity from the book: a taker buy lifts an offer, a taker sell hits a bid. The exchange flags the taker on the fill when it can; otherwise we take the fill that paid the higher fee rate, which the tip says. When neither tells, the cell is empty, and the trade is in neither the buys nor the sells. We never guess a side. A trade that is a liquidation is counted in the liquidations and not in the buys or the sells, so the three groups never overlap.",
+    q: "Who is the taker, and why can it be a dash?",
+    a: "The taker is the side that took liquidity from the book: a taker buy lifts an offer, a taker sell hits a bid. The exchange flags the taker on the fill when it can; otherwise we take the fill that paid the higher fee rate, which the tip says. When neither tells, the cell shows a dash, and the trade is in neither the buys nor the sells. We never guess a side. A trade that is a liquidation is counted in the liquidations and not in the buys or the sells, so the three groups never overlap.",
   },
   {
     q: "Why can the Liquidation tag be missing?",
-    a: "The tag marks a trade the exchange flags as a liquidation. When the exchange does not say, the marker is unknown, not no: the cell is empty and the figures say how many trades are not known.",
+    a: "The tag marks a trade the exchange flags as a liquidation. When the exchange does not say, the marker is unknown, not no: the cell shows a dash and the figures say how many trades are not known.",
   },
   {
     q: "Are buys good and sells bad?",
@@ -31,11 +31,7 @@ export const ORDER_FLOW_FAQ: readonly FaqEntry[] = [
     a: "Round trips traders closed (a position taken and closed), counted by the data provider over 24 hours and over all time, whatever their size. The result is the net of the closed trades before fees, which are given beside it. They are not the large trades above: this is the whole market.",
   },
   {
-    q: "Why is the daily result empty?",
-    a: "The realized result by day is read only when it is switched on in our service, because it is heavy to compute. While it is off, the panel says so and shows nothing else: it is a setting, not a failure, and there is nothing to retry.",
-  },
-  {
-    q: "Why is an address a link, and why can a cell be empty?",
-    a: "An address opens in the wallet tracker, which shows any wallet. A cell is empty when the figure does not exist, for example the taker of a trade that does not say, or the executed amount of a spot order, which has no mid price; it is never filled with a zero.",
+    q: "Why is an address a link, and why can a cell show a dash?",
+    a: "An address opens in the wallet tracker, which shows any wallet. A cell shows a dash when the figure does not exist, for example the taker of a trade that does not say; its tip gives the reason, and it is never filled with a zero.",
   },
 ];

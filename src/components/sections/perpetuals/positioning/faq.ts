@@ -4,7 +4,7 @@ import type { FaqEntry } from "@/components/socle/Faq";
 export const POSITIONING_FAQ: readonly FaqEntry[] = [
   {
     q: "Who are the top traders?",
-    a: "A cohort of wallets that we pick, not a list the exchange publishes. It takes the wallets with the largest 24 hour volume first, then the wallets with the best 24 hour results, until it reaches its cap of 80. A wallet that is on both lists counts once. The cohort is picked again at every reading, so it changes from one hour to the next, and only native perpetuals are read, no HIP-3 market.",
+    a: "A cohort of wallets that we pick, not a list the exchange publishes. It takes the wallets with the largest 24 hour volume first, then the wallets with the best 24 hour results, until it reaches its cap of 80. A wallet that is on both lists counts once, and a wallet that traded nothing on the native markets in 24 hours is left out, since only native positions are read. The cohort is picked again at every reading, so it changes from one hour to the next, and only native perpetuals are read, no HIP-3 market.",
   },
   {
     q: "Is this the positioning of the whole market?",

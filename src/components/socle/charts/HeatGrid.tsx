@@ -175,7 +175,7 @@ export function HeatGrid({ rowCount, columnCount, rowLabel, paint, isEmptyRow, a
 
   return (
     <div data-chart="heat-grid" className={cn("flex w-full min-w-0", className)}>
-      <div className="w-[132px] shrink-0 max-[760px]:w-[104px]">
+      <div className="w-[132px] shrink-0 max-[760px]:w-[128px]">
         <div style={{ height: AXIS_HEIGHT }} aria-hidden />
         <div data-heat-rows style={{ ["--capture-rows" as string]: captureRows, ["--rh" as string]: `${rowHeight}px` }}>
           {Array.from({ length: rowCount }, (_, row) => (

@@ -58,7 +58,7 @@ export interface PanelProps {
   skeleton?: PanelSkeletonKind;
   /** Number of lines of the `rows` placeholder, or cells of the `kpis` one. */
   skeletonSize?: number;
-  /** Height in px of the body when `children` are not rendered yet (the data is not there), so the panel does not jump on arrival. */
+  /** Height in px of the body when `children` are not rendered yet (the data is not there), so the panel does not jump on arrival. An empty panel keeps 120 px at most. */
   reserveHeight?: number;
   className?: string;
 }
@@ -81,6 +81,9 @@ const PanelContext = createContext<PanelContextValue | null>(null);
 export function usePanelContext(): PanelContextValue | null {
   return useContext(PanelContext);
 }
+
+/** Body height of an empty panel: its icon and its one line. */
+const EMPTY_BODY = 120;
 
 const MESSAGE_STATES: ReadonlySet<PanelStatus> = new Set(["loading", "empty", "error"]);
 
@@ -150,8 +153,10 @@ export function Panel({
   const showsData = !covered;
   const context = useMemo<PanelContextValue>(() => ({ id, title, suffix, status, showsData, source, readAt }), [id, title, suffix, status, showsData, source, readAt]);
   const sources = sourceLabels(source);
-  // Without children the body still has a height, or a loading panel would be a head and a foot.
-  const bodyMinHeight = children == null ? (reserveHeight ?? 160) : undefined;
+  // Without children the body still has a height, or a loading panel would be a head and a foot. The reserve is
+  // for the data on its way: an empty panel only holds one short line, so it never keeps more than 120 px.
+  const reserve = reserveHeight ?? 160;
+  const bodyMinHeight = children == null ? (status === "empty" ? Math.min(reserve, EMPTY_BODY) : reserve) : undefined;
 
   return (
     <PanelContext.Provider value={context}>
@@ -163,18 +168,25 @@ export function Panel({
         aria-busy={loading || undefined}
         className={cn("relative flex min-w-0 flex-col rounded-panel bg-surface [--pin:20px] max-[760px]:[--pin:16px]", className)}
       >
-        <header className={cn("flex items-center gap-2 pl-[var(--pin)] pr-4 pt-4 max-[760px]:pb-0 max-[760px]:pl-[var(--pin)] max-[760px]:pr-1 max-[760px]:pt-2", controlWraps && "flex-wrap gap-y-2")}>
-          <h2 id={`${id}-title`} className="mr-auto min-w-0 truncate text-[15px] font-semibold leading-5 tracking-[-0.005em]">
+        {/*
+          The title is never cut to make room: the tools (control, bell, Capture) sit in one group that goes under the
+          title, whole, when the row is too short. On a phone, and under 1360 px for a wide control (`controlWraps`),
+          the group opens up: the bell and Capture stay beside the title and the control takes its own line.
+        */}
+        <header className="flex flex-wrap items-center gap-x-2 gap-y-2 pl-[var(--pin)] pr-4 pt-4 max-[760px]:pb-0 max-[760px]:pr-1 max-[760px]:pt-2">
+          <h2 id={`${id}-title`} className="mr-auto min-w-0 max-w-full shrink-0 truncate text-[15px] font-semibold leading-5 tracking-[-0.005em]">
             {title}
             {suffix && <small className="ml-2 text-[13px] font-normal text-text-secondary">{suffix}</small>}
           </h2>
-          {control && (
-            <div className={cn("shrink-0", controlWraps && "order-3 basis-full max-[760px]:pr-3 min-[1360px]:order-none min-[1360px]:basis-auto", loading && "pointer-events-none opacity-45")} inert={loading}>
-              {control}
-            </div>
-          )}
-          {bell}
-          {capture !== false && <CaptureButton {...capture} />}
+          <div className={cn("ml-auto flex shrink-0 items-center gap-2 max-[760px]:contents", controlWraps && "max-[1359px]:contents")}>
+            {control && (
+              <div className={cn("shrink-0 max-[760px]:order-3 max-[760px]:basis-full max-[760px]:pr-3", controlWraps && "max-[1359px]:order-3 max-[1359px]:basis-full", loading && "pointer-events-none opacity-45")} inert={loading}>
+                {control}
+              </div>
+            )}
+            {bell}
+            {capture !== false && <CaptureButton {...capture} />}
+          </div>
         </header>
 
         {figures && (

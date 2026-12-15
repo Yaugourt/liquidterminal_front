@@ -60,7 +60,7 @@ export function RibbonPanel({ read }: { read: OrderFlowRead }) {
         <Ribbon count={cells}>
           {running && (
             <RibbonCell
-              label="TWAPs running"
+              label="TWAPs running, now"
               value={formatCount(running.orders)}
               split={[
                 { value: running.buys, tone: "native" },
@@ -74,7 +74,7 @@ export function RibbonPanel({ read }: { read: OrderFlowRead }) {
           )}
           {running && (
             <RibbonCell
-              label={running.estimated ? "Left to execute, est." : "Left to execute"}
+              label={running.estimated ? "Left to execute, now, est." : "Left to execute, now"}
               value={formatUsdFigure(running.leftUsd)}
               split={[
                 { value: running.buyLeftUsd, tone: "native" },
@@ -102,15 +102,15 @@ export function RibbonPanel({ read }: { read: OrderFlowRead }) {
           )}
           {large && (
             <RibbonCell
-              label={`Large trades held, ${floorLabel(large.floorUsd)}+`}
+              label={`Large trades ${floorLabel(large.floorUsd)}+, ${large.held?.label ?? "held"}`}
               value={formatUsdFigure(large.volumeUsd)}
               split={[
                 { value: large.takerBuy.usd, tone: "native" },
                 { value: large.takerSell.usd, tone: "muted" },
               ]}
               lines={[
-                { label: "Buys", value: large.takerSeen ? formatUsdFigure(large.takerBuy.usd) : "", share: large.takerSeen ? share(large.takerBuy.usd, takerUsd) : "" },
-                { label: "Sells", value: large.takerSeen ? formatUsdFigure(large.takerSell.usd) : "", share: large.takerSeen ? share(large.takerSell.usd, takerUsd) : "" },
+                { label: "Buys", value: large.takerSeen ? formatUsdFigure(large.takerBuy.usd) : <NoTaker />, share: large.takerSeen ? share(large.takerBuy.usd, takerUsd) : "" },
+                { label: "Sells", value: large.takerSeen ? formatUsdFigure(large.takerSell.usd) : <NoTaker />, share: large.takerSeen ? share(large.takerSell.usd, takerUsd) : "" },
               ]}
             />
           )}
@@ -127,5 +127,15 @@ export function RibbonPanel({ read }: { read: OrderFlowRead }) {
         </Ribbon>
       ) : null}
     </Panel>
+  );
+}
+
+/** A taker side that is not known for these trades: a muted dash that says so, never an empty line or a zero. */
+function NoTaker() {
+  const why = "Taker side not known for these trades";
+  return (
+    <span className="text-text-tertiary" title={why} aria-label={why}>
+      &ndash;
+    </span>
   );
 }

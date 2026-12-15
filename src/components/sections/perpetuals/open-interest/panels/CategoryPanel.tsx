@@ -66,7 +66,7 @@ export function CategoryPanel({ read }: { read: OiRead }) {
       emptyLabel="No category"
       {...state}
     >
-      {figures && <DataTable caption="Open interest by category" columns={columns(max)} rows={figures.rows} rowId={(row) => row.key} rowHeight={32} />}
+      {figures && <DataTable phoneColumns={["category", "oi", "share"]} caption="Open interest by category" columns={columns(max)} rows={figures.rows} rowId={(row) => row.key} rowHeight={32} />}
     </Panel>
   );
 }

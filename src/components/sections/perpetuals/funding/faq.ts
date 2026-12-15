@@ -28,7 +28,7 @@ export const FUNDING_FAQ: readonly FaqEntry[] = [
   },
   {
     q: "Why do some markets have no average?",
-    a: "The averages and the sign changes come from our own hourly table of rates, which does not reach every market yet. A figure needs at least 80% of the hours of its window, and below that it is left empty, never shown as zero. A market with no figure in any window is not listed.",
+    a: "The averages and the sign changes come from our own hourly table of rates, which does not reach every market yet. A figure needs at least 80% of the hours of its window, and below that it is shown as a dash, never shown as zero. A market with no figure in any window is not listed.",
   },
   {
     q: "What are the hourly rates behind the history made of?",

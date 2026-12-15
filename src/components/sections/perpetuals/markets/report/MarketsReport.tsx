@@ -9,7 +9,7 @@ import { ReportChapter, ReportSheet } from "@/components/socle/ReportSheet";
 import { formatCount, formatFundingYearPercent, formatMarketPrice, formatShare, formatUsdAxis, formatUsdFigure } from "@/lib/formatters/numberFormatting";
 import type { MarketRow, MarketsResponse } from "@/services/perps";
 import { AtCapTag, changeCell } from "../../shared/cells";
-import { categoryLabel } from "../../shared/labels";
+import { categoryLabel, hasOtherCategory, OTHER_CATEGORY_NOTE } from "../../shared/labels";
 import { createSourceList, marketColumn, NATIVE_HIP3_LEGEND, nativeHip3, readNote, ReportFigure, ReportRanking, ReportTable } from "../../shared/report-parts";
 import { MOVE_FLOOR_USD, REPORT_MARKETS } from "../model";
 import { oldestOf } from "../useMarketsPanel";
@@ -47,15 +47,15 @@ export function MarketsReport({ data }: { data: MarketsResponse }) {
           { id: "markets", measure: "Tradable markets", total: formatCount(g.markets.total), split: `native ${formatCount(g.markets.native)} · HIP-3 ${formatCount(g.markets.hip3)}` },
           { id: "volume", measure: "Volume, 24 hours", total: usd(g.volume.total), split: `native ${usd(g.volume.native)} · HIP-3 ${usd(g.volume.hip3)}` },
           { id: "oi", measure: "Open interest", total: usd(g.oi.total), split: `native ${usd(g.oi.native)} · HIP-3 ${usd(g.oi.hip3)}` },
-          { id: "active", measure: `Markets with ${floor} of volume or more`, total: formatCount(g.active.atLeast), split: `${formatShare(g.active.atLeast, g.markets.total)} of the markets` },
+          { id: "active", measure: `Markets with ${floor}+ volume`, total: formatCount(g.active.atLeast), split: `${formatShare(g.active.atLeast, g.markets.total)} of the markets` },
         ];
         return {
           label: label("table"),
-          caption: "The size of the list, as the first row of the screen shows it",
+          caption: "Tradable markets, their 24-hour volume and their open interest",
           note: `Tradable markets only: halted and delisted markets are left out. Source ${hl()}.`,
           figure: (
             <ReportTable
-              caption="The size of the list"
+              caption="Tradable markets, volume and open interest"
               rows={rows}
               rowId={(row) => row.id}
               columns={[
@@ -104,24 +104,22 @@ export function MarketsReport({ data }: { data: MarketsResponse }) {
         };
       }
       case "prices": {
-        // One row per list entry: a small answer can put the same market in both lists.
-        const entries = [...mv.gainers.map((row) => ({ key: `gain:${row.id}`, row })), ...mv.losers.map((row) => ({ key: `drop:${row.id}`, row }))];
+        // Gains and drops are two tables, each headed by what it lists, so a rise never reads as part of the drops.
+        const moveColumns = (head: string): DataTableColumn<(typeof mv.gainers)[number]>[] => [
+          { id: "market", header: head, width: "minmax(0,1fr)", cell: (row) => <MarketName id={row.id} /> },
+          { id: "price", header: "Price", width: "minmax(72px,auto)", numeric: true, cell: (row) => formatMarketPrice(row.markPx) },
+          { id: "change", header: "24h", width: "minmax(64px,auto)", numeric: true, cell: (row) => changeCell(row.chg24h) },
+          { id: "volume", header: "Volume", width: "minmax(72px,auto)", numeric: true, cell: (row) => usd(row.volume24hUsd) },
+        ];
         return {
           label: label("table"),
-          caption: `The ${formatCount(mv.gainers.length)} largest gains and drops in 24 hours, markets with ${floor} of volume or more`,
+          caption: `The ${formatCount(mv.gainers.length)} largest gains, then the ${formatCount(mv.losers.length)} largest drops, in 24 hours, markets with ${floor} of volume or more`,
           note: `The 24-hour change compares the mark price with the price 24 hours earlier. Source ${hl()}.`,
           figure: (
-            <ReportTable
-              caption="Largest gains and drops"
-              rows={entries}
-              rowId={(entry) => entry.key}
-              columns={[
-                { id: "market", header: "Market", width: "minmax(0,1fr)", cell: (entry) => <MarketName id={entry.row.id} /> },
-                { id: "price", header: "Price", width: "minmax(72px,auto)", numeric: true, cell: (entry) => formatMarketPrice(entry.row.markPx) },
-                { id: "change", header: "24h", width: "minmax(64px,auto)", numeric: true, cell: (entry) => changeCell(entry.row.chg24h) },
-                { id: "volume", header: "Volume", width: "minmax(72px,auto)", numeric: true, cell: (entry) => usd(entry.row.volume24hUsd) },
-              ]}
-            />
+            <>
+              <ReportTable caption="Largest gains in 24 hours" rows={mv.gainers} rowId={(row) => row.id} columns={moveColumns("Largest gains")} />
+              <ReportTable caption="Largest drops in 24 hours" rows={mv.losers} rowId={(row) => row.id} columns={moveColumns("Largest drops")} />
+            </>
           ),
         };
       }
@@ -130,7 +128,7 @@ export function MarketsReport({ data }: { data: MarketsResponse }) {
         return {
           label: label("table"),
           caption: "Markets, volume and open interest by category, 24 hours",
-          note: `Categories as Hyperliquid lists them; native markets count as crypto. Move: volume weighted, markets with ${floor} of volume or more. Source ${categoriesSource()}.`,
+          note: `Categories as Hyperliquid lists them; native markets count as crypto.${hasOtherCategory(cats.list) ? ` ${OTHER_CATEGORY_NOTE}.` : ""} Move: volume weighted, markets with ${floor} of volume or more. Source ${categoriesSource()}.`,
           figure: (
             <ReportTable
               caption="Markets, volume and open interest by category"
@@ -142,7 +140,7 @@ export function MarketsReport({ data }: { data: MarketsResponse }) {
                 { id: "volume", header: "Volume", width: "minmax(72px,auto)", numeric: true, cell: (row) => usd(row.volumeUsd) },
                 { id: "share", header: "Share", width: "minmax(56px,auto)", numeric: true, cell: (row) => formatShare(row.volumeUsd, total) },
                 { id: "oi", header: "Open interest", width: "minmax(72px,auto)", numeric: true, cell: (row) => usd(row.oiUsd) },
-                { id: "move", header: "Move", width: "minmax(64px,auto)", numeric: true, cell: (row) => changeCell(row.move) },
+                { id: "move", header: "Move", absent: "No market of this group has both a 24h move and $1M of volume", width: "minmax(64px,auto)", numeric: true, cell: (row) => changeCell(row.move) },
               ]}
             />
           ),

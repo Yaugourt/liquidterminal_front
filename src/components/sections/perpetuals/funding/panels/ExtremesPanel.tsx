@@ -61,8 +61,8 @@ export function ExtremesPanel({ read }: { read: FundingRead }) {
     >
       {lists && (
         <div className="grid grid-cols-2 gap-x-6 gap-y-4 max-[1100px]:grid-cols-1">
-          <DataTable caption="Highest funding" columns={columns("Highest")} rows={lists.highest} rowId={(m) => m.id} rowHeight={30} rowTip={(m) => <ExtremeTip row={m} />} captureRows={10} />
-          <DataTable caption="Lowest funding" columns={columns("Lowest")} rows={lists.lowest} rowId={(m) => m.id} rowHeight={30} rowTip={(m) => <ExtremeTip row={m} />} captureRows={10} />
+          <DataTable phoneColumns={["market", "year"]} caption="Highest funding" columns={columns("Highest")} rows={lists.highest} rowId={(m) => m.id} rowHeight={30} rowTip={(m) => <ExtremeTip row={m} />} captureRows={10} />
+          <DataTable phoneColumns={["market", "year"]} caption="Lowest funding" columns={columns("Lowest")} rows={lists.lowest} rowId={(m) => m.id} rowHeight={30} rowTip={(m) => <ExtremeTip row={m} />} captureRows={10} />
         </div>
       )}
     </Panel>

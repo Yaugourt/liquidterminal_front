@@ -19,7 +19,7 @@ export function Legend({ items, children, className }: { items?: readonly Legend
   return (
     <>
       {items?.map((item) => (
-        <span key={item.label} data-capture-hide={item.captureHide ? "" : undefined} className={cn("flex items-center gap-1.5 whitespace-nowrap", className)}>
+        <span key={item.label} data-capture-hide={item.captureHide ? "" : undefined} className={cn("flex max-w-full items-center gap-1.5", className)}>
           {item.tone && <i aria-hidden className={cn("inline-block h-2.5 w-2.5 shrink-0 rounded-[2px]", BAR_TONE_CLASS[item.tone])} />}
           {item.label}
         </span>

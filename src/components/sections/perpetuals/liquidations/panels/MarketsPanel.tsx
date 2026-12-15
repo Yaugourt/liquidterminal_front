@@ -99,7 +99,7 @@ export function MarketsPanel({ read }: { read: LiquidationsRead }) {
       {...state}
     >
       {block && (
-        <DataTable
+        <DataTable phoneColumns={["market", "usd", "share"]}
           caption="Liquidations by market"
           columns={columns}
           rows={rows}

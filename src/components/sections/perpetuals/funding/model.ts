@@ -35,6 +35,8 @@ export interface HalfFigure {
   markets: number;
   /** The weighted statistic the headline leads with (median or average), for this side. */
   value: number | null;
+  /** The statistic that does not lead, for this side. */
+  other: number | null;
 }
 
 export interface HeadlineFigures {
@@ -59,7 +61,8 @@ export interface HeadlineFigures {
   secondsLeft: number | null;
 }
 
-const half = (group: GroupStats | null, kind: "avg" | "med"): HalfFigure | null => (group ? { markets: group.markets, value: group.stats[kind] } : null);
+const half = (group: GroupStats | null, kind: "avg" | "med"): HalfFigure | null =>
+  group ? { markets: group.markets, value: group.stats[kind], other: group.stats[kind === "med" ? "avg" : "med"] } : null;
 
 /**
  * The headline of the tab. The statistic that leads is the one the backend chose for the whole market
@@ -143,10 +146,6 @@ export const paidRows = (block: FundingPaid): PaidFacts[] => block.rows.map(paid
 
 export type SegmentKind = "dex" | "category";
 
-export const SEGMENT_KINDS: ReadonlyArray<{ value: SegmentKind; label: string }> = [
-  { value: "dex", label: "DEX" },
-  { value: "category", label: "Category" },
-];
 
 export interface SegmentFacts {
   key: string;
@@ -309,6 +308,13 @@ export function oldestRead(answer: PerpsFunding): number | null {
   const blocks = [answer.headline, answer.lists, answer.paid, answer.pairs, answer.cuts, answer.flips, answer.averages];
   const reads = blocks.map((block) => block.readAt).filter((readAt): readAt is number => readAt !== null);
   return reads.length > 0 ? Math.min(...reads) : null;
+}
+
+/** The newest read of the page's blocks, for the top bar's "updated": each panel shows its own read time and says when it is stale. */
+export function newestRead(answer: PerpsFunding): number | null {
+  const blocks = [answer.headline, answer.lists, answer.paid, answer.pairs, answer.cuts, answer.flips, answer.averages];
+  const reads = blocks.map((block) => block.readAt).filter((readAt): readAt is number => readAt !== null);
+  return reads.length > 0 ? Math.max(...reads) : null;
 }
 
 /** True when a history block says the hourly table is not ready (still being built, or not computed yet): the panel waits instead of failing. */

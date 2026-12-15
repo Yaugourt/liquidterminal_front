@@ -221,6 +221,8 @@ const twapByStatusSchema = z.object({
   stopped: twapGroupSchema,
   error: twapGroupSchema,
   other: twapGroupSchema,
+  /** Ended in error with nothing executed: refused at its start, counted apart (absent from an older back). */
+  refused: z.optional(twapGroupSchema),
 });
 export type TwapByStatus = z.infer<typeof twapByStatusSchema>;
 
@@ -237,7 +239,10 @@ export type TwapCoverage = z.infer<typeof twapCoverageSchema>;
 
 /** The ribbon's cell: TWAPs of the last 24 hours, perpetual markets only. */
 export const twapCellSchema = z.object({
+  /** Started in the window, the orders refused at their start left out. */
   started: count,
+  /** Refused at their start (an error with nothing executed), counted apart. */
+  refused: z.optional(count),
   executedUsd: z.number(),
   running: count,
   waiting: count,
@@ -254,6 +259,7 @@ export const twapFlowBlockSchema = z.object({
   coverage: twapCoverageSchema,
   byStatus: twapByStatusSchema,
   started: count,
+  refused: z.optional(count),
   executedUsd: z.number(),
   running: count,
   orders: count,

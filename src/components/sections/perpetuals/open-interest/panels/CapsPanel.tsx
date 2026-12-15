@@ -20,9 +20,9 @@ const isEmpty = (data: OiAtCap) => data.rows.length === 0 && data.count === 0;
 const columns: DataTableColumn<OiCapRow>[] = [
   { id: "market", header: "Closest to its cap", width: "minmax(104px,1.1fr)", cell: (row) => <MarketName id={row.id} href={marketHref(row.id)} /> },
   { id: "bar", header: "", width: "minmax(56px,2fr)", captureHide: true, cell: (row) => <BarCell segments={[{ value: capUsedForBar(row), tone: row.dex === null ? "native" : "hip3" }]} max={100} /> },
-  { id: "used", header: "Used", width: "auto", numeric: true, cell: (row) => capUsedCell(row.atCap, row.capUsedPct) },
+  { id: "used", header: "Used", absent: "No cap in dollars: Hyperliquid publishes none for a native market", width: "auto", numeric: true, cell: (row) => capUsedCell(row.atCap, row.capUsedPct) },
   { id: "oi", header: "Open interest", width: "auto", numeric: true, cell: (row) => formatUsdFigure(row.oiUsd) },
-  { id: "cap", header: "Cap", width: "auto", numeric: true, cell: (row) => formatUsdFigure(row.capUsd) },
+  { id: "cap", header: "Cap", absent: "No cap in dollars: Hyperliquid publishes none for a native market", width: "auto", numeric: true, cell: (row) => formatUsdFigure(row.capUsd) },
   { id: "room", header: "Room left", width: "auto", numeric: true, cell: (row) => formatUsdFigure(row.roomUsd) },
 ];
 
@@ -59,7 +59,7 @@ export function CapsPanel({ read }: { read: OiRead }) {
       emptyLabel="No market at its cap"
       {...state}
     >
-      {figures && <DataTable caption="Markets at or closest to their open interest cap" columns={columns} rows={figures.rows} rowId={(row) => row.id} rowHeight={28} />}
+      {figures && <DataTable phoneColumns={["market", "used", "room"]} caption="Markets at or closest to their open interest cap" columns={columns} rows={figures.rows} rowId={(row) => row.id} rowHeight={28} />}
     </Panel>
   );
 }

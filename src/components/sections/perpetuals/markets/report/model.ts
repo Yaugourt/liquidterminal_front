@@ -157,6 +157,6 @@ export function buildMarketsReport(data: MarketsResponse, facts: MarketsReportFa
     "Volume is the sum of the 24-hour volume that Hyperliquid reports for each market. Open interest is valued at the mark price. " +
     `Price moves are weighted by volume and count the markets with ${floor} of 24-hour volume or more; when removing one market flips the sign of the average or moves it by more than half, the weighted median is the headline. ` +
     "Cap used is the open interest of a HIP-3 market over the cap in dollars its DEX sets; Hyperliquid does not publish the cap of a native market, so a native market is marked At cap only when Hyperliquid lists it at its cap. " +
-    "All figures come from one reading of the market list, so that every share and count agrees. Changes over 7 days and the open interest history are not read for every market, so they are not shown. A figure that could not be read is left empty, never written as zero.";
+    "All figures come from one reading of the market list, so that every share and count agrees. Changes over 7 days and the open interest history are not read for every market, so they are not shown. A figure that could not be read shows a dash with its reason, never a zero.";
   return { title, deck, chapters, method };
 }

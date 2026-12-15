@@ -105,13 +105,13 @@ function methodNote(answer: PerpsLiquidations, facts: LiquidationsReportFacts): 
     "Every figure counts the table of liquidations kept by Liquid Terminal. An event is one wallet liquidated in one transaction, counted once. " +
     "A long that is liquidated is a forced sale and a short a forced purchase. Events without a side, such as spot backstop liquidations, are in the totals and shown on their own line, never split between longs and shorts. " +
     "The window runs from its start to the moment the figures were computed; the first bar of the timeline is cut by the start and the last is still running, so neither is ranked or counted in the median. " +
-    "A market is HIP-3 when its name carries a DEX prefix. The amount over open interest divides the liquidated amount by the market's open interest at the last market read, and is left empty for a market with none. " +
+    "A market is HIP-3 when its name carries a DEX prefix. The amount over open interest divides the liquidated amount by the market's open interest at the last market read, and shows a dash for a market with none. " +
     "A minute of the busiest-minutes list is a fixed UTC minute of the stored events, not the sliding 60 seconds of the alerts. " +
     (quality?.futureRows ? `${count(quality.futureRows.count)} ${plural(quality.futureRows.count, "row", "rows")} dated after the end of the window (${usd(quality.futureRows.usd)}) ${plural(quality.futureRows.count, "is", "are")} left out of every figure. ` : "") +
     (quality?.lastEventAt != null ? `The latest event of the table is dated ${formatReadTime(quality.lastEventAt, "stamp")}${quality.late ? "; the feed is late, so the most recent minutes may be missing" : ""}. ` : "") +
     (answer.totals.status === "partial" ? "The number of markets with an event is not available for this window. " : "") +
     (list ? `For this window the answer does not give ${list}, so this Report does not describe them. ` : "") +
-    "A figure that could not be read is left empty, never written as zero."
+    "A figure that could not be read shows a dash with its reason, never a zero."
   );
 }
 

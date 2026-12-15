@@ -20,9 +20,9 @@ const pick = (answer: PerpsFunding) => answer.flips;
 const isEmpty = (data: FundingFlips) => data.windows["24h"].qualified === 0 && data.windows["7d"].qualified === 0;
 
 const columns: DataTableColumn<FundingFlipRow>[] = [
-  { id: "market", header: "Market", width: "minmax(104px,1fr)", sortValue: (row) => marketText(row.id), cell: (row) => <MarketName id={row.id} href={marketHref(row.id)} /> },
-  { id: "from", header: "From · yr", width: "auto", numeric: true, sortValue: (row) => row.from, cell: (row) => formatFundingYear(row.from) },
-  { id: "to", header: "To · yr", width: "auto", numeric: true, sortValue: (row) => row.to, cell: (row) => formatFundingYear(row.to) },
+  { id: "market", header: "Market", width: "minmax(88px,1fr)", sortValue: (row) => marketText(row.id), cell: (row) => <MarketName id={row.id} href={marketHref(row.id)} /> },
+  { id: "from", header: "From", width: "auto", numeric: true, sortValue: (row) => row.from, cell: (row) => formatFundingYear(row.from) },
+  { id: "to", header: "To", width: "auto", numeric: true, sortValue: (row) => row.to, cell: (row) => formatFundingYear(row.to) },
   { id: "oi", header: "Open interest", width: "auto", numeric: true, sortValue: (row) => row.oiUsd, cell: (row) => formatUsdFigure(row.oiUsd) },
   historyColumn((row) => row.id),
 ];
@@ -56,18 +56,20 @@ export function FlipsPanel({ read }: { read: FundingRead }) {
           </Figures>
         )
       }
-      legend={<Legend items={[{ label: "First hour to last hour of the window" }, ...(basis ? [{ label: basis }] : [])]} />}
+      legend={<Legend items={[{ label: "First hour to last hour of the window, annualized" }, ...(figures && figures.count > figures.rows.length ? [{ label: `Listed: the ${formatCount(figures.rows.length)} with the most open interest` }] : []), ...(basis ? [{ label: basis }] : [])]} />}
       skeletonSize={8}
       reserveHeight={380}
       {...state}
     >
       {figures && (
-        <DataTable
+        <DataTable phoneColumns={["market", "from", "to"]}
           caption={`Markets that changed side in ${windowWords(span)}`}
           columns={columns}
           rows={figures.rows}
           rowId={(row) => row.id}
           rowHeight={32}
+          // The same page as Average by market beside it, so the two panels keep one height; "Show all" opens the rest.
+          pageSize={12}
           emptyLabel="No market changed side"
           rowTip={(row) => (
             <>

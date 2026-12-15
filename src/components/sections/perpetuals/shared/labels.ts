@@ -15,6 +15,12 @@ const CATEGORY_LABELS: Record<string, string> = {
   other: "Other",
 };
 
+/** What "Other" holds, said wherever the category appears: HIP-3 markets Hyperliquid's category list has no entry for. */
+export const OTHER_CATEGORY_NOTE = "Other: HIP-3 markets Hyperliquid lists in no category";
+
+/** Whether a list of categories has the "Other" bucket, so its note is said only when it is there. */
+export const hasOtherCategory = (rows: readonly { key: string }[]): boolean => rows.some((row) => row.key === "other");
+
 /** A category key as the screen writes it: `stocks` is "Stocks"; a key we have no name for is capitalised. */
 export function categoryLabel(key: string): string {
   return CATEGORY_LABELS[key] ?? (key ? key[0].toUpperCase() + key.slice(1) : "Other");

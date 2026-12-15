@@ -45,6 +45,7 @@ export function marketColumns({ measure, rows, spark, cap = true, showAtCap = fa
       id: "cap",
       captureHide: true,
       header: "Cap used",
+      absent: "No cap in dollars: Hyperliquid publishes none for a native market",
       width: "auto",
       numeric: true,
       // A HIP-3 market shows how much of its cap in dollars it uses; a native market has no cap in dollars, so it only says "At cap" when Hyperliquid lists it there.

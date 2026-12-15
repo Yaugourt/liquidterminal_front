@@ -85,7 +85,7 @@ export function LargestPanel({ read }: { read: LiquidationsRead }) {
       {...state}
     >
       {facts && (
-        <DataTable
+        <DataTable phoneColumns={["market", "size", "side"]}
           caption="The largest liquidations of the window"
           columns={columns}
           rows={rows}

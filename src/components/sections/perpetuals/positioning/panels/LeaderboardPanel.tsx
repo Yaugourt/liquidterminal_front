@@ -11,9 +11,10 @@ import { formatCount, formatPct, formatUsdFigure } from "@/lib/formatters/number
 import type { LeaderboardBy, LeaderboardData, LeaderboardRow, LeaderboardWindow, PerpsPositioningLeaderboard } from "@/services/perps";
 import { doorToTab } from "../../shared/labels";
 import { resultCell } from "../../shared/cells";
-import { RankedWallet } from "../cells";
+import { CohortTag, RankedWallet } from "../cells";
 import { DEFAULT_RANKING, RANKING_BYS, RANKING_PAGE_SIZE, RANKING_WINDOWS, rankingByWords, rankingFigures, rankingWindowWords } from "../model";
 import { RANKING_SOURCES, type RankingRead } from "../usePositioningPanel";
+import { useMinWidth } from "../../shared/useMinWidth";
 import { useBlockPanel } from "../../shared/useBlockPanel";
 
 /** The window and the ranking the leaderboard shows: owned by the page, which hands the same read to the Report. */
@@ -40,11 +41,15 @@ export function LeaderboardPanel({ read, selection, onSelect }: { read: Leaderbo
   const state = read.notReady ? { ...base, status: "empty" as const, emptyLabel: "Preparing the ranking" } : base;
   const data = read.data?.ranking.data ?? null;
   const figures = useMemo(() => (data ? rankingFigures(data) : null), [data]);
+  const desk = useMinWidth(1280);
+  // On a phone every column is kept: the table folds what it cannot show into each row.
+  const phone = !useMinWidth(761);
   const columns = useMemo<DataTableColumn<LeaderboardRow>[]>(() => {
     const max = Math.max(1, ...(data?.rows ?? []).map((row) => row.volumeUsd));
-    return [
+    const all: DataTableColumn<LeaderboardRow>[] = [
       { id: "rank", header: "#", width: "40px", numeric: true, sortValue: (row) => row.rank, firstDirection: "asc", cell: (row) => formatCount(row.rank) },
       { id: "wallet", header: "Wallet", width: "max-content", sortValue: (row) => row.address, cell: (row) => <RankedWallet address={row.address} inCohort={row.inCohort} /> },
+      { id: "cohort", header: "Top traders cohort", width: "auto", foldOnly: true, blankWhenAbsent: true, cell: (row) => (row.inCohort === true ? <CohortTag /> : row.inCohort === false ? "No" : null) },
       { id: "volume", header: "Volume", width: "auto", numeric: true, sortValue: (row) => row.volumeUsd, cell: (row) => formatUsdFigure(row.volumeUsd) },
       { id: "bar", header: "", width: "minmax(40px,1fr)", captureHide: true, cell: (row) => <BarCell segments={[{ value: row.volumeUsd, tone: "native" }]} max={max} /> },
       { id: "net", header: "Net result", width: "auto", numeric: true, sortValue: (row) => row.netPnlUsd, cell: (row) => resultCell(row.netPnlUsd) },
@@ -55,7 +60,9 @@ export function LeaderboardPanel({ read, selection, onSelect }: { read: Leaderbo
       { id: "unrealized", header: "Unrealized", width: "auto", numeric: true, captureHide: true, sortValue: (row) => row.unrealizedPnlUsd, cell: (row) => resultCell(row.unrealizedPnlUsd) },
       { id: "account", header: "Account", width: "auto", numeric: true, captureHide: true, sortValue: (row) => row.accountValueUsd, cell: (row) => formatUsdFigure(row.accountValueUsd) },
     ];
-  }, [data]);
+    // Between a phone and 1280 px the unrealized result gives way, so the table fits its panel.
+    return desk || phone ? all : all.filter((column) => !["unrealized"].includes(column.id));
+  }, [data, desk, phone]);
 
   const words = `${rankingWindowWords(selection.window)}, by ${rankingByWords(selection.by)}`;
   const lead = data?.rows[0];
@@ -90,6 +97,8 @@ export function LeaderboardPanel({ read, selection, onSelect }: { read: Leaderbo
           <Legend>
             <span>Cohort: the wallet is one of the top traders the page follows</span>
             <span>Net result: realized result minus fees</span>
+            {/* Hyperliquid pays makers a rebate at the higher maker volume tiers: such a wallet's fees add up below zero. */}
+            {data?.rows.some((row) => row.feesUsd !== null && row.feesUsd < 0) && <span>Fees below zero: maker rebates received</span>}
             {/* The two columns it speaks of are not in a Capture, so the note is not either. A plain span, not a legend item, so it wraps on a phone. */}
             <span data-capture-hide>Unrealized and Account are of the moment the ranking was made</span>
           </Legend>
@@ -100,7 +109,7 @@ export function LeaderboardPanel({ read, selection, onSelect }: { read: Leaderbo
       emptyLabel="No address ranked"
       {...state}
     >
-      {data && <DataTable caption={`Traders ranked over ${words}`} columns={columns} rows={data.rows} rowId={(row) => row.address} rowHeight={32} defaultSort={{ column: "rank", direction: "asc" }} pageSize={RANKING_PAGE_SIZE} captureRows={8} emptyLabel="No address" />}
+      {data && <DataTable phoneColumns={["wallet", "net"]} caption={`Traders ranked over ${words}`} columns={columns} rows={data.rows} rowId={(row) => row.address} rowHeight={32} defaultSort={{ column: "rank", direction: "asc" }} pageSize={RANKING_PAGE_SIZE} captureRows={8} emptyLabel="No address" />}
     </Panel>
   );
 }

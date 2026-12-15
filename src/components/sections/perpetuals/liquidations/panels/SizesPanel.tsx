@@ -59,7 +59,7 @@ export function SizesPanel({ read }: { read: LiquidationsRead }) {
       {...state}
     >
       {facts && (
-        <DataTable
+        <DataTable phoneColumns={["size", "events", "usd"]}
           caption="Liquidations by size of the event"
           columns={columns}
           rows={facts.rows}

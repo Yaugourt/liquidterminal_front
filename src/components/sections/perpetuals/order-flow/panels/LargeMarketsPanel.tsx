@@ -51,8 +51,8 @@ export function LargeMarketsPanel({ read, selection }: { read: OrderFlowRead; se
       },
       { id: "trades", header: "Trades", width: "auto", numeric: true, sortValue: (row) => row.trades, cell: (row) => formatCount(row.trades) },
       { id: "traded", header: "Traded", width: "auto", numeric: true, sortValue: (row) => row.volumeUsd, cell: (row) => formatUsdFigure(row.volumeUsd) },
-      { id: "buys", header: "Taker buys", width: "auto", numeric: true, sortValue: (row) => row.takerBuyUsd, cell: (row) => formatUsdFigure(row.takerBuyUsd) },
-      { id: "sells", header: "Taker sells", width: "auto", numeric: true, sortValue: (row) => row.takerSellUsd, cell: (row) => formatUsdFigure(row.takerSellUsd) },
+      { id: "buys", header: "Taker buys", absent: "Taker side not known for these trades", width: "auto", numeric: true, sortValue: (row) => row.takerBuyUsd, cell: (row) => formatUsdFigure(row.takerBuyUsd) },
+      { id: "sells", header: "Taker sells", absent: "Taker side not known for these trades", width: "auto", numeric: true, sortValue: (row) => row.takerSellUsd, cell: (row) => formatUsdFigure(row.takerSellUsd) },
       { id: "share", header: "Share", width: "auto", numeric: true, captureHide: true, sortValue: (row) => row.share, cell: (row) => formatShare(row.share, 1, { decimals: 0 }) },
     ];
   }, [rows]);
@@ -84,7 +84,7 @@ export function LargeMarketsPanel({ read, selection }: { read: OrderFlowRead; se
       reserveHeight={420}
       {...state}
     >
-      {block && <DataTable caption="Large trades by market" columns={columns} rows={rows} rowId={(row) => row.coin} rowHeight={32} defaultSort={{ column: "traded", direction: "desc" }} captureRows={8} emptyLabel="No market" />}
+      {block && <DataTable phoneColumns={["market", "traded", "share"]} caption="Large trades by market" columns={columns} rows={rows} rowId={(row) => row.coin} rowHeight={32} defaultSort={{ column: "traded", direction: "desc" }} captureRows={8} emptyLabel="No market" />}
     </Panel>
   );
 }

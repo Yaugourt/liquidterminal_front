@@ -5,6 +5,7 @@ import { Faq } from "@/components/socle/Faq";
 import { useReportReadTime } from "@/components/socle/page-chrome";
 import { PERPETUALS_PHOTO } from "@/components/socle/photos/perpetuals";
 import { PanelRow, PanelStack } from "@/components/socle/PanelRow";
+import { PhoneFold } from "../shared/checkup/PhoneFold";
 import { SectionHeader } from "@/components/socle/SectionHeader";
 import { ReportOnly, ScreenOnly, ViewModeProvider } from "@/components/socle/ViewMode";
 import type { ViewMode } from "@/components/socle/view-mode";
@@ -14,7 +15,7 @@ import { useMatchedReadState, useReadState } from "../shared/read";
 import { ReportWaiting } from "../shared/report-parts";
 import { useTopOnViewSwitch } from "../shared/useTopOnViewSwitch";
 import { ORDER_FLOW_FAQ } from "./faq";
-import { DEFAULT_FLOOR, DEFAULT_WINDOW, oldestRead } from "./model";
+import { DEFAULT_FLOOR, DEFAULT_WINDOW, newestRead, pnlIsOff } from "./model";
 import { ClosedPanel } from "./panels/ClosedPanel";
 import { LargeMarketsPanel } from "./panels/LargeMarketsPanel";
 import { LargePanel, type LargeSelection } from "./panels/LargePanel";
@@ -49,9 +50,11 @@ function OrderFlowBody() {
 
   const answer = live.data;
   // The top bar says how old the page is: its oldest figure.
-  useReportReadTime(answer ? oldestRead(answer) : null);
+  useReportReadTime(answer ? newestRead(answer) : null);
   const section = PERPETUALS ? rebuiltGroup(PERPETUALS) : undefined;
   if (!section) return null;
+
+  const pnlOff = live.data !== null && live.data.pnl.status === "unavailable" && pnlIsOff(live.data.pnl.reasons);
 
   return (
     <>
@@ -61,28 +64,49 @@ function OrderFlowBody() {
           <PanelRow variant="full">
             <RibbonPanel read={live} />
           </PanelRow>
-          <PanelRow variant="halves">
-            <PressurePanel read={live} />
-            <TwapPanel read={live} />
+          <PanelRow align="start" variant="halves">
+            <PhoneFold title="Pressure by market" summary="What TWAP orders bought and sold, by market">
+              <PressurePanel read={live} />
+            </PhoneFold>
+            <PhoneFold title="TWAP orders" summary="TWAP orders started today, by status">
+              <TwapPanel read={live} />
+            </PhoneFold>
           </PanelRow>
           <PanelRow variant="full">
-            <RunningPanel read={live} />
+            <PhoneFold title="Running TWAPs" summary="Running TWAP orders with the most left">
+              <RunningPanel read={live} />
+            </PhoneFold>
           </PanelRow>
           <PanelRow variant="full">
-            <LargePanel read={large} selection={selection} onSelect={select} />
+            <PhoneFold title="Large trades" summary="The most recent large trades">
+              <LargePanel read={large} selection={selection} onSelect={select} />
+            </PhoneFold>
           </PanelRow>
           <PanelRow variant="full">
-            <LargeMarketsPanel read={large} selection={selection} />
+            <PhoneFold title="Large trades by market" summary="Large trades, market by market">
+              <LargeMarketsPanel read={large} selection={selection} />
+            </PhoneFold>
           </PanelRow>
           <PanelRow variant="full">
-            <ClosedPanel read={live} />
+            <PhoneFold title="Closed trades" summary="Round trips traders closed, and their result">
+              <ClosedPanel read={live} />
+            </PhoneFold>
           </PanelRow>
-          <PanelRow variant="full">
-            <PnlPanel read={live} />
-          </PanelRow>
-          <PanelRow variant="full">
-            <PnlMarketsPanel read={live} />
-          </PanelRow>
+          {/* While the daily result is switched off at the back, its two panels are not shown at all. */}
+          {!pnlOff && (
+            <>
+              <PanelRow variant="full">
+                <PhoneFold title="Realized result" summary="Result by day over 10 days">
+                  <PnlPanel read={live} />
+                </PhoneFold>
+              </PanelRow>
+              <PanelRow variant="full">
+                <PhoneFold title="By market" summary="Result by market over 10 days">
+                  <PnlMarketsPanel read={live} />
+                </PhoneFold>
+              </PanelRow>
+            </>
+          )}
           <Faq items={ORDER_FLOW_FAQ} />
         </PanelStack>
       </ScreenOnly>

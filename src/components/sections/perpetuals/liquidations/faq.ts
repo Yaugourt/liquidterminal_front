@@ -24,15 +24,15 @@ export const LIQUIDATIONS_FAQ: readonly FaqEntry[] = [
   },
   {
     q: "What is the amount over open interest?",
-    a: "The amount liquidated on a market in the window divided by the open interest of that market at the last market read. It is empty for a market with no open interest.",
+    a: "The amount liquidated on a market in the window divided by the open interest of that market at the last market read. It shows a dash for a market with no open interest.",
   },
   {
     q: "What is a busy minute?",
     a: "A fixed UTC minute of the stored events that liquidated at least the floor named in the panel. It is not the sliding 60 seconds of the liquidation alert, so the list does not depend on when the page was opened.",
   },
   {
-    q: "Why are rows dated in the future left out?",
-    a: "A row dated after the moment the figures were computed cannot belong to the window. It is left out of every figure and counted under the headline, so nothing is repaired silently.",
+    q: "What happens to a liquidation stored with a wrong date?",
+    a: "Some older rows were stored with their time and mark price multiplied by a whole number, which dated them years ahead. The server repairs them once at start, from the original time the feed sent or the day the row arrived. A row it cannot repair with certainty is left out of every figure and counted under the headline; the line goes away when there is none.",
   },
   {
     q: "Where does the data come from?",

@@ -13,7 +13,7 @@ import { formatReadTime } from "@/lib/formatters/dateFormatting";
 import { formatBasisPoints, formatCount, formatFundingYearPercent, formatMarketPrice, formatPct, formatShare, formatUsdAxis, formatUsdFigure } from "@/lib/formatters/numberFormatting";
 import type { MarketRow, PerpsOverview, PerpsSeries } from "@/services/perps";
 import { changeCell } from "../../shared/cells";
-import { categoryLabel } from "../../shared/labels";
+import { categoryLabel, hasOtherCategory, OTHER_CATEGORY_NOTE } from "../../shared/labels";
 import { createSourceList, marketColumn, NATIVE_HIP3_LEGEND, readNote, ReportFigure, ReportRanking, ReportTable } from "../../shared/report-parts";
 import { daySlots } from "../panels/RevenuePanel";
 import { oldestReadAt } from "../useBlockPanel";
@@ -104,18 +104,24 @@ export function OverviewReport({ overview, series }: { overview: PerpsOverview; 
           caption: `The five largest gains and drops in 24 hours, markets with ${formatUsdAxis(moves.floorUsd)} of volume or more`,
           note: `The 24-hour change compares the mark price with the price 24 hours earlier.${t7 ? ` The 7-day change runs from ${formatReadTime(t7, "stamp")} to the reading.` : ""} Sources ${hl()}${series ? `, ${lines()}` : ""}.`,
           figure: (
-            <ReportTable
-              caption="Largest gains and drops"
-              rows={[...moves.gainers, ...moves.losers]}
-              rowId={(row) => row.id}
-              columns={[
-                marketColumn<MarketRow>(),
-                { id: "price", header: "Price", width: "minmax(72px,auto)", numeric: true, cell: (row) => formatMarketPrice(row.markPx) },
-                { id: "d1", header: "24h", width: "minmax(64px,auto)", numeric: true, cell: (row) => changeCell(row.chg24h) },
-                { id: "d7", header: "7 days", width: "minmax(64px,auto)", numeric: true, cell: (row) => formatPct(row.chg7d, { signed: true, decimals: 2 }) },
-                { id: "vol", header: "Volume", width: "minmax(72px,auto)", numeric: true, cell: (row) => usd(row.volume24hUsd) },
-              ]}
-            />
+            // Gains and drops are two tables, each headed by what it lists.
+            <>
+              {(["gainers", "losers"] as const).map((side) => (
+                <ReportTable
+                  key={side}
+                  caption={side === "gainers" ? "Largest gains" : "Largest drops"}
+                  rows={moves[side]}
+                  rowId={(row) => row.id}
+                  columns={[
+                    { ...marketColumn<MarketRow>(), header: side === "gainers" ? "Largest gains" : "Largest drops" },
+                    { id: "price", header: "Price", width: "minmax(72px,auto)", numeric: true, cell: (row) => formatMarketPrice(row.markPx) },
+                    { id: "d1", header: "24h", width: "minmax(64px,auto)", numeric: true, cell: (row) => changeCell(row.chg24h) },
+                    { id: "d7", header: "7 days", width: "minmax(64px,auto)", numeric: true, cell: (row) => formatPct(row.chg7d, { signed: true, decimals: 2 }) },
+                    { id: "vol", header: "Volume", width: "minmax(72px,auto)", numeric: true, cell: (row) => usd(row.volume24hUsd) },
+                  ]}
+                />
+              ))}
+            </>
           ),
         };
       case "funding":
@@ -125,18 +131,24 @@ export function OverviewReport({ overview, series }: { overview: PerpsOverview; 
           caption: `The five highest and lowest funding rates, markets with ${formatUsdAxis(funding.floorUsd)} of open interest or more`,
           note: `Hourly rate times 8,760; premium in basis points. Funding is paid every hour. Source ${hl()}.`,
           figure: (
-            <ReportTable
-              caption="Highest and lowest funding"
-              rows={[...funding.highest, ...funding.lowest]}
-              rowId={(row) => row.id}
-              columns={[
-                marketColumn<MarketRow>(),
-                { id: "year", header: "Per year", width: "minmax(72px,auto)", numeric: true, cell: (row) => formatFundingYearPercent(row.fundingYr) },
-                { id: "hour", header: "Hourly", width: "minmax(72px,auto)", numeric: true, cell: (row) => formatPct(row.fundingRate, { signed: true, decimals: 4 }) },
-                { id: "premium", header: "Premium", width: "minmax(64px,auto)", numeric: true, cell: (row) => formatBasisPoints(row.premium) },
-                { id: "oi", header: "OI", width: "minmax(72px,auto)", numeric: true, cell: (row) => usd(row.oiUsd) },
-              ]}
-            />
+            // Highest and lowest are two tables, each headed by what it lists.
+            <>
+              {(["highest", "lowest"] as const).map((side) => (
+                <ReportTable
+                  key={side}
+                  caption={side === "highest" ? "Highest funding" : "Lowest funding"}
+                  rows={funding[side]}
+                  rowId={(row) => row.id}
+                  columns={[
+                    { ...marketColumn<MarketRow>(), header: side === "highest" ? "Highest" : "Lowest" },
+                    { id: "year", header: "Per year", width: "minmax(72px,auto)", numeric: true, cell: (row) => formatFundingYearPercent(row.fundingYr) },
+                    { id: "hour", header: "Hourly", width: "minmax(72px,auto)", numeric: true, cell: (row) => formatPct(row.fundingRate, { signed: true, decimals: 4 }) },
+                    { id: "premium", header: "Premium", width: "minmax(64px,auto)", numeric: true, cell: (row) => formatBasisPoints(row.premium) },
+                    { id: "oi", header: "OI", width: "minmax(72px,auto)", numeric: true, cell: (row) => usd(row.oiUsd) },
+                  ]}
+                />
+              ))}
+            </>
           ),
         };
       case "categories":
@@ -144,7 +156,7 @@ export function OverviewReport({ overview, series }: { overview: PerpsOverview; 
         return {
           label: label("table"),
           caption: "Volume and open interest by category, 24 hours",
-          note: `Categories as Hyperliquid lists them; native markets count as crypto. Source ${hl()}.`,
+          note: `Categories as Hyperliquid lists them; native markets count as crypto.${hasOtherCategory(categories.list) ? ` ${OTHER_CATEGORY_NOTE}.` : ""} Source ${hl()}.`,
           figure: (
             <ReportTable
               caption="Volume and open interest by category"
@@ -303,8 +315,8 @@ export function OverviewReport({ overview, series }: { overview: PerpsOverview; 
             Volume is the sum of each market&apos;s 24-hour volume, counted once per trade. Open interest is valued at the mark price. Price moves are weighted by volume and funding by open interest;
             when removing one market flips the sign of an average or moves it by more than half, the weighted median is the headline and the average is given with and without that market. Markets under
             {" "}{formatUsdAxis(moves?.floorUsd ?? 1e6)} of 24-hour volume are left out of the price moves, and markets under {formatUsdAxis(funding?.floorUsd ?? 1e6)} of open interest out of the funding lists. Liquidations exclude the
-            liquidator rows that carry no amount and the rows that carry no side. Caps on open interest are read every few minutes. Open interest history exists at the source (native markets since 28 Jul
-            2026, HIP-3 since 4 Nov 2026) but is not read on this page, so no change in open interest is shown. A figure that could not be read is left empty, never written as zero.
+            liquidator rows that carry no amount and the rows that carry no side. Caps on open interest are read every few minutes. Open interest is shown as it stands now; its changes
+            over time are on the Open interest tab. A figure that could not be read is shown as a dash, never written as zero.
           </p>
         </section>
       </ReportSheet>

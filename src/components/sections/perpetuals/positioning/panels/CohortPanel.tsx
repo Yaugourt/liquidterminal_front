@@ -15,6 +15,7 @@ import { resultCell } from "../../shared/cells";
 import { TopPositions } from "../cells";
 import { cohortFigures, cohortNoun, cohortRule, COHORT_NOT_MARKET, filterMembers, memberFigures, PICK_FILTERS, pickedByWords, type PickFilter } from "../model";
 import { usePositioningPanel, type PositioningRead } from "../usePositioningPanel";
+import { useMinWidth } from "../../shared/useMinWidth";
 
 const pick = (answer: PerpsPositioning) => answer.members;
 const isEmpty = (data: PositioningMembers) => data.rows.length === 0;
@@ -35,10 +36,17 @@ export function CohortPanel({ read }: { read: PositioningRead }) {
   const rows = useMemo(() => (members ? filterMembers(members, filter) : []), [members, filter]);
   const figures = useMemo(() => (members ? memberFigures(members) : null), [members]);
   const makeup = useMemo(() => (cohort ? cohortFigures(cohort, members) : null), [cohort, members]);
+  // Below 1440 px the two quieter 24 h columns (win rate, trades) are left out, and below 1280 px the Picked by
+  // column too (the filter of the head says it), so the table fits its box on a desktop with no sideways scroll;
+  // the Report's table keeps them all.
+  const xwide = useMinWidth(1600);
+  const wide = useMinWidth(1440);
+  // On a phone every column is kept: the table folds what it cannot show into each row.
+  const phone = !useMinWidth(761);
   const columns = useMemo<DataTableColumn<PositioningMember>[]>(() => {
     const max = Math.max(1, ...rows.map((row) => row.volume24hUsd ?? 0));
     const maxGross = Math.max(1, ...rows.map((row) => row.grossNotional));
-    return [
+    const all: DataTableColumn<PositioningMember>[] = [
       { id: "wallet", header: "Wallet", width: "max-content", sortValue: (row) => row.address, cell: (row) => <Wallet address={row.address} /> },
       { id: "picked", header: "Picked by", width: "max-content", sortValue: (row) => pickedByWords(row.pickedBy), cell: (row) => pickedByWords(row.pickedBy) },
       { id: "volume", header: "Volume 24h", width: "auto", numeric: true, sortValue: (row) => row.volume24hUsd, cell: (row) => formatUsdFigure(row.volume24hUsd) },
@@ -67,7 +75,8 @@ export function CohortPanel({ read }: { read: PositioningRead }) {
       { id: "account", header: "Account", width: "auto", numeric: true, captureHide: true, sortValue: (row) => row.accountValueUsd, cell: (row) => formatUsdFigure(row.accountValueUsd) },
       { id: "top", header: "Largest positions", width: "max-content", captureHide: true, cell: (row) => <TopPositions positions={row.topCoins} total={row.positions} /> },
     ];
-  }, [rows]);
+    return all.filter((column) => phone || ((xwide || column.id !== "trades") && (wide || (column.id !== "win" && column.id !== "picked"))));
+  }, [rows, xwide, wide, phone]);
 
   const claim = members && figures ? `The cohort of ${cohortNoun(cohort)} traded ${formatUsdFigure(figures.volumeUsd)} over 24 hours with a result of ${formatUsdFigure(figures.pnlUsd, { signed: true })}; ${COHORT_NOT_MARKET.toLowerCase()}.` : undefined;
 
@@ -104,7 +113,7 @@ export function CohortPanel({ read }: { read: PositioningRead }) {
       emptyLabel="The cohort has no member"
       {...state}
     >
-      {members && <DataTable caption="The wallets of the cohort of top traders" columns={columns} rows={rows} rowId={(row) => row.address} rowHeight={32} defaultSort={{ column: "volume", direction: "desc" }} pageSize={20} captureRows={8} emptyLabel="No wallet" />}
+      {members && <DataTable phoneColumns={["wallet", "pnl"]} caption="The wallets of the cohort of top traders" columns={columns} rows={rows} rowId={(row) => row.address} rowHeight={32} defaultSort={{ column: "volume", direction: "desc" }} pageSize={20} captureRows={8} emptyLabel="No wallet" />}
     </Panel>
   );
 }

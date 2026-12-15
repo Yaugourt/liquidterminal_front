@@ -111,7 +111,7 @@ export function LargePanel({ read, selection, onSelect }: { read: OrderFlowRead;
       {...state}
     >
       {block && (
-        <DataTable
+        <DataTable phoneColumns={["time", "side", "size"]}
           caption={`The most recent large trades of ${floorWords(selection.floor)} or more`}
           columns={columns}
           rows={rows}

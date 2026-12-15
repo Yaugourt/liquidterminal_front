@@ -113,11 +113,11 @@ function methodNote(answer: PerpsFunding, heat: FundingReportFacts["heat"]): str
     "The lists of highest and lowest rates, the segment extremes and the pairs above the floor only count markets with at least the open interest floor named under each table. " +
     "Paid per day is the hourly rate times the open interest at the mark times 24: what one side would pay the other in a day if the rates and positions stayed as they are. It is approximate, not a payment that was made, and not the cost of one trader; Hyperliquid settles on the oracle price, which differs from the mark. " +
     "Two listings are the same asset when their names are identical after the DEX prefix and their mark prices agree within the tolerance named in the table. " +
-    "The averages and the sign changes come from our own hourly table of rates and cover only the markets it reaches; a figure needs at least 80% of the hours of its window and is left empty below that, never shown as zero." +
+    "The averages and the sign changes come from our own hourly table of rates and cover only the markets it reaches; a figure needs at least 80% of the hours of its window and shows a dash below that, never a zero." +
     (basis ? ` The hourly rates behind them are: ${basis.charAt(0).toLowerCase()}${basis.slice(1)}.` : "") +
     (heat ? ` The hour by hour grid shows the hourly rate of the ${count(heat.figures.rows.length)} markets with the most open interest, one cell per market and hour, over 14 days to the last closed hour (${heatBasisWords(heat.figures.basis)?.toLowerCase() ?? "hourly rates"}); an hour with no rate is left empty and a market with no rate at all is not counted.` : "") +
     (list ? ` For this reading the answer does not give ${list}, so this Report does not describe them.` : "") +
-    " A figure that could not be read is left empty, never written as zero."
+    " A figure that could not be read shows a dash with its reason, never a zero."
   );
 }
 

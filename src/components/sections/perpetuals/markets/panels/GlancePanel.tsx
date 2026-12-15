@@ -72,14 +72,8 @@ export function GlancePanel({ read }: { read: MarketsRead }) {
             label="At open interest cap"
             href={door("Open interest")}
             value={formatCount(figures.atCap?.total ?? null)}
-            lines={
-              figures.atCap
-                ? [
-                    { label: "Native", value: formatCount(figures.atCap.native) },
-                    { label: "HIP-3", value: formatCount(figures.atCap.hip3) },
-                  ]
-                : undefined
-            }
+            split={figures.atCap && figures.atCap.total > 0 ? split(figures.atCap.native, figures.atCap.hip3) : undefined}
+            lines={figures.atCap ? parts(figures.atCap.native, figures.atCap.hip3, figures.atCap.total, (n) => formatCount(n)) : undefined}
           />
         </Ribbon>
       )}

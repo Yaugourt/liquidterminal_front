@@ -55,6 +55,7 @@ export function TwapPanel({ read }: { read: OrderFlowRead }) {
           <>
             <Legend items={[{ label: "Perpetual markets only" }, { label: "Executed by the orders started" }]} />
             {facts.otherStatuses.length > 0 && <Legend items={[{ label: `Other: ${facts.otherStatuses.join(", ")}` }]} />}
+            {facts.refused > 0 && <Legend items={[{ label: `Not counted: ${formatCount(facts.refused)} refused at their start, nothing executed` }]} />}
           </>
         )
       }

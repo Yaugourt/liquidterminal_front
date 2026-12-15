@@ -113,7 +113,7 @@ export function OpenInterestReport({ data, history, onRetry }: { data: PerpsOi; 
           { id: "share", header: "Share", width: "minmax(56px,auto)", numeric: true, cell: (row) => formatShareFine(row.share, 1) },
           { id: "volume", header: "24h volume", width: "minmax(80px,auto)", numeric: true, cell: (row) => usd(row.volume24hUsd) },
           { id: "turnover", header: "Volume / OI", width: "minmax(72px,auto)", numeric: true, cell: (row) => formatRatio(row.volumeOverOi) },
-          { id: "cap", header: "Cap used", width: "minmax(64px,auto)", numeric: true, cell: (row) => capUsedCell(row.atCap, row.capUsedPct) },
+          { id: "cap", header: "Cap used", absent: "No cap in dollars: Hyperliquid publishes none for a native market", width: "minmax(64px,auto)", numeric: true, cell: (row) => capUsedCell(row.atCap, row.capUsedPct) },
         ];
         return {
           label: label("table"),
@@ -200,9 +200,9 @@ export function OpenInterestReport({ data, history, onRetry }: { data: PerpsOi; 
         if (!c) return null;
         const columns: DataTableColumn<OiCapRow>[] = [
           marketColumn<OiCapRow>(),
-          { id: "used", header: "Used", width: "minmax(64px,auto)", numeric: true, cell: (row) => capUsedCell(row.atCap, row.capUsedPct) },
+          { id: "used", header: "Used", absent: "No cap in dollars: Hyperliquid publishes none for a native market", width: "minmax(64px,auto)", numeric: true, cell: (row) => capUsedCell(row.atCap, row.capUsedPct) },
           { id: "oi", header: "Open interest", width: "minmax(80px,auto)", numeric: true, cell: (row) => usd(row.oiUsd) },
-          { id: "cap", header: "Cap", width: "minmax(72px,auto)", numeric: true, cell: (row) => usd(row.capUsd) },
+          { id: "cap", header: "Cap", absent: "No cap in dollars: Hyperliquid publishes none for a native market", width: "minmax(72px,auto)", numeric: true, cell: (row) => usd(row.capUsd) },
           { id: "room", header: "Room left", width: "minmax(72px,auto)", numeric: true, cell: (row) => usd(row.roomUsd) },
         ];
         return {

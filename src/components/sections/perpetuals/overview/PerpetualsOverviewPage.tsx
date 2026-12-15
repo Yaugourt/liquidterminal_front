@@ -4,6 +4,7 @@ import { Faq } from "@/components/socle/Faq";
 import { useReportReadTime } from "@/components/socle/page-chrome";
 import { PERPETUALS_PHOTO } from "@/components/socle/photos/perpetuals";
 import { PanelRow, PanelStack } from "@/components/socle/PanelRow";
+import { PhoneFold } from "../shared/checkup/PhoneFold";
 import { SectionHeader } from "@/components/socle/SectionHeader";
 import { ReportOnly, ScreenOnly, ViewModeProvider } from "@/components/socle/ViewMode";
 import type { ViewMode } from "@/components/socle/view-mode";
@@ -24,7 +25,7 @@ import { RevenuePanel } from "./panels/RevenuePanel";
 import { RibbonPanel } from "./panels/RibbonPanel";
 import { TwapFlowPanel } from "./panels/TwapFlowPanel";
 import { OverviewReport } from "./report/OverviewReport";
-import { oldestReadAt, type OverviewRead } from "./useBlockPanel";
+import { newestReadAt, type OverviewRead } from "./useBlockPanel";
 
 const PERPETUALS = HL_SECTIONS.find((section) => section.id === "perpetuals");
 
@@ -39,7 +40,7 @@ function OverviewBody() {
   const lines = usePerpsSeries();
   const read: OverviewRead = useReadState(overview);
   // The top bar says how old the page is: its oldest figure.
-  useReportReadTime(oldestReadAt(overview.data));
+  useReportReadTime(newestReadAt(overview.data));
   const series = lines.data;
   const section = PERPETUALS ? rebuiltGroup(PERPETUALS) : undefined;
   if (!section) return null;
@@ -53,23 +54,41 @@ function OverviewBody() {
             <RibbonPanel read={read} />
           </PanelRow>
           <PanelRow variant="halves">
-            <MovesPanel read={read} series={series} />
-            <FundingPanel read={read} series={series} />
+            <PhoneFold title="Price moves" summary="Largest rises and drops over 24 hours">
+              <MovesPanel read={read} series={series} />
+            </PhoneFold>
+            <PhoneFold title="Funding" summary="Median annual rate, who pays, highest and lowest">
+              <FundingPanel read={read} series={series} />
+            </PhoneFold>
           </PanelRow>
           <PanelRow variant="full">
-            <LargestPanel read={read} series={series} />
+            <PhoneFold title="Largest markets" summary="By volume and by open interest">
+              <LargestPanel read={read} series={series} />
+            </PhoneFold>
           </PanelRow>
           <PanelRow variant="thirds">
-            <CategoriesPanel read={read} />
-            <DexPanel read={read} />
-            <OrderCostPanel read={read} />
+            <PhoneFold title="By category" summary="Volume of each category over 24 hours">
+              <CategoriesPanel read={read} />
+            </PhoneFold>
+            <PhoneFold title="By DEX" summary="Volume of each DEX over 24 hours">
+              <DexPanel read={read} />
+            </PhoneFold>
+            <PhoneFold title="Market order cost" summary="Cost of a market order, in basis points">
+              <OrderCostPanel read={read} />
+            </PhoneFold>
           </PanelRow>
           <PanelRow variant="main-side">
-            <LiquidationsPanel read={read} />
-            <TwapFlowPanel read={read} />
+            <PhoneFold title="Liquidations" summary="Longs and shorts liquidated over 24 hours">
+              <LiquidationsPanel read={read} />
+            </PhoneFold>
+            <PhoneFold title="TWAP flow" summary="What ended TWAP orders bought and sold, by market">
+              <TwapFlowPanel read={read} />
+            </PhoneFold>
           </PanelRow>
           <PanelRow variant="full">
-            <RevenuePanel read={read} />
+            <PhoneFold title="Fees paid" summary="Fees paid, 24 hours and by day">
+              <RevenuePanel read={read} />
+            </PhoneFold>
           </PanelRow>
           <Faq items={OVERVIEW_FAQ} />
         </PanelStack>

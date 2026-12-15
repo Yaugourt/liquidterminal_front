@@ -79,13 +79,13 @@ export function MarketsPanel({ read }: { read: OiRead }) {
       { id: "volume", header: "24h volume", width: "auto", numeric: true, sortValue: (m) => m.volume24hUsd, cell: (m) => formatUsdFigure(m.volume24hUsd) },
       { id: "turnover", header: "Volume / OI", width: "auto", numeric: true, sortValue: (m) => m.volumeOverOi, cell: (m) => formatRatio(m.volumeOverOi) },
     ];
-    if (wide) base.push({ id: "chg1h", header: "OI 1h", width: "auto", numeric: true, captureHide: true, sortValue: (m) => m.chg1h, cell: (m) => changeOf(m.chg1h) });
+    if (wide) base.push({ id: "chg1h", header: "OI 1h", absent: "No history kept for this market yet", width: "auto", numeric: true, captureHide: true, sortValue: (m) => m.chg1h, cell: (m) => changeOf(m.chg1h) });
     base.push(
-      { id: "chg24h", header: "OI 24h", width: "auto", numeric: true, sortValue: (m) => m.chg24h, cell: (m) => changeOf(m.chg24h) },
-      { id: "chg7d", header: "OI 7d", width: "auto", numeric: true, captureHide: true, sortValue: (m) => m.chg7d, cell: (m) => changeOf(m.chg7d) },
+      { id: "chg24h", header: "OI 24h", absent: "No history kept for this market yet", width: "auto", numeric: true, sortValue: (m) => m.chg24h, cell: (m) => changeOf(m.chg24h) },
+      { id: "chg7d", header: "OI 7d", absent: "No history kept for this market yet", width: "auto", numeric: true, captureHide: true, sortValue: (m) => m.chg7d, cell: (m) => changeOf(m.chg7d) },
       // A HIP-3 market shows how much of its cap in dollars it uses; a native market only says "At cap" when Hyperliquid lists it there.
-      { id: "capUsed", header: "Cap used", width: "auto", numeric: true, sortValue: (m) => (m.atCap === true ? 100 : m.capUsedPct), cell: (m) => capUsedCell(m.atCap, m.capUsedPct) },
-      { id: "cap", header: "Cap", width: "auto", numeric: true, captureHide: true, sortValue: (m) => m.capUsd, cell: (m) => formatUsdFigure(m.capUsd) }
+      { id: "capUsed", header: "Cap used", absent: "No cap in dollars: Hyperliquid publishes none for a native market", width: "auto", numeric: true, sortValue: (m) => (m.atCap === true ? 100 : m.capUsedPct), cell: (m) => capUsedCell(m.atCap, m.capUsedPct) },
+      { id: "cap", header: "Cap", absent: "No cap in dollars: Hyperliquid publishes none for a native market", width: "auto", numeric: true, captureHide: true, sortValue: (m) => m.capUsd, cell: (m) => formatUsdFigure(m.capUsd) }
     );
     if (wide) base.push({ id: "category", header: "Category", width: "minmax(84px,.7fr)", captureHide: true, sortValue: (m) => categoryLabel(m.category ?? "other"), cell: (m) => categoryLabel(m.category ?? "other") });
     // The history button only exists where there is a history to open: a market with no row in the hourly table has nothing to show.
@@ -135,7 +135,7 @@ export function MarketsPanel({ read }: { read: OiRead }) {
       {...state}
     >
       {all && (
-        <DataTable
+        <DataTable phoneColumns={["market", "oi", "share"]}
           caption="Every tradable perpetual market by open interest"
           columns={columns}
           rows={rows}

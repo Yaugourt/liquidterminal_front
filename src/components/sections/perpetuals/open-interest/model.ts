@@ -464,5 +464,12 @@ export function oldestRead(answer: PerpsOi): number | null {
   return reads.length > 0 ? Math.min(...reads) : null;
 }
 
+/** The newest read of the page's blocks, for the top bar's "updated": each panel shows its own read time and says when it is stale. */
+export function newestRead(answer: PerpsOi): number | null {
+  const blocks = [answer.ribbon, answer.byDex, answer.byCategory, answer.concentration, answer.movers, answer.atCap, answer.limits, answer.markets];
+  const reads = blocks.map((block) => block.readAt).filter((readAt): readAt is number => readAt !== null);
+  return reads.length > 0 ? Math.max(...reads) : null;
+}
+
 /** One DAY in ms, exported for the Report's sentence about the window. */
 export const DAY = DAY_MS;

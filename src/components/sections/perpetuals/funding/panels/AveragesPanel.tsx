@@ -26,7 +26,7 @@ const fundingAlert = (row: AverageFacts) => ({ type: "funding" as const, params:
 
 /**
  * The average annual funding of each market over 24 hours, 7 days and 30 days, from our own hourly table. A
- * market the history does not reach has no figure, and an average under the coverage floor is left empty:
+ * market the history does not reach has no figure, and an average under the coverage floor is a dash that says so:
  * only markets with at least one figure are listed. What the hourly rates are made of is said in the foot.
  */
 export function AveragesPanel({ read }: { read: FundingRead }) {
@@ -38,7 +38,7 @@ export function AveragesPanel({ read }: { read: FundingRead }) {
     () => [
       { id: "market", header: "Market", width: "minmax(104px,1fr)", sortValue: (row) => marketText(row.id), cell: (row) => <MarketName id={row.id} href={marketHref(row.id)} /> },
       ...AVERAGE_WINDOWS.map(
-        (span): DataTableColumn<AverageFacts> => ({ id: span.value, header: span.label, width: "minmax(64px,auto)", numeric: true, sortValue: (row) => row.cells[span.value].avgYr, cell: (row) => formatFundingYearPercent(row.cells[span.value].avgYr) })
+        (span): DataTableColumn<AverageFacts> => ({ id: span.value, header: span.label, absent: "Less than 80% of the hours of this window read", width: "minmax(64px,auto)", numeric: true, sortValue: (row) => row.cells[span.value].avgYr, cell: (row) => formatFundingYearPercent(row.cells[span.value].avgYr) })
       ),
       historyColumn((row) => row.id),
     ],
@@ -66,7 +66,7 @@ export function AveragesPanel({ read }: { read: FundingRead }) {
       {...state}
     >
       {figures && hours && (
-        <DataTable
+        <DataTable phoneColumns={["market", "24h", "7d"]}
           caption="Average funding by market over 24 hours, 7 days and 30 days"
           columns={columns}
           rows={figures.rows}

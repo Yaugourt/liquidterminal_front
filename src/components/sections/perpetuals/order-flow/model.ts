@@ -293,6 +293,8 @@ export interface TwapFigures {
   runningStarted: number;
   errors: number;
   errorShare: number | null;
+  /** Refused at their start: never traded, so in neither `started` nor the error share. */
+  refused: number;
   /** What the finished and stopped orders bought and sold: the flow. */
   flowOrders: number;
   users: number;
@@ -312,6 +314,7 @@ export function twapFigures(twap: TwapFlowBlock): TwapFigures {
     runningStarted: twap.byStatus.running.n,
     errors: twap.byStatus.error.n,
     errorShare: fractionOf(twap.byStatus.error.n, twap.started),
+    refused: twap.refused ?? 0,
     flowOrders: twap.orders,
     users: twap.users,
     markets: twap.markets,
@@ -564,4 +567,10 @@ export const pnlMarketRows = (pnl: PnlBlockData): PnlMarketRow[] => [...pnl.topG
 export function oldestRead(answer: PerpsOrderFlow): number | null {
   const reads = [answer.twap, answer.running, answer.fills, answer.closed, answer.pnl].flatMap((block) => (block.readAt === null ? [] : [block.readAt]));
   return reads.length === 0 ? null : Math.min(...reads);
+}
+
+/** The newest read of the page's blocks, for the top bar's "updated": each panel shows its own read time and says when it is stale. */
+export function newestRead(answer: PerpsOrderFlow): number | null {
+  const reads = [answer.twap, answer.running, answer.fills, answer.closed, answer.pnl].flatMap((block) => (block.readAt === null ? [] : [block.readAt]));
+  return reads.length === 0 ? null : Math.max(...reads);
 }

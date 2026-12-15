@@ -197,7 +197,7 @@ function methodNote(answer: PerpsOi, facts: OiReportFacts): string {
   const parts = [
     "Open interest is the size reported by Hyperliquid for each market times its mark price, for native and HIP-3 markets alike. Every table comes from one read, so the shares and the totals count the same markets. Volume over open interest is the 24 hour volume over the open interest; for a group it is the sum of the volumes over the sum of the open interest, never an average of the ratios.",
     "Cap used is the open interest over the cap in dollars of a HIP-3 market; Hyperliquid publishes no such cap for a native market, which is only marked when it sits at its cap.",
-    "The changes, the moves and the history line come from our hourly table, which holds the largest markets only: every one of them says how many markets it covers, and a market with no history has an empty cell, never a zero. The history line sums the markets that have a row for each hour and is not rescaled to the total.",
+    "The changes, the moves and the history line come from our hourly table, which holds the largest markets only: every one of them says how many markets it covers, and a market with no history shows a dash, never a zero. The history line sums the markets that have a row for each hour and is not rescaled to the total.",
   ];
   if (answer.limits.data === null) parts.push("The open interest cap of each DEX is not read yet, so this Report has no chapter on it.");
   if (facts.history === null) parts.push("The hourly history is not available yet, so this Report has no chapter on the history of open interest.");

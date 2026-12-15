@@ -14,8 +14,8 @@ import { paidFigures, paidRows, type PaidFacts } from "../model";
 import { historyColumn } from "../../shared/history/MarketHistory";
 import { useFundingPanel, type FundingRead } from "../useFundingPanel";
 
-/** Rows the table shows before "Show all": the ten markets that move the most. */
-const PAGE_SIZE = 10;
+/** Rows before "Show all": the height of By segment beside it, which lists its DEXs and its categories. */
+const PAGE_SIZE = 13;
 
 const pick = (answer: PerpsFunding) => answer.paid;
 const isEmpty = (data: FundingPaid) => data.markets === 0;

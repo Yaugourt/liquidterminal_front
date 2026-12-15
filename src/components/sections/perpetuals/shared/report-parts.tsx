@@ -31,7 +31,8 @@ export function ReportFigure({ label, caption, note, children }: { label: string
         <span className="mr-2 text-brand">{label}</span>
         {caption}
       </figcaption>
-      {children}
+      {/* Two tables in one figure stand apart: the second one's head never sits on the first one's last row. */}
+      <div className="flex flex-col gap-6">{children}</div>
       <p className="mt-2 text-[13px] leading-5 text-text-tertiary">{note}</p>
     </figure>
   );
@@ -63,7 +64,10 @@ export function ReportRanking({ rows, measure, caption }: { rows: readonly Marke
 
 /** A table on paper: the dense table of the screen at the height of a line of text. */
 export function ReportTable<T>({ caption, columns, rows, rowId }: { caption: string; columns: DataTableColumn<T>[]; rows: readonly T[]; rowId: (row: T) => string }) {
-  return <DataTable caption={caption} rowHeight={30} columns={columns} rows={rows} rowId={rowId} />;
+  // What a row is and its first figure always stay; the columns after them fold into the rows when the Report is narrower than the table.
+  // A column that may shrink to nothing ("minmax(0,1fr)") keeps at least its text, so a label never runs under the next column: the fold makes the room instead.
+  const sized = columns.map((column) => (column.width.startsWith("minmax(0,") ? { ...column, width: column.width.replace("minmax(0,", "minmax(max-content,") } : column));
+  return <DataTable caption={caption} rowHeight={30} columns={sized} rows={rows} rowId={rowId} phoneColumns={columns.slice(0, 2).map((column) => column.id)} />;
 }
 
 /** The first column of a table of markets. */

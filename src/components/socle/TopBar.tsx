@@ -8,6 +8,8 @@ import { locationForPath } from "@/lib/sidebar-config";
 import { cn } from "@/lib/utils";
 import { useReportAvailable, useTopBarReadTime } from "./page-chrome";
 import { ViewModeSwitch } from "./ViewModeSwitch";
+// Direct path (not the barrel): the barrel also re-exports the lazy-loaded widget.
+import { MissionsGate } from "@/components/missions/MissionsGate";
 
 /** What the bar says about the page: the icon and name of its section, page group or tool. */
 export interface TopBarLocation {
@@ -19,7 +21,7 @@ export interface TopBarLocation {
 
 interface TopBarViewProps {
   location?: TopBarLocation;
-  /** Oldest read time of the page, in ms. Absent: no "updated" is shown, never a made-up one. */
+  /** Newest read time of the page, in ms. Absent: no "updated" is shown, never a made-up one. */
   readAt?: number | null;
   /** Shows the Screen / Report switch (the page has a Report). */
   showViewSwitch: boolean;
@@ -34,7 +36,7 @@ interface TopBarViewProps {
 /**
  * The bar across the top of every page, 52 px, in view while the page
  * scrolls: the burger (phone), where you are, when the page's data was read,
- * the Screen / Report switch (pages with a Report), then the account controls.
+ * the Screen / Report switch (pages with a Report), the missions pill, then the account controls.
  * Presentational: `TopBar` feeds it from the page.
  */
 export function TopBarView({ location, readAt, showViewSwitch, onOpenMenu, menuOpen, burgerRef, children }: TopBarViewProps) {
@@ -88,6 +90,7 @@ export function TopBar(props: Pick<TopBarViewProps, "onOpenMenu" | "menuOpen" | 
   const hasReport = useReportAvailable();
   return (
     <TopBarView location={locationForPath(pathname)} readAt={readAt} showViewSwitch={hasReport} {...props}>
+      <MissionsGate />
       <UserAccountCompact />
     </TopBarView>
   );

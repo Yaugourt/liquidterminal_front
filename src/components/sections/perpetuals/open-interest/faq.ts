@@ -8,7 +8,7 @@ export const OI_FAQ: readonly FaqEntry[] = [
   },
   {
     q: "Why does the history cover fewer markets than the table?",
-    a: "The figures that need a past (the changes, the moves, the history line) are read from an hourly table that holds the largest markets only, only the largest ones. Every other figure, such as the totals, the shares, the concentration and the caps, covers all of them. A market with no hourly history has an empty cell, never a zero, and the history line says how many markets it sums.",
+    a: "The figures that need a past (the changes, the moves, the history line) are read from an hourly table that holds the largest markets only. Every other figure, such as the totals, the shares, the concentration and the caps, covers all of them. A market with no hourly history shows a dash, never a zero, and the history line says how many markets it sums.",
   },
   {
     q: "Is the history line the total open interest?",
@@ -20,7 +20,7 @@ export const OI_FAQ: readonly FaqEntry[] = [
   },
   {
     q: "What is an open interest cap?",
-    a: "A ceiling on the open interest of a market. A HIP-3 market has a cap in dollars, so the page shows how much of it is used. Hyperliquid publishes no cap in dollars for a native market, only the list of those that sit at their cap, so a native market shows \"At cap\" or nothing.",
+    a: "A ceiling on the open interest of a market. A HIP-3 market has a cap in dollars, so the page shows how much of it is used. Hyperliquid publishes no cap in dollars for a native market, only the list of those that sit at their cap, so a native market shows \"At cap\" or a dash.",
   },
   {
     q: "Why are the DEX caps not shown?",
