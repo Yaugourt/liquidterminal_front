@@ -46,7 +46,7 @@ export function untilText(closesAt: number, readAt: number): string {
 
 /** What a deployer name stands for, when the page needs to say it: the protocol's own markets, or a name the registry does not list. */
 export function deployerNote(row: Pick<Hip4DeployerRow, "deployer" | "inRegistry">): string | null {
-  if (row.deployer === "protocol") return "The protocol's own recurring markets";
+  if (row.deployer === "protocol") return "Protocol's own recurring markets";
   return row.inRegistry ? null : "Not listed in the registry";
 }
 
