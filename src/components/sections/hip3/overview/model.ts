@@ -126,9 +126,12 @@ export function historyFigures(data: Hip3HistoryData, measure: HistoryMeasure): 
   };
 }
 
-/** The first day of the window the table has no rows for (the table began later), or null when the window is whole. */
+/**
+ * The first recorded day of the section, when it falls inside the window, or null when the window is whole. Taken from
+ * the series itself: the hourly table is shared with Perpetuals and began earlier than its first HIP-3 row.
+ */
 export function recordedSince(data: Hip3HistoryData): string | null {
-  const first = data.coverage.tableFirstDay;
+  const first = data.total.coverage.firstDay ?? data.coverage.tableFirstDay;
   return first !== null && data.days.length > 0 && first > data.days[0] ? first : null;
 }
 

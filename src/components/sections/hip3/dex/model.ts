@@ -89,9 +89,12 @@ export function dexHistoryWords(block: Block<Hip3DexHistoryData>, dex: string): 
 /** Reasons that describe the normal state of the history of a DEX (the table began later; a halted DEX has no row), not a fault. */
 export const DEX_HISTORY_ROUTINE: ReadonlySet<string> = new Set(["HIP3_HISTORY_SINCE", "HIP3_HISTORY_DEX_NO_ROWS"]);
 
-/** The first day of the window the table has no rows for (it began later), or null when the window is whole. */
+/**
+ * The first recorded day of this DEX, when it falls inside the window, or null when the window is whole. Taken from the
+ * series itself: the hourly table is shared with Perpetuals and began earlier than the first row of a HIP-3 DEX.
+ */
 export function recordedSince(data: Hip3DexHistoryData): string | null {
-  const first = data.coverage.tableFirstDay;
+  const first = data.series.coverage.firstDay ?? data.coverage.tableFirstDay;
   return first !== null && data.days.length > 0 && first > data.days[0] ? first : null;
 }
 

@@ -24,7 +24,7 @@ import { MarketLink } from "../MarketLink";
 
 const pick = (answer: Hip3DexRegistrations) => answer;
 const EXPECTED = ["liquidterminal"] as const;
-/** Rows shown before "Show all": a page of the feed holds 50. */
+/** Rows on screen at a time. A page of the feed holds 50: Newer and Older step through it 10 rows at a time, then ask for the next page. */
 const PAGE_ROWS = 10;
 
 const resultText = (row: Hip3DexRegistrationRow) => (row.status === "ok" ? "Registered" : row.cause === null ? "Failed" : `Failed: ${CAUSE_TEXT[row.cause]}`);
@@ -44,6 +44,8 @@ export function RegistrationsPanel({ dex }: { dex: string }) {
   const phone = useIsPhone();
   const [status, setStatus] = useState<Hip3RegistrationStatusFilter>("all");
   const [page, setPage] = useState(1);
+  // The slice of 10 rows shown inside the page of the feed, so one pager walks the whole record.
+  const [slice, setSlice] = useState(0);
   const hook = useHip3DexRegistrations(dex, status, page);
   const read = useMatchedReadState(hook, (answer) => answer.data?.query.status === status && answer.data.page === page);
   const state = useBlockPanel(read, pick, { expected: EXPECTED });
@@ -81,7 +83,22 @@ export function RegistrationsPanel({ dex }: { dex: string }) {
   }
   if (none && data !== null) return <StatusLine title="No registration on record">{`No attempt to register a market on ${dex} is in the record the service keeps.`}</StatusLine>;
 
-  const rows = data?.rows ?? [];
+  const pageRows = data?.rows ?? [];
+  const slices = Math.max(1, Math.ceil(pageRows.length / PAGE_ROWS));
+  const rows = pageRows.slice(slice * PAGE_ROWS, (slice + 1) * PAGE_ROWS);
+  const firstRow = data ? (data.page - 1) * data.pageSize + slice * PAGE_ROWS : 0;
+  const canNewer = slice > 0 || page > 1;
+  const canOlder = slice + 1 < slices || (data !== null && page < data.pages);
+  const newer = () => {
+    if (slice > 0) return setSlice(slice - 1);
+    setPage(page - 1);
+    setSlice(Math.max(0, Math.ceil((data?.pageSize ?? PAGE_ROWS) / PAGE_ROWS) - 1));
+  };
+  const older = () => {
+    if (slice + 1 < slices) return setSlice(slice + 1);
+    setPage(page + 1);
+    setSlice(0);
+  };
   const control = (
     <PanelSegment
       label="Attempts shown"
@@ -89,6 +106,7 @@ export function RegistrationsPanel({ dex }: { dex: string }) {
       onChange={(next) => {
         setStatus(next);
         setPage(1);
+        setSlice(0);
       }}
       options={[
         { value: "all", label: counts ? `All ${formatCount(counts.ok + counts.failed)}` : "All" },
@@ -117,7 +135,6 @@ export function RegistrationsPanel({ dex }: { dex: string }) {
       items={[
         { label: "Gas in HYPE, as the feed gives it" },
         ...(data?.truncated ? [{ label: "Older attempts are not kept" }] : []),
-        ...(data && data.pages > 1 ? [{ label: `Page ${data.page} of ${data.pages}` }] : []),
       ]}
     />
   );
@@ -156,18 +173,18 @@ export function RegistrationsPanel({ dex }: { dex: string }) {
         />
       ) : (
         <div ref={boxRef} className="min-w-0">
-          <DataTable caption={`Registrations on ${dex}`} columns={columns} rows={rows} rowId={(row) => `${row.hash}-${row.market}`} rowHeight={32} rowTip={tip} pageSize={PAGE_ROWS} captureRows={10} emptyLabel="No attempt matches" />
+          <DataTable caption={`Registrations on ${dex}`} columns={columns} rows={rows} rowId={(row) => `${row.hash}-${row.market}`} rowHeight={32} rowTip={tip} captureRows={10} emptyLabel="No attempt matches" />
         </div>
       )}
-      {data && data.pages > 1 && (
+      {data && data.total > PAGE_ROWS && (
         <div className="mt-3 flex items-center gap-2 text-[12px] text-text-secondary">
-          <button type="button" disabled={page <= 1} onClick={() => setPage(page - 1)} className="focus-ring inline-flex h-7 items-center rounded-control border border-border-strong px-2.5 font-medium text-text-primary disabled:opacity-45 max-[760px]:h-11">
+          <button type="button" disabled={!canNewer} onClick={newer} className="focus-ring inline-flex h-7 items-center rounded-control border border-border-strong px-2.5 font-medium text-text-primary disabled:opacity-45 max-[760px]:h-11">
             Newer
           </button>
-          <button type="button" disabled={page >= data.pages} onClick={() => setPage(page + 1)} className="focus-ring inline-flex h-7 items-center rounded-control border border-border-strong px-2.5 font-medium text-text-primary disabled:opacity-45 max-[760px]:h-11">
+          <button type="button" disabled={!canOlder} onClick={older} className="focus-ring inline-flex h-7 items-center rounded-control border border-border-strong px-2.5 font-medium text-text-primary disabled:opacity-45 max-[760px]:h-11">
             Older
           </button>
-          <span>{`${formatCount((data.page - 1) * data.pageSize + 1)} to ${formatCount((data.page - 1) * data.pageSize + rows.length)} of ${formatCount(data.total)}`}</span>
+          <span>{`${formatCount(firstRow + 1)} to ${formatCount(firstRow + rows.length)} of ${formatCount(data.total)}`}</span>
         </div>
       )}
     </Panel>

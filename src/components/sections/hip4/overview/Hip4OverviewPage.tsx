@@ -42,7 +42,7 @@ function summaries(data: Hip4Overview | null) {
   const g = data.glance.data;
   return {
     traded: traded > 0 && g?.contracts24h != null && g.top10Share !== null ? `Top 10 hold ${pctText(g.top10Share)} of ${contractsText(g.contracts24h)} contracts` : "The most traded markets",
-    where: category && category.shareOfContracts !== null ? `${categoryText(category.category)} ${pctText(category.shareOfContracts)} of contracts` : "By category or by deployer",
+    where: category && category.shareOfContracts !== null ? `${categoryText(category.category)} ${pctText(category.shareOfContracts)} of contracts` : "By category and by deployer",
     closing: g ? `${formatCount(g.closes.h24)} within 24 hours, next ${formatCount(closing)} listed` : "The next closing times",
   };
 }
@@ -105,7 +105,7 @@ function Hip4Body() {
               {phone ? (
                 <>
                   {folded("Most traded", summary?.traded ?? "The most traded markets", tradedNode, tradedLine)}
-                  {folded("Where", summary?.where ?? "By category or by deployer", whereNode, whereLine)}
+                  {folded("Where", summary?.where ?? "By category and by deployer", whereNode, whereLine)}
                   {folded("Closing soon", summary?.closing ?? "The next closing times", closingNode, closingLine)}
                 </>
               ) : (

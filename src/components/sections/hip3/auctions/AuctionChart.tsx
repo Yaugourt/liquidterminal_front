@@ -24,11 +24,14 @@ const GUTTER_PAD = 10;
 const MIN_LABEL_GAP = 64;
 /** The steps a price gridline may take; the first that gives four lines or fewer above the floor is used. */
 const TICK_STEPS = [50, 100, 200, 250, 500, 1000, 2000, 2500, 5000, 10000];
-/** The price gridlines: the floor first (the line every slot falls to), then round steps up to the highest start price. */
+/**
+ * The price gridlines: the floor first (the line every slot falls to), then round steps up to the first one at or above
+ * the highest start price, so the highest line of the plot always has a price beside it.
+ */
 const priceTicks = (top: number): number[] => {
-  const step = TICK_STEPS.find((candidate) => (top - FLOOR_HYPE) / candidate <= 4) ?? TICK_STEPS[TICK_STEPS.length - 1];
-  const ticks: number[] = [];
-  for (let tick = FLOOR_HYPE; tick <= top; tick += step) ticks.push(tick);
+  const step = TICK_STEPS.find((candidate) => Math.ceil((top - FLOOR_HYPE) / candidate) <= 4) ?? TICK_STEPS[TICK_STEPS.length - 1];
+  const ticks: number[] = [FLOOR_HYPE];
+  while (ticks[ticks.length - 1] < top) ticks.push(ticks[ticks.length - 1] + step);
   return ticks;
 };
 
@@ -47,12 +50,13 @@ export function AuctionChart({ slots, label, tip, height = 208 }: AuctionChartPr
 
   const first = slots[0]?.startsAt ?? 0;
   const last = slots[slots.length - 1]?.endsAt ?? 1;
-  const top = Math.max(FLOOR_HYPE + 1, ...slots.map((slot) => slot.startPrice));
+  const ticks = priceTicks(Math.max(FLOOR_HYPE + 1, ...slots.map((slot) => slot.startPrice)));
+  // The scale runs from just under the floor to the highest gridline, which is at or above every start price.
+  const top = ticks[ticks.length - 1];
   const low = FLOOR_HYPE - (top - FLOOR_HYPE) * 0.06;
-  const high = top + (top - FLOOR_HYPE) * 0.04;
+  const high = top + (top - FLOOR_HYPE) * 0.02;
   const plot = height - TOP - BOTTOM;
   const y = (price: number) => TOP + plot * (1 - (price - low) / (high - low));
-  const ticks = priceTicks(top);
   const gutter = Math.ceil(Math.max(...ticks.map((tick) => hypeFigure(tick).length)) * CHAR) + GUTTER_PAD;
   const span = Math.max(1, width - gutter);
   const x = (time: number) => gutter + ((time - first) / (last - first)) * span;

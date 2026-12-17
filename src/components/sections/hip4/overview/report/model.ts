@@ -92,7 +92,7 @@ export function buildHip4Report(data: Hip4Overview): Hip4ReportModel {
     chapters.push({
       id: "next",
       subject: "Next closings",
-      title: `The next closing time is ${closesText(first.closesAt, data.closingSoon.readAt)} UTC, and ${plural(closing.rows.length, "closing time is", "closing times are")} listed.`,
+      title: `The next closing time is ${closesText(first.closesAt, data.asOf.marketsAt ?? data.closingSoon.readAt)} UTC, and ${plural(closing.rows.length, "closing time is", "closing times are")} listed.`,
       text: "The list is ordered by closing time. In is counted from the read.",
     });
   }

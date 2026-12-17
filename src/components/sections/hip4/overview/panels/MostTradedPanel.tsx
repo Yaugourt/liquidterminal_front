@@ -43,7 +43,8 @@ export function MostTradedPanel({ read }: { read: Hip4Read }) {
   const data = block?.data ?? null;
   const rows = useMemo(() => (data ? (measure === "contracts" ? data.byContracts : data.byCollateral) : []), [data, measure]);
   const glance = read.data?.glance.data ?? null;
-  const readAt = block?.readAt ?? null;
+  // Closing dates are placed against the read of the market list, as in Closing soon.
+  const readAt = read.data?.asOf.marketsAt ?? block?.readAt ?? null;
   const figures = useMemo(() => topFigures(rows, measure, glance ? { contracts: glance.contracts24h, collateral: glance.collateralUsdc.value } : null), [rows, measure, glance]);
   const [boxRef, boxWidth] = useMeasuredWidth<HTMLDivElement>();
   const words = MEASURES.find((entry) => entry.value === measure)?.words ?? measure;

@@ -6,7 +6,7 @@ import { Legend } from "@/components/socle/Legend";
 import { Panel } from "@/components/socle/Panel";
 import { TipFigure, TipLine, TipTitle } from "@/components/socle/RowTip";
 import { useMeasuredWidth } from "@/components/socle/charts/useMeasuredWidth";
-import { formatCount, formatUsdFigure } from "@/lib/formatters/numberFormatting";
+import { compactCount, formatCount, formatUsdFigure } from "@/lib/formatters/numberFormatting";
 import type { Hip3DexPage, Hip3DexRoles } from "@/services/hip3";
 import { NoData } from "../../../perpetuals/shared/checkup/NoData";
 import { CardValue, PhoneCard, PhoneCards } from "../../../perpetuals/shared/checkup/PhoneCards";
@@ -16,7 +16,8 @@ import { Wallet } from "../../../perpetuals/shared/Wallet";
 import { feeScaleText, permissionText } from "../../dexs/labels";
 import { DexTags } from "../../shared/DexTags";
 import { fitColumns, track, type FitColumn } from "../../shared/fitColumns";
-import { collateralText, pctText } from "../../shared/labels";
+import { pctText } from "../../shared/labels";
+import { CollateralValue } from "../../shared/CollateralValue";
 import { growthWords } from "../model";
 import type { Hip3DexPageRead } from "../read";
 
@@ -138,7 +139,7 @@ export function SettingsPanel({ read, dex }: { read: Hip3DexPageRead; dex: strin
         {settings && (
           <div className="grid grid-cols-2 gap-x-10 gap-y-6 max-[1100px]:grid-cols-1">
             <Group title="Settings">
-              <Fact label="Collateral" value={settings.collateral === null ? <NoData reason="The collateral of this DEX is not read" /> : collateralText(settings.collateral).text} />
+              <Fact label="Collateral" value={<CollateralValue collateral={settings.collateral} />} />
               <Fact label="Growth mode" value={settings.growth === null || settings.growth.share === null ? <NoData reason="The growth mode of the markets is not read" /> : `${pctText(settings.growth.share)}${growth ? `, ${growth}` : ""}`} title={settings.growth?.basis === "listed" ? "Counted over the listed markets, none is live" : "Counted over the live markets"} />
               <Fact label="Fee scale" value={settings.feeScale === null || feeScaleText(settings.feeScale) === null ? <NoData reason="The fee scale of the markets is not read" /> : `${feeScaleText(settings.feeScale)}${settings.feeScale.atOne > 0 ? `, 1.0 on ${formatCount(settings.feeScale.atOne)} live` : ""}`} />
               <Fact label="Margin modes" value={settings.marginModes.length === 0 ? <NoData reason="The margin modes are not read" /> : settings.marginModes.map((mode) => `${mode.mode ?? "none set"} ${formatCount(mode.markets)}`).join(", ")} />
@@ -146,7 +147,7 @@ export function SettingsPanel({ read, dex }: { read: Hip3DexPageRead; dex: strin
             </Group>
             <Group title="Limits">
               <Fact label="DEX cap" value={caps?.dex == null ? <NoData reason={capReason} /> : formatUsdFigure(caps.dex.totalUsd)} />
-              <Fact label="Size cap per perp" value={settings.szCapPerPerp === null ? <NoData reason={capReason} /> : formatCount(settings.szCapPerPerp)} title="As Hyperliquid reports it; its unit is not stated" />
+              <Fact label="Size cap per perp" value={settings.szCapPerPerp === null ? <NoData reason={capReason} /> : compactCount(settings.szCapPerPerp)} title={settings.szCapPerPerp === null ? "As Hyperliquid reports it; its unit is not stated" : `${formatCount(settings.szCapPerPerp)}, as Hyperliquid reports it; its unit is not stated`} />
               <Fact label="Max transfer" value={settings.maxTransferUsd === null ? <NoData reason={capReason} /> : formatUsdFigure(settings.maxTransferUsd)} />
               <Fact label="Markets with a cap" value={settings.marketsWithCap === null ? <NoData reason="The caps of the markets are not read" /> : `${formatCount(settings.marketsWithCap)} of ${formatCount(settings.marketsListed)}`} />
               <Fact label="Net deposit" value={settings.netDepositUsd === null ? <NoData reason={noRegistry ? "The registry copy is missing: the net deposit is not read" : "The net deposit is not read"} /> : formatUsdFigure(settings.netDepositUsd)} />

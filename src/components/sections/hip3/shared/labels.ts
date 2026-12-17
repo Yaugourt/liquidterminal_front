@@ -35,6 +35,17 @@ export function spanText(seconds: number): string {
   return hours > 0 ? `${hours}h ${rest}m` : `${minutes}m`;
 }
 
-/** The collateral of a DEX as a word: its symbol, or its token number when the symbol is not known (never blank). */
-export const collateralText = (collateral: Hip3Collateral | null): { text: string; known: boolean } =>
-  collateral === null ? { text: "", known: false } : collateral.symbol !== null ? { text: collateral.symbol, known: true } : { text: `Token ${collateral.tokenId}`, known: false };
+/** Collateral symbols the site never writes: stablecoins that are no longer issued (product decision of 2026-12-07). */
+const RETIRED_COLLATERAL: ReadonlySet<string> = new Set(["USDH"]);
+/** Why a retired collateral is not named, for the no-data mark that stands in its place. */
+export const RETIRED_COLLATERAL_REASON = "The collateral of this DEX is a stablecoin that is no longer issued";
+
+/**
+ * The collateral of a DEX as a word: its symbol, or its token number when the symbol is not known. A retired stablecoin is
+ * never written: its text is empty and `retired` is set, so a cell draws the no-data mark with its reason instead.
+ */
+export const collateralText = (collateral: Hip3Collateral | null): { text: string; known: boolean; retired: boolean } => {
+  if (collateral === null) return { text: "", known: false, retired: false };
+  if (collateral.symbol !== null && RETIRED_COLLATERAL.has(collateral.symbol.toUpperCase())) return { text: "", known: true, retired: true };
+  return collateral.symbol !== null ? { text: collateral.symbol, known: true, retired: false } : { text: `Token ${collateral.tokenId}`, known: false, retired: false };
+};

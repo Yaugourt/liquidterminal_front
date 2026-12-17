@@ -12,7 +12,8 @@ import { NoData } from "../../../perpetuals/shared/checkup/NoData";
 import { createSourceList, readNote, ReportFigure, ReportWaiting } from "../../../perpetuals/shared/report-parts";
 import { Wallet } from "../../../perpetuals/shared/Wallet";
 import { DexTags } from "../../shared/DexTags";
-import { collateralText, dateText, pctText } from "../../shared/labels";
+import { dateText, pctText } from "../../shared/labels";
+import { CollateralValue } from "../../shared/CollateralValue";
 import { feeScaleText, hypeText, monthYear, rolesText } from "../labels";
 import { activeDexes, dexTitle, deployerRows, growthFigures, growthTable, sharedRows, sinceOf, statusByDex, type DeployerRow, type GrowthTableLine, type SharedRow } from "../model";
 import { buildDexsReport, capRanking, reportReadAt, type DexsChapter } from "./model";
@@ -71,7 +72,7 @@ export function Hip3DexsReport({ data, onRetry }: { data: Hip3Dexs; onRetry: () 
         const who: DataTableColumn<Hip3DexRow>[] = [
           { id: "dex", header: "DEX", width: "minmax(124px,1fr)", cell: (row) => <DexCell row={row} /> },
           { id: "status", header: "Status", width: "minmax(56px,auto)", cell: (row) => (row.status === "active" ? "Active" : <span className="text-text-secondary">Halted</span>) },
-          { id: "collateral", header: "Collateral", width: "minmax(70px,auto)", cell: (row) => (row.collateral === null ? <NoData reason="The collateral of this DEX is not read" /> : collateralText(row.collateral).text) },
+          { id: "collateral", header: "Collateral", width: "minmax(70px,auto)", cell: (row) => <CollateralValue collateral={row.collateral} /> },
           { id: "since", header: "Since", width: "minmax(64px,auto)", numeric: true, cell: (row) => { const since = sinceOf(row); return since === null ? <NoData reason="No market of this DEX is on record as registered" /> : <span title={dateText(since)}>{monthYear(since)}</span>; } },
         ];
         const trade: DataTableColumn<Hip3DexRow>[] = [

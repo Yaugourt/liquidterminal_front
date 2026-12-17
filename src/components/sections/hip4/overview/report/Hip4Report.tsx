@@ -176,10 +176,10 @@ export function Hip4Report({ data, onRetry }: { data: Hip4Overview; onRetry: () 
       }
       case "contracts":
         if (!traded) return null;
-        return { label: label(), caption: "The ten markets with the most contracts, 24h", note: chapterNote("Contracts, not dollars.", [listSource(), contextsSource()]), figure: <MarketsTable rows={traded.byContracts} kind="contracts" readAt={data.mostTraded.readAt} /> };
+        return { label: label(), caption: "The ten markets with the most contracts, 24h", note: chapterNote("Contracts, not dollars.", [listSource(), contextsSource()]), figure: <MarketsTable rows={traded.byContracts} kind="contracts" readAt={data.asOf.marketsAt ?? data.mostTraded.readAt} /> };
       case "collateral":
         if (!traded) return null;
-        return { label: label(), caption: "The ten markets with the most collateral, USDC", note: chapterNote("Liquid Terminal's own method.", [listSource(), contextsSource()]), figure: <MarketsTable rows={traded.byCollateral} kind="collateral" readAt={data.mostTraded.readAt} /> };
+        return { label: label(), caption: "The ten markets with the most collateral, USDC", note: chapterNote("Liquid Terminal's own method.", [listSource(), contextsSource()]), figure: <MarketsTable rows={traded.byCollateral} kind="collateral" readAt={data.asOf.marketsAt ?? data.mostTraded.readAt} /> };
       case "category":
         if (!data.byCategory.data) return null;
         return { label: label(), caption: "Open markets by category", note: chapterNote("Ordered by contracts.", [listSource(), contextsSource()]), figure: <GroupsTable rows={data.byCategory.data.rows.map(categoryRow)} view="category" /> };
@@ -204,7 +204,7 @@ export function Hip4Report({ data, onRetry }: { data: Hip4Overview; onRetry: () 
           label: label(),
           caption: "The next closing times",
           note: chapterNote("In is counted from the read of the list.", [listSource()]),
-          figure: <MarketsTable rows={closing.rows} kind="closing" readAt={data.closingSoon.readAt} />,
+          figure: <MarketsTable rows={closing.rows} kind="closing" readAt={data.asOf.marketsAt ?? data.closingSoon.readAt} />,
         };
     }
   };

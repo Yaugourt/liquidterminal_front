@@ -140,7 +140,7 @@ export function Hip3AuctionsReport({ data, onRetry }: { data: Hip3Auctions; onRe
           { id: "start", label: "Start", when: `${stamp(auction.slot.startsAt)} UTC`, value: `${hypeFigure(auction.slot.startGasHype)} HYPE` },
           { id: "floor", label: "Floor", value: `${hypeFigure(FLOOR_HYPE)} HYPE` },
           { id: "end", label: "End", when: `${stamp(auction.slot.endsAt)} UTC`, value: open && now.timeLeftS !== null ? `${spanText(now.timeLeftS)} after the read` : <NoData reason="The slot is not plainly open: no time left is given" /> },
-          ...(auction.lastCleared ? [{ id: "last", label: "Last cleared", when: `${stamp(auction.lastCleared.endedAt)} UTC`, value: `${hypeFigure(auction.lastCleared.priceHype)} HYPE` }] : []),
+          ...(auction.lastCleared ? [{ id: "last", label: "Last cleared", when: `slot ended ${stamp(auction.lastCleared.endedAt)} UTC`, value: `${hypeFigure(auction.lastCleared.priceHype)} HYPE` }] : []),
         ];
         const columns: DataTableColumn<Line>[] = [
           { id: "what", header: "Deploy auction", width: "minmax(0,1fr)", cell: (row) => <TwoLine main={row.label} sub={row.when} /> },

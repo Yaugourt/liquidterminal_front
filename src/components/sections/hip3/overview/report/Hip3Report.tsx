@@ -12,7 +12,8 @@ import type { Hip3ByDexRow, Hip3HaltedRow, Hip3Overview } from "@/services/hip3"
 import { NoData } from "../../../perpetuals/shared/checkup/NoData";
 import { marketText } from "../../../perpetuals/shared/labels";
 import { createSourceList, readNote, ReportFigure, ReportTable, ReportWaiting } from "../../../perpetuals/shared/report-parts";
-import { bpText, changeText, collateralText, dateText, instantText, pctText, signedBpText, spanText } from "../../shared/labels";
+import { bpText, changeText, dateText, instantText, pctText, signedBpText, spanText } from "../../shared/labels";
+import { CollateralValue } from "../../shared/CollateralValue";
 import { activeRows, auctionReadMs, dexTitle, haltedHas, recordedSince, windowWords } from "../model";
 import { buildHip3Report, reportReadAt, type Hip3Chapter } from "./model";
 
@@ -148,7 +149,7 @@ export function Hip3Report({ data, onRetry }: { data: Hip3Overview; onRetry: () 
           { id: "start", name: `Start, ${instantText(auction.slot.startsAt)}`, value: `${hype(auction.slot.startGasHype)} HYPE` },
           { id: "floor", name: "Floor", value: `${hype(auction.slot.floorHype)} HYPE` },
           { id: "end", name: `End, ${instantText(auction.slot.endsAt)}`, value: auction.status === "open" ? `${spanText(auction.timeLeftAtReadS)} after the read` : auction.status },
-          ...(auction.lastCleared ? [{ id: "last", name: `Last slot that found a taker, ${dateText(auction.lastCleared.endedAt)}`, value: `${hype(auction.lastCleared.priceHype)} HYPE` }] : []),
+          ...(auction.lastCleared ? [{ id: "last", name: `Last slot that found a taker, ended ${dateText(auction.lastCleared.endedAt)}`, value: `${hype(auction.lastCleared.priceHype)} HYPE` }] : []),
         ];
         const columns: DataTableColumn<Line>[] = [
           { id: "name", header: "Deploy auction", width: "minmax(200px,1fr)", cell: (l) => l.name },
@@ -167,7 +168,7 @@ export function Hip3Report({ data, onRetry }: { data: Hip3Overview; onRetry: () 
         const columns: DataTableColumn<Hip3HaltedRow>[] = [
           { id: "dex", header: "DEX", width: "minmax(96px,1fr)", cell: (r) => dexTitle(r) },
           { id: "markets", header: "Markets", width: "minmax(64px,auto)", numeric: true, cell: (r) => formatCount(r.marketsListed) },
-          { id: "collateral", header: "Collateral", width: "minmax(84px,auto)", cell: (r) => (r.collateral === null ? <NoData reason="The collateral is not read" /> : collateralText(r.collateral).text) },
+          { id: "collateral", header: "Collateral", width: "minmax(84px,auto)", cell: (r) => <CollateralValue collateral={r.collateral} notRead="The collateral is not read" /> },
           ...(withSince ? [{ id: "since", header: "Halted since", width: "minmax(100px,auto)", numeric: true, cell: (r: Hip3HaltedRow) => (r.haltedSince === null ? <NoData reason="The service did not see this DEX stop" /> : dateText(r.haltedSince)) }] : []),
           ...(withCreated ? [{ id: "created", header: "Created", width: "minmax(100px,auto)", numeric: true, cell: (r: Hip3HaltedRow) => (r.createdAt === null ? <NoData reason="No registration of this DEX with its settings is on record" /> : dateText(r.createdAt)) }] : []),
         ];

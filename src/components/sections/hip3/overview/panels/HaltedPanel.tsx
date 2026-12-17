@@ -13,17 +13,15 @@ import { NoData } from "../../../perpetuals/shared/checkup/NoData";
 import { useIsPhone } from "../../../perpetuals/shared/checkup/PhoneFold";
 import { useBlockPanel } from "../../../perpetuals/shared/useBlockPanel";
 import { hip3Door } from "../../shared/doors";
-import { collateralText, dateText } from "../../shared/labels";
+import { CollateralValue } from "../../shared/CollateralValue";
+import { dateText } from "../../shared/labels";
 import { dexTitle, HALTED_ROUTINE, haltedHas, haltedSinceNote, haltedSinceReasonText, settle } from "../model";
 import type { Hip3Read } from "../read";
 
 const pick = (answer: Hip3Overview) => settle(answer.halted, HALTED_ROUTINE);
 const EXPECTED = ["hyperliquid", "liquidterminal"] as const;
 
-const collateralCell = (row: Hip3HaltedRow) => {
-  const { text, known } = collateralText(row.collateral);
-  return row.collateral === null ? <NoData reason="The collateral of this DEX is not read" /> : known ? text : <span title="The name of this collateral token is not read">{text}</span>;
-};
+const collateralCell = (row: Hip3HaltedRow) => <CollateralValue collateral={row.collateral} />;
 
 /** The DEXs with no tradable market. A halted DEX keeps its markets and its place: its volume and open interest are 0, as facts. */
 export function HaltedPanel({ read }: { read: Hip3Read }) {
