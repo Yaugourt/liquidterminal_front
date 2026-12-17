@@ -20,6 +20,7 @@ import { DexSwatch } from "../../shared/DexSwatch";
 import { perpetualsDoor } from "../../shared/doors";
 import { fitColumns, track, type FitColumn } from "../../shared/fitColumns";
 import { collateralText, dateText, pctText } from "../../shared/labels";
+import { CollateralValue } from "../../shared/CollateralValue";
 import type { DexPalette } from "../../shared/palette";
 import { dexPath } from "../../dex/model";
 import { feeScaleText, hypeText, monthYear } from "../labels";
@@ -89,7 +90,7 @@ export function RegistryPanel({ read, palette }: { read: Hip3DexsRead; palette: 
     const list: Array<FitColumn<Hip3DexRow> | false> = [
       { id: "dex", header: "DEX", width: track(112, true), need: 112, fold: 0, sortValue: (row) => row.dex, firstDirection: "asc", cell: (row) => <DexName row={row} palette={palette} /> },
       shown === "all" && { id: "status", header: "Status", width: track(70), need: 70, fold: 5, sortValue: (row) => row.status, firstDirection: "asc", cell: (row) => (row.status === "active" ? "Active" : <span className="text-text-tertiary">Halted</span>) },
-      some((row) => row.collateral) && { id: "collateral", header: "Collateral", width: track(80), need: 80, fold: 9, sortValue: (row) => collateralText(row.collateral).text || null, firstDirection: "asc", cell: (row) => (row.collateral === null ? <NoData reason="The collateral of this DEX is not read" /> : collateralText(row.collateral).text) },
+      some((row) => row.collateral) && { id: "collateral", header: "Collateral", width: track(80), need: 80, fold: 9, sortValue: (row) => collateralText(row.collateral).text || null, firstDirection: "asc", cell: (row) => <CollateralValue collateral={row.collateral} /> },
       { id: "markets", header: "Markets", width: track(88), need: 88, fold: 2, numeric: true, sortValue: (row) => row.markets.live, cell: (row) => <span>{formatCount(row.markets.live)} <span className="text-text-tertiary">of {formatCount(row.markets.listed)}</span></span> },
       { id: "volume", header: "24h volume", width: track(92), need: 92, fold: 0, numeric: true, sortValue: (row) => row.volumeUsd, cell: (row) => usdCell(row.volumeUsd) },
       { id: "oi", header: "Open interest", width: track(100), need: 100, fold: 0, numeric: true, sortValue: (row) => row.oiUsd, cell: (row) => usdCell(row.oiUsd) },
@@ -109,7 +110,7 @@ export function RegistryPanel({ read, palette }: { read: Hip3DexsRead; palette: 
       <>
         <TipTitle>{dexTitle(row)}</TipTitle>
         <TipLine>
-          {row.collateral !== null && <TipFigure label="Collateral" value={collateralText(row.collateral).text} />}
+          {collateralText(row.collateral).text !== "" && <TipFigure label="Collateral" value={collateralText(row.collateral).text} />}
           {sinceOf(row) !== null && <TipFigure label="Since" value={dateText(sinceOf(row) as number)} />}
           {row.stakeHype !== null && <TipFigure label="Stake" value={`${hypeText(row.stakeHype)} HYPE`} />}
         </TipLine>

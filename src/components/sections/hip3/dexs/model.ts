@@ -1,5 +1,5 @@
 import type { Hip3DexRow, Hip3DexsAddresses, Hip3DexsGrowth, Hip3DexsStake, Hip3Role, Hip3Stake } from "@/services/hip3";
-import { joinNames, permissionText } from "./labels";
+import { permissionText } from "./labels";
 
 /**
  * The pure model of the HIP-3 DEXs tab: what the panels and the Report take from the answer, with no React in it. An
@@ -196,12 +196,15 @@ export interface SharedRow {
  * it holds (`7 and 9 permissions`). Null when it holds none.
  */
 function permissionsWords(row: Hip3DexsAddresses["rows"][number]): string | null {
-  const perDex = row.dexes.map((dex) => row.roles.filter((role) => role.dex === dex && role.role === "subDeployer").flatMap((role) => role.permissions)).filter((list) => list.length > 0);
+  const perDex = row.dexes
+    .map((dex) => ({ dex, list: row.roles.filter((role) => role.dex === dex && role.role === "subDeployer").flatMap((role) => role.permissions) }))
+    .filter(({ list }) => list.length > 0);
   if (perDex.length === 0) return null;
-  const first = perDex[0];
-  if (perDex.every((list) => list.length === 1 && list[0] === first[0])) return permissionText(first[0]);
-  const counts = [...new Set(perDex.map((list) => String(list.length)))];
-  return `${joinNames(counts)} permission${perDex.length === 1 && first.length === 1 ? "" : "s"}`;
+  const first = perDex[0].list;
+  if (perDex.every(({ list }) => list.length === 1 && list[0] === first[0])) return permissionText(first[0]);
+  // Each count says which DEX it belongs to ("7 on km, 9 on mkts"): a bare "7 and 9 permissions" reads as one list.
+  if (perDex.length === 1) return `${first.length} permission${first.length === 1 ? "" : "s"}`;
+  return perDex.map(({ dex, list }) => `${list.length} on ${dex}`).join(", ");
 }
 
 /** The shared addresses: the ones that serve the most DEXs first, then the ones with the weightiest role, then by address. */

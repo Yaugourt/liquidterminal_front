@@ -4,8 +4,8 @@ import { categoryText, closesText, closeKeyText, REASON, untilText } from "./lab
 
 /**
  * The market of a row: its title (third-party DATA, verbatim and escaped, in a cell of its own, cut with an ellipsis only
- * on screen with its full text in the tip) and, under it, its category, its deployer and how many outcomes it holds. The
- * deployer is plain text: its page does not exist yet.
+ * on screen with its full text in the tip) and, under it, its category, its deployer ("by fox", "by the protocol" for the
+ * protocol's own recurring markets) and how many outcomes it holds. The deployer is plain text: its page does not exist yet.
  */
 export function MarketCell({ row }: { row: Hip4MarketRow }) {
   return (
@@ -16,7 +16,8 @@ export function MarketCell({ row }: { row: Hip4MarketRow }) {
       <span className="truncate text-[12px] leading-4 text-text-secondary">
         {categoryText(row.category)}
         <span aria-hidden> · </span>
-        <span className="mono">{row.deployer}</span>
+        {/* "by fox" reads as a deployer; a bare "fox" next to the category read as a second category. */}
+        {row.deployer === "protocol" ? "by the protocol" : <>by <span className="mono">{row.deployer}</span></>}
         {row.kind === "question" && (
           <>
             <span aria-hidden> · </span>

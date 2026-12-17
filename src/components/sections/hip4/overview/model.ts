@@ -10,9 +10,14 @@ const blocksOf = (data: Hip4Overview): ReadonlyArray<Block<unknown>> => [data.gl
 
 const readTimes = (data: Hip4Overview) => blocksOf(data).flatMap((block) => (block.data !== null && block.readAt !== null ? [block.readAt] : []));
 
-/** The newest read time among the blocks that have figures: what the top bar shows, so it is never older than a panel. */
+/**
+ * The newest read time among the blocks that have figures and the read of the market list: what the top bar shows, so it
+ * is never older than a panel. A block's own read time is its oldest input, and the template registry behind the titles
+ * is read once an hour: without the list's read time the bar would show that hour while the counts are a minute old.
+ */
 export function newestReadAt(data: Hip4Overview): number | null {
   const times = readTimes(data);
+  if (times.length > 0 && data.asOf.marketsAt !== null) times.push(data.asOf.marketsAt);
   return times.length === 0 ? null : Math.max(...times);
 }
 

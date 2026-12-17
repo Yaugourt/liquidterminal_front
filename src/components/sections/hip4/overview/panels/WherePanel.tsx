@@ -1,14 +1,13 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { DataTable } from "@/components/socle/DataTable";
 import { Figure, Figures } from "@/components/socle/Figure";
 import { Panel } from "@/components/socle/Panel";
-import { PanelSegment } from "@/components/socle/PanelSegment";
 import { TipFigure, TipLine, TipTitle } from "@/components/socle/RowTip";
 import { useMeasuredWidth } from "@/components/socle/charts/useMeasuredWidth";
 import { formatCount } from "@/lib/formatters/numberFormatting";
-import type { Hip4ByCategory, Hip4ByDeployer, Hip4CategoryRow, Hip4DeployerRow, Hip4Overview } from "@/services/hip4";
+import type { Hip4ByCategory, Hip4CategoryRow, Hip4DeployerRow, Hip4Overview } from "@/services/hip4";
 import { NoData } from "../../../perpetuals/shared/checkup/NoData";
 import { CardValue, PhoneCard, PhoneCards } from "../../../perpetuals/shared/checkup/PhoneCards";
 import { useIsPhone } from "../../../perpetuals/shared/checkup/PhoneFold";
@@ -20,10 +19,6 @@ import { columnEmpty, leader, type WhereView } from "../model";
 import type { Hip4Read } from "../read";
 
 const EXPECTED = ["hyperliquid"] as const;
-const OPTIONS: ReadonlyArray<{ value: WhereView; label: string }> = [
-  { value: "category", label: "Category" },
-  { value: "deployer", label: "Deployer" },
-];
 
 /** One row of the table, whichever view it is: the name, a note under it when there is one, and the sums of the group. */
 interface GroupRow {
@@ -59,22 +54,8 @@ function NameCell({ row }: { row: GroupRow }) {
   );
 }
 
-/**
- * Where the open markets sit, in one table with a switch: by category (what the market is about) or by deployer (who
- * created it). Both come with the answer, so the switch reads nothing. A deployer name is plain text: its page does not
- * exist yet. `protocol` is the protocol's own recurring markets and a name the registry does not list says so. A column
- * that is unknown on every row folds away; the table never scrolls sideways on a desktop width.
- */
-export function WherePanel({ read }: { read: Hip4Read }) {
-  const phone = useIsPhone();
-  const [view, setView] = useState<WhereView>("category");
-  const categoryState = useBlockPanel(read, (answer: Hip4Overview) => answer.byCategory, { expected: EXPECTED, isEmpty: (data: Hip4ByCategory) => data.rows.length === 0 });
-  const deployerState = useBlockPanel(read, (answer: Hip4Overview) => answer.byDeployer, { expected: EXPECTED, isEmpty: (data: Hip4ByDeployer) => data.rows.length === 0 });
-  const state = view === "category" ? categoryState : deployerState;
-  const rows = useMemo<GroupRow[]>(() => {
-    if (!read.data) return [];
-    return view === "category" ? (read.data.byCategory.data?.rows ?? []).map(categoryRow) : (read.data.byDeployer.data?.rows ?? []).map(deployerRow);
-  }, [read.data, view]);
+/** One grouped table: the open markets by category or by deployer, as a table on a desktop and as cards on a phone. */
+function GroupTable({ rows, view, phone }: { rows: readonly GroupRow[]; view: WhereView; phone: boolean }) {
   const [boxRef, boxWidth] = useMeasuredWidth<HTMLDivElement>();
   const noun = view === "category" ? "category" : "deployer";
 
@@ -92,10 +73,6 @@ export function WherePanel({ read }: { read: Hip4Read }) {
     ];
     return fitColumns(list.filter((column): column is FitColumn<GroupRow> => column !== false), phone ? 0 : boxWidth);
   }, [rows, view, phone, boxWidth]);
-
-  const mostContracts = leader(rows, (row) => row.contracts24h);
-  const mostMarkets = leader(rows, (row) => row.marketsOpen);
-  const nameOf = (row: GroupRow) => (row.mono ? <span className="mono">{row.name}</span> : row.name);
 
   const tip = (row: GroupRow) => (
     <>
@@ -120,55 +97,83 @@ export function WherePanel({ read }: { read: Hip4Read }) {
     </>
   );
 
-  const claim = mostContracts && mostContracts.shareOfContracts !== null && mostContracts.contracts24h !== null && mostContracts.contracts24h > 0 ? `${mostContracts.name} holds ${pctText(mostContracts.shareOfContracts)} of the contracts traded in 24 hours, by ${noun}.` : undefined;
+  if (phone) {
+    return (
+      <PhoneCards
+        rows={rows}
+        rowId={(row) => row.id}
+        title={`Open markets by ${noun}`}
+        description={`The open markets grouped by ${noun}.`}
+        card={(row) => (
+          <PhoneCard
+            head={<NameCell row={row} />}
+            values={[
+              <CardValue key="m" label="Markets" value={formatCount(row.marketsOpen)} />,
+              <CardValue key="c" label="Contracts, 24h" value={contractsCell(row)} />,
+              <CardValue key="s" label="Share" value={shareCell(row)} />,
+            ]}
+          />
+        )}
+      />
+    );
+  }
+  return (
+    <div ref={boxRef} className="min-w-0">
+      <DataTable caption={`Open markets by ${noun}`} columns={columns} rows={rows} rowId={(row) => row.id} rowHeight={38} rowTip={tip} captureRows={8} emptyLabel={`No ${noun} to list`} />
+    </div>
+  );
+}
+
+/**
+ * Where the open markets sit: by category (what the market is about), then by deployer (who created it), both in view. The
+ * two tables come with the same answer; they used to share one table behind a switch, which left the panel shorter than
+ * Closing soon beside it with only a few categories to list. A deployer name is plain text: its page does not exist yet.
+ * `protocol` is the protocol's own recurring markets and a name the registry does not list says so. A column that is
+ * unknown on every row folds away; no table scrolls sideways on a desktop width. When the deployers alone are not read,
+ * their table is one line with the reason.
+ */
+export function WherePanel({ read }: { read: Hip4Read }) {
+  const phone = useIsPhone();
+  const state = useBlockPanel(read, (answer: Hip4Overview) => answer.byCategory, { expected: EXPECTED, isEmpty: (data: Hip4ByCategory) => data.rows.length === 0 });
+  const categories = useMemo<GroupRow[]>(() => (read.data?.byCategory.data?.rows ?? []).map(categoryRow), [read.data]);
+  const deployerBlock = read.data?.byDeployer ?? null;
+  const deployers = useMemo<GroupRow[]>(() => (deployerBlock?.data?.rows ?? []).map(deployerRow), [deployerBlock]);
+
+  const mostContracts = leader(categories, (row) => row.contracts24h);
+  const mostMarkets = leader(categories, (row) => row.marketsOpen);
+  const topDeployer = leader(deployers, (row) => row.contracts24h);
+  const traded = (row: GroupRow | null): row is GroupRow => row !== null && row.contracts24h !== null && row.contracts24h > 0;
+
+  const claim = traded(mostContracts) && mostContracts.shareOfContracts !== null ? `${mostContracts.name} holds ${pctText(mostContracts.shareOfContracts)} of the contracts traded in 24 hours, by category.` : undefined;
 
   return (
     <Panel
       id="hip4-where"
       title="Where"
-      suffix={`by ${noun}`}
-      control={<PanelSegment label="Group by" options={OPTIONS} value={view} onChange={setView} />}
+      suffix="by category and deployer"
       capture={{ filename: "hip4-where", claim }}
       figures={
-        rows.length > 0 && (
+        categories.length > 0 && (
           <Figures>
-            <Figure
-              label="Most contracts"
-              word
-              value={mostContracts && mostContracts.contracts24h !== null && mostContracts.contracts24h > 0 ? nameOf(mostContracts) : <NoData reason={REASON.contracts} />}
-              sub={mostContracts && mostContracts.shareOfContracts !== null && mostContracts.contracts24h !== null && mostContracts.contracts24h > 0 ? `${pctText(mostContracts.shareOfContracts)} of contracts` : undefined}
-            />
-            <Figure label="Most markets" size="sm" word value={mostMarkets ? nameOf(mostMarkets) : ""} sub={mostMarkets ? `${formatCount(mostMarkets.marketsOpen)} markets` : undefined} />
+            <Figure label="Most contracts" word value={traded(mostContracts) ? mostContracts.name : <NoData reason={REASON.contracts} />} sub={traded(mostContracts) && mostContracts.shareOfContracts !== null ? `${pctText(mostContracts.shareOfContracts)} of contracts` : undefined} />
+            <Figure label="Most markets" size="sm" word value={mostMarkets ? mostMarkets.name : ""} sub={mostMarkets ? `${formatCount(mostMarkets.marketsOpen)} markets` : undefined} />
+            {traded(topDeployer) && <Figure label="Top deployer" size="sm" word value={<span className="mono">{topDeployer.name}</span>} sub={topDeployer.shareOfContracts !== null ? `${pctText(topDeployer.shareOfContracts)} of contracts` : undefined} />}
           </Figures>
         )
       }
-      emptyLabel={`No ${noun} to list`}
+      emptyLabel="No category to list"
       skeletonSize={5}
       reserveHeight={240}
       {...state}
     >
-      {phone ? (
-        <PhoneCards
-          rows={rows}
-          rowId={(row) => row.id}
-          title={`Open markets by ${noun}`}
-          description={`The open markets grouped by ${noun}.`}
-          card={(row) => (
-            <PhoneCard
-              head={<NameCell row={row} />}
-              values={[
-                <CardValue key="m" label="Markets" value={formatCount(row.marketsOpen)} />,
-                <CardValue key="c" label="Contracts, 24h" value={contractsCell(row)} />,
-                <CardValue key="s" label="Share" value={shareCell(row)} />,
-              ]}
-            />
-          )}
-        />
-      ) : (
-        <div ref={boxRef} className="min-w-0">
-          <DataTable caption={`Open markets by ${noun}`} columns={columns} rows={rows} rowId={(row) => row.id} rowHeight={38} rowTip={tip} captureRows={8} emptyLabel={`No ${noun} to list`} />
-        </div>
-      )}
+      <div className="flex min-w-0 flex-col gap-4">
+        <GroupTable rows={categories} view="category" phone={phone} />
+        {deployers.length > 0 ? (
+          <GroupTable rows={deployers} view="deployer" phone={phone} />
+        ) : (
+          deployerBlock !== null && <p className="text-[12px] text-text-secondary">The deployers are not read in this answer.</p>
+        )}
+      </div>
     </Panel>
   );
 }

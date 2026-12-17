@@ -36,7 +36,8 @@ export function ClosingPanel({ read }: { read: Hip4Read }) {
   const block = read.data?.closingSoon ?? null;
   const rows = useMemo(() => block?.data?.rows ?? [], [block]);
   const g = read.data?.glance.data ?? null;
-  const readAt = block?.readAt ?? null;
+  // Durations count from the read of the market list, not from the block's oldest input (the template registry is read hourly).
+  const readAt = read.data?.asOf.marketsAt ?? block?.readAt ?? null;
   const [boxRef, boxWidth] = useMeasuredWidth<HTMLDivElement>();
 
   const columns = useMemo(() => {

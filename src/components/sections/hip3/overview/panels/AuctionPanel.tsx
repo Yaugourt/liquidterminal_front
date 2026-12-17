@@ -5,13 +5,13 @@ import { Figure, Figures } from "@/components/socle/Figure";
 import { Legend } from "@/components/socle/Legend";
 import { Panel } from "@/components/socle/Panel";
 import { useMeasuredWidth } from "@/components/socle/charts/useMeasuredWidth";
-import { formatUtcClock } from "@/lib/formatters/dateFormatting";
+import { formatUtcClock, formatUtcDay } from "@/lib/formatters/dateFormatting";
 import { formatCount, formatMarketPrice } from "@/lib/formatters/numberFormatting";
 import type { Hip3Auction, Hip3Overview } from "@/services/hip3";
 import { NoData } from "../../../perpetuals/shared/checkup/NoData";
 import { useBlockPanel } from "../../../perpetuals/shared/useBlockPanel";
 import { hip3Door } from "../../shared/doors";
-import { dateText, instantText, spanText } from "../../shared/labels";
+import { instantText, spanText } from "../../shared/labels";
 import { auctionFormulaHolds, auctionReadMs } from "../model";
 import type { Hip3Read } from "../read";
 
@@ -33,7 +33,7 @@ function figuresOf(auction: Hip3Auction): AuctionFigure[] {
   const readMs = auctionReadMs(auction);
   const start: AuctionFigure = { label: "Starts at", value: hype(auction.slot.startGasHype), sub: "HYPE" };
   const last: AuctionFigure = auction.lastCleared
-    ? { label: "Last cleared", value: hype(auction.lastCleared.priceHype), sub: `HYPE, ${dateText(auction.lastCleared.endedAt)}` }
+    ? { label: "Last cleared", value: hype(auction.lastCleared.priceHype), sub: `HYPE, slot ended ${formatUtcDay(auction.lastCleared.endedAt)}` }
     : { label: "Last cleared", value: <NoData reason="No slot has cleared in the history the service read" /> };
   switch (auction.status) {
     case "open":
@@ -148,7 +148,7 @@ export function AuctionPanel({ read }: { read: Hip3Read }) {
       suffix="HYPE"
       figures={
         auction && (
-          <Figures>
+          <Figures className="max-[1100px]:flex max-[1100px]:flex-wrap max-[1100px]:items-end max-[1100px]:gap-x-6 max-[1100px]:gap-y-3">
             {figures.map((figure, index) => (
               <Figure key={figure.label} label={figure.label} value={figure.value} sub={figure.sub} size={index === 0 ? "lg" : "sm"} />
             ))}

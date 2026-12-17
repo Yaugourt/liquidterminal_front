@@ -52,6 +52,10 @@ export function ChartPanel({ read }: { read: Hip3AuctionsRead }) {
 
   const stats = history.stats;
   const held = history.rows.length;
+  // The service dates the highest price by the slot's end, a day or more after a taker came: the figure names the day the
+  // slot opened instead, which is the day its dot sits on in the chart.
+  const highestSlot = stats.highestCleared ? history.rows.find((row) => row.endedAt === stats.highestCleared?.endedAt) ?? null : null;
+  const highestDay = highestSlot ? `slot of ${dateText(highestSlot.startedAt)}` : stats.highestCleared ? `slot ended ${dateText(stats.highestCleared.endedAt)}` : undefined;
   const hasFlat = slots.some((slot) => slot.flat);
   const hasExpired = slots.some((slot) => slot.status === "expired");
   const wasOpen = slots.some((slot) => slot.status === "open");
@@ -72,7 +76,7 @@ export function ChartPanel({ read }: { read: Hip3AuctionsRead }) {
             label="Highest cleared"
             size="sm"
             value={stats.highestCleared ? hypeFigure(stats.highestCleared.priceHype) : <NoData reason="No slot has cleared in the history the service read" />}
-            sub={stats.highestCleared ? `HYPE, ${dateText(stats.highestCleared.endedAt)}` : undefined}
+            sub={highestDay ? `HYPE, ${highestDay}` : undefined}
           />
           <Figure
             label="Taken after, est."

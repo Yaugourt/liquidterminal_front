@@ -119,7 +119,7 @@ export function TradesPanel({ read, selection, onSelect, market }: { read: ReadS
             <Figure size="sm" label="Taker buys" value={facts.takerSeen ? formatCount(facts.takerBuy.count) : noTaker} sub={facts.takerSeen ? formatUsdFigure(facts.takerBuy.usd) : undefined} />
             <Figure size="sm" label="Taker sells" value={facts.takerSeen ? formatCount(facts.takerSell.count) : noTaker} sub={facts.takerSeen ? formatUsdFigure(facts.takerSell.usd) : undefined} />
             <Figure size="sm" label="Largest" value={facts.largest ? formatUsdFigure(facts.largest.sizeUsd) : <NoData reason="No trade held" />} sub={facts.largest ? timeCell(facts.largest.timeMs) : undefined} />
-            <Figure size="sm" label="Liquidations" value={formatCount(facts.liquidations.count)} sub={facts.liquidationUnknown > 0 ? `${formatCount(facts.liquidationUnknown)} not known` : formatUsdFigure(facts.liquidations.usd)} />
+            <Figure size="sm" label="Liquidations" value={formatCount(facts.liquidations.count)} sub={facts.liquidationUnknown > 0 ? `not said for ${formatCount(facts.liquidationUnknown)} trades` : formatUsdFigure(facts.liquidations.usd)} />
           </Figures>
         )
       }
