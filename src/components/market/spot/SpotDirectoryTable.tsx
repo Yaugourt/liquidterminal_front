@@ -38,7 +38,8 @@ function buildColumns(format: NumberFormatType): Column<SpotToken>[] {
           assetName={t.name}
           kind="spot"
           name={t.name}
-          sub={`${t.name}/${t.quote ?? "USDC"}${isBridged(t.name) ? " · bridged" : ""}`}
+          // A pair quoted in USDH (no longer issued) is written by its token name alone.
+          sub={`${t.name}${t.quote === "USDH" ? "" : `/${t.quote ?? "USDC"}`}${isBridged(t.name) ? " · bridged" : ""}`}
         />
       ),
     },
