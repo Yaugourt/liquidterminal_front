@@ -28,7 +28,7 @@ interface Sources {
   fills24: { total_fills: number; total_volume: number; total_fees: number; unique_users: number; unique_coins: number } | null;
   perp: { totalOpenInterest: number; hlpTvl: number } | null;
   hype: { price: number; marketCap: number } | null;
-  stables: { totalStablecoins: number } | null;
+  stables: { totalSpotUSDC: number; totalSpotUSDT0?: number; totalSpotUSDE?: number } | null;
   liq: { totalVolume_USD: number } | null;
   hip3: { total_volume_24h: number; total_open_interest: number } | null;
   global: { numberOfUsers: number | null; bridgedUsdc: number | null; totalHypeStake: number | null; vaultsTvl: number | null } | null;
@@ -96,7 +96,8 @@ const RESOLVERS: Record<string, Resolver> = {
   hype_price: { label: "HYPE price", fmt: "price", get: (s) => s.hype?.price ?? null },
   hype_mcap: { label: "HYPE market cap", fmt: "usd", get: (s) => s.hype?.marketCap ?? null },
   hlp_tvl: { label: "HLP TVL", fmt: "usd", get: (s) => s.perp?.hlpTvl ?? null },
-  stablecoins: { label: "Stablecoin supply", fmt: "usd", get: (s) => s.stables?.totalStablecoins ?? null },
+  // Summed from the stablecoins still issued: the backend's own total also counts one that is no longer issued.
+  stablecoins: { label: "Stablecoin supply", fmt: "usd", get: (s) => (s.stables ? s.stables.totalSpotUSDC + (s.stables.totalSpotUSDT0 ?? 0) + (s.stables.totalSpotUSDE ?? 0) : null) },
   total_users: { label: "Total users", fmt: "count", get: (s) => s.global?.numberOfUsers ?? null },
   bridged_usdc: { label: "Bridged USDC", fmt: "usd", get: (s) => s.global?.bridgedUsdc ?? null },
   total_staked: { label: "HYPE staked", fmt: "count", get: (s) => s.global?.totalHypeStake ?? null },

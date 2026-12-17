@@ -37,7 +37,7 @@ const LIFECYCLE_ASCII = `[1] CREATE
     → markets open ~50/50
 
 [2] TRADE
-    Standard CLOB in USDH
+    Standard CLOB in USDC
     → pair minting: BUY YES @ 0.40 = mirror ASK NO @ 0.60
     → trade until expiry
 
@@ -104,7 +104,7 @@ export function Hip4CoreChapter() {
         <p className="mt-4 text-xs text-text-tertiary">
           Minimum notional (community formula):{" "}
           <code className="font-mono text-brand">size × min(markPx, 1 − markPx) ≥ $10</code>{" "}
-          USDH — feeds in{" "}
+          — feeds in{" "}
           <Link href="/hip4/info-api" className="text-brand hover:underline">
             Info endpoint
           </Link>

@@ -38,7 +38,7 @@ function buildColumns(
           <ModuleAsset
             assetName={row.name}
             name={getTicker(row.name)}
-            sub={`${row.maxLeverage}x · ${row.collateralToken}`}
+            sub={row.collateralToken ? `${row.maxLeverage}x · ${row.collateralToken}` : `${row.maxLeverage}x`}
           />
           {row.growthMode === "enabled" && <StatusBadge variant="success">Growth</StatusBadge>}
           {row.isDelisted && <StatusBadge variant="error">Delisted</StatusBadge>}

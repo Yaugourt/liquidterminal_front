@@ -69,11 +69,15 @@ export function useSpotDirectory(): UseSpotDirectoryResult {
     strict: false,
   });
 
-  // Defensive re-sort — every derivation below assumes volume desc.
-  const allRows = useMemo(
-    () => [...data].sort((a, b) => b.volume - a.volume),
-    [data]
-  );
+  // Defensive re-sort — every derivation below assumes volume desc. A pair quoted in USDH (a stablecoin that is no longer
+  // issued) is dropped when its token has another pair: it would show as a second row of the same name. A token that
+  // trades only against USDH keeps its row, written by its token name. The total volume comes from the backend as is.
+  const allRows = useMemo(() => {
+    const otherPair = new Set(data.filter((t) => t.quote !== 'USDH').map((t) => t.tokenId || t.name));
+    return data
+      .filter((t) => t.quote !== 'USDH' || !otherPair.has(t.tokenId || t.name))
+      .sort((a, b) => b.volume - a.volume);
+  }, [data]);
 
   const strictSet = useMemo(
     () => new Set((strictList as string[]).map((n) => n.trim())),

@@ -13,14 +13,13 @@ interface PerpDexAsset {
 }
 
 /**
- * Collateral token mapping
- * 0 = USDC, 360 = USDH
+ * Collateral token mapping: token 0 is USDC. Any other token is not named (null): a DEX whose collateral is not USDC is
+ * never shown as USDC, and a stablecoin that is no longer issued is never written.
  */
-export type CollateralToken = 'USDC' | 'USDH';
+export type CollateralToken = 'USDC';
 
 export const COLLATERAL_TOKEN_MAP: Record<number, CollateralToken> = {
   0: 'USDC',
-  360: 'USDH',
 };
 
 /**
@@ -36,7 +35,7 @@ export interface PerpDexAssetWithMarketData extends PerpDexAsset {
   isDelisted?: boolean;
   growthMode?: string;
   lastGrowthModeChangeTime?: string;
-  collateralToken: CollateralToken; // USDC or USDH
+  collateralToken: CollateralToken | null; // USDC, or null when the collateral is another token
   
   // Market data from WebSocket
   markPx?: number;
