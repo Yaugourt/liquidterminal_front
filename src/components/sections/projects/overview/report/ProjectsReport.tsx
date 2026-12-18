@@ -1,0 +1,152 @@
+"use client";
+
+import type { ReactNode } from "react";
+import { PageSection } from "@/components/common";
+import type { DataTableColumn } from "@/components/socle/DataTable";
+import { ReportChapter, ReportSheet } from "@/components/socle/ReportSheet";
+import { formatCount } from "@/lib/formatters/numberFormatting";
+import type { ProjectsBatch, ProjectsCategoryRow, ProjectsIndexRow, ProjectsOverview } from "@/services/projects";
+import { changeText, pctText } from "../../../hip3/shared/labels";
+import type { ChapterText } from "../../../perpetuals/shared/report-parts";
+import { createSourceList, readNote, ReportFigure, ReportTable, ReportWaiting } from "../../../perpetuals/shared/report-parts";
+import { Gap } from "../../shared/Gap";
+import { dayText, GAP_TEXT, projectsText, usdText } from "../../shared/labels";
+import { largestDays, oldestReadAt, shareOf, singleProjectCategories } from "../model";
+
+type ChapterId = "directory" | "categories" | "batches" | "index";
+type Chapter = ChapterText<ChapterId> & { figure: { caption: string; note: string; node: ReactNode } };
+
+/** At most this many rows of a table on paper; the screen has the rest. */
+const PAPER_ROWS = 10;
+
+const categoryColumns = (listed: number): DataTableColumn<ProjectsCategoryRow>[] => [
+  { id: "label", header: "Category", width: "minmax(0,1fr)", cell: (row) => row.label },
+  { id: "projects", header: "Projects", width: "80px", numeric: true, cell: (row) => formatCount(row.projects) },
+  { id: "share", header: "Of listed", width: "72px", numeric: true, cell: (row) => pctText(shareOf(row.projects, listed)) },
+];
+const batchColumns: DataTableColumn<ProjectsBatch>[] = [
+  { id: "day", header: "Created on", width: "minmax(0,1fr)", cell: (row) => dayText(row.day) },
+  { id: "added", header: "Projects added", width: "112px", numeric: true, cell: (row) => formatCount(row.added) },
+];
+const indexColumns: DataTableColumn<ProjectsIndexRow>[] = [
+  { id: "project", header: "Project", width: "minmax(0,1fr)", cell: (row) => row.title },
+  { id: "tvl", header: "TVL on Hyperliquid", width: "128px", numeric: true, cell: (row) => usdText(row.hlTvl) },
+  { id: "change", header: "7 days", width: "96px", numeric: true, cell: (row) => (row.change7d === null ? <Gap text={GAP_TEXT[row.change7dGap ?? "not_reported"]} /> : changeText(row.change7d)) },
+  { id: "fees", header: "Fees 24h", width: "96px", numeric: true, cell: (row) => (row.fees24h === null ? <Gap text={GAP_TEXT.not_reported} /> : usdText(row.fees24h)) },
+];
+
+/**
+ * The Report of the Projects Overview: one chapter per block that was read, its finding, a sentence and its table, then
+ * the method. A project name is directory data: it appears in the tables only, never in a finding or a sentence.
+ */
+export function ProjectsReport({ data, onRetry }: { data: ProjectsOverview; onRetry: () => void }) {
+  const readAt = oldestReadAt(data);
+  const g = data.glance.data;
+  const cats = data.byCategory.data;
+  const batches = data.batches.data;
+  const index = data.byValue.data;
+  if (readAt === null || !g) return <ReportWaiting failed={false} onRetry={onRetry} loadingText="Nothing to report" />;
+
+  const sources = createSourceList();
+  const directorySource = sources.cite("directory", `Liquid Terminal, the project directory${readNote(data.asOf.directoryAt)}.`);
+  const chapters: Chapter[] = [];
+
+  chapters.push({
+    id: "directory",
+    subject: "Directory",
+    title: `Liquid Terminal lists ${projectsText(g.listed)}; ${formatCount(g.addedLast30d)} were added in the 30 days before the read.`,
+    text: `${formatCount(g.linkedToIndex)} rows are linked to a third-party index and none to another section of Liquid Terminal. ${formatCount(g.sitesListed)} rows list a website; none is checked yet.${g.lastWriteAt !== null ? ` The last write on the list was on ${dayText(g.lastWriteAt)}.` : ""}`,
+    figure: {
+      caption: "The directory at a glance",
+      note: `Source ${directorySource}.`,
+      node: (
+        <ReportTable
+          caption="The directory at a glance"
+          rowId={(row) => row.label}
+          columns={[
+            { id: "label", header: "Rows", width: "minmax(0,1fr)", cell: (row) => row.label },
+            { id: "value", header: "Count", width: "96px", numeric: true, cell: (row) => row.value },
+          ]}
+          rows={[
+            { label: "Projects listed", value: formatCount(g.listed) },
+            { label: "Categories", value: formatCount(g.categories) },
+            { label: "Linked to a third-party index", value: formatCount(g.linkedToIndex) },
+            { label: "Websites listed", value: formatCount(g.sitesListed) },
+            { label: "Public goods approved", value: g.publicGoodsApproved === null ? "not read" : formatCount(g.publicGoodsApproved) },
+          ]}
+        />
+      ),
+    },
+  });
+
+  if (cats && cats.rows.length > 0) {
+    const top = cats.rows[0];
+    chapters.push({
+      id: "categories",
+      subject: "Categories",
+      title: `The largest of the ${formatCount(cats.rows.length)} categories holds ${pctText(shareOf(top.projects, g.listed))} of the rows listed.`,
+      text: `${formatCount(singleProjectCategories(cats.rows))} categories carry a single project and ${formatCount(cats.uncategorized)} rows have none. A row with two categories counts in both. No definition is written for a category.`,
+      figure: { caption: "Rows by category, the largest first", note: `Source ${directorySource}.`, node: <ReportTable caption="Rows by category" columns={categoryColumns(g.listed)} rows={cats.rows.slice(0, PAPER_ROWS)} rowId={(row) => row.label} /> },
+    });
+  }
+
+  if (batches && batches.rows.length > 0) {
+    const largest = largestDays(batches);
+    chapters.push({
+      id: "batches",
+      subject: "Added",
+      title: `The rows were created on ${formatCount(batches.days)} days; the ${formatCount(largest.days)} largest hold ${pctText(shareOf(largest.added, g.listed))} of them.`,
+      text: "The directory grows by imports: a creation day is a batch, not a launch, so no growth is read from it.",
+      figure: { caption: "Rows by creation day, the newest first", note: `Source ${directorySource}.`, node: <ReportTable caption="Rows by creation day" columns={batchColumns} rows={batches.rows} rowId={(row) => row.day} /> },
+    });
+  }
+
+  if (index && index.rows.length > 0) {
+    const indexSource = sources.cite("index", `A third-party index of protocols, public, read through Liquid Terminal${readNote(data.asOf.indexAt)}. Not measured by Liquid Terminal.`);
+    chapters.push({
+      id: "index",
+      subject: "Third-party index",
+      title: `${formatCount(index.withTvl)} of the ${formatCount(index.linked)} linked projects report a TVL on Hyperliquid in a third-party index.`,
+      text: `The list is sorted by that figure, carries no rank and is never added up. ${formatCount(index.underFloor)} figures under ${usdText(index.floorUsd)} are not shown.`,
+      figure: { caption: "Linked projects by TVL on Hyperliquid, third-party index", note: `Source ${indexSource}.`, node: <ReportTable caption="Linked projects by TVL on Hyperliquid" columns={indexColumns} rows={index.rows} rowId={(row) => String(row.projectId)} /> },
+    });
+  }
+
+  return (
+    <PageSection className="space-y-0">
+      <ReportSheet
+        kicker="Projects · Overview"
+        title={chapters[0].title}
+        deck="The directory as Liquid Terminal keeps it: a list, not a ranking."
+        readAt={new Date(readAt)}
+        findings={chapters.map((chapter) => ({ id: `report-${chapter.id}`, text: chapter.title }))}
+        sources={sources.list()}
+      >
+        {chapters.map((chapter, index) => (
+          <div key={chapter.id}>
+            <ReportChapter
+              id={`report-${chapter.id}`}
+              n={index + 1}
+              subject={chapter.subject}
+              title={chapter.title}
+              figure={
+                <ReportFigure label={`Table ${index + 1}`} caption={chapter.figure.caption} note={chapter.figure.note}>
+                  {chapter.figure.node}
+                </ReportFigure>
+              }
+            >
+              <p>{chapter.text}</p>
+            </ReportChapter>
+          </div>
+        ))}
+        <section aria-label="Method" className="mt-10 grid grid-cols-[56px_minmax(0,1fr)] gap-x-10 border-t-2 border-text-primary pt-5 max-[900px]:grid-cols-1">
+          <h3 className="col-start-2 mb-1 text-[15px] font-semibold leading-6 max-[900px]:col-start-1">Method</h3>
+          <div className="col-start-2 max-w-[72ch] space-y-3 text-[14px] leading-[22px] text-text-secondary max-[900px]:col-start-1">
+            <p>Every count is a number of rows of the Liquid Terminal directory, not the size of the ecosystem. Category spelling variants are merged.</p>
+            <p>The TVL and the fees come from a third-party index, through a key typed by a moderator on the row, never by name. They are on Hyperliquid only, under $1,000 a TVL is not shown, and they are never summed across projects.</p>
+          </div>
+        </section>
+      </ReportSheet>
+    </PageSection>
+  );
+}
