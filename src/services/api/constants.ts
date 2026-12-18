@@ -135,6 +135,9 @@ export const ENDPOINTS = {
 
   // HIP-4 Overview tab (docs/DATA_BUDGET.md FR-181)
   HIP4_OVERVIEW: '/hip4/overview',
+
+  // Priority fees Overview (docs/DATA_BUDGET.md BK-R-83 in the API repo)
+  PRIORITY_FEES_OVERVIEW: '/priority-fees/overview',
 } as const;
 
 // Helper functions pour construire les URLs complètes
