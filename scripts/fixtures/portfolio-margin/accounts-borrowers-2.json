@@ -1,0 +1,698 @@
+{
+  "scenario": "The second page of the borrowers, same readings as the normal overview.",
+  "request": {
+    "method": "GET",
+    "path": "/portfolio-margin/accounts?view=borrowers&page=2",
+    "headers": {}
+  },
+  "clockMs": 1797621687064,
+  "response": {
+    "status": 200,
+    "headers": {
+      "etag": "W/\"pm-accounts-fbf9244c4df1aade\"",
+      "cache-control": "no-cache",
+      "content-type": "application/json; charset=utf-8"
+    },
+    "body": {
+      "success": true,
+      "data": {
+        "asOf": {
+          "reservesAt": 1797621682064,
+          "accountsAt": 1797621317022,
+          "ratiosAt": null,
+          "capsReadAt": 1797552000000
+        },
+        "list": {
+          "status": "ok",
+          "readAt": 1797621317022,
+          "source": [
+            "hyperliquid"
+          ],
+          "reasons": [],
+          "data": {
+            "view": "borrowers",
+            "page": 2,
+            "pageSize": 20,
+            "total": 54,
+            "rows": [
+              {
+                "address": "0x89720b1831fd8457ea9026f5ffb476ed6d35e6bd",
+                "debtUsd": 1044060.85315345,
+                "borrows": [
+                  {
+                    "token": 0,
+                    "name": "USDC",
+                    "amount": 1044060.85315345,
+                    "usd": 1044060.85315345
+                  }
+                ],
+                "collateral": [
+                  {
+                    "token": 150,
+                    "name": "HYPE",
+                    "amount": 69453.57866929,
+                    "usd": 4538513.551723424
+                  }
+                ],
+                "collateralUsd": 4538513.551723424,
+                "lent": [],
+                "lentUsd": 0,
+                "shorts": [
+                  {
+                    "coin": "HYPE",
+                    "size": -69453.11,
+                    "notionalUsd": 4556054.56289
+                  }
+                ],
+                "marginRatio": null,
+                "ratioAt": null,
+                "readAt": 1797621416072
+              },
+              {
+                "address": "0xb40da15b8cc492fff87d9b1e06bb45769d7e75d9",
+                "debtUsd": 1013308.37874143,
+                "borrows": [
+                  {
+                    "token": 0,
+                    "name": "USDC",
+                    "amount": 1013308.37874143,
+                    "usd": 1013308.37874143
+                  }
+                ],
+                "collateral": [
+                  {
+                    "token": 150,
+                    "name": "HYPE",
+                    "amount": 25510.34111034,
+                    "usd": 1666998.7501962776
+                  }
+                ],
+                "collateralUsd": 1666998.7501962776,
+                "lent": [],
+                "lentUsd": 0,
+                "shorts": [
+                  {
+                    "coin": "HYPE",
+                    "size": -27500,
+                    "notionalUsd": 1802432.5
+                  }
+                ],
+                "marginRatio": null,
+                "ratioAt": null,
+                "readAt": 1797621385987
+              },
+              {
+                "address": "0x6fec1427c201917a80835a1aa0b587f6cac81a09",
+                "debtUsd": 998549.25454127,
+                "borrows": [
+                  {
+                    "token": 0,
+                    "name": "USDC",
+                    "amount": 998549.25454127,
+                    "usd": 998549.25454127
+                  }
+                ],
+                "collateral": [
+                  {
+                    "token": 150,
+                    "name": "HYPE",
+                    "amount": 22127.68024588,
+                    "usd": 1445955.3933472747
+                  }
+                ],
+                "collateralUsd": 1445955.3933472747,
+                "lent": [],
+                "lentUsd": 0,
+                "shorts": [
+                  {
+                    "coin": "HYPE",
+                    "size": -22118.63,
+                    "notionalUsd": 1449411.70527
+                  }
+                ],
+                "marginRatio": null,
+                "ratioAt": null,
+                "readAt": 1797621389063
+              },
+              {
+                "address": "0x4bdf5bfb01c480695c33454158cc3f3b62e266c8",
+                "debtUsd": 980141.92231821,
+                "borrows": [
+                  {
+                    "token": 0,
+                    "name": "USDC",
+                    "amount": 980141.92231821,
+                    "usd": 980141.92231821
+                  }
+                ],
+                "collateral": [
+                  {
+                    "token": 150,
+                    "name": "HYPE",
+                    "amount": 73446.8222876,
+                    "usd": 4799456.04920551
+                  }
+                ],
+                "collateralUsd": 4799456.04920551,
+                "lent": [],
+                "lentUsd": 0,
+                "shorts": [],
+                "marginRatio": null,
+                "ratioAt": null,
+                "readAt": 1797621376630
+              },
+              {
+                "address": "0xe187055ff406f8cdf59fbae53ec20d4ecd9b771d",
+                "debtUsd": 876507.98282926,
+                "borrows": [
+                  {
+                    "token": 0,
+                    "name": "USDC",
+                    "amount": 876507.98282926,
+                    "usd": 876507.98282926
+                  }
+                ],
+                "collateral": [
+                  {
+                    "token": 150,
+                    "name": "HYPE",
+                    "amount": 50824.73887842,
+                    "usd": 3321193.3867492336
+                  },
+                  {
+                    "token": 197,
+                    "name": "UBTC",
+                    "amount": 29.1391331242,
+                    "usd": 1332590.8360359145
+                  }
+                ],
+                "collateralUsd": 4653784.222785148,
+                "lent": [],
+                "lentUsd": 0,
+                "shorts": [
+                  {
+                    "coin": "BTC",
+                    "size": -118.55682,
+                    "notionalUsd": 5432629.16286
+                  },
+                  {
+                    "coin": "HYPE",
+                    "size": -112444.32,
+                    "notionalUsd": 7371849.6192
+                  }
+                ],
+                "marginRatio": null,
+                "ratioAt": null,
+                "readAt": 1797621379722
+              },
+              {
+                "address": "0x57f2819c959abbcf22623d5ec1d3164b213e9711",
+                "debtUsd": 863111.95212648,
+                "borrows": [
+                  {
+                    "token": 0,
+                    "name": "USDC",
+                    "amount": 863111.95212648,
+                    "usd": 863111.95212648
+                  }
+                ],
+                "collateral": [
+                  {
+                    "token": 150,
+                    "name": "HYPE",
+                    "amount": 19940.13414643,
+                    "usd": 1303008.0059326147
+                  },
+                  {
+                    "token": 197,
+                    "name": "UBTC",
+                    "amount": 0.0000249996,
+                    "usd": 1.1432817072
+                  }
+                ],
+                "collateralUsd": 1303009.149214322,
+                "lent": [],
+                "lentUsd": 0,
+                "shorts": [],
+                "marginRatio": null,
+                "ratioAt": null,
+                "readAt": 1797621395241
+              },
+              {
+                "address": "0xec8aeada457f2248a45a02f07e265a74d8e4aa96",
+                "debtUsd": 854670.74590901,
+                "borrows": [
+                  {
+                    "token": 0,
+                    "name": "USDC",
+                    "amount": 854670.74590901,
+                    "usd": 854670.74590901
+                  }
+                ],
+                "collateral": [
+                  {
+                    "token": 150,
+                    "name": "HYPE",
+                    "amount": 18880.17557043,
+                    "usd": 1233743.952825319
+                  }
+                ],
+                "collateralUsd": 1233743.952825319,
+                "lent": [],
+                "lentUsd": 0,
+                "shorts": [
+                  {
+                    "coin": "HYPE",
+                    "size": -18880,
+                    "notionalUsd": 1237848.32
+                  }
+                ],
+                "marginRatio": null,
+                "ratioAt": null,
+                "readAt": 1797621401519
+              },
+              {
+                "address": "0x780f32fe419d276786a7ffe1fbb0d0cdb1865ccc",
+                "debtUsd": 821372.9037042,
+                "borrows": [
+                  {
+                    "token": 0,
+                    "name": "USDC",
+                    "amount": 821372.9037042,
+                    "usd": 821372.9037042
+                  }
+                ],
+                "collateral": [
+                  {
+                    "token": 150,
+                    "name": "HYPE",
+                    "amount": 21249.35517172,
+                    "usd": 1388560.3630512152
+                  }
+                ],
+                "collateralUsd": 1388560.3630512152,
+                "lent": [],
+                "lentUsd": 0,
+                "shorts": [
+                  {
+                    "coin": "HYPE",
+                    "size": -15227.29,
+                    "notionalUsd": 998087.95034
+                  }
+                ],
+                "marginRatio": null,
+                "ratioAt": null,
+                "readAt": 1797621442288
+              },
+              {
+                "address": "0xb6ca5d1ed0ca4bf8444c9dee2d068a9f4c5e2e92",
+                "debtUsd": 813254.32269209,
+                "borrows": [
+                  {
+                    "token": 0,
+                    "name": "USDC",
+                    "amount": 813254.32269209,
+                    "usd": 813254.32269209
+                  }
+                ],
+                "collateral": [
+                  {
+                    "token": 150,
+                    "name": "HYPE",
+                    "amount": 46541.33070225,
+                    "usd": 3041289.7960692286
+                  }
+                ],
+                "collateralUsd": 3041289.7960692286,
+                "lent": [],
+                "lentUsd": 0,
+                "shorts": [],
+                "marginRatio": null,
+                "ratioAt": null,
+                "readAt": 1797621382865
+              },
+              {
+                "address": "0x23b4564f88b0173243fbc6282e62088dbeb53651",
+                "debtUsd": 727032.06677555,
+                "borrows": [
+                  {
+                    "token": 0,
+                    "name": "USDC",
+                    "amount": 727032.06677555,
+                    "usd": 727032.06677555
+                  }
+                ],
+                "collateral": [
+                  {
+                    "token": 150,
+                    "name": "HYPE",
+                    "amount": 39675.77959117,
+                    "usd": 2592653.493164595
+                  }
+                ],
+                "collateralUsd": 2592653.493164595,
+                "lent": [],
+                "lentUsd": 0,
+                "shorts": [
+                  {
+                    "coin": "HYPE",
+                    "size": -39688.43,
+                    "notionalUsd": 2601417.83278
+                  }
+                ],
+                "marginRatio": null,
+                "ratioAt": null,
+                "readAt": 1797621448570
+              },
+              {
+                "address": "0xd320d8420c35035581c754305582511bf45d099a",
+                "debtUsd": 720711.93632336,
+                "borrows": [
+                  {
+                    "token": 0,
+                    "name": "USDC",
+                    "amount": 720711.93632336,
+                    "usd": 720711.93632336
+                  }
+                ],
+                "collateral": [
+                  {
+                    "token": 150,
+                    "name": "HYPE",
+                    "amount": 40193.42473875,
+                    "usd": 2626479.5329783577
+                  }
+                ],
+                "collateralUsd": 2626479.5329783577,
+                "lent": [],
+                "lentUsd": 0,
+                "shorts": [],
+                "marginRatio": null,
+                "ratioAt": null,
+                "readAt": 1797621398365
+              },
+              {
+                "address": "0xc0a7ab57bcf0884413c7e8630f62908308453362",
+                "debtUsd": 687687.82356678,
+                "borrows": [
+                  {
+                    "token": 0,
+                    "name": "USDC",
+                    "amount": 687687.82356678,
+                    "usd": 687687.82356678
+                  }
+                ],
+                "collateral": [
+                  {
+                    "token": 150,
+                    "name": "HYPE",
+                    "amount": 18368.75405199,
+                    "usd": 1200324.6022813385
+                  }
+                ],
+                "collateralUsd": 1200324.6022813385,
+                "lent": [],
+                "lentUsd": 0,
+                "shorts": [
+                  {
+                    "coin": "HYPE",
+                    "size": -20121.57,
+                    "notionalUsd": 1319170.1292
+                  }
+                ],
+                "marginRatio": null,
+                "ratioAt": null,
+                "readAt": 1797621439144
+              },
+              {
+                "address": "0x770493a14c49ea81192b5191a536f0530041311b",
+                "debtUsd": 679439.13475855,
+                "borrows": [
+                  {
+                    "token": 0,
+                    "name": "USDC",
+                    "amount": 679439.13475855,
+                    "usd": 679439.13475855
+                  }
+                ],
+                "collateral": [
+                  {
+                    "token": 197,
+                    "name": "UBTC",
+                    "amount": 42.92239538,
+                    "usd": 1962926.9855181598
+                  },
+                  {
+                    "token": 150,
+                    "name": "HYPE",
+                    "amount": 0.02975888,
+                    "usd": 1.9446237724800002
+                  }
+                ],
+                "collateralUsd": 1962928.9301419323,
+                "lent": [],
+                "lentUsd": 0,
+                "shorts": [
+                  {
+                    "coin": "HYPE",
+                    "size": -434.5,
+                    "notionalUsd": 28494.0755
+                  }
+                ],
+                "marginRatio": null,
+                "ratioAt": null,
+                "readAt": 1797621422405
+              },
+              {
+                "address": "0x09714a3282fca963a8da97c72a4226bdcec3814d",
+                "debtUsd": 620357.29608393,
+                "borrows": [
+                  {
+                    "token": 0,
+                    "name": "USDC",
+                    "amount": 620357.29608393,
+                    "usd": 620357.29608393
+                  }
+                ],
+                "collateral": [
+                  {
+                    "token": 150,
+                    "name": "HYPE",
+                    "amount": 41722.18834596,
+                    "usd": 2726378.1196551025
+                  }
+                ],
+                "collateralUsd": 2726378.1196551025,
+                "lent": [],
+                "lentUsd": 0,
+                "shorts": [],
+                "marginRatio": null,
+                "ratioAt": null,
+                "readAt": 1797621432879
+              },
+              {
+                "address": "0x8cf051405995581de2cbbdc9a3e9951325607e18",
+                "debtUsd": 598258.52605186,
+                "borrows": [
+                  {
+                    "token": 0,
+                    "name": "USDC",
+                    "amount": 598258.52605186,
+                    "usd": 598258.52605186
+                  }
+                ],
+                "collateral": [
+                  {
+                    "token": 150,
+                    "name": "HYPE",
+                    "amount": 22000.15226878,
+                    "usd": 1437621.950155698
+                  }
+                ],
+                "collateralUsd": 1437621.950155698,
+                "lent": [
+                  {
+                    "token": 268,
+                    "name": "USDT0",
+                    "amount": 13.0890496,
+                    "usd": 13.079625484287998
+                  }
+                ],
+                "lentUsd": 13.079625484287998,
+                "shorts": [
+                  {
+                    "coin": "HYPE",
+                    "size": -22000,
+                    "notionalUsd": 1441176
+                  }
+                ],
+                "marginRatio": null,
+                "ratioAt": null,
+                "readAt": 1797621470483
+              },
+              {
+                "address": "0xeccd60dae7afe7650a4c6b610c30957348e185af",
+                "debtUsd": 563627.65779838,
+                "borrows": [
+                  {
+                    "token": 0,
+                    "name": "USDC",
+                    "amount": 563627.65779838,
+                    "usd": 563627.65779838
+                  }
+                ],
+                "collateral": [
+                  {
+                    "token": 150,
+                    "name": "HYPE",
+                    "amount": 16808.33689291,
+                    "usd": 1098357.582604097
+                  }
+                ],
+                "collateralUsd": 1098357.582604097,
+                "lent": [],
+                "lentUsd": 0,
+                "shorts": [],
+                "marginRatio": null,
+                "ratioAt": null,
+                "readAt": 1797621436046
+              },
+              {
+                "address": "0x535694f279284faee42c7764dc2eee958d255a14",
+                "debtUsd": 560972.50219303,
+                "borrows": [
+                  {
+                    "token": 0,
+                    "name": "USDC",
+                    "amount": 560972.50219303,
+                    "usd": 560972.50219303
+                  }
+                ],
+                "collateral": [
+                  {
+                    "token": 197,
+                    "name": "UBTC",
+                    "amount": 40.2709984743,
+                    "usd": 1841673.3022266875
+                  }
+                ],
+                "collateralUsd": 1841673.3022266875,
+                "lent": [],
+                "lentUsd": 0,
+                "shorts": [
+                  {
+                    "coin": "BTC",
+                    "size": -20.50448,
+                    "notionalUsd": 939576.78704
+                  }
+                ],
+                "marginRatio": null,
+                "ratioAt": null,
+                "readAt": 1797621419198
+              },
+              {
+                "address": "0x18478dfe4e5103a9213db5c4eab9b4a17abbff84",
+                "debtUsd": 558312.05933584,
+                "borrows": [
+                  {
+                    "token": 0,
+                    "name": "USDC",
+                    "amount": 558312.05933584,
+                    "usd": 558312.05933584
+                  }
+                ],
+                "collateral": [
+                  {
+                    "token": 150,
+                    "name": "HYPE",
+                    "amount": 15434.14495733,
+                    "usd": 1008559.6363816862
+                  },
+                  {
+                    "token": 197,
+                    "name": "UBTC",
+                    "amount": 0.0001599105,
+                    "usd": 7.313026986000001
+                  }
+                ],
+                "collateralUsd": 1008566.9494086722,
+                "lent": [],
+                "lentUsd": 0,
+                "shorts": [],
+                "marginRatio": null,
+                "ratioAt": null,
+                "readAt": 1797621451689
+              },
+              {
+                "address": "0xf0394ffbe760c225dbc37695e870ee3db6eaee0b",
+                "debtUsd": 554705.47607085,
+                "borrows": [
+                  {
+                    "token": 0,
+                    "name": "USDC",
+                    "amount": 554705.47607085,
+                    "usd": 554705.47607085
+                  }
+                ],
+                "collateral": [
+                  {
+                    "token": 150,
+                    "name": "HYPE",
+                    "amount": 13971.29705292,
+                    "usd": 912968.3772201103
+                  }
+                ],
+                "collateralUsd": 912968.3772201103,
+                "lent": [],
+                "lentUsd": 0,
+                "shorts": [],
+                "marginRatio": null,
+                "ratioAt": null,
+                "readAt": 1797621454763
+              },
+              {
+                "address": "0x9fb470376f12af151c9ce88bf7b4acaa13bad02b",
+                "debtUsd": 539066.26580678,
+                "borrows": [
+                  {
+                    "token": 0,
+                    "name": "USDC",
+                    "amount": 539066.26580678,
+                    "usd": 539066.26580678
+                  }
+                ],
+                "collateral": [
+                  {
+                    "token": 150,
+                    "name": "HYPE",
+                    "amount": 15123.49430754,
+                    "usd": 988259.859020509
+                  },
+                  {
+                    "token": 197,
+                    "name": "UBTC",
+                    "amount": 0.6471085784,
+                    "usd": 29593.569507388802
+                  }
+                ],
+                "collateralUsd": 1017853.4285278977,
+                "lent": [],
+                "lentUsd": 0,
+                "shorts": [
+                  {
+                    "coin": "HYPE",
+                    "size": -14831.7,
+                    "notionalUsd": 971075.8941
+                  }
+                ],
+                "marginRatio": null,
+                "ratioAt": null,
+                "readAt": 1797621495509
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}
