@@ -1,0 +1,20 @@
+{
+ "scenario": "PROJECTS_ENABLED=false: the whole section answers 503 before anything is read.",
+ "request": {
+  "method": "GET",
+  "path": "/projects/overview",
+  "headers": {}
+ },
+ "clockMs": 1796646493000,
+ "response": {
+  "status": 503,
+  "headers": {
+   "content-type": "application/json; charset=utf-8"
+  },
+  "body": {
+   "success": false,
+   "error": "Projects is switched off",
+   "code": "PROJECTS_DISABLED"
+  }
+ }
+}
