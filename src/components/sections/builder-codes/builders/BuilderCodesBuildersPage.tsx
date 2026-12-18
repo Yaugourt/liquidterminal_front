@@ -1,0 +1,247 @@
+"use client";
+
+import { useCallback, useMemo, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { DataTable, type DataTableColumn } from "@/components/socle/DataTable";
+import { Figure, Figures } from "@/components/socle/Figure";
+import { Legend } from "@/components/socle/Legend";
+import { Panel } from "@/components/socle/Panel";
+import { PanelSegment } from "@/components/socle/PanelSegment";
+import { TipFigure, TipLine, TipTitle } from "@/components/socle/RowTip";
+import { useMeasuredWidth } from "@/components/socle/charts/useMeasuredWidth";
+import { useReportReadTime } from "@/components/socle/page-chrome";
+import { PERPETUALS_PHOTO } from "@/components/socle/photos/perpetuals";
+import { PanelRow, PanelStack } from "@/components/socle/PanelRow";
+import { SectionHeader } from "@/components/socle/SectionHeader";
+import { ScreenOnly, ViewModeProvider } from "@/components/socle/ViewMode";
+import type { ViewMode } from "@/components/socle/view-mode";
+import { HL_SECTIONS, rebuiltGroup } from "@/lib/sidebar-config";
+import { useBuilderCodesBuilders, type BuilderCodesBuilders, type BuilderCodesNames, type BuilderCodesRankedRow, type BuilderCodesSort, type BuilderCodesWindow, type Reasoned } from "@/services/builder-codes";
+import { NoData } from "../../perpetuals/shared/checkup/NoData";
+import { CardValue, PhoneCard, PhoneCards } from "../../perpetuals/shared/checkup/PhoneCards";
+import { useIsPhone } from "../../perpetuals/shared/checkup/PhoneFold";
+import { StatusLine } from "../../perpetuals/shared/checkup/StatusLine";
+import { useReadState, type ReadState } from "../../perpetuals/shared/read";
+import { useBlockPanel } from "../../perpetuals/shared/useBlockPanel";
+import { fitColumns, track, type FitColumn } from "../../hip3/shared/fitColumns";
+import { pctText } from "../../hip3/shared/labels";
+import { BuilderCell, builderLabel } from "../shared/BuilderCell";
+import { countText, fullCountText, reasonText, usdText, WINDOW_TEXT } from "../shared/labels";
+
+const SECTION = HL_SECTIONS.find((section) => section.id === "builder-codes");
+const EXPECTED = ["hypedexer"] as const;
+const PAGE = 25;
+
+export const SORTS: ReadonlyArray<{ value: BuilderCodesSort; label: string; words: string }> = [
+  { value: "builderFees", label: "Builder fees", words: "builder fees" },
+  { value: "volume", label: "Volume", words: "volume" },
+  { value: "users", label: "Users", words: "users" },
+  { value: "fills", label: "Fills", words: "fills" },
+];
+const WINDOWS: ReadonlyArray<{ value: BuilderCodesWindow; label: string }> = [
+  { value: "1h", label: "1h" },
+  { value: "24h", label: "24h" },
+  { value: "7d", label: "7d" },
+  { value: "30d", label: "30d" },
+];
+
+type BuildersRead = ReadState<BuilderCodesBuilders>;
+const share = (figure: Reasoned) => (figure.value === null ? <NoData reason={reasonText(figure.reason)} /> : pctText(figure.value));
+
+/**
+ * The ranking: the 100 largest builders of the window, sorted by the data source on the measure picked (every pair of
+ * window and sort is its own read on the backend, so the order is the source's, never a re-sort of a shorter list). One
+ * read time for the whole panel. Users are each builder's own and never added up.
+ */
+function RankingPanel({ read, window, sort, onWindow, onSort }: { read: BuildersRead; window: BuilderCodesWindow; sort: BuilderCodesSort; onWindow: (w: BuilderCodesWindow) => void; onSort: (s: BuilderCodesSort) => void }) {
+  const phone = useIsPhone();
+  const state = useBlockPanel(read, (answer: BuilderCodesBuilders) => answer.ranking, { expected: EXPECTED, isEmpty: (data) => data.rows.length === 0 });
+  const ranking = read.data?.ranking.data ?? null;
+  const rows = useMemo(() => ranking?.rows ?? [], [ranking]);
+  const [boxRef, boxWidth] = useMeasuredWidth<HTMLDivElement>();
+  const words = SORTS.find((entry) => entry.value === sort)?.words ?? sort;
+
+  const columns = useMemo(() => {
+    const list: FitColumn<BuilderCodesRankedRow>[] = [
+      { id: "rank", header: "#", width: track(32), need: 32, fold: 0, numeric: true, cell: (row) => String(row.rank) },
+      { id: "builder", header: "Builder", width: track(260, true), need: 260, fold: 0, cell: (row) => <BuilderCell row={row} /> },
+      { id: "fees", header: "Builder fees", width: track(96), need: 96, fold: 0, numeric: true, cell: (row) => usdText(row.builderFees) },
+      { id: "feeShare", header: "Share of fees", width: track(88), need: 88, fold: 2, numeric: true, cell: (row) => share(row.shareOfFees) },
+      { id: "volume", header: "Volume, buyer side", width: track(120), need: 120, fold: 0, numeric: true, cell: (row) => usdText(row.volume) },
+      { id: "users", header: "Users", width: track(72), need: 72, fold: 1, numeric: true, cell: (row) => fullCountText(row.users) },
+      { id: "fills", header: "Fills", width: track(72), need: 72, fold: 3, numeric: true, cell: (row) => countText(row.fills) },
+      { id: "total", header: "Total fees", width: track(88), need: 88, fold: 4, numeric: true, cell: (row) => usdText(row.totalFees) },
+    ];
+    return fitColumns(list, phone ? 0 : boxWidth);
+  }, [phone, boxWidth]);
+
+  const tip = (row: BuilderCodesRankedRow) => (
+    <>
+      <TipTitle>{builderLabel(row)}</TipTitle>
+      <TipLine>
+        <TipFigure label="Share of fees" value={row.shareOfFees.value === null ? "" : pctText(row.shareOfFees.value)} />
+        <TipFigure label="Share of volume" value={row.shareOfVolume.value === null ? "" : pctText(row.shareOfVolume.value)} />
+      </TipLine>
+      <TipLine>
+        <TipFigure label="Markets" value={fullCountText(row.markets)} />
+        <TipFigure label="Total fees" value={usdText(row.totalFees)} />
+      </TipLine>
+    </>
+  );
+
+  const first = rows[0] ?? null;
+  const claim = first ? `${builderLabel(first)} leads Hyperliquid builders by ${words} over ${WINDOW_TEXT[window]}.` : undefined;
+
+  return (
+    <Panel
+      id="builder-codes-ranking"
+      title="Builders"
+      suffix={`${WINDOW_TEXT[window]}, by ${words}`}
+      control={
+        <span className="flex flex-wrap items-center gap-2">
+          <PanelSegment label="Window" options={WINDOWS} value={window} onChange={onWindow} />
+          <PanelSegment label="Sort by" options={SORTS.map(({ value, label }) => ({ value, label }))} value={sort} onChange={onSort} />
+        </span>
+      }
+      capture={{ filename: "builder-codes-builders", claim }}
+      figures={
+        ranking && (
+          <Figures>
+            <Figure label="Builders listed" value={fullCountText(rows.length)} sub={ranking.activeBuilders === null ? <NoData reason={reasonText("BUILDER_CODES_STATS_NOT_READ")} /> : `of ${fullCountText(ranking.activeBuilders)} active in ${WINDOW_TEXT[window]}`} />
+          </Figures>
+        )
+      }
+      legend={<Legend items={[{ label: "Sorted by the data source" }, { label: "Name: the builder code registered for the address" }, { label: "Users are counted per builder, never added up" }, { label: "Volume is buyer side" }]} />}
+      emptyLabel={`No builder in the last ${WINDOW_TEXT[window]}`}
+      skeletonSize={12}
+      reserveHeight={600}
+      {...state}
+    >
+      {phone ? (
+        <PhoneCards
+          rows={rows}
+          rowId={(row) => row.address}
+          title="Builders"
+          description={`The 100 largest builders by ${words} over ${WINDOW_TEXT[window]}.`}
+          card={(row) => (
+            <PhoneCard
+              head={
+                <>
+                  <span className="mono shrink-0 text-text-secondary">{row.rank}</span>
+                  <BuilderCell row={row} />
+                </>
+              }
+              values={[
+                <CardValue key="f" label="Builder fees" value={usdText(row.builderFees)} />,
+                <CardValue key="v" label="Volume" value={usdText(row.volume)} />,
+                <CardValue key="u" label="Users" value={fullCountText(row.users)} />,
+              ]}
+            />
+          )}
+        />
+      ) : (
+        <div ref={boxRef} className="min-w-0">
+          <DataTable caption={`The 100 largest builders by ${words} over ${WINDOW_TEXT[window]}`} columns={columns} rows={rows} rowId={(row) => row.address} rowHeight={38} rowTip={tip} pageSize={PAGE} captureRows={10} emptyLabel="No builder" />
+        </div>
+      )}
+    </Panel>
+  );
+}
+
+interface NameLine {
+  id: string;
+  label: string;
+  count: number;
+  volume: number | null;
+}
+
+/** Where the names of the listed rows come from, counted on the same read as the ranking, with their part of the window's volume. */
+function NamesPanel({ read }: { read: BuildersRead }) {
+  const state = useBlockPanel(read, (answer: BuilderCodesBuilders) => answer.names, { expected: EXPECTED, isEmpty: (data: BuilderCodesNames) => data.listed === 0 });
+  const names = read.data?.names.data ?? null;
+  const rows = useMemo(() => read.data?.ranking.data?.rows ?? [], [read.data]);
+  const lines = useMemo((): NameLine[] => {
+    if (!names) return [];
+    const volumeOf = (keep: (row: BuilderCodesRankedRow) => boolean) => {
+      const picked = rows.filter(keep);
+      if (picked.some((row) => row.shareOfVolume.value === null)) return null;
+      return picked.reduce((sum, row) => sum + (row.shareOfVolume.value ?? 0), 0);
+    };
+    const list: NameLine[] = [
+      { id: "code", label: "Registered code", count: names.withCode, volume: volumeOf((row) => row.name.text !== null) },
+      { id: "none", label: "Address only", count: names.withoutCode, volume: volumeOf((row) => row.name.text === null && !row.name.withheld) },
+    ];
+    return names.withheld > 0 ? [...list, { id: "withheld", label: "Code not shown", count: names.withheld, volume: volumeOf((row) => row.name.withheld) }] : list;
+  }, [names, rows]);
+  const columns: DataTableColumn<NameLine>[] = [
+    { id: "label", header: "Name from", width: "minmax(0,1fr)", cell: (row) => row.label },
+    { id: "count", header: "Builders", width: "minmax(72px,auto)", numeric: true, cell: (row) => fullCountText(row.count) },
+    { id: "volume", header: "Share of volume", width: "minmax(112px,auto)", numeric: true, cell: (row) => (row.volume === null ? <NoData reason={reasonText("BUILDER_CODES_READS_APART")} /> : pctText(row.volume)) },
+  ];
+  return (
+    <Panel id="builder-codes-names" title="Names" suffix="of the builders listed" legend={<Legend items={[{ label: "A name is shown only with its source" }]} />} emptyLabel="No builder listed" skeletonSize={3} {...state}>
+      <DataTable caption="Where the names of the listed builders come from" columns={columns} rows={lines} rowId={(row) => row.id} rowHeight={38} captureRows={3} />
+    </Panel>
+  );
+}
+
+function BuildersBody({ initialWindow, initialSort }: { initialWindow: BuilderCodesWindow; initialSort: BuilderCodesSort }) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const [window, setWindow] = useState(initialWindow);
+  const [sort, setSort] = useState(initialSort);
+  const hook = useBuilderCodesBuilders(window, sort);
+  const base = useReadState(hook);
+  // The previous answer stays on screen while a new window or sort is read: until it comes, the panels wait, so a ranking
+  // is never shown under the label of another.
+  const ranking = base.data?.ranking.data ?? null;
+  const pending = ranking !== null && (ranking.window !== window || ranking.sort !== sort);
+  const read = useMemo<BuildersRead>(() => (pending ? { ...base, data: null, isLoading: true, hasError: false } : base), [base, pending]);
+  useReportReadTime(read.data?.ranking.readAt ?? null);
+
+  const go = useCallback(
+    (nextWindow: BuilderCodesWindow, nextSort: BuilderCodesSort) => {
+      setWindow(nextWindow);
+      setSort(nextSort);
+      router.replace(`${pathname}?window=${nextWindow}&sort=${nextSort}`, { scroll: false });
+    },
+    [router, pathname]
+  );
+
+  const section = SECTION ? rebuiltGroup(SECTION) : undefined;
+  if (!section) return null;
+  const failed = read.data === null && read.hasError && !read.isLoading;
+
+  return (
+    <>
+      <SectionHeader section={section} title="Builder codes" photo={PERPETUALS_PHOTO} activeHref="/builder-codes/builders" />
+      <ScreenOnly>
+        <PanelStack>
+          {failed ? (
+            <StatusLine title="The builders could not be read" action={{ label: "Retry", onClick: read.refetch }}>
+              The ranking did not come back. It is asked again by itself.
+            </StatusLine>
+          ) : (
+            <>
+              <PanelRow variant="full">
+                <RankingPanel read={read} window={window} sort={sort} onWindow={(next) => go(next, sort)} onSort={(next) => go(window, next)} />
+              </PanelRow>
+              <PanelRow variant="full">
+                <NamesPanel read={read} />
+              </PanelRow>
+            </>
+          )}
+        </PanelStack>
+      </ScreenOnly>
+    </>
+  );
+}
+
+/** The page of `/builder-codes/builders`, opened on the window and sort of the address (`?window=30d&sort=volume`). */
+export function BuilderCodesBuildersPage({ initialView, initialWindow, initialSort }: { initialView: ViewMode; initialWindow: BuilderCodesWindow; initialSort: BuilderCodesSort }) {
+  return (
+    <ViewModeProvider initial={initialView}>
+      <BuildersBody initialWindow={initialWindow} initialSort={initialSort} />
+    </ViewModeProvider>
+  );
+}

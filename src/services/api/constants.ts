@@ -135,6 +135,10 @@ export const ENDPOINTS = {
 
   // HIP-4 Overview tab (docs/DATA_BUDGET.md FR-181)
   HIP4_OVERVIEW: '/hip4/overview',
+
+  // Builder codes Overview tab (docs/DATA_BUDGET.md FR-182)
+  BUILDER_CODES_OVERVIEW: '/builder-codes/overview',
+  BUILDER_CODES_BUILDERS: '/builder-codes/builders',
 } as const;
 
 // Helper functions pour construire les URLs complètes

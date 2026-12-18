@@ -8,6 +8,10 @@ How to use it: every pull request whose change is visible to a user adds one lin
 
 ## [Unreleased]
 
+### Added
+
+- Builder codes at `/builder-codes` (preview): builder fees, volume and users over 1 hour to 30 days, the top builders, the fee split and concentration, a Builders tab ranking every builder, and a page for each builder with its markets and largest users, with a Report on the Overview. Codes that belong to other trading tools show their address only.
+
 ### Changed
 
 - New colours and fonts across the whole site: Inter and JetBrains Mono, a lighter text palette, stronger borders, and a white main button.
