@@ -214,7 +214,14 @@ export const HL_SECTIONS: NavSection[] = [
     tabs: [],
   },
   {
-    id: 'traders', name: 'Traders', href: '/traders', v2Href: '/traders', status: 'legacy', hidden: true, IconComponent: TradersIcon,
+    id: 'traders', name: 'Traders', href: '/traders', v2Href: '/traders', status: 'preview', hidden: true, IconComponent: TradersIcon,
+    v2Tabs: [
+      { label: 'Overview', href: '/traders', exact: true },
+      { label: 'Leaderboard', href: '/traders/leaderboard' },
+      { label: 'Activity', href: '/traders/activity' },
+      { label: 'Distribution', href: '/traders/distribution' },
+      { label: 'Exposure', href: '/traders/exposure', off: true },
+    ],
     tabs: [],
   },
   {

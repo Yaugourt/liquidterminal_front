@@ -8,6 +8,13 @@ How to use it: every pull request whose change is visible to a user adds one lin
 
 ## [Unreleased]
 
+### Added
+
+- Traders Overview at `/traders` (preview, not in the menu, not indexed): the counts of addresses that traded, the results and sizes of the listed accounts, concentration, liquidated wallets, the Top 5 of the week and the largest positions of the top traders, with a Report.
+- Traders Leaderboard at `/traders/leaderboard` (preview): the listed accounts of Hyperliquid's ranking file ranked by gains, losses, volume, account value or ROI over a day, a week, a month or all time, or every address the data source ranks, with a search by address, the accounts staying at the top across windows, and a Report.
+- Traders Activity at `/traders/activity` (preview): how many addresses traded in 24 hours, 7 days, 30 days and all time, the 24 hour count hour by hour with its weekday means, the addresses with the most fills over 1 hour to 7 days, and a Report.
+- Traders Distribution at `/traders/distribution` (preview): the listed accounts by size, how few of them hold the value, the volume, the gains and the losses, the results by size and their spread, for each window, and a Report. Listed accounts only, no address and no name.
+
 ### Changed
 
 - New colours and fonts across the whole site: Inter and JetBrains Mono, a lighter text palette, stronger borders, and a white main button.
