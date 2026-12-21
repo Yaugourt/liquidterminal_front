@@ -23,6 +23,11 @@ const REASON_TEXT: Record<string, string> = {
   [BUILDER_CODES_REASON.NO_PREVIOUS_PERIOD]: "The data source gives no previous period to compare with",
   [BUILDER_CODES_REASON.USERS_NOT_ADDITIVE]: "Users are counted per builder: one user of two builders is in both, so they are never added up",
   [BUILDER_CODES_REASON.ZERO_TOTAL]: "The total is zero",
+  [BUILDER_CODES_REASON.HISTORY_NOT_READ]: "The daily history could not be read",
+  [BUILDER_CODES_REASON.HISTORY_STALE]: "The daily history is from an older read",
+  [BUILDER_CODES_REASON.HISTORY_EMPTY]: "No day is stored yet",
+  [BUILDER_CODES_REASON.WEEK_PARTIAL]: "A day of this week was not read, so the week has no figure",
+  [BUILDER_CODES_REASON.PREVIOUS_WEEK_PARTIAL]: "The week before has a day that was not read, so there is no change",
   CONTRACT_MISMATCH: "The answer did not have the expected shape",
 };
 export const reasonText = (reason: string | null | undefined) => (reason ? (REASON_TEXT[reason] ?? "Not available") : "Not available");

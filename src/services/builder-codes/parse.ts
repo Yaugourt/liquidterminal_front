@@ -1,5 +1,5 @@
 import type * as z from "@/lib/zod-mini";
-import { BUILDER_CODES_BUILDER_BLOCK_SCHEMAS, BUILDER_CODES_BUILDERS_BLOCK_SCHEMAS, builderCodesBuilderEnvelopeSchema, type BuilderCodesBuilder, BUILDER_CODES_OVERVIEW_BLOCK_SCHEMAS, builderCodesBuildersEnvelopeSchema, builderCodesOverviewEnvelopeSchema, type Block, type BuilderCodesBuilders, type BuilderCodesOverview } from "./types";
+import { BUILDER_CODES_TRENDS_BLOCK_SCHEMAS, builderCodesTrendsEnvelopeSchema, type BuilderCodesTrends, BUILDER_CODES_BUILDER_BLOCK_SCHEMAS, BUILDER_CODES_BUILDERS_BLOCK_SCHEMAS, builderCodesBuilderEnvelopeSchema, type BuilderCodesBuilder, BUILDER_CODES_OVERVIEW_BLOCK_SCHEMAS, builderCodesBuildersEnvelopeSchema, builderCodesOverviewEnvelopeSchema, type Block, type BuilderCodesBuilders, type BuilderCodesOverview } from "./types";
 
 /** Reason given to a block whose data does not fit the contract: the panel reads it as an unavailable block, the others are not touched. */
 export const CONTRACT_MISMATCH = "CONTRACT_MISMATCH";
@@ -46,4 +46,21 @@ export function parseBuilderCodesBuilder(raw: unknown): BuilderCodesBuilder {
   const read = blockReader(raw);
   const s = BUILDER_CODES_BUILDER_BLOCK_SCHEMAS;
   return { ...envelope, profile: read(s.profile, "profile"), markets: read(s.markets, "markets"), users: read(s.users, "users") };
+}
+
+/** Reads the `data` of a `GET /builder-codes/trends` answer, block by block like the Overview. */
+export function parseBuilderCodesTrends(raw: unknown): BuilderCodesTrends {
+  const envelope = builderCodesTrendsEnvelopeSchema.parse(raw);
+  const read = blockReader(raw);
+  const s = BUILDER_CODES_TRENDS_BLOCK_SCHEMAS;
+  return {
+    ...envelope,
+    coverage: read(s.coverage, "coverage"),
+    fees: read(s.fees, "fees"),
+    pairs: read(s.pairs, "pairs"),
+    active: read(s.active, "active"),
+    concentration: read(s.concentration, "concentration"),
+    weeks: read(s.weeks, "weeks"),
+    recent: read(s.recent, "recent"),
+  };
 }

@@ -8,3 +8,6 @@ export { BUILDER_CODES_BUILDERS_POLL_MS, useBuilderCodesBuilders } from "./hooks
 export { parseBuilderCodesBuilder } from "./parse";
 export { fetchBuilderCodesBuilder } from "./api";
 export { useBuilderCodesBuilder } from "./hooks/useBuilderCodesBuilder";
+export { parseBuilderCodesTrends } from "./parse";
+export { fetchBuilderCodesTrends } from "./api";
+export { BUILDER_CODES_TRENDS_POLL_MS, useBuilderCodesTrends } from "./hooks/useBuilderCodesTrends";

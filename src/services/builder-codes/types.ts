@@ -134,6 +134,11 @@ export const BUILDER_CODES_REASON = {
   NO_PREVIOUS_PERIOD: "BUILDER_CODES_NO_PREVIOUS_PERIOD",
   USERS_NOT_ADDITIVE: "BUILDER_CODES_USERS_NOT_ADDITIVE",
   ZERO_TOTAL: "BUILDER_CODES_ZERO_TOTAL",
+  HISTORY_NOT_READ: "BUILDER_CODES_HISTORY_NOT_READ",
+  HISTORY_STALE: "BUILDER_CODES_HISTORY_STALE",
+  HISTORY_EMPTY: "BUILDER_CODES_HISTORY_EMPTY",
+  WEEK_PARTIAL: "BUILDER_CODES_WEEK_PARTIAL",
+  PREVIOUS_WEEK_PARTIAL: "BUILDER_CODES_PREVIOUS_WEEK_PARTIAL",
 } as const;
 
 /* ------------------------------------------------------------------------------------------------------------------ */
@@ -229,4 +234,85 @@ export interface BuilderCodesBuilder {
   profile: Block<BuilderCodesProfile>;
   markets: Block<BuilderCodesMarkets>;
   users: Block<BuilderCodesUsers>;
+}
+
+/* ------------------------------------------------------------------------------------------------------------------ */
+/* `GET /builder-codes/trends?range=`: the Trends tab.                                                                   */
+/* ------------------------------------------------------------------------------------------------------------------ */
+
+export const BUILDER_CODES_TRENDS_RANGES = ["30d", "90d", "180d", "all"] as const;
+export type BuilderCodesTrendsRange = (typeof BUILDER_CODES_TRENDS_RANGES)[number];
+export const BUILDER_CODES_TRENDS_DEFAULT_RANGE: BuilderCodesTrendsRange = "90d";
+
+const day = z.string();
+/** One value per day of `days`; `null` is a day with no reading (never 0, never joined). */
+const series = z.array(z.nullable(z.number()));
+
+export const coverageSchema = z.object({
+  range: z.enum(BUILDER_CODES_TRENDS_RANGES),
+  firstDay: day,
+  lastReadDay: z.nullable(day),
+  daysInRange: count,
+  daysRead: count,
+  missingDays: z.array(day),
+  tracked: count,
+});
+export type BuilderCodesCoverage = z.infer<typeof coverageSchema>;
+
+export const feeSeriesSchema = z.object({ address: z.string(), name: builderNameSchema, total: z.number(), fees: series });
+export type BuilderCodesFeeSeries = z.infer<typeof feeSeriesSchema>;
+export const dailyFeesSchema = z.object({
+  days: z.array(day),
+  builders: z.array(feeSeriesSchema),
+  others: z.object({ count, total: z.number(), fees: series }),
+  total: series,
+});
+export type BuilderCodesDailyFees = z.infer<typeof dailyFeesSchema>;
+
+export const pairsSchema = z.object({ days: z.array(day), pairs: series });
+export type BuilderCodesPairs = z.infer<typeof pairsSchema>;
+export const activeSchema = z.object({ days: z.array(day), active: series });
+export type BuilderCodesActive = z.infer<typeof activeSchema>;
+export const dailyConcentrationSchema = z.object({ days: z.array(day), top1: series, top5: series, top10: series });
+export type BuilderCodesDailyConcentration = z.infer<typeof dailyConcentrationSchema>;
+
+export const weekSchema = z.object({
+  start: day,
+  end: day,
+  daysRead: count,
+  complete: z.boolean(),
+  builderFees: reasonedSchema,
+  pairsPerDay: reasonedSchema,
+  change: reasonedSchema,
+});
+export type BuilderCodesWeek = z.infer<typeof weekSchema>;
+export const weeksSchema = z.object({ rows: z.array(weekSchema), complete: count, partial: count });
+export type BuilderCodesWeeks = z.infer<typeof weeksSchema>;
+
+export const recentRowSchema = z.object({ window: z.enum(["24h", "7d", "30d"]), builderFees: z.number(), previous: z.nullable(z.number()), change: reasonedSchema });
+export type BuilderCodesRecentRow = z.infer<typeof recentRowSchema>;
+export const recentSchema = z.object({ rows: z.array(recentRowSchema) });
+export type BuilderCodesRecent = z.infer<typeof recentSchema>;
+
+export const BUILDER_CODES_TRENDS_BLOCK_SCHEMAS = {
+  coverage: blockSchema(coverageSchema),
+  fees: blockSchema(dailyFeesSchema),
+  pairs: blockSchema(pairsSchema),
+  active: blockSchema(activeSchema),
+  concentration: blockSchema(dailyConcentrationSchema),
+  weeks: blockSchema(weeksSchema),
+  recent: blockSchema(recentSchema),
+} as const;
+
+export const builderCodesTrendsEnvelopeSchema = z.object({ asOf: z.object({ historyAt: z.nullable(count), statsAt: z.nullable(count) }) });
+
+export interface BuilderCodesTrends {
+  asOf: { historyAt: number | null; statsAt: number | null };
+  coverage: Block<BuilderCodesCoverage>;
+  fees: Block<BuilderCodesDailyFees>;
+  pairs: Block<BuilderCodesPairs>;
+  active: Block<BuilderCodesActive>;
+  concentration: Block<BuilderCodesDailyConcentration>;
+  weeks: Block<BuilderCodesWeeks>;
+  recent: Block<BuilderCodesRecent>;
 }

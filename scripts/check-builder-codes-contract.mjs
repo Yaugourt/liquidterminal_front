@@ -236,6 +236,154 @@ check("builder: nothing read 503, bad address 400, section off 503", () => {
   assert.equal(builder("section-off").response.body.code, "BUILDER_CODES_DISABLED");
 });
 
+// The Trends tab: GET /builder-codes/trends?range=  (recorded with the real router, service, repository and SQL on a scratch
+// Postgres holding real builder_daily rows of 15 builders, 2026-11-15 to 2026-12-19; the totals are the data source's own
+// answer of 2026-12-18; the clock is 2026-12-20 10:00 UTC)
+const { parseBuilderCodesTrends } = await import(pathToFileURL(path.join(dir, "parse.ts")).href);
+const trends = (name) => JSON.parse(readFileSync(path.join(fixtureDir, `trends-${name}.json`), "utf8"));
+const trendsBlocks = Object.keys(types.BUILDER_CODES_TRENDS_BLOCK_SCHEMAS);
+const dailyBlocks = ["coverage", "fees", "pairs", "active", "concentration", "weeks"];
+for (const name of ["normal", "partial-days", "empty", "stale", "history-missing", "stats-missing"]) {
+  const raw = trends(name).response.body.data;
+  check(`trends ${name}: envelope and blocks fit, parse keeps every block as the back sent it`, () => {
+    types.builderCodesTrendsEnvelopeSchema.parse(raw);
+    for (const block of trendsBlocks) types.BUILDER_CODES_TRENDS_BLOCK_SCHEMAS[block].parse(raw[block]);
+    const parsed = parseBuilderCodesTrends(raw);
+    for (const block of trendsBlocks) {
+      assert.notEqual(parsed[block].reasons[0], CONTRACT_MISMATCH, `${block} was replaced by a mismatch block`);
+      assert.deepEqual(parsed[block], raw[block], block);
+    }
+  });
+  check(`trends ${name}: data is null exactly when a block is unavailable`, () => {
+    for (const block of trendsBlocks) assert.equal(raw[block].data === null, raw[block].status === "unavailable", block);
+  });
+}
+
+const tn = trends("normal").response.body.data;
+check("trends normal: every block ok with a read time; the files blocks cite Hyperliquid and Liquid Terminal, recent cites the data source", () => {
+  for (const block of trendsBlocks) {
+    assert.equal(tn[block].status, "ok", block);
+    assert.deepEqual(tn[block].reasons, [], block);
+    assert.ok(Number.isInteger(tn[block].readAt), block);
+  }
+  for (const block of dailyBlocks) assert.deepEqual(tn[block].source, ["hyperliquid", "liquidterminal"], block);
+  assert.deepEqual(tn.recent.source, ["hypedexer"]);
+});
+check("trends normal: coverage says 30 of 30 days read, every daily block has the same days and aligned series", () => {
+  const c = tn.coverage.data;
+  assert.equal(c.daysInRange, 30);
+  assert.equal(c.daysRead, 30);
+  assert.deepEqual(c.missingDays, []);
+  const days = tn.fees.data.days;
+  assert.equal(days.length, 30);
+  for (const block of ["pairs", "active", "concentration"]) assert.deepEqual(tn[block].data.days, days, block);
+  const lengths = [tn.fees.data.total, tn.fees.data.others.fees, ...tn.fees.data.builders.map((b) => b.fees), tn.pairs.data.pairs, tn.active.data.active, tn.concentration.data.top1, tn.concentration.data.top5, tn.concentration.data.top10].map((a) => a.length);
+  assert.ok(lengths.every((n) => n === days.length));
+  assert.equal(c.lastReadDay, days[days.length - 1]);
+});
+check("trends normal: the largest builders first (at most 12), and the builders plus the others add up to the day", () => {
+  const f = tn.fees.data;
+  assert.ok(f.builders.length <= 12);
+  for (let i = 1; i < f.builders.length; i++) assert.ok(f.builders[i - 1].total >= f.builders[i].total, `builder ${i}`);
+  f.days.forEach((_, i) => {
+    const sum = f.builders.reduce((t, b) => t + b.fees[i], 0) + f.others.fees[i];
+    assert.ok(Math.abs(sum - f.total[i]) < 1e-3, `day ${i}`);
+  });
+});
+check("trends normal: the concentration is a share, the largest 1 under 5 under 10, at most 1", () => {
+  const c = tn.concentration.data;
+  c.days.forEach((_, i) => {
+    assert.ok(c.top1[i] > 0 && c.top1[i] <= c.top5[i] && c.top5[i] <= c.top10[i] && c.top10[i] <= 1, `day ${i}`);
+  });
+});
+check("trends normal: 13 weeks, newest first; figures only on complete weeks; a change only between two complete weeks", () => {
+  const rows = tn.weeks.data.rows;
+  assert.equal(rows.length, 13);
+  for (let i = 1; i < rows.length; i++) assert.ok(rows[i - 1].start > rows[i].start);
+  rows.forEach((row, i) => {
+    assert.equal(row.complete, row.daysRead === 7);
+    if (row.complete) assert.ok(row.builderFees.value > 0 && row.pairsPerDay.value > 0, row.start);
+    else {
+      assert.deepEqual(row.builderFees, { value: null, reason: R.WEEK_PARTIAL });
+      assert.deepEqual(row.change, { value: null, reason: R.WEEK_PARTIAL });
+    }
+    if (row.change.value !== null) assert.ok(row.complete && rows[i + 1].complete, row.start);
+  });
+  assert.equal(tn.weeks.data.complete + tn.weeks.data.partial, 13);
+});
+check("trends normal: three recent windows from the data source, the 7 day change withheld like the Overview's", () => {
+  const rows = tn.recent.data.rows;
+  assert.deepEqual(rows.map((r) => r.window), ["24h", "7d", "30d"]);
+  assert.deepEqual(rows[1].change, { value: null, reason: R.PREVIOUS_WEEK_UNVERIFIED });
+  assert.ok(rows[0].change.value !== null && rows[2].change.value !== null);
+});
+
+const tp = trends("partial-days").response.body.data;
+check("trends partial days: the days not read are null in every series (never 0), listed once in the coverage, and the weeks that hold them have no figure", () => {
+  const c = tp.coverage.data;
+  assert.deepEqual(c.missingDays, ["2026-12-07", "2026-12-08", "2026-12-19"]);
+  assert.equal(c.daysRead, 27);
+  assert.equal(c.lastReadDay, "2026-12-18");
+  const f = tp.fees.data;
+  for (const day of c.missingDays) {
+    const i = f.days.indexOf(day);
+    for (const series of [f.total, f.others.fees, ...f.builders.map((b) => b.fees), tp.pairs.data.pairs, tp.active.data.active, tp.concentration.data.top1, tp.concentration.data.top5, tp.concentration.data.top10]) assert.equal(series[i], null, day);
+  }
+  const nulls = f.total.filter((v) => v === null).length;
+  assert.equal(nulls, 3);
+  const week = tp.weeks.data.rows.find((r) => r.start === "2026-12-07");
+  assert.equal(week.complete, false);
+  assert.equal(week.builderFees.value, null);
+});
+
+const te = trends("empty").response.body.data;
+check("trends empty: the daily blocks are unavailable with HISTORY_EMPTY, the recent windows stand", () => {
+  for (const block of dailyBlocks) assert.deepEqual([te[block].status, te[block].reasons], ["unavailable", [R.HISTORY_EMPTY]], block);
+  assert.equal(te.recent.status, "ok");
+});
+const ts = trends("stale").response.body.data;
+check("trends stale: the daily blocks are stale with HISTORY_STALE, keep their figures and their own older read time", () => {
+  for (const block of dailyBlocks) {
+    assert.equal(ts[block].status, "stale", block);
+    assert.deepEqual(ts[block].reasons, [R.HISTORY_STALE], block);
+    assert.ok(ts[block].data !== null, block);
+    assert.equal(ts[block].readAt, ts.asOf.historyAt, block);
+  }
+  assert.ok(ts.asOf.statsAt - ts.asOf.historyAt >= 3 * 60_000);
+  assert.equal(ts.recent.status, "ok");
+});
+const th = trends("history-missing").response.body.data;
+check("trends history missing: the daily blocks are unavailable with HISTORY_NOT_READ, the recent windows stand", () => {
+  for (const block of dailyBlocks) assert.deepEqual([th[block].status, th[block].reasons], ["unavailable", [R.HISTORY_NOT_READ]], block);
+  assert.equal(th.recent.status, "ok");
+});
+const tm = trends("stats-missing").response.body.data;
+check("trends stats missing: the recent windows are unavailable with STATS_NOT_READ, the daily blocks stand", () => {
+  assert.deepEqual([tm.recent.status, tm.recent.reasons], ["unavailable", [R.STATS_NOT_READ]]);
+  for (const block of dailyBlocks) assert.equal(tm[block].status, "ok", block);
+});
+check("trends: nothing read 503 with Retry-After, section off 503, an unknown range 400", () => {
+  const none = trends("unavailable").response;
+  assert.equal(none.status, 503);
+  assert.equal(none.body.code, "BUILDER_CODES_TRENDS_UNAVAILABLE");
+  assert.equal(none.headers["retry-after"], "5");
+  assert.equal(trends("section-off").response.body.code, "BUILDER_CODES_DISABLED");
+  assert.equal(trends("bad-range").response.status, 400);
+});
+check("trends: a block that drifts becomes unavailable, the others stay", () => {
+  const parsed = parseBuilderCodesTrends({ ...tn, fees: { ...tn.fees, data: { nonsense: true } } });
+  assert.deepEqual(parsed.fees.reasons, [CONTRACT_MISMATCH]);
+  assert.equal(parsed.fees.data, null);
+  assert.equal(parsed.weeks.status, "ok");
+});
+check("trends: a withheld code keeps its address and no name, no placeholder in the answer", () => {
+  const text = readFileSync(path.join(fixtureDir, "trends-normal.json"), "utf8");
+  assert.ok(!/WITHHELD\d{2}/.test(text), "a placeholder code is shown");
+  const flagged = tn.fees.data.builders.filter((b) => b.name.withheld);
+  assert.ok(flagged.length > 0, "no builder flagged withheld");
+  for (const b of flagged) assert.deepEqual(b.name, { text: null, source: null, withheld: true });
+});
+
 check("withheld codes: every row flagged withheld keeps its address with no name, no placeholder code shown", () => {
   const isWithheld = (value) => value && typeof value === "object" && value.withheld === true && "text" in value;
   let flagged = 0;

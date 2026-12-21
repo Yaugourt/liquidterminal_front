@@ -1,8 +1,8 @@
 import { get } from "@/services/api/axios-config";
 import { ENDPOINTS } from "@/services/api/constants";
 import { withErrorHandling } from "@/services/api/error-handler";
-import { parseBuilderCodesBuilder, parseBuilderCodesBuilders, parseBuilderCodesOverview } from "./parse";
-import type { BuilderCodesBuilder, BuilderCodesBuilders, BuilderCodesOverview, BuilderCodesSort, BuilderCodesWindow } from "./types";
+import { parseBuilderCodesTrends, parseBuilderCodesBuilder, parseBuilderCodesBuilders, parseBuilderCodesOverview } from "./parse";
+import type { BuilderCodesTrends, BuilderCodesTrendsRange, BuilderCodesBuilder, BuilderCodesBuilders, BuilderCodesOverview, BuilderCodesSort, BuilderCodesWindow } from "./types";
 
 interface Envelope {
   data: unknown;
@@ -39,4 +39,15 @@ export const fetchBuilderCodesBuilder = async (address: string, window: BuilderC
     const response = await get<Envelope>(`${ENDPOINTS.BUILDER_CODES_BUILDERS}/${encodeURIComponent(address)}`, { window }, { signal, retryOnError: false });
     return parseBuilderCodesBuilder(response.data);
   }, "fetching the builder");
+};
+
+/**
+ * The daily history of builder fees over one range. The backend reads its table at most once a minute per range; a 503
+ * (`BUILDER_CODES_TRENDS_UNAVAILABLE`) is thrown like any failure, with no transport retry: the hook polls again by itself.
+ */
+export const fetchBuilderCodesTrends = async (range: BuilderCodesTrendsRange, signal?: AbortSignal): Promise<BuilderCodesTrends> => {
+  return withErrorHandling(async () => {
+    const response = await get<Envelope>(ENDPOINTS.BUILDER_CODES_TRENDS, { range }, { signal, retryOnError: false });
+    return parseBuilderCodesTrends(response.data);
+  }, "fetching the builder trends");
 };

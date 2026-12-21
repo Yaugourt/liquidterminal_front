@@ -203,7 +203,7 @@ export const HL_SECTIONS: NavSection[] = [
     v2Tabs: [
       { label: 'Overview', href: '/builder-codes', exact: true },
       { label: 'Builders', href: '/builder-codes/builders' },
-      { label: 'Trends', href: '/builder-codes/trends', off: true },
+      { label: 'Trends', href: '/builder-codes/trends' },
     ],
     tabs: [
       { label: 'Builders', href: '/market/builders' },

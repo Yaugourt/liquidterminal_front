@@ -1,0 +1,128 @@
+"use client";
+
+import type { ReactNode } from "react";
+import { PageSection } from "@/components/common";
+import type { DataTableColumn } from "@/components/socle/DataTable";
+import { ReportChapter, ReportSheet } from "@/components/socle/ReportSheet";
+import type { BuilderCodesFeeSeries, BuilderCodesRecentRow, BuilderCodesTrends, BuilderCodesTrendsRange, BuilderCodesWeek, Reasoned } from "@/services/builder-codes";
+import { NoData } from "../../../perpetuals/shared/checkup/NoData";
+import { createSourceList, readNote, ReportFigure, ReportTable, ReportWaiting } from "../../../perpetuals/shared/report-parts";
+import { changeText, pctText } from "../../../hip3/shared/labels";
+import { builderLabel } from "../../shared/BuilderCell";
+import { fullCountText, reasonText, usdText, WINDOW_TEXT } from "../../shared/labels";
+import { oldestReadAt, rangeWords, sumOf } from "../model";
+import { weekText } from "../panels/WeeksPanel";
+
+const reasoned = (figure: Reasoned, text: (value: number) => string) => (figure.value === null ? <NoData reason={reasonText(figure.reason)} /> : text(figure.value));
+
+interface Chapter {
+  id: string;
+  subject: string;
+  title: string;
+  text: string;
+  label: string;
+  caption: string;
+  note: string;
+  figure: ReactNode;
+}
+
+/**
+ * The Report of the Builder codes Trends tab: the same answer on paper (no second read). One chapter per block that was
+ * read. Builder names are the data source's codes, in their own table cells, never in a sentence of ours. Days that were
+ * not read are not in any figure, and the chapter says how many days its figures cover.
+ */
+export function BuilderCodesTrendsReport({ data, range, onRetry }: { data: BuilderCodesTrends; range: BuilderCodesTrendsRange; onRetry: () => void }) {
+  const readAt = oldestReadAt(data);
+  if (readAt === null) return <ReportWaiting failed={false} onRetry={onRetry} loadingText="Nothing to report yet" />;
+
+  const sources = createSourceList();
+  const filesSource = () => sources.cite("files", `Hyperliquid's daily builder fill files, kept by Liquid Terminal one line per builder and day${readNote(data.asOf.historyAt)}.`);
+  const statsSource = () => sources.cite("stats", `Data source, builder totals of the last 24 hours, 7 days and 30 days, read through Liquid Terminal${readNote(data.asOf.statsAt)}.`);
+  const chapters: Chapter[] = [];
+  let tables = 0;
+  const label = () => `Table ${++tables}`;
+
+  const recent = data.recent.data;
+  if (recent) {
+    const day = recent.rows.find((row) => row.window === "24h");
+    const columns: DataTableColumn<BuilderCodesRecentRow>[] = [
+      { id: "w", header: "Window", width: "minmax(0,1fr)", cell: (row) => WINDOW_TEXT[row.window] },
+      { id: "f", header: "Builder fees", width: "minmax(96px,auto)", numeric: true, cell: (row) => usdText(row.builderFees) },
+      { id: "c", header: "Change on the period before", width: "minmax(160px,auto)", numeric: true, cell: (row) => reasoned(row.change, changeText) },
+    ];
+    chapters.push({
+      id: "recent",
+      subject: "Recent",
+      title: day ? `Builders earned ${usdText(day.builderFees)} in fees over the last 24 hours` : "Builder fees over the last 24 hours, 7 days and 30 days",
+      text: "These are rolling windows that end now, from the data source. They are not the UTC days of the daily history and are not added to it.",
+      label: label(),
+      caption: "Builder fees, rolling windows",
+      note: `The change over 7 days is withheld: the previous week is not verified. Source ${statsSource()}.`,
+      figure: <ReportTable caption="Builder fees, rolling windows" columns={columns} rows={recent.rows} rowId={(row) => row.window} />,
+    });
+  }
+
+  const weeks = data.weeks.data;
+  if (weeks) {
+    const complete = weeks.rows.filter((row) => row.complete);
+    const latest = complete[0];
+    const columns: DataTableColumn<BuilderCodesWeek>[] = [
+      { id: "w", header: "Week, UTC", width: "minmax(0,1fr)", cell: (row) => weekText(row) },
+      { id: "f", header: "Builder fees", width: "minmax(96px,auto)", numeric: true, cell: (row) => reasoned(row.builderFees, usdText) },
+      { id: "c", header: "Change", width: "minmax(72px,auto)", numeric: true, cell: (row) => reasoned(row.change, changeText) },
+      { id: "p", header: "Pairs per day", width: "minmax(96px,auto)", numeric: true, cell: (row) => reasoned(row.pairsPerDay, (n) => fullCountText(Math.round(n))) },
+    ];
+    if (latest && latest.builderFees.value !== null) {
+      chapters.push({
+        id: "weeks",
+        subject: "Weeks",
+        title: latest.change.value !== null ? `Builder fees ${latest.change.value < 0 ? "fell" : "rose"} ${pctText(Math.abs(latest.change.value))} in the last complete week` : `Builders earned ${usdText(latest.builderFees.value)} in the last complete week`,
+        text: `The last complete week ran ${weekText(latest)}, with ${usdText(latest.builderFees.value)} in builder fees. ${weeks.partial} of the last ${weeks.rows.length} weeks have a day not read and no figure.`,
+        label: label(),
+        caption: "Builder fees by complete week",
+        note: `A week has figures only when all seven days were read. Source ${filesSource()}.`,
+        figure: <ReportTable caption="Builder fees by complete week" columns={columns} rows={complete} rowId={(row) => row.start} />,
+      });
+    }
+  }
+
+  const fees = data.fees.data;
+  if (fees && fees.builders.length > 0) {
+    const { total, days } = sumOf(fees.total);
+    if (days > 0 && total > 0) {
+      const first = fees.builders[0];
+      const columns: DataTableColumn<BuilderCodesFeeSeries>[] = [
+        { id: "n", header: "#", width: "28px", numeric: true, cell: (row) => String(fees.builders.indexOf(row) + 1) },
+        { id: "b", header: "Builder", width: "minmax(0,1fr)", cell: (row) => <span className={row.name.text ? undefined : "mono"}>{builderLabel(row)}</span> },
+        { id: "f", header: "Builder fees", width: "minmax(96px,auto)", numeric: true, cell: (row) => usdText(row.total) },
+        { id: "s", header: "Share", width: "minmax(64px,auto)", numeric: true, cell: (row) => pctText(row.total / total) },
+      ];
+      chapters.push({
+        id: "fees",
+        subject: "Builders",
+        title: `The largest builder earned ${pctText(first.total / total)} of the builder fees over ${days} days read`,
+        text: `Over the last ${rangeWords(range)}, ${days} days were read, with ${usdText(total)} in builder fees. The ${fees.builders.length} largest builders are listed; the other ${fullCountText(fees.others.count)} earned ${usdText(fees.others.total)} together.`,
+        label: label(),
+        caption: "Largest builders by builder fees over the days read",
+        note: `A builder whose name is not shown is given by its address. Source ${filesSource()}.`,
+        figure: <ReportTable caption="Largest builders by builder fees over the days read" columns={columns} rows={fees.builders} rowId={(row) => row.address} />,
+      });
+    }
+  }
+
+  if (chapters.length === 0) return <ReportWaiting failed={false} onRetry={onRetry} loadingText="Nothing to report yet" />;
+
+  return (
+    <PageSection className="space-y-0">
+      <ReportSheet kicker="Builder codes · Trends" title={chapters[0].title} deck="The daily history of builder fees on Hyperliquid, by builder and by week, and the most recent windows." readAt={new Date(readAt)} findings={chapters.map((chapter) => ({ id: `report-${chapter.id}`, text: chapter.title }))} sources={sources.list()}>
+        {chapters.map((chapter, index) => (
+          <div key={chapter.id}>
+            <ReportChapter id={`report-${chapter.id}`} n={index + 1} subject={chapter.subject} title={chapter.title} figure={<ReportFigure label={chapter.label} caption={chapter.caption} note={chapter.note}>{chapter.figure}</ReportFigure>}>
+              <p>{chapter.text}</p>
+            </ReportChapter>
+          </div>
+        ))}
+      </ReportSheet>
+    </PageSection>
+  );
+}

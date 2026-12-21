@@ -1,0 +1,119 @@
+{
+  "scenario": "The table could not be read and no copy is kept: the daily blocks are unavailable, the recent windows stand.",
+  "request": {
+    "method": "GET",
+    "path": "/builder-codes/trends?range=30d",
+    "headers": {}
+  },
+  "clockMs": 1797760800000,
+  "response": {
+    "status": 200,
+    "headers": {
+      "etag": "W/\"builder-codes-trends-30d-bb963eb92602768a\"",
+      "cache-control": "no-cache",
+      "content-type": "application/json; charset=utf-8"
+    },
+    "body": {
+      "success": true,
+      "data": {
+        "asOf": {
+          "historyAt": null,
+          "statsAt": 1797760800000
+        },
+        "coverage": {
+          "status": "unavailable",
+          "readAt": null,
+          "source": [],
+          "reasons": [
+            "BUILDER_CODES_HISTORY_NOT_READ"
+          ],
+          "data": null
+        },
+        "fees": {
+          "status": "unavailable",
+          "readAt": null,
+          "source": [],
+          "reasons": [
+            "BUILDER_CODES_HISTORY_NOT_READ"
+          ],
+          "data": null
+        },
+        "pairs": {
+          "status": "unavailable",
+          "readAt": null,
+          "source": [],
+          "reasons": [
+            "BUILDER_CODES_HISTORY_NOT_READ"
+          ],
+          "data": null
+        },
+        "active": {
+          "status": "unavailable",
+          "readAt": null,
+          "source": [],
+          "reasons": [
+            "BUILDER_CODES_HISTORY_NOT_READ"
+          ],
+          "data": null
+        },
+        "concentration": {
+          "status": "unavailable",
+          "readAt": null,
+          "source": [],
+          "reasons": [
+            "BUILDER_CODES_HISTORY_NOT_READ"
+          ],
+          "data": null
+        },
+        "weeks": {
+          "status": "unavailable",
+          "readAt": null,
+          "source": [],
+          "reasons": [
+            "BUILDER_CODES_HISTORY_NOT_READ"
+          ],
+          "data": null
+        },
+        "recent": {
+          "status": "ok",
+          "readAt": 1797760800000,
+          "source": [
+            "hypedexer"
+          ],
+          "reasons": [],
+          "data": {
+            "rows": [
+              {
+                "window": "24h",
+                "builderFees": 571464.96506725,
+                "previous": 607086.04241313,
+                "change": {
+                  "value": -0.0587,
+                  "reason": null
+                }
+              },
+              {
+                "window": "7d",
+                "builderFees": 3342689.6789144,
+                "previous": null,
+                "change": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_PREVIOUS_WEEK_UNVERIFIED"
+                }
+              },
+              {
+                "window": "30d",
+                "builderFees": 18538393.47529528,
+                "previous": 14361097.022995207,
+                "change": {
+                  "value": 0.2909,
+                  "reason": null
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}
