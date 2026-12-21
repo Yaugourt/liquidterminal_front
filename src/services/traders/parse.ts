@@ -1,4 +1,5 @@
 import type * as z from "@/lib/zod-mini";
+import { TRADERS_EXPOSURE_BLOCK_SCHEMAS, type TradersExposure } from "./exposure-types";
 import { TRADERS_DISTRIBUTION_BLOCK_SCHEMAS, type TradersDistribution } from "./distribution-types";
 import { TRADERS_ACTIVITY_BLOCK_SCHEMAS, tradersActivityEnvelopeSchema, type TradersActivity } from "./activity-types";
 import { TRADERS_LEADERBOARD_BLOCK_SCHEMAS, tradersLeaderboardEnvelopeSchema, type TradersLeaderboard } from "./leaderboard-types";
@@ -69,4 +70,24 @@ export function parseTradersDistribution(raw: unknown): TradersDistribution {
   };
   const s = TRADERS_DISTRIBUTION_BLOCK_SCHEMAS;
   return { glance: read(s.glance, "glance"), sizes: read(s.sizes, "sizes"), concentration: read(s.concentration, "concentration"), resultBySize: read(s.resultBySize, "resultBySize"), spread: read(s.spread, "spread") };
+}
+
+/** Reads the `data` of a `GET /traders/exposure` answer, block by block (it has no envelope field of its own). */
+export function parseTradersExposure(raw: unknown): TradersExposure {
+  if (raw === null || typeof raw !== "object") throw new Error(CONTRACT_MISMATCH);
+  const blocks = raw as Record<string, unknown>;
+  const read = <T>(schema: z.ZodMiniType<Block<T>>, key: string): Block<T> => {
+    const parsed = schema.safeParse(blocks[key]);
+    return parsed.success ? parsed.data : mismatch<T>();
+  };
+  const s = TRADERS_EXPOSURE_BLOCK_SCHEMAS;
+  return {
+    glance: read(s.glance, "glance"),
+    leverage: read(s.leverage, "leverage"),
+    margin: read(s.margin, "margin"),
+    distance: read(s.distance, "distance"),
+    positions: read(s.positions, "positions"),
+    markets: read(s.markets, "markets"),
+    liquidated: read(s.liquidated, "liquidated"),
+  };
 }

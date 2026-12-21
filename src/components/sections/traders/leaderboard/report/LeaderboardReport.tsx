@@ -1,7 +1,9 @@
 "use client";
 
+import { RankBar } from "@/components/socle/RankBar";
 import { ReportChapter, ReportSheet, type ReportFinding } from "@/components/socle/ReportSheet";
 import type { TradersLeaderboard } from "@/services/traders";
+import { ReportFigure } from "../../../perpetuals/shared/report-parts";
 import { countText, stampText, usdText, WINDOW_TEXT } from "../../shared/labels";
 
 /**
@@ -45,9 +47,34 @@ export function LeaderboardReport({ data, readAt }: { data: TradersLeaderboard; 
           notRead("The data source's ranking for this window")
         )}
       </ReportChapter>
-      <ReportChapter id="staying" n={3} subject="Listed accounts" title="Staying at the top">
+      <ReportChapter
+        id="staying"
+        n={3}
+        subject="Listed accounts"
+        title="Staying at the top"
+        figure={
+          s && (
+            <ReportFigure label="Figure 1" caption={`Accounts among the ${s.top} largest gains of two windows`} note={`Listed accounts in gain over both windows. One scale: the ${s.top} of a list.`}>
+              <RankBar
+                caption={`Accounts among the ${s.top} largest gains of two windows`}
+                head={["Among the largest gains of both", "", "Accounts"]}
+                max={s.top}
+                rows={[
+                  ...s.pairs.map((pair) => ({
+                    id: `${pair.a}-${pair.b}`,
+                    label: `${WINDOW_TEXT[pair.a]} and ${WINDOW_TEXT[pair.b].toLowerCase()}`,
+                    segments: pair.count > 0 ? [{ value: pair.count, tone: "native" as const }] : [],
+                    value: countText(pair.count),
+                  })),
+                  { id: "all-four", label: "All four windows", segments: s.allFour > 0 ? [{ value: s.allFour, tone: "native" as const }] : [], value: countText(s.allFour) },
+                ]}
+              />
+            </ReportFigure>
+          )
+        }
+      >
         {s ? (
-          <p>{`Of the ${s.top} largest gains of each window, ${s.pairs.map((pair) => `${countText(pair.count)} are shared by the ${WINDOW_TEXT[pair.a].toLowerCase()} and the ${WINDOW_TEXT[pair.b].toLowerCase()}`).join(", ")}; ${countText(s.allFour)} are in all four.`}</p>
+          <p>{`${weekMonth ? `${countText(weekMonth.count)} of the ${s.top} largest weekly gains are also among the ${s.top} largest of the month. ` : ""}${countText(s.allFour)} accounts are among the ${s.top} largest gains of all four windows.`}</p>
         ) : (
           notRead("The ranking file")
         )}

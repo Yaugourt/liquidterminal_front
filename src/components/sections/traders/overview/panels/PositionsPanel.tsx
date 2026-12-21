@@ -63,7 +63,7 @@ export function PositionsPanel({ read }: { read: TradersRead }) {
           ]}
         />
       }
-      door={{ label: "Exposure", href: "/traders/exposure", off: true }}
+      door={{ label: "Exposure", href: "/traders/exposure" }}
       emptyLabel="No open position among the read addresses"
       skeletonSize={5}
       {...state}

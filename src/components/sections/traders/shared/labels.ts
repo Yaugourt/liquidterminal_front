@@ -46,6 +46,7 @@ export function reasonText(reasons: readonly string[], fallback = "This figure w
   if (reasons.includes(r.seriesEmpty)) return "No hourly sample is stored yet";
   if (reasons.includes(r.activeListNotRead)) return "The list of the most active addresses could not be read from the data source";
   if (reasons.includes(r.liquidationsNotRead)) return "The liquidation table could not be counted";
+  if (reasons.includes(r.positionsNoCopy)) return "The positioning loop has not left the open positions yet";
   if (reasons.includes(r.cohortNoCopy)) return "The positioning cohort has not been read yet";
   return fallback;
 }

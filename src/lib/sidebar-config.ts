@@ -220,7 +220,7 @@ export const HL_SECTIONS: NavSection[] = [
       { label: 'Leaderboard', href: '/traders/leaderboard' },
       { label: 'Activity', href: '/traders/activity' },
       { label: 'Distribution', href: '/traders/distribution' },
-      { label: 'Exposure', href: '/traders/exposure', off: true },
+      { label: 'Exposure', href: '/traders/exposure' },
     ],
     tabs: [],
   },

@@ -1,0 +1,19 @@
+{
+ "scenario": "The same request again with the ETag of the normal answer.",
+ "request": {
+  "method": "GET",
+  "path": "/traders/exposure",
+  "headers": {
+   "If-None-Match": "W/\"traders-exposure-d68039c4ea9e90c5\""
+  }
+ },
+ "clockMs": 1797861283417,
+ "response": {
+  "status": 304,
+  "headers": {
+   "etag": "W/\"traders-exposure-d68039c4ea9e90c5\"",
+   "cache-control": "no-cache"
+  },
+  "body": null
+ }
+}

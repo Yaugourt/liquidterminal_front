@@ -29,10 +29,11 @@ register("data:text/javascript," + encodeURIComponent(hooks));
 
 const dir = path.resolve("src/services/traders");
 const types = await import(pathToFileURL(path.join(dir, "types.ts")).href);
-const { parseTradersOverview, parseTradersLeaderboard, parseTradersActivity, parseTradersDistribution, CONTRACT_MISMATCH } = await import(pathToFileURL(path.join(dir, "parse.ts")).href);
+const { parseTradersOverview, parseTradersLeaderboard, parseTradersActivity, parseTradersDistribution, parseTradersExposure, CONTRACT_MISMATCH } = await import(pathToFileURL(path.join(dir, "parse.ts")).href);
 const lb = await import(pathToFileURL(path.join(dir, "leaderboard-types.ts")).href);
 const act = await import(pathToFileURL(path.join(dir, "activity-types.ts")).href);
 const dist = await import(pathToFileURL(path.join(dir, "distribution-types.ts")).href);
+const expo = await import(pathToFileURL(path.join(dir, "exposure-types.ts")).href);
 
 const fixtureDir = path.resolve("scripts/fixtures/traders");
 /** The recording: the request, the clock, and the response the route gave (status, headers, body). */
@@ -434,6 +435,101 @@ check("distribution: stale keeps the figures, no vault list leaves the vault cou
   assert.equal(none.body.code, "TRADERS_DISTRIBUTION_UNAVAILABLE");
   assert.equal(none.headers["retry-after"], "5");
   assert.equal(recording("section-off", "distribution").response.body.code, "TRADERS_DISABLED");
+});
+
+// ---- GET /traders/exposure (scripts/fixtures/traders/exposure-*.json: 40 real clearinghouse states read from
+// Hyperliquid's public info API on 2026-12-21, through the API's real router; the cases named SYNTHETIC in their scenario
+// are built on those states: stale, marks missing, no member read, no copy, nothing readable, section off).
+const expoAnswer = (name) => recording(name, "exposure").response.body.data;
+const expoBlocks = Object.keys(expo.TRADERS_EXPOSURE_BLOCK_SCHEMAS);
+for (const name of ["normal", "stale", "marks-missing", "empty", "positions-missing"]) {
+  const raw = expoAnswer(name);
+  check(`exposure ${name}: every block fits, the parser keeps it, data null exactly when unavailable, every reason is known`, () => {
+    const parsed = parseTradersExposure(raw);
+    const known = new Set(Object.values(types.TRADERS_REASON));
+    for (const block of expoBlocks) {
+      expo.TRADERS_EXPOSURE_BLOCK_SCHEMAS[block].parse(raw[block]);
+      assert.deepEqual(parsed[block], raw[block], block);
+      assert.equal(raw[block].data === null, raw[block].status === "unavailable", block);
+      for (const reason of raw[block].reasons) assert.ok(known.has(reason), `${block}: ${reason}`);
+    }
+  });
+}
+const expoNormal = expoAnswer("normal");
+check("exposure normal: the positions are sorted by value, each wallet once, every row points at a wallet", () => {
+  const p = expoNormal.positions.data;
+  for (let i = 1; i < p.rows.length; i += 1) assert.ok(p.rows[i].value <= p.rows[i - 1].value, "order");
+  assert.equal(new Set(p.wallets.map((w) => w.address)).size, p.wallets.length);
+  for (const row of p.rows) assert.ok(p.wallets[row.wallet], "wallet index");
+});
+check("exposure normal: a missing liquidation price is null (never 0) and has no distance; the mark is value over size", () => {
+  const p = expoNormal.positions.data;
+  assert.ok(p.rows.some((row) => row.liquidationPx === null), "the recording has positions without a price");
+  for (const row of p.rows) {
+    assert.ok(row.liquidationPx === null || row.liquidationPx > 0);
+    assert.equal(row.distance === null, row.liquidationPx === null);
+    assert.ok(Math.abs(row.markPx - row.value / row.size) < 1e-6 * row.markPx);
+  }
+});
+check("exposure normal: the glance adds up with the list; sides and margin partition the positions; distances add up", () => {
+  const g = expoNormal.glance.data;
+  const p = expoNormal.positions.data;
+  assert.equal(g.longPositions + g.shortPositions, p.rows.length);
+  assert.ok(Math.abs(g.longValue - p.rows.filter((r) => r.side === "long").reduce((s, r) => s + r.value, 0)) < 1);
+  assert.equal(g.largest.value, p.rows[0].value);
+  assert.equal(g.withPosition, p.wallets.length);
+  const m = expoNormal.margin.data;
+  assert.equal(m.cross.positions + m.isolated.positions, p.rows.length);
+  assert.equal(expoNormal.leverage.data.buckets.reduce((s, b) => s + b.positions, 0), p.rows.length);
+  const d = expoNormal.distance.data;
+  assert.equal(d.counted + d.noPrice + d.above + d.pastMark, p.rows.length);
+  assert.equal(d.buckets.reduce((s, b) => s + b.positions, 0), d.counted);
+  assert.equal(d.noPrice, p.rows.filter((r) => r.liquidationPx === null).length);
+  assert.equal(d.above, p.rows.filter((r) => r.distance !== null && r.distance > 1).length);
+});
+check("exposure normal: the markets hold the whole value; the liquidations are our table's counts", () => {
+  const p = expoNormal.positions.data;
+  const k = expoNormal.markets.data;
+  assert.ok(Math.abs(k.rows.reduce((s, r) => s + r.value, 0) - p.rows.reduce((s, r) => s + r.value, 0)) < 1);
+  assert.equal(k.markets, k.rows.length);
+  const l = expoNormal.liquidated.data;
+  assert.equal(l.longs + l.shorts, l.events);
+  assert.deepEqual(expoNormal.liquidated.source, ["liquidterminal"]);
+});
+check("exposure: stale keeps the figures, no marks leave null marks and a partial list, an empty copy gives empty lists, no copy leaves only the liquidations", () => {
+  const stale = expoAnswer("stale");
+  assert.equal(stale.glance.status, "stale");
+  assert.deepEqual(stale.glance.reasons, [types.TRADERS_REASON.positionsStale]);
+  assert.deepEqual(stale.positions.data.rows, expoNormal.positions.data.rows);
+  const bare = expoAnswer("marks-missing");
+  assert.equal(bare.positions.status, "partial");
+  assert.ok(bare.positions.data.wallets.every((w) => w.vault === null && w.name === null));
+  const empty = expoAnswer("empty");
+  assert.deepEqual(empty.positions.data.rows, []);
+  assert.equal(empty.glance.data.largest, null);
+  const none = expoAnswer("positions-missing");
+  for (const block of ["glance", "leverage", "margin", "distance", "positions", "markets"]) {
+    assert.equal(none[block].status, "unavailable", block);
+    assert.deepEqual(none[block].reasons, [types.TRADERS_REASON.positionsNoCopy], block);
+  }
+  assert.equal(none.liquidated.status, "ok");
+});
+check("exposure: 304 on the same ETag, 503 with Retry-After when nothing is readable, 503 when the section is off", () => {
+  assert.equal(recording("not-modified", "exposure").response.status, 304);
+  assert.equal(recording("not-modified", "exposure").response.headers.etag, recording("normal", "exposure").response.headers.etag);
+  const none = recording("unavailable", "exposure").response;
+  assert.equal(none.status, 503);
+  assert.equal(none.body.code, "TRADERS_EXPOSURE_UNAVAILABLE");
+  assert.equal(none.headers["retry-after"], "5");
+  assert.equal(recording("section-off", "exposure").response.body.code, "TRADERS_DISABLED");
+});
+check("exposure: a block that drifts becomes unavailable, the others stay", () => {
+  const raw = structuredClone(expoNormal);
+  raw.distance.data.counted = "many";
+  const parsed = parseTradersExposure(raw);
+  assert.equal(parsed.distance.status, "unavailable");
+  assert.deepEqual(parsed.distance.reasons, [CONTRACT_MISMATCH]);
+  assert.deepEqual(parsed.glance, expoNormal.glance);
 });
 
 if (failures.length > 0) {

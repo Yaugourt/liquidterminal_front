@@ -28,7 +28,7 @@ export function LiquidatedPanel({ read }: { read: TradersRead }) {
       suffix={data ? `${data.hours}h` : "24h"}
       capture={{ filename: "traders-liquidated", claim }}
       legend={<Legend items={[{ label: "Longs", tone: "up" }, { label: "Shorts", tone: "down" }, { label: "Event: one address in one transaction" }]} />}
-      door={{ label: "Exposure", href: "/traders/exposure", off: true }}
+      door={{ label: "Exposure", href: "/traders/exposure" }}
       emptyLabel="No liquidation in the window"
       skeleton="kpis"
       skeletonSize={4}

@@ -141,6 +141,7 @@ export const ENDPOINTS = {
   TRADERS_LEADERBOARD: '/traders/leaderboard',
   TRADERS_ACTIVITY: '/traders/activity',
   TRADERS_DISTRIBUTION: '/traders/distribution',
+  TRADERS_EXPOSURE: '/traders/exposure',
 } as const;
 
 // Helper functions pour construire les URLs complètes

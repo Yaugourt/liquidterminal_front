@@ -158,4 +158,6 @@ export const TRADERS_REASON = {
   vaultsNoCopy: "TRADERS_VAULTS_NO_COPY",
   seriesStale: "TRADERS_SERIES_STALE",
   activeListNotRead: "TRADERS_ACTIVE_LIST_NOT_READ",
+  positionsNoCopy: "TRADERS_POSITIONS_NO_COPY",
+  positionsStale: "TRADERS_POSITIONS_STALE",
 } as const;

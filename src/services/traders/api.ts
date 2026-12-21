@@ -3,8 +3,9 @@ import { ENDPOINTS } from "@/services/api/constants";
 import { withErrorHandling } from "@/services/api/error-handler";
 import type { ActivityQuery, TradersActivity } from "./activity-types";
 import type { TradersDistribution } from "./distribution-types";
+import type { TradersExposure } from "./exposure-types";
 import type { LeaderboardQuery, TradersLeaderboard } from "./leaderboard-types";
-import { parseTradersActivity, parseTradersDistribution, parseTradersLeaderboard, parseTradersOverview } from "./parse";
+import { parseTradersActivity, parseTradersDistribution, parseTradersExposure, parseTradersLeaderboard, parseTradersOverview } from "./parse";
 import type { TradersOverview } from "./types";
 
 /** The standard envelope of the backend: `{ success: true, data }`. */
@@ -70,4 +71,15 @@ export const fetchTradersDistribution = async (signal?: AbortSignal): Promise<Tr
     const response = await get<Envelope>(ENDPOINTS.TRADERS_DISTRIBUTION, undefined, { signal, retryOnError: false });
     return parseTradersDistribution(response.data);
   }, "fetching the Traders distribution");
+};
+
+/**
+ * The Traders Exposure: the open positions of the positioning cohort's wallets, in blocks.
+ * @param signal Cancels the request.
+ */
+export const fetchTradersExposure = async (signal?: AbortSignal): Promise<TradersExposure> => {
+  return withErrorHandling(async () => {
+    const response = await get<Envelope>(ENDPOINTS.TRADERS_EXPOSURE, undefined, { signal, retryOnError: false });
+    return parseTradersExposure(response.data);
+  }, "fetching the Traders exposure");
 };
