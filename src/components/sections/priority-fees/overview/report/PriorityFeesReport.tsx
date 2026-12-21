@@ -1,21 +1,27 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { PageSection } from "@/components/common";
+import { RankBar } from "@/components/socle/RankBar";
 import { ReportChapter, ReportSheet } from "@/components/socle/ReportSheet";
 import { SOURCES } from "@/components/socle/sources";
 import { formatUtcClock, formatUtcDay } from "@/lib/formatters/dateFormatting";
 import type { PriorityFeesOverview } from "@/services/priority-fees";
-import { createSourceList, ReportWaiting } from "../../../perpetuals/shared/report-parts";
+import { createSourceList, ReportFigure, ReportWaiting } from "../../../perpetuals/shared/report-parts";
 import { countText, dailyMedian, hypeText, newestReadAt, payerSplit, shareText, spearman, usdText } from "../model";
 import { spanWords } from "../panels/GlancePanel";
 
 const at = (ms: number | null) => (ms === null ? "" : `, read ${formatUtcDay(ms)} ${formatUtcClock(ms)} UTC`);
+
+/** Days drawn in the Report; the screen has them all. */
+const REPORT_DAYS = 10;
 
 interface Chapter {
   id: string;
   subject: string;
   title: string;
   text: string;
+  figure?: ReactNode;
 }
 
 /**
@@ -43,14 +49,43 @@ export function PriorityFeesReport({ data, onRetry }: { data: PriorityFeesOvervi
   if (w && payers && w.hype > 0) {
     const n = sources.cite("payers", `${indexer}, ranking of the addresses by order priority paid, 24 hours${at(data.payers24h.readAt)}.`);
     const split = payerSplit(payers.rows, w.hype);
-    chapters.push({ id: "payers", subject: "Payers", title: `The top 10 addresses paid ${shareText(split.top10Share)} of it`, text: `${countText(w.payers)} addresses paid. The first paid ${shareText(split.firstShare)} of the HYPE of the window, ranks 11 to 100 ${shareText(split.restShare)}, every other address ${shareText(split.othersShare)}. Addresses are not people. Source ${n}.` });
+    const nextShare = split.top10Share !== null && split.firstShare !== null ? split.top10Share - split.firstShare : null;
+    const parts = [
+      { id: "first", label: "Rank 1", value: split.first, share: split.firstShare, tone: "hip3" as const },
+      { id: "next", label: "Ranks 2 to 10", value: split.next, share: nextShare, tone: "hip3" as const },
+      { id: "rest", label: "Ranks 11 to 100", value: split.rest, share: split.restShare, tone: "hip3" as const },
+      { id: "others", label: "Every other address", value: split.others, share: split.othersShare, tone: "hip3" as const },
+    ];
+    chapters.push({
+      id: "payers",
+      subject: "Payers",
+      title: `The top 10 addresses paid ${shareText(split.top10Share)} of it`,
+      text: `${countText(w.payers)} addresses paid, and the 10 largest paid ${shareText(split.top10Share)} of the HYPE of the window. Addresses are not people. Source ${n}.`,
+      figure: (
+        <ReportFigure label="Figure 1" caption="HYPE of the window by rank of the payer, 24 hours" note="Order priority only, as a share of the HYPE of the window. Ranks come from the top 100 addresses the source serves.">
+          <RankBar
+            caption="HYPE paid by rank of the payer, 24 hours"
+            head={["Rank", "", "HYPE", "Share"]}
+            max={w.hype}
+            rows={parts.map((p) => ({ id: p.id, label: p.label, segments: p.value > 0 ? [{ value: p.value, tone: p.tone }] : [], value: hypeText(p.value), share: shareText(p.share) }))}
+          />
+        </ReportFigure>
+      ),
+    });
   }
   if (daily && daily.days.length > 0) {
     const n = sources.cite("daily", `${indexer}, order priority burned per UTC day${at(data.daily.readAt)}.`);
     const full = daily.days.filter((d) => !d.partial);
     const median = dailyMedian(daily.days);
+    const recent = full.slice(-REPORT_DAYS).reverse();
     const peak = full.reduce((p, d) => (d.hype > p.hype ? d : p), full[0] ?? daily.days[0]);
-    chapters.push({ id: "days", subject: "Over time", title: `A median day burns ${hypeText(median)} HYPE`, text: `Over the ${countText(full.length)} full days served, from ${formatUtcDay(full[0]?.day ?? daily.days[0].day)} to ${formatUtcDay(full[full.length - 1]?.day ?? daily.days[0].day)}, the median day burned ${hypeText(median)} HYPE and the largest, ${formatUtcDay(peak.day)}, ${hypeText(peak.hype)} HYPE. Source ${n}.` });
+    chapters.push({ id: "days", subject: "Over time", title: `A median day burns ${hypeText(median)} HYPE`, text: `Over the ${countText(full.length)} full days served, from ${formatUtcDay(full[0]?.day ?? daily.days[0].day)} to ${formatUtcDay(full[full.length - 1]?.day ?? daily.days[0].day)}, the median day burned ${hypeText(median)} HYPE and the largest, ${formatUtcDay(peak.day)}, ${hypeText(peak.hype)} HYPE. Source ${n}.`,
+      figure: recent.length > 1 && (
+        <ReportFigure label="Figure 2" caption={`HYPE burned, the ${countText(recent.length)} latest full days`} note="Order priority, one bar per UTC day, newest first, on one scale. The running day is left out.">
+          <RankBar caption="HYPE burned per UTC day" head={["Day", "", "HYPE"]} rows={recent.map((d) => ({ id: d.day, label: formatUtcDay(d.day), segments: d.hype > 0 ? [{ value: d.hype, tone: "hip3" as const }] : [], value: hypeText(d.hype) }))} />
+        </ReportFigure>
+      ),
+    });
     const pairs = full.filter((d) => d.btcRange !== null);
     const rho = spearman(
       pairs.map((d) => d.hype),
@@ -72,7 +107,7 @@ export function PriorityFeesReport({ data, onRetry }: { data: PriorityFeesOvervi
     <PageSection className="space-y-0">
       <ReportSheet kicker="Priority fees · Overview" title={lead.title} deck="Order priority and gossip priority, both burned in HYPE, read apart." readAt={new Date(readAt)} findings={chapters.map((c) => ({ id: `report-${c.id}`, text: c.title }))} sources={sources.list()}>
         {chapters.map((c, i) => (
-          <ReportChapter key={c.id} id={`report-${c.id}`} n={i + 1} subject={c.subject} title={c.title}>
+          <ReportChapter key={c.id} id={`report-${c.id}`} n={i + 1} subject={c.subject} title={c.title} figure={c.figure || undefined}>
             <p>{c.text}</p>
           </ReportChapter>
         ))}
