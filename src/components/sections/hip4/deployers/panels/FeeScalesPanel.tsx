@@ -28,14 +28,14 @@ const scaleCell = (line: ScaleLine) => (line.scale === null ? <span className="f
 const shareCell = (line: ScaleLine) => (line.share === null ? <Dash why={WHY.share} /> : pctText(line.share));
 
 /** The deployers that write a scale, each by name; a list the answer cannot give is a dash. */
-function Writers({ line }: { line: ScaleLine }) {
+function Writers({ line, unlisted }: { line: ScaleLine; unlisted: ReadonlySet<string> }) {
   if (line.writers === null) return <Dash why={WHY.writers} end={false} />;
   return (
     <span className="line-clamp-2 min-w-0 whitespace-normal leading-[18px]" title={line.writers.map(deployerLabel).join(", ")}>
       {line.writers.map((deployer, index) => (
         <Fragment key={deployer}>
           {index > 0 && ", "}
-          <DeployerName deployer={deployer} />
+          <DeployerName deployer={deployer} listed={!unlisted.has(deployer)} />
         </Fragment>
       ))}
     </span>
@@ -51,6 +51,7 @@ export function FeeScalesPanel({ read }: { read: Hip4DeployersRead }) {
   const state = useBlockPanel(read, pick, { expected: EXPECTED, isEmpty });
   const data = read.data?.fees.data ?? null;
   const lines = useMemo(() => (data ? scaleLines(data) : []), [data]);
+  const unlisted = useMemo(() => new Set((data?.rows ?? []).filter((row) => !row.inRegistry).map((row) => row.deployer)), [data]);
   const [boxRef, boxWidth] = useMeasuredWidth<HTMLDivElement>();
 
   const columns = useMemo(() => {
@@ -58,10 +59,10 @@ export function FeeScalesPanel({ read }: { read: Hip4DeployersRead }) {
       { id: "scale", header: "Fee scale", width: "minmax(96px,0.8fr)", need: 96, fold: 0, cell: scaleCell },
       { id: "markets", header: "Open markets", width: "minmax(92px,0.7fr)", need: 92, fold: 0, numeric: true, cell: (line) => formatCount(line.markets) },
       { id: "share", header: "Share of open markets", width: "minmax(140px,0.8fr)", need: 140, fold: 1, numeric: true, cell: shareCell },
-      { id: "writers", header: "Deployers", width: "minmax(180px,1.8fr)", need: 180, fold: 0, cell: (line) => <Writers line={line} /> },
+      { id: "writers", header: "Deployers", width: "minmax(180px,1.8fr)", need: 180, fold: 0, cell: (line) => <Writers line={line} unlisted={unlisted} /> },
     ];
     return fitColumns(list, phone ? 0 : boxWidth);
-  }, [phone, boxWidth]);
+  }, [phone, boxWidth, unlisted]);
 
   const written = data?.ladder.length ?? 0;
   const none = data?.notWritten.markets ?? 0;
@@ -99,7 +100,7 @@ export function FeeScalesPanel({ read }: { read: Hip4DeployersRead }) {
                 <CardValue label="Share" value={shareCell(line)} />
               </div>
               <div className="mt-1.5">
-                <CardValue label="Deployers" words value={<Writers line={line} />} />
+                <CardValue label="Deployers" words value={<Writers line={line} unlisted={unlisted} />} />
               </div>
             </li>
           )}

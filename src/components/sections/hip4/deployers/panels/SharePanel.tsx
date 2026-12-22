@@ -39,6 +39,7 @@ export function SharePanel({ read }: { read: Hip4DeployersRead }) {
   const parts = shares ? [...shareMeasure(shares, measure).parts].sort((a, b) => (b.value ?? -1) - (a.value ?? -1) || a.deployer.localeCompare(b.deployer)) : [];
   const drawn = parts.filter((part) => part.share !== null && part.share >= BAR_FLOOR);
   const first = parts[0];
+  const unlisted = new Set((read.data?.table.data?.rows ?? []).filter((row) => !row.inRegistry).map((row) => row.deployer));
 
   return (
     <Panel
@@ -74,7 +75,7 @@ export function SharePanel({ read }: { read: Hip4DeployersRead }) {
         max={1}
         rows={parts.map(({ deployer, value, share }) => ({
           id: deployer,
-          label: <DeployerName deployer={deployer} />,
+          label: <DeployerName deployer={deployer} listed={!unlisted.has(deployer)} />,
           segments: share !== null && share >= BAR_FLOOR ? [{ value: share, tone: "hip3" as const }] : [],
           value: value === null ? <Dash why={measure === "collateral" ? WHY.collateral : WHY.contracts} /> : valueText(measure, value),
           share: share === null ? <Dash why={WHY.share} /> : pctText(share),
