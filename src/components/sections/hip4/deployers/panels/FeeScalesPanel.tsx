@@ -58,7 +58,7 @@ export function FeeScalesPanel({ read }: { read: Hip4DeployersRead }) {
       { id: "scale", header: "Fee scale", width: "minmax(96px,0.8fr)", need: 96, fold: 0, cell: scaleCell },
       { id: "markets", header: "Open markets", width: "minmax(92px,0.7fr)", need: 92, fold: 0, numeric: true, cell: (line) => formatCount(line.markets) },
       { id: "share", header: "Share of open markets", width: "minmax(140px,0.8fr)", need: 140, fold: 1, numeric: true, cell: shareCell },
-      { id: "writers", header: "Deployers", width: "minmax(180px,1.8fr)", need: 180, fold: 0, cell: (line) => <Writers line={line} /> },
+      { id: "writers", header: "Deployers", width: "minmax(130px,1.8fr)", need: 130, fold: 0, cell: (line) => <Writers line={line} /> },
     ];
     return fitColumns(list, phone ? 0 : boxWidth);
   }, [phone, boxWidth]);

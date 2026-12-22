@@ -45,6 +45,7 @@ export function SharePanel({ read }: { read: Hip4DeployersRead }) {
       id="hip4-deployers-share"
       title="Share of the section"
       suffix="by deployer, one measure at a time"
+      controlWraps
       control={
         offered.length > 1 ? (
           <span className="flex items-center gap-2">

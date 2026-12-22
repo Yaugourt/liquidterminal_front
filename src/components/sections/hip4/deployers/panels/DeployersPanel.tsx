@@ -128,6 +128,8 @@ export function DeployersPanel({ read }: { read: Hip4DeployersRead }) {
   const words = MEASURES.find(({ value }) => value === measure)?.words ?? measure;
   const claim = first && total > 0 ? `Sorted by ${measure}, the first row holds ${pctText((measureValue(first, measure) ?? 0) / total)} of the ${words}.` : undefined;
 
+  const marketsDoor = hip4Door("Markets");
+
   return (
     <Panel
       id="hip4-deployers-table"
@@ -145,7 +147,7 @@ export function DeployersPanel({ read }: { read: Hip4DeployersRead }) {
       legend={
         <>
           <Legend items={legend} />
-          <DoorLink {...hip4Door("Markets")} className="ml-auto" />
+          {marketsDoor && <DoorLink {...marketsDoor} className="ml-auto" />}
         </>
       }
       door={hip4Door("Settled")}
