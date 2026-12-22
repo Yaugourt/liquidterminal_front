@@ -4,14 +4,14 @@ import { Legend } from "@/components/socle/Legend";
 import { Panel } from "@/components/socle/Panel";
 import { Ribbon, RibbonCell, type RibbonLine } from "@/components/socle/Ribbon";
 import { formatCount } from "@/lib/formatters/numberFormatting";
-import type { Hip4Deployers, Hip4DeployersGlance } from "@/services/hip4";
+import { HIP4_PROTOCOL, type Hip4Deployers, type Hip4DeployersGlance } from "@/services/hip4";
 import { NoData } from "../../../perpetuals/shared/checkup/NoData";
 import { useIsPhone } from "../../../perpetuals/shared/checkup/PhoneFold";
 import { useBlockPanel } from "../../../perpetuals/shared/useBlockPanel";
 import { pctText } from "../../../hip3/shared/labels";
 import { collateralText, contractsText } from "../../shared/labels";
 import { hip4Door } from "../../shared/doors";
-import { WHY } from "../labels";
+import { plural, WHY } from "../labels";
 import { delegateRange, largestDeployer, shareOf, type Measure } from "../model";
 import type { Hip4DeployersRead } from "../read";
 
@@ -40,7 +40,7 @@ export function GlancePanel({ read }: { read: Hip4DeployersRead }) {
   const { registry, marketsOpen } = g;
   const delegated = g.delegatedAddresses;
   const range = delegateRange(rows);
-  const protocol = rows.find((row) => !row.inRegistry) ?? null;
+  const protocol = rows.find((row) => row.deployer === HIP4_PROTOCOL) ?? null;
   // A phone's cell is too narrow for a third column and for the long labels: it keeps a short label and the value.
   const part = (value: number | null) => (phone || value === null ? undefined : pctText(value));
 
@@ -56,7 +56,7 @@ export function GlancePanel({ read }: { read: Hip4DeployersRead }) {
   };
 
   // One line in the image: the two rows of the ribbon need the height a second line would take.
-  const claim = `${formatCount(registry.entries)} deployers in the registry run ${formatCount(marketsOpen.byDeployers)} of the ${formatCount(marketsOpen.total)} open markets.`;
+  const claim = `${formatCount(registry.withOpenMarkets)} of the ${plural(registry.entries, "deployer", "deployers")} in the registry run ${formatCount(marketsOpen.byDeployers)} of the ${formatCount(marketsOpen.total)} open markets.`;
 
   return (
     <Panel
