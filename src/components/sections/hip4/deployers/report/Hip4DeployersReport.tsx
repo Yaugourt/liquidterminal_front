@@ -114,7 +114,7 @@ function DelegationsTable({ lines, permissions }: { lines: readonly DelegationLi
   );
 }
 
-/** Figure 1: each deployer's part of the contracts (of the open markets when the contracts are not read). */
+/** Each deployer's part of the contracts, or of the open markets. */
 function ShareFigure({ data, measure }: { data: Hip4Deployers; measure: Measure }) {
   const rows = rankRows(data.table.data?.rows ?? [], measure);
   const figures = data.shares.data ? shareMeasure(data.shares.data, measure) : null;
@@ -169,6 +169,17 @@ export function Hip4DeployersReport({ data, onRetry }: { data: Hip4Deployers; on
         <ShareFigure data={data} measure={measure} />
       </ReportFigure>
     );
+    // The two measures rank the deployers differently: the markets a deployer opens, and what trades on them.
+    if (measure === "contracts" && data.shares.data.markets.parts.length > 0) {
+      figure = (
+        <div className="space-y-8">
+          {figure}
+          <ReportFigure label="Figure 2" caption="Open markets, by deployer" note={chapterNote("No bar is drawn under 1%.", [listSource()])}>
+            <ShareFigure data={data} measure="markets" />
+          </ReportFigure>
+        </div>
+      );
+    }
   }
 
   let table = 0;
