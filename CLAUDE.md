@@ -71,7 +71,7 @@ scripts/            # visual-check.mjs, gen-og.mjs, predev-clean.mjs
 
 ### Workflow
 
-- Every change goes through a branch, then a pull request. Never push to `main`: a push to `main` goes to production (Vercel). Each branch gets a Vercel preview: look at it before merging.
+- Every change goes through a branch, then a pull request. Never push to `main`: a push to `main` goes to production (Vercel). Each branch gets a Vercel preview, unless Vercel refuses its commit author (no seat in the team): look at it before merging, or serve the branch locally when there is none.
 - Every PR adds its line to `CHANGELOG.md` under `[Unreleased]` when the change is visible to a user.
 - Before opening a PR: `pnpm run lint`, `pnpm run typecheck` and `pnpm run build` pass. For a page, also `pnpm run visual-check <route>`, and for a new data endpoint, call it and check it is not empty and its ranges make sense.
 - Commit only the files of the task, not the whole working tree.
@@ -79,7 +79,7 @@ scripts/            # visual-check.mjs, gen-og.mjs, predev-clean.mjs
 ### Writing
 
 - English in code, comments, JSDoc, commit messages and docs.
-- Never name a competitor or the private data indexer in code, comments, commits or shared documents. Write "the data indexer" and "an analytics site". Older code and docs still contain such names: do not add new ones.
+- Never name a competitor in code, comments, commits or shared documents: write "an analytics site". Older code and docs still contain such names: do not add new ones. HypeDexer is not a competitor but our data provider: name it normally, and credit it on screen beside the data it supplies.
 - Nothing invented: a figure has a source (API, Hyperliquid docs, a measurement) or it is not written.
 
 ### API layer (4 layers)
@@ -91,12 +91,12 @@ scripts/            # visual-check.mjs, gen-og.mjs, predev-clean.mjs
 - Data hooks are built on `useDataFetching` (`src/hooks/useDataFetching.ts`). Pick the refresh interval from `docs/DATA_BUDGET.md`.
 - Type every response and parameter. No `any`.
 - Every component that loads data has a loading state and an error state.
-- Routes under `/indexer/*` depend on the data indexer, which can refuse calls: anything built on them must degrade without breaking the page.
+- Routes under `/indexer/*` depend on HypeDexer, which can refuse calls: anything built on them must degrade without breaking the page.
 - No fake sparkline or delta: if the API has no history for a metric, do not show one.
 
 ### Design system
 
-Compose from the real primitives, imported from `@/components/common`. Read the component, never rebuild its classes elsewhere. If a primitive is missing, build it in `common/` and document it in `DESIGN_SYSTEM.md`.
+Compose from the real primitives. Most come from `@/components/common`; the others are `Card` (`@/components/ui/card`), `PillTabs` (`@/components/ui/pill-tabs`), `TabsList` / `TabsTrigger` (`@/components/ui/tabs`) and `MultiSeriesAreaChart` (`@/components/dashboard/chart`). Read the component, never rebuild its classes elsewhere. If a primitive is missing, build it in `common/` and document it in `DESIGN_SYSTEM.md`.
 
 - Cards: `<Card>` + `<CardHead>`. Card heads go through `<CardHead>`, directly or via `<OverviewModule>` / `TypedDataTable` (`title`).
 - Page tables: `<TypedDataTable>` only (raw `<Table>` outside `common/` is blocked by ESLint). A column is either simple (`accessor: 'field'` + `type`) or custom (function returning JSX, no `type`).
