@@ -5,6 +5,7 @@ import { DataTable } from "@/components/socle/DataTable";
 import { Figure, Figures } from "@/components/socle/Figure";
 import { Legend } from "@/components/socle/Legend";
 import { Panel } from "@/components/socle/Panel";
+import { SplitBar } from "@/components/socle/SplitBar";
 import { useMeasuredWidth } from "@/components/socle/charts/useMeasuredWidth";
 import { formatCount } from "@/lib/formatters/numberFormatting";
 import type { Hip4Deployers, Hip4DeployersFees } from "@/services/hip4";
@@ -65,6 +66,7 @@ export function FeeScalesPanel({ read }: { read: Hip4DeployersRead }) {
 
   const written = data?.ladder.length ?? 0;
   const none = data?.notWritten.markets ?? 0;
+  const markets = lines.reduce((sum, line) => sum + line.markets, 0);
 
   return (
     <Panel
@@ -79,7 +81,7 @@ export function FeeScalesPanel({ read }: { read: Hip4DeployersRead }) {
           </Figures>
         )
       }
-      legend={<Legend items={[{ label: "A registry entry holds no scale" }, { label: "Fees earned: not kept per day yet" }]} />}
+      legend={<Legend items={[...(written > 0 && !phone ? [{ label: "A scale written", tone: "hip3" as const }] : []), ...(none > 0 && !phone ? [{ label: "None written", tone: "muted" as const }] : []), { label: "A registry entry holds no scale" }]} />}
       emptyLabel="No open market writes a scale"
       skeletonSize={3}
       reserveHeight={140}
@@ -106,6 +108,7 @@ export function FeeScalesPanel({ read }: { read: Hip4DeployersRead }) {
         />
       ) : (
         <div ref={boxRef} className={WHOLE_IN_IMAGE}>
+          <SplitBar className="mb-3" parts={[{ value: markets - none, tone: "hip3" }, { value: none, tone: "muted" }]} />
           <DataTable caption="The fee scales written on the open markets" columns={columns} rows={lines} rowId={lineId} rowHeight={38} captureRows={8} emptyLabel="No open market writes a scale" />
         </div>
       )}

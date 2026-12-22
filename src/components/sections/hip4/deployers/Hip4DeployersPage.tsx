@@ -88,7 +88,7 @@ function DeployersBody() {
   );
   const feesNode = feesLine ? <MissingLine name="The fee scales" plural block={data?.fees} onRetry={retry} /> : <FeeScalesPanel read={read} />;
 
-  // Two short lists of the same deployers: side by side, unless one is a line or the phone folds them.
+  // Two short lists of the same deployers: side by side from 1280 px, unless one is a line or the phone folds them.
   const paired = !phone && !shareLine && !feesLine;
 
   /** A phone folds a panel under its summary; a line is shown as it is. */
@@ -116,7 +116,7 @@ function DeployersBody() {
               {glanceLine ? glanceNode : <PanelRow variant="full">{glanceNode}</PanelRow>}
               {panel("All deployers", summary.table, tableNode, tableLine)}
               {paired ? (
-                <PanelRow variant="halves">
+                <PanelRow className="min-[1280px]:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
                   {shareNode}
                   {feesNode}
                 </PanelRow>

@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { Figure, Figures } from "@/components/socle/Figure";
 import { Legend } from "@/components/socle/Legend";
 import { Panel } from "@/components/socle/Panel";
 import { PanelSegment } from "@/components/socle/PanelSegment";
@@ -37,32 +36,22 @@ export function SharePanel({ read }: { read: Hip4DeployersRead }) {
   const { head, words } = MEASURES.find(({ value }) => value === measure) ?? MEASURES[0];
 
   const parts = shares ? [...shareMeasure(shares, measure).parts].sort((a, b) => (b.value ?? -1) - (a.value ?? -1) || a.deployer.localeCompare(b.deployer)) : [];
-  const drawn = parts.filter((part) => part.share !== null && part.share >= BAR_FLOOR);
   const first = parts[0];
 
   return (
     <Panel
       id="hip4-deployers-share"
       title="Share of the section"
-      suffix="by deployer, one measure at a time"
-      controlWraps
       control={
         offered.length > 1 ? (
           <span className="flex items-center gap-2">
-            <span className="text-[13px] text-text-secondary max-[760px]:sr-only">Measure</span>
+            <span className="sr-only">Measure</span>
             <PanelSegment label="Share of the section by a measure" options={offered} value={measure} onChange={setChoice} />
           </span>
         ) : undefined
       }
       capture={{ filename: "hip4-deployers-share", claim: first && first.share !== null && first.share > 0 ? `The first row holds ${pctText(first.share)} of the ${words}.` : undefined }}
-      figures={
-        parts.length > 0 && (
-          <Figures>
-            <Figure label="Holding at least 1%" size="sm" value={`${formatCount(drawn.length)} of ${formatCount(parts.length)}`} sub={`of the ${words}`} />
-          </Figures>
-        )
-      }
-      legend={<Legend items={[{ label: "A full bar is the whole section" }, { label: "Under 1% no bar is drawn" }, { label: "Protocol is not in the registry" }]} />}
+      legend={<Legend items={[{ label: "A full bar is the whole section" }, { label: "Under 1% no bar is drawn" }]} />}
       door={hip4Door("Activity")}
       emptyLabel="No deployer to compare"
       skeletonSize={6}
