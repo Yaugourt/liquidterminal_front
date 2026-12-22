@@ -23,7 +23,7 @@ const columns = (max: number): DataTableColumn<DexFacts>[] => [
     cell: (row) => (
       <span className="flex min-w-0 flex-col leading-4">
         <span className="truncate">{row.label}</span>
-        {row.fullName && <span className="truncate font-sans text-[12px] text-text-tertiary">{row.fullName}</span>}
+        {row.fullName && <span data-capture-hide className="truncate font-sans text-[12px] text-text-tertiary">{row.fullName}</span>}
       </span>
     ),
   },
