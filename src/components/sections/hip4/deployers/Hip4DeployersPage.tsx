@@ -116,7 +116,7 @@ function DeployersBody() {
               {glanceLine ? glanceNode : <PanelRow variant="full">{glanceNode}</PanelRow>}
               {panel("All deployers", summary.table, tableNode, tableLine)}
               {paired ? (
-                <PanelRow variant="halves" className="min-[901px]:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] max-[1279px]:grid-cols-1">
+                <PanelRow className="min-[1280px]:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
                   {shareNode}
                   {feesNode}
                 </PanelRow>

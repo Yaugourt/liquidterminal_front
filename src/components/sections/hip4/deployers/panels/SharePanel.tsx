@@ -52,7 +52,7 @@ export function SharePanel({ read }: { read: Hip4DeployersRead }) {
         ) : undefined
       }
       capture={{ filename: "hip4-deployers-share", claim: first && first.share !== null && first.share > 0 ? `The first row holds ${pctText(first.share)} of the ${words}.` : undefined }}
-      legend={<Legend items={[{ label: "A full bar is the whole section" }, { label: "Under 1% no bar is drawn" }, { label: "Protocol is not in the registry" }]} />}
+      legend={<Legend items={[{ label: "A full bar is the whole section" }, { label: "Under 1% no bar is drawn" }]} />}
       door={hip4Door("Activity")}
       emptyLabel="No deployer to compare"
       skeletonSize={6}
