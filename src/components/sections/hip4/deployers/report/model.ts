@@ -95,7 +95,7 @@ export function buildHip4DeployersReport(data: Hip4Deployers): Hip4DeployersRepo
     chapters,
     findings,
     method: [
-      "Everything on this page comes from Hyperliquid: the registry of deployers, the list of the outcome markets and the context of each outcome.",
+      "Everything on this page comes from Hyperliquid: the registry of deployers, the list of the outcome markets, and the 24 hour volume and tokens in circulation of each outcome.",
       "A market is a question or an isolated outcome. A contract is one share of an outcome, never a dollar; collateral is in USDC, by Liquid Terminal's own method. Neither is added to the other. A share of the section is a deployer's part of the sum over every open market.",
       "A deployer is an address and the name the registry gives it: the page adds no identity, no brand and no judgement. Protocol stands for the markets with no deployer in the registry. A fee scale is read on each outcome of an open market.",
       "Not shown: the fees earned by deployers, the amount of money a fee scale turns into, and the results each deployer's markets have held.",

@@ -67,8 +67,8 @@ export const WHY = {
   delegations: { reason: "The delegations are not read in this answer", words: "not read" },
   noAddress: { reason: "No address holds a permission for this deployer", words: "no address" },
   noMarket: { reason: "No open market, and a registry entry holds no fee scale", words: "no market" },
-  contracts: { reason: "The contracts are not read: the service has no copy of the 24 hour volumes", words: "not read" },
-  collateral: { reason: "The collateral is not read: the service has no copy of the tokens in circulation", words: "not read" },
+  contracts: { reason: "The contracts are not read: the 24 hour volumes are missing", words: "not read" },
+  collateral: { reason: "The collateral is not read: the tokens in circulation are missing", words: "not read" },
   writers: { reason: "The answer does not tell which deployers write this scale", words: "not read" },
   share: { reason: "The share is not computed: the total is 0 or not read", words: "not read" },
 } as const;

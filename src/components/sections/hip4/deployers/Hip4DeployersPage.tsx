@@ -11,7 +11,6 @@ import type { ViewMode } from "@/components/socle/view-mode";
 import { formatCount } from "@/lib/formatters/numberFormatting";
 import { HL_SECTIONS, rebuiltGroup } from "@/lib/sidebar-config";
 import { HIP4_REASON, useHip4Deployers, type Block, type Hip4Deployers } from "@/services/hip4";
-import { BlockLine } from "../../hip3/shared/BlockLine";
 import { pctText } from "../../hip3/shared/labels";
 import { PhoneFold, useIsPhone } from "../../perpetuals/shared/checkup/PhoneFold";
 import { StatusLine } from "../../perpetuals/shared/checkup/StatusLine";
@@ -20,6 +19,7 @@ import { ReportWaiting } from "../../perpetuals/shared/report-parts";
 import { useTopOnViewSwitch } from "../../perpetuals/shared/useTopOnViewSwitch";
 import { HIP4_DEPLOYERS_FAQ } from "./faq";
 import { plural } from "./labels";
+import { MissingLine } from "./lines";
 import { largestDeployer, newestReadAt, shareOf } from "./model";
 import { DelegationsPanel } from "./panels/DelegationsPanel";
 import { DeployersPanel } from "./panels/DeployersPanel";
@@ -73,9 +73,9 @@ function DeployersBody() {
   const delegationsLine = lineOf(data?.delegations);
   const feesLine = lineOf(data?.fees);
 
-  const glanceNode = glanceLine ? <BlockLine name="The glance figures" block={data?.glance} onRetry={retry} /> : <GlancePanel read={read} />;
-  const tableNode = tableLine ? <BlockLine name="The deployers" block={data?.table} onRetry={retry} /> : <DeployersPanel read={read} />;
-  const shareNode = shareLine ? <BlockLine name="The share of the section" block={data?.shares} onRetry={retry} /> : <SharePanel read={read} />;
+  const glanceNode = glanceLine ? <MissingLine name="The glance figures" plural block={data?.glance} onRetry={retry} /> : <GlancePanel read={read} />;
+  const tableNode = tableLine ? <MissingLine name="The deployers" plural block={data?.table} onRetry={retry} /> : <DeployersPanel read={read} />;
+  const shareNode = shareLine ? <MissingLine name="The share of the section" block={data?.shares} onRetry={retry} /> : <SharePanel read={read} />;
   // A registry entry without its delegations is not a copy that is still coming: the line says what is missing.
   const delegationsNode = !delegationsLine ? (
     <DelegationsPanel read={read} />
@@ -84,9 +84,9 @@ function DeployersBody() {
       The panel is shown once every entry of the registry has its addresses. They are asked again by themselves.
     </StatusLine>
   ) : (
-    <BlockLine name="The delegations" block={data?.delegations} onRetry={retry} />
+    <MissingLine name="The delegations" plural block={data?.delegations} onRetry={retry} />
   );
-  const feesNode = feesLine ? <BlockLine name="The fee scales" block={data?.fees} onRetry={retry} /> : <FeeScalesPanel read={read} />;
+  const feesNode = feesLine ? <MissingLine name="The fee scales" plural block={data?.fees} onRetry={retry} /> : <FeeScalesPanel read={read} />;
 
   /** A phone folds a panel under its summary; a line is shown as it is. */
   const panel = (title: string, summaryText: string, node: ReactNode, isLine: boolean) => {

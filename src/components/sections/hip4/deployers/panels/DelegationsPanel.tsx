@@ -14,7 +14,7 @@ import { useIsPhone } from "../../../perpetuals/shared/checkup/PhoneFold";
 import { useBlockPanel } from "../../../perpetuals/shared/useBlockPanel";
 import { fitColumns, type FitColumn } from "../../../hip3/shared/fitColumns";
 import { deployerLabel, DeployerName } from "../../shared/DeployerName";
-import { Dash, Words } from "../cells";
+import { Dash, WHOLE_IN_IMAGE, Words } from "../cells";
 import { gapText, permissionText, plural, WHY } from "../labels";
 import { delegationLines, linesThatDiffer, type DelegationLine } from "../model";
 import type { Hip4DeployersRead } from "../read";
@@ -55,7 +55,7 @@ export function DelegationsPanel({ read }: { read: Hip4DeployersRead }) {
     if (line.gaps.length === 0) return <span className="text-text-secondary">None</span>;
     const text = gapsText(line);
     return (
-      <span className="line-clamp-2 min-w-0 whitespace-normal text-[13px] leading-4" title={text}>
+      <span className="line-clamp-2 min-w-0 whitespace-normal text-[13px] leading-4 [[data-capture-frame]_&]:block [[data-capture-frame]_&]:overflow-visible [[data-capture-frame]_&]:whitespace-nowrap [[data-capture-frame]_&]:text-[12px]" title={text}>
         {text}
       </span>
     );
@@ -63,10 +63,12 @@ export function DelegationsPanel({ read }: { read: Hip4DeployersRead }) {
 
   const columns = useMemo(() => {
     const list: Array<FitColumn<DelegationLine>> = [
-      { id: "name", header: "Deployer", width: "minmax(96px,1fr)", need: 96, fold: 0, cell: (line) => <DeployerName deployer={line.deployer} /> },
-      { id: "count", header: "Delegated addresses", width: "minmax(128px,0.8fr)", need: 128, fold: 0, numeric: true, cell: countCell },
-      { id: "every", header: "Held by every address", width: "minmax(144px,1fr)", need: 144, fold: 1, numeric: true, cell: everyCell },
-      { id: "gaps", header: "Not held by every address", width: "minmax(230px,2.4fr)", need: 230, fold: 0, cell: gapsCell },
+      // The last column holds a sentence: it takes most of the room, so an image can write it on one line.
+      { id: "name", header: "Deployer", width: "minmax(72px,0.6fr)", need: 72, fold: 0, cell: (line) => <DeployerName deployer={line.deployer} /> },
+      { id: "count", header: "Delegated addresses", width: "minmax(128px,0.6fr)", need: 128, fold: 0, numeric: true, cell: countCell },
+      // Left out of an image: the list of what they do not all hold needs the width, and its "None" says the rest.
+      { id: "every", header: "Held by every address", width: "minmax(144px,1fr)", need: 144, fold: 1, numeric: true, captureHide: true, cell: everyCell },
+      { id: "gaps", header: "Not held by every address", width: "minmax(230px,4fr)", need: 230, fold: 0, cell: gapsCell },
     ];
     return fitColumns(list, phone ? 0 : boxWidth);
     // The cells read `permissions`, which changes only with the answer.
@@ -128,7 +130,7 @@ export function DelegationsPanel({ read }: { read: Hip4DeployersRead }) {
           )}
         />
       ) : (
-        <div ref={boxRef} className="min-w-0">
+        <div ref={boxRef} className={WHOLE_IN_IMAGE}>
           <DataTable caption="Delegated addresses and their rights, by deployer" columns={columns} rows={lines} rowId={(line) => line.deployer} rowHeight={38} rowTip={tip} captureRows={8} emptyLabel="No deployer in the registry" />
         </div>
       )}

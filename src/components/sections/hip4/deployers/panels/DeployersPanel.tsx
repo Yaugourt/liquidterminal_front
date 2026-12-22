@@ -18,7 +18,7 @@ import { pctText } from "../../../hip3/shared/labels";
 import { collateralText, contractsText } from "../../shared/labels";
 import { hip4Door } from "../../shared/doors";
 import { deployerLabel } from "../../shared/DeployerName";
-import { Dash, DeployerCell, TwoLine, Words } from "../cells";
+import { Dash, DeployerCell, TwoLine, WHOLE_IN_IMAGE, Words } from "../cells";
 import { deployerScale, plural, scaleTip, WHY } from "../labels";
 import { availableMeasures, columnEmpty, measureValue, MEASURES, rankRows, type Measure } from "../model";
 import type { Hip4DeployersRead } from "../read";
@@ -37,7 +37,7 @@ const scaleCell = (row: Hip4DeployerTableRow, end = true) => {
   if (scale === null || row.feeScale === null) return <Dash why={WHY.noMarket} end={end} />;
   return (
     <span title={scaleTip(row.feeScale)}>
-      <TwoLine main={row.feeScale.min === null ? <Words>{scale.main}</Words> : scale.main} sub={scale.sub} end={end} />
+      <TwoLine main={row.feeScale.min === null ? <Words>{scale.main}</Words> : scale.main} sub={scale.sub} end={end} subOnScreen={row.feeScale.min === null} />
     </span>
   );
 };
@@ -119,6 +119,7 @@ export function DeployersPanel({ read }: { read: Hip4DeployersRead }) {
     { label: "A deployer is the name the registry gives it" },
     ...(shows("contracts") && offered.some(({ value }) => value === "contracts") ? [{ label: "Contracts are shares, not dollars" }] : []),
     ...(shows("fee") ? [{ label: "Fee scale: counted on outcomes" }] : []),
+    { label: "Protocol is not in the registry" },
   ];
 
   const first = rows[0];
@@ -155,7 +156,7 @@ export function DeployersPanel({ read }: { read: Hip4DeployersRead }) {
       {phone ? (
         <PhoneCards rows={rows} rowId={(row) => row.deployer} title="All deployers" description="The deployers of the registry and Protocol." card={(row) => <DeployerCard row={row} />} />
       ) : (
-        <div ref={boxRef} className="min-w-0">
+        <div ref={boxRef} className={WHOLE_IN_IMAGE}>
           <DataTable caption="The deployers of the registry and Protocol" columns={columns} rows={rows} rowId={(row) => row.deployer} rowHeight={38} rowTip={tip} captureRows={8} emptyLabel="No deployer to list" />
         </div>
       )}

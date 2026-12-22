@@ -9,7 +9,7 @@ import { NoData } from "../../../perpetuals/shared/checkup/NoData";
 import { useIsPhone } from "../../../perpetuals/shared/checkup/PhoneFold";
 import { useBlockPanel } from "../../../perpetuals/shared/useBlockPanel";
 import { pctText } from "../../../hip3/shared/labels";
-import { collateralText, contractsText, missingContexts } from "../../shared/labels";
+import { collateralText, contractsText } from "../../shared/labels";
 import { hip4Door } from "../../shared/doors";
 import { WHY } from "../labels";
 import { delegateRange, largestDeployer, shareOf, type Measure } from "../model";
@@ -37,12 +37,11 @@ export function GlancePanel({ read }: { read: Hip4DeployersRead }) {
 
   const rows = read.data?.table.data?.rows ?? [];
   const shares = read.data?.shares.data ?? null;
-  const why = missingContexts(block.reasons);
   const { registry, marketsOpen } = g;
   const delegated = g.delegatedAddresses;
   const range = delegateRange(rows);
   const protocol = rows.find((row) => !row.inRegistry) ?? null;
-  // A phone's cell is too narrow for a third column: it keeps each line's label and value.
+  // A phone's cell is too narrow for a third column and for the long labels: it keeps a short label and the value.
   const part = (value: number | null) => (phone || value === null ? undefined : pctText(value));
 
   /** The largest deployer's and the protocol's figure of a measure, each with its share of the section. */
@@ -51,12 +50,13 @@ export function GlancePanel({ read }: { read: Hip4DeployersRead }) {
     const largest = largestDeployer(rows, measure);
     const own = protocol ? (measure === "contracts" ? protocol.contracts24h : protocol.collateralUsdc) : null;
     return [
-      ...(largest ? [{ label: "Largest deployer", value: text(largest.value), share: part(shareOf(figures, largest.row.deployer)) }] : []),
+      ...(largest ? [{ label: phone ? "Largest" : "Largest deployer", value: text(largest.value), share: part(shareOf(figures, largest.row.deployer)) }] : []),
       ...(protocol && own !== null ? [{ label: "Protocol", value: text(own), share: part(shareOf(figures, protocol.deployer)) }] : []),
     ];
   };
 
-  const claim = `${formatCount(registry.entries)} deployers are in the registry, ${formatCount(registry.withOpenMarkets)} of them with open markets; ${formatCount(marketsOpen.byDeployers)} of the ${formatCount(marketsOpen.total)} open markets are run by a deployer.`;
+  // One line in the image: the two rows of the ribbon need the height a second line would take.
+  const claim = `${formatCount(registry.entries)} deployers in the registry run ${formatCount(marketsOpen.byDeployers)} of the ${formatCount(marketsOpen.total)} open markets.`;
 
   return (
     <Panel
@@ -92,8 +92,8 @@ export function GlancePanel({ read }: { read: Hip4DeployersRead }) {
               { label: "Run by Protocol", value: formatCount(marketsOpen.byProtocol), share: part(marketsOpen.total > 0 ? marketsOpen.byProtocol / marketsOpen.total : null) },
             ]}
           />
-          <RibbonCell label="Contracts, 24h" value={g.contracts24h === null ? <NoData reason={why} /> : contractsText(g.contracts24h)} lines={g.contracts24h === null ? [{ label: WHY.contracts.words, value: "" }] : parts("contracts", contractsText)} />
-          <RibbonCell label="Collateral, USDC" value={g.collateralUsdc.value === null ? <NoData reason={why} /> : collateralText(g.collateralUsdc.value)} lines={g.collateralUsdc.value === null ? [{ label: WHY.collateral.words, value: "" }] : parts("collateral", collateralText)} />
+          <RibbonCell label="Contracts, 24h" value={g.contracts24h === null ? <NoData reason={WHY.contracts.reason} /> : contractsText(g.contracts24h)} lines={g.contracts24h === null ? [{ label: WHY.contracts.words, value: "" }] : parts("contracts", contractsText)} />
+          <RibbonCell label="Collateral, USDC" value={g.collateralUsdc.value === null ? <NoData reason={WHY.collateral.reason} /> : collateralText(g.collateralUsdc.value)} lines={g.collateralUsdc.value === null ? [{ label: WHY.collateral.words, value: "" }] : parts("collateral", collateralText)} />
           <RibbonCell
             label="Delegated addresses"
             value={delegated === null ? <NoData reason={WHY.delegations.reason} /> : formatCount(delegated.distinct)}
@@ -108,7 +108,7 @@ export function GlancePanel({ read }: { read: Hip4DeployersRead }) {
                   : []
             }
           />
-          <RibbonCell label="Fees earned by deployers" value={<NoData reason={WHY.fees.reason} />} lines={[{ label: WHY.fees.words, value: "" }]} />
+          <RibbonCell label={phone ? "Deployers' fees" : "Fees earned by deployers"} value={<NoData reason={WHY.fees.reason} />} lines={[{ label: WHY.fees.words, value: "" }]} />
         </Ribbon>
       </div>
     </Panel>

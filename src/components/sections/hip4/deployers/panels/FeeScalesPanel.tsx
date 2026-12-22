@@ -14,7 +14,7 @@ import { useBlockPanel } from "../../../perpetuals/shared/useBlockPanel";
 import { fitColumns, type FitColumn } from "../../../hip3/shared/fitColumns";
 import { pctText } from "../../../hip3/shared/labels";
 import { deployerLabel, DeployerName } from "../../shared/DeployerName";
-import { Dash } from "../cells";
+import { Dash, WHOLE_IN_IMAGE } from "../cells";
 import { plural, scaleNumber, WHY } from "../labels";
 import { scaleLines, scalesBlock, type ScaleLine } from "../model";
 import type { Hip4DeployersRead } from "../read";
@@ -79,7 +79,7 @@ export function FeeScalesPanel({ read }: { read: Hip4DeployersRead }) {
           </Figures>
         )
       }
-      legend={<Legend items={[{ label: "Read on the open markets: a registry entry holds no scale" }, { label: "Fees earned: not kept per deployer and per day yet" }]} />}
+      legend={<Legend items={[{ label: "A registry entry holds no scale" }, { label: "Fees earned: not kept per day yet" }]} />}
       emptyLabel="No open market writes a scale"
       skeletonSize={3}
       reserveHeight={140}
@@ -105,7 +105,7 @@ export function FeeScalesPanel({ read }: { read: Hip4DeployersRead }) {
           )}
         />
       ) : (
-        <div ref={boxRef} className="min-w-0">
+        <div ref={boxRef} className={WHOLE_IN_IMAGE}>
           <DataTable caption="The fee scales written on the open markets" columns={columns} rows={lines} rowId={lineId} rowHeight={38} captureRows={8} emptyLabel="No open market writes a scale" />
         </div>
       )}
