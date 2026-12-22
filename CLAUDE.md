@@ -96,7 +96,7 @@ scripts/            # visual-check.mjs, gen-og.mjs, predev-clean.mjs
 
 ### Design system
 
-Compose from the real primitives, imported from `@/components/common`. Read the component, never rebuild its classes elsewhere. If a primitive is missing, build it in `common/` and document it in `DESIGN_SYSTEM.md`.
+Compose from the real primitives. Most come from `@/components/common`; the others are `Card` (`@/components/ui/card`), `PillTabs` (`@/components/ui/pill-tabs`), `TabsList` / `TabsTrigger` (`@/components/ui/tabs`) and `MultiSeriesAreaChart` (`@/components/dashboard/chart`). Read the component, never rebuild its classes elsewhere. If a primitive is missing, build it in `common/` and document it in `DESIGN_SYSTEM.md`.
 
 - Cards: `<Card>` + `<CardHead>`. Card heads go through `<CardHead>`, directly or via `<OverviewModule>` / `TypedDataTable` (`title`).
 - Page tables: `<TypedDataTable>` only (raw `<Table>` outside `common/` is blocked by ESLint). A column is either simple (`accessor: 'field'` + `type`) or custom (function returning JSX, no `type`).
