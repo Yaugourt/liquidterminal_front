@@ -132,7 +132,7 @@ export function OpenMarketsPanel({ read }: { read: Hip4DeployerPageRead }) {
           description={`The open markets of ${name}.`}
           card={(row) => (
             <li className="border-t border-border-subtle px-4 py-3 first:border-t-0">
-              <span className="line-clamp-2 break-words text-[14px] leading-5">{row.title}</span>
+              <span className="block break-words text-[14px] leading-5">{row.title}</span>
               <span className="block text-[12px] leading-4 text-text-secondary">
                 {kindLine(row)}
               </span>

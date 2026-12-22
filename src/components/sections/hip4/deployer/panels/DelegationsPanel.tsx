@@ -34,9 +34,13 @@ function Held({ held, permission }: { held: boolean; permission: string }) {
   );
 }
 
+/** The narrowest box that holds the address and the five permission columns, the table's 12 px gaps included. */
+const TABLE_NEED = 150 + 5 * 108 + 5 * 12;
+
 /**
- * Who may act for the deployer: one row per delegated address and one column per permission. An address is an address,
- * not a person; the chain gives it no name.
+ * Who may act for the deployer: one row per delegated address and one column per permission, or one card per address
+ * where the box cannot hold the five columns: a permission is never folded away. An address is an address, not a
+ * person; the chain gives it no name.
  */
 export function DelegationsPanel({ read }: { read: Hip4DeployerPageRead }) {
   const phone = useIsPhone();
@@ -62,6 +66,7 @@ export function DelegationsPanel({ read }: { read: Hip4DeployerPageRead }) {
     ];
     return fitColumns(list, phone ? 0 : boxWidth);
   }, [permissions, phone, boxWidth]);
+  const cards = phone || (boxWidth > 0 && boxWidth < TABLE_NEED);
 
   const all = lines.filter((line) => line.notHeld.length === 0).length;
   const name = read.data ? deployerLabel(read.data.deployer) : "";
@@ -73,37 +78,40 @@ export function DelegationsPanel({ read }: { read: Hip4DeployerPageRead }) {
       title="Delegations"
       suffix={phone ? undefined : "one row per address, one column per permission"}
       capture={{ filename: "hip4-deployer-delegations", claim: data ? `${name} · ${plural(lines.length, "delegated address", "delegated addresses")}, ${all} with every permission.` : undefined }}
-      // A phone writes each permission in full, so it needs no key to the column headers.
-      legend={<Legend items={phone ? [{ label: "An address is not a person" }] : [{ label: "A permission is what a deployer lets an address do for it" }, { label: "Register outcome: an isolated one. Add outcome: to a question" }]} />}
+      // A card writes each permission in full, so it needs no key to the column headers.
+      legend={<Legend items={cards ? [{ label: "An address is not a person" }] : [{ label: "A permission is what a deployer lets an address do for it" }, { label: "Register outcome: an isolated one. Add outcome: to a question" }]} />}
       skeletonSize={3}
       reserveHeight={120}
       {...state}
     >
-      {phone ? (
-        <PhoneCards
-          rows={lines}
-          rowId={(line) => line.address}
-          title="Delegations"
-          description={`The addresses delegated by ${name}.`}
-          card={(line) => (
-            <li className="border-t border-border-subtle px-4 py-3 first:border-t-0">
-              {addressCell(line)}
-              <div className="mt-1.5">
-                <CardValue label="Holds" words value={line.notHeld.length === 0 ? "Every permission" : line.held.length === 0 ? "No permission" : words(line.held)} />
-              </div>
-              {line.notHeld.length > 0 && (
+      {/* Measured around both forms, so the box keeps its width when the table gives way to the cards. */}
+      <div ref={boxRef}>
+        {cards ? (
+          <PhoneCards
+            rows={lines}
+            rowId={(line) => line.address}
+            title="Delegations"
+            description={`The addresses delegated by ${name}.`}
+            card={(line) => (
+              <li className="border-t border-border-subtle px-4 py-3 first:border-t-0">
+                {addressCell(line)}
                 <div className="mt-1.5">
-                  <CardValue label="Not held" words value={words(line.notHeld)} />
+                  <CardValue label="Holds" words value={line.notHeld.length === 0 ? "Every permission" : line.held.length === 0 ? "No permission" : words(line.held)} />
                 </div>
-              )}
-            </li>
-          )}
-        />
-      ) : (
-        <div ref={boxRef} className={WHOLE_IN_IMAGE}>
-          <DataTable caption="Delegated addresses and their permissions" columns={columns} rows={lines} rowId={(line) => line.address} rowHeight={32} captureRows={8} emptyLabel="No delegated address" />
-        </div>
-      )}
+                {line.notHeld.length > 0 && (
+                  <div className="mt-1.5">
+                    <CardValue label="Not held" words value={words(line.notHeld)} />
+                  </div>
+                )}
+              </li>
+            )}
+          />
+        ) : (
+          <div className={WHOLE_IN_IMAGE}>
+            <DataTable caption="Delegated addresses and their permissions" columns={columns} rows={lines} rowId={(line) => line.address} rowHeight={32} captureRows={8} emptyLabel="No delegated address" />
+          </div>
+        )}
+      </div>
     </Panel>
   );
 }
