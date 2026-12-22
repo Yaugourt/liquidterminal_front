@@ -23,11 +23,11 @@ export const HIP4_DEPLOYER_FAQ: readonly FaqEntry[] = [
   },
   {
     q: "What is the last price?",
-    a: "The price of the last trade seen on the market, between 0 and 1, with its age at the read. For a question it is the price of one of its outcomes, named under the figure. It is what somebody paid, not a probability worked out by Liquid Terminal.",
+    a: "The price of the last trade Liquid Terminal's feed received on the market, between 0 and 1, with its age at the read. For a question it is the price of one of its outcomes, named under the figure. It is what somebody paid, not a probability worked out by Liquid Terminal.",
   },
   {
     q: "Why are some prices a dash?",
-    a: "No trade has been seen on that market, or the trades are not read. The words under the dash say which. A price is never guessed from another market.",
+    a: "The price comes from the trades Liquid Terminal's own feed receives, the contracts over 24 hours from Hyperliquid's count: a market can have contracts and no price yet. A price is never guessed from another market.",
   },
   {
     q: "What is a delegated address?",

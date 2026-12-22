@@ -87,7 +87,7 @@ export function OpenMarketsPanel({ read }: { read: Hip4DeployerPageRead }) {
   );
 
   const legend = [
-    ...(data && rows.length > 0 ? [{ label: priced > 0 ? "Last price: the last trade seen, with its age at the read" : NO_PRICE_LINE[noPriceReason(rows)] }] : []),
+    ...(data && rows.length > 0 ? [{ label: priced > 0 ? "Last price: the last trade our feed received" : NO_PRICE_LINE[noPriceReason(rows)] }] : []),
     ...(data && data.total > rows.length ? [{ label: `The ${formatCount(rows.length)} with the most contracts, of ${formatCount(data.total)}` }] : []),
     ...(rows.length > 0 && columnEmpty(rows, (row) => row.contracts24h) && columnEmpty(rows, (row) => row.collateralUsdc) ? [{ label: "Contracts and collateral are not read" }] : []),
     ...(block && titlesAreNumbers(block.reasons) ? [{ label: "Titles are not read: markets go by number" }] : []),

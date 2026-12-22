@@ -17,7 +17,10 @@ export function TitleCell({ row }: { row: Hip4DeployerMarket }) {
       <span className="truncate leading-[18px]" title={row.title}>
         {row.title}
       </span>
-      <span className="truncate text-[12px] leading-4 text-text-secondary">{kindLine(row)}</span>
+      {/* An image has rows of one line: it keeps the title alone. */}
+      <span data-capture-hide className="truncate text-[12px] leading-4 text-text-secondary">
+        {kindLine(row)}
+      </span>
     </span>
   );
 }
@@ -60,7 +63,9 @@ export function PriceLine({ row, readAt }: { row: Hip4DeployerMarket; readAt: nu
 
 /**
  * The last price of a row: what the last trade paid and, under it, the outcome it priced (for a question) and the trade's
- * age at the read. The age is written, not left to a tip, so a touch screen shows it too.
+ * age at the read. The age is written, not left to a tip, so a touch screen shows it too. An image has rows of one line:
+ * the outcome stands before its price there, without the age. The box takes the column's width and never sets it, so a
+ * long outcome name is cut in its column instead of pushing the figure out of line.
  */
 export function PriceCell({ row, readAt, end = true }: { row: Hip4DeployerMarket; readAt: number | null; end?: boolean }) {
   const value = lastPrice(row.price);
@@ -68,11 +73,11 @@ export function PriceCell({ row, readAt, end = true }: { row: Hip4DeployerMarket
   const { outcomeName } = row.price;
   const age = ageOf(row, readAt);
   return (
-    <span className={`flex w-full min-w-0 flex-col ${end ? "items-end" : "items-start"}`} title={priceTip(row, value)}>
+    <span className={`flex w-full min-w-0 flex-col [contain:inline-size] [[data-capture-frame]_&]:flex-row-reverse [[data-capture-frame]_&]:items-baseline [[data-capture-frame]_&]:gap-1.5 ${end ? "items-end" : "items-start"}`} title={priceTip(row, value)}>
       <span className="mono leading-[18px]">{priceText(value)}</span>
       <span className="flex min-w-0 max-w-full gap-1 font-sans text-[12px] leading-4 text-text-secondary">
         {outcomeName !== null && <span className="min-w-0 truncate">{outcomeName}</span>}
-        {age !== null && <span className="shrink-0 whitespace-nowrap">{outcomeName !== null ? `· ${age}` : age}</span>}
+        {age !== null && <span data-capture-hide className="shrink-0 whitespace-nowrap">{outcomeName !== null ? `· ${age}` : age}</span>}
       </span>
     </span>
   );

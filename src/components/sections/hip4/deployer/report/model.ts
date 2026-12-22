@@ -24,7 +24,7 @@ export const REPORT_ANCHORS = { markets: "report-markets", delegations: "report-
 export const REPORT_MARKETS = 10;
 
 const NO_PRICE_SENTENCE = {
-  noTrade: "No trade has been seen on these markets, so no price is written.",
+  noTrade: "Liquid Terminal's feed has received no trade on these markets yet, so no price is written.",
   feedOff: "The trades are not read, so no price is written.",
   mixed: "No price of these markets is read, so none is written.",
 } as const;
@@ -92,9 +92,10 @@ export function buildHip4DeployerReport(page: Hip4DeployerPage): Hip4DeployerRep
 
   const scale = deployerScale(head.feeScale, open);
   if (scale) {
+    const absent = head.feeScale?.absent ?? 0;
     findings.push({
       id: anchor,
-      text: head.feeScale?.min === null ? "No fee scale is written on its open markets." : `The fee scale of its open outcomes is ${scale.main}${scale.sub ? ` ${scale.sub}` : ""}.`,
+      text: head.feeScale?.min === null ? "No fee scale is written on its open markets." : `The fee scale of its open outcomes is ${scale.main}${absent > 0 ? `; ${formatCount(absent)} of them ${absent === 1 ? "writes" : "write"} none` : ""}.`,
     });
   }
   findings.push({ id: REPORT_ANCHORS.method, text: "Fees earned are not shown: they are not kept per deployer and per day yet." });
@@ -113,7 +114,7 @@ export function buildHip4DeployerReport(page: Hip4DeployerPage): Hip4DeployerRep
           : `Ten of its ${formatCount(markets.total)} open markets.`;
     const price =
       pricedCount(listed) > 0
-        ? "The last price is what the last trade seen paid, between 0 and 1, with its age at the read; it is not a probability."
+        ? "The last price is what the last trade our feed received paid, between 0 and 1, with its age at the read; it is not a probability."
         : NO_PRICE_SENTENCE[noPriceReason(listed)];
     chapters.push({
       id: "markets",

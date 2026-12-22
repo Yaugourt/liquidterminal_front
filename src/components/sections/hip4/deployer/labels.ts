@@ -28,9 +28,12 @@ const PERMISSION_SHORT: Readonly<Record<string, string>> = {
 };
 export const permissionShort = (permission: string, long: string): string => PERMISSION_SHORT[permission] ?? long;
 
-/** Why a market has no price, from the back's reason. */
+/**
+ * Why a market has no price, from the back's reason. A market with contracts over 24 hours (counted by Hyperliquid) can have
+ * no price here (from the trades our own feed received), so the words never say that nobody traded it.
+ */
 export function priceWhy(price: Hip4MarketPrice): { reason: string; words: string } {
-  if (price.reason === "HIP4_NO_TRADE_SEEN") return { reason: "No trade has been seen on this market", words: "no trade seen" };
+  if (price.reason === "HIP4_NO_TRADE_SEEN") return { reason: "Liquid Terminal's feed has received no trade on this market yet", words: "no price yet" };
   if (price.reason === "HIP4_FILLS_FEED_OFF") return { reason: "The trades are not read, so there is no last price", words: "trades not read" };
   return { reason: "No last price in this answer", words: "not read" };
 }
@@ -39,7 +42,7 @@ export const NO_CLOSE_DATE = { reason: "The market's description gives no closin
 
 /** The one line that says why the price column is left out. */
 export const NO_PRICE_LINE = {
-  noTrade: "No price column: no trade seen on these markets",
+  noTrade: "No price yet: our feed has no trade of these markets",
   feedOff: "No price column: the trades are not read",
   mixed: "No price column: no last price in this answer",
 } as const;

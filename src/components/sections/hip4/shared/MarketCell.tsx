@@ -15,7 +15,8 @@ export function MarketCell({ row }: { row: Hip4MarketRow }) {
       <span className="truncate leading-[18px]" title={row.title}>
         {row.title}
       </span>
-      <span className="truncate text-[12px] leading-4 text-text-secondary">
+      {/* An image has rows of one line: it keeps the title alone. */}
+      <span data-capture-hide className="truncate text-[12px] leading-4 text-text-secondary">
         {categoryText(row.category)}
         <span aria-hidden> · </span>
         {/* "by fox" reads as a deployer; a bare "fox" next to the category read as a second category. */}
@@ -51,11 +52,17 @@ export function MarketTitle({ row }: { row: Hip4MarketRow }) {
 export function ClosesCell({ row, readAt, until = false }: { row: Hip4MarketRow; readAt: number | null; until?: boolean }) {
   if (row.closesAt === null || row.closesKey === null) return <NoData reason={REASON.closes} />;
   const tip = `Closes at ${closesText(row.closesAt, readAt)} UTC. The date used is the market's ${closeKeyText(row.closesKey)}.`;
-  const sub = row.status === "awaiting" ? "awaiting settlement" : until && readAt !== null ? `in ${untilText(row.closesAt, readAt)}` : null;
+  const awaiting = row.status === "awaiting";
+  // An image has rows of one line: it keeps the date, or the words that say the date has passed.
+  const sub = awaiting ? "awaiting settlement" : until && readAt !== null ? `in ${untilText(row.closesAt, readAt)}` : null;
   return (
     <span className="flex min-w-0 flex-col" title={tip}>
-      <span className="mono truncate leading-[18px]">{closesText(row.closesAt, readAt)}</span>
-      {sub !== null && <span className="truncate text-[12px] leading-4 text-text-secondary">{sub}</span>}
+      <span data-capture-hide={awaiting || undefined} className="mono truncate leading-[18px]">{closesText(row.closesAt, readAt)}</span>
+      {sub !== null && (
+        <span data-capture-hide={!awaiting || undefined} className="truncate text-[12px] leading-4 text-text-secondary">
+          {sub}
+        </span>
+      )}
     </span>
   );
 }
