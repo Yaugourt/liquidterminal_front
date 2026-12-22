@@ -21,7 +21,8 @@ import { PriceLine } from "../panels/cells";
 import { buildHip4DeployerReport, REPORT_ANCHORS, REPORT_MARKETS } from "./model";
 
 const sourceList = (sources: readonly number[]) => (sources.length < 2 ? sources.join("") : `${sources.slice(0, -1).join(", ")} and ${sources[sources.length - 1]}`);
-const chapterNote = (text: string, sources: readonly number[]) => `${text} Source${sources.length > 1 ? "s" : ""} ${sourceList(sources)}.`.trim();
+/** A note ends on its sources, held together so a number is never left alone on the last line. */
+const chapterNote = (text: string, sources: readonly number[]) => `${text} ${`Source${sources.length > 1 ? "s" : ""} ${sourceList(sources)}.`.replaceAll(" ", "\u00a0")}`.trim();
 
 /** A market's title on paper, whole, on as many lines as it takes. */
 const fullTitle = (row: Hip4DeployerMarket) => <span className="block break-words text-[13px] leading-[18px]">{row.title}</span>;
@@ -45,7 +46,12 @@ function closing(row: Hip4DeployerMarket, readAt: number | null): ReactNode {
     <>
       {strong(closesText(row.closesAt, readAt))}
       {" UTC"}
-      {sub !== null && ` · ${sub}`}
+      {sub !== null && (
+        <>
+          {" · "}
+          <span className="whitespace-nowrap">{sub}</span>
+        </>
+      )}
     </>
   );
 }
