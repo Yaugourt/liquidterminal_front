@@ -10,14 +10,14 @@ import type { Hip4DeployerMarket, Hip4DeployerPage } from "@/services/hip4";
 import { createSourceList, readNote, ReportFigure, ReportWaiting } from "../../../perpetuals/shared/report-parts";
 import { track, type FitColumn } from "../../../hip3/shared/fitColumns";
 import { pctText } from "../../../hip3/shared/labels";
-import { CardValue } from "../../../perpetuals/shared/checkup/PhoneCards";
-import { Dash, DeployerAddress } from "../../deployers/cells";
+import { NoData } from "../../../perpetuals/shared/checkup/NoData";
+import { DeployerAddress } from "../../deployers/cells";
 import { permissionText, WHY } from "../../deployers/labels";
 import { deployerLabel } from "../../shared/DeployerName";
-import { collateralText, contractsText } from "../../shared/labels";
-import { permissionShort } from "../labels";
+import { closesText, collateralText, contractsText, untilText } from "../../shared/labels";
+import { NO_CLOSE_DATE, permissionShort } from "../labels";
 import { addressLines, marketId, oldestReadAt, pricedCount, sortMarkets, type AddressLine } from "../model";
-import { CloseValue, PriceLine } from "../panels/cells";
+import { PriceLine } from "../panels/cells";
 import { buildHip4DeployerReport, REPORT_ANCHORS, REPORT_MARKETS } from "./model";
 
 const sourceList = (sources: readonly number[]) => (sources.length < 2 ? sources.join("") : `${sources.slice(0, -1).join(", ")} and ${sources[sources.length - 1]}`);
@@ -26,10 +26,34 @@ const chapterNote = (text: string, sources: readonly number[]) => `${text} Sourc
 /** A market's title on paper, whole, on as many lines as it takes. */
 const fullTitle = (row: Hip4DeployerMarket) => <span className="block break-words text-[13px] leading-[18px]">{row.title}</span>;
 
+/** A figure inside an entry's line of figures. */
+const strong = (text: string) => <b className="mono whitespace-nowrap text-[13px] font-medium text-text-primary">{text}</b>;
+
+/** The dash of a figure that was not read, with its reason in words. */
+const missing = (why: { reason: string; words: string }) => (
+  <>
+    <NoData reason={why.reason} />
+    {` ${why.words}`}
+  </>
+);
+
+/** When a market closes, in a line: the date, then how long after the read, or the back's "awaiting settlement". */
+function closing(row: Hip4DeployerMarket, readAt: number | null): ReactNode {
+  if (row.closesAt === null || row.closesKey === null) return missing(NO_CLOSE_DATE);
+  const sub = row.status === "awaiting" ? "awaiting settlement" : readAt !== null ? `in ${untilText(row.closesAt, readAt)}` : null;
+  return (
+    <>
+      {strong(closesText(row.closesAt, readAt))}
+      {" UTC"}
+      {sub !== null && ` · ${sub}`}
+    </>
+  );
+}
+
 /**
  * Table 1: the listed markets with their collateral, their closing, their last price, and their contracts when no figure
  * drew them. Written as entries rather than columns: a sheet's width cannot hold a long title beside the figures, and a
- * title is never cut on paper.
+ * title is never cut on paper. The figures follow in one line that wraps, so ten entries stay a short column.
  */
 function MarketsTable({ rows, readAt, contracts }: { rows: readonly Hip4DeployerMarket[]; readAt: number | null; contracts: boolean }) {
   const priced = pricedCount(rows) > 0;
@@ -38,11 +62,19 @@ function MarketsTable({ rows, readAt, contracts }: { rows: readonly Hip4Deployer
       {rows.map((row) => (
         <li key={marketId(row)} className="border-t border-border-subtle py-2">
           {fullTitle(row)}
-          <div className="mt-1 grid grid-cols-3 gap-x-3">
-            {contracts && <CardValue label="Contracts, 24h" value={row.contracts24h === null ? <Dash why={WHY.contracts} end={false} /> : contractsText(row.contracts24h)} />}
-            <CardValue label="Collateral, USDC" value={row.collateralUsdc === null ? <Dash why={WHY.collateral} end={false} /> : collateralText(row.collateralUsdc)} />
-            <CardValue label="Closes (UTC)" value={<CloseValue row={row} readAt={readAt} />} />
-          </div>
+          <p className="mt-0.5 text-[12px] leading-[18px] text-text-secondary">
+            {contracts && (
+              <>
+                {"Contracts, 24h "}
+                {row.contracts24h === null ? missing(WHY.contracts) : strong(contractsText(row.contracts24h))}
+                {" · "}
+              </>
+            )}
+            {"Collateral "}
+            {row.collateralUsdc === null ? missing(WHY.collateral) : strong(collateralText(row.collateralUsdc))}
+            {" · Closes "}
+            {closing(row, readAt)}
+          </p>
           {priced && <PriceLine row={row} readAt={readAt} />}
         </li>
       ))}

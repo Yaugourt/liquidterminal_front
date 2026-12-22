@@ -78,10 +78,7 @@ export function PriceCell({ row, readAt, end = true }: { row: Hip4DeployerMarket
   );
 }
 
-/**
- * The closing of a market in a card or an entry, a third of a phone wide: nothing is cut there, a date with its year goes
- * on two lines instead.
- */
+/** The closing of a market in a card, a third of a phone wide: nothing is cut there, a date with its year goes on two lines instead. */
 export function CloseValue({ row, readAt }: { row: Hip4DeployerMarket; readAt: number | null }) {
   if (row.closesAt === null || row.closesKey === null) return <Dash why={NO_CLOSE_DATE} end={false} />;
   const sub = row.status === "awaiting" ? "awaiting settlement" : readAt !== null ? `in ${untilText(row.closesAt, readAt)}` : null;

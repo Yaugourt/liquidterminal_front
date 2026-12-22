@@ -76,7 +76,7 @@ export function ThisDeployerPanel({ read }: { read: Hip4DeployerPageRead }) {
           <RibbonCell
             label="Contracts, 24h"
             value={head.contracts24h === null ? <NoData reason={WHY.contracts.reason} /> : contractsText(head.contracts24h)}
-            lines={head.contracts24h === null ? words(WHY.contracts.words) : [...share(head.shareOfContracts), ...(traded ? [{ label: phone ? "Traded" : "Markets traded", value: `${formatCount(traded.traded)} of ${formatCount(traded.total)}` }] : [])]}
+            lines={head.contracts24h === null ? words(WHY.contracts.words) : [...share(head.shareOfContracts), ...(traded ? [{ label: phone ? "Traded" : "Markets traded", value: phone ? `${formatCount(traded.traded)}/${formatCount(traded.total)}` : `${formatCount(traded.traded)} of ${formatCount(traded.total)}` }] : [])]}
           />
           <RibbonCell
             label="Collateral, USDC"
