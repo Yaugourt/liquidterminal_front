@@ -1,7 +1,8 @@
 import { get } from "@/services/api/axios-config";
 import { ENDPOINTS } from "@/services/api/constants";
 import { withErrorHandling } from "@/services/api/error-handler";
-import { parseHip4Overview } from "./parse";
+import type { Hip4Deployers } from "./deployers-types";
+import { parseHip4Deployers, parseHip4Overview } from "./parse";
 import type { Hip4Overview } from "./types";
 
 /** The standard envelope of the backend: `{ success: true, data }`. */
@@ -23,4 +24,17 @@ export const fetchHip4Overview = async (signal?: AbortSignal): Promise<Hip4Overv
     const response = await get<Envelope>(ENDPOINTS.HIP4_OVERVIEW, undefined, { signal, retryOnError: false });
     return parseHip4Overview(response.data);
   }, "fetching the HIP-4 overview");
+};
+
+/**
+ * The figures of the HIP-4 Deployers tab, one block per panel (glance, table, shares, delegations, fees). Read like the
+ * Overview: from the copies the backend's loop keeps, revalidated by the browser with the ETag, with no transport retry
+ * (503 `HIP4_DEPLOYERS_UNAVAILABLE` or `HIP4_DISABLED` is one status line with a Retry, and the poll asks again).
+ * @param signal Cancels the request.
+ */
+export const fetchHip4Deployers = async (signal?: AbortSignal): Promise<Hip4Deployers> => {
+  return withErrorHandling(async () => {
+    const response = await get<Envelope>(ENDPOINTS.HIP4_DEPLOYERS, undefined, { signal, retryOnError: false });
+    return parseHip4Deployers(response.data);
+  }, "fetching the HIP-4 deployers");
 };

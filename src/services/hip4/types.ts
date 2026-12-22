@@ -75,7 +75,12 @@ export type Hip4MarketRow = z.infer<typeof marketRowSchema>;
 export const mostTradedSchema = z.object({ byContracts: z.array(marketRowSchema), byCollateral: z.array(marketRowSchema) });
 export type Hip4MostTraded = z.infer<typeof mostTradedSchema>;
 
-const groupSums = {
+/** The fee scales written on a set of open outcomes: the range, how many write 1.0 and how many write none. */
+export const feeScaleSummarySchema = z.object({ min: nullableNumber, max: nullableNumber, atOne: count, absent: count });
+export type Hip4FeeScaleSummary = z.infer<typeof feeScaleSummarySchema>;
+
+/** The sums of a group of open markets: of a category or of a deployer. */
+export const groupSums = {
   marketsOpen: count,
   outcomesOpen: count,
   contracts24h: nullableNumber,
@@ -93,7 +98,7 @@ export const deployerRowSchema = z.object({
   inRegistry: z.boolean(),
   ...groupSums,
   /** The fee scales of the deployer's open outcomes; null for a registry entry with no open outcome. */
-  feeScale: z.nullable(z.object({ min: nullableNumber, max: nullableNumber, atOne: count, absent: count })),
+  feeScale: z.nullable(feeScaleSummarySchema),
 });
 export type Hip4DeployerRow = z.infer<typeof deployerRowSchema>;
 export const byDeployerSchema = z.object({ rows: z.array(deployerRowSchema) });
@@ -139,4 +144,8 @@ export const HIP4_REASON = {
   contextsPartial: "HIP4_CONTEXTS_PARTIAL",
   templatesNoCopy: "HIP4_TEMPLATES_NO_COPY",
   marketsStale: "HIP4_MARKETS_STALE",
+  delegationsNotInCopy: "HIP4_DELEGATIONS_NOT_IN_COPY",
+  feesNotBuilt: "HIP4_FEES_NOT_BUILT",
+  feeScaleAbsent: "HIP4_FEE_SCALE_ABSENT",
+  notARegistryEntry: "HIP4_NOT_A_REGISTRY_ENTRY",
 } as const;
