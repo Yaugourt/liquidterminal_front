@@ -12,6 +12,10 @@ How to use it: every pull request whose change is visible to a user adds one lin
 
 - The data provider's name is written the same way on every screen: HypeDexer.
 
+### Fixed
+
+- HIP-4 price markets show their exact price condition ("ETH above 1,484.8"): above 1,000 it was rounded to the dollar, in the title, in the rules and in the threshold.
+
 ## 2026-11-17
 
 ### Security
