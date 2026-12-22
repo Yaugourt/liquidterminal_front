@@ -116,9 +116,10 @@ export function DeployersPanel({ read }: { read: Hip4DeployersRead }) {
 
   const shows = (id: string) => phone || columns.some((column) => column.id === id);
   const legend = [
-    { label: "A deployer is the name the registry gives it" },
-    ...(shows("contracts") && offered.some(({ value }) => value === "contracts") ? [{ label: "Contracts are shares, not dollars" }] : []),
-    ...(shows("fee") ? [{ label: "Fee scale: counted on outcomes" }] : []),
+    // Short, so the legend and its two doors keep to one line at 1280.
+    { label: "Names as the registry gives them" },
+    ...(shows("contracts") && offered.some(({ value }) => value === "contracts") ? [{ label: "Contracts, not dollars" }] : []),
+    ...(shows("fee") ? [{ label: "Fee scales count outcomes" }] : []),
     { label: "Protocol is not in the registry" },
   ];
 

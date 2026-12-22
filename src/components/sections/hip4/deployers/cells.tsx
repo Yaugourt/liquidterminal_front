@@ -28,7 +28,7 @@ export function Dash({ why, end = true }: { why: { reason: string; words: string
 }
 
 /** Words in a column of figures: the page's sans face, mono is for figures. */
-export const Words = ({ children }: { children: React.ReactNode }) => <span className="font-sans">{children}</span>;
+export const Words = ({ children }: { children: React.ReactNode }) => <span className="font-sans tracking-normal">{children}</span>;
 
 /** A figure and, under it, the words that complete it. `subOnScreen` leaves them out of an image, where the row says it already. */
 export function TwoLine({ main, sub, end = true, subOnScreen = false }: { main: React.ReactNode; sub?: React.ReactNode; end?: boolean; subOnScreen?: boolean }) {
