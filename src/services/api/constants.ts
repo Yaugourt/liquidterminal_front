@@ -135,7 +135,7 @@ export const ENDPOINTS = {
 
   // HIP-4 Overview tab (docs/DATA_BUDGET.md FR-181)
   HIP4_OVERVIEW: '/hip4/overview',
-  // HIP-4 Deployers tab (docs/DATA_BUDGET.md FR-220)
+  // HIP-4 Deployers tab (docs/DATA_BUDGET.md FR-222)
   HIP4_DEPLOYERS: '/hip4/deployers',
 } as const;
 

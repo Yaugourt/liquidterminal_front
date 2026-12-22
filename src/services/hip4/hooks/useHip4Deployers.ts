@@ -3,7 +3,7 @@ import { fetchHip4Deployers } from "../api";
 import type { Hip4Deployers } from "../deployers-types";
 
 /**
- * The Deployers tab is read again this often (docs/DATA_BUDGET.md FR-220): like the Overview, its figures come from the
+ * The Deployers tab is read again this often (docs/DATA_BUDGET.md FR-222): like the Overview, its figures come from the
  * market list the backend renews once a minute, so a faster poll would only get a 304.
  */
 export const HIP4_DEPLOYERS_POLL_MS = 60_000;
