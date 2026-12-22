@@ -49,7 +49,7 @@ function NameCell({ row }: { row: GroupRow }) {
   return (
     <span className="flex min-w-0 flex-col">
       <span className={row.mono ? "mono truncate leading-[18px]" : "truncate leading-[18px]"}>{row.name}</span>
-      {row.note !== null && <span className="truncate text-[12px] leading-4 text-text-secondary">{row.note}</span>}
+      {row.note !== null && <span data-capture-hide className="truncate text-[12px] leading-4 text-text-secondary">{row.note}</span>}
     </span>
   );
 }

@@ -1,9 +1,12 @@
-// Parses the answers the backend recorded for GET /hip4/overview and GET /hip4/deployers (scripts/fixtures/hip4/*.json,
+// Parses the answers the backend recorded for GET /hip4/overview, GET /hip4/deployers and GET /hip4/deployers/:venue (scripts/fixtures/hip4/*.json,
 // copied from the API repo's recordings: the real router, services and pure code called in process; the inputs are
 // Hyperliquid's own answers, the clock is set to their moment, Redis is a fake) with the front's own copy of the contract
-// (src/services/hip4/types.ts, deployers-types.ts), so a drift between the two repos fails loudly.
+// (src/services/hip4/types.ts, deployers-types.ts, deployer-types.ts), so a drift between the two repos fails loudly.
 // The overview recordings and the deployers states are those of 2026-12-07 08:56:47 UTC (4 registry entries);
 // deployers-normal.json is the reading of 2026-12-21 08:45 UTC (5 entries).
+// The pages of one deployer (deployer-<name>.json) are of 2026-12-21 (no market has a price); deployer-prices*.json and the
+// states (contexts, delegations, stale copy, upper-case name) are those of 2026-12-07. The states were recorded before the
+// price field: a null price was added to each of their rows (their `derived` field says so).
 // No test runner in the repo: run it with `pnpm run check:hip4-contract` (Node 22 strips types).
 import { register } from "node:module";
 import { pathToFileURL } from "node:url";
@@ -31,7 +34,8 @@ register("data:text/javascript," + encodeURIComponent(hooks));
 const dir = path.resolve("src/services/hip4");
 const types = await import(pathToFileURL(path.join(dir, "types.ts")).href);
 const deployersTypes = await import(pathToFileURL(path.join(dir, "deployers-types.ts")).href);
-const { parseHip4Overview, parseHip4Deployers, CONTRACT_MISMATCH } = await import(pathToFileURL(path.join(dir, "parse.ts")).href);
+const deployerTypes = await import(pathToFileURL(path.join(dir, "deployer-types.ts")).href);
+const { parseHip4Overview, parseHip4Deployers, parseHip4Deployer, CONTRACT_MISMATCH } = await import(pathToFileURL(path.join(dir, "parse.ts")).href);
 
 const fixtureDir = path.resolve("scripts/fixtures/hip4");
 /** The recording: the request, the clock, and the response the route gave (status, headers, body). */
@@ -297,6 +301,136 @@ check("deployers: a block that drifts becomes unavailable, the others stay; a ba
   assert.equal(parsed.table.data, null);
   assert.equal(parsed.glance.status, "ok");
   assert.throws(() => parseHip4Deployers({ ...raw, asOf: "now" }));
+});
+
+// ---------------------------------------------------------------- GET /hip4/deployers/:venue
+
+const page = (name) => recording(name, "deployer").response.body.data;
+const pageBlocks = Object.keys(deployerTypes.HIP4_DEPLOYER_BLOCK_SCHEMAS);
+const realPages = ["out", "skew", "fox", "port", "txyz", "protocol", "prices", "prices-none"];
+const statePages = ["contexts-missing", "delegations-missing", "copy-stale", "uppercase"];
+
+for (const name of [...realPages, ...statePages]) {
+  const raw = page(name);
+  check(`deployer ${name}: envelope fits`, () => deployerTypes.hip4DeployerEnvelopeSchema.parse(raw));
+  for (const block of pageBlocks) check(`deployer ${name}: ${block} fits its schema`, () => deployerTypes.HIP4_DEPLOYER_BLOCK_SCHEMAS[block].parse(raw[block]));
+  check(`deployer ${name}: parseHip4Deployer keeps every block as the back sent it`, () => {
+    const parsed = parseHip4Deployer(raw);
+    assert.equal(parsed.deployer, raw.deployer);
+    for (const block of pageBlocks) {
+      assert.notEqual(parsed[block].reasons[0], CONTRACT_MISMATCH, `${block} was replaced by a mismatch block`);
+      assert.deepEqual(parsed[block], raw[block], block);
+    }
+  });
+  check(`deployer ${name}: the settled results are still unavailable and every fee amount null (the day one has data, the page has something to draw)`, () => {
+    for (const [block, reason] of Object.entries(deployerTypes.HIP4_DEPLOYER_NOT_BUILT_BLOCKS)) {
+      assert.equal(raw[block].status, "unavailable", block);
+      assert.deepEqual(raw[block].reasons, [reason], block);
+    }
+    const fees = raw.fees.data;
+    assert.ok(fees.feesPaidUsdc === null && fees.deployerEstimateUsdc === null && fees.fillsCounted === null);
+  });
+}
+
+for (const name of realPages) {
+  const data = page(name);
+  const head = data.head.data;
+  const { rows, total, bound } = data.markets.data;
+  check(`deployer ${name}: the head is the sum of the rows, the rows hold every market and are sorted by contracts`, () => {
+    assert.equal(total, head.marketsOpen);
+    assert.ok(rows.length === total && total <= bound, `${rows.length} of ${total}, bound ${bound}`);
+    assert.equal(head.marketsOpen, head.questions + head.isolated);
+    assert.equal(sum(rows, (row) => row.outcomeCount), head.outcomesOpen);
+    assert.equal(sum(rows, (row) => row.contracts24h), head.contracts24h);
+    assert.ok(Math.abs(sum(rows, (row) => row.collateralUsdc) - head.collateralUsdc) <= rows.length, "collateral");
+    for (let i = 1; i < rows.length; i += 1) assert.ok(rows[i].contracts24h <= rows[i - 1].contracts24h, "order");
+    for (const row of rows) assert.equal(row.deployer, data.deployer);
+  });
+  check(`deployer ${name}: a price has a value, a kind and a time together, between 0 and 1, or a reason`, () => {
+    for (const { price, kind, id } of rows) {
+      const label = `${kind} ${id}`;
+      if (price.value === null) assert.ok(price.kind === null && price.at === null && price.reason !== null, label);
+      else assert.ok(price.value > 0 && price.value < 1 && price.kind === "last" && Number.isInteger(price.at) && price.reason === null, label);
+    }
+  });
+  check(`deployer ${name}: the two readings of the delegations agree and match the head`, () => {
+    const delegations = data.delegations.data;
+    if (delegations === null) {
+      assert.equal(data.delegations.status, "unavailable");
+      assert.equal(head.delegates, null);
+      return;
+    }
+    assert.equal(delegations.addresses.length, head.delegates);
+    assert.equal(delegations.addresses.filter((entry) => delegations.permissions.every((permission) => entry.permissions[permission])).length, head.delegatesAll);
+    for (const { permission, holders } of delegations.byPermission) assert.deepEqual(holders, delegations.addresses.filter((entry) => entry.permissions[permission]).map((entry) => entry.address), permission);
+  });
+  check(`deployer ${name}: the fee ladder and the markets that write none make every open outcome once`, () => {
+    const fees = data.fees.data;
+    assert.equal(sum(fees.ladder, (rung) => rung.outcomes) + fees.notWritten.outcomes, head.outcomesOpen);
+    assert.equal(sum(fees.ladder, (rung) => rung.markets) + fees.notWritten.markets, head.marketsOpen);
+    assert.deepEqual(fees.scale, head.feeScale);
+  });
+}
+
+check("deployer prices: some rows carry a last trade, a question names the outcome priced", () => {
+  const rows = page("prices").markets.data.rows;
+  const priced = rows.filter((row) => row.price.value !== null);
+  assert.ok(priced.length > 0 && priced.length < rows.length);
+  for (const row of priced) assert.equal(row.price.outcomeName !== null, row.kind === "question", `${row.kind} ${row.id}`);
+  assert.ok(page("prices-none").markets.data.rows.every((row) => row.price.value === null));
+});
+check("deployer zeros: a registry entry with no open market answers real zeros; protocol has no address and no delegation", () => {
+  for (const name of ["port", "txyz"]) {
+    const head = page(name).head.data;
+    assert.ok(head.marketsOpen === 0 && head.contracts24h === 0 && head.collateralUsdc === 0 && head.feeScale === null, name);
+  }
+  const protocol = page("protocol");
+  assert.equal(protocol.head.data.address, null);
+  assert.equal(protocol.head.data.inRegistry, false);
+  assert.deepEqual(protocol.delegations.reasons, ["HIP4_NOT_A_REGISTRY_ENTRY"]);
+});
+check("deployer contexts missing: contracts and collateral null, never 0", () => {
+  const data = page("contexts-missing");
+  assert.equal(data.head.data.contracts24h, null);
+  assert.equal(data.head.data.collateralUsdc, null);
+  for (const row of data.markets.data.rows) assert.ok(row.contracts24h === null && row.collateralUsdc === null);
+});
+check("deployer delegations missing and copy stale: the block says so, the figures stay", () => {
+  const missing = page("delegations-missing");
+  assert.deepEqual(missing.delegations.reasons, ["HIP4_DELEGATIONS_NOT_IN_COPY"]);
+  assert.equal(missing.head.data.delegates, null);
+  const stale = page("copy-stale");
+  for (const block of pageBlocks) assert.ok(stale[block].reasons.includes("HIP4_MARKETS_STALE") && stale[block].data !== null, block);
+});
+check("deployer: the upper-case name is answered in the registry's spelling", () => {
+  const upper = recording("uppercase", "deployer");
+  assert.ok(/[A-Z]/.test(upper.request.path ?? upper.request.url ?? ""), "the request was not upper case");
+  assert.equal(upper.response.body.data.deployer, "out");
+});
+check("deployer unknown, bad name, no copy, section off, not modified: 404, 400, 503, 503, 304", () => {
+  const unknown = recording("unknown", "deployer").response;
+  assert.deepEqual([unknown.status, unknown.body.code], [404, "HIP4_DEPLOYER_UNKNOWN"]);
+  assert.equal(recording("bad-name", "deployer").response.status, 400);
+  const missing = recording("copy-missing", "deployer").response;
+  assert.deepEqual([missing.status, missing.body.code, missing.headers["retry-after"]], [503, "HIP4_DEPLOYER_UNAVAILABLE", "5"]);
+  const off = recording("section-off", "deployer").response;
+  assert.deepEqual([off.status, off.body.code], [503, "HIP4_DISABLED"]);
+  const modified = recording("not-modified", "deployer");
+  assert.equal(modified.response.status, 304);
+  assert.equal(modified.response.body, null);
+});
+check("deployer: a block that drifts becomes unavailable, the others stay; a bad envelope throws; another kind of price is let through", () => {
+  const raw = page("prices");
+  const parsed = parseHip4Deployer({ ...raw, markets: { ...raw.markets, data: { rows: [{ nonsense: true }] } } });
+  assert.deepEqual(parsed.markets.reasons, [CONTRACT_MISMATCH]);
+  assert.equal(parsed.head.status, "ok");
+  assert.throws(() => parseHip4Deployer({ ...raw, deployer: null }));
+  const later = structuredClone(raw);
+  later.markets.data.rows[0].price.kind = "book";
+  assert.equal(parseHip4Deployer(later).markets.status, "ok");
+  const before = structuredClone(raw);
+  delete before.markets.data.rows[0].price;
+  assert.deepEqual(parseHip4Deployer(before).markets.reasons, [CONTRACT_MISMATCH], "a row without the price field is not the back's");
 });
 
 if (failures.length > 0) {

@@ -22,7 +22,7 @@ const nullableNumber = z.nullable(z.number());
 const count = z.int();
 
 /** Why a field of a row is null, by field name, as the codes of `HIP4_REASON`. */
-const nullBecauseSchema = z.record(z.string(), z.string());
+export const nullBecauseSchema = z.record(z.string(), z.string());
 
 /** `glance`: the figures of the ribbon. */
 export const deployersGlanceSchema = z.object({
@@ -81,7 +81,7 @@ export const deployersDelegationsSchema = z.object({
 export type Hip4DeployersDelegations = z.infer<typeof deployersDelegationsSchema>;
 
 /** One scale really written on open outcomes. The split of a fee it gives is in the answer and is not drawn. */
-const feeRungSchema = z.object({ scale: z.number(), outcomes: count, markets: count, userPaysMultiple: z.number(), deployerShare: z.number() });
+export const feeRungSchema = z.object({ scale: z.number(), outcomes: count, markets: count, userPaysMultiple: z.number(), deployerShare: z.number() });
 export type Hip4FeeRung = z.infer<typeof feeRungSchema>;
 
 /** One deployer of the fees block: the scales of its open outcomes and the amounts, null until the fills are read. */

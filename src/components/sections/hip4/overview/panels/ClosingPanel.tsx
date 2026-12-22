@@ -73,7 +73,7 @@ export function ClosingPanel({ read }: { read: Hip4Read }) {
 
   const first = rows[0];
   const claim = first && first.closesAt !== null ? `${formatCount(rows.length)} markets are next to close, the first at ${closesText(first.closesAt, readAt)} UTC.` : undefined;
-  const legend = [{ label: "In: counted from the read" }, ...(block && titlesAreNumbers(block.reasons) ? [{ label: "A market shows its number while its title is not read" }] : [])];
+  const legend = [{ label: "In: counted from the read", captureHide: true }, ...(block && titlesAreNumbers(block.reasons) ? [{ label: "A market shows its number while its title is not read" }] : [])];
 
   return (
     <Panel
