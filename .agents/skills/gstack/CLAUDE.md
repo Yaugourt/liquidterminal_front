@@ -339,16 +339,9 @@ regenerated SKILL.md shifts prompt context.
 
 ## Long-running tasks: don't give up
 
-When running evals, E2E tests, or any long-running background task, **poll until
-completion**. Use `sleep 180 && echo "ready"` + `TaskOutput` in a loop every 3
-minutes. Never switch to blocking mode and give up when the poll times out. Never
-say "I'll be notified when it completes" and stop checking — keep the loop going
-until the task finishes or the user tells you to stop.
-
-The full E2E suite can take 30-45 minutes. That's 10-15 polling cycles. Do all of
-them. Report progress at each check (which tests passed, which are running, any
-failures so far). The user wants to see the run complete, not a promise that
-you'll check later.
+Run evals, E2E tests, and other long tasks in the background. Claude Code notifies
+you when a background task ends, so do not poll. Then read the result and report it
+(which tests passed, which failed). The full E2E suite can take 30-45 minutes.
 
 ## E2E test fixtures: extract, don't copy
 
