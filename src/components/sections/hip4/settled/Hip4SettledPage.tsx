@@ -34,7 +34,7 @@ const SEARCH_DELAY_MS = 300;
 
 /** The summary line a phone shows on a collapsed panel. */
 function summaries(answer: Hip4Settled | null) {
-  const days = daysFacts(rangeDays(answer?.days.data?.points ?? [], "30d"), answer?.days.readAt ?? null);
+  const days = daysFacts(rangeDays(answer?.days.data?.points ?? [], "30d"), answer?.days.readAt ?? null, answer?.glance.data?.coverage.followedSince ?? null);
   const awaiting = answer?.awaiting.data ?? null;
   const lead = answer?.breakdown.data?.byCategory[0] ?? null;
   const held = answer?.table.data ? answer.glance.data?.results ?? null : null;

@@ -60,12 +60,18 @@ export function historyLine(answer: Hip4Settled): { title: string; text: string 
   return null;
 }
 
+/** Which markets the results from `from` on are about, when it is not every market; `null` when it is. */
+export function recurringOnlyNote({ coverage: { followedSince } }: Hip4SettledGlance, from: number | null, readAt: number | null): string | null {
+  if (followedSince === null) return "Only the protocol's recurring markets are held so far";
+  return from !== null && from < followedSince ? `Before ${dayText(followedSince, readAt)}, only the protocol's recurring markets are held` : null;
+}
+
 /** What the counts of the page leave out, a short line each. */
-export function coverageNotes({ results, coverage }: Hip4SettledGlance, readAt: number | null): string[] {
-  const notes: string[] = [];
-  const { since, followedSince, pending, unread } = coverage;
-  if (followedSince === null) notes.push("Only the protocol's recurring markets are held so far");
-  else if (since !== null && since < followedSince) notes.push(`Before ${dayText(followedSince, readAt)}, only the protocol's recurring markets are held`);
+export function coverageNotes(glance: Hip4SettledGlance, readAt: number | null): string[] {
+  const { results, coverage } = glance;
+  const { since, pending, unread } = coverage;
+  const recurringOnly = recurringOnlyNote(glance, since, readAt);
+  const notes: string[] = recurringOnly === null ? [] : [recurringOnly];
   if (results >= HIP4_SETTLED_ROWS_MAX) notes.push(`The newest ${formatCount(HIP4_SETTLED_ROWS_MAX)} results are held`);
   if (pending > 0) notes.push(`${formatCount(pending)} more left the list: result still to be read`);
   if (unread > 0) notes.push(`${formatCount(unread)} left the list and their result could not be read: in no count`);
@@ -99,13 +105,16 @@ export interface DaysFacts {
   days: number;
   /** The latest of the days with the most results; null when no day has one. */
   busiest: { at: number; results: number } | null;
-  /** The mean over the whole days: the day of the last reading (still running) and the partial ones are left out. */
+  /**
+   * The mean over the days followed whole: the day of the last reading (still running), the partial ones and those before
+   * every market was followed are left out, since a count of the recurring markets alone is not the same measure.
+   */
   average: { value: number; days: number } | null;
 }
 
-export function daysFacts(points: readonly Hip4SettledDay[], readAt: number | null): DaysFacts {
+export function daysFacts(points: readonly Hip4SettledDay[], readAt: number | null, followedSince: number | null): DaysFacts {
   const busiest = points.reduce<DaysFacts["busiest"]>((best, day) => (dayTotal(day) > 0 && dayTotal(day) >= (best?.results ?? 0) ? { at: day.at, results: dayTotal(day) } : best), null);
-  const whole = points.filter((day) => !day.partial && (readAt === null || day.at + DAY_MS <= readAt));
+  const whole = points.filter((day) => followedSince !== null && day.at >= followedSince && !day.partial && (readAt === null || day.at + DAY_MS <= readAt));
   return {
     results: points.reduce((sum, day) => sum + dayTotal(day), 0),
     days: points.length,

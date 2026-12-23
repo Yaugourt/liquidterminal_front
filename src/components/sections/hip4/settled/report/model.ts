@@ -4,7 +4,7 @@ import type { ChapterText } from "../../../perpetuals/shared/report-parts";
 import { pctText } from "../../../hip3/shared/labels";
 import { partOf } from "../../activity/model";
 import { dayText, resultsText, spanText } from "../labels";
-import { coverageNotes, daysFacts, historyLine } from "../model";
+import { coverageNotes, daysFacts, historyLine, recurringOnlyNote } from "../model";
 
 /** The words of the Report of the Settled tab, from the answer the screen holds. A chapter is written only when its block was read. */
 
@@ -52,14 +52,15 @@ export function buildHip4SettledReport(answer: Hip4Settled): Hip4SettledReportMo
 
   const days = answer.days.data;
   if (days && days.points.length > 0) {
-    const facts = daysFacts(days.points, answer.days.readAt);
+    const facts = daysFacts(days.points, answer.days.readAt, glance.coverage.followedSince);
+    const recurringOnly = recurringOnlyNote(glance, days.points[0].at, answer.days.readAt);
     const partial = days.points.filter((day) => day.partial).length;
     if (facts.busiest) {
       chapters.push({
         id: "days",
         subject: "Days",
         title: `The busiest day gave ${resultsText(facts.busiest.results)}, on ${dayText(facts.busiest.at, answer.days.readAt)}`,
-        text: `${resultsText(facts.results)} over ${formatCount(facts.days)} UTC days${facts.average ? `, ${facts.average.value.toFixed(1)} on a mean whole day` : ""}.${partial > 0 ? ` ${formatCount(partial)} of these days ${partial === 1 ? "was" : "were"} not followed whole and may miss results.` : ""}`,
+        text: `${resultsText(facts.results)} over ${formatCount(facts.days)} UTC days${facts.average ? `, and a mean of ${facts.average.value.toFixed(1)} a day over the ${formatCount(facts.average.days)} followed whole` : ""}.${recurringOnly ? ` ${recurringOnly}.` : ""}${partial > 0 ? ` ${formatCount(partial)} of these days ${partial === 1 ? "was" : "were"} not followed whole and may miss results.` : ""}`,
       });
     }
   }

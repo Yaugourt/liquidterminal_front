@@ -15,7 +15,7 @@ import { useBlockPanel } from "../../../perpetuals/shared/useBlockPanel";
 import { dayWithYear } from "../../activity/labels";
 import { Bars } from "../../shared/Bars";
 import { dayText, KIND_CLASS, KIND_TEXT, resultsText } from "../labels";
-import { dayTotal, daysFacts, gapLine, rangeDays, type Range } from "../model";
+import { dayTotal, daysFacts, gapLine, rangeDays, recurringOnlyNote, type Range } from "../model";
 import type { Hip4SettledRead } from "../read";
 
 const pick = (answer: Hip4Settled) => answer.days;
@@ -52,9 +52,11 @@ export function DaysPanel({ read }: { read: Hip4SettledRead }) {
   const readAt = read.data?.days.readAt ?? null;
   const glance = read.data?.glance.data ?? null;
   const points = rangeDays(data?.points ?? [], range);
-  const facts = daysFacts(points, readAt);
+  const facts = daysFacts(points, readAt, glance?.coverage.followedSince ?? null);
   const rangeText = range === "all" ? `all ${formatCount(points.length)} days` : `${formatCount(points.length)} days`;
   const partial = points.filter((day) => day.partial).length;
+  // The days before every market was followed count fewer markets: the rise where that begins is not one of the results.
+  const recurringOnly = glance && points.length > 0 ? recurringOnlyNote(glance, points[0].at, readAt) : null;
   const gap = glance ? gapLine(glance, readAt, formatUtcClock) : null;
 
   return (
@@ -69,7 +71,7 @@ export function DaysPanel({ read }: { read: Hip4SettledRead }) {
           <Figures>
             <Figure label="Results in these days" value={formatCount(facts.results)} sub={rangeText} />
             {facts.busiest && <Figure label="Busiest day" size="sm" value={formatCount(facts.busiest.results)} sub={`${dayText(facts.busiest.at, readAt)}, UTC day`} />}
-            {facts.average && <Figure label="Average a day" size="sm" value={facts.average.value.toFixed(1)} sub={`over ${formatCount(facts.average.days)} whole days`} />}
+            {facts.average && <Figure label="Average a day" size="sm" value={facts.average.value.toFixed(1)} sub={`over ${formatCount(facts.average.days)} ${facts.average.days === 1 ? "day" : "days"} followed whole`} />}
           </Figures>
         )
       }
@@ -81,6 +83,7 @@ export function DaysPanel({ read }: { read: Hip4SettledRead }) {
               {KIND_TEXT[kind]}
             </span>
           ))}
+          {recurringOnly && <span>{recurringOnly}</span>}
           {partial > 0 && <span>Hatched: a day not followed whole</span>}
           <span>The day of the read is still running</span>
         </Legend>
