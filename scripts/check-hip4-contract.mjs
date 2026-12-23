@@ -454,7 +454,7 @@ const blocksFit = (label, raw, schemas, parse) => {
 };
 
 const activity = (name) => recording(name, "activity").response.body.data;
-for (const name of ["normal", "cold-start", "contexts-missing", "copy-missing", "feed-off", "provider-off", "stale", "stream-down", "stream-gap"]) {
+for (const name of ["normal", "cold-start", "contexts-missing", "copy-missing", "feed-off", "provider-off", "provider-missing", "stale", "stream-down", "stream-gap"]) {
   const raw = activity(name);
   check(`activity ${name}: envelope fits`, () => activityTypes.hip4ActivityEnvelopeSchema.parse(raw));
   blocksFit(`activity ${name}`, raw, activityTypes.HIP4_ACTIVITY_BLOCK_SCHEMAS, parseHip4Activity);
@@ -512,7 +512,7 @@ check("activity history normal: days ascend with no repeat, each step sits on a 
 });
 
 const fills = (name) => recording(name, "fills").response.body.data;
-for (const name of ["normal", "empty", "stream-gap", "stream-down"]) {
+for (const name of ["normal", "empty", "stream-gap", "stream-down", "all-kinds-min", "deployer-out", "market"]) {
   const raw = fills(name);
   check(`fills ${name}: envelope fits`, () => fillsTypes.hip4FillsEnvelopeSchema.parse(raw));
   blocksFit(`fills ${name}`, raw, { fills: fillsTypes.HIP4_FILLS_BLOCK_SCHEMA }, parseHip4Fills);
