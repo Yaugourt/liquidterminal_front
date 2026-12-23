@@ -135,6 +135,14 @@ export const ENDPOINTS = {
 
   // HIP-4 Overview tab (docs/DATA_BUDGET.md FR-181)
   HIP4_OVERVIEW: '/hip4/overview',
+
+  // Stablecoins section
+  STABLE_OVERVIEW: '/stablecoins/overview',
+  STABLE_SUPPLY: '/stablecoins/supply',
+  STABLE_PEG: '/stablecoins/peg',
+  STABLE_FLOWS: '/stablecoins/flows',
+  STABLE_RESERVE_YIELD: '/stablecoins/reserve-yield',
+  STABLE_STABLECOIN: '/stablecoins/stablecoin',
 } as const;
 
 // Helper functions pour construire les URLs complètes
