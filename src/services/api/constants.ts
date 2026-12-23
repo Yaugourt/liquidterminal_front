@@ -135,6 +135,13 @@ export const ENDPOINTS = {
 
   // HIP-4 Overview tab (docs/DATA_BUDGET.md FR-181)
   HIP4_OVERVIEW: '/hip4/overview',
+
+  // Validators section
+  VALIDATORS_OVERVIEW: '/validators/overview',
+  VALIDATORS_SET: '/validators/set',
+  VALIDATORS_STAKERS: '/validators/stakers',
+  VALIDATORS_FLOWS: '/validators/flows',
+  VALIDATORS_VALIDATOR: '/validators/validator',
 } as const;
 
 // Helper functions pour construire les URLs complètes
