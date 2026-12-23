@@ -5,7 +5,8 @@ import { NoData } from "../../perpetuals/shared/checkup/NoData";
 import { countText, hypeText, priceText, shareText, stampText, usdText } from "../shared/format";
 import { ChapterTable, HypeReport, hypeSources, PAIR_COLUMNS, type HypeChapter } from "../shared/report";
 import { COHORT_COLUMNS, cohortRows, GENESIS_COLUMNS, genesisRows, HOLDER_COLUMNS, VALUE_COLUMNS, WALK_REPORT_COLUMNS } from "./columns";
-import { walkSteps } from "./model";
+import { BarRows, type HeadFigure } from "../shared/HeadFigures";
+import { STEP, walkSteps } from "./model";
 
 export function SupplyReport({ data, onRetry }: { data: HypeSupply; onRetry: () => void }) {
   const sources = hypeSources();
@@ -93,8 +94,19 @@ export function SupplyReport({ data, onRetry }: { data: HypeSupply; onRetry: () 
       figure: <ChapterTable n={n()} caption={`The ${rows.length} largest addresses`} note="Spot plus staked." columns={HOLDER_COLUMNS.map((column) => (column.numeric ? { ...column, width: "auto" } : column))} rows={rows} rowId={(row) => row.address} twoLines />,
     });
   }
+  const figures: HeadFigure[] = [];
+  if (walk.data) {
+    const rows = walkSteps(walk.data);
+    const max = rows[0]?.hype ?? 0;
+    figures.push({
+      id: "walk",
+      caption: "From the maximum supply to the circulating supply",
+      note: `Each part taken off is drawn where it leaves the total. Shares of the maximum. ${sources.cite("walk", "Supply of HYPE", walk)}`,
+      drawing: <BarRows max={max} heads={{ label: "Step", value: "HYPE", more: "Share" }} rows={rows.map((row) => ({ id: row.key, label: STEP[row.key].label, from: row.from * max, parts: [{ value: row.hype, ink: STEP[row.key].ink }], value: `${row.sign === "minus" ? "-" : ""}${hypeText(row.hype)}`, more: shareText(row.shareOfMax) }))} />,
+    });
+  }
   return (
-    <HypeReport page={data.page} tab="Supply" chapters={chapters} sources={sources} onRetry={onRetry} deck="Where the supply of HYPE sits and who holds it, from the same readings as the Screen."
+    <HypeReport figures={figures} page={data.page} tab="Supply" chapters={chapters} sources={sources} onRetry={onRetry} deck="Where the supply of HYPE sits and who holds it, from the same readings as the Screen."
       method={[
         "The circulating supply is Hyperliquid's own figure. The walk takes from the maximum each part Hyperliquid names and ends on it.",
         "Holders come from the list of a public block explorer, by address, spot plus staked. An address is not a person.",

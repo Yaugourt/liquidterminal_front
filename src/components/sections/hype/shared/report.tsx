@@ -8,6 +8,7 @@ import type { HypeBlock, HypePage, HypeSource } from "@/services/hype";
 import { createSourceList, ReportFigure, ReportWaiting } from "../../perpetuals/shared/report-parts";
 import { readSpanText, stampText } from "./format";
 import { FoldTable, type FoldColumn } from "./FoldTable";
+import { headFigures, type HeadFigure } from "./HeadFigures";
 
 /** One finding of a Report, with the table or the drawing that backs it. */
 export interface HypeChapter {
@@ -55,6 +56,8 @@ interface HypeReportProps {
   sources: ReturnType<typeof hypeSources>;
   deck: string;
   method: readonly string[];
+  /** Beside the title. A figure whose block is missing is not in the list. */
+  figures: readonly HeadFigure[];
   onRetry: () => void;
 }
 
@@ -62,14 +65,14 @@ interface HypeReportProps {
  * The Report of a HYPE page. The header of the sheet gives the OLDEST reading; when the newest differs the line under the
  * title gives both. A chapter whose block is missing is not written.
  */
-export function HypeReport({ page, tab, chapters, sources, deck, method, onRetry }: HypeReportProps) {
+export function HypeReport({ page, tab, chapters, sources, deck, method, figures, onRetry }: HypeReportProps) {
   if (chapters.length === 0 || page.oldestReadAt === null) return <ReportWaiting failed={false} onRetry={onRetry} loadingText="No figure to report" />;
   const oldest = stampText(page.oldestReadAt);
   const newest = page.newestReadAt === null ? oldest : stampText(page.newestReadAt);
   const readings = oldest === newest ? "" : ` Oldest reading ${oldest}, newest ${newest}.`;
   return (
     <PageSection className="space-y-0">
-      <ReportSheet kicker={`HYPE · ${tab}`} title={chapters[0].title} deck={`${deck}${readings}`} readAt={new Date(page.oldestReadAt)} findings={chapters.map((c) => ({ id: `report-${c.id}`, text: c.title }))} sources={sources.list()}>
+      <ReportSheet kicker={`HYPE · ${tab}`} title={chapters[0].title} deck={`${deck}${readings}`} readAt={new Date(page.oldestReadAt)} findings={chapters.map((c) => ({ id: `report-${c.id}`, text: c.title }))} figure={headFigures(figures)} sources={sources.list()}>
         {chapters.map((c, i) => (
           <ReportChapter key={c.id} id={`report-${c.id}`} n={i + 1} subject={c.subject} title={c.title} figure={c.figure}>
             <p>{c.text}</p>

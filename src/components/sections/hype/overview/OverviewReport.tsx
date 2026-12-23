@@ -1,6 +1,9 @@
 "use client";
 
-import { COINS, incomeWindow, priceRange } from "./model";
+import { TipFigure, TipLine, TipTitle } from "@/components/socle/RowTip";
+import { BarRows, type HeadFigure } from "../shared/HeadFigures";
+import { LinesChart } from "../shared/LinesChart";
+import { COINS, incomeWindow, PART, priceRange } from "./model";
 import { PART_COLUMNS } from "./panels/SupplyPartsPanel";
 import { INCOME_ORIGINS, type HypeOverview } from "@/services/hype";
 import { changeText, countText, dayText, dayYearText, hypeText, plural, priceText, shareText, usdText } from "../shared/format";
@@ -145,8 +148,43 @@ export function OverviewReport({ data, onRetry }: { data: HypeOverview; onRetry:
       figure: pairs(n(), "Payments of the reserve yield", "In dollars, on the day of the payment, UTC.", r.payments.map((p) => ({ label: dayYearText(p.day), value: usdText(p.usd) }))),
     });
   }
+  const figures: HeadFigure[] = [];
+  if (supplyParts.data) {
+    const s = supplyParts.data;
+    const drawn = s.parts.filter((part) => part.shareOfMax >= 0.005);
+    const small = s.parts.filter((part) => part.shareOfMax < 0.005 && part.hype > 0);
+    figures.push({
+      id: "parts",
+      caption: "Where the maximum supply sits",
+      note: `Shares of ${hypeText(s.maxSupplyHype)} HYPE.${small.length > 0 ? ` Too small to draw: ${small.map((part) => `${PART[part.key].label.toLowerCase()}, ${hypeText(part.hype)}`).join("; ")}.` : ""} ${sources.cite("supply", "Parts of the supply", supplyParts)}`,
+      drawing: <BarRows heads={{ label: "Part", value: "HYPE", more: "Share" }} rows={drawn.map((part) => ({ id: part.key, label: PART[part.key].label, parts: [{ value: part.hype, ink: PART[part.key].ink }], value: hypeText(part.hype), more: shareText(part.shareOfMax) }))} />,
+    });
+  }
+  const view = price.data ? priceRange(price.data, "90d") : null;
+  if (view && view.closes.hype.filter((value) => value !== null).length > 1) {
+    figures.push({
+      id: "price",
+      caption: `The price of HYPE, daily close, 90 days to ${dayText(view.days[view.days.length - 1])}`,
+      note: `HYPE/USDC spot. The scale does not start at zero. ${sources.cite("price", "Daily closes", price)}`,
+      drawing: (
+        <LinesChart
+          days={view.days}
+          series={[{ id: "hype", ink: "white", values: view.closes.hype }]}
+          label="Daily close of HYPE in dollars, 90 days"
+          axisText={(v) => `$${v}`}
+          height={150}
+          tip={(i) => (
+            <>
+              <TipTitle>{dayYearText(view.days[i])}</TipTitle>
+              <TipLine><TipFigure label="Close" value={priceText(view.closes.hype[i]) || "not read"} /></TipLine>
+            </>
+          )}
+        />
+      ),
+    });
+  }
   return (
-    <HypeReport page={data.page} tab="Overview" chapters={chapters} sources={sources} onRetry={onRetry} deck="Price, supply, income and buybacks of HYPE, from the same readings as the Screen."
+    <HypeReport figures={figures} page={data.page} tab="Overview" chapters={chapters} sources={sources} onRetry={onRetry} deck="Price, supply, income and buybacks of HYPE, from the same readings as the Screen."
       method={[
         "Shares of the supply are shares of the maximum supply, except the staked share, which is of the total supply.",
         "Estimated income is worked out: spot fees double the share the protocol keeps, and amounts paid in HYPE for HIP-3 auctions and priority fees are valued at the close of their UTC day.",

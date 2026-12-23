@@ -1,10 +1,11 @@
 "use client";
 
-import type { HypeRevenue } from "@/services/hype";
+import { INCOME_ORIGINS, type HypeRevenue } from "@/services/hype";
 import { NoData } from "../../perpetuals/shared/checkup/NoData";
 import type { FoldColumn } from "../shared/FoldTable";
 import { dayText, dayYearText, hypeText, plural, shareText, usdText } from "../shared/format";
-import { ORIGIN_LABEL } from "../shared/labels";
+import { BarRows, type HeadFigure } from "../shared/HeadFigures";
+import { ORIGIN_INK, ORIGIN_LABEL } from "../shared/labels";
 import { ChapterTable, HypeReport, hypeSources, type HypeChapter } from "../shared/report";
 import { nextPayment, nextPaymentText } from "../shared/reserve";
 import { PAYMENT_COLUMNS, paymentRows, RECIPIENT_COLUMNS, statementColumns, statementRows } from "./columns";
@@ -42,7 +43,7 @@ export function RevenueReport({ data, onRetry }: { data: HypeRevenue; onRetry: (
           This is what the protocol takes in, not what holders receive. {sources.cite("statement", "Income by origin", statement)}
         </>
       ),
-      figure: <ChapterTable n={n()} caption={`Income by origin, to ${dayText(month.to)}`} note="Hatched: estimated." columns={statementColumns(s, ["7d", "30d", "52w", "all"], "30d", false)} rows={statementRows(s)} rowId={(row) => row.id} />,
+      figure: <ChapterTable n={n()} caption={`Income by origin, to ${dayText(month.to)}`} note="Hatched: estimated. Figure 1 gives the shares." columns={statementColumns(s, ["7d", "30d", "52w", "all"], "30d", false).filter((column) => column.id !== "share")} rows={statementRows(s)} rowId={(row) => row.id} />,
     });
   }
   if (quarters.data) {
@@ -80,8 +81,21 @@ export function RevenueReport({ data, onRetry }: { data: HypeRevenue; onRetry: (
       figure: <ChapterTable n={n()} caption="Payments of the reserve yield" note="Change: from the payment before." columns={PAYMENT_COLUMNS.filter((column) => column.id !== "dates" && column.id !== "interval")} rows={paymentRows(r, nextPayment(r, reserveYield.readTo).late)} rowId={(row) => row.id} />,
     });
   }
+  const figures: HeadFigure[] = [];
+  if (month && windows.data) {
+    const read = INCOME_ORIGINS.flatMap((origin) => (month.byOrigin[origin] === null ? [] : [{ origin, usd: month.byOrigin[origin] }]));
+    const lacks = INCOME_ORIGINS.filter((origin) => month.byOrigin[origin] === null);
+    if (read.length > 0) {
+      figures.push({
+        id: "origins",
+        caption: "Protocol income over 30 days, by origin",
+        note: `${dayText(month.from)} to ${dayText(month.to)}. Hatched: estimated.${lacks.length > 0 ? ` Not read: ${lacks.map((origin) => ORIGIN_LABEL[origin]).join(", ")}.` : ""} Not what holders receive. ${sources.cite("statement", "Income by origin", windows)}`,
+        drawing: <BarRows heads={{ label: "Origin", value: "Dollars", more: "Share" }} rows={read.map(({ origin, usd }) => ({ id: origin, label: ORIGIN_LABEL[origin], parts: [{ value: usd, ...ORIGIN_INK[origin] }], value: usdText(usd), more: month.totalUsd > 0 ? shareText(usd / month.totalUsd) : "" }))} />,
+      });
+    }
+  }
   return (
-    <HypeReport page={data.page} tab="Revenue" chapters={chapters} sources={sources} onRetry={onRetry} deck="What the Hyperliquid protocol takes in, by origin, from the same readings as the Screen."
+    <HypeReport figures={figures} page={data.page} tab="Revenue" chapters={chapters} sources={sources} onRetry={onRetry} deck="What the Hyperliquid protocol takes in, by origin, from the same readings as the Screen."
       method={[
         "Measured income is counted or paid in dollars. Spot auctions paid in HYPE are valued at the close of their day.",
         "Estimated income is worked out: spot fees double the share the protocol keeps; HYPE paid for HIP-3 auctions and priority fees is valued at the close of its UTC day.",

@@ -5,7 +5,11 @@ import type { BuybackPace, BuybackWindow, HypeBuybacks } from "@/services/hype";
 import type { FoldColumn } from "../shared/FoldTable";
 import { countText, dayText, dayYearText, gapText, hypeText, plural, priceText, shareText, signedUsdText, stampText, usdText } from "../shared/format";
 import { ChapterTable, HypeReport, hypeSources, PAIR_COLUMNS, type HypeChapter } from "../shared/report";
-import { lowestDay } from "./model";
+import { TipFigure, TipLine, TipTitle } from "@/components/socle/RowTip";
+import { FundBars, FundLegend } from "../shared/fund";
+import type { HeadFigure } from "../shared/HeadFigures";
+import { LinesChart } from "../shared/LinesChart";
+import { buybackSlots, lowestDay } from "./model";
 import { SIZE_COLUMNS } from "./panels/ExecutionsPanel";
 
 const WINDOW_NAME: Record<string, string> = { "24h": "24 hours", "7d": "7 days", "30d": "30 days", all: "All days read" };
@@ -117,8 +121,48 @@ export function BuybacksReport({ data, onRetry }: { data: HypeBuybacks; onRetry:
       figure: <ChapterTable n={n()} caption={`Executions by size, ${dayText(w.from)} to ${dayText(w.to)}`} note={`${w.daysRead} of ${w.daysExpected} days read.`} columns={SIZE_COLUMNS} rows={w.sizeClasses} rowId={(row) => row.key} />,
     });
   }
+  const figures: HeadFigure[] = [];
+  const slots = days.data ? buybackSlots(days.data, null).slice(-30) : [];
+  if (slots.some((slot) => slot.read !== null)) {
+    const source = sources.cite("days", "Purchases per day", days);
+    const span = `${dayText(slots[0].day)} to ${dayText(slots[slots.length - 1].day)}`;
+    figures.push({
+      id: "days",
+      caption: `Bought by the Assistance Fund, by UTC day, ${span}`,
+      note: `Full days, in dollars. A bar cut at the top stands far above the others: its amount is written. ${source}`,
+      drawing: (
+        <>
+          <FundBars slots={slots} measure="usd" label={`Bought by the Assistance Fund per UTC day, ${span}`} height={160} />
+          <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] leading-5 text-text-secondary"><FundLegend slots={slots} /></div>
+        </>
+      ),
+    });
+    const paid = slots.map((slot) => (slot.read && slot.read.hype > 0 ? slot.read.usd / slot.read.hype : null));
+    if (paid.filter((value) => value !== null).length > 1) {
+      figures.push({
+        id: "paid",
+        caption: "Average price paid, on the same days",
+        note: `Dollars spent over HYPE bought. The scale does not start at zero. ${source}`,
+        drawing: (
+          <LinesChart
+            days={slots.map((slot) => slot.day)}
+            series={[{ id: "price", ink: "violet", values: paid }]}
+            label="Average price the fund paid per UTC day"
+            axisText={(v) => `$${v}`}
+            height={120}
+            tip={(i) => (
+              <>
+                <TipTitle>{dayYearText(slots[i].day)}</TipTitle>
+                <TipLine><TipFigure label="Average price" value={priceText(paid[i]) || "not read"} /></TipLine>
+              </>
+            )}
+          />
+        ),
+      });
+    }
+  }
   return (
-    <HypeReport page={data.page} tab="Buybacks" chapters={chapters} sources={sources} onRetry={onRetry} deck="What the Assistance Fund holds and buys, from the same readings as the Screen."
+    <HypeReport figures={figures} page={data.page} tab="Buybacks" chapters={chapters} sources={sources} onRetry={onRetry} deck="What the Assistance Fund holds and buys, from the same readings as the Screen."
       method={[
         "A day is a UTC day. The day in progress is in no average.",
         "The price paid is the dollars spent divided by the HYPE bought. The average entry is Hyperliquid's own figure.",
