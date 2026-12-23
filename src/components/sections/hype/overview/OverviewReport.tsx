@@ -1,0 +1,157 @@
+"use client";
+
+import { COINS, incomeWindow, priceRange } from "./model";
+import { PART_COLUMNS } from "./panels/SupplyPartsPanel";
+import { INCOME_ORIGINS, type HypeOverview } from "@/services/hype";
+import { changeText, countText, dayText, dayYearText, hypeText, plural, priceText, shareText, usdText } from "../shared/format";
+import { ORIGIN_INK, ORIGIN_LABEL } from "../shared/labels";
+import { Swatch } from "../shared/ink";
+import { RowName, type FoldColumn } from "../shared/FoldTable";
+import { ChapterTable, HypeReport, hypeSources, PAIR_COLUMNS, type HypeChapter, type PairRow } from "../shared/report";
+import { nextPaymentText } from "../shared/reserve";
+import { NoData } from "../../perpetuals/shared/checkup/NoData";
+
+const pairs = (n: number, caption: string, note: React.ReactNode, rows: readonly PairRow[]) => <ChapterTable n={n} caption={caption} note={note} columns={PAIR_COLUMNS} rows={rows} rowId={(row) => row.label} />;
+
+/** The Report of the Overview: the figures of the Screen, one chapter a block, each beside its table. */
+export function OverviewReport({ data, onRetry }: { data: HypeOverview; onRetry: () => void }) {
+  const sources = hypeSources();
+  const chapters: HypeChapter[] = [];
+  const { glance, price, supplyParts, income, fund, staking, holders, reserveYield } = data;
+  const n = () => chapters.length + 1;
+
+  if (glance.data) {
+    const g = glance.data;
+    const ref = sources.cite("glance", "Price, supply and spot volume", glance);
+    const closes = price.data;
+    const range = closes ? priceRange(closes, "90d") : null;
+    const rows: PairRow[] = [
+      { label: "Price", value: priceText(g.priceUsd) },
+      { label: "Change, 24 h", value: changeText(g.change24h) || <NoData reason="No price 24 hours ago" /> },
+      { label: "Market cap", value: usdText(g.marketCapUsd) },
+      { label: "Fully diluted value", value: usdText(g.fullyDilutedUsd) || <NoData reason="Maximum supply not read" /> },
+      { label: "Spot volume, 24 h", value: usdText(g.spotVolume24h.totalUsd) },
+      ...(closes ? [{ label: `Highest close, ${dayYearText(closes.highestClose.day)}`, value: priceText(closes.highestClose.usd) }] : []),
+      ...(range ? COINS.map((coin) => ({ label: `${coin.label}, 90 days to ${dayText(range.days[range.days.length - 1])}`, value: changeText(range.change[coin.id]) || <NoData reason="No close on the first or last day" /> })) : []),
+    ];
+    chapters.push({
+      id: "price",
+      subject: "Price",
+      title: `HYPE trades at ${priceText(g.priceUsd)}, a market cap of ${usdText(g.marketCapUsd)}`,
+      text: (
+        <>
+          At the time of the reading HYPE traded at {priceText(g.priceUsd)} on its USDC spot pair. Times the {hypeText(g.circulatingHype)} HYPE Hyperliquid counts as circulating, that is a market cap of {usdText(g.marketCapUsd)}.{" "}
+          {closes && <>The last full day, {dayText(closes.lastFullDay)}, closed at {priceText(closes.lastCloseUsd)}, {shareText(-closes.fromHighestClose)} under the highest daily close. </>}
+          {ref} {closes && sources.cite("price", "Daily closes", price)}
+        </>
+      ),
+      figure: pairs(n(), "Price and market", "HYPE/USDC spot. Changes over 90 days are between daily closes.", rows),
+    });
+  }
+  if (supplyParts.data) {
+    const s = supplyParts.data;
+    const part = (key: string) => s.parts.find((row) => row.key === key);
+    const circ = part("circulating");
+    const reserve = part("emissionsReserve");
+    chapters.push({
+      id: "supply",
+      subject: "Supply",
+      title: `${shareText(circ?.shareOfMax)} of the maximum supply circulates`,
+      text: <>Of a maximum of {hypeText(s.maxSupplyHype)} HYPE, {hypeText(circ?.hype)} circulates by Hyperliquid&apos;s own count and {hypeText(reserve?.hype)} sits in the emissions reserve. The Assistance Fund holds {hypeText(part("heldByAssistanceFund")?.hype)}, which is outside the circulating figure. {sources.cite("supply", "Parts of the supply", supplyParts)}</>,
+      figure: <ChapterTable n={n()} caption="Parts of the maximum supply" note="The parts add up to the maximum." columns={PART_COLUMNS} rows={s.parts} rowId={(row) => row.key} />,
+    });
+  }
+  if (income.data) {
+    const i = income.data;
+    const week = incomeWindow(i, "7d");
+    const month = incomeWindow(i, "30d");
+    if (month) {
+      const origins = INCOME_ORIGINS.map((origin) => ({ origin, week: week?.byOrigin[origin] ?? null, month: month.byOrigin[origin] }));
+      const columns: readonly FoldColumn<(typeof origins)[number]>[] = [
+        { id: "origin", header: "Origin", width: "minmax(0,1fr)", cell: (row) => <RowName mark={<Swatch ink={ORIGIN_INK[row.origin].ink} fill={ORIGIN_INK[row.origin].estimated ? "estimated" : "plain"} />}>{ORIGIN_LABEL[row.origin]}</RowName> },
+        { id: "week", header: "7 days", width: "auto", numeric: true, cell: (row) => (row.week === null ? <NoData reason="Not read" /> : usdText(row.week)) },
+        { id: "month", header: "30 days", width: "auto", numeric: true, phone: true, cell: (row) => (row.month === null ? <NoData reason="Not read" /> : usdText(row.month)) },
+      ];
+      chapters.push({
+        id: "income",
+        subject: "Protocol income",
+        title: `The protocol took in ${usdText(month.totalUsd)} in 30 days`,
+        text: (
+          <>
+            Over the 30 days to {dayText(i.lastDay)} the protocol income was {usdText(month.totalUsd)}, of which {usdText(month.measuredUsd)} measured and {usdText(month.estimatedUsd)} estimated.
+            {month.reserveUsd > 0 && <> Without the reserve payment of {usdText(month.reserveUsd)} it was {usdText(month.totalExcludingReserveUsd)}{month.perDayExcludingReserveUsd !== null && <>, or {usdText(month.perDayExcludingReserveUsd)} a day</>}.</>} This is what the protocol takes in, not what holders receive. {sources.cite("income", "Income by origin", income)}
+          </>
+        ),
+        figure: <ChapterTable n={n()} caption={`Income by origin, to ${dayText(i.lastDay)}`} note="Hatched: estimated." columns={columns} rows={origins} rowId={(row) => row.origin} />,
+      });
+    }
+  }
+  if (fund.data) {
+    const f = fund.data;
+    const b = f.buybacks;
+    chapters.push({
+      id: "fund",
+      subject: "Assistance Fund",
+      title: `The Assistance Fund holds ${hypeText(f.heldHype)} HYPE`,
+      text: (
+        <>
+          That is {shareText(f.shareOfMaxSupply)} of the maximum supply{f.valueUsd !== null && <>, worth {usdText(f.valueUsd)} at the price of the reading</>}.
+          {b && b.meanDayUsd !== null && <> Over the {plural(b.daysRead, "full day")} read between {dayText(b.from)} and {dayText(b.to)} it bought {usdText(b.meanDayUsd)} of HYPE a day on average.</>}
+          {b && b.missingDays.length > 0 && <> {plural(b.missingDays.length, "day")} of that window {b.missingDays.length === 1 ? "was" : "were"} not read and {b.missingDays.length === 1 ? "is" : "are"} in no average.</>} {sources.cite("fund", "Balance and purchases of the fund", fund)}
+        </>
+      ),
+      figure: pairs(n(), "The Assistance Fund", "Average entry: computed by Hyperliquid, not recomputed.", [
+        { label: "Held, HYPE", value: hypeText(f.heldHype) },
+        { label: "Of max supply", value: shareText(f.shareOfMaxSupply) || <NoData reason="Maximum supply not read" /> },
+        { label: "Value at the price", value: usdText(f.valueUsd) || <NoData reason="Price not read" /> },
+        ...(f.averageEntry ? [{ label: "Average entry", value: priceText(f.averageEntry.usd) }] : []),
+        ...(b ? [{ label: "Bought per day", value: usdText(b.meanDayUsd) || <NoData reason="No full day was read" /> }, { label: "Days read", value: `${b.daysRead} of ${b.daysExpected}` }] : []),
+      ]),
+    });
+  }
+  if (staking.data || holders.data) {
+    const s = staking.data;
+    const h = holders.data;
+    chapters.push({
+      id: "staking",
+      subject: s && h ? "Staking and holders" : s ? "Staking" : "Holders",
+      title: s ? `${shareText(s.shareOfTotalSupply)} of the total supply is staked` : `${countText(h?.holders)} addresses hold HYPE`,
+      text: (
+        <>
+          {s && <>{hypeText(s.stakedHype)} HYPE is staked with {s.validators.active} active validators; the five largest hold {shareText(s.top5ShareOfActiveStake)} of the active stake. {sources.cite("staking", "Validators", staking)} </>}
+          {h && <>{countText(h.holders)} addresses hold HYPE, spot plus staked. An address is not a person. {sources.cite("holders", "Holders", holders)}</>}
+        </>
+      ),
+      figure: pairs(n(), "Staking and holders", "Staked share: of the total supply. Reward: predicted by the validators.", [
+        ...(s ? [
+          { label: "Staked, HYPE", value: hypeText(s.stakedHype) },
+          { label: "Of total supply", value: shareText(s.shareOfTotalSupply) },
+          { label: "Active validators", value: `${s.validators.active} of ${s.validators.total}` },
+          { label: "Top 5, of active stake", value: shareText(s.top5ShareOfActiveStake) },
+          { label: "Reward a year, estimate", value: shareText(s.rewardYearEstimate) || <NoData reason="No validator gives a prediction" /> },
+        ] : []),
+        ...(h ? [{ label: "Addresses with HYPE", value: countText(h.holders) }] : []),
+      ]),
+    });
+  }
+  if (reserveYield.data) {
+    const r = reserveYield.data;
+    const last = r.payments.at(-1);
+    chapters.push({
+      id: "reserve",
+      subject: "Reserve yield",
+      title: last ? `The last reserve payment was ${usdText(last.usd)}, on ${dayYearText(last.day)}` : "No reserve payment was found",
+      text: <>The yield on USDC reserves has been paid to the protocol {r.payments.length} times, {usdText(r.paidInAllUsd)} in all, and {r.sentNextDay.count} of {r.sentNextDay.of} payments went to the Assistance Fund the next day. The next one is {nextPaymentText(r, reserveYield.readTo)}: the date is inferred from the past payments. {sources.cite("reserve", "Reserve yield", reserveYield)}</>,
+      figure: pairs(n(), "Payments of the reserve yield", "In dollars, on the day of the payment, UTC.", r.payments.map((p) => ({ label: dayYearText(p.day), value: usdText(p.usd) }))),
+    });
+  }
+  return (
+    <HypeReport page={data.page} tab="Overview" chapters={chapters} sources={sources} onRetry={onRetry} deck="Price, supply, income and buybacks of HYPE, from the same readings as the Screen."
+      method={[
+        "Shares of the supply are shares of the maximum supply, except the staked share, which is of the total supply.",
+        "Estimated income is worked out: spot fees double the share the protocol keeps, and amounts paid in HYPE for HIP-3 auctions and priority fees are valued at the close of their UTC day.",
+        "A day that was not read is left out of every average and named as such. It never counts as zero.",
+      ]}
+    />
+  );
+}
