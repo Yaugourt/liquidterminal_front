@@ -584,6 +584,13 @@ export function formatMarketPrice(price: number | null | undefined, opts: { fall
   return groupDigits(price, abs >= 1e4 ? 0 : abs >= 100 ? 2 : abs >= 1 ? 3 : 5);
 }
 
+/** An amount in dollars with a fixed number of decimals, `$12.34` or `$0.0100`: one fill's amount or fee. */
+export function formatUsdExact(n: number | null | undefined, decimals: number, opts: { fallback?: string } = {}): string {
+  const { fallback = '' } = opts;
+  if (n == null || !Number.isFinite(n)) return fallback;
+  return `${n < 0 ? '-' : ''}$${groupDigits(Math.abs(n), decimals)}`;
+}
+
 /** A count: an integer with thousands separators, `35,662`. */
 export function formatCount(n: number | null | undefined, opts: { fallback?: string } = {}): string {
   const { fallback = '' } = opts;
