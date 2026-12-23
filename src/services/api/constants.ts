@@ -135,6 +135,12 @@ export const ENDPOINTS = {
 
   // HIP-4 Overview tab (docs/DATA_BUDGET.md FR-181)
   HIP4_OVERVIEW: '/hip4/overview',
+
+  // Vaults section, one route per page (docs/DATA_BUDGET.md FR-218 to FR-221)
+  VAULTS_OVERVIEW: '/vaults/overview',
+  VAULTS_HLP: '/vaults/hlp',
+  VAULTS_USER_VAULTS: '/vaults/user-vaults',
+  VAULTS_VAULT: '/vaults/vault',
 } as const;
 
 // Helper functions pour construire les URLs complètes
