@@ -17,7 +17,7 @@ import { StatusLine } from "../../perpetuals/shared/checkup/StatusLine";
 import { useReadState } from "../../perpetuals/shared/read";
 import { ReportWaiting } from "../../perpetuals/shared/report-parts";
 import { useTopOnViewSwitch } from "../../perpetuals/shared/useTopOnViewSwitch";
-import { MissingLine } from "../deployers/lines";
+import { MissingLine } from "../shared/MissingLine";
 import { deployerScale, plural } from "../deployers/labels";
 import { closesText } from "../shared/labels";
 import { DeployerBar } from "./DeployerBar";

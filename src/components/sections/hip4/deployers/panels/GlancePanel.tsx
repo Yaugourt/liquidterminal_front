@@ -9,7 +9,7 @@ import { NoData } from "../../../perpetuals/shared/checkup/NoData";
 import { useIsPhone } from "../../../perpetuals/shared/checkup/PhoneFold";
 import { useBlockPanel } from "../../../perpetuals/shared/useBlockPanel";
 import { pctText } from "../../../hip3/shared/labels";
-import { THREE_BY_TWO } from "../cells";
+import { THREE_BY_TWO } from "../../shared/cells";
 import { collateralText, contractsText } from "../../shared/labels";
 import { hip4Door } from "../../shared/doors";
 import { plural, WHY } from "../labels";

@@ -15,7 +15,7 @@ import { useBlockPanel } from "../../../perpetuals/shared/useBlockPanel";
 import { fitColumns, type FitColumn } from "../../../hip3/shared/fitColumns";
 import { pctText } from "../../../hip3/shared/labels";
 import { deployerLabel, DeployerName } from "../../shared/DeployerName";
-import { Dash, WHOLE_IN_IMAGE } from "../cells";
+import { Dash, WHOLE_IN_IMAGE } from "../../shared/cells";
 import { plural, scaleNumber, WHY } from "../labels";
 import { scaleLines, scalesBlock, type ScaleLine } from "../model";
 import type { Hip4DeployersRead } from "../read";

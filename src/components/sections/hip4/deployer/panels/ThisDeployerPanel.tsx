@@ -9,7 +9,7 @@ import { NoData } from "../../../perpetuals/shared/checkup/NoData";
 import { useIsPhone } from "../../../perpetuals/shared/checkup/PhoneFold";
 import { useBlockPanel } from "../../../perpetuals/shared/useBlockPanel";
 import { pctText } from "../../../hip3/shared/labels";
-import { THREE_BY_TWO, Words } from "../../deployers/cells";
+import { THREE_BY_TWO, Words } from "../../shared/cells";
 import { deployerScale, plural, WHY } from "../../deployers/labels";
 import { deployerLabel } from "../../shared/DeployerName";
 import { hip4Door } from "../../shared/doors";
