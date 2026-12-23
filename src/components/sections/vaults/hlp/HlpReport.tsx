@@ -5,6 +5,8 @@ import { Return, Signed } from "../shared/bits";
 import { depositorColumns, listText, positionColumns, withdrawerColumns } from "../shared/columns";
 import { FoldTable } from "../shared/FoldTable";
 import { countText, plural, returnText, shareText, signedUsdText, usdText, WINDOW_WORDS } from "../shared/format";
+import { BarRows, type HeadFigure } from "../shared/HeadFigures";
+import { valueFigure } from "../shared/figures";
 import { historyRows, WINDOW_COLUMNS } from "../shared/history-rows";
 import { reasonText } from "../shared/labels";
 import { ledgerRows, LEDGER_COLUMNS } from "../shared/ledger-rows";
@@ -117,6 +119,43 @@ export function HlpReport({ data, onRetry }: { data: VaultsHlp; onRetry: () => v
       figure: <ChapterTable n={++table} caption="The ten largest rows of the list" note={sources.cite("depositors", "depositors of HLP", depositors)} columns={depositorColumns({ of: "HLP", readAt: depositors.readAt ?? 0 }).filter((column) => !["days", "entered", "lock"].includes(column.id))} rows={d.rows.slice(0, 10)} rowId={(row) => row.address} />,
     });
   }
+  const figures: HeadFigure[] = [];
+  if (composition.data && composition.data.earnUsd !== null && composition.data.otherInnerUsd !== null) {
+    const d = composition.data;
+    const own = d.rows.find((row) => row.kind === "own");
+    figures.push({
+      id: "split",
+      caption: "Where the value of HLP sits",
+      note: `HLP counted once. ${sources.cite("composition", "details of the inner vaults, and Earn", composition)}`,
+      drawing: (
+        <BarRows
+          max={d.valueUsd}
+          rows={[
+            { id: "earn", label: "Lent in Earn", parts: [{ value: d.earnUsd ?? 0, ink: "blue" }], value: usdText(d.earnUsd), more: shareText(d.earnShare) },
+            { id: "inner", label: "Other inner vaults", parts: [{ value: d.otherInnerUsd ?? 0, ink: "indigo" }], value: usdText(d.otherInnerUsd), more: shareText(d.otherInnerShare) },
+            ...(own ? [{ id: "own", label: "HLP's own account", parts: [{ value: own.valueUsd, ink: "violet" as const }], value: usdText(own.valueUsd), more: shareText(own.shareOfHlp) }] : []),
+          ]}
+        />
+      ),
+    });
+  }
+  if (history.data) figures.push(...valueFigure("HLP", history.data, sources.cite("history", "series of HLP", history), 150));
+  if (week && week.deposits + week.withdrawals > 0) {
+    figures.push({
+      id: "ledger",
+      caption: "Deposits and withdrawals of HLP over 7 days",
+      note: `Read event by event. ${sources.cite("flows", "ledger of HLP", flows)}`,
+      drawing: (
+        <BarRows
+          heads={{ label: "Ledger", value: "Dollars", more: "Events" }}
+          rows={[
+            { id: "in", label: "Deposits", parts: [{ value: week.depositedUsd, ink: "blue" }], value: usdText(week.depositedUsd), more: countText(week.deposits) },
+            { id: "out", label: "Withdrawals", parts: [{ value: week.withdrawnUsd, ink: "indigo" }], value: usdText(week.withdrawnUsd), more: countText(week.withdrawals) },
+          ]}
+        />
+      ),
+    });
+  }
   return (
     <VaultsReport
       page={data.page}
@@ -128,6 +167,7 @@ export function HlpReport({ data, onRetry }: { data: VaultsHlp; onRetry: () => v
         "HLP is a parent vault that contains its inner vaults: it is counted once. Its value includes deposits and withdrawals and is never shown as a performance. The net flow is read event by event in the ledger, with only the rows about HLP itself. The return is time weighted over the points of Hyperliquid, deposits left out, for a named window, never annualised.",
         "The points of a series are not evenly spaced: an event between two points is invisible. The names of the inner vaults are the ones on-chain; the documentation does not say what each does. Not shown: the number of depositors, who made a deposit, the rate of the lending in Earn, and any yearly rate.",
       ]}
+      figures={figures}
       onRetry={onRetry}
     />
   );

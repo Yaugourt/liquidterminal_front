@@ -3,6 +3,8 @@
 import type { ValueHistory, VaultsOverview } from "@/services/vaults";
 import { FoldTable } from "../shared/FoldTable";
 import { countText, plural, returnText, shareText, signedUsdText, usdText, WINDOW_WORDS } from "../shared/format";
+import { BarRows, type HeadFigure } from "../shared/HeadFigures";
+import { valueFigure } from "../shared/figures";
 import { historyRows, WINDOW_COLUMNS } from "../shared/history-rows";
 import { moveColumns } from "../shared/MoveList";
 import { ChapterTable, PAIR_COLUMNS, VaultsReport, vaultsSources, type VaultsChapter } from "../shared/report";
@@ -149,6 +151,25 @@ export function OverviewReport({ data, onRetry }: { data: VaultsOverview; onRetr
       ),
     });
   }
+  const figures: HeadFigure[] = [];
+  if (glance.data) {
+    const d = glance.data;
+    figures.push({
+      id: "split",
+      caption: `Where the ${usdText(d.totalUsd)} of vaults sits`,
+      note: `HLP counted once, its ${plural(d.hlp.innerVaults, "inner vault")} included. Closed vaults are not counted. ${sources.cite("glance", "public list of vaults", glance)}`,
+      drawing: (
+        <BarRows
+          max={d.totalUsd}
+          rows={[
+            { id: "hlp", label: "HLP", parts: [{ value: d.hlp.usd, ink: "blue" }], value: usdText(d.hlp.usd), more: shareText(d.hlp.share) },
+            { id: "user", label: "Open user vaults", parts: [{ value: d.userVaults.usd, ink: "indigo" }], value: usdText(d.userVaults.usd), more: d.totalUsd > 0 ? shareText(d.userVaults.usd / d.totalUsd) : "" },
+          ]}
+        />
+      ),
+    });
+  }
+  if (hlp.data) figures.push(...valueFigure("HLP", hlp.data, sources.cite("hlp", "series and ledger of HLP", hlp), 240));
   return (
     <VaultsReport
       page={data.page}
@@ -160,6 +181,7 @@ export function OverviewReport({ data, onRetry }: { data: VaultsOverview; onRetr
         "HLP is a parent vault that contains its inner vaults: it is counted once. The value of a vault includes its deposits and withdrawals and is never shown as a performance. The net flow of HLP is read event by event in its ledger; the net flow of a user vault is the change of value of the window minus its gain. The return is time weighted over the points of Hyperliquid, deposits left out, for a named window, never annualised.",
         "The points of a series are not evenly spaced: an event between two points is invisible. A vault is identified by its address; its name is the one its leader gave. Not shown: the number of depositors, the total value of vaults over time, the flows of the vaults not read, and any yearly rate.",
       ]}
+      figures={figures}
       onRetry={onRetry}
     />
   );

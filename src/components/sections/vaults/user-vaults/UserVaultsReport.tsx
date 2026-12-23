@@ -4,6 +4,8 @@ import type { VaultsUserVaults } from "@/services/vaults";
 import { setScope } from "../overview/labels";
 import { countText, daysText, plural, shareText, signedUsdText, usdText } from "../shared/format";
 import { ChapterTable, PAIR_COLUMNS, VaultsReport, vaultsSources, type VaultsChapter } from "../shared/report";
+import { BarRows, type HeadFigure } from "../shared/HeadFigures";
+import { AGE_LABEL } from "./labels";
 import { ageColumns, gainColumns, leaderColumns, leaderShareColumns } from "./columns";
 
 export function UserVaultsReport({ data, onRetry }: { data: VaultsUserVaults; onRetry: () => void }) {
@@ -110,6 +112,25 @@ export function UserVaultsReport({ data, onRetry }: { data: VaultsUserVaults; on
       figure: <ChapterTable n={++table} caption="The leader addresses with the largest value across several vaults" note={sources.cite("list", "public list of vaults", leaders)} columns={leaderColumns({})} rows={d.rows} rowId={(row) => row.leader} />,
     });
   }
+  const figures: HeadFigure[] = [];
+  if (ages.data) {
+    figures.push({
+      id: "ages",
+      caption: "Where the value of open user vaults sits, by age",
+      note: `${glance.data ? `Open user vaults, ${countText(glance.data.open)} in all. ` : ""}${sources.cite("list", "public list of vaults", ages)}`,
+      drawing: <BarRows heads={{ label: "Age of a vault", value: "Total value", more: "Vaults" }} rows={ages.data.classes.map((row) => ({ id: row.key, label: AGE_LABEL[row.key], parts: [{ value: row.usd, ink: "blue" }], value: usdText(row.usd), more: countText(row.vaults) }))} />,
+    });
+  }
+  if (glance.data) {
+    const d = glance.data;
+    const top = (id: string, label: string, part: typeof d.topTen) => ({ id, label, parts: [{ value: part.usd, ink: "indigo" as const }], value: usdText(part.usd), more: shareText(part.share) });
+    figures.push({
+      id: "top",
+      caption: `What the largest vaults hold of the ${usdText(d.usd)}`,
+      note: `The full width is the value of all open user vaults. ${sources.cite("list", "public list of vaults", glance)}`,
+      drawing: <BarRows max={d.usd} heads={{ label: "Vaults", value: "Value", more: "Share" }} rows={[top("10", "10 largest", d.topTen), top("50", "50 largest", d.topFifty), top("100", "100 largest", d.topHundred)]} />,
+    });
+  }
   return (
     <VaultsReport
       page={data.page}
@@ -121,6 +142,7 @@ export function UserVaultsReport({ data, onRetry }: { data: VaultsUserVaults; on
         "The list of all vaults gives the value, the age and the gain of every open vault. The return, the net flow and the leader share are read one vault at a time, for the open vaults worth $100K or more. The value of a vault includes its deposits and withdrawals and is never shown as a performance. The net flow of a window is the change of value minus the gain; the return is time weighted over the points of Hyperliquid, deposits left out, for a named window.",
         "HLP and its inner vaults are not user vaults. Closed vaults are not counted. The full list, with its search and its filters, is on the Screen view. Not shown: the number of depositors, the return and the net flow of the vaults not read, and any yearly rate.",
       ]}
+      figures={figures}
       onRetry={onRetry}
     />
   );

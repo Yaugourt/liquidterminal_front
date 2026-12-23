@@ -5,6 +5,8 @@ import { Return, Signed } from "../shared/bits";
 import { depositorColumns, listText, positionColumns, withdrawerColumns } from "../shared/columns";
 import { FoldTable } from "../shared/FoldTable";
 import { countText, dayYearText, plural, returnText, shareText, signedUsdText, usdText } from "../shared/format";
+import { BarRows, type HeadFigure } from "../shared/HeadFigures";
+import { valueFigure } from "../shared/figures";
 import { historyRows, WINDOW_COLUMNS } from "../shared/history-rows";
 import { ledgerRows, LEDGER_COLUMNS } from "../shared/ledger-rows";
 import { reasonText } from "../shared/labels";
@@ -126,6 +128,19 @@ export function VaultReport({ data, onRetry }: { data: VaultDetails; onRetry: ()
       figure: <ChapterTable n={++table} caption={d.rows.length > 10 ? "The ten largest rows of the list" : "The depositors"} note={sources.cite("vault", "details of the vault", depositors)} columns={depositorColumns({ of: "vault", readAt: depositors.readAt ?? 0 }).filter((column) => !["days", "entered", "lock"].includes(column.id))} rows={d.rows.slice(0, 10)} rowId={(row) => row.address} />,
     });
   }
+  const figures: HeadFigure[] = [];
+  const moved = history.data?.windows.month ?? null;
+  if (history.data && moved && Math.max(Math.abs(moved.changeUsd), Math.abs(moved.gainUsd)) >= 1) {
+    const source = sources.cite("vault", "details of the vault", history);
+    const row = (id: string, label: string, usd: number, ink: "indigo" | "blue" | "white") => ({ id, label, parts: [{ value: usd, ink }], value: signedUsdText(usd) });
+    figures.push({
+      id: "moved",
+      caption: `${moved.netFlowUsd === null ? "Gain" : "Net flow and gain"} of the vault over 30 days`,
+      note: `Bar lengths are absolute amounts, the sign is in the figure. ${source}`,
+      drawing: <BarRows heads={{ label: "Measure", value: "Dollars" }} rows={[...(moved.netFlowUsd === null ? [] : [row("flow", "Net flow", moved.netFlowUsd, "indigo")]), row("gain", "Gain", moved.gainUsd, "blue"), row("change", "Change of value", moved.changeUsd, "white")]} />,
+    });
+    figures.push(...valueFigure("the vault", history.data, source));
+  }
   return (
     <VaultsReport
       page={data.page}
@@ -137,6 +152,7 @@ export function VaultReport({ data, onRetry }: { data: VaultDetails; onRetry: ()
         "The value of a vault includes its deposits and withdrawals and is never shown as a performance. The net flow of a window is the change of value minus the gain; the deposits and withdrawals are read event by event in the ledger. The return is time weighted over the points of Hyperliquid, deposits left out, for a named window, never annualised.",
         "The points are not evenly spaced: an event between two points is invisible. A vault is identified by its address; its name and its description are its leader's words and nothing in them was checked.",
       ]}
+      figures={figures}
       onRetry={onRetry}
     />
   );
