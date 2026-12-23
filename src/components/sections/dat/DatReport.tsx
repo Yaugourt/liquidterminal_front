@@ -1,0 +1,145 @@
+"use client";
+
+import type { ReactNode } from "react";
+import { PageSection } from "@/components/common";
+import { RankBar } from "@/components/socle/RankBar";
+import { ReportChapter, ReportSheet } from "@/components/socle/ReportSheet";
+import { formatReadTime } from "@/lib/formatters/dateFormatting";
+import type { DatOverview } from "@/services/dat";
+import { createSourceList, ReportFigure } from "../perpetuals/shared/report-parts";
+import { latestRows, statementRows, type StatementRow } from "./bits";
+import { Quote, REPORT_CHANGE_COLUMNS, REPORT_COST_COLUMNS, REPORT_LATEST_COLUMNS, REPORT_MARKET_COLUMNS } from "./columns";
+import { FoldTable, type FoldColumn } from "./FoldTable";
+import { amountText, costEachText, dayText, daySpanText, priceText, shareText, supplyText, usdText } from "./format";
+import { mixText } from "./panels";
+
+interface Chapter {
+  id: string;
+  subject: string;
+  title: string;
+  text: string;
+  figure: ReactNode;
+}
+
+const STAR = "* The day is not printed beside the figure: it comes from a footnote, from another line of the table, or from the release.";
+
+/** Every sentence with its place and its document: prose, so a list and not a table. */
+function Sentences({ rows }: { rows: readonly StatementRow[] }) {
+  return (
+    <ol className="text-[14px] leading-5">
+      {rows.map((row) => (
+        <li key={row.id} className="border-t border-border-subtle py-2.5 first:border-t-0 first:pt-0">
+          <span className="block text-[13px] text-text-secondary">{`${row.company.ticker}, as of ${dayText(row.asOf)}`}</span>
+          <span className="block"><Quote row={row} /></span>
+          <span className="block text-[13px] text-text-secondary">
+            {`${row.place}, in `}
+            <a href={row.document.url} target="_blank" rel="noopener noreferrer" className="focus-ring underline underline-offset-2 hover:text-text-primary">{row.document.title}</a>
+          </span>
+          {row.note && <span className="block text-[13px] text-text-secondary">{`Note: ${row.note}`}</span>}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+export function DatReport({ data }: { data: DatOverview }) {
+  const rows = statementRows(data);
+  const latest = latestRows(rows);
+  const { sum, market } = data;
+  const sources = createSourceList();
+  const documents = () => `Source ${sources.cite("documents", `Public documents of the companies, entered by hand by Liquid Terminal, last checked ${dayText(data.checkedOn)}. Each one is linked in the last chapter.`)}.`;
+  let n = 0;
+  const table = (caption: string, columns: readonly FoldColumn<StatementRow>[], shown: readonly StatementRow[], note: string) => (
+    <ReportFigure label={`Table ${++n}`} caption={caption} note={note}>
+      <FoldTable caption={caption} columns={columns} rows={shown} rowId={(row) => row.id} rowHeight={38} />
+    </ReportFigure>
+  );
+
+  // The company with the most dated figures, one bar a day: bars, not a line, since no document says what it held in between.
+  const daysOf = (id: string) => rows.filter((row) => row.companyId === id && row.change.kind !== "sameDay");
+  const longest = data.companies.map(({ id }) => daysOf(id)).reduce((best, one) => (one.length > best.length ? one : best));
+  const figure = (
+    <ReportFigure label="Figure 1" caption={`HYPE declared by ${longest[0].company.name}, at each day it gives`} note={`Bars from zero. ${documents()}`}>
+      <RankBar
+        caption={`HYPE declared by ${longest[0].company.name}`}
+        head={["As of", "", "HYPE"]}
+        rows={[...longest].reverse().map((row) => ({ id: row.id, label: dayText(row.asOf), segments: [{ value: row.hype, tone: "hip3" as const }], value: amountText(row) }))}
+      />
+    </ReportFigure>
+  );
+
+  const chapters: Chapter[] = [
+    {
+      id: "declared",
+      subject: "What is declared",
+      title: `${sum.companies} companies declare ${amountText(sum)} HYPE in their latest documents, dated ${daySpanText(sum.from, sum.to)}.`,
+      text: `This is the sum of the latest statement of each company. ${mixText(data)}`,
+      figure: table("The latest statement of each company", REPORT_LATEST_COLUMNS, latest, `"about": rounded or approximate in the document. ${STAR} ${documents()}`),
+    },
+  ];
+  if (market.data && market.readAt !== null) {
+    const { priceUsd, circulating, total } = market.data;
+    const cite = `Source ${sources.cite("market", `Hyperliquid, HYPE/USDC spot mark price and HYPE supply, read ${formatReadTime(market.readAt, "stamp")}.`)}.`;
+    chapters.push({
+      id: "supply",
+      subject: "Against the supply",
+      title: `That is an estimated ${shareText(sum.shareOfCirculating)} of the circulating supply and ${usdText(sum.valueUsd)} at ${priceText(priceUsd)}.`,
+      text: `The estimates put figures of past days against the supply and the price read now: ${supplyText(circulating)} HYPE in circulation, ${supplyText(total)} in all. Of the total supply, the sum is ${shareText(sum.shareOfTotal)}. A statement does not move with the price; its value does.`,
+      figure: table("Declared HYPE against the supply, and its value", REPORT_MARKET_COLUMNS, latest, `Estimates. ${cite}`),
+    });
+  }
+  const moved = rows.flatMap(({ change }) => (change.kind === "changed" ? [change.hype] : []));
+  const [up, down, same] = [moved.filter((hype) => hype > 0).length, moved.filter((hype) => hype < 0).length, moved.filter((hype) => hype === 0).length];
+  chapters.push({
+    id: "changes",
+    subject: "What changed",
+    title: `Of ${moved.length} statements that follow another, ${up} give more HYPE, ${down} less and ${same} the same figure.`,
+    text: `${rows.length} statements are listed, from ${dayText(rows[rows.length - 1].asOf)} to ${dayText(rows[0].asOf)}. A change is a figure minus the one of the previous day listed for the same company. It is computed to the unit only when both figures are exact; otherwise it is rounded and marked "about".`,
+    figure: table("Every statement, the newest first", REPORT_CHANGE_COLUMNS, rows, `Same day: another document gives the figure kept for that day. ${STAR} ${documents()}`),
+  });
+  const costs = rows.filter((row) => row.cost !== null);
+  const latestCosts = latest.flatMap((row) => (row.cost?.perHypeUsd ? [`${costEachText(row.cost.perHypeUsd)} a HYPE`] : []));
+  if (costs.length > 0) {
+    chapters.push({
+      id: "cost",
+      subject: "Published cost",
+      title: latestCosts.length > 0 ? `${latestCosts.length} of ${sum.companies} companies publish a cost with their latest figure: ${latestCosts.join(" and ")}.` : "No company publishes a cost with its latest figure.",
+      text: "The cost is the one the company gives in the same document, for the whole amount. It is never recalculated here.",
+      figure: table("Statements that come with a cost", REPORT_COST_COLUMNS, costs, documents()),
+    });
+  }
+  chapters.push({
+    id: "sentences",
+    subject: "The sentences",
+    title: "Every figure is carried by a sentence or a table line of its document.",
+    text: "Each comes with its place and a link to the document, so that it can be checked there. A table line is written on one line.",
+    figure: <Sentences rows={rows} />,
+  });
+
+  return (
+    <PageSection className="space-y-0">
+      <ReportSheet
+        kicker="DAT"
+        title={chapters[0].title}
+        deck="What public companies say, in a document, that they hold in HYPE: as of which day, at which published cost, and what changed between two statements."
+        readAt={new Date(market.readAt ?? Date.parse(data.checkedOn))}
+        readLine={`Table checked ${dayText(data.checkedOn)}, ${market.readAt === null ? "price not read" : `price read ${formatReadTime(market.readAt, "stamp")}`}`}
+        findings={chapters.map((c) => ({ id: `report-${c.id}`, text: c.title }))}
+        figure={figure}
+        sources={sources.list()}
+      >
+        {chapters.map((c, i) => (
+          <ReportChapter key={c.id} id={`report-${c.id}`} n={i + 1} subject={c.subject} title={c.title} figure={c.figure}>
+            <p>{c.text}</p>
+          </ReportChapter>
+        ))}
+        <section aria-label="Method" className="mt-10 border-t-2 border-text-primary pt-5">
+          <h3 className="mb-1 text-[15px] font-semibold leading-6">Method</h3>
+          <p className="max-w-[72ch] text-[14px] leading-[22px] text-text-secondary">
+            The table is kept by hand: a row is entered when a public document says the company holds the amount. Announced purchases, financings and programmes are not counted. The latest statement of a company is the one of the newest day, then of the newest document. Liquid staking tokens are counted as the company counts them. No wallet is compared: the documents read give no address.
+          </p>
+        </section>
+      </ReportSheet>
+    </PageSection>
+  );
+}
