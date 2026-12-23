@@ -80,7 +80,7 @@ export function buildSpotReport(data: SpotOverview): SpotReportModel {
       part: "Where",
       subject: "Volume by token",
       title: `${top.token.name} carries ${top.share === null ? formatUsdFigure(top.volume24h) : pctText(top.share)} of the spot volume${tokens.share === null ? "." : `; the ${formatCount(tokens.rows.length)} largest tokens make ${pctText(tokens.share)}.`}`,
-      text: `All the pairs of a token are summed. A market cap is shown only where it is verified: ${formatCount(tokens.verifiedCaps)} of these ${formatCount(tokens.rows.length)} tokens have one, and the note gives the reason for each of the others.`,
+      text: `All the pairs of a token are summed. A market cap is shown only where it is verified: ${formatCount(tokens.verifiedCaps)} of these ${formatCount(tokens.rows.length)} tokens ${tokens.verifiedCaps === 1 ? "has" : "have"} one, and the note gives the reason for each of the others.`,
     });
   }
 
