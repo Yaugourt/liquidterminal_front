@@ -101,7 +101,7 @@ export function buildSpotReport(data: SpotOverview): SpotReportModel {
     chapters.push({
       id: "bridged",
       subject: "Bridged assets",
-      title: `${floor ? "At least " : ""}${bridged.share === null ? formatUsdFigure(bridged.volume24h) : pctText(bridged.share)} of the volume is on bridged assets, whose declared supply is not their circulating supply.`,
+      title: `${floor ? "At least " : ""}${bridged.share === null ? formatUsdFigure(bridged.volume24h) : pctText(bridged.share)} of the volume is on bridged assets, whose declared supply is that of the asset they mirror.`,
       text: `${floor ? "At least " : ""}${formatCount(bridged.tokens)} tokens are deployed by one of ${formatCount(bridged.knownDeployers)} known bridge deployers, and ${formatCount(bridged.activeTokens)} of them traded.`,
     });
   }
