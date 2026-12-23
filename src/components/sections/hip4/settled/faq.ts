@@ -12,5 +12,5 @@ export const HIP4_SETTLED_FAQ: readonly FaqEntry[] = [
   { q: "What is the closing time?", a: "The one the market's own description writes: a time, an expiry, or a scheduled start or decision. A deadline to settle is not a closing time, and a market that writes none shows none." },
   { q: "Why is there no settlement price on some results?", a: "The source gives a price with a result settled against one. With the others it gives no detail, and none is guessed." },
   { q: "Why is a deployer sometimes not known?", a: "Nothing says who ran a market that was never seen listed. Such a result is counted apart, not as the protocol's." },
-  { q: "Where do the figures come from?", a: "The open markets, the departures and the results of the markets seen leaving come from Hyperliquid. The older history of the recurring markets, the instants given to the second and their settlement prices come from HypeDexer, a data indexer." },
+  { q: "Where do the figures come from?", a: "The open markets, the departures and the results of the markets seen leaving come from Hyperliquid. The older history of the recurring markets, the instants given to the second and their settlement prices come from HypeDexer, a data indexer. Where HypeDexer holds several records of one result, the instant shown is that of the last one." },
 ];

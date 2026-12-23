@@ -92,7 +92,7 @@ export function buildHip4SettledReport(answer: Hip4Settled): Hip4SettledReportMo
     chapters,
     method: [
       "A result is what Hyperliquid settled an outcome to: Yes, No or a fraction, never the price of a trade. A question gives one result per named outcome, and its unnamed fallback none.",
-      "An instant written to the second is HypeDexer's. An instant written “by” a minute is only detected: the market was seen gone from Hyperliquid's list and may have settled earlier.",
+      "An instant written to the second is HypeDexer's, from the last record it holds of the result. An instant written “by” a minute is only detected: the market was seen gone from Hyperliquid's list and may have settled earlier.",
       "A delay runs from the closing time written in the market's description to an instant given to the second.",
       [history ? `${history.title}: ${history.text}` : "", ...coverageNotes(glance, readAt).map((note) => `${note}.`)].filter(Boolean).join(" "),
     ].filter(Boolean),
