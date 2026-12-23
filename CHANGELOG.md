@@ -12,6 +12,10 @@ How to use it: every pull request whose change is visible to a user adds one lin
 
 - The data provider's name is written the same way on every screen: HypeDexer.
 
+### Fixed
+
+- The spot table shows a dash, not $0, for a token whose market cap or supply is not known.
+
 ## 2026-11-17
 
 ### Security
