@@ -38,7 +38,8 @@ export function Hip3ControlCard({
 }: {
   venue: PerpDex | null;
   oracleUpdater: string | null;
-  collateral: string;
+  /** The collateral token, or null when it is not USDC (left unnamed). */
+  collateral: string | null;
   liveCount: number;
   totalCount: number;
 }) {
@@ -72,7 +73,11 @@ export function Hip3ControlCard({
             <span className="mono">
               {oracleUpdater ? truncateAddress(oracleUpdater) : "not published"}
             </span>
-            {" · "}collateral <span className="mono">{collateral}</span>
+            {collateral && (
+              <>
+                {" · "}collateral <span className="mono">{collateral}</span>
+              </>
+            )}
           </span>
         </>
       }

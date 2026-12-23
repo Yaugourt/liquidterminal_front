@@ -30,7 +30,6 @@ const RANGE_MS: Record<Exclude<StableRange, "all">, number> = {
 const STABLE_BAR: Record<string, string> = {
   USDC: "bg-brand",
   USDT0: "bg-success",
-  USDH: "bg-gold",
   USDE: "bg-border-strong",
 };
 
@@ -81,11 +80,11 @@ export function SpotMarketShape({
       },
       {
         id: "others",
-        name: "USDT0 + USDH + USDE",
+        name: "USDT0 + USDE",
         color: chartPalette.gold,
         axis: "right",
         formatValue: (v) => compactUsd(v),
-        data: pts.map((p) => ({ time: p.time, value: p.USDT0 + p.USDH + p.USDE })),
+        data: pts.map((p) => ({ time: p.time, value: p.USDT0 + p.USDE })),
       },
     ];
   }, [stables.supplyByCoinChart, range, now]);

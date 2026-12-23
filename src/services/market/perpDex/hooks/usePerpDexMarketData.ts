@@ -128,7 +128,7 @@ export function usePerpDexMarketData() {
           isDelisted: meta.isDelisted ?? false,
           growthMode: meta.growthMode,
           lastGrowthModeChangeTime: meta.lastGrowthModeChangeTime,
-          collateralToken: meta.collateralToken, // USDC or USDH
+          collateralToken: meta.collateralToken, // USDC, or null for another token
           // Market data from WebSocket
           markPx: marketAsset?.markPx,
           midPx: marketAsset?.midPx ?? undefined,
