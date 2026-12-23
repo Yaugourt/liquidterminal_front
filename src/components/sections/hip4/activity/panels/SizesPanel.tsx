@@ -73,7 +73,7 @@ export function SizesPanel({ read }: { read: Hip4ActivityRead }) {
       figures={
         data && data.fills > 0 && (
           <Figures>
-            <Figure label="Fills counted" value={formatCount(data.fills)} sub={covered ?? "over 24 hours"} />
+            <Figure label="Fills counted" value={formatCount(data.fills)} sub="lines received" />
             <Figure label="Average fill, USDC" size="sm" value={formatUsdExact(data.notionalUsdc / data.fills, 2)} sub="notional over fills" />
             <Figure label="Notional counted" size="sm" value={formatUsdFigure(data.notionalUsdc)} sub="USDC, both sides" />
           </Figures>
