@@ -1,0 +1,887 @@
+{
+  "scenario": "The stream missed 20 seconds, then came back.",
+  "request": {
+    "method": "GET",
+    "path": "/hip4/activity",
+    "headers": {}
+  },
+  "clockMs": 1796676340000,
+  "response": {
+    "status": 200,
+    "headers": {
+      "etag": "W/\"hip4-activity-881d0719e51646c6\"",
+      "cache-control": "no-cache",
+      "content-type": "application/json; charset=utf-8"
+    },
+    "body": {
+      "success": true,
+      "data": {
+        "asOf": {
+          "marketsAt": 1796676340000,
+          "contextsAt": 1796676338000,
+          "templatesAt": 1796676340000
+        },
+        "glance": {
+          "status": "ok",
+          "readAt": 1796676310000,
+          "source": [
+            "hypedexer"
+          ],
+          "reasons": [],
+          "data": {
+            "day": {
+              "fills": 1099416,
+              "buyNotionalUsdc": 9742367.89717001,
+              "feesUsdc": 6649.580701830009,
+              "users": 1953,
+              "at": 1796515200000
+            },
+            "window": {
+              "from": 1794009600000,
+              "to": 1796515200000,
+              "days": 30
+            },
+            "sums": {
+              "fills": 22382904,
+              "buyNotionalUsdc": 298035124.02120006,
+              "feesUsdc": 207745.8347710101
+            },
+            "peak": {
+              "fills": {
+                "at": 1796342400000,
+                "value": 1561148
+              },
+              "buyNotionalUsdc": {
+                "at": 1794614400000,
+                "value": 16360365.708089981
+              },
+              "feesUsdc": {
+                "at": 1794614400000,
+                "value": 12623.438875300028
+              }
+            },
+            "users": {
+              "highest": {
+                "at": 1795651200000,
+                "value": 2047
+              },
+              "lowest": {
+                "at": 1794355200000,
+                "value": 1837
+              }
+            }
+          }
+        },
+        "where": {
+          "status": "ok",
+          "readAt": 1796676338000,
+          "source": [
+            "hyperliquid"
+          ],
+          "reasons": [],
+          "data": {
+            "marketsOpen": 208,
+            "marketsTraded": 91,
+            "contracts24h": 19446783,
+            "byCategory": [
+              {
+                "category": "sports",
+                "marketsOpen": 42,
+                "marketsTraded": 40,
+                "contracts24h": 18968491,
+                "shareOfContracts": 0.9754050837097323
+              },
+              {
+                "category": "price",
+                "marketsOpen": 160,
+                "marketsTraded": 45,
+                "contracts24h": 335974,
+                "shareOfContracts": 0.0172765850269425
+              },
+              {
+                "category": "recurring",
+                "marketsOpen": 5,
+                "marketsTraded": 5,
+                "contracts24h": 104097,
+                "shareOfContracts": 0.005352916212414156
+              },
+              {
+                "category": "economy",
+                "marketsOpen": 1,
+                "marketsTraded": 1,
+                "contracts24h": 38221,
+                "shareOfContracts": 0.0019654150509109914
+              }
+            ],
+            "byDeployer": [
+              {
+                "deployer": "out",
+                "inRegistry": true,
+                "feeScale": {
+                  "min": 1,
+                  "max": 1,
+                  "atOne": 192,
+                  "absent": 3
+                },
+                "marketsOpen": 79,
+                "marketsTraded": 74,
+                "contracts24h": 19341277,
+                "shareOfContracts": 0.9945746296443992
+              },
+              {
+                "deployer": "protocol",
+                "inRegistry": false,
+                "feeScale": {
+                  "min": null,
+                  "max": null,
+                  "atOne": 0,
+                  "absent": 8
+                },
+                "marketsOpen": 5,
+                "marketsTraded": 5,
+                "contracts24h": 104097,
+                "shareOfContracts": 0.005352916212414156
+              },
+              {
+                "deployer": "skew",
+                "inRegistry": true,
+                "feeScale": {
+                  "min": 1,
+                  "max": 1,
+                  "atOne": 113,
+                  "absent": 0
+                },
+                "marketsOpen": 113,
+                "marketsTraded": 10,
+                "contracts24h": 1028,
+                "shareOfContracts": 0.00005286221376563928
+              },
+              {
+                "deployer": "fox",
+                "inRegistry": true,
+                "feeScale": {
+                  "min": null,
+                  "max": null,
+                  "atOne": 0,
+                  "absent": 11
+                },
+                "marketsOpen": 11,
+                "marketsTraded": 2,
+                "contracts24h": 381,
+                "shareOfContracts": 0.00001959192942092273
+              },
+              {
+                "deployer": "txyz",
+                "inRegistry": true,
+                "feeScale": null,
+                "marketsOpen": 0,
+                "marketsTraded": 0,
+                "contracts24h": 0,
+                "shareOfContracts": 0
+              }
+            ]
+          }
+        },
+        "mostTraded": {
+          "status": "ok",
+          "readAt": 1796676338000,
+          "source": [
+            "hyperliquid"
+          ],
+          "reasons": [],
+          "data": {
+            "rows": [
+              {
+                "kind": "question",
+                "id": 200,
+                "title": "2027 USA National Football League (NFL) winner",
+                "category": "sports",
+                "deployer": "out",
+                "outcomeCount": 7,
+                "contracts24h": 2795880,
+                "collateralUsdc": 51282,
+                "closesAt": null,
+                "closesKey": null,
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "outcomeId": 1488,
+                  "outcomeName": "Buffalo Bills",
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                },
+                "shareOfContracts": 0.143770823174198,
+                "cumulativeShare": 0.143770823174198
+              },
+              {
+                "kind": "question",
+                "id": 199,
+                "title": "2026/2027 UEFA Champions League winner",
+                "category": "sports",
+                "deployer": "out",
+                "outcomeCount": 7,
+                "contracts24h": 2721801,
+                "collateralUsdc": 115809,
+                "closesAt": null,
+                "closesKey": null,
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "outcomeId": 1485,
+                  "outcomeName": "Paris Saint-Germain",
+                  "value": 0.17202,
+                  "kind": "last",
+                  "at": 1796676301191,
+                  "complement": false,
+                  "reason": null
+                },
+                "shareOfContracts": 0.1399615041726953,
+                "cumulativeShare": 0.2837323273468933
+              },
+              {
+                "kind": "question",
+                "id": 430,
+                "title": "2026/2027 NBA winner",
+                "category": "sports",
+                "deployer": "out",
+                "outcomeCount": 9,
+                "contracts24h": 2129909,
+                "collateralUsdc": 44995,
+                "closesAt": null,
+                "closesKey": null,
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "outcomeId": 11493,
+                  "outcomeName": "San Antonio Spurs",
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                },
+                "shareOfContracts": 0.10952500472700293,
+                "cumulativeShare": 0.39325733207389624
+              },
+              {
+                "kind": "question",
+                "id": 198,
+                "title": "2026/2027 English Premier League winner",
+                "category": "sports",
+                "deployer": "out",
+                "outcomeCount": 7,
+                "contracts24h": 1189582,
+                "collateralUsdc": 91660,
+                "closesAt": null,
+                "closesKey": null,
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "outcomeId": 1473,
+                  "outcomeName": "Arsenal",
+                  "value": 0.69173,
+                  "kind": "last",
+                  "at": 1796676301697,
+                  "complement": false,
+                  "reason": null
+                },
+                "shareOfContracts": 0.06117114589081392,
+                "cumulativeShare": 0.45442847796471014
+              },
+              {
+                "kind": "question",
+                "id": 785,
+                "title": "UEFA Champions League Matchday 6: Villarreal CF v Sabah Baku",
+                "category": "sports",
+                "deployer": "out",
+                "outcomeCount": 4,
+                "contracts24h": 606761,
+                "collateralUsdc": 6583,
+                "closesAt": 1796751900000,
+                "closesKey": "scheduledStart",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "outcomeId": 60057,
+                  "outcomeName": "Villarreal CF",
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                },
+                "shareOfContracts": 0.03120109891697768,
+                "cumulativeShare": 0.48562957688168784
+              },
+              {
+                "kind": "question",
+                "id": 784,
+                "title": "UEFA Champions League Matchday 6: Napoli v Club Brugge",
+                "category": "sports",
+                "deployer": "out",
+                "outcomeCount": 4,
+                "contracts24h": 587039,
+                "collateralUsdc": 7064,
+                "closesAt": 1796760000000,
+                "closesKey": "scheduledStart",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "outcomeId": 60051,
+                  "outcomeName": "Club Brugge",
+                  "value": 0.24031,
+                  "kind": "last",
+                  "at": 1796676297632,
+                  "complement": false,
+                  "reason": null
+                },
+                "shareOfContracts": 0.03018694660191354,
+                "cumulativeShare": 0.5158165234836014
+              },
+              {
+                "kind": "question",
+                "id": 781,
+                "title": "UEFA Champions League Matchday 6: Aston Villa v Paris Saint Germain",
+                "category": "sports",
+                "deployer": "out",
+                "outcomeCount": 4,
+                "contracts24h": 581440,
+                "collateralUsdc": 14900,
+                "closesAt": 1796760000000,
+                "closesKey": "scheduledStart",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "outcomeId": 59665,
+                  "outcomeName": "Aston Villa",
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                },
+                "shareOfContracts": 0.02989903265748376,
+                "cumulativeShare": 0.5457155561410851
+              },
+              {
+                "kind": "question",
+                "id": 793,
+                "title": "UEFA Champions League Matchday 6: Liverpool v FC Porto",
+                "category": "sports",
+                "deployer": "out",
+                "outcomeCount": 4,
+                "contracts24h": 545511,
+                "collateralUsdc": 4177,
+                "closesAt": 1796846400000,
+                "closesKey": "scheduledStart",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "outcomeId": 60972,
+                  "outcomeName": "Draw",
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                },
+                "shareOfContracts": 0.028051477717419893,
+                "cumulativeShare": 0.573767033858505
+              },
+              {
+                "kind": "question",
+                "id": 789,
+                "title": "UEFA Champions League Matchday 6: AEK Athens v Galatasaray",
+                "category": "sports",
+                "deployer": "out",
+                "outcomeCount": 4,
+                "contracts24h": 504803,
+                "collateralUsdc": 3361,
+                "closesAt": 1796760000000,
+                "closesKey": "scheduledStart",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "outcomeId": 60948,
+                  "outcomeName": "Draw",
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                },
+                "shareOfContracts": 0.025958175190210125,
+                "cumulativeShare": 0.5997252090487152
+              },
+              {
+                "kind": "outcome",
+                "id": 53200,
+                "title": "NFL Regular Season: Seattle Seahawks v Dallas Cowboys",
+                "category": "sports",
+                "deployer": "out",
+                "outcomeCount": 1,
+                "contracts24h": 500169,
+                "collateralUsdc": 34294,
+                "closesAt": 1796692500000,
+                "closesKey": "scheduledStart",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "outcomeId": 53200,
+                  "outcomeName": null,
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                },
+                "shareOfContracts": 0.025719883849169293,
+                "cumulativeShare": 0.6254450928978844
+              },
+              {
+                "kind": "question",
+                "id": 786,
+                "title": "UEFA Champions League Matchday 6: Viking v Feyenoord",
+                "category": "sports",
+                "deployer": "out",
+                "outcomeCount": 4,
+                "contracts24h": 489586,
+                "collateralUsdc": 4231,
+                "closesAt": 1796751900000,
+                "closesKey": "scheduledStart",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "outcomeId": 60067,
+                  "outcomeName": "Draw",
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                },
+                "shareOfContracts": 0.02517568072827264,
+                "cumulativeShare": 0.6506207736261571
+              },
+              {
+                "kind": "question",
+                "id": 795,
+                "title": "UEFA Champions League Matchday 6: Slovan Bratislava v Shakhtar Donetsk",
+                "category": "sports",
+                "deployer": "out",
+                "outcomeCount": 4,
+                "contracts24h": 484268,
+                "collateralUsdc": 2207,
+                "closesAt": 1796838300000,
+                "closesKey": "scheduledStart",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "outcomeId": 60991,
+                  "outcomeName": "FC Shakhtar Donetsk",
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                },
+                "shareOfContracts": 0.024902216474570627,
+                "cumulativeShare": 0.6755229901007277
+              },
+              {
+                "kind": "outcome",
+                "id": 58391,
+                "title": "NBA Regular Season: New Orleans Pelicans v Golden State Warriors",
+                "category": "sports",
+                "deployer": "out",
+                "outcomeCount": 1,
+                "contracts24h": 432980,
+                "collateralUsdc": 36311,
+                "closesAt": 1796691600000,
+                "closesKey": "scheduledStart",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "outcomeId": 58391,
+                  "outcomeName": null,
+                  "value": 0.41833,
+                  "kind": "last",
+                  "at": 1796676219109,
+                  "complement": true,
+                  "reason": null
+                },
+                "shareOfContracts": 0.022264865093625,
+                "cumulativeShare": 0.6977878551943527
+              },
+              {
+                "kind": "question",
+                "id": 794,
+                "title": "UEFA Champions League Matchday 6: Real Betis v Como",
+                "category": "sports",
+                "deployer": "out",
+                "outcomeCount": 4,
+                "contracts24h": 428492,
+                "collateralUsdc": 3802,
+                "closesAt": 1796838300000,
+                "closesKey": "scheduledStart",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "outcomeId": 60981,
+                  "outcomeName": "Draw",
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                },
+                "shareOfContracts": 0.022034081421076174,
+                "cumulativeShare": 0.7198219366154289
+              },
+              {
+                "kind": "question",
+                "id": 788,
+                "title": "UEFA Champions League Matchday 6: AS Roma v Sporting CP",
+                "category": "sports",
+                "deployer": "out",
+                "outcomeCount": 4,
+                "contracts24h": 341486,
+                "collateralUsdc": 8398,
+                "closesAt": 1796760000000,
+                "closesKey": "scheduledStart",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "outcomeId": 60943,
+                  "outcomeName": "AS Roma",
+                  "value": 0.66033,
+                  "kind": "last",
+                  "at": 1796676254280,
+                  "complement": true,
+                  "reason": null
+                },
+                "shareOfContracts": 0.01756002522370924,
+                "cumulativeShare": 0.7373819618391382
+              },
+              {
+                "kind": "question",
+                "id": 790,
+                "title": "UEFA Champions League Matchday 6: Arsenal v Real Madrid",
+                "category": "sports",
+                "deployer": "out",
+                "outcomeCount": 4,
+                "contracts24h": 332154,
+                "collateralUsdc": 10375,
+                "closesAt": 1796846400000,
+                "closesKey": "scheduledStart",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "outcomeId": 60952,
+                  "outcomeName": "Draw",
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                },
+                "shareOfContracts": 0.01708015150886396,
+                "cumulativeShare": 0.7544621133480021
+              },
+              {
+                "kind": "question",
+                "id": 780,
+                "title": "UEFA Champions League Matchday 6: FC Barcelona v Manchester City",
+                "category": "sports",
+                "deployer": "out",
+                "outcomeCount": 4,
+                "contracts24h": 300935,
+                "collateralUsdc": 13978,
+                "closesAt": 1796760000000,
+                "closesKey": "scheduledStart",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "outcomeId": 59660,
+                  "outcomeName": "FC Barcelona",
+                  "value": 0.49503,
+                  "kind": "last",
+                  "at": 1796676245227,
+                  "complement": false,
+                  "reason": null
+                },
+                "shareOfContracts": 0.015474796011247722,
+                "cumulativeShare": 0.7699369093592499
+              },
+              {
+                "kind": "outcome",
+                "id": 58384,
+                "title": "NBA Regular Season: Indiana Pacers v Miami Heat",
+                "category": "sports",
+                "deployer": "out",
+                "outcomeCount": 1,
+                "contracts24h": 300595,
+                "collateralUsdc": 26847,
+                "closesAt": 1796688000000,
+                "closesKey": "scheduledStart",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "outcomeId": 58384,
+                  "outcomeName": null,
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                },
+                "shareOfContracts": 0.015457312399690993,
+                "cumulativeShare": 0.7853942217589408
+              },
+              {
+                "kind": "question",
+                "id": 797,
+                "title": "UEFA Champions League Matchday 6: VfB Stuttgart v LOSC Lille",
+                "category": "sports",
+                "deployer": "out",
+                "outcomeCount": 4,
+                "contracts24h": 293228,
+                "collateralUsdc": 2928,
+                "closesAt": 1796846400000,
+                "closesKey": "scheduledStart",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "outcomeId": 62175,
+                  "outcomeName": "Draw",
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                },
+                "shareOfContracts": 0.015078483675166222,
+                "cumulativeShare": 0.800472705434107
+              },
+              {
+                "kind": "question",
+                "id": 791,
+                "title": "UEFA Champions League Matchday 6: Borussia Dortmund v Inter Milan",
+                "category": "sports",
+                "deployer": "out",
+                "outcomeCount": 4,
+                "contracts24h": 288632,
+                "collateralUsdc": 5995,
+                "closesAt": 1796846400000,
+                "closesKey": "scheduledStart",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "outcomeId": 60956,
+                  "outcomeName": "Borussia Dortmund",
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                },
+                "shareOfContracts": 0.01484214638482879,
+                "cumulativeShare": 0.8153148518189358
+              },
+              {
+                "kind": "question",
+                "id": 792,
+                "title": "UEFA Champions League Matchday 6: PSV Eindhoven v Atletico Madrid",
+                "category": "sports",
+                "deployer": "out",
+                "outcomeCount": 4,
+                "contracts24h": 283736,
+                "collateralUsdc": 2395,
+                "closesAt": 1796846400000,
+                "closesKey": "scheduledStart",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "outcomeId": 60964,
+                  "outcomeName": "Draw",
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                },
+                "shareOfContracts": 0.014590382378411895,
+                "cumulativeShare": 0.8299052341973477
+              },
+              {
+                "kind": "outcome",
+                "id": 58390,
+                "title": "NBA Regular Season: Chicago Bulls v Brooklyn Nets",
+                "category": "sports",
+                "deployer": "out",
+                "outcomeCount": 1,
+                "contracts24h": 271941,
+                "collateralUsdc": 25887,
+                "closesAt": 1796691600000,
+                "closesKey": "scheduledStart",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "outcomeId": 58390,
+                  "outcomeName": null,
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                },
+                "shareOfContracts": 0.013983855324554194,
+                "cumulativeShare": 0.8438890895219019
+              },
+              {
+                "kind": "question",
+                "id": 809,
+                "title": "UEFA Europa League Matchday 6: Anderlecht v TSG Hoffenheim",
+                "category": "sports",
+                "deployer": "out",
+                "outcomeCount": 4,
+                "contracts24h": 249092,
+                "collateralUsdc": 1375,
+                "closesAt": 1796924700000,
+                "closesKey": "scheduledStart",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "outcomeId": 62254,
+                  "outcomeName": "Draw",
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                },
+                "shareOfContracts": 0.012808905205555079,
+                "cumulativeShare": 0.856697994727457
+              },
+              {
+                "kind": "question",
+                "id": 783,
+                "title": "UEFA Champions League Matchday 6: FC Bayern Munich v SK Slavia Praha",
+                "category": "sports",
+                "deployer": "out",
+                "outcomeCount": 4,
+                "contracts24h": 242856,
+                "collateralUsdc": 4075,
+                "closesAt": 1796760000000,
+                "closesKey": "scheduledStart",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "outcomeId": 59678,
+                  "outcomeName": "Draw",
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                },
+                "shareOfContracts": 0.012488235200649896,
+                "cumulativeShare": 0.8691862299281069
+              },
+              {
+                "kind": "outcome",
+                "id": 58385,
+                "title": "NBA Regular Season: Toronto Raptors v Charlotte Hornets",
+                "category": "sports",
+                "deployer": "out",
+                "outcomeCount": 1,
+                "contracts24h": 235804,
+                "collateralUsdc": 21604,
+                "closesAt": 1796689800000,
+                "closesKey": "scheduledStart",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "outcomeId": 58385,
+                  "outcomeName": null,
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                },
+                "shareOfContracts": 0.012125604528008566,
+                "cumulativeShare": 0.8813118344561155
+              }
+            ]
+          }
+        },
+        "sizes": {
+          "status": "partial",
+          "readAt": 1796676307065,
+          "source": [
+            "hypedexer"
+          ],
+          "reasons": [
+            "HIP4_FILLS_GAP",
+            "HIP4_SIZES_SINCE_START"
+          ],
+          "data": {
+            "from": 1796590800000,
+            "to": 1796676340000,
+            "coveredMs": 111167,
+            "gaps": [
+              {
+                "from": 1796676255622,
+                "to": 1796676275622
+              }
+            ],
+            "fills": 770,
+            "contracts": 30690,
+            "notionalUsdc": 10552.044850000011,
+            "classes": [
+              {
+                "min": 1,
+                "max": 1,
+                "fills": 10,
+                "contracts": 10,
+                "notionalUsdc": 3.78448
+              },
+              {
+                "min": 2,
+                "max": 9,
+                "fills": 92,
+                "contracts": 490,
+                "notionalUsdc": 183.17884
+              },
+              {
+                "min": 10,
+                "max": 99,
+                "fills": 619,
+                "contracts": 24173,
+                "notionalUsdc": 7985.623860000012
+              },
+              {
+                "min": 100,
+                "max": 999,
+                "fills": 49,
+                "contracts": 6017,
+                "notionalUsdc": 2379.4576699999993
+              },
+              {
+                "min": 1000,
+                "max": null,
+                "fills": 0,
+                "contracts": 0,
+                "notionalUsdc": 0
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,2634 @@
+{
+  "scenario": "Both series present. Daily and hourly series of 2026-12-07 20:45 UTC; market list and contexts of 2026-12-08 00:10, stamped at the clock; the 1,000 recorded fills of 20:43 to 20:45 replayed as live frames.",
+  "request": {
+    "method": "GET",
+    "path": "/hip4/activity/history",
+    "headers": {}
+  },
+  "clockMs": 1796676340000,
+  "response": {
+    "status": 200,
+    "headers": {
+      "etag": "W/\"hip4-activity-history-15a4ea6ff61dd3d2\"",
+      "cache-control": "no-cache",
+      "content-type": "application/json; charset=utf-8"
+    },
+    "body": {
+      "success": true,
+      "data": {
+        "days": {
+          "status": "ok",
+          "readAt": 1796676310000,
+          "source": [
+            "hypedexer"
+          ],
+          "reasons": [],
+          "data": {
+            "points": [
+              {
+                "fills": 47422,
+                "buyNotionalUsdc": 1934842.36393,
+                "feesUsdc": 9.240006000000001,
+                "users": 2179,
+                "at": 1777680000000
+              },
+              {
+                "fills": 58556,
+                "buyNotionalUsdc": 2052333.4309099999,
+                "feesUsdc": 9.647230599999999,
+                "users": 2121,
+                "at": 1777766400000
+              },
+              {
+                "fills": 52573,
+                "buyNotionalUsdc": 2321292.63041,
+                "feesUsdc": 23.49036486,
+                "users": 1942,
+                "at": 1777852800000
+              },
+              {
+                "fills": 56460,
+                "buyNotionalUsdc": 2314175.7001799997,
+                "feesUsdc": 16.28162269,
+                "users": 1679,
+                "at": 1777939200000
+              },
+              {
+                "fills": 57744,
+                "buyNotionalUsdc": 1652911.8472700003,
+                "feesUsdc": 10.133719649999998,
+                "users": 1571,
+                "at": 1778025600000
+              },
+              {
+                "fills": 61586,
+                "buyNotionalUsdc": 2045266.4211399993,
+                "feesUsdc": 11.28294348,
+                "users": 1665,
+                "at": 1778112000000
+              },
+              {
+                "fills": 60211,
+                "buyNotionalUsdc": 1987365.7083899996,
+                "feesUsdc": 27.70824236,
+                "users": 1313,
+                "at": 1778198400000
+              },
+              {
+                "fills": 56118,
+                "buyNotionalUsdc": 1259156.9276600005,
+                "feesUsdc": 20.778881589999997,
+                "users": 1080,
+                "at": 1778284800000
+              },
+              {
+                "fills": 101204,
+                "buyNotionalUsdc": 3225563.2154300013,
+                "feesUsdc": 28.428475220000003,
+                "users": 1170,
+                "at": 1778371200000
+              },
+              {
+                "fills": 116184,
+                "buyNotionalUsdc": 2720845.395369999,
+                "feesUsdc": 22.839276990000013,
+                "users": 1259,
+                "at": 1778457600000
+              },
+              {
+                "fills": 116888,
+                "buyNotionalUsdc": 2296491.9530899995,
+                "feesUsdc": 21.429721580000006,
+                "users": 1218,
+                "at": 1778544000000
+              },
+              {
+                "fills": 90350,
+                "buyNotionalUsdc": 2366406.2976,
+                "feesUsdc": 29.16883978,
+                "users": 1408,
+                "at": 1778630400000
+              },
+              {
+                "fills": 87622,
+                "buyNotionalUsdc": 2202216.82519,
+                "feesUsdc": 11.983881719999998,
+                "users": 1360,
+                "at": 1778716800000
+              },
+              {
+                "fills": 159828,
+                "buyNotionalUsdc": 2605890.0696199983,
+                "feesUsdc": 5.62359245,
+                "users": 1008,
+                "at": 1778803200000
+              },
+              {
+                "fills": 78342,
+                "buyNotionalUsdc": 1307954.5240500004,
+                "feesUsdc": 4.1237509,
+                "users": 1661,
+                "at": 1778889600000
+              },
+              {
+                "fills": 109330,
+                "buyNotionalUsdc": 2017147.16384,
+                "feesUsdc": 4.909906640000001,
+                "users": 1734,
+                "at": 1778976000000
+              },
+              {
+                "fills": 212550,
+                "buyNotionalUsdc": 2974368.95416,
+                "feesUsdc": 4.5470898,
+                "users": 1843,
+                "at": 1779062400000
+              },
+              {
+                "fills": 102524,
+                "buyNotionalUsdc": 2505989.78826,
+                "feesUsdc": 6.24273726,
+                "users": 1808,
+                "at": 1779148800000
+              },
+              {
+                "fills": 105173,
+                "buyNotionalUsdc": 2726510.7394100004,
+                "feesUsdc": 8.68949158,
+                "users": 1248,
+                "at": 1779235200000
+              },
+              {
+                "fills": 74327,
+                "buyNotionalUsdc": 1905393.3564999995,
+                "feesUsdc": 7.8781368,
+                "users": 1815,
+                "at": 1779321600000
+              },
+              {
+                "fills": 60929,
+                "buyNotionalUsdc": 2361442.3109000004,
+                "feesUsdc": 12.318186880000003,
+                "users": 1105,
+                "at": 1779408000000
+              },
+              {
+                "fills": 26272,
+                "buyNotionalUsdc": 960771.4675800002,
+                "feesUsdc": 13.986960930000002,
+                "users": 1513,
+                "at": 1779494400000
+              },
+              {
+                "fills": 56054,
+                "buyNotionalUsdc": 1632342.7674699998,
+                "feesUsdc": 11.67359062,
+                "users": 513,
+                "at": 1779580800000
+              },
+              {
+                "fills": 83198,
+                "buyNotionalUsdc": 1987446.1951000001,
+                "feesUsdc": 59.45284002,
+                "users": 713,
+                "at": 1779667200000
+              },
+              {
+                "fills": 65752,
+                "buyNotionalUsdc": 2160683.1297400002,
+                "feesUsdc": 23.121628449999996,
+                "users": 942,
+                "at": 1779753600000
+              },
+              {
+                "fills": 59290,
+                "buyNotionalUsdc": 2148987.66424,
+                "feesUsdc": 28.29474758,
+                "users": 908,
+                "at": 1779840000000
+              },
+              {
+                "fills": 49018,
+                "buyNotionalUsdc": 2085368.4654399995,
+                "feesUsdc": 5.54652458,
+                "users": 931,
+                "at": 1779926400000
+              },
+              {
+                "fills": 74470,
+                "buyNotionalUsdc": 2599424.0852799998,
+                "feesUsdc": 12.280582679999998,
+                "users": 866,
+                "at": 1780012800000
+              },
+              {
+                "fills": 39820,
+                "buyNotionalUsdc": 2942401.0303599993,
+                "feesUsdc": 24.647286769999997,
+                "users": 1096,
+                "at": 1780099200000
+              },
+              {
+                "fills": 32268,
+                "buyNotionalUsdc": 1125055.78901,
+                "feesUsdc": 4.341567719999999,
+                "users": 649,
+                "at": 1780185600000
+              },
+              {
+                "fills": 63994,
+                "buyNotionalUsdc": 1832828.6077099997,
+                "feesUsdc": 11.01245204,
+                "users": 802,
+                "at": 1780272000000
+              },
+              {
+                "fills": 43334,
+                "buyNotionalUsdc": 1672527.8163199998,
+                "feesUsdc": 23.805613719999997,
+                "users": 760,
+                "at": 1780358400000
+              },
+              {
+                "fills": 64332,
+                "buyNotionalUsdc": 1981429.2992000007,
+                "feesUsdc": 51.43126424999999,
+                "users": 787,
+                "at": 1780444800000
+              },
+              {
+                "fills": 93680,
+                "buyNotionalUsdc": 3050916.5231500017,
+                "feesUsdc": 69.90881172,
+                "users": 797,
+                "at": 1780531200000
+              },
+              {
+                "fills": 116452,
+                "buyNotionalUsdc": 3440070.415150001,
+                "feesUsdc": 32.429207309999995,
+                "users": 1523,
+                "at": 1780617600000
+              },
+              {
+                "fills": 72116,
+                "buyNotionalUsdc": 2964008.4559500017,
+                "feesUsdc": 8.49082434,
+                "users": 843,
+                "at": 1780704000000
+              },
+              {
+                "fills": 70596,
+                "buyNotionalUsdc": 2125048.6628400004,
+                "feesUsdc": 16.35658479,
+                "users": 1093,
+                "at": 1780790400000
+              },
+              {
+                "fills": 65782,
+                "buyNotionalUsdc": 1464910.7204799997,
+                "feesUsdc": 8.19342473,
+                "users": 864,
+                "at": 1780876800000
+              },
+              {
+                "fills": 42945,
+                "buyNotionalUsdc": 2772737.778670001,
+                "feesUsdc": 17.72466713,
+                "users": 866,
+                "at": 1780963200000
+              },
+              {
+                "fills": 47744,
+                "buyNotionalUsdc": 1834350.2736200003,
+                "feesUsdc": 6.01528693,
+                "users": 1302,
+                "at": 1781049600000
+              },
+              {
+                "fills": 54866,
+                "buyNotionalUsdc": 3021446.2410099977,
+                "feesUsdc": 7.811282249999998,
+                "users": 2233,
+                "at": 1781136000000
+              },
+              {
+                "fills": 59480,
+                "buyNotionalUsdc": 2041211.7562000004,
+                "feesUsdc": 4.88155189,
+                "users": 2194,
+                "at": 1781222400000
+              },
+              {
+                "fills": 30578,
+                "buyNotionalUsdc": 2177310.40639,
+                "feesUsdc": 1.20822766,
+                "users": 2256,
+                "at": 1781308800000
+              },
+              {
+                "fills": 48340,
+                "buyNotionalUsdc": 4215809.29048,
+                "feesUsdc": 5.2879771500000015,
+                "users": 2225,
+                "at": 1781395200000
+              },
+              {
+                "fills": 45544,
+                "buyNotionalUsdc": 2082618.1530900006,
+                "feesUsdc": 4.89353847,
+                "users": 1662,
+                "at": 1781481600000
+              },
+              {
+                "fills": 85478,
+                "buyNotionalUsdc": 3203256.7232800024,
+                "feesUsdc": 8.53448842,
+                "users": 1431,
+                "at": 1781568000000
+              },
+              {
+                "fills": 123124,
+                "buyNotionalUsdc": 3450486.6850699987,
+                "feesUsdc": 36.81218670999999,
+                "users": 2238,
+                "at": 1781654400000
+              },
+              {
+                "fills": 56104,
+                "buyNotionalUsdc": 2927776.1150899986,
+                "feesUsdc": 15.970033770000002,
+                "users": 1575,
+                "at": 1781740800000
+              },
+              {
+                "fills": 50228,
+                "buyNotionalUsdc": 2431016.378060002,
+                "feesUsdc": 6.8064662400000016,
+                "users": 1756,
+                "at": 1781827200000
+              },
+              {
+                "fills": 48419,
+                "buyNotionalUsdc": 3612751.6714800005,
+                "feesUsdc": 7.0369459899999995,
+                "users": 1644,
+                "at": 1781913600000
+              },
+              {
+                "fills": 55629,
+                "buyNotionalUsdc": 3766126.1723300014,
+                "feesUsdc": 70.60184874999997,
+                "users": 1821,
+                "at": 1782000000000
+              },
+              {
+                "fills": 114708,
+                "buyNotionalUsdc": 3985529.722680001,
+                "feesUsdc": 6.19476257,
+                "users": 2309,
+                "at": 1782086400000
+              },
+              {
+                "fills": 70413,
+                "buyNotionalUsdc": 3727601.7234400013,
+                "feesUsdc": 9.994603940000001,
+                "users": 1808,
+                "at": 1782172800000
+              },
+              {
+                "fills": 56921,
+                "buyNotionalUsdc": 3189779.18704,
+                "feesUsdc": 7.756455669999999,
+                "users": 1188,
+                "at": 1782259200000
+              },
+              {
+                "fills": 104418,
+                "buyNotionalUsdc": 4429763.001550002,
+                "feesUsdc": 69.94409089999998,
+                "users": 1275,
+                "at": 1782345600000
+              },
+              {
+                "fills": 113562,
+                "buyNotionalUsdc": 4823173.491789999,
+                "feesUsdc": 299.12982763,
+                "users": 1467,
+                "at": 1782432000000
+              },
+              {
+                "fills": 121748,
+                "buyNotionalUsdc": 9083376.764349999,
+                "feesUsdc": 465.4652356599997,
+                "users": 1111,
+                "at": 1782518400000
+              },
+              {
+                "fills": 107887,
+                "buyNotionalUsdc": 4289594.243390001,
+                "feesUsdc": 504.67428493,
+                "users": 1103,
+                "at": 1782604800000
+              },
+              {
+                "fills": 201690,
+                "buyNotionalUsdc": 4625219.403280001,
+                "feesUsdc": 256.36567262,
+                "users": 2411,
+                "at": 1782691200000
+              },
+              {
+                "fills": 100264,
+                "buyNotionalUsdc": 4174044.547330001,
+                "feesUsdc": 680.6016822700001,
+                "users": 1728,
+                "at": 1782777600000
+              },
+              {
+                "fills": 89766,
+                "buyNotionalUsdc": 3739949.963279998,
+                "feesUsdc": 395.9982626900001,
+                "users": 1844,
+                "at": 1782864000000
+              },
+              {
+                "fills": 88302,
+                "buyNotionalUsdc": 3409415.69821,
+                "feesUsdc": 603.1970371399999,
+                "users": 2215,
+                "at": 1782950400000
+              },
+              {
+                "fills": 91930,
+                "buyNotionalUsdc": 3856605.5919600017,
+                "feesUsdc": 586.7711706700001,
+                "users": 2389,
+                "at": 1783036800000
+              },
+              {
+                "fills": 66080,
+                "buyNotionalUsdc": 4098204.51841,
+                "feesUsdc": 483.0935438999998,
+                "users": 2410,
+                "at": 1783123200000
+              },
+              {
+                "fills": 42914,
+                "buyNotionalUsdc": 3015191.963150001,
+                "feesUsdc": 214.99840990000007,
+                "users": 1402,
+                "at": 1783209600000
+              },
+              {
+                "fills": 43982,
+                "buyNotionalUsdc": 3833859.562190001,
+                "feesUsdc": 338.03118389,
+                "users": 1592,
+                "at": 1783296000000
+              },
+              {
+                "fills": 78334,
+                "buyNotionalUsdc": 5770175.952490002,
+                "feesUsdc": 377.07168076999994,
+                "users": 2572,
+                "at": 1783382400000
+              },
+              {
+                "fills": 68825,
+                "buyNotionalUsdc": 1770947.9906400004,
+                "feesUsdc": 268.3205042800001,
+                "users": 1481,
+                "at": 1783468800000
+              },
+              {
+                "fills": 89162,
+                "buyNotionalUsdc": 4143199.8918100027,
+                "feesUsdc": 640.9157148799999,
+                "users": 1340,
+                "at": 1783555200000
+              },
+              {
+                "fills": 79782,
+                "buyNotionalUsdc": 3120597.43029,
+                "feesUsdc": 317.4817933900001,
+                "users": 1239,
+                "at": 1783641600000
+              },
+              {
+                "fills": 78782,
+                "buyNotionalUsdc": 3843934.0970100006,
+                "feesUsdc": 222.7671928099999,
+                "users": 1433,
+                "at": 1783728000000
+              },
+              {
+                "fills": 63440,
+                "buyNotionalUsdc": 3629219.75266,
+                "feesUsdc": 328.5193884199999,
+                "users": 2091,
+                "at": 1783814400000
+              },
+              {
+                "fills": 37066,
+                "buyNotionalUsdc": 1749391.1124899993,
+                "feesUsdc": 126.82390787000004,
+                "users": 742,
+                "at": 1783900800000
+              },
+              {
+                "fills": 50505,
+                "buyNotionalUsdc": 6032355.166880002,
+                "feesUsdc": 206.92751832999994,
+                "users": 1713,
+                "at": 1783987200000
+              },
+              {
+                "fills": 53088,
+                "buyNotionalUsdc": 5435637.565679999,
+                "feesUsdc": 143.77799467,
+                "users": 1566,
+                "at": 1784073600000
+              },
+              {
+                "fills": 36102,
+                "buyNotionalUsdc": 1880337.63741,
+                "feesUsdc": 49.90369553,
+                "users": 649,
+                "at": 1784160000000
+              },
+              {
+                "fills": 59036,
+                "buyNotionalUsdc": 1847364.1946000005,
+                "feesUsdc": 49.755265449999996,
+                "users": 1569,
+                "at": 1784246400000
+              },
+              {
+                "fills": 40434,
+                "buyNotionalUsdc": 3540101.9547400004,
+                "feesUsdc": 111.14393213999999,
+                "users": 1018,
+                "at": 1784332800000
+              },
+              {
+                "fills": 44966,
+                "buyNotionalUsdc": 5292081.039799999,
+                "feesUsdc": 260.43939329,
+                "users": 1756,
+                "at": 1784419200000
+              },
+              {
+                "fills": 37662,
+                "buyNotionalUsdc": 1110901.8222499997,
+                "feesUsdc": 20.694100320000004,
+                "users": 698,
+                "at": 1784505600000
+              },
+              {
+                "fills": 18016,
+                "buyNotionalUsdc": 535527.8418700001,
+                "feesUsdc": 7.63626341,
+                "users": 407,
+                "at": 1784592000000
+              },
+              {
+                "fills": 36590,
+                "buyNotionalUsdc": 948128.5495099999,
+                "feesUsdc": 39.96877207000001,
+                "users": 367,
+                "at": 1784678400000
+              },
+              {
+                "fills": 27994,
+                "buyNotionalUsdc": 734594.57357,
+                "feesUsdc": 19.311659579999993,
+                "users": 399,
+                "at": 1784764800000
+              },
+              {
+                "fills": 22050,
+                "buyNotionalUsdc": 732856.1956799999,
+                "feesUsdc": 25.088159509999993,
+                "users": 532,
+                "at": 1784851200000
+              },
+              {
+                "fills": 12882,
+                "buyNotionalUsdc": 400895.8508400001,
+                "feesUsdc": 19.712405089999997,
+                "users": 257,
+                "at": 1784937600000
+              },
+              {
+                "fills": 21458,
+                "buyNotionalUsdc": 516468.43992000003,
+                "feesUsdc": 42.6823462,
+                "users": 224,
+                "at": 1785024000000
+              },
+              {
+                "fills": 26972,
+                "buyNotionalUsdc": 748063.19306,
+                "feesUsdc": 70.11622899,
+                "users": 311,
+                "at": 1785110400000
+              },
+              {
+                "fills": 33332,
+                "buyNotionalUsdc": 852247.8989399998,
+                "feesUsdc": 60.69619684999999,
+                "users": 305,
+                "at": 1785196800000
+              },
+              {
+                "fills": 37526,
+                "buyNotionalUsdc": 1583143.8070599996,
+                "feesUsdc": 61.665315459999995,
+                "users": 404,
+                "at": 1785283200000
+              },
+              {
+                "fills": 42780,
+                "buyNotionalUsdc": 1125865.0430599998,
+                "feesUsdc": 32.05296928,
+                "users": 293,
+                "at": 1785369600000
+              },
+              {
+                "fills": 14890,
+                "buyNotionalUsdc": 558675.2446200001,
+                "feesUsdc": 8.29361552,
+                "users": 1246,
+                "at": 1785456000000
+              },
+              {
+                "fills": 24330,
+                "buyNotionalUsdc": 638749.1216199999,
+                "feesUsdc": 5.649443550000001,
+                "users": 1206,
+                "at": 1785542400000
+              },
+              {
+                "fills": 26992,
+                "buyNotionalUsdc": 677018.5576700002,
+                "feesUsdc": 4.643889420000001,
+                "users": 1228,
+                "at": 1785628800000
+              },
+              {
+                "fills": 18454,
+                "buyNotionalUsdc": 581948.6804,
+                "feesUsdc": 2.1847955400000005,
+                "users": 1254,
+                "at": 1785715200000
+              },
+              {
+                "fills": 22868,
+                "buyNotionalUsdc": 603986.0480099999,
+                "feesUsdc": 9.191494929999998,
+                "users": 1259,
+                "at": 1785801600000
+              },
+              {
+                "fills": 30146,
+                "buyNotionalUsdc": 705746.5262399997,
+                "feesUsdc": 33.24164433999999,
+                "users": 1260,
+                "at": 1785888000000
+              },
+              {
+                "fills": 24926,
+                "buyNotionalUsdc": 657371.9992999997,
+                "feesUsdc": 22.369109100000006,
+                "users": 1244,
+                "at": 1785974400000
+              },
+              {
+                "fills": 11626,
+                "buyNotionalUsdc": 403257.29075000004,
+                "feesUsdc": 9.21373393,
+                "users": 1247,
+                "at": 1786060800000
+              },
+              {
+                "fills": 9448,
+                "buyNotionalUsdc": 370201.47696999996,
+                "feesUsdc": 2.97411316,
+                "users": 1228,
+                "at": 1786147200000
+              },
+              {
+                "fills": 11010,
+                "buyNotionalUsdc": 419538.7479600001,
+                "feesUsdc": 6.31232158,
+                "users": 1136,
+                "at": 1786233600000
+              },
+              {
+                "fills": 17140,
+                "buyNotionalUsdc": 568683.99622,
+                "feesUsdc": 11.282287749999998,
+                "users": 1280,
+                "at": 1786320000000
+              },
+              {
+                "fills": 14006,
+                "buyNotionalUsdc": 422259.44934000017,
+                "feesUsdc": 2.8773361900000003,
+                "users": 1243,
+                "at": 1786406400000
+              },
+              {
+                "fills": 14378,
+                "buyNotionalUsdc": 388314.09394000005,
+                "feesUsdc": 10.1096706,
+                "users": 1214,
+                "at": 1786492800000
+              },
+              {
+                "fills": 19668,
+                "buyNotionalUsdc": 469706.00387999986,
+                "feesUsdc": 13.119187210000002,
+                "users": 1223,
+                "at": 1786579200000
+              },
+              {
+                "fills": 9940,
+                "buyNotionalUsdc": 344357.06802999997,
+                "feesUsdc": 0.40077846,
+                "users": 1235,
+                "at": 1786665600000
+              },
+              {
+                "fills": 11172,
+                "buyNotionalUsdc": 319645.77827,
+                "feesUsdc": 80.62597040999997,
+                "users": 1193,
+                "at": 1786752000000
+              },
+              {
+                "fills": 15532,
+                "buyNotionalUsdc": 398338.93733000004,
+                "feesUsdc": 178.99083768999995,
+                "users": 1195,
+                "at": 1786838400000
+              },
+              {
+                "fills": 15900,
+                "buyNotionalUsdc": 487483.1856700002,
+                "feesUsdc": 194.66297968999993,
+                "users": 1243,
+                "at": 1786924800000
+              },
+              {
+                "fills": 10990,
+                "buyNotionalUsdc": 321800.4507700001,
+                "feesUsdc": 108.11576471999994,
+                "users": 1235,
+                "at": 1787011200000
+              },
+              {
+                "fills": 13182,
+                "buyNotionalUsdc": 529385.4516899998,
+                "feesUsdc": 169.89580030999997,
+                "users": 1221,
+                "at": 1787097600000
+              },
+              {
+                "fills": 7566,
+                "buyNotionalUsdc": 312713.66512,
+                "feesUsdc": 104.32667812000004,
+                "users": 1236,
+                "at": 1787184000000
+              },
+              {
+                "fills": 13564,
+                "buyNotionalUsdc": 647836.9184999999,
+                "feesUsdc": 274.1636403299999,
+                "users": 1260,
+                "at": 1787270400000
+              },
+              {
+                "fills": 20438,
+                "buyNotionalUsdc": 520738.42029999994,
+                "feesUsdc": 230.02984491000004,
+                "users": 1237,
+                "at": 1787356800000
+              },
+              {
+                "fills": 21188,
+                "buyNotionalUsdc": 545910.4666500001,
+                "feesUsdc": 282.9766609399999,
+                "users": 1226,
+                "at": 1787443200000
+              },
+              {
+                "fills": 17590,
+                "buyNotionalUsdc": 677521.9272800004,
+                "feesUsdc": 241.18392641000003,
+                "users": 1266,
+                "at": 1787529600000
+              },
+              {
+                "fills": 13868,
+                "buyNotionalUsdc": 427531.42997000006,
+                "feesUsdc": 159.06025762000004,
+                "users": 1246,
+                "at": 1787616000000
+              },
+              {
+                "fills": 14060,
+                "buyNotionalUsdc": 379017.1158999999,
+                "feesUsdc": 156.92843134000003,
+                "users": 1256,
+                "at": 1787702400000
+              },
+              {
+                "fills": 16286,
+                "buyNotionalUsdc": 497406.50234,
+                "feesUsdc": 205.81967398000003,
+                "users": 1253,
+                "at": 1787788800000
+              },
+              {
+                "fills": 16862,
+                "buyNotionalUsdc": 574008.59368,
+                "feesUsdc": 222.4219261,
+                "users": 1256,
+                "at": 1787875200000
+              },
+              {
+                "fills": 24674,
+                "buyNotionalUsdc": 520715.14571000007,
+                "feesUsdc": 274.02727314000003,
+                "users": 1638,
+                "at": 1787961600000
+              },
+              {
+                "fills": 53336,
+                "buyNotionalUsdc": 1397372.9343600012,
+                "feesUsdc": 1262.3507774700001,
+                "users": 1841,
+                "at": 1788048000000
+              },
+              {
+                "fills": 61334,
+                "buyNotionalUsdc": 1708781.386539999,
+                "feesUsdc": 1287.2489590099997,
+                "users": 1802,
+                "at": 1788134400000
+              },
+              {
+                "fills": 113802,
+                "buyNotionalUsdc": 2648120.5716199996,
+                "feesUsdc": 3288.6647960400023,
+                "users": 1757,
+                "at": 1788220800000
+              },
+              {
+                "fills": 115848,
+                "buyNotionalUsdc": 3010594.551879999,
+                "feesUsdc": 3678.09598696,
+                "users": 1745,
+                "at": 1788307200000
+              },
+              {
+                "fills": 80722,
+                "buyNotionalUsdc": 2545732.1888899985,
+                "feesUsdc": 2317.4756166499988,
+                "users": 1763,
+                "at": 1788393600000
+              },
+              {
+                "fills": 48034,
+                "buyNotionalUsdc": 1791993.4503699997,
+                "feesUsdc": 1557.100153399999,
+                "users": 1672,
+                "at": 1788480000000
+              },
+              {
+                "fills": 34622,
+                "buyNotionalUsdc": 1043370.0848699997,
+                "feesUsdc": 976.7448682700009,
+                "users": 616,
+                "at": 1788566400000
+              },
+              {
+                "fills": 46192,
+                "buyNotionalUsdc": 992162.4596500008,
+                "feesUsdc": 1220.7337080500015,
+                "users": 1734,
+                "at": 1788652800000
+              },
+              {
+                "fills": 33150,
+                "buyNotionalUsdc": 881416.0261899999,
+                "feesUsdc": 781.1997767500003,
+                "users": 1687,
+                "at": 1788739200000
+              },
+              {
+                "fills": 48994,
+                "buyNotionalUsdc": 1269177.6336099994,
+                "feesUsdc": 1359.900622550002,
+                "users": 1652,
+                "at": 1788825600000
+              },
+              {
+                "fills": 62288,
+                "buyNotionalUsdc": 1504641.9790199995,
+                "feesUsdc": 1368.9220576500006,
+                "users": 1644,
+                "at": 1788912000000
+              },
+              {
+                "fills": 61122,
+                "buyNotionalUsdc": 1656305.9176800007,
+                "feesUsdc": 1411.3731399400003,
+                "users": 1695,
+                "at": 1788998400000
+              },
+              {
+                "fills": 50880,
+                "buyNotionalUsdc": 1615169.289070002,
+                "feesUsdc": 1234.290453040001,
+                "users": 1697,
+                "at": 1789084800000
+              },
+              {
+                "fills": 59886,
+                "buyNotionalUsdc": 1307401.45183,
+                "feesUsdc": 1179.264713019999,
+                "users": 1618,
+                "at": 1789171200000
+              },
+              {
+                "fills": 46442,
+                "buyNotionalUsdc": 1046880.9079300001,
+                "feesUsdc": 1023.4456226500012,
+                "users": 1646,
+                "at": 1789257600000
+              },
+              {
+                "fills": 76228,
+                "buyNotionalUsdc": 1289436.9013800004,
+                "feesUsdc": 1261.5630209899991,
+                "users": 1658,
+                "at": 1789344000000
+              },
+              {
+                "fills": 115327,
+                "buyNotionalUsdc": 2312723.767710001,
+                "feesUsdc": 1814.1411743299993,
+                "users": 1725,
+                "at": 1789430400000
+              },
+              {
+                "fills": 84768,
+                "buyNotionalUsdc": 2030373.5415599993,
+                "feesUsdc": 1703.7841607299988,
+                "users": 1769,
+                "at": 1789516800000
+              },
+              {
+                "fills": 61552,
+                "buyNotionalUsdc": 1300173.6039100003,
+                "feesUsdc": 924.4277649800001,
+                "users": 1688,
+                "at": 1789603200000
+              },
+              {
+                "fills": 60538,
+                "buyNotionalUsdc": 1682208.8222099994,
+                "feesUsdc": 1093.3954831400001,
+                "users": 1737,
+                "at": 1789689600000
+              },
+              {
+                "fills": 56026,
+                "buyNotionalUsdc": 1078267.1830000002,
+                "feesUsdc": 967.7919190500002,
+                "users": 1624,
+                "at": 1789776000000
+              },
+              {
+                "fills": 69002,
+                "buyNotionalUsdc": 1680193.3312899997,
+                "feesUsdc": 1337.9205018500008,
+                "users": 1732,
+                "at": 1789862400000
+              },
+              {
+                "fills": 71634,
+                "buyNotionalUsdc": 1602002.6873300006,
+                "feesUsdc": 1239.5096512999996,
+                "users": 1695,
+                "at": 1789948800000
+              },
+              {
+                "fills": 72382,
+                "buyNotionalUsdc": 1516765.5688699996,
+                "feesUsdc": 1202.96611018,
+                "users": 1559,
+                "at": 1790035200000
+              },
+              {
+                "fills": 98804,
+                "buyNotionalUsdc": 1906065.4114900006,
+                "feesUsdc": 1512.0263419999983,
+                "users": 1537,
+                "at": 1790121600000
+              },
+              {
+                "fills": 116710,
+                "buyNotionalUsdc": 2561144.830639999,
+                "feesUsdc": 1768.8616398599988,
+                "users": 1575,
+                "at": 1790208000000
+              },
+              {
+                "fills": 79430,
+                "buyNotionalUsdc": 1922754.081829999,
+                "feesUsdc": 1428.3812818500023,
+                "users": 1301,
+                "at": 1790294400000
+              },
+              {
+                "fills": 65700,
+                "buyNotionalUsdc": 1516736.2079099999,
+                "feesUsdc": 1320.3267113400004,
+                "users": 634,
+                "at": 1790380800000
+              },
+              {
+                "fills": 100978,
+                "buyNotionalUsdc": 2351404.104289999,
+                "feesUsdc": 2158.138547020002,
+                "users": 731,
+                "at": 1790467200000
+              },
+              {
+                "fills": 117684,
+                "buyNotionalUsdc": 2216060.89661,
+                "feesUsdc": 1657.2917021299982,
+                "users": 717,
+                "at": 1790553600000
+              },
+              {
+                "fills": 89840,
+                "buyNotionalUsdc": 1720881.9538799997,
+                "feesUsdc": 1309.6984340799995,
+                "users": 723,
+                "at": 1790640000000
+              },
+              {
+                "fills": 60244,
+                "buyNotionalUsdc": 1491478.5650599962,
+                "feesUsdc": 1181.3550135600003,
+                "users": 609,
+                "at": 1790726400000
+              },
+              {
+                "fills": 38840,
+                "buyNotionalUsdc": 1309353.8462199993,
+                "feesUsdc": 772.1539830199995,
+                "users": 1714,
+                "at": 1790812800000
+              },
+              {
+                "fills": 30534,
+                "buyNotionalUsdc": 945100.5133699998,
+                "feesUsdc": 483.2312310499999,
+                "users": 1620,
+                "at": 1790899200000
+              },
+              {
+                "fills": 21776,
+                "buyNotionalUsdc": 696631.4053100003,
+                "feesUsdc": 441.1669244200001,
+                "users": 1503,
+                "at": 1790985600000
+              },
+              {
+                "fills": 31626,
+                "buyNotionalUsdc": 1210038.1298599998,
+                "feesUsdc": 735.0862552599992,
+                "users": 1637,
+                "at": 1791072000000
+              },
+              {
+                "fills": 36502,
+                "buyNotionalUsdc": 1110841.9043399994,
+                "feesUsdc": 700.1968842900003,
+                "users": 1697,
+                "at": 1791158400000
+              },
+              {
+                "fills": 36350,
+                "buyNotionalUsdc": 954422.7888699998,
+                "feesUsdc": 582.3194891300001,
+                "users": 1686,
+                "at": 1791244800000
+              },
+              {
+                "fills": 31080,
+                "buyNotionalUsdc": 759804.7717299995,
+                "feesUsdc": 503.9722141799997,
+                "users": 1582,
+                "at": 1791331200000
+              },
+              {
+                "fills": 33948,
+                "buyNotionalUsdc": 727745.3552400004,
+                "feesUsdc": 541.4294655999997,
+                "users": 1577,
+                "at": 1791417600000
+              },
+              {
+                "fills": 40846,
+                "buyNotionalUsdc": 922376.0508999997,
+                "feesUsdc": 719.3500900599995,
+                "users": 1668,
+                "at": 1791504000000
+              },
+              {
+                "fills": 218390,
+                "buyNotionalUsdc": 3395610.940129999,
+                "feesUsdc": 3944.35095242,
+                "users": 1841,
+                "at": 1791590400000
+              },
+              {
+                "fills": 324388,
+                "buyNotionalUsdc": 4215309.135939996,
+                "feesUsdc": 4577.17004726999,
+                "users": 1859,
+                "at": 1791676800000
+              },
+              {
+                "fills": 364898,
+                "buyNotionalUsdc": 3963015.860099997,
+                "feesUsdc": 3886.2912126299993,
+                "users": 1848,
+                "at": 1791763200000
+              },
+              {
+                "fills": 319130,
+                "buyNotionalUsdc": 3700711.0471900012,
+                "feesUsdc": 3391.5541409599973,
+                "users": 1884,
+                "at": 1791849600000
+              },
+              {
+                "fills": 217788,
+                "buyNotionalUsdc": 2598380.95438,
+                "feesUsdc": 1957.9055042299992,
+                "users": 1092,
+                "at": 1791936000000
+              },
+              {
+                "fills": 239506,
+                "buyNotionalUsdc": 2236970.5850300025,
+                "feesUsdc": 1945.104149780001,
+                "users": 1744,
+                "at": 1792022400000
+              },
+              {
+                "fills": 309546,
+                "buyNotionalUsdc": 2614476.1191199995,
+                "feesUsdc": 2102.977415830003,
+                "users": 1648,
+                "at": 1792108800000
+              },
+              {
+                "fills": 387422,
+                "buyNotionalUsdc": 3425424.1290199994,
+                "feesUsdc": 2763.7380027800004,
+                "users": 1663,
+                "at": 1792195200000
+              },
+              {
+                "fills": 389580,
+                "buyNotionalUsdc": 3574305.8035000013,
+                "feesUsdc": 2861.139027819995,
+                "users": 1747,
+                "at": 1792281600000
+              },
+              {
+                "fills": 379610,
+                "buyNotionalUsdc": 3174444.9991300046,
+                "feesUsdc": 2513.2052753599974,
+                "users": 1215,
+                "at": 1792368000000
+              },
+              {
+                "fills": 365696,
+                "buyNotionalUsdc": 3886860.846519997,
+                "feesUsdc": 3177.546607119998,
+                "users": 913,
+                "at": 1792454400000
+              },
+              {
+                "fills": 347588,
+                "buyNotionalUsdc": 3792714.1588399997,
+                "feesUsdc": 2999.5213241899955,
+                "users": 799,
+                "at": 1792540800000
+              },
+              {
+                "fills": 284704,
+                "buyNotionalUsdc": 3128939.2299299943,
+                "feesUsdc": 2507.887622960003,
+                "users": 710,
+                "at": 1792627200000
+              },
+              {
+                "fills": 293514,
+                "buyNotionalUsdc": 3712840.8832200007,
+                "feesUsdc": 2931.7219560199987,
+                "users": 1048,
+                "at": 1792713600000
+              },
+              {
+                "fills": 218016,
+                "buyNotionalUsdc": 3317145.285529997,
+                "feesUsdc": 3051.1736651399965,
+                "users": 1020,
+                "at": 1792800000000
+              },
+              {
+                "fills": 123160,
+                "buyNotionalUsdc": 2599758.122949998,
+                "feesUsdc": 1810.180551519999,
+                "users": 1034,
+                "at": 1792886400000
+              },
+              {
+                "fills": 329890,
+                "buyNotionalUsdc": 3630483.6513099987,
+                "feesUsdc": 2669.5048599299944,
+                "users": 977,
+                "at": 1792972800000
+              },
+              {
+                "fills": 387136,
+                "buyNotionalUsdc": 3687890.78602001,
+                "feesUsdc": 2814.31458786,
+                "users": 1884,
+                "at": 1793059200000
+              },
+              {
+                "fills": 316616,
+                "buyNotionalUsdc": 3428628.004999994,
+                "feesUsdc": 2543.001164879999,
+                "users": 1873,
+                "at": 1793145600000
+              },
+              {
+                "fills": 407696,
+                "buyNotionalUsdc": 5396145.798500003,
+                "feesUsdc": 4241.745772360004,
+                "users": 2019,
+                "at": 1793232000000
+              },
+              {
+                "fills": 410538,
+                "buyNotionalUsdc": 6457725.592059995,
+                "feesUsdc": 5147.561344199996,
+                "users": 2000,
+                "at": 1793318400000
+              },
+              {
+                "fills": 390692,
+                "buyNotionalUsdc": 7245191.399760003,
+                "feesUsdc": 5589.246480289998,
+                "users": 1947,
+                "at": 1793404800000
+              },
+              {
+                "fills": 384228,
+                "buyNotionalUsdc": 7239758.134899998,
+                "feesUsdc": 5971.403485890009,
+                "users": 1895,
+                "at": 1793491200000
+              },
+              {
+                "fills": 333352,
+                "buyNotionalUsdc": 6187154.365279997,
+                "feesUsdc": 5233.722240410001,
+                "users": 1948,
+                "at": 1793577600000
+              },
+              {
+                "fills": 282888,
+                "buyNotionalUsdc": 5851117.567669994,
+                "feesUsdc": 4503.5325195000005,
+                "users": 2071,
+                "at": 1793664000000
+              },
+              {
+                "fills": 317970,
+                "buyNotionalUsdc": 6732046.146249999,
+                "feesUsdc": 5524.2381944400095,
+                "users": 2103,
+                "at": 1793750400000
+              },
+              {
+                "fills": 317378,
+                "buyNotionalUsdc": 6480314.96507,
+                "feesUsdc": 5400.364624310001,
+                "users": 2032,
+                "at": 1793836800000
+              },
+              {
+                "fills": 377660,
+                "buyNotionalUsdc": 6973907.551550003,
+                "feesUsdc": 5361.98317025,
+                "users": 1965,
+                "at": 1793923200000
+              },
+              {
+                "fills": 395400,
+                "buyNotionalUsdc": 7482212.201760007,
+                "feesUsdc": 5629.6373422600045,
+                "users": 1950,
+                "at": 1794009600000
+              },
+              {
+                "fills": 369036,
+                "buyNotionalUsdc": 7701114.537849996,
+                "feesUsdc": 6568.6108349000115,
+                "users": 2039,
+                "at": 1794096000000
+              },
+              {
+                "fills": 562486,
+                "buyNotionalUsdc": 10049690.898410004,
+                "feesUsdc": 7119.664461930011,
+                "users": 1949,
+                "at": 1794182400000
+              },
+              {
+                "fills": 436936,
+                "buyNotionalUsdc": 7275082.026600001,
+                "feesUsdc": 5349.0074708400025,
+                "users": 1880,
+                "at": 1794268800000
+              },
+              {
+                "fills": 533436,
+                "buyNotionalUsdc": 8812121.640740002,
+                "feesUsdc": 5713.603688489999,
+                "users": 1837,
+                "at": 1794355200000
+              },
+              {
+                "fills": 689590,
+                "buyNotionalUsdc": 13154615.637380008,
+                "feesUsdc": 8823.83277750001,
+                "users": 1957,
+                "at": 1794441600000
+              },
+              {
+                "fills": 543562,
+                "buyNotionalUsdc": 10661040.70123,
+                "feesUsdc": 6832.202720690008,
+                "users": 1909,
+                "at": 1794528000000
+              },
+              {
+                "fills": 759368,
+                "buyNotionalUsdc": 16360365.708089981,
+                "feesUsdc": 12623.438875300028,
+                "users": 1934,
+                "at": 1794614400000
+              },
+              {
+                "fills": 494700,
+                "buyNotionalUsdc": 10246248.648039997,
+                "feesUsdc": 6920.115998069996,
+                "users": 1960,
+                "at": 1794700800000
+              },
+              {
+                "fills": 345792,
+                "buyNotionalUsdc": 7042655.638699997,
+                "feesUsdc": 4728.516019430002,
+                "users": 1961,
+                "at": 1794787200000
+              },
+              {
+                "fills": 596562,
+                "buyNotionalUsdc": 11170783.74112,
+                "feesUsdc": 7577.685165720008,
+                "users": 1982,
+                "at": 1794873600000
+              },
+              {
+                "fills": 405234,
+                "buyNotionalUsdc": 8183625.462579986,
+                "feesUsdc": 5598.902901329996,
+                "users": 2002,
+                "at": 1794960000000
+              },
+              {
+                "fills": 513774,
+                "buyNotionalUsdc": 9203606.852390017,
+                "feesUsdc": 6351.054116110001,
+                "users": 1970,
+                "at": 1795046400000
+              },
+              {
+                "fills": 462602,
+                "buyNotionalUsdc": 10558508.884219998,
+                "feesUsdc": 7061.821506789999,
+                "users": 1948,
+                "at": 1795132800000
+              },
+              {
+                "fills": 410462,
+                "buyNotionalUsdc": 9063593.646620004,
+                "feesUsdc": 5886.939324680007,
+                "users": 1905,
+                "at": 1795219200000
+              },
+              {
+                "fills": 462326,
+                "buyNotionalUsdc": 9710500.103500005,
+                "feesUsdc": 6507.202700469999,
+                "users": 1950,
+                "at": 1795305600000
+              },
+              {
+                "fills": 369694,
+                "buyNotionalUsdc": 7699249.174600003,
+                "feesUsdc": 5176.481614910005,
+                "users": 1895,
+                "at": 1795392000000
+              },
+              {
+                "fills": 400598,
+                "buyNotionalUsdc": 7625883.042689988,
+                "feesUsdc": 5557.594826910006,
+                "users": 2007,
+                "at": 1795478400000
+              },
+              {
+                "fills": 1224666,
+                "buyNotionalUsdc": 11624555.429399999,
+                "feesUsdc": 8307.319663779992,
+                "users": 2016,
+                "at": 1795564800000
+              },
+              {
+                "fills": 1128668,
+                "buyNotionalUsdc": 12948739.644270029,
+                "feesUsdc": 8791.614817010008,
+                "users": 2047,
+                "at": 1795651200000
+              },
+              {
+                "fills": 1089294,
+                "buyNotionalUsdc": 12101549.369440027,
+                "feesUsdc": 8445.653437659985,
+                "users": 1964,
+                "at": 1795737600000
+              },
+              {
+                "fills": 1107662,
+                "buyNotionalUsdc": 13165497.964619968,
+                "feesUsdc": 9381.266935500003,
+                "users": 1866,
+                "at": 1795824000000
+              },
+              {
+                "fills": 871614,
+                "buyNotionalUsdc": 11048796.154859997,
+                "feesUsdc": 7906.955769229995,
+                "users": 1938,
+                "at": 1795910400000
+              },
+              {
+                "fills": 801186,
+                "buyNotionalUsdc": 8198329.41726999,
+                "feesUsdc": 5721.333360420012,
+                "users": 1917,
+                "at": 1795996800000
+              },
+              {
+                "fills": 1042680,
+                "buyNotionalUsdc": 9321276.440480009,
+                "feesUsdc": 6964.912931679992,
+                "users": 1959,
+                "at": 1796083200000
+              },
+              {
+                "fills": 1242724,
+                "buyNotionalUsdc": 10557923.636909982,
+                "feesUsdc": 7330.4874239700075,
+                "users": 1968,
+                "at": 1796169600000
+              },
+              {
+                "fills": 1318038,
+                "buyNotionalUsdc": 9315184.341520013,
+                "feesUsdc": 6285.144739069991,
+                "users": 1932,
+                "at": 1796256000000
+              },
+              {
+                "fills": 1561148,
+                "buyNotionalUsdc": 8365641.00630001,
+                "feesUsdc": 5626.042969880011,
+                "users": 1922,
+                "at": 1796342400000
+              },
+              {
+                "fills": 1144250,
+                "buyNotionalUsdc": 9644364.17244,
+                "feesUsdc": 6309.20967464999,
+                "users": 1862,
+                "at": 1796428800000
+              },
+              {
+                "fills": 1099416,
+                "buyNotionalUsdc": 9742367.89717001,
+                "feesUsdc": 6649.580701830009,
+                "users": 1953,
+                "at": 1796515200000
+              }
+            ],
+            "missingDays": 0,
+            "steps": [
+              {
+                "at": 1791590400000,
+                "before": {
+                  "fills": 40846,
+                  "buyNotionalUsdc": 922376.0508999997,
+                  "feesUsdc": 719.3500900599995,
+                  "users": 1668
+                },
+                "on": {
+                  "fills": 218390,
+                  "buyNotionalUsdc": 3395610.940129999,
+                  "feesUsdc": 3944.35095242,
+                  "users": 1841
+                }
+              },
+              {
+                "at": 1795564800000,
+                "before": {
+                  "fills": 400598,
+                  "buyNotionalUsdc": 7625883.042689988,
+                  "feesUsdc": 5557.594826910006,
+                  "users": 2007
+                },
+                "on": {
+                  "fills": 1224666,
+                  "buyNotionalUsdc": 11624555.429399999,
+                  "feesUsdc": 8307.319663779992,
+                  "users": 2016
+                }
+              }
+            ]
+          }
+        },
+        "hours": {
+          "status": "ok",
+          "readAt": 1796676310000,
+          "source": [
+            "hypedexer"
+          ],
+          "reasons": [],
+          "data": {
+            "month": {
+              "from": 1795564800000,
+              "to": 1796515200000,
+              "days": 12,
+              "cutAtStep": true,
+              "hours": [
+                {
+                  "hour": 0,
+                  "mean": {
+                    "fills": 49309,
+                    "buyNotionalUsdc": 468674.3600041668,
+                    "feesUsdc": 327.80851680666666,
+                    "users": 277.1666666666667
+                  },
+                  "low": {
+                    "fills": 10030,
+                    "buyNotionalUsdc": 179071.81065,
+                    "feesUsdc": 125.56445443000003,
+                    "users": 229
+                  },
+                  "high": {
+                    "fills": 86016,
+                    "buyNotionalUsdc": 720639.2394200002,
+                    "feesUsdc": 457.7243565399998,
+                    "users": 339
+                  }
+                },
+                {
+                  "hour": 1,
+                  "mean": {
+                    "fills": 44610.833333333336,
+                    "buyNotionalUsdc": 434178.9246833333,
+                    "feesUsdc": 311.5151531441667,
+                    "users": 267.25
+                  },
+                  "low": {
+                    "fills": 8818,
+                    "buyNotionalUsdc": 178079.71788000004,
+                    "feesUsdc": 117.37107929,
+                    "users": 224
+                  },
+                  "high": {
+                    "fills": 85934,
+                    "buyNotionalUsdc": 754475.5136499999,
+                    "feesUsdc": 518.7651223000001,
+                    "users": 296
+                  }
+                },
+                {
+                  "hour": 2,
+                  "mean": {
+                    "fills": 47780.333333333336,
+                    "buyNotionalUsdc": 459047.2582224999,
+                    "feesUsdc": 324.8698230508333,
+                    "users": 271.1666666666667
+                  },
+                  "low": {
+                    "fills": 26186,
+                    "buyNotionalUsdc": 257585.31129000004,
+                    "feesUsdc": 201.4830999,
+                    "users": 232
+                  },
+                  "high": {
+                    "fills": 70394,
+                    "buyNotionalUsdc": 573486.0901200001,
+                    "feesUsdc": 416.5907324200001,
+                    "users": 304
+                  }
+                },
+                {
+                  "hour": 3,
+                  "mean": {
+                    "fills": 51661.166666666664,
+                    "buyNotionalUsdc": 470473.9513183334,
+                    "feesUsdc": 331.8046279075,
+                    "users": 261.3333333333333
+                  },
+                  "low": {
+                    "fills": 12880,
+                    "buyNotionalUsdc": 171741.14712000004,
+                    "feesUsdc": 138.43845763000002,
+                    "users": 224
+                  },
+                  "high": {
+                    "fills": 67664,
+                    "buyNotionalUsdc": 756958.7486799997,
+                    "feesUsdc": 518.62346735,
+                    "users": 301
+                  }
+                },
+                {
+                  "hour": 4,
+                  "mean": {
+                    "fills": 47166.666666666664,
+                    "buyNotionalUsdc": 424436.4075233334,
+                    "feesUsdc": 292.6937250141666,
+                    "users": 249.83333333333334
+                  },
+                  "low": {
+                    "fills": 9860,
+                    "buyNotionalUsdc": 153950.78852999996,
+                    "feesUsdc": 121.12083905000003,
+                    "users": 227
+                  },
+                  "high": {
+                    "fills": 74308,
+                    "buyNotionalUsdc": 696169.2447900001,
+                    "feesUsdc": 455.83042797000036,
+                    "users": 297
+                  }
+                },
+                {
+                  "hour": 5,
+                  "mean": {
+                    "fills": 48067.333333333336,
+                    "buyNotionalUsdc": 440030.01941749995,
+                    "feesUsdc": 299.5637827725,
+                    "users": 243.08333333333334
+                  },
+                  "low": {
+                    "fills": 33394,
+                    "buyNotionalUsdc": 254971.44685000007,
+                    "feesUsdc": 164.90049280000005,
+                    "users": 204
+                  },
+                  "high": {
+                    "fills": 64510,
+                    "buyNotionalUsdc": 701677.8176599994,
+                    "feesUsdc": 475.0541430700001,
+                    "users": 274
+                  }
+                },
+                {
+                  "hour": 6,
+                  "mean": {
+                    "fills": 49158.166666666664,
+                    "buyNotionalUsdc": 443526.73846999975,
+                    "feesUsdc": 297.4875920058333,
+                    "users": 261.75
+                  },
+                  "low": {
+                    "fills": 28638,
+                    "buyNotionalUsdc": 269062.7755599999,
+                    "feesUsdc": 203.20987240000002,
+                    "users": 219
+                  },
+                  "high": {
+                    "fills": 70150,
+                    "buyNotionalUsdc": 698205.8411899997,
+                    "feesUsdc": 462.62006369000005,
+                    "users": 287
+                  }
+                },
+                {
+                  "hour": 7,
+                  "mean": {
+                    "fills": 49844.5,
+                    "buyNotionalUsdc": 421838.7725841666,
+                    "feesUsdc": 288.8739844525,
+                    "users": 405
+                  },
+                  "low": {
+                    "fills": 31192,
+                    "buyNotionalUsdc": 310355.2607799998,
+                    "feesUsdc": 213.58845415999997,
+                    "users": 331
+                  },
+                  "high": {
+                    "fills": 76394,
+                    "buyNotionalUsdc": 713211.1072399998,
+                    "feesUsdc": 505.64370326000017,
+                    "users": 437
+                  }
+                },
+                {
+                  "hour": 8,
+                  "mean": {
+                    "fills": 46514.666666666664,
+                    "buyNotionalUsdc": 402271.8017425,
+                    "feesUsdc": 278.9905866616666,
+                    "users": 394.6666666666667
+                  },
+                  "low": {
+                    "fills": 24750,
+                    "buyNotionalUsdc": 251139.50608999986,
+                    "feesUsdc": 163.89441642,
+                    "users": 348
+                  },
+                  "high": {
+                    "fills": 79726,
+                    "buyNotionalUsdc": 749908.0451600002,
+                    "feesUsdc": 504.14731299999994,
+                    "users": 426
+                  }
+                },
+                {
+                  "hour": 9,
+                  "mean": {
+                    "fills": 50262.833333333336,
+                    "buyNotionalUsdc": 442872.960075,
+                    "feesUsdc": 309.4009145366666,
+                    "users": 393.1666666666667
+                  },
+                  "low": {
+                    "fills": 22972,
+                    "buyNotionalUsdc": 237862.90006999992,
+                    "feesUsdc": 166.86931886999994,
+                    "users": 355
+                  },
+                  "high": {
+                    "fills": 75068,
+                    "buyNotionalUsdc": 690930.03701,
+                    "feesUsdc": 497.6973140499998,
+                    "users": 430
+                  }
+                },
+                {
+                  "hour": 10,
+                  "mean": {
+                    "fills": 49054.833333333336,
+                    "buyNotionalUsdc": 430877.9223816667,
+                    "feesUsdc": 299.0406923499999,
+                    "users": 401.6666666666667
+                  },
+                  "low": {
+                    "fills": 24404,
+                    "buyNotionalUsdc": 235022.96740999998,
+                    "feesUsdc": 173.59728216000002,
+                    "users": 367
+                  },
+                  "high": {
+                    "fills": 73880,
+                    "buyNotionalUsdc": 697186.1049600003,
+                    "feesUsdc": 503.26662716,
+                    "users": 422
+                  }
+                },
+                {
+                  "hour": 11,
+                  "mean": {
+                    "fills": 52711.5,
+                    "buyNotionalUsdc": 469385.2829066668,
+                    "feesUsdc": 319.3747338691666,
+                    "users": 398.9166666666667
+                  },
+                  "low": {
+                    "fills": 37436,
+                    "buyNotionalUsdc": 268489.7703900002,
+                    "feesUsdc": 175.7198244199999,
+                    "users": 369
+                  },
+                  "high": {
+                    "fills": 79532,
+                    "buyNotionalUsdc": 767082.3092300002,
+                    "feesUsdc": 544.5152772800001,
+                    "users": 421
+                  }
+                },
+                {
+                  "hour": 12,
+                  "mean": {
+                    "fills": 55103.333333333336,
+                    "buyNotionalUsdc": 479497.17545333324,
+                    "feesUsdc": 325.99171633666674,
+                    "users": 411.5833333333333
+                  },
+                  "low": {
+                    "fills": 37290,
+                    "buyNotionalUsdc": 282152.80853000004,
+                    "feesUsdc": 175.54934262999973,
+                    "users": 389
+                  },
+                  "high": {
+                    "fills": 80258,
+                    "buyNotionalUsdc": 706651.9246,
+                    "feesUsdc": 542.9258103899999,
+                    "users": 433
+                  }
+                },
+                {
+                  "hour": 13,
+                  "mean": {
+                    "fills": 53048.666666666664,
+                    "buyNotionalUsdc": 465137.2078116666,
+                    "feesUsdc": 324.9768355666667,
+                    "users": 391.0833333333333
+                  },
+                  "low": {
+                    "fills": 39012,
+                    "buyNotionalUsdc": 281152.62269,
+                    "feesUsdc": 190.79978051000012,
+                    "users": 344
+                  },
+                  "high": {
+                    "fills": 80550,
+                    "buyNotionalUsdc": 800577.8018899998,
+                    "feesUsdc": 595.4766102399998,
+                    "users": 424
+                  }
+                },
+                {
+                  "hour": 14,
+                  "mean": {
+                    "fills": 47022.833333333336,
+                    "buyNotionalUsdc": 411584.24682583334,
+                    "feesUsdc": 289.68095264333334,
+                    "users": 289.6666666666667
+                  },
+                  "low": {
+                    "fills": 29524,
+                    "buyNotionalUsdc": 248243.22938999988,
+                    "feesUsdc": 169.22687409000002,
+                    "users": 255
+                  },
+                  "high": {
+                    "fills": 77392,
+                    "buyNotionalUsdc": 578291.83629,
+                    "feesUsdc": 410.60002052,
+                    "users": 348
+                  }
+                },
+                {
+                  "hour": 15,
+                  "mean": {
+                    "fills": 45588.833333333336,
+                    "buyNotionalUsdc": 407240.8006341667,
+                    "feesUsdc": 280.7175769966667,
+                    "users": 279.25
+                  },
+                  "low": {
+                    "fills": 28080,
+                    "buyNotionalUsdc": 247462.56997999985,
+                    "feesUsdc": 180.99262214999993,
+                    "users": 247
+                  },
+                  "high": {
+                    "fills": 71910,
+                    "buyNotionalUsdc": 643300.0931899999,
+                    "feesUsdc": 546.5239740900001,
+                    "users": 328
+                  }
+                },
+                {
+                  "hour": 16,
+                  "mean": {
+                    "fills": 47093.166666666664,
+                    "buyNotionalUsdc": 439488.0577075,
+                    "feesUsdc": 314.8850516616667,
+                    "users": 275.25
+                  },
+                  "low": {
+                    "fills": 25010,
+                    "buyNotionalUsdc": 290661.46945000003,
+                    "feesUsdc": 220.79909073,
+                    "users": 217
+                  },
+                  "high": {
+                    "fills": 73148,
+                    "buyNotionalUsdc": 609528.4704499997,
+                    "feesUsdc": 577.65884517,
+                    "users": 303
+                  }
+                },
+                {
+                  "hour": 17,
+                  "mean": {
+                    "fills": 46821.333333333336,
+                    "buyNotionalUsdc": 452629.53261666675,
+                    "feesUsdc": 327.6647954941667,
+                    "users": 279.0833333333333
+                  },
+                  "low": {
+                    "fills": 26574,
+                    "buyNotionalUsdc": 293143.35481000016,
+                    "feesUsdc": 201.19292097,
+                    "users": 237
+                  },
+                  "high": {
+                    "fills": 77674,
+                    "buyNotionalUsdc": 632709.6738600001,
+                    "feesUsdc": 530.33647234,
+                    "users": 329
+                  }
+                },
+                {
+                  "hour": 18,
+                  "mean": {
+                    "fills": 44980.333333333336,
+                    "buyNotionalUsdc": 452990.90732749994,
+                    "feesUsdc": 305.881541965,
+                    "users": 287.4166666666667
+                  },
+                  "low": {
+                    "fills": 20116,
+                    "buyNotionalUsdc": 246967.66426000005,
+                    "feesUsdc": 176.03891106000003,
+                    "users": 253
+                  },
+                  "high": {
+                    "fills": 73990,
+                    "buyNotionalUsdc": 649715.6969500004,
+                    "feesUsdc": 451.2981473699999,
+                    "users": 347
+                  }
+                },
+                {
+                  "hour": 19,
+                  "mean": {
+                    "fills": 46864.666666666664,
+                    "buyNotionalUsdc": 447300.24964999995,
+                    "feesUsdc": 307.2592281083334,
+                    "users": 281.0833333333333
+                  },
+                  "low": {
+                    "fills": 3610,
+                    "buyNotionalUsdc": 86837.97340999999,
+                    "feesUsdc": 76.03644333999998,
+                    "users": 239
+                  },
+                  "high": {
+                    "fills": 74532,
+                    "buyNotionalUsdc": 662208.6897,
+                    "feesUsdc": 447.6539859100001,
+                    "users": 327
+                  }
+                },
+                {
+                  "hour": 20,
+                  "mean": {
+                    "fills": 42334.5,
+                    "buyNotionalUsdc": 406994.5576441666,
+                    "feesUsdc": 279.41023076249996,
+                    "users": 284.4166666666667
+                  },
+                  "low": {
+                    "fills": 2758,
+                    "buyNotionalUsdc": 68016.31937999999,
+                    "feesUsdc": 61.240200410000014,
+                    "users": 251
+                  },
+                  "high": {
+                    "fills": 78440,
+                    "buyNotionalUsdc": 681613.4888600002,
+                    "feesUsdc": 496.94734915000026,
+                    "users": 325
+                  }
+                },
+                {
+                  "hour": 21,
+                  "mean": {
+                    "fills": 41795.333333333336,
+                    "buyNotionalUsdc": 433629.1953408334,
+                    "feesUsdc": 293.11203158416663,
+                    "users": 289
+                  },
+                  "low": {
+                    "fills": 22930,
+                    "buyNotionalUsdc": 280870.37503,
+                    "feesUsdc": 183.18278259,
+                    "users": 231
+                  },
+                  "high": {
+                    "fills": 59680,
+                    "buyNotionalUsdc": 692271.9407200005,
+                    "feesUsdc": 504.3037178799998,
+                    "users": 360
+                  }
+                },
+                {
+                  "hour": 22,
+                  "mean": {
+                    "fills": 41956,
+                    "buyNotionalUsdc": 421588.5046358334,
+                    "feesUsdc": 305.83713523666665,
+                    "users": 271.5
+                  },
+                  "low": {
+                    "fills": 26372,
+                    "buyNotionalUsdc": 228139.62829999998,
+                    "feesUsdc": 151.70784979000004,
+                    "users": 224
+                  },
+                  "high": {
+                    "fills": 67114,
+                    "buyNotionalUsdc": 732982.68704,
+                    "feesUsdc": 615.42254574,
+                    "users": 319
+                  }
+                },
+                {
+                  "hour": 23,
+                  "mean": {
+                    "fills": 37194.666666666664,
+                    "buyNotionalUsdc": 377157.28791333333,
+                    "feesUsdc": 273.11897312916665,
+                    "users": 258.0833333333333
+                  },
+                  "low": {
+                    "fills": 3478,
+                    "buyNotionalUsdc": 101369.50787,
+                    "feesUsdc": 70.89138839,
+                    "users": 196
+                  },
+                  "high": {
+                    "fills": 65316,
+                    "buyNotionalUsdc": 603619.9996300001,
+                    "feesUsdc": 493.1367683799998,
+                    "users": 305
+                  }
+                }
+              ]
+            },
+            "week": {
+              "from": 1795996800000,
+              "to": 1796515200000,
+              "days": 7,
+              "cutAtStep": false,
+              "hours": [
+                {
+                  "hour": 0,
+                  "mean": {
+                    "fills": 58862.28571428572,
+                    "buyNotionalUsdc": 495498.02347,
+                    "feesUsdc": 338.3440181342857,
+                    "users": 269.7142857142857
+                  },
+                  "low": {
+                    "fills": 36142,
+                    "buyNotionalUsdc": 374474.8384900002,
+                    "feesUsdc": 259.5148228200002,
+                    "users": 229
+                  },
+                  "high": {
+                    "fills": 86016,
+                    "buyNotionalUsdc": 720639.2394200002,
+                    "feesUsdc": 457.7243565399998,
+                    "users": 296
+                  }
+                },
+                {
+                  "hour": 1,
+                  "mean": {
+                    "fills": 51768.857142857145,
+                    "buyNotionalUsdc": 452061.27733285696,
+                    "feesUsdc": 316.7124583471429,
+                    "users": 262
+                  },
+                  "low": {
+                    "fills": 21002,
+                    "buyNotionalUsdc": 273153.84929000004,
+                    "feesUsdc": 207.01977864999998,
+                    "users": 224
+                  },
+                  "high": {
+                    "fills": 85934,
+                    "buyNotionalUsdc": 754475.5136499999,
+                    "feesUsdc": 518.7651223000001,
+                    "users": 296
+                  }
+                },
+                {
+                  "hour": 2,
+                  "mean": {
+                    "fills": 53678.857142857145,
+                    "buyNotionalUsdc": 462690.1579071428,
+                    "feesUsdc": 331.26048010571424,
+                    "users": 269.14285714285717
+                  },
+                  "low": {
+                    "fills": 26186,
+                    "buyNotionalUsdc": 317163.0612399998,
+                    "feesUsdc": 228.00844298999996,
+                    "users": 232
+                  },
+                  "high": {
+                    "fills": 70394,
+                    "buyNotionalUsdc": 573486.0901200001,
+                    "feesUsdc": 416.5907324200001,
+                    "users": 304
+                  }
+                },
+                {
+                  "hour": 3,
+                  "mean": {
+                    "fills": 55344.28571428572,
+                    "buyNotionalUsdc": 436476.17863285716,
+                    "feesUsdc": 310.2626636442857,
+                    "users": 268.42857142857144
+                  },
+                  "low": {
+                    "fills": 39448,
+                    "buyNotionalUsdc": 345204.37735999987,
+                    "feesUsdc": 243.69932121999977,
+                    "users": 224
+                  },
+                  "high": {
+                    "fills": 67664,
+                    "buyNotionalUsdc": 501557.04608999996,
+                    "feesUsdc": 352.0653164700001,
+                    "users": 301
+                  }
+                },
+                {
+                  "hour": 4,
+                  "mean": {
+                    "fills": 51656.57142857143,
+                    "buyNotionalUsdc": 392754.53336571425,
+                    "feesUsdc": 271.82940956,
+                    "users": 251.28571428571428
+                  },
+                  "low": {
+                    "fills": 29456,
+                    "buyNotionalUsdc": 225697.81843000004,
+                    "feesUsdc": 163.2021788500001,
+                    "users": 227
+                  },
+                  "high": {
+                    "fills": 74308,
+                    "buyNotionalUsdc": 547866.9941700001,
+                    "feesUsdc": 371.86601393000007,
+                    "users": 297
+                  }
+                },
+                {
+                  "hour": 5,
+                  "mean": {
+                    "fills": 48054.57142857143,
+                    "buyNotionalUsdc": 374809.68034285714,
+                    "feesUsdc": 253.65957909,
+                    "users": 244.28571428571428
+                  },
+                  "low": {
+                    "fills": 33394,
+                    "buyNotionalUsdc": 254971.44685000007,
+                    "feesUsdc": 164.90049280000005,
+                    "users": 204
+                  },
+                  "high": {
+                    "fills": 64510,
+                    "buyNotionalUsdc": 515725.88367000007,
+                    "feesUsdc": 344.12123488,
+                    "users": 274
+                  }
+                },
+                {
+                  "hour": 6,
+                  "mean": {
+                    "fills": 51274.857142857145,
+                    "buyNotionalUsdc": 397596.0298328571,
+                    "feesUsdc": 261.99300352,
+                    "users": 264.57142857142856
+                  },
+                  "low": {
+                    "fills": 28638,
+                    "buyNotionalUsdc": 269062.7755599999,
+                    "feesUsdc": 203.20987240000002,
+                    "users": 219
+                  },
+                  "high": {
+                    "fills": 70150,
+                    "buyNotionalUsdc": 496356.8879599999,
+                    "feesUsdc": 316.38588567,
+                    "users": 287
+                  }
+                },
+                {
+                  "hour": 7,
+                  "mean": {
+                    "fills": 52858.57142857143,
+                    "buyNotionalUsdc": 361474.2393185712,
+                    "feesUsdc": 244.60810856285713,
+                    "users": 398.14285714285717
+                  },
+                  "low": {
+                    "fills": 31192,
+                    "buyNotionalUsdc": 310355.2607799998,
+                    "feesUsdc": 213.58845415999997,
+                    "users": 331
+                  },
+                  "high": {
+                    "fills": 76394,
+                    "buyNotionalUsdc": 433996.45110999997,
+                    "feesUsdc": 316.9982967499999,
+                    "users": 428
+                  }
+                },
+                {
+                  "hour": 8,
+                  "mean": {
+                    "fills": 47532.57142857143,
+                    "buyNotionalUsdc": 319394.8165085713,
+                    "feesUsdc": 212.89554305999997,
+                    "users": 387.85714285714283
+                  },
+                  "low": {
+                    "fills": 24750,
+                    "buyNotionalUsdc": 251139.50608999986,
+                    "feesUsdc": 163.89441642,
+                    "users": 348
+                  },
+                  "high": {
+                    "fills": 79726,
+                    "buyNotionalUsdc": 461579.18166999996,
+                    "feesUsdc": 334.82139445999996,
+                    "users": 426
+                  }
+                },
+                {
+                  "hour": 9,
+                  "mean": {
+                    "fills": 49246.57142857143,
+                    "buyNotionalUsdc": 352226.09911857144,
+                    "feesUsdc": 235.69167959142854,
+                    "users": 392
+                  },
+                  "low": {
+                    "fills": 22972,
+                    "buyNotionalUsdc": 237862.90006999992,
+                    "feesUsdc": 166.86931886999994,
+                    "users": 356
+                  },
+                  "high": {
+                    "fills": 75068,
+                    "buyNotionalUsdc": 486662.8386400001,
+                    "feesUsdc": 353.1620491199999,
+                    "users": 416
+                  }
+                },
+                {
+                  "hour": 10,
+                  "mean": {
+                    "fills": 48810,
+                    "buyNotionalUsdc": 347355.6743571428,
+                    "feesUsdc": 233.21380216999998,
+                    "users": 399
+                  },
+                  "low": {
+                    "fills": 24404,
+                    "buyNotionalUsdc": 235022.96740999998,
+                    "feesUsdc": 173.59728216000002,
+                    "users": 367
+                  },
+                  "high": {
+                    "fills": 73880,
+                    "buyNotionalUsdc": 473183.6428200002,
+                    "feesUsdc": 338.4170270800001,
+                    "users": 422
+                  }
+                },
+                {
+                  "hour": 11,
+                  "mean": {
+                    "fills": 49247.71428571428,
+                    "buyNotionalUsdc": 360913.94117000006,
+                    "feesUsdc": 241.74475140428567,
+                    "users": 396.85714285714283
+                  },
+                  "low": {
+                    "fills": 38486,
+                    "buyNotionalUsdc": 268489.7703900002,
+                    "feesUsdc": 175.7198244199999,
+                    "users": 369
+                  },
+                  "high": {
+                    "fills": 65148,
+                    "buyNotionalUsdc": 500396.0501699998,
+                    "feesUsdc": 342.21878724999993,
+                    "users": 421
+                  }
+                },
+                {
+                  "hour": 12,
+                  "mean": {
+                    "fills": 54590.28571428572,
+                    "buyNotionalUsdc": 384476.7746128572,
+                    "feesUsdc": 248.3584109871428,
+                    "users": 410.7142857142857
+                  },
+                  "low": {
+                    "fills": 39066,
+                    "buyNotionalUsdc": 282152.80853000004,
+                    "feesUsdc": 175.54934262999973,
+                    "users": 391
+                  },
+                  "high": {
+                    "fills": 80258,
+                    "buyNotionalUsdc": 560573.2145100001,
+                    "feesUsdc": 411.82840446000023,
+                    "users": 423
+                  }
+                },
+                {
+                  "hour": 13,
+                  "mean": {
+                    "fills": 51984.28571428572,
+                    "buyNotionalUsdc": 361391.7997699999,
+                    "feesUsdc": 250.49091541857146,
+                    "users": 390.85714285714283
+                  },
+                  "low": {
+                    "fills": 39012,
+                    "buyNotionalUsdc": 281152.62269,
+                    "feesUsdc": 190.79978051000012,
+                    "users": 344
+                  },
+                  "high": {
+                    "fills": 80550,
+                    "buyNotionalUsdc": 433290.41819999996,
+                    "feesUsdc": 324.51734754999995,
+                    "users": 424
+                  }
+                },
+                {
+                  "hour": 14,
+                  "mean": {
+                    "fills": 49449.42857142857,
+                    "buyNotionalUsdc": 355843.8611971429,
+                    "feesUsdc": 249.38005125857143,
+                    "users": 294.85714285714283
+                  },
+                  "low": {
+                    "fills": 29524,
+                    "buyNotionalUsdc": 248243.22938999988,
+                    "feesUsdc": 169.22687409000002,
+                    "users": 263
+                  },
+                  "high": {
+                    "fills": 77392,
+                    "buyNotionalUsdc": 455730.5168200002,
+                    "feesUsdc": 335.19748235999987,
+                    "users": 348
+                  }
+                },
+                {
+                  "hour": 15,
+                  "mean": {
+                    "fills": 48118.28571428572,
+                    "buyNotionalUsdc": 363700.85151999997,
+                    "feesUsdc": 260.49130469428576,
+                    "users": 275.14285714285717
+                  },
+                  "low": {
+                    "fills": 28080,
+                    "buyNotionalUsdc": 247462.56997999985,
+                    "feesUsdc": 180.99262214999993,
+                    "users": 247
+                  },
+                  "high": {
+                    "fills": 71910,
+                    "buyNotionalUsdc": 643300.0931899999,
+                    "feesUsdc": 546.5239740900001,
+                    "users": 307
+                  }
+                },
+                {
+                  "hour": 16,
+                  "mean": {
+                    "fills": 49807.142857142855,
+                    "buyNotionalUsdc": 438327.24446142855,
+                    "feesUsdc": 319.74024263,
+                    "users": 269.14285714285717
+                  },
+                  "low": {
+                    "fills": 36542,
+                    "buyNotionalUsdc": 325275.8525900001,
+                    "feesUsdc": 229.34341070000005,
+                    "users": 217
+                  },
+                  "high": {
+                    "fills": 60036,
+                    "buyNotionalUsdc": 609528.4704499997,
+                    "feesUsdc": 577.65884517,
+                    "users": 295
+                  }
+                },
+                {
+                  "hour": 17,
+                  "mean": {
+                    "fills": 48078.28571428572,
+                    "buyNotionalUsdc": 413242.66687857144,
+                    "feesUsdc": 292.3124549542858,
+                    "users": 265.2857142857143
+                  },
+                  "low": {
+                    "fills": 32194,
+                    "buyNotionalUsdc": 293143.35481000016,
+                    "feesUsdc": 201.19292097,
+                    "users": 237
+                  },
+                  "high": {
+                    "fills": 57836,
+                    "buyNotionalUsdc": 489585.13756000006,
+                    "feesUsdc": 395.7247841,
+                    "users": 294
+                  }
+                },
+                {
+                  "hour": 18,
+                  "mean": {
+                    "fills": 45552.57142857143,
+                    "buyNotionalUsdc": 416669.6834957142,
+                    "feesUsdc": 280.4530181085714,
+                    "users": 272.42857142857144
+                  },
+                  "low": {
+                    "fills": 22786,
+                    "buyNotionalUsdc": 246967.66426000005,
+                    "feesUsdc": 176.03891106000003,
+                    "users": 253
+                  },
+                  "high": {
+                    "fills": 54554,
+                    "buyNotionalUsdc": 528207.75658,
+                    "feesUsdc": 359.13641439000014,
+                    "users": 297
+                  }
+                },
+                {
+                  "hour": 19,
+                  "mean": {
+                    "fills": 47502,
+                    "buyNotionalUsdc": 415715.26112142863,
+                    "feesUsdc": 284.57784829142867,
+                    "users": 266.42857142857144
+                  },
+                  "low": {
+                    "fills": 3610,
+                    "buyNotionalUsdc": 86837.97340999999,
+                    "feesUsdc": 76.03644333999998,
+                    "users": 239
+                  },
+                  "high": {
+                    "fills": 72700,
+                    "buyNotionalUsdc": 642760.0128400002,
+                    "feesUsdc": 417.49403707000005,
+                    "users": 327
+                  }
+                },
+                {
+                  "hour": 20,
+                  "mean": {
+                    "fills": 40431.142857142855,
+                    "buyNotionalUsdc": 333747.3177257143,
+                    "feesUsdc": 222.5848249728571,
+                    "users": 270.57142857142856
+                  },
+                  "low": {
+                    "fills": 2758,
+                    "buyNotionalUsdc": 68016.31937999999,
+                    "feesUsdc": 61.240200410000014,
+                    "users": 251
+                  },
+                  "high": {
+                    "fills": 61798,
+                    "buyNotionalUsdc": 482114.5900700001,
+                    "feesUsdc": 335.82452112,
+                    "users": 314
+                  }
+                },
+                {
+                  "hour": 21,
+                  "mean": {
+                    "fills": 41684.857142857145,
+                    "buyNotionalUsdc": 384841.9970357143,
+                    "feesUsdc": 257.43180125,
+                    "users": 274.14285714285717
+                  },
+                  "low": {
+                    "fills": 22930,
+                    "buyNotionalUsdc": 280870.37503,
+                    "feesUsdc": 183.18278259,
+                    "users": 231
+                  },
+                  "high": {
+                    "fills": 53044,
+                    "buyNotionalUsdc": 505264.72057999985,
+                    "feesUsdc": 362.0794069600001,
+                    "users": 313
+                  }
+                },
+                {
+                  "hour": 22,
+                  "mean": {
+                    "fills": 42634,
+                    "buyNotionalUsdc": 384030.2126542857,
+                    "feesUsdc": 274.11544714857143,
+                    "users": 265
+                  },
+                  "low": {
+                    "fills": 26880,
+                    "buyNotionalUsdc": 228139.62829999998,
+                    "feesUsdc": 151.70784979000004,
+                    "users": 224
+                  },
+                  "high": {
+                    "fills": 67114,
+                    "buyNotionalUsdc": 732982.68704,
+                    "feesUsdc": 615.42254574,
+                    "users": 307
+                  }
+                },
+                {
+                  "hour": 23,
+                  "mean": {
+                    "fills": 34609.42857142857,
+                    "buyNotionalUsdc": 301202.6656114286,
+                    "feesUsdc": 220.23558330999998,
+                    "users": 255.57142857142858
+                  },
+                  "low": {
+                    "fills": 3478,
+                    "buyNotionalUsdc": 101369.50787,
+                    "feesUsdc": 70.89138839,
+                    "users": 196
+                  },
+                  "high": {
+                    "fills": 65316,
+                    "buyNotionalUsdc": 603619.9996300001,
+                    "feesUsdc": 493.1367683799998,
+                    "users": 305
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}
