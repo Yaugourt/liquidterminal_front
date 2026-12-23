@@ -1,6 +1,6 @@
 import { formatUtcDay } from "@/lib/formatters/dateFormatting";
 import { formatCount, formatUsdExact, formatUsdFigure } from "@/lib/formatters/numberFormatting";
-import type { Hip4Activity, Hip4ActivityHistory } from "@/services/hip4";
+import type { Hip4Activity, Hip4ActivityDay, Hip4ActivityDays, Hip4ActivityGlance, Hip4ActivityHistory } from "@/services/hip4";
 import { pctText } from "../../../hip3/shared/labels";
 import type { ChapterText } from "../../../perpetuals/shared/report-parts";
 import { categoryText, contractsText } from "../../shared/labels";
@@ -31,6 +31,31 @@ export const REPORT_ANCHORS = {
 
 const fills = MEASURES[0].text;
 
+/** The complete days of the first chapter: the sums over them and the day with the most fills. */
+export interface WindowSums {
+  days: number;
+  fills: number;
+  buyNotionalUsdc: number;
+  feesUsdc: number;
+  peak: { at: number; value: number };
+}
+
+/** The days the figures of the glance cover, and as many of the series. */
+const WINDOW_DAYS = 30;
+
+/**
+ * The last 30 complete days: the glance's own sums, or, when the minute figures were not read, the same sums over the
+ * days of the series, so that one failed read does not leave the days unwritten. Null without either.
+ */
+export function windowSums(glance: Hip4ActivityGlance | null, days: Hip4ActivityDays | null): WindowSums | null {
+  if (glance) return { days: glance.window.days, ...glance.sums, peak: glance.peak.fills };
+  const points = days?.points.slice(-WINDOW_DAYS) ?? [];
+  if (points.length === 0) return null;
+  const sum = (value: (point: Hip4ActivityDay) => number) => points.reduce((total, point) => total + value(point), 0);
+  const peak = points.reduce((best, point) => (point.fills > best.fills ? point : best));
+  return { days: points.length, fills: sum((p) => p.fills), buyNotionalUsdc: sum((p) => p.buyNotionalUsdc), feesUsdc: sum((p) => p.feesUsdc), peak: { at: peak.at, value: peak.fills } };
+}
+
 /**
  * The Report of the HIP-4 Activity tab as text, from the two answers the screen holds. A block that was not read leaves
  * its chapter and its findings unwritten. No sentence names a market or a deployer, and the latest fills are not part of
@@ -50,12 +75,13 @@ export function buildHip4ActivityReport(activity: Hip4Activity | null, history: 
   const month = history?.hours.data?.month ?? null;
   const sizes = activity?.sizes.data ?? null;
 
-  if (glance) {
+  const window = windowSums(glance, days);
+  if (window) {
     add({
       id: "days",
       part: "Day by day",
       subject: "Days",
-      title: `Over the last ${formatCount(glance.window.days)} complete days, outcome markets had ${fills(glance.sums.fills)} fills, ${formatUsdFigure(glance.sums.buyNotionalUsdc)} of buy notional and ${formatUsdFigure(glance.sums.feesUsdc)} of fees; the day with the most fills was ${formatUtcDay(glance.peak.fills.at)}, with ${fills(glance.peak.fills.value)}.`,
+      title: `Over the last ${formatCount(window.days)} complete days, outcome markets had ${fills(window.fills)} fills, ${formatUsdFigure(window.buyNotionalUsdc)} of buy notional and ${formatUsdFigure(window.feesUsdc)} of fees; the day with the most fills was ${formatUtcDay(window.peak.at)}, with ${fills(window.peak.value)}.`,
       text: "Fills, buy notional, fees and distinct users are counted per complete UTC day; the day in progress is not in them. Distinct users are addresses of one day and are never added across days.",
     });
   }

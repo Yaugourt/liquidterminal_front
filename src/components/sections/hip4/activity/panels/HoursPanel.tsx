@@ -26,11 +26,11 @@ const PERIODS: ReadonlyArray<{ value: Period; label: string }> = [
   { value: "week", label: "7 days" },
 ];
 
-/** `last 7 days, 30 Nov to 6 Dec`, with the step it starts at when the period was cut there. */
+/** `30 Nov to 6 Dec, last 7 days`, or `25 Nov to 6 Dec, 12 days since the latest step` when the period was cut there. */
 export function periodText(period: Hip4HoursPeriod): string {
   const days = `${period.days} ${period.days === 1 ? "day" : "days"}`;
   const span = `${formatUtcDay(period.from)} to ${formatUtcDay(period.to)}`;
-  return `last ${days}, ${span}${period.cutAtStep ? ", since the latest step" : ""}`;
+  return period.cutAtStep ? `${span}, ${days} since the latest step` : `${span}, last ${days}`;
 }
 
 /**
@@ -52,7 +52,7 @@ export function HoursPanel({ read }: { read: Hip4HistoryRead }) {
     <Panel
       id="hip4-activity-hours"
       title="When in the day"
-      suffix={period && period.days > 0 ? `mean per UTC hour, ${periodText(period)}` : "mean per UTC hour"}
+      suffix={period && period.days > 0 ? periodText(period) : "mean per UTC hour"}
       controlWraps
       control={
         <span className="flex flex-wrap items-center gap-2">
@@ -92,7 +92,6 @@ export function HoursPanel({ read }: { read: Hip4HistoryRead }) {
           label={`${words.head} by UTC hour, mean over ${periodText(period)}`}
           from="start"
           minEvery={3}
-          height={200}
           bars={period.hours.map((entry) => ({ key: String(entry.hour), value: measureOf(entry.mean, measure) }))}
           axisText={words.axis}
           slotText={(index) => hourText(period.hours[index]?.hour ?? 0)}

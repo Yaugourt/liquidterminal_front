@@ -12,6 +12,7 @@ import type { Hip4Activity, Hip4ActivityDay, Hip4ActivityHistory, Hip4ActivitySi
 import { NoData } from "../../../perpetuals/shared/checkup/NoData";
 import { createSourceList, readNote, ReportFigure, ReportWaiting } from "../../../perpetuals/shared/report-parts";
 import { fitColumns, track, type FitColumn } from "../../../hip3/shared/fitColumns";
+import { columnEmpty } from "../../deployers/model";
 import { pctText } from "../../../hip3/shared/labels";
 import { DeployerName } from "../../shared/DeployerName";
 import { contractsText } from "../../shared/labels";
@@ -19,7 +20,7 @@ import { MarketTitle } from "../../shared/MarketCell";
 import { hourText, MEASURES, sizeText, WHY } from "../labels";
 import { dayBefore, oldestReadAt, partOf, sizeClassId } from "../model";
 import { whereRows, type Grouping, type WhereRow } from "../panels/WherePanel";
-import { buildHip4ActivityReport, REPORT_ANCHORS, type Hip4ActivityChapterId } from "./model";
+import { buildHip4ActivityReport, REPORT_ANCHORS, windowSums, type Hip4ActivityChapterId } from "./model";
 
 /** The days of Figure 1, and those of the table under the first chapter. */
 const FIGURE_DAYS = 14;
@@ -66,8 +67,8 @@ const stepRows = (steps: readonly Hip4ActivityStep[]): DayRow[] =>
     .slice(0, 3)
     .flatMap((step) => [dayRow({ ...step.before, at: dayBefore(step.at) }), dayRow({ ...step.on, at: step.at })]);
 
-function whereColumns(grouping: Grouping): Array<FitColumn<WhereRow>> {
-  return [
+function whereColumns(grouping: Grouping, rows: readonly WhereRow[]): Array<FitColumn<WhereRow>> {
+  const list: Array<FitColumn<WhereRow> | false> = [
     {
       id: "name",
       header: grouping === "category" ? "Category" : "Deployer",
@@ -76,10 +77,13 @@ function whereColumns(grouping: Grouping): Array<FitColumn<WhereRow>> {
       fold: 0,
       cell: (row) => ("deployer" in row ? <DeployerName deployer={row.deployer} listed={row.inRegistry} /> : row.name),
     },
-    { id: "traded", header: "Traded", width: track(80), need: 80, fold: 1, numeric: true, cell: (row) => (row.marketsTraded === null ? <NoData reason={WHY.traded.reason} /> : `${formatCount(row.marketsTraded)} of ${formatCount(row.marketsOpen)}`) },
-    { id: "contracts", header: "Contracts", width: track(72), need: 72, fold: 0, numeric: true, cell: (row) => (row.contracts24h === null ? <NoData reason={WHY.contracts.reason} /> : contractsText(row.contracts24h)) },
-    { id: "share", header: "Share", width: track(52), need: 52, fold: 0, numeric: true, cell: (row) => (row.shareOfContracts === null ? <NoData reason={WHY.share.reason} /> : pctText(row.shareOfContracts)) },
+    columnEmpty(rows, (row) => row.marketsTraded)
+      ? { id: "open", header: "Open markets", width: track(88), need: 88, fold: 0, numeric: true, cell: (row) => formatCount(row.marketsOpen) }
+      : { id: "traded", header: "Traded", width: track(80), need: 80, fold: 1, numeric: true, cell: (row) => (row.marketsTraded === null ? <NoData reason={WHY.traded.reason} /> : `${formatCount(row.marketsTraded)} of ${formatCount(row.marketsOpen)}`) },
+    !columnEmpty(rows, (row) => row.contracts24h) && { id: "contracts", header: "Contracts", width: track(72), need: 72, fold: 0, numeric: true, cell: (row) => (row.contracts24h === null ? <NoData reason={WHY.contracts.reason} /> : contractsText(row.contracts24h)) },
+    !columnEmpty(rows, (row) => row.shareOfContracts) && { id: "share", header: "Share", width: track(52), need: 52, fold: 0, numeric: true, cell: (row) => (row.shareOfContracts === null ? <NoData reason={WHY.share.reason} /> : pctText(row.shareOfContracts)) },
   ];
+  return list.filter((column): column is FitColumn<WhereRow> => column !== false);
 }
 
 /** Under this width of its box the share sits under the contracts, so the title keeps the room for its two lines. */
@@ -187,7 +191,8 @@ export function Hip4ActivityReport({ activity, history, onRetry }: { activity: H
     days: () => {
       if (!days || days.points.length === 0) return undefined;
       const rows = days.points.slice(-TABLE_DAYS).map((point) => dayRow(point));
-      if (glance) rows.push({ id: "window", label: `${formatCount(glance.window.days)} days`, fills: glance.sums.fills, buy: glance.sums.buyNotionalUsdc, fees: glance.sums.feesUsdc, users: null });
+      const sums = windowSums(glance, days);
+      if (sums) rows.push({ id: "window", label: `${formatCount(sums.days)} days`, fills: sums.fills, buy: sums.buyNotionalUsdc, fees: sums.feesUsdc, users: null });
       return (
         <ReportFigure label={tableLabel()} caption={`The last ${formatCount(Math.min(TABLE_DAYS, days.points.length))} complete UTC days`} note={chapterNote("Notional and fees in USDC.", [seriesSource()])}>
           <Fitted caption="Fills, buy notional, fees and users per day" columns={DAY_COLUMNS} rows={rows} rowId={(row) => row.id} />
@@ -207,7 +212,7 @@ export function Hip4ActivityReport({ activity, history, onRetry }: { activity: H
         <div className="space-y-8">
           {(["category", "deployer"] as const).map((grouping) => (
             <ReportFigure key={grouping} label={tableLabel()} caption={`Contracts of the last 24 hours, by ${grouping}`} note={chapterNote("Traded: markets with a contract in 24 hours. Contracts are not dollars.", cited)}>
-              <Fitted caption={`Contracts by ${grouping}`} columns={whereColumns(grouping)} rows={whereRows(where, grouping)} rowId={(row) => row.id} />
+              <Fitted caption={`Contracts by ${grouping}`} columns={whereColumns(grouping, whereRows(where, grouping))} rows={whereRows(where, grouping)} rowId={(row) => row.id} />
             </ReportFigure>
           ))}
           {traded.length > 0 && (

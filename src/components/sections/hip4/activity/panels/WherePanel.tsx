@@ -74,7 +74,10 @@ export function scaleCell(row: WhereRow, end = true) {
 function tableColumns(rows: readonly WhereRow[], grouping: Grouping, max: number): Array<FitColumn<WhereRow>> {
   const list: Array<FitColumn<WhereRow> | false> = [
     { id: "name", header: grouping === "category" ? "Category" : "Deployer", width: "minmax(110px,1.2fr)", need: 110, fold: 0, cell: nameCell },
-    { id: "traded", header: "Traded", width: "minmax(88px,0.6fr)", need: 88, fold: 1, numeric: true, cell: (row) => tradedCell(row) },
+    // Without the 24 hour volumes nothing says which markets traded: the open ones are counted instead of a column of dashes.
+    columnEmpty(rows, (row) => row.marketsTraded)
+      ? { id: "open", header: "Open markets", width: "minmax(88px,0.6fr)", need: 88, fold: 0, numeric: true, cell: (row) => formatCount(row.marketsOpen) }
+      : { id: "traded", header: "Traded", width: "minmax(88px,0.6fr)", need: 88, fold: 1, numeric: true, cell: (row) => tradedCell(row) },
     !columnEmpty(rows, (row) => row.contracts24h) && { id: "contracts", header: "Contracts, 24h", width: "minmax(130px,1fr)", need: 130, fold: 0, numeric: true, cell: (row) => contractsCell(row, max) },
     !columnEmpty(rows, (row) => row.shareOfContracts) && { id: "share", header: "Share", width: "minmax(64px,0.5fr)", need: 64, fold: 0, numeric: true, cell: (row) => shareCell(row) },
     grouping === "deployer" && { id: "scale", header: "Fee scale", width: "minmax(170px,1fr)", need: 170, fold: 2, numeric: true, cell: (row) => scaleCell(row) },
@@ -144,9 +147,9 @@ export function WherePanel({ read }: { read: Hip4ActivityRead }) {
             <li className="border-t border-border-subtle px-4 py-3 first:border-t-0">
               <span className="block truncate text-[14px] leading-5">{nameCell(row)}</span>
               <div className="mt-1.5 grid grid-cols-3 gap-x-3">
-                <CardValue label="Traded" value={tradedCell(row, false)} />
-                <CardValue label="Contracts, 24h" value={row.contracts24h === null ? <Dash why={WHY.contracts} end={false} /> : contractsText(row.contracts24h)} />
-                <CardValue label="Share" value={shareCell(row, false)} />
+                {columnEmpty(rows, (entry) => entry.marketsTraded) ? <CardValue label="Open markets" value={formatCount(row.marketsOpen)} /> : <CardValue label="Traded" value={tradedCell(row, false)} />}
+                {!columnEmpty(rows, (entry) => entry.contracts24h) && <CardValue label="Contracts, 24h" value={row.contracts24h === null ? <Dash why={WHY.contracts} end={false} /> : contractsText(row.contracts24h)} />}
+                {!columnEmpty(rows, (entry) => entry.shareOfContracts) && <CardValue label="Share" value={shareCell(row, false)} />}
               </div>
               {grouping === "deployer" && (
                 <div className="mt-1.5">

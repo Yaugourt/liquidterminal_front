@@ -47,7 +47,7 @@ const WORD_GAP = 12;
  * and the arrow keys move it from one slot to the next.
  * To move into the kit: `DayBars` writes dollars only, marks no day and keeps its scale over the bars.
  */
-export function Bars({ bars, label, axisText, slotText, tip, marks = [], minEvery = 1, from, height = 220 }: BarsProps) {
+export function Bars({ bars, label, axisText, slotText, tip, marks = [], minEvery = 1, from, height = 200 }: BarsProps) {
   const [boxRef, width] = useMeasuredWidth<HTMLDivElement>();
   const [anchor, setAnchor] = useState<(TipAnchor & { index: number }) | null>(null);
 

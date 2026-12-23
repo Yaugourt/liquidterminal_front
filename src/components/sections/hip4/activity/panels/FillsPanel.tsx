@@ -46,13 +46,14 @@ const feeText = (row: Hip4FillRow) => (row.feeUsdc === null ? null : formatUsdEx
 const marketTitle = (row: Hip4FillRow) => row.market?.title ?? `Outcome ${row.outcomeId}`;
 
 /** The market of a line: its title, verbatim, and under it the outcome of a question and who deployed it. */
-function MarketOf({ row }: { row: Hip4FillRow }) {
+function MarketOf({ row, wrap = false }: { row: Hip4FillRow; wrap?: boolean }) {
   return (
     <span className="flex min-w-0 flex-col">
-      <span className="truncate leading-[18px]" title={row.market === null ? WHY.market.reason : row.market.title}>
+      {/* `wrap` is for a phone's card, which has no tip to hold what a cut would hide. */}
+      <span className={cn("leading-[18px]", wrap ? "break-words" : "truncate")} title={row.market === null ? WHY.market.reason : row.market.title}>
         {marketTitle(row)}
       </span>
-      <span data-capture-hide className="truncate text-[12px] leading-4 text-text-secondary">
+      <span data-capture-hide className={cn("text-[12px] leading-4 text-text-secondary", wrap ? "break-words" : "truncate")}>
         {row.market === null ? WHY.market.words : row.market.outcomeName}
         {row.deployer !== null && (
           <>
@@ -139,8 +140,9 @@ export function FillsPanel() {
   const columns = fitColumns(COLUMNS, boxWidth);
   const newest = all.length > 0 ? all[0].time : null;
 
-  // Nothing ever came (the live feed is off, or the read failed): one line, never a tall empty panel.
-  if (result.data === null && result.error !== null && !result.isLoading) {
+  // Nothing to show at all (the live feed is off, the read failed or its block was not read): one line, never a tall empty panel.
+  const unread = read.data !== null && data === null;
+  if (unread || (result.data === null && result.error !== null && !result.isLoading)) {
     return (
       <StatusLine title="Latest fills are not read" action={{ label: "Retry", onClick: result.refetch }}>
         The live feed did not answer. It is asked again by itself.
@@ -176,7 +178,7 @@ export function FillsPanel() {
           card={(row) => (
             <li className="border-t border-border-subtle px-4 py-3 first:border-t-0">
               <span className="mono block text-[12px] leading-4 text-text-secondary">{secondsText(row.time)}</span>
-              <MarketOf row={row} />
+              <MarketOf row={row} wrap />
               <div className="mt-1.5 grid grid-cols-3 gap-x-3">
                 <CardValue label="Trade" words value={<span className={dirClass(row)}>{dirText(row)}</span>} />
                 <CardValue label="Price" value={priceText(row.px)} />

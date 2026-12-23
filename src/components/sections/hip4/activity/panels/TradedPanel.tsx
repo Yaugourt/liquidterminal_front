@@ -132,7 +132,7 @@ export function TradedPanel({ read }: { read: Hip4ActivityRead }) {
               <span className="flex gap-2 text-[14px]">
                 <span className="mono shrink-0 text-[12px] leading-[18px] text-text-tertiary">{row.rank}</span>
                 <span className="min-w-0 flex-1">
-                  <MarketCell row={row} />
+                  <MarketCell row={row} wrap />
                 </span>
               </span>
               <div className="mt-1.5 grid grid-cols-3 gap-x-3">
