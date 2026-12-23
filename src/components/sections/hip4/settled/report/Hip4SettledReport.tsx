@@ -9,6 +9,7 @@ import { useMeasuredWidth } from "@/components/socle/charts/useMeasuredWidth";
 import { formatUtcDay } from "@/lib/formatters/dateFormatting";
 import { formatCount } from "@/lib/formatters/numberFormatting";
 import { HIP4_RESULT_KINDS, type Hip4AwaitingRow, type Hip4Settled, type Hip4SettledDay } from "@/services/hip4";
+import { NoData } from "../../../perpetuals/shared/checkup/NoData";
 import { createSourceList, readNote, ReportFigure, ReportWaiting } from "../../../perpetuals/shared/report-parts";
 import { fitColumns, track, type FitColumn } from "../../../hip3/shared/fitColumns";
 import { MarketTitle } from "../../shared/MarketCell";
@@ -47,10 +48,14 @@ function groupColumns(grouping: Grouping, total: number): Array<FitColumn<GroupR
   return list.filter((column): column is FitColumn<GroupRow> => column !== false);
 }
 
+/** A count of a day; none held on a day not followed whole is not a zero. */
+const dayCount = (row: Hip4SettledDay, value: number) =>
+  row.partial && dayTotal(row) === 0 ? <NoData reason="This day was not followed whole, and no result of it is held" /> : formatCount(value);
+
 const DAY_COLUMNS: Array<FitColumn<Hip4SettledDay>> = [
   { id: "day", header: "Day", width: track(72, true), need: 72, fold: 0, cell: (row) => <span className="mono">{`${formatUtcDay(row.at)}${row.partial ? " *" : ""}`}</span> },
-  ...HIP4_RESULT_KINDS.map((kind): FitColumn<Hip4SettledDay> => ({ id: kind, header: KIND_TEXT[kind], width: track(52), need: 52, fold: kind === "fraction" ? 1 : 0, numeric: true, cell: (row) => formatCount(row[kind]) })),
-  { id: "all", header: "All", width: track(44), need: 44, fold: 0, numeric: true, cell: (row) => formatCount(dayTotal(row)) },
+  ...HIP4_RESULT_KINDS.map((kind): FitColumn<Hip4SettledDay> => ({ id: kind, header: KIND_TEXT[kind], width: track(52), need: 52, fold: kind === "fraction" ? 1 : 0, numeric: true, cell: (row) => dayCount(row, row[kind]) })),
+  { id: "all", header: "All", width: track(44), need: 44, fold: 0, numeric: true, cell: (row) => dayCount(row, dayTotal(row)) },
 ];
 
 const awaitingColumns = (readAt: number | null): Array<FitColumn<Hip4AwaitingRow>> => [
