@@ -42,7 +42,7 @@ const columns: DataTableColumn<SpotQuoteRow>[] = [
     cell: (row) => (
       <span className={stack(true)}>
         <span className="leading-[18px]">{formatCount(row.pairs)}</span>
-        <span className="text-[12px] leading-4 text-text-secondary">{tradingText(row)}</span>
+        <span className="font-sans text-[12px] leading-4 text-text-secondary">{tradingText(row)}</span>
       </span>
     ),
   },
