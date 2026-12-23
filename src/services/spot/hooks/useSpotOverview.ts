@@ -3,8 +3,8 @@ import { fetchSpotOverview } from "../api";
 import type { SpotOverview } from "../types";
 
 /**
- * The Overview is read again this often (docs/DATA_BUDGET.md FR-228). The backend renews its copy of the market list once
- * a minute, so a faster poll would only get a 304; the figures are those of that read and never tick between two reads.
+ * The Overview is read again this often (docs/DATA_BUDGET.md FR-228). The backend holds a market list a few seconds old
+ * and never calls out for this read; the page shows one read at a time, so a minute is enough and no figure ticks between.
  */
 export const SPOT_OVERVIEW_POLL_MS = 60_000;
 
