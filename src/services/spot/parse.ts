@@ -1,0 +1,39 @@
+import type * as z from "@/lib/zod-mini";
+import { SPOT_OVERVIEW_BLOCK_SCHEMAS, spotOverviewEnvelopeSchema, type Block, type SpotOverview } from "./types";
+
+/** Reason given to a block whose data does not fit the contract: the panel reads it as an unavailable block, the others are not touched. */
+export const CONTRACT_MISMATCH = "CONTRACT_MISMATCH";
+
+const mismatch = <T>(): Block<T> => ({ status: "unavailable", readAt: null, source: [], reasons: [CONTRACT_MISMATCH], data: null });
+
+/** Reads one block of an answer by name: the block, or an unavailable one when it does not fit its schema. */
+function blockReader(raw: unknown) {
+  const blocks = (raw ?? {}) as Record<string, unknown>;
+  return <T>(schema: z.ZodMiniType<Block<T>>, key: string): Block<T> => {
+    const parsed = schema.safeParse(blocks[key]);
+    return parsed.success ? parsed.data : mismatch<T>();
+  };
+}
+
+/**
+ * Reads the `data` of a `GET /spot/overview` answer. The envelope (`asOf`) must be right or this throws; each block is
+ * checked on its own, and a block that does not fit the contract becomes an unavailable one (reason `CONTRACT_MISMATCH`)
+ * instead of failing the whole page.
+ */
+export function parseSpotOverview(raw: unknown): SpotOverview {
+  const envelope = spotOverviewEnvelopeSchema.parse(raw);
+  const read = blockReader(raw);
+  const s = SPOT_OVERVIEW_BLOCK_SCHEMAS;
+  return {
+    ...envelope,
+    glance: read(s.glance, "glance"),
+    fees: read(s.fees, "fees"),
+    days: read(s.days, "days"),
+    movers: read(s.movers, "movers"),
+    tokens: read(s.tokens, "tokens"),
+    quotes: read(s.quotes, "quotes"),
+    bridged: read(s.bridged, "bridged"),
+    deploys: read(s.deploys, "deploys"),
+    auction: read(s.auction, "auction"),
+  };
+}
