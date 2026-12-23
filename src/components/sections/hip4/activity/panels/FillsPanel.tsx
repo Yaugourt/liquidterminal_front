@@ -82,14 +82,15 @@ function User({ address }: { address: string }) {
 
 const COLUMNS: Array<FitColumn<Hip4FillRow>> = [
   { id: "time", header: "Time, UTC", width: "72px", need: 72, fold: 0, cell: (row) => <span className="mono text-text-secondary" title={formatReadTime(row.time, "stamp")}>{secondsText(row.time)}</span> },
-  // The title is what a narrow table cuts first: it keeps this room, and the fee (in the row's tip) leaves instead.
+  // The title is what a narrow table cuts first: it keeps this room, and the fee (in the row's tip) leaves instead. An image
+  // has no tip to hold a cut title, so it leaves out the fee and the address.
   { id: "market", header: "Market", width: "minmax(220px,2.4fr)", need: 280, fold: 0, cell: (row) => <MarketOf row={row} /> },
   { id: "trade", header: "Trade", width: "minmax(70px,0.6fr)", need: 70, fold: 0, cell: (row) => <span className={cn("whitespace-nowrap font-medium", dirClass(row))}>{dirText(row)}</span> },
   { id: "price", header: "Price", width: "minmax(56px,0.5fr)", need: 56, fold: 1, numeric: true, cell: (row) => priceText(row.px) },
   { id: "size", header: "Contracts", width: "minmax(80px,0.6fr)", need: 80, fold: 0, numeric: true, cell: (row) => formatCount(row.sz) },
   { id: "amount", header: "Amount, USDC", width: "minmax(104px,0.7fr)", need: 104, fold: 2, numeric: true, cell: (row) => formatUsdExact(row.notionalUsdc, 2) },
-  { id: "fee", header: "Fee, USDC", width: "minmax(80px,0.6fr)", need: 80, fold: 4, numeric: true, cell: (row) => feeText(row) ?? <Dash why={WHY.fee} /> },
-  { id: "user", header: "User", width: "136px", need: 136, fold: 3, cell: (row) => <User address={row.user} /> },
+  { id: "fee", header: "Fee, USDC", width: "minmax(80px,0.6fr)", need: 80, fold: 4, numeric: true, captureHide: true, cell: (row) => feeText(row) ?? <Dash why={WHY.fee} /> },
+  { id: "user", header: "User", width: "136px", need: 136, fold: 3, captureHide: true, cell: (row) => <User address={row.user} /> },
 ];
 
 /** The tip of a line: the figures the narrower tables have no column for. */
