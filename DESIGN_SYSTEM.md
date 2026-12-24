@@ -679,7 +679,7 @@ Documenting these limits to avoid running into them again:
   - `/liquidations/historical/chart` — local DB, up to **90 days**, adaptive granularity.
   - `/market/fees/raw` — Hypurrscan, full fee history.
   - `/market/stablecoins/history` — DefiLlama, stablecoin supply.
-  - Hypurrscan `/spotUSDC` — on-spot supply series per stablecoin (USDC, USDH, USDT0, USDE) + holders.
+  - Hypurrscan `/spotUSDC` — on-spot supply series per stablecoin (the hook reads USDC, USDT0 and USDE; a stablecoin that is no longer issued is ignored) + holders.
   - DefiLlama `hyperliquid-bridge` — historical Bridge TVL.
   - Hyperliquid `info` `candleSnapshot` — OHLCV per token.
 - **Charts to avoid**: anything that only depends on hypedexer (HIP-3 OHLCV, funding history, vault snapshots, etc.) until the subscription is stabilized.

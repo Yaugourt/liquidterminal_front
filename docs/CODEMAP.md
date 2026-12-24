@@ -107,7 +107,6 @@ Format: route · key components · data sources · gotchas. Components live in `
 - `/profile` — XP hub (stats/history/leaderboard/missions tabs via `?tab=`), referral, Telegram link · `src/services/xp/` (api+context+hooks; daily login idempotent via localStorage) · task→route mapping in `xp/taskRoutes.ts`.
 - `/user` — admin panel + wiki moderation · ADMIN only.
 - `/hip4` (+`[slug]`) — static educational chapters from `lib/hip4-chapters` snapshot (stale by design, dated).
-- `/usdh` — swap widget (Privy wallet, HyperCore vs HyperEVM routing).
 - `/labs/*` — design sandboxes, excluded from DS lint rules; **do not delete or refactor without asking**.
 - `/socle`: hidden demo of the redesign foundation (`components/socle/demo`): `noindex`, not in the menu or the sitemap, 404 when `VERCEL_ENV=production`; each foundation brick adds its block. Unlike `/labs` it is linted (DS rules + 12 px floor).
 

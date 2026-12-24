@@ -411,7 +411,6 @@ function V2CapitalBaseBlock() {
   /** Top 3 stables (hardcoded for mockup; real version pulls from useSpotStablecoins). */
   const topStables = [
     { symbol: "USDC", supply: total * 0.70, holders: 798_700, color: chartPalette.accent },
-    { symbol: "USDH", supply: total * 0.18, holders: 124_300, color: chartPalette.gold },
     { symbol: "USDT0", supply: total * 0.10, holders: 56_400, color: chartPalette.violet },
   ];
 

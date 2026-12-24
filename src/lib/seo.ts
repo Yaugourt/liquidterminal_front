@@ -585,13 +585,6 @@ export const seoConfig = {
     keywords: ["Hyperliquid charts", "Hyperliquid stats image", "share Hyperliquid data"],
     path: "/share",
   },
-  usdh: {
-    title: "USDH Swap",
-    description: "Swap USDC into USDH between HyperCore and HyperEVM.",
-    path: "/usdh",
-    // USDH is being wound down in favour of USDC: do not promote the swap in search.
-    noIndex: true,
-  },
   wikiTopics: {
     title: "Hyperliquid Topics - Wiki Resources by Subject",
     description: "Hyperliquid resources grouped by topic: trading, HYPE, HIP-3, HIP-4, vaults, DeFi, stablecoins and more, ranked by community saves.",

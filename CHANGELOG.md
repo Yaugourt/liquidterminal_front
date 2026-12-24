@@ -44,6 +44,10 @@ How to use it: every pull request whose change is visible to a user adds one lin
 
 - HIP-3 and HIP-4 previews, after the checkup: the HIP-4 countdowns and the time in the top bar count from the read of the market list (they were up to an hour behind); the HIP-3 volume charts say since when the DEX has rows, not since when the table exists; the auction chart has a price line above its highest start and dates the highest price by its slot, and the last cleared price says its date is the slot's end; the auction figures of the HIP-3 Overview no longer spill out of their panel at 1024 px; the collateral of a DEX is never named when it is a stablecoin that is no longer issued; HIP-4 Where shows the markets by category and by deployer together instead of behind a switch; the registrations tables have one pager instead of two; a HIP-4 market names its deployer as "by fox"; the DEXs tab says which DEX each count of permissions belongs to; a DEX's size cap is written compact; the large trades of a market say for how many trades a liquidation is not said.
 
+### Removed
+
+- USDH, which is no longer issued: the swap page (old links land on the spot overview), its place in the stablecoin totals, charts and share images, its wiki sub-chapter (the chapter is now Stablecoins, old links follow), its name as a collateral, and the quote of the few spot pairs still quoted in it (they are written by their token name). A HIP-3 DEX whose collateral is not USDC no longer shows as USDC. The HIP-4 research notes, which quote testnet posts made in USDH, are no longer served by the site and stay in the repository.
+
 ## 2026-11-17
 
 ### Security

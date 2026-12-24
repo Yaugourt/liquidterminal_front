@@ -10,7 +10,6 @@ import {
   Gavel,
   GitBranch,
   Hash,
-  Landmark,
   ListOrdered,
   Lock,
   Package,
@@ -200,29 +199,20 @@ export const CHAPTER_META: Record<string, ChapterMeta> = {
       },
     },
   },
-  "Stablecoins & USDH": {
+  Stablecoins: {
     icon: Banknote,
     tagline: "Collateral that pays rent to the network",
     stats: [
-      { label: "Ticker awarded by", value: "Governance", hint: "Validator vote" },
-      { label: "Issuer", value: "Native Markets" },
       { label: "AQA stake", value: "1M HYPE" },
+      { label: "In exchange", value: "Fee advantages" },
     ],
     subChapters: {
-      usdh: {
-        icon: Landmark,
-        stats: [
-          { label: "Decided by", value: "Validator vote" },
-          { label: "Winner", value: "Native Markets" },
-          { label: "Reserve yield", value: "To ecosystem" },
-        ],
-      },
       "aligned-quote-assets": {
         icon: Lock,
         stats: [
           { label: "Stake", value: "1M HYPE" },
           { label: "In exchange", value: "Fee advantages" },
-          { label: "Competing", value: "USDC · USDT0 · USDH · USDe" },
+          { label: "Competing", value: "USDC · USDT0 · USDe" },
         ],
       },
     },

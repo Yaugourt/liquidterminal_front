@@ -32,7 +32,6 @@ type ChartType = "area" | "bar";
 
 const STABLE_SERIES = [
   { key: "USDC", color: chartPalette.accent },
-  { key: "USDH", color: chartPalette.gold },
   { key: "USDT0", color: chartPalette.violet },
   { key: "USDE", color: chartPalette.multiSeries[5] },
 ] as const;
@@ -302,7 +301,7 @@ export const StablecoinsCard = memo(function StablecoinsCard() {
 });
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Stacked bars by stablecoin (USDC / USDH / USDT0 / USDE)
+// Stacked bars by stablecoin (USDC / USDT0 / USDE)
 // ─────────────────────────────────────────────────────────────────────────────
 
 type BarGranularity = "day" | "week" | "month";
@@ -366,7 +365,7 @@ function StablesStackedBars({
     return g === "day" ? daily : bucketStableRows(daily, g);
   }, [data]);
 
-  /** Topmost coin per row (USDC → USDH → USDT0 → USDE order). Skipping zero
+  /** Topmost coin per row (USDC, USDT0, USDE order). Skipping zero
    * segments so the rounded corners land on the actually-visible top. */
   const topByRow = useMemo(() => {
     return bucketed.map((row) => {
