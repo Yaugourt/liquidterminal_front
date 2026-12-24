@@ -1,0 +1,21 @@
+{
+ "scenario": "The directory table cannot be read: 503 with Retry-After.",
+ "request": {
+  "method": "GET",
+  "path": "/projects/kinetiq",
+  "headers": {}
+ },
+ "clockMs": 1796646493000,
+ "response": {
+  "status": 503,
+  "headers": {
+   "retry-after": "5",
+   "content-type": "application/json; charset=utf-8"
+  },
+  "body": {
+   "success": false,
+   "error": "Projects directory not available yet",
+   "code": "PROJECTS_DIRECTORY_UNAVAILABLE"
+  }
+ }
+}

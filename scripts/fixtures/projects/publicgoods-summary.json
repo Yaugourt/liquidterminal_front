@@ -1,0 +1,24 @@
+{
+ "scenario": "The production read of 2026-12-07 12:28 UTC: 0 approved entries.",
+ "request": {
+  "method": "GET",
+  "path": "/publicgoods/summary",
+  "headers": {}
+ },
+ "clockMs": 1796646493000,
+ "response": {
+  "status": 200,
+  "headers": {
+   "content-type": "application/json"
+  },
+  "body": {
+   "success": true,
+   "data": {
+    "readAt": 1796646493000,
+    "approved": 0,
+    "categories": [],
+    "developmentStatus": []
+   }
+  }
+ }
+}
