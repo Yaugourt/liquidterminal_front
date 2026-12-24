@@ -135,6 +135,9 @@ export const ENDPOINTS = {
 
   // HIP-4 Overview tab (docs/DATA_BUDGET.md FR-181)
   HIP4_OVERVIEW: '/hip4/overview',
+
+  // DAT page (docs/DATA_BUDGET.md FR-260)
+  DAT_OVERVIEW: '/dat/overview',
 } as const;
 
 // Helper functions pour construire les URLs complètes
