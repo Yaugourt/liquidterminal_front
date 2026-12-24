@@ -8,6 +8,7 @@ import { formatCount } from "@/lib/formatters/numberFormatting";
 import type { ProjectsBatch, ProjectsCategoryRow, ProjectsIndexRow, ProjectsOverview } from "@/services/projects";
 import { changeText, pctText } from "../../../hip3/shared/labels";
 import type { ChapterText } from "../../../perpetuals/shared/report-parts";
+import { useIsPhone } from "../../../perpetuals/shared/checkup/PhoneFold";
 import { createSourceList, readNote, ReportFigure, ReportTable, ReportWaiting } from "../../../perpetuals/shared/report-parts";
 import { Gap } from "../../shared/Gap";
 import { dayText, GAP_TEXT, projectsText, usdText } from "../../shared/labels";
@@ -30,7 +31,7 @@ const batchColumns: DataTableColumn<ProjectsBatch>[] = [
 ];
 const indexColumns: DataTableColumn<ProjectsIndexRow>[] = [
   { id: "project", header: "Project", width: "minmax(0,1fr)", cell: (row) => row.title },
-  { id: "tvl", header: "TVL on Hyperliquid", width: "128px", numeric: true, cell: (row) => usdText(row.hlTvl) },
+  { id: "tvl", header: "TVL", width: "72px", numeric: true, cell: (row) => usdText(row.hlTvl) },
   { id: "change", header: "7 days", width: "96px", numeric: true, cell: (row) => (row.change7d === null ? <Gap text={GAP_TEXT[row.change7dGap ?? "not_reported"]} /> : changeText(row.change7d)) },
   { id: "fees", header: "Fees 24h", width: "96px", numeric: true, cell: (row) => (row.fees24h === null ? <Gap text={GAP_TEXT.not_reported} /> : usdText(row.fees24h)) },
 ];
@@ -40,6 +41,7 @@ const indexColumns: DataTableColumn<ProjectsIndexRow>[] = [
  * the method. A project name is directory data: it appears in the tables only, never in a finding or a sentence.
  */
 export function ProjectsReport({ data, onRetry }: { data: ProjectsOverview; onRetry: () => void }) {
+  const phone = useIsPhone();
   const readAt = oldestReadAt(data);
   const g = data.glance.data;
   const cats = data.byCategory.data;
@@ -108,7 +110,7 @@ export function ProjectsReport({ data, onRetry }: { data: ProjectsOverview; onRe
       subject: "Third-party index",
       title: `${formatCount(index.withTvl)} of the ${formatCount(index.linked)} linked projects report a TVL on Hyperliquid in a third-party index.`,
       text: `The list is sorted by that figure, carries no rank and is never added up. ${formatCount(index.underFloor)} figures under ${usdText(index.floorUsd)} are not shown.`,
-      figure: { caption: "Linked projects by TVL on Hyperliquid, third-party index", note: `Source ${indexSource}.`, node: <ReportTable caption="Linked projects by TVL on Hyperliquid" columns={indexColumns} rows={index.rows} rowId={(row) => String(row.projectId)} /> },
+      figure: { caption: "Linked projects by TVL on Hyperliquid, third-party index", note: `Source ${indexSource}.`, node: <ReportTable caption="Linked projects by TVL on Hyperliquid" columns={phone ? indexColumns.filter((column) => column.id !== "fees") : indexColumns} rows={index.rows} rowId={(row) => String(row.projectId)} /> },
     });
   }
 
