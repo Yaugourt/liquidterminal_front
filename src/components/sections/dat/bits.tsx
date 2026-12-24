@@ -65,7 +65,7 @@ export function DocumentLink({ row }: { row: DatStatement }) {
 export function Company({ company, mark, sub }: { company: DatCompany; mark?: string; sub?: ReactNode }) {
   return (
     <span className="flex min-w-0 flex-col max-[760px]:whitespace-normal">
-      <span className="flex items-center gap-1.5 font-medium leading-[18px]">
+      <span className="flex flex-wrap items-center gap-x-1.5 font-medium leading-[18px]">
         {company.ticker}
         {mark && <em className="rounded-[3px] border border-border-subtle px-1 text-[12px] font-normal not-italic leading-4 text-text-secondary">{mark}</em>}
       </span>
