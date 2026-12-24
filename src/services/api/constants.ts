@@ -97,6 +97,22 @@ export const ENDPOINTS = {
   INDEXER_FILLS_RECENT: '/indexer/fills/recent',
   /** Priority gas burned per bucket, rebuilt by our backend (`window=24h|7d`) */
   PRIORITY_FEES_SERIES: '/market/priority-fees/series',
+
+  // Perpetuals Overview (docs/DATA_BUDGET.md FR-149, FR-150)
+  PERPS_OVERVIEW: '/perps/overview',
+  PERPS_MARKETS: '/perps/markets',
+  PERPS_SERIES: '/perps/series',
+  PERPS_LIQUIDATIONS: '/perps/liquidations',
+  PERPS_FUNDING: '/perps/funding',
+  PERPS_FUNDING_HEAT: '/perps/funding/heat',
+  PERPS_FUNDING_HISTORY: '/perps/funding/history',
+  PERPS_OI: '/perps/oi',
+  PERPS_OI_HISTORY: '/perps/oi/history',
+  PERPS_POSITIONING: '/perps/positioning',
+  PERPS_POSITIONING_COIN: '/perps/positioning/coin',
+  PERPS_POSITIONING_LEADERBOARD: '/perps/positioning/leaderboard',
+  PERPS_POSITIONING_HIP3_LEADERBOARD: '/perps/positioning/hip3-leaderboard',
+  PERPS_ORDER_FLOW: '/perps/order-flow',
 } as const;
 
 // Helper functions pour construire les URLs complètes

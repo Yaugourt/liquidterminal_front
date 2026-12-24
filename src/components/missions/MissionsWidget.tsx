@@ -1,19 +1,21 @@
 "use client";
 
 /**
- * Floating onboarding-missions widget (bottom-right).
+ * Onboarding-missions entry of the top bar.
  *
- * Collapsed: compact FAB pill with a progress ring + "n/total".
- * Expanded: Card panel with grouped missions, overall progress, hide flow,
- * and a celebratory burst when everything is complete.
+ * A pill with a progress ring + "n/total" sits in the bar, next to the account
+ * controls; it never floats over the page, so it never covers a figure.
+ * Opening it drops a Card panel under the bar (grouped missions, overall
+ * progress, hide flow, a celebratory burst when everything is complete).
+ * Escape or a click outside closes the panel.
  *
- * z-40: above page content and the sticky header (z-30), below dialogs and
- * the sidebar (z-50). On mobile the panel stretches edge-to-edge like a
- * bottom sheet; the FAB stays a small pill.
+ * The panel is z-40: above page content and the sticky bar (z-30), below
+ * dialogs and the sidebar (z-50). On a phone it spans the width under the bar
+ * and the pill shrinks to its ring.
  */
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
-import { Target, ChevronDown, X, PartyPopper } from "lucide-react";
+import { Target, ChevronUp, X, PartyPopper } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { useMissionsStore } from "@/store/use-missions";
@@ -118,49 +120,64 @@ export function MissionsWidget() {
 
   const expanded = !panelCollapsed || progress.allDone;
 
+  // Escape or a click outside the pill and the panel closes the panel. The
+  // celebration stays open until it is acknowledged.
+  const rootRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!expanded || progress.allDone) return;
+    const onPointer = (e: PointerEvent) => {
+      if (rootRef.current && !rootRef.current.contains(e.target as Node)) setPanelCollapsed(true);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setPanelCollapsed(true);
+    };
+    document.addEventListener("pointerdown", onPointer);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onPointer);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [expanded, progress.allDone, setPanelCollapsed]);
+
   return (
-    <div
-      className={cn(
-        "fixed bottom-4 right-4 z-40 flex flex-col items-end",
-        "max-sm:bottom-3 max-sm:right-3",
-        expanded && "max-sm:left-3"
-      )}
-    >
-      <AnimatePresence mode="wait" initial={false}>
-        {!expanded ? (
-          /* ---- Collapsed FAB pill ---- */
-          <motion.button
-            key="fab"
-            type="button"
-            onClick={togglePanel}
-            initial={{ opacity: 0, y: 8, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 8, scale: 0.95 }}
-            transition={{ duration: 0.2, ease: "easeOut" }}
-            className={cn(
-              "flex items-center gap-2.5 rounded-full pl-1.5 pr-4 py-1.5",
-              "bg-surface border border-border-default",
-              "shadow-lg shadow-brand/15 hover:border-brand/40 transition-colors"
-            )}
-            aria-label={`Open missions — ${progress.completedCount} of ${progress.total} complete`}
-          >
-            <ProgressRing percent={progress.percent} />
-            <span className="flex flex-col items-start leading-none gap-0.5">
-              <span className="text-[11px] font-semibold text-text-primary">Missions</span>
-              <span className="mono text-[10px] text-text-tertiary">
-                {progress.completedCount}/{progress.total}
-              </span>
-            </span>
-          </motion.button>
-        ) : (
-          /* ---- Expanded panel ---- */
+    <div ref={rootRef} className="relative flex items-center">
+      {/* ---- Pill in the top bar ---- */}
+      <button
+        type="button"
+        onClick={togglePanel}
+        aria-expanded={expanded}
+        aria-controls="missions-panel"
+        className={cn(
+          "focus-ring flex h-9 items-center gap-2 rounded-full pl-1 pr-3 transition-colors",
+          "border border-border-subtle bg-surface hover:border-brand/40",
+          "max-[760px]:pr-1",
+          expanded && "border-brand/40"
+        )}
+        aria-label={`Missions, ${progress.completedCount} of ${progress.total} complete`}
+      >
+        <ProgressRing percent={progress.percent} size={28} />
+        <span className="flex flex-col items-start leading-none gap-0.5 max-[760px]:hidden">
+          <span className="text-[12px] font-semibold text-text-primary">Missions</span>
+          <span className="mono text-[11px] text-text-tertiary">
+            {progress.completedCount}/{progress.total}
+          </span>
+        </span>
+      </button>
+
+      <AnimatePresence initial={false}>
+        {expanded && (
+          /* ---- Panel under the bar ---- */
           <motion.div
             key="panel"
-            initial={{ opacity: 0, y: 12, scale: 0.98 }}
+            id="missions-panel"
+            initial={{ opacity: 0, y: -8, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 12, scale: 0.98 }}
-            transition={{ duration: 0.22, ease: "easeOut" }}
-            className="w-[340px] max-sm:w-full"
+            exit={{ opacity: 0, y: -8, scale: 0.98 }}
+            transition={{ duration: 0.18, ease: "easeOut" }}
+            className={cn(
+              "absolute right-0 top-[calc(100%+10px)] z-40 w-[340px]",
+              "max-[760px]:fixed max-[760px]:left-3 max-[760px]:right-3 max-[760px]:top-[60px] max-[760px]:w-auto"
+            )}
           >
             <Card
               interactive={false}
@@ -186,9 +203,9 @@ export function MissionsWidget() {
                       type="button"
                       onClick={togglePanel}
                       className="p-1.5 rounded-md text-text-tertiary hover:bg-surface-2 hover:text-text-primary transition-colors"
-                      aria-label="Minimize missions"
+                      aria-label="Close missions"
                     >
-                      <ChevronDown size={13} />
+                      <ChevronUp size={13} />
                     </button>
                   )}
                   <button

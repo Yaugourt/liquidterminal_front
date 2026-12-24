@@ -5,6 +5,7 @@ import { env } from '@/lib/env'
 import { serverFetch } from '@/lib/backendCaller'
 import { API_URLS } from '@/services/api/constants'
 import { HIP4_SLUGS } from '@/lib/hip4-chapters'
+import { publicRebuiltPages } from '@/lib/sidebar-config'
 
 export const revalidate = 3600
 
@@ -72,6 +73,8 @@ const STATIC_ROUTES: Array<{ path: string; changeFrequency: MetadataRoute.Sitema
   // Ecosystem (the bare /ecosystem route does not exist — never list it)
   { path: '/ecosystem/publicgoods', changeFrequency: 'weekly', priority: 0.9 },
   { path: '/ecosystem/project', changeFrequency: 'weekly', priority: 0.7 },
+  // Rebuilt sections that are public (the registry's `status: 'v2'`); a `preview` section is not listed
+  ...publicRebuiltPages().map(({ tab }) => ({ path: tab.href, changeFrequency: 'hourly' as const, priority: 0.8 })),
   // Wiki (Atlas routes)
   { path: '/wiki', changeFrequency: 'daily', priority: 0.8 },
   { path: '/wiki/topics', changeFrequency: 'weekly', priority: 0.7 },

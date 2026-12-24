@@ -19,7 +19,6 @@ export type MissionMeta = Pick<
 
 const EMPTY_CATEGORY: Record<MissionCategory, { total: number; completed: number }> = {
   discover: { total: 0, completed: 0 },
-  personalize: { total: 0, completed: 0 },
   engage: { total: 0, completed: 0 },
 };
 
@@ -63,7 +62,6 @@ export function computeMissionProgress<M extends MissionMeta>(
 
   const byCategory: Record<MissionCategory, { total: number; completed: number }> = {
     discover: { ...EMPTY_CATEGORY.discover },
-    personalize: { ...EMPTY_CATEGORY.personalize },
     engage: { ...EMPTY_CATEGORY.engage },
   };
 

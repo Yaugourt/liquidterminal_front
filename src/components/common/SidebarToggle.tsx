@@ -1,27 +1,29 @@
 "use client";
 
+import type { ComponentProps } from "react";
 import { Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-interface SidebarToggleProps {
+interface SidebarToggleProps extends Pick<ComponentProps<"button">, "ref" | "aria-expanded" | "aria-controls"> {
   onClick: () => void;
   className?: string;
   label?: string;
 }
 
 /**
- * Shared burger button used both by the mobile layout entry point
- * and by the in-sidebar close affordance. Centralised here so size,
- * color and hover state stay consistent across the app.
+ * The burger button that opens the menu drawer on a phone. `ref` lets the
+ * shell hand the focus back to it when the drawer closes.
  */
 export function SidebarToggle({
   onClick,
   className,
-  label = "Toggle navigation",
+  label = "Open the menu",
+  ...aria
 }: SidebarToggleProps) {
   return (
     <Button
+      {...aria}
       variant="ghost"
       size="icon"
       onClick={onClick}

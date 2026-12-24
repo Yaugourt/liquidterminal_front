@@ -20,7 +20,8 @@ export function SettingsSelector() {
         <Button
           variant="ghost"
           size="icon"
-          className="h-8 w-8 rounded-md border border-border-subtle bg-surface-2 hover:bg-surface-3 text-text-secondary hover:text-text-primary transition-colors"
+          aria-label="Display settings"
+          className="focus-ring h-9 w-9 rounded-control border border-border-strong bg-base hover:bg-surface-2 text-text-secondary hover:text-text-primary transition-colors"
         >
           <Settings className="h-3.5 w-3.5" />
         </Button>

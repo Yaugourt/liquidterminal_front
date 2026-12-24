@@ -150,9 +150,9 @@ export function DonateButton() {
       onClick={() => show("button")}
       aria-label="Donate to Liquid Terminal"
       title="Donate"
-      className="focus-ring inline-flex h-9 items-center gap-1.5 rounded-lg border border-border-subtle px-2.5 text-xs text-text-secondary hover:border-danger/40 hover:text-text-primary"
+      className="focus-ring inline-flex h-9 items-center gap-2 rounded-control border border-border-strong px-3 text-[13px] font-medium text-text-secondary hover:text-text-primary"
     >
-      <Heart className="h-3.5 w-3.5 text-danger" />
+      <Heart className="h-3.5 w-3.5 text-down" />
       <span className="hidden sm:inline">Donate</span>
     </button>
   );
