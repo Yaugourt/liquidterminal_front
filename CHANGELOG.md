@@ -12,6 +12,7 @@ How to use it: every pull request whose change is visible to a user adds one lin
 
 - Projects section, four pages: an Overview of the ecosystem directory, the Directory itself (search, one category at a time, sort, pages), a page for each project with the figures a third-party index gives it on Hyperliquid, and Public goods (approved entries, the submission form, your own submissions with the moderator's answer).
 - Projects, Report of the Overview: the tables fit a phone. They scrolled sideways or their first column ran into the next one; a phone now shows fewer columns, a computer shows them all.
+- Projects Directory, on a phone: the "Data attached" filter fits the screen; its last choice was cut off.
 
 ### Changed
 

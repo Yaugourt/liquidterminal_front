@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Panel } from "@/components/socle/Panel";
 import { PanelSegment } from "@/components/socle/PanelSegment";
+import { useIsPhone } from "../../perpetuals/shared/checkup/PhoneFold";
 import { formatCount } from "@/lib/formatters/numberFormatting";
 import { cn } from "@/lib/utils";
 import type { DirectoryData, DirectoryList, ProjectsDirectory } from "@/services/projects";
@@ -55,6 +56,7 @@ export function FiltersPanel({
   onCategory: (label: string | null) => void;
   onData: (data: DirectoryData) => void;
 }) {
+  const phone = useIsPhone();
   const [allCategories, setAllCategories] = useState(false);
   const state = useBlockPanel(read, pick, { expected: EXPECTED, isEmpty: (list: DirectoryList) => list.listed === 0 });
   const list = read.data?.list.data ?? null;
@@ -64,8 +66,8 @@ export function FiltersPanel({
   const inScope = list ? list.attached.index + list.attached.none : 0;
   const dataOptions: ReadonlyArray<{ value: DirectoryData; label: string }> = [
     { value: "all", label: `All ${formatCount(inScope)}` },
-    { value: "index", label: `Third-party index ${formatCount(list?.attached.index ?? 0)}` },
-    { value: "none", label: `Nothing attached ${formatCount(list?.attached.none ?? 0)}` },
+    { value: "index", label: `${phone ? "Index" : "Third-party index"} ${formatCount(list?.attached.index ?? 0)}` },
+    { value: "none", label: `${phone ? "None" : "Nothing attached"} ${formatCount(list?.attached.none ?? 0)}` },
   ];
 
   return (
