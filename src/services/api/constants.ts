@@ -170,6 +170,13 @@ export const ENDPOINTS = {
   VAULTS_HLP: '/vaults/hlp',
   VAULTS_USER_VAULTS: '/vaults/user-vaults',
   VAULTS_VAULT: '/vaults/vault',
+  // Stablecoins section
+  STABLE_OVERVIEW: '/stablecoins/overview',
+  STABLE_SUPPLY: '/stablecoins/supply',
+  STABLE_PEG: '/stablecoins/peg',
+  STABLE_FLOWS: '/stablecoins/flows',
+  STABLE_RESERVE_YIELD: '/stablecoins/reserve-yield',
+  STABLE_STABLECOIN: '/stablecoins/stablecoin',
 } as const;
 
 // Helper functions pour construire les URLs complètes
