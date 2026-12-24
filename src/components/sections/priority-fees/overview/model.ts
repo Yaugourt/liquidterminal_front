@@ -1,0 +1,135 @@
+import { compactCount, compactHype, compactUsd, formatPct } from "@/lib/formatters/numberFormatting";
+import type { Block, PfDay, PfFill, PfPayer, PriorityFeesOverview } from "@/services/priority-fees";
+
+/*
+ * Pure helpers of the Priority fees Overview: the texts of HYPE, dollar and rate figures, the shares of the payers, the
+ * classes of the rate histogram, the masking of IPs and the rank correlation of the Report. No clock, no I/O.
+ */
+
+/** HYPE with the precision its size needs: four decimals under 1, two under 100, compact above. Never a dash. */
+export function hypeText(n: number | null | undefined): string {
+  if (n == null || !Number.isFinite(n)) return "";
+  const abs = Math.abs(n);
+  if (abs > 0 && abs < 0.0001) return "< 0.0001";
+  return compactHype(n, { decimals: abs < 1 ? 4 : 2, fallback: "" });
+}
+
+/** Dollars, estimated from HYPE at a price: always written with "est." by the caller's label. */
+export function usdText(n: number | null | undefined): string {
+  if (n == null || !Number.isFinite(n)) return "";
+  if (n > 0 && n < 0.01) return "< $0.01";
+  return compactUsd(n, { decimals: n < 100 ? 2 : undefined, fallback: "" });
+}
+
+export const countText = (n: number | null | undefined) => compactCount(n, { fallback: "" });
+export const shareText = (fraction: number | null | undefined) => formatPct(fraction, { decimals: 1, fallback: "" });
+
+/** The rate a fill paid, in basis points of its value: HYPE x HYPE price / value x 10,000. Null without a price or a value. */
+export function rateBp(fill: PfFill, hypeUsd: number | null): number | null {
+  if (hypeUsd === null || fill.notional <= 0) return null;
+  return ((fill.hype * hypeUsd) / fill.notional) * 1e4;
+}
+
+export const bpText = (bp: number | null) => (bp === null ? "" : bp < 0.01 ? "< 0.01" : bp.toFixed(bp < 10 ? 2 : 1));
+
+/** The classes of the rate histogram, in basis points: the bounds are those of the axis. The rate is capped at 8 bp by Hyperliquid. */
+export const RATE_BOUNDS = [0, 0.1, 0.5, 1, 2, 4, 8] as const;
+
+/** Fills per class: the last class holds 8 bp and anything above (rounding of the estimate). */
+export function rateClasses(rates: readonly number[]): number[] {
+  const counts = new Array<number>(RATE_BOUNDS.length).fill(0);
+  for (const rate of rates) {
+    let index = RATE_BOUNDS.length - 1;
+    for (let i = 1; i < RATE_BOUNDS.length; i++) {
+      if (rate < RATE_BOUNDS[i]) {
+        index = i - 1;
+        break;
+      }
+    }
+    counts[index]++;
+  }
+  return counts;
+}
+
+/** The value at a fraction of the sorted values (nearest rank); null when there is none. */
+export function quantile(values: readonly number[], q: number): number | null {
+  if (values.length === 0) return null;
+  const sorted = [...values].sort((a, b) => a - b);
+  return sorted[Math.min(sorted.length - 1, Math.max(0, Math.ceil(q * sorted.length) - 1))];
+}
+
+/** How the HYPE of the payers read splits by rank: 1, 2 to 10, 11 to 100. Shares of the window's total. */
+export function payerSplit(rows: readonly PfPayer[], total: number) {
+  const sum = (from: number, to: number) => rows.slice(from, to).reduce((s, r) => s + r.hype, 0);
+  const first = sum(0, 1);
+  const next = sum(1, 10);
+  const rest = sum(10, 100);
+  const listed = first + next + rest;
+  const share = (v: number) => (total > 0 ? v / total : null);
+  return {
+    first,
+    next,
+    rest,
+    others: Math.max(0, total - listed),
+    firstShare: share(first),
+    top10Share: share(first + next),
+    restShare: share(rest),
+    othersShare: share(Math.max(0, total - listed)),
+    hundredth: rows.length >= 100 ? rows[99].hype : null,
+  };
+}
+
+/** Masks the last number of an IPv4 address (`18.180.228.x`); an address in another shape is cut after its fourth group. */
+export function maskIp(ip: string): string {
+  const v4 = ip.split(".");
+  if (v4.length === 4) return `${v4.slice(0, 3).join(".")}.x`;
+  const v6 = ip.split(":");
+  return v6.length > 4 ? `${v6.slice(0, 4).join(":")}:x` : ip;
+}
+
+/** The one switch of the page: IPs are shown masked. The route serves them whole. */
+export const MASK_IPS = true;
+export const ipText = (ip: string) => (MASK_IPS ? maskIp(ip) : ip);
+
+/** Median of the full days (the running one left out). */
+export function dailyMedian(days: readonly PfDay[]): number | null {
+  const full = days.filter((d) => !d.partial).map((d) => d.hype);
+  return quantile(full, 0.5);
+}
+
+/** Spearman rank correlation of two series of the same length (ties get their mean rank). Null under 10 pairs. */
+export function spearman(a: readonly number[], b: readonly number[]): number | null {
+  const n = Math.min(a.length, b.length);
+  if (n < 10) return null;
+  const ranks = (values: readonly number[]) => {
+    const order = values.map((v, i) => ({ v, i })).sort((x, y) => x.v - y.v);
+    const out = new Array<number>(values.length);
+    for (let i = 0; i < order.length; ) {
+      let j = i;
+      while (j + 1 < order.length && order[j + 1].v === order[i].v) j++;
+      for (let k = i; k <= j; k++) out[order[k].i] = (i + j) / 2 + 1;
+      i = j + 1;
+    }
+    return out;
+  };
+  const ra = ranks(a.slice(0, n));
+  const rb = ranks(b.slice(0, n));
+  const mean = (n + 1) / 2;
+  let num = 0;
+  let da = 0;
+  let db = 0;
+  for (let i = 0; i < n; i++) {
+    num += (ra[i] - mean) * (rb[i] - mean);
+    da += (ra[i] - mean) ** 2;
+    db += (rb[i] - mean) ** 2;
+  }
+  return da > 0 && db > 0 ? num / Math.sqrt(da * db) : null;
+}
+
+const blocksOf = (data: PriorityFeesOverview): Block<unknown>[] => Object.values(data) as Block<unknown>[];
+
+/** The newest read time of the answer: what the header says the page was read at. */
+export function newestReadAt(data: PriorityFeesOverview): number | null {
+  const times = blocksOf(data).map((b) => b.readAt).filter((t): t is number => t !== null);
+  return times.length ? Math.max(...times) : null;
+}
