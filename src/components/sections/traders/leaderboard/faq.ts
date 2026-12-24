@@ -1,0 +1,37 @@
+import type { FaqEntry } from "@/components/socle/Faq";
+
+/** The questions of the Traders Leaderboard: how it ranks, never who is ranked. */
+export const LEADERBOARD_FAQ: readonly FaqEntry[] = [
+  {
+    q: "Why two sources, never mixed?",
+    a: "\"Listed accounts\" are the rows of the ranking file Hyperliquid publishes: it gives each account's value now and its result and volume per window, so it can rank losses and ROI, but it lists only part of the accounts. \"All addresses\" is the data source's ranking of every address with a fill in the window: wider, but it ranks from the largest down only, by result or volume, and gives no account value. A rank from one is never compared with a rank from the other.",
+  },
+  {
+    q: "Why is the account value the same in both tables?",
+    a: "An address has one account value on the page: the one in Hyperliquid's ranking file, with the time the file was read in the column head. An address the file does not list shows a dash with that reason.",
+  },
+  {
+    q: "Why is ROI empty for some accounts?",
+    a: "ROI is shown only for an account worth at least $10K with at least $100K of volume in the window. Under that floor a small account with one lucky trade would fill the top with thousands of percent. The cell says which floor the account is under.",
+  },
+  {
+    q: "What is \"Net / volume\"?",
+    a: "The net result divided by the volume traded in the window, as the data source gives both. It is not a return: it says nothing of the money the address put at risk.",
+  },
+  {
+    q: "Why is the win rate empty under 10 round trips?",
+    a: "One winning round trip would read 100 %. The win rate is shown from 10 closed round trips; under that the cell says so. Trades are executions (fills), a different count: an address can have thousands of fills and no round trip closed.",
+  },
+  {
+    q: "What are the no-volume accounts?",
+    a: "Listed accounts with no volume in the window. Their result comes from a position held or from funding, not from trading in the window, so they are never ranked with the others: the switch shows them apart.",
+  },
+  {
+    q: "Is the day window the last 24 hours?",
+    a: "Hyperliquid's file does not say whether its day is the last 24 hours or the calendar day, and the page does not decide for it. The data source does not rank a day window at all.",
+  },
+  {
+    q: "Where do the names come from?",
+    a: "Only from Hyperliquid's ranking file, where the holder sets one. It is shown beside the address, never instead of it, and only when it has the form of a name. An address is not a person: one person can hold many addresses, and one address can be a vault or a protocol.",
+  },
+];

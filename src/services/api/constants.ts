@@ -142,6 +142,12 @@ export const ENDPOINTS = {
   PM_OVERVIEW: '/portfolio-margin/overview',
   PM_ACCOUNTS: '/portfolio-margin/accounts',
   PM_HISTORY: '/portfolio-margin/history',
+  // Traders Overview tab (docs/DATA_BUDGET.md, Traders section)
+  TRADERS_OVERVIEW: '/traders/overview',
+  TRADERS_LEADERBOARD: '/traders/leaderboard',
+  TRADERS_ACTIVITY: '/traders/activity',
+  TRADERS_DISTRIBUTION: '/traders/distribution',
+  TRADERS_EXPOSURE: '/traders/exposure',
 } as const;
 
 // Helper functions pour construire les URLs complètes
