@@ -43,7 +43,22 @@ export const STATEMENT_COLUMNS: readonly FoldColumn<StatementRow>[] = [company(t
 export const REPORT_LATEST_COLUMNS: readonly FoldColumn<StatementRow>[] = [company(false), declared, asOf, held];
 export const REPORT_MARKET_COLUMNS: readonly FoldColumn<StatementRow>[] = [company(false), { ...circulating, phone: true }, total, { ...value, phone: true }];
 export const REPORT_CHANGE_COLUMNS: readonly FoldColumn<StatementRow>[] = [company(true), declared, asOf, change, document];
-export const REPORT_COST_COLUMNS: readonly FoldColumn<StatementRow>[] = [company(false), asOf, { ...cost, phone: true }, document];
+/** Beside a cost a phone has no room for a date column: the date takes the place of the company's name, under the ticker. */
+const companyAndDay: FoldColumn<StatementRow> = {
+  ...company(false),
+  cell: (row) => (
+    <Company
+      company={row.company}
+      sub={
+        <>
+          <span className="max-[760px]:hidden">{row.company.name}</span>
+          <span className="min-[761px]:hidden"><AsOf row={row} /></span>
+        </>
+      }
+    />
+  ),
+};
+export const REPORT_COST_COLUMNS: readonly FoldColumn<StatementRow>[] = [companyAndDay, { ...asOf, phone: false }, { ...cost, phone: true }, document];
 
 /** The sentence of a row on hover: the Report prints them all, a phone has them in the fold. */
 export function statementTip(row: StatementRow) {
