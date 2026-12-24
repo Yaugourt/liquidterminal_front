@@ -7,6 +7,7 @@ import { formatCount, truncateAddress } from "@/lib/formatters/numberFormatting"
 import { formatUtcDay } from "@/lib/formatters/dateFormatting";
 import type { PmAccountRow, PmOverview, PmReserveRow } from "@/services/portfolio-margin";
 import { NoData } from "../../../perpetuals/shared/checkup/NoData";
+import { useIsPhone } from "../../../perpetuals/shared/checkup/PhoneFold";
 import { createSourceList, readNote, ReportFigure, ReportTable } from "../../../perpetuals/shared/report-parts";
 import { BlockLine } from "../../../hip3/shared/BlockLine";
 import { amountsText, oldestReadAt, pctText, ratioText, REASON, reservesByRole, usdText } from "../model";
@@ -22,8 +23,8 @@ const RESERVE_COLUMNS: DataTableColumn<PmReserveRow>[] = [
 
 const accountColumns = (rows: readonly PmAccountRow[]): DataTableColumn<PmAccountRow>[] => [
   { id: "rank", header: "#", width: "28px", numeric: true, cell: (row) => String(rows.indexOf(row) + 1) },
-  { id: "account", header: "Account", width: "minmax(0,1fr)", cell: (row) => <span className="mono">{truncateAddress(row.address)}</span> },
-  { id: "debt", header: "Debt", width: "84px", numeric: true, cell: (row) => usdText(row.debtUsd) },
+  { id: "account", header: "Account", width: "minmax(100px,1fr)", cell: (row) => <span className="mono">{truncateAddress(row.address)}</span> },
+  { id: "debt", header: "Debt", width: "64px", numeric: true, cell: (row) => usdText(row.debtUsd) },
   { id: "borrows", header: "Borrowed", width: "minmax(0,1fr)", cell: (row) => amountsText(row.borrows) },
   ...(rows.some((row) => row.marginRatio !== null) ? [{ id: "ratio", header: "Margin ratio", width: "96px", numeric: true, cell: (row: PmAccountRow) => (row.marginRatio === null ? <NoData reason={REASON.ratioNotRead} /> : ratioText(row.marginRatio)) }] : []),
 ];
@@ -33,6 +34,7 @@ const accountColumns = (rows: readonly PmAccountRow[]): DataTableColumn<PmAccoun
  * lent, the reserves, the accounts found) and the method. A chapter whose block is not read is one line, never a blank.
  */
 export function PmReport({ data, onRetry }: { data: PmOverview; onRetry: () => void }) {
+  const phone = useIsPhone();
   const g = data.glance.data;
   const reserves = data.reserves.data;
   const accounts = data.accounts.data;
@@ -80,7 +82,7 @@ export function PmReport({ data, onRetry }: { data: PmOverview; onRetry: () => v
             title="Every reserve, its rates and its caps"
             figure={
               <ReportFigure label="Table 1" caption="Portfolio margin reserves" note={`Rates per year at the read. Sources ${reservesSource} and ${capsSource}.`}>
-                <ReportTable caption="Portfolio margin reserves" columns={RESERVE_COLUMNS} rows={reserves.rows} rowId={(row) => String(row.token)} />
+                <ReportTable caption="Portfolio margin reserves" columns={phone ? RESERVE_COLUMNS.filter((column) => column.id !== "utilization") : RESERVE_COLUMNS} rows={reserves.rows} rowId={(row) => String(row.token)} />
               </ReportFigure>
             }
           >
