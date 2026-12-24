@@ -33,8 +33,8 @@ export function ResultBySizePanel({ read, window, onWindow, phone }: { read: Dis
   const volume = w ? w.classes.reduce((sum, row) => sum + row.volume, 0) : 0;
 
   const columns: DataTableColumn<DistributionResultClass>[] = [
-    { id: "class", header: "Account value now", width: "minmax(104px,1.1fr)", cell: (row) => SIZE_TEXT[row.key] },
-    { id: "traded", header: "Traded", width: "60px", numeric: true, cell: (row) => countText(row.traded) },
+    { id: "class", header: phone ? "Value now" : "Account value now", width: phone ? "minmax(90px,1fr)" : "minmax(104px,1.1fr)", cell: (row) => SIZE_TEXT[row.key] },
+    { id: "traded", header: "Traded", width: phone ? "52px" : "60px", numeric: true, cell: (row) => countText(row.traded) },
     ...(phone
       ? []
       : [
@@ -55,7 +55,7 @@ export function ResultBySizePanel({ read, window, onWindow, phone }: { read: Dis
             ),
           },
         ]),
-    { id: "inGain", header: "In gain", width: "60px", numeric: true, cell: (row) => pctText(share(row.inGain, row.traded)) },
+    { id: "inGain", header: "In gain", width: phone ? "52px" : "60px", numeric: true, cell: (row) => pctText(share(row.inGain, row.traded)) },
     ...(phone ? [] : [{ id: "inLoss", header: "In loss", width: "60px", numeric: true, cell: (row: DistributionResultClass) => pctText(share(row.inLoss, row.traded)) }]),
     { id: "net", header: "Net", width: "72px", numeric: true, cell: (row) => <span className={tone(row.net)}>{signedUsdText(row.net)}</span> },
     ...(phone ? [] : [{ id: "volume", header: "Volume", width: "72px", numeric: true, cell: (row: DistributionResultClass) => usdText(row.volume) }]),

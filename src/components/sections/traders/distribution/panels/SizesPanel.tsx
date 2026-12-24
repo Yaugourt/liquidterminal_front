@@ -28,13 +28,13 @@ export function SizesPanel({ read, phone }: { read: DistributionRead; phone: boo
   const vaults = data && !vaultsMissing(block?.reasons ?? []) ? data.classes.reduce((sum, row) => sum + (row.vaults ?? 0), 0) : null;
 
   const columns: DataTableColumn<DistributionSizeClass>[] = [
-    { id: "class", header: "Account value now", width: "minmax(104px,1.1fr)", cell: (row) => SIZE_TEXT[row.key] },
-    { id: "accounts", header: "Accounts", width: "64px", numeric: true, cell: (row) => countText(row.accounts) },
+    { id: "class", header: phone ? "Value now" : "Account value now", width: phone ? "minmax(90px,1fr)" : "minmax(104px,1.1fr)", cell: (row) => SIZE_TEXT[row.key] },
+    { id: "accounts", header: "Accounts", width: phone ? "54px" : "64px", numeric: true, cell: (row) => countText(row.accounts) },
     ...(phone ? [] : [{ id: "accountBar", header: "Share of accounts, drawn", headerHidden: true, width: "minmax(64px,1.4fr)", cell: (row: DistributionSizeClass) => bar(row.accountShare, "native") }]),
-    { id: "accountShare", header: "Of accounts", width: "76px", numeric: true, cell: (row) => pctText(row.accountShare) },
+    { id: "accountShare", header: "Of accounts", width: phone ? "68px" : "76px", numeric: true, cell: (row) => pctText(row.accountShare) },
     ...(phone ? [] : [{ id: "value", header: "Value", width: "72px", numeric: true, cell: (row: DistributionSizeClass) => usdText(row.value) }]),
     ...(phone ? [] : [{ id: "valueBar", header: "Share of value, drawn", headerHidden: true, width: "minmax(64px,1.4fr)", cell: (row: DistributionSizeClass) => bar(row.valueShare, "hip3") }]),
-    { id: "valueShare", header: "Of value", width: "64px", numeric: true, cell: (row) => pctText(row.valueShare) },
+    { id: "valueShare", header: "Of value", width: phone ? "52px" : "64px", numeric: true, cell: (row) => pctText(row.valueShare) },
   ];
 
   const tip = (row: DistributionSizeClass) => (

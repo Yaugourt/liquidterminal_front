@@ -30,7 +30,7 @@ export function AccountSizePanel({ read }: { read: TradersRead }) {
   const maxShare = Math.max(BAR_FLOOR, ...(data?.classes.map((row) => share(row) ?? 0) ?? [0]));
 
   const columns: DataTableColumn<SizeClass>[] = [
-    { id: "class", header: "Account value", width: "minmax(104px,1.1fr)", cell: (row) => SIZE_TEXT[row.key] },
+    { id: "class", header: "Account value", width: "minmax(92px,1.1fr)", cell: (row) => SIZE_TEXT[row.key] },
     { id: "bar", header: "Share of the value, drawn", headerHidden: true, width: "minmax(48px,1fr)", cell: (row) => ((share(row) ?? 0) >= BAR_FLOOR ? <BarCell segments={[{ value: share(row) ?? 0, tone: "hip3" }]} max={maxShare} /> : null) },
     { id: "share", header: "Of value", width: "60px", numeric: true, cell: (row) => pctText(share(row)) },
     { id: "accounts", header: "Accounts", width: "64px", numeric: true, cell: (row) => countText(row.accounts) },

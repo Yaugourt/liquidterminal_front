@@ -42,10 +42,10 @@ export function ConcentrationPanel({ read, window, onWindow, phone }: { read: Di
 
   const columns: DataTableColumn<TopRow>[] = [
     { id: "top", header: "Largest", width: phone ? "68px" : "minmax(96px,1.2fr)", cell: (row) => topText(row.top, phone) },
-    { id: "value", header: "Value now", width: "minmax(52px,1fr)", numeric: true, cell: (row) => shareCell(row, "value") },
-    { id: "volume", header: "Volume", width: "minmax(52px,1fr)", numeric: true, cell: (row) => shareCell(row, "volume") },
-    { id: "gains", header: "Gains", width: "minmax(52px,1fr)", numeric: true, cell: (row) => shareCell(row, "gains") },
-    { id: "losses", header: "Losses", width: "minmax(52px,1fr)", numeric: true, cell: (row) => shareCell(row, "losses") },
+    { id: "value", header: phone ? "Value" : "Value now", width: phone ? "minmax(46px,1fr)" : "minmax(52px,1fr)", numeric: true, cell: (row) => shareCell(row, "value") },
+    { id: "volume", header: "Volume", width: phone ? "minmax(46px,1fr)" : "minmax(52px,1fr)", numeric: true, cell: (row) => shareCell(row, "volume") },
+    { id: "gains", header: "Gains", width: phone ? "minmax(46px,1fr)" : "minmax(52px,1fr)", numeric: true, cell: (row) => shareCell(row, "gains") },
+    { id: "losses", header: "Losses", width: phone ? "minmax(46px,1fr)" : "minmax(52px,1fr)", numeric: true, cell: (row) => shareCell(row, "losses") },
   ];
   const half = (label: string, m: DistributionMeasure | undefined, of: string) => (
     <Figure label={label} size="sm" value={m?.half != null ? countText(m.half) : <NoData reason="Nothing to hold in this window" />} sub={m ? `of ${countText(m.population)} ${of}` : undefined} />
