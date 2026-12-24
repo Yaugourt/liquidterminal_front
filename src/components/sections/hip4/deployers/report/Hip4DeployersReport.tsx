@@ -14,7 +14,8 @@ import { fitColumns, track, type FitColumn } from "../../../hip3/shared/fitColum
 import { pctText } from "../../../hip3/shared/labels";
 import { collateralText, contractsText } from "../../shared/labels";
 import { DeployerName, deployerLabel } from "../../shared/DeployerName";
-import { Dash, TwoLine, Words } from "../cells";
+import { Dash, Words } from "../../shared/cells";
+import { TwoLine } from "../cells";
 import { deployerScale, gapText, plural, WHY } from "../labels";
 import { BAR_FLOOR, columnEmpty, delegationLines, linesThatDiffer, measureValue, oldestReadAt, rankRows, shareMeasure, shareOf, type DelegationLine, type Measure } from "../model";
 import { buildHip4DeployersReport, REPORT_ANCHORS } from "./model";

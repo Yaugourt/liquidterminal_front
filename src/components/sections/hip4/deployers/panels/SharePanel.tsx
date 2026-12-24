@@ -12,7 +12,7 @@ import { pctText } from "../../../hip3/shared/labels";
 import { collateralText, contractsText } from "../../shared/labels";
 import { hip4Door } from "../../shared/doors";
 import { DeployerName } from "../../shared/DeployerName";
-import { Dash } from "../cells";
+import { Dash } from "../../shared/cells";
 import { WHY } from "../labels";
 import { BAR_FLOOR, MEASURES, shareMeasure, type Measure } from "../model";
 import type { Hip4DeployersRead } from "../read";

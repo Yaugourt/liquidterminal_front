@@ -1,4 +1,5 @@
 import type { Hip4MarketRow } from "@/services/hip4";
+import { cn } from "@/lib/utils";
 import { NoData } from "../../perpetuals/shared/checkup/NoData";
 import { DeployerName } from "./DeployerName";
 import { categoryText, closesText, closeKeyText, REASON, untilText } from "./labels";
@@ -9,14 +10,15 @@ import { categoryText, closesText, closeKeyText, REASON, untilText } from "./lab
  * protocol's own recurring markets) and how many outcomes it holds. The deployer's name is the door to its page; the
  * title is not a link (a market has no page yet).
  */
-export function MarketCell({ row }: { row: Hip4MarketRow }) {
+export function MarketCell({ row, wrap = false }: { row: Hip4MarketRow; wrap?: boolean }) {
   return (
     <span className="flex min-w-0 flex-col">
-      <span className="truncate leading-[18px]" title={row.title}>
+      {/* `wrap` is for a phone's card, which has no tip to hold what a cut would hide. */}
+      <span className={cn("leading-[18px]", wrap ? "break-words" : "truncate")} title={row.title}>
         {row.title}
       </span>
       {/* An image has rows of one line: it keeps the title alone. */}
-      <span data-capture-hide className="truncate text-[12px] leading-4 text-text-secondary">
+      <span data-capture-hide className={cn("text-[12px] leading-4 text-text-secondary", wrap ? "break-words" : "truncate")}>
         {categoryText(row.category)}
         <span aria-hidden> · </span>
         {/* "by fox" reads as a deployer; a bare "fox" next to the category read as a second category. */}

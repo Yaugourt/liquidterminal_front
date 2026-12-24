@@ -188,6 +188,10 @@ export const ENDPOINTS = {
   // HIP-4 Deployers tab (docs/DATA_BUDGET.md FR-222)
   // HIP-4 Deployers tab (docs/DATA_BUDGET.md FR-222) and the page of one deployer, `/hip4/deployers/<name>` (FR-223)
   HIP4_DEPLOYERS: '/hip4/deployers',
+  // HIP-4 Activity tab: the minute figures (docs/DATA_BUDGET.md FR-224), the days and hours (FR-225), the latest fills (FR-226)
+  HIP4_ACTIVITY: '/hip4/activity',
+  HIP4_ACTIVITY_HISTORY: '/hip4/activity/history',
+  HIP4_FILLS: '/hip4/fills',
 } as const;
 
 // Helper functions pour construire les URLs complètes
