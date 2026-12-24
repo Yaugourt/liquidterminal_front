@@ -22,9 +22,9 @@ export function BucketTable({ caption, head, rows, phone }: { caption: string; h
   const columns: DataTableColumn<BucketRow>[] = [
     { id: "bucket", header: head, width: "minmax(96px,1fr)", cell: (row) => row.label },
     ...(phone ? [] : [{ id: "bar", header: "Value, drawn", headerHidden: true, width: "minmax(64px,1.2fr)", cell: (row: BucketRow) => (max > 0 && row.value / max >= BAR_MIN ? <BarCell segments={[{ value: row.value, tone: "native" }]} max={max} /> : null) }]),
-    { id: "value", header: "Value", width: "72px", numeric: true, cell: (row) => usdText(row.value) },
-    { id: "share", header: "Share", width: "60px", numeric: true, cell: (row) => pctText(total > 0 ? row.value / total : null) },
-    { id: "positions", header: "Positions", width: "72px", numeric: true, cell: (row) => countText(row.positions) },
+    { id: "value", header: "Value", width: phone ? "68px" : "72px", numeric: true, cell: (row) => usdText(row.value) },
+    { id: "share", header: "Share", width: phone ? "52px" : "60px", numeric: true, cell: (row) => pctText(total > 0 ? row.value / total : null) },
+    { id: "positions", header: "Positions", width: phone ? "64px" : "72px", numeric: true, cell: (row) => countText(row.positions) },
   ];
   return <DataTable caption={caption} columns={columns} rows={rows} rowId={(row) => row.key} rowHeight={32} />;
 }

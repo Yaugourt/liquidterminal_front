@@ -12,14 +12,14 @@ const tone = (value: number) => (value > 0 ? "text-up" : value < 0 ? "text-down"
 const share = (part: number, whole: number) => (whole > 0 ? part / whole : null);
 
 const SIZE_COLUMNS: DataTableColumn<DistributionSizeClass>[] = [
-  { id: "class", header: "Account value now", width: "minmax(104px,1.2fr)", cell: (row) => SIZE_TEXT[row.key] },
+  { id: "class", header: "Value now", width: "minmax(84px,1.2fr)", cell: (row) => SIZE_TEXT[row.key] },
   { id: "accounts", header: "Accounts", width: "64px", numeric: true, cell: (row) => countText(row.accounts) },
   { id: "accountShare", header: "Of accounts", width: "72px", numeric: true, cell: (row) => pctText(row.accountShare) },
   { id: "valueShare", header: "Of value", width: "64px", numeric: true, cell: (row) => pctText(row.valueShare) },
 ];
 
 const RESULT_COLUMNS: DataTableColumn<DistributionResultClass>[] = [
-  { id: "class", header: "Account value now", width: "minmax(104px,1.2fr)", cell: (row) => SIZE_TEXT[row.key] },
+  { id: "class", header: "Value now", width: "minmax(84px,1.2fr)", cell: (row) => SIZE_TEXT[row.key] },
   { id: "traded", header: "Traded", width: "56px", numeric: true, cell: (row) => countText(row.traded) },
   { id: "inGain", header: "In gain", width: "60px", numeric: true, cell: (row) => pctText(share(row.inGain, row.traded)) },
   { id: "net", header: "Net", width: "84px", numeric: true, cell: (row) => <span className={tone(row.net)}>{signedUsdText(row.net)}</span> },

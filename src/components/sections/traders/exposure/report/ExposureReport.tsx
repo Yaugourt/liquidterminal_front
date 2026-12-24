@@ -3,6 +3,7 @@
 import { RankBar } from "@/components/socle/RankBar";
 import { ReportChapter, ReportSheet, type ReportFinding } from "@/components/socle/ReportSheet";
 import type { TradersExposure } from "@/services/traders";
+import { useIsPhone } from "../../../perpetuals/shared/checkup/PhoneFold";
 import { ReportFigure } from "../../../perpetuals/shared/report-parts";
 import { countText, pctText, usdText } from "../../shared/labels";
 import { DISTANCE_TEXT, LEVERAGE_TEXT } from "../model";
@@ -16,6 +17,7 @@ const REPORT_MARKETS = 10;
  * market and never a signal. A chapter whose block was not read says so in one line.
  */
 export function ExposureReport({ data, readAt }: { data: TradersExposure; readAt: number }) {
+  const phone = useIsPhone();
   const g = data.glance.data;
   const lev = data.leverage.data;
   const margin = data.margin.data;
@@ -59,7 +61,7 @@ export function ExposureReport({ data, readAt }: { data: TradersExposure; readAt
         figure={
           lev && (
             <ReportFigure label="Table 1" caption="Value held by leverage" note="Leverage as Hyperliquid gives it for each position.">
-              <BucketTable caption="Open positions by leverage" head="Leverage" rows={lev.buckets.map((row) => ({ key: row.key, label: LEVERAGE_TEXT[row.key] ?? row.key, value: row.value, positions: row.positions }))} phone={false} />
+              <BucketTable caption="Open positions by leverage" head="Leverage" rows={lev.buckets.map((row) => ({ key: row.key, label: LEVERAGE_TEXT[row.key] ?? row.key, value: row.value, positions: row.positions }))} phone={phone} />
             </ReportFigure>
           )
         }
@@ -81,7 +83,7 @@ export function ExposureReport({ data, readAt }: { data: TradersExposure; readAt
         figure={
           dist && (
             <ReportFigure label="Table 2" caption="Value held by distance to liquidation" note="Distance from the mark of the same reading, on the side the position loses on.">
-              <BucketTable caption="Open positions by distance to liquidation" head="Distance" rows={dist.buckets.map((row) => ({ key: row.key, label: DISTANCE_TEXT[row.key] ?? row.key, value: row.value, positions: row.positions }))} phone={false} />
+              <BucketTable caption="Open positions by distance to liquidation" head="Distance" rows={dist.buckets.map((row) => ({ key: row.key, label: DISTANCE_TEXT[row.key] ?? row.key, value: row.value, positions: row.positions }))} phone={phone} />
             </ReportFigure>
           )
         }
