@@ -183,6 +183,7 @@ Not pollers: Hypurrscan `/fees` history is read on demand when > 30 h old (`src/
 | BK-R-152 | `GET /validators/stakers` | same, plus the list of all stakers (BK-P-97; the request waits 8 s at most, then answers without it) | same | n/a | market | 3 h; 23.9 KB, 7.4 KB gzip |
 | BK-R-153 | `GET /validators/flows` | same as BK-R-150 | same | n/a | market | 3 h; 137 KB, 13 KB gzip (600 event rows at most) |
 | BK-R-154 | `GET /validators/validator?address=` (a validator's address or its signer's, none is the largest; another shape is a 400 before anything is read, an address the register does not have a 404 `VALIDATORS_VALIDATOR_UNKNOWN`) | same; an unknown address starts no upstream read | shared inputs 10 s, ETag | n/a | market | 3 h; 2 to 7 KB |
+| BK-R-160 | `GET /dat/overview` (`src/routes/dat/dat.routes.ts`): what public companies state, in dated documents, that they hold in HYPE; their latest statements added up; shares of the supply and dollar values (estimates) | none: a table kept by hand (`src/constants/dat.statements.ts`, checked by a schema), and the HYPE/USDC context (price, circulating and total supply) of the copy the spot poller already keeps (`spot:raw_data`, `spot:raw_data:updated_at`, two Redis reads). No upstream call, 0 HL, 0 cr | answer memo 15 s per process; ages counted at that moment; the price is `stale` past 5 min | yes (the Redis copy is shared) | `marketRateLimiter` only (BK-L-01) | the last market read with its date, `stale`; none: the statements are served and the price, the supplies, the shares and the values are null with `DAT_MARKET_NO_DATA`; off (`DAT_ENABLED=false`): 503 `DAT_DISABLED` |
 
 ### 3.3 Limiters and caps
 
@@ -673,6 +674,7 @@ Tracker variant adds FR-87..89; both add FR-19 (wallet TWAPs) and FR-82.
 | FR-252 | Stakers | `/validators/stakers` (BK-R-152) | 300 s | addresses 3 h; list of all stakers 10 min | 3 h | P |
 | FR-253 | Flows | `/validators/flows` (BK-R-153) | 300 s | addresses 3 h | 3 h | P |
 | FR-254 | One validator | `/validators/validator?address=` (BK-R-154) | 60 s | as FR-250 | 100 s; 3 h | P |
+| FR-260 | DAT page (one request, Screen and Report) | `/dat/overview` (BK-R-160) | **60 s** while the page is mounted, paused while the browser tab is hidden | Redis copy only: no upstream call, 0 cr | 10.4 KB raw, 2.7 KB gzipped (MEASURED on the recorded `overview.ok.json`) | P |
 
 #### Content pages (not live, listed for completeness)
 
@@ -893,3 +895,4 @@ Q-01..Q-10 are about production or upstream facts the code cannot answer; Q-11..
 | 2026-12-22 | none | `feat/v2-vaults-pages` | The Vaults section: BK-P-77 (the largest user vaults read one by one), BK-R-116 to BK-R-119 (four routes on Redis copies), BK-L-58 (visits), BU-HL-31, FR-218 to FR-221 (cadence planned, the front sets it). Changed rows: BK-P-06 and BK-P-07 also store a copy of the answer they already read, at no extra weight. 0 HypeDexer credits. |
 | 2026-12-22 | none | `feat/v2-stable` | The Stablecoins section: BK-P-90 (daily record of the USDC reserve), BK-R-140 to BK-R-145 (six routes on Redis copies), BK-L-70 (HyperEVM calls), BU-HL-40, FR-240 to FR-245 (cadence planned, the front sets it). Changed row: UP-12. Read direct from Hyperliquid and not through the relay, against the rule of §1: the section brief asks for free sources first. 0 HypeDexer credits. |
 | 2026-12-23 | doc copy | `feat/v2-validators` | The Validators section, five routes: new BK-P-95 (the readings loop), BK-P-96 (the daily record of the register, table `validator_register_day`), BK-P-97 (the list of all stakers, already read), BK-R-150 to 154, BK-L-75, BU-HL-45 (**+49 HL a minute steady, 0 cr**) and FR-250 to 254. No request starts an upstream read. These reads go to Hyperliquid's public API first, under the shared gate, not to the data provider: decision of the section's brief. The weight meter now counts the per-item part of `delegatorRewards` and `validatorStats` |
+| 2026-12-23 | none | `feat/v2-dat` | The DAT page: new BK-R-160 (`/dat/overview`, a table kept by hand and the spot poller's own copy) and FR-260. No poller, no upstream call, 0 credits of the data indexer. |

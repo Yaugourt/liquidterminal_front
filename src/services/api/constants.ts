@@ -183,6 +183,8 @@ export const ENDPOINTS = {
   VALIDATORS_STAKERS: '/validators/stakers',
   VALIDATORS_FLOWS: '/validators/flows',
   VALIDATORS_VALIDATOR: '/validators/validator',
+  // DAT page (docs/DATA_BUDGET.md FR-260)
+  DAT_OVERVIEW: '/dat/overview',
 } as const;
 
 // Helper functions pour construire les URLs complètes

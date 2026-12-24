@@ -211,7 +211,8 @@ export const HL_SECTIONS: NavSection[] = [
     ],
   },
   {
-    id: 'dat', name: 'DAT', href: '/dat', v2Href: '/dat', status: 'legacy', hidden: true, IconComponent: DatIcon,
+    id: 'dat', name: 'DAT', href: '/dat', v2Href: '/dat', status: 'preview', hidden: true, IconComponent: DatIcon,
+    v2Tabs: [{ label: 'Overview', href: '/dat' }],
     tabs: [],
   },
   {

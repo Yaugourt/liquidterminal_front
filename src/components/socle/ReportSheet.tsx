@@ -24,6 +24,8 @@ export interface ReportSheetProps {
   deck?: string;
   /** When the figures were read (the sheet prints it in UTC). */
   readAt: Date;
+  /** Said in place of "Read <readAt>" when the figures were not all read at one moment (a table kept by hand). */
+  readLine?: string;
   /** Contents: one line per finding, each linking to its chapter. */
   findings?: readonly ReportFinding[];
   /** Figure beside the title, in the right-hand column. */
@@ -39,8 +41,8 @@ export interface ReportSheetProps {
  * with the title block, the contents, the chapters and the numbered sources.
  * It prints as the sheet alone (see the print rules in `globals.css`).
  */
-export function ReportSheet({ kicker, title, deck, readAt, findings, figure, children, sources }: ReportSheetProps) {
-  const readLine = `Read ${formatReadTime(readAt, "stamp")}`;
+export function ReportSheet({ kicker, title, deck, readAt, readLine: given, findings, figure, children, sources }: ReportSheetProps) {
+  const readLine = given ?? `Read ${formatReadTime(readAt, "stamp")}`;
   return (
     <article
       data-register="paper"
