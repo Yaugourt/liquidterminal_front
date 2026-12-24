@@ -625,6 +625,15 @@ Tracker variant adds FR-87..89; both add FR-19 (wallet TWAPs) and FR-82.
 | FR-216 | HYPE Buybacks: the fund, its days, hours, executions, and the income beside (one request, six blocks) | `/hype/buybacks` (BK-R-114), through `src/services/hype/api.ts` | **60 s while the page is mounted** (`useHypePages.ts`, `HYPE_LIVE_POLL_MS = 60_000`, `maxRetries: 0`) | Redis copies only for the visitor; the upstream reads are the ones of BK-R-114 | 49 KB raw, 11 KB gzipped (MEASURED on the recorded `buybacks.partial.json`) | P |
 | FR-217 | HYPE Revenue: income by origin, window, day and quarter, recipients, reserve yield (one request, six blocks) | `/hype/revenue` (BK-R-115), through `src/services/hype/api.ts` | **5 min while the page is mounted** (`useHypePages.ts`, `HYPE_SLOW_POLL_MS = 300_000`, `maxRetries: 0`) | Redis copies only for the visitor; the upstream reads are the ones of BK-R-115 | 139 KB raw, 40 KB gzipped (MEASURED on the recorded `revenue.ok.json`) | P |
 
+#### `/vaults/overview`, `/vaults/hlp`, `/vaults/user-vaults`, `/vaults/vault` (Vaults section, preview; the legacy chapters above are untouched)
+
+| ID | Widget | Source | Cadence | Backend | Worst | Hidden |
+|---|---|---|---|---|---|---|
+| FR-218 | Vaults Overview (one request, six blocks) | `/vaults/overview` (BK-R-116) | **60 s while the page is mounted** (planned: the front sets it) | Redis copies only for the visitor; the upstream reads are the ones of BK-R-116 | 24 KB raw, 8 KB gzipped (MEASURED on the full list of 9,482 vaults) | P |
+| FR-219 | HLP (one request, six blocks; `?positions=all` only when the visitor asks for every position) | `/vaults/hlp` (BK-R-117) | **60 s while the page is mounted** (planned: the front sets it) | the same, BK-R-117 | 59 KB raw, 17 KB gzipped; 143 KB and 29 KB with the 352 positions (MEASURED) | P |
+| FR-220 | User vaults (one request, seven blocks; a filter, a sort or a page is a new request) | `/vaults/user-vaults` (BK-R-118) | **60 s while the page is mounted** (planned: the front sets it) | no upstream read | 14 KB raw, 5 KB gzipped with 20 rows; 40 KB and 13 KB with 100 (MEASURED on the full list) | P |
+| FR-221 | One vault (one request, eight blocks) | `/vaults/vault?address=` (BK-R-119) | **60 s while the page is mounted** (planned: the front sets it) | the same, BK-R-119 | 62 KB raw, 18 KB gzipped (MEASURED on the recorded `vault.ok.json`) | P |
+
 #### Content pages (not live, listed for completeness)
 
 | ID | Pages | Source | Cadence | Backend |
@@ -841,3 +850,4 @@ Q-01..Q-10 are about production or upstream facts the code cannot answer; Q-11..
 | 2026-12-08 | doc copy | `feat/perpetuals-order-flow` | The Order flow tab reads (front `feat(perps): the Order flow contract, its fetch function and hook`): new FR-163 (`/perps/order-flow`, **15 s** while mounted, never faster, 47 to 53 KB recorded, the Window switch is one new read). Front row only; the back rows it points to (BK-R-64, BK-P-47 to BK-P-49) are in the back copy of this file. No limit, TTL or poller of the back changes. |
 | 2026-12-22 | none | `feat/v2-hype` | The HYPE section: BK-P-75 (daily job of the fund's days, free API), BK-P-76 (one-time paid history, off by default), BK-R-112 to BK-R-115 (four routes on Redis copies), BU-HL-30, BU-HD-53. No existing row changes. |
 | 2026-12-22 | doc copy | `feat/v2-hype` | The HYPE pages read: new FR-214 and FR-216 (**60 s** while mounted), FR-215 and FR-217 (**5 min** while mounted), one request a page. The back rows they point to (BK-P-75, BK-P-76, BK-R-112 to BK-R-115, BU-HL-30, BU-HD-53) are copied word for word from the back. No existing row changes. |
+| 2026-12-22 | none | `feat/v2-vaults-pages` | The Vaults section: BK-P-77 (the largest user vaults read one by one), BK-R-116 to BK-R-119 (four routes on Redis copies), BK-L-58 (visits), BU-HL-31, FR-218 to FR-221 (cadence planned, the front sets it). Changed rows: BK-P-06 and BK-P-07 also store a copy of the answer they already read, at no extra weight. 0 HypeDexer credits. |

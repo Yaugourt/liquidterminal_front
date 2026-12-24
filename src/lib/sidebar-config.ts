@@ -220,8 +220,14 @@ export const HL_SECTIONS: NavSection[] = [
     ],
   },
   {
-    id: 'vaults', name: 'Vaults', href: '/explorer/vaults', v2Href: '/vaults', status: 'legacy', IconComponent: VaultsIcon,
+    id: 'vaults', name: 'Vaults', href: '/explorer/vaults', v2Href: '/vaults/overview', status: 'preview', IconComponent: VaultsIcon,
     tabs: [{ label: 'Vaults', href: '/explorer/vaults' }],
+    v2Tabs: [
+      { label: 'Overview', href: '/vaults/overview' },
+      { label: 'HLP', href: '/vaults/hlp' },
+      // Lights for `/vaults/vault` too: the page of one vault is reached from this tab.
+      { label: 'User vaults', href: '/vaults/user-vaults', lights: '/vaults' },
+    ],
   },
   {
     id: 'stablecoins', name: 'Stablecoins', href: '/stablecoins', v2Href: '/stablecoins', status: 'legacy', hidden: true, IconComponent: StablecoinsIcon,
