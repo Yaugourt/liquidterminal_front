@@ -1,0 +1,254 @@
+// Parses the answers the backend recorded for GET /projects/overview (scripts/fixtures/projects/overview-*.json: the
+// real service and pure code of the API repo called in process on the production read of 2026-12-07 12:28 UTC, the
+// clock set to that read) with the front's own copy of the contract (src/services/projects/types.ts), so a drift
+// between the two repos fails loudly. Run it with `node scripts/check-projects-contract.mjs` (Node 22 strips types).
+import { register } from "node:module";
+import { pathToFileURL } from "node:url";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import assert from "node:assert/strict";
+
+const root = pathToFileURL(path.resolve("src") + path.sep).href;
+const hooks = `
+  import { existsSync } from "node:fs";
+  import { fileURLToPath } from "node:url";
+  export async function resolve(specifier, context, next) {
+    const base = specifier.startsWith("@/")
+      ? ${JSON.stringify(root)} + specifier.slice(2)
+      : specifier.startsWith(".") && context.parentURL ? new URL(specifier, context.parentURL).href : null;
+    if (base) {
+      for (const ext of [".ts", ".tsx", "/index.ts"]) {
+        if (existsSync(fileURLToPath(base + ext))) return next(base + ext, context);
+      }
+    }
+    return next(specifier, context);
+  }`;
+register("data:text/javascript," + encodeURIComponent(hooks));
+
+const dir = path.resolve("src/services/projects");
+const types = await import(pathToFileURL(path.join(dir, "types.ts")).href);
+const { parseProjectsOverview, CONTRACT_MISMATCH } = await import(pathToFileURL(path.join(dir, "parse.ts")).href);
+
+const fixtureDir = path.resolve("scripts/fixtures/projects");
+const recording = (name) => JSON.parse(readFileSync(path.join(fixtureDir, `overview-${name}.json`), "utf8"));
+const answer = (name) => recording(name).response.body.data;
+const failures = [];
+const check = (label, fn) => {
+  try {
+    fn();
+    console.log(`ok   ${label}`);
+  } catch (error) {
+    failures.push(label);
+    console.log(`FAIL ${label}\n     ${String(error?.message ?? error).split("\n").slice(0, 12).join("\n     ")}`);
+  }
+};
+
+const blockNames = Object.keys(types.PROJECTS_OVERVIEW_BLOCK_SCHEMAS);
+for (const name of ["normal", "index-missing", "stale", "empty"]) {
+  const raw = answer(name);
+  check(`${name}: envelope fits`, () => types.projectsOverviewEnvelopeSchema.parse(raw));
+  for (const block of blockNames) check(`${name}: ${block} fits its schema`, () => types.PROJECTS_OVERVIEW_BLOCK_SCHEMAS[block].parse(raw[block]));
+  check(`${name}: parseProjectsOverview keeps every block as the back sent it`, () => {
+    const parsed = parseProjectsOverview(raw);
+    for (const block of blockNames) {
+      assert.notEqual(parsed[block].reasons[0], CONTRACT_MISMATCH, `${block} was replaced by a mismatch block`);
+      assert.deepEqual(parsed[block], raw[block], block);
+    }
+  });
+  check(`${name}: data is null exactly when a block is unavailable`, () => {
+    for (const block of blockNames) assert.equal(raw[block].data === null, raw[block].status === "unavailable", block);
+  });
+  check(`${name}: the index block never names a source of ours, the directory blocks name Liquid Terminal`, () => {
+    if (raw.byValue.data) {
+      assert.deepEqual(raw.byValue.source, []);
+      assert.equal(raw.byValue.data.origin, "third-party-index");
+    }
+    for (const block of ["glance", "byCategory", "batches"]) if (raw[block].data) assert.deepEqual(raw[block].source, ["liquidterminal"], block);
+  });
+}
+
+const normal = answer("normal");
+check("normal: every block is ok and dated", () => {
+  for (const block of blockNames) {
+    assert.equal(normal[block].status, "ok", block);
+    assert.ok(Number.isInteger(normal[block].readAt), block);
+  }
+});
+check("normal: the counts hold together (batches add up to the rows, the largest category first, links within the rows)", () => {
+  const g = normal.glance.data;
+  const b = normal.batches.data;
+  assert.equal(b.rows[0].day, g.lastBatch.day);
+  assert.equal(b.rows[0].added, g.lastBatch.added);
+  if (b.rows.length === b.days) assert.equal(b.rows.reduce((sum, row) => sum + row.added, 0), g.listed);
+  const cats = normal.byCategory.data.rows;
+  assert.equal(cats.length, g.categories);
+  for (let i = 1; i < cats.length; i += 1) assert.ok(cats[i].projects <= cats[i - 1].projects, "sorted");
+  assert.ok(g.linkedToIndex <= g.listed && g.sitesListed <= g.listed);
+  assert.equal(g.sitesChecked, null);
+});
+check("normal: the index list is sorted by TVL on Hyperliquid, above the floor, within the linked rows", () => {
+  const v = normal.byValue.data;
+  assert.ok(v.rows.length <= 10);
+  for (let i = 1; i < v.rows.length; i += 1) assert.ok(v.rows[i].hlTvl <= v.rows[i - 1].hlTvl);
+  for (const row of v.rows) {
+    assert.ok(row.hlTvl >= v.floorUsd, row.title);
+    assert.equal(row.change7d === null, row.change7dGap !== null, row.title);
+  }
+  assert.equal(v.linked, normal.glance.data.linkedToIndex);
+  assert.ok(v.withTvl + v.underFloor <= v.linked && v.withFees <= v.linked);
+});
+
+const empty = answer("empty");
+check("empty: zeros are real zeros, nothing else is invented", () => {
+  const g = empty.glance.data;
+  assert.equal(g.listed, 0);
+  assert.equal(g.lastBatch, null);
+  assert.equal(g.lastWriteAt, null);
+  assert.deepEqual(empty.byCategory.data.rows, []);
+  assert.deepEqual(empty.byValue.data.rows, []);
+});
+check("index-missing: the directory blocks stand, byValue is unavailable with its reason", () => {
+  const raw = answer("index-missing");
+  assert.equal(raw.byValue.status, "unavailable");
+  assert.deepEqual(raw.byValue.reasons, [types.PROJECTS_REASON.indexUnavailable]);
+  assert.equal(raw.glance.status, "ok");
+});
+check("stale: byValue is stale with its reason and keeps its rows", () => {
+  const raw = answer("stale");
+  assert.equal(raw.byValue.status, "stale");
+  assert.deepEqual(raw.byValue.reasons, [types.PROJECTS_REASON.indexStale]);
+  assert.ok(raw.byValue.data.rows.length > 0);
+});
+for (const [name, code] of [["directory-missing", "PROJECTS_OVERVIEW_UNAVAILABLE"], ["section-off", "PROJECTS_DISABLED"]]) {
+  check(`${name}: a 503 with its code, no data`, () => {
+    const res = recording(name).response;
+    assert.equal(res.status, 503);
+    assert.equal(res.body.success, false);
+    assert.equal(res.body.code, code);
+  });
+}
+
+// ---- Directory and project page (GET /projects/directory, GET /projects/:slug) ----
+const cat = await import(pathToFileURL(path.join(dir, "catalogue-types.ts")).href);
+const { parseProjectsDirectory, parseProjectPage } = await import(pathToFileURL(path.join(dir, "catalogue-parse.ts")).href);
+const file = (name) => JSON.parse(readFileSync(path.join(fixtureDir, `${name}.json`), "utf8"));
+const rowsOf = (raw) => raw.list.data?.rows ?? [];
+const noDescription = (rows) => rows.every((row) => !("desc" in row) && !("description" in row));
+
+for (const name of ["directory-normal", "directory-filtered", "directory-page-2", "directory-index-missing", "directory-empty"]) {
+  const raw = file(name).response.body.data;
+  check(`${name}: the list fits its schema and parses unchanged`, () => {
+    cat.DIRECTORY_BLOCK_SCHEMAS.list.parse(raw.list);
+    const parsed = parseProjectsDirectory(raw);
+    assert.notEqual(parsed.list.reasons[0], CONTRACT_MISMATCH);
+    assert.deepEqual(parsed.list, raw.list);
+  });
+  check(`${name}: a page holds at most its limit, counts come from the rows, no description is sent`, () => {
+    const list = raw.list.data;
+    assert.ok(list.rows.length <= list.limit);
+    assert.equal(list.pages, Math.max(1, Math.ceil(list.total / list.limit)));
+    assert.equal(list.attached.index + list.attached.none, list.category || list.query ? list.attached.index + list.attached.none : list.listed);
+    assert.ok(noDescription(list.rows));
+    for (const row of list.rows) if (row.index.state !== "figures") assert.equal(row.index.hlTvl, null, row.slug);
+  });
+}
+check("directory-normal: 462 rows by name in pages of 50, from the first letter", () => {
+  const list = file("directory-normal").response.body.data.list.data;
+  assert.equal(list.total, list.listed);
+  assert.equal(list.rows.length, 50);
+  const keys = list.rows.map((row) => row.title.replace(/^[^\p{L}\p{N}]+/u, "").toLocaleLowerCase("en"));
+  assert.deepEqual([...keys].sort((a, b) => a.localeCompare(b)), keys);
+});
+check("directory-filtered: one category, linked rows only, sorted by value", () => {
+  const list = file("directory-filtered").response.body.data.list.data;
+  assert.equal(list.category.unknown, false);
+  for (const row of list.rows) {
+    assert.ok(row.categories.includes(list.category.label));
+    assert.notEqual(row.index.state, "not_linked");
+  }
+  const tvl = list.rows.map((row) => row.index.hlTvl ?? -1);
+  assert.deepEqual([...tvl].sort((a, b) => b - a), tvl);
+});
+check("directory-page-2: page 2 by import day, newest first", () => {
+  const list = file("directory-page-2").response.body.data.list.data;
+  assert.equal(list.page, 2);
+  const days = list.rows.map((row) => row.addedDay);
+  assert.deepEqual([...days].sort().reverse(), days);
+});
+check("directory-index-missing: partial, linked rows say not_read", () => {
+  const raw = file("directory-index-missing").response.body.data;
+  assert.equal(raw.list.status, "partial");
+  assert.deepEqual(raw.list.reasons, ["PROJECTS_INDEX_UNAVAILABLE"]);
+  assert.ok(rowsOf(raw).every((row) => row.index.state === "not_read" || row.index.state === "not_linked"));
+});
+check("directory-empty: ok and empty", () => {
+  const list = file("directory-empty").response.body.data.list.data;
+  assert.deepEqual([list.total, list.listed, list.rows.length, list.categories.length], [0, 0, 0, 0]);
+});
+for (const name of ["project-linked", "project-not-linked", "project-index-missing"]) {
+  const raw = file(name).response.body.data;
+  check(`${name}: every block fits and parses unchanged`, () => {
+    const parsed = parseProjectPage(raw);
+    for (const block of Object.keys(cat.PROJECT_PAGE_BLOCK_SCHEMAS)) {
+      cat.PROJECT_PAGE_BLOCK_SCHEMAS[block].parse(raw[block]);
+      assert.deepEqual(parsed[block], raw[block], block);
+      assert.equal(raw[block].data === null, raw[block].status === "unavailable", block);
+    }
+    assert.ok(noDescription([raw.facts.data.row]));
+    if (raw.index.data) assert.deepEqual(raw.index.source, []);
+  });
+}
+check("project-linked: figures on Hyperliquid with a rank among the linked rows that show one", () => {
+  const index = file("project-linked").response.body.data.index.data;
+  assert.equal(index.index.state, "figures");
+  assert.ok(index.rank >= 1 && index.rank <= index.withTvl && index.withTvl <= index.linked);
+});
+check("project-not-linked: no figure, the reason is not_linked, no rank", () => {
+  const index = file("project-not-linked").response.body.data.index.data;
+  assert.equal(index.index.state, "not_linked");
+  assert.equal(index.rank, null);
+});
+for (const [name, status, code] of [
+  ["directory-directory-missing", 503, "PROJECTS_DIRECTORY_UNAVAILABLE"],
+  ["directory-section-off", 503, "PROJECTS_DISABLED"],
+  ["project-missing", 404, "PROJECT_NOT_FOUND"],
+  ["project-directory-missing", 503, "PROJECTS_DIRECTORY_UNAVAILABLE"],
+  ["project-section-off", 503, "PROJECTS_DISABLED"],
+]) {
+  check(`${name}: a ${status} with its code, no data`, () => {
+    const res = file(name).response;
+    assert.equal(res.status, status);
+    assert.equal(res.body.code, code);
+  });
+}
+
+// Public goods: the summary and the approved list (publicgoods-*.json, the production read of 2026-12-07: 0 approved).
+const pg = await import(pathToFileURL(path.join(dir, "publicgoods-types.ts")).href);
+check("publicgoods-summary: fits the front schema, approved equals the sum of the category counts", () => {
+  const data = pg.publicGoodsSummarySchema.parse(file("publicgoods-summary").response.body.data);
+  assert.equal(data.categories.reduce((sum, row) => sum + row.count, 0), data.approved);
+  assert.equal(data.developmentStatus.reduce((sum, row) => sum + row.count, 0), data.approved);
+});
+check("publicgoods-list: pagination fits, total agrees with the summary, pages = ceil(total / limit)", () => {
+  const body = file("publicgoods-list").response.body;
+  const pagination = pg.paginationSchema.parse(body.pagination);
+  assert.equal(pagination.limit, pg.PUBLIC_GOODS_PAGE_SIZE);
+  assert.equal(pagination.total, file("publicgoods-summary").response.body.data.approved);
+  assert.equal(pagination.totalPages, Math.ceil(pagination.total / pagination.limit));
+  assert.ok(body.data.length <= pagination.limit);
+  for (const row of body.data) {
+    pg.publicGoodRowSchema.parse(row);
+    for (const key of ["leadDeveloperContact", "discordContact", "telegramContact", "submittedBy", "submitterId", "reviewNotes"]) assert.equal(key in row, false, key);
+  }
+});
+check("publicgoods-summary-error: a 500 with its code, no data", () => {
+  const res = file("publicgoods-summary-error").response;
+  assert.equal(res.status, 500);
+  assert.equal(res.body.data, undefined);
+});
+
+if (failures.length > 0) {
+  console.log(`\n${failures.length} check(s) failed`);
+  process.exit(1);
+}
+console.log("\nall checks passed");

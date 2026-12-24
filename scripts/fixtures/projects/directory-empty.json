@@ -1,0 +1,52 @@
+{
+ "scenario": "The directory answers with no row: ok and empty, nothing invented.",
+ "request": {
+  "method": "GET",
+  "path": "/projects/directory",
+  "headers": {}
+ },
+ "clockMs": 1796646493000,
+ "response": {
+  "status": 200,
+  "headers": {
+   "etag": "W/\"projects-directory-2cd7e939b10f7224\"",
+   "cache-control": "no-cache",
+   "content-type": "application/json; charset=utf-8"
+  },
+  "body": {
+   "success": true,
+   "data": {
+    "asOf": {
+     "directoryAt": 1796646493000,
+     "indexAt": 1796646503000
+    },
+    "list": {
+     "status": "ok",
+     "readAt": 1796646493000,
+     "source": [
+      "liquidterminal"
+     ],
+     "reasons": [],
+     "data": {
+      "rows": [],
+      "total": 0,
+      "listed": 0,
+      "page": 1,
+      "pages": 1,
+      "limit": 50,
+      "sort": "name",
+      "query": "",
+      "category": null,
+      "data": "all",
+      "categories": [],
+      "attached": {
+       "index": 0,
+       "none": 0,
+       "withFigures": 0
+      }
+     }
+    }
+   }
+  }
+ }
+}

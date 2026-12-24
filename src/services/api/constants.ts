@@ -152,6 +152,14 @@ export const ENDPOINTS = {
   BUILDER_CODES_OVERVIEW: '/builder-codes/overview',
   BUILDER_CODES_BUILDERS: '/builder-codes/builders',
   BUILDER_CODES_TRENDS: '/builder-codes/trends',
+  // Projects Overview tab (docs/DATA_BUDGET.md BK-R-95)
+  PROJECTS_OVERVIEW: '/projects/overview',
+  // Projects Directory, project page, public goods counts (docs/DATA_BUDGET.md BK-R-96 to BK-R-98)
+  PROJECTS_DIRECTORY: '/projects/directory',
+  PROJECTS_PAGE: '/projects',
+  PUBLIC_GOODS_SUMMARY: '/publicgoods/summary',
+  PUBLIC_GOODS: '/publicgoods',
+  PUBLIC_GOODS_MINE: '/publicgoods/my-submissions',
 } as const;
 
 // Helper functions pour construire les URLs complètes
