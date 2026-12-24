@@ -138,6 +138,10 @@ export const ENDPOINTS = {
 
   // Priority fees Overview (docs/DATA_BUDGET.md BK-R-83 in the API repo)
   PRIORITY_FEES_OVERVIEW: '/priority-fees/overview',
+  // Portfolio margin page (docs/DATA_BUDGET.md FR-201 to FR-203)
+  PM_OVERVIEW: '/portfolio-margin/overview',
+  PM_ACCOUNTS: '/portfolio-margin/accounts',
+  PM_HISTORY: '/portfolio-margin/history',
 } as const;
 
 // Helper functions pour construire les URLs complètes
