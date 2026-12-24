@@ -1,0 +1,225 @@
+{
+  "scenario": "The users could not be read.",
+  "request": {
+    "method": "GET",
+    "path": "/builder-codes/builders/0x5af1b5f44207784dcb850bbb4143c5dcd1885f71?window=30d",
+    "headers": {}
+  },
+  "clockMs": 1797626460000,
+  "response": {
+    "status": 200,
+    "headers": {
+      "etag": "W/\"builder-codes-builder-0x5af1b5f44207784dcb850bbb4143c5dcd1885f71:30d-65149489a06d47f5\"",
+      "cache-control": "no-cache",
+      "content-type": "application/json; charset=utf-8"
+    },
+    "body": {
+      "success": true,
+      "data": {
+        "asOf": {
+          "builderAt": 1797626460000,
+          "statsAt": 1797626460000,
+          "usersAt": null
+        },
+        "profile": {
+          "status": "ok",
+          "readAt": 1797626460000,
+          "source": [
+            "hypedexer"
+          ],
+          "reasons": [],
+          "data": {
+            "address": "0x5af1b5f44207784dcb850bbb4143c5dcd1885f71",
+            "name": {
+              "text": "TRUSTHL",
+              "source": "code",
+              "withheld": false
+            },
+            "window": "30d",
+            "builderFees": 3961682.998267001,
+            "builderFeesChange": {
+              "value": 1.1934,
+              "reason": null
+            },
+            "builderFeesPrevious": 1806215.0772789996,
+            "volume": 3961687935.2187886,
+            "volumeChange": {
+              "value": 1.1933,
+              "reason": null
+            },
+            "fills": 891415,
+            "users": 14849,
+            "usersChange": {
+              "value": 0.1838,
+              "reason": null
+            },
+            "markets": 326,
+            "totalFees": 5426697.802413,
+            "shareOfFees": {
+              "value": 0.2131536048860625,
+              "reason": null
+            },
+            "shareOfVolume": {
+              "value": 0.08195652275398717,
+              "reason": null
+            }
+          }
+        },
+        "markets": {
+          "status": "ok",
+          "readAt": 1797626460000,
+          "source": [
+            "hypedexer"
+          ],
+          "reasons": [],
+          "data": {
+            "rows": [
+              {
+                "coin": "BTC",
+                "builderFees": 2344714.332777,
+                "volume": 2344716359.7222004,
+                "fills": 340749,
+                "users": 9887,
+                "shareOfBuilderFees": {
+                  "value": 0.5918480438244736,
+                  "reason": null
+                }
+              },
+              {
+                "coin": "ETH",
+                "builderFees": 899266.7826340002,
+                "volume": 899266866.9190503,
+                "fills": 99139,
+                "users": 4034,
+                "shareOfBuilderFees": {
+                  "value": 0.22699110025395156,
+                  "reason": null
+                }
+              },
+              {
+                "coin": "SOL",
+                "builderFees": 203356.798548,
+                "volume": 203356825.11789995,
+                "fills": 59261,
+                "users": 2474,
+                "shareOfBuilderFees": {
+                  "value": 0.05133091129122558,
+                  "reason": null
+                }
+              },
+              {
+                "coin": "ZEC",
+                "builderFees": 99119.62763599999,
+                "volume": 99119754.61310002,
+                "fills": 56635,
+                "users": 1508,
+                "shareOfBuilderFees": {
+                  "value": 0.02501957569027075,
+                  "reason": null
+                }
+              },
+              {
+                "coin": "xyz:NVDA",
+                "builderFees": 45634.95916000002,
+                "volume": 45634966.39634,
+                "fills": 16774,
+                "users": 1242,
+                "shareOfBuilderFees": {
+                  "value": 0.011519083980208053,
+                  "reason": null
+                }
+              },
+              {
+                "coin": "HYPE",
+                "builderFees": 40599.64159800001,
+                "volume": 40599819.01178001,
+                "fills": 40143,
+                "users": 1942,
+                "shareOfBuilderFees": {
+                  "value": 0.010248079317744484,
+                  "reason": null
+                }
+              },
+              {
+                "coin": "XRP",
+                "builderFees": 34810.112871,
+                "volume": 34810125.92961,
+                "fills": 20554,
+                "users": 845,
+                "shareOfBuilderFees": {
+                  "value": 0.008786698200291982,
+                  "reason": null
+                }
+              },
+              {
+                "coin": "xyz:ANT",
+                "builderFees": 26570.889744999997,
+                "volume": 26570894.213200003,
+                "fills": 12264,
+                "users": 909,
+                "shareOfBuilderFees": {
+                  "value": 0.006706970183284016,
+                  "reason": null
+                }
+              },
+              {
+                "coin": "xyz:GOLD",
+                "builderFees": 24460.934895,
+                "volume": 24460940.18767,
+                "fills": 8598,
+                "users": 969,
+                "shareOfBuilderFees": {
+                  "value": 0.006174379652713302,
+                  "reason": null
+                }
+              },
+              {
+                "coin": "xyz:SPCX",
+                "builderFees": 23481.12385599999,
+                "volume": 23481125.062599987,
+                "fills": 3486,
+                "users": 224,
+                "shareOfBuilderFees": {
+                  "value": 0.005927057734369856,
+                  "reason": null
+                }
+              },
+              {
+                "coin": "xyz:SP500",
+                "builderFees": 19311.506457,
+                "volume": 19311512.645900004,
+                "fills": 5842,
+                "users": 690,
+                "shareOfBuilderFees": {
+                  "value": 0.004874571354004756,
+                  "reason": null
+                }
+              },
+              {
+                "coin": "xyz:XYZ100",
+                "builderFees": 14484.126499,
+                "volume": 14484127.661899999,
+                "fills": 3393,
+                "users": 511,
+                "shareOfBuilderFees": {
+                  "value": 0.003656053880468462,
+                  "reason": null
+                }
+              }
+            ],
+            "total": 326
+          }
+        },
+        "users": {
+          "status": "unavailable",
+          "readAt": null,
+          "source": [],
+          "reasons": [
+            "BUILDER_CODES_RANKING_NOT_READ"
+          ],
+          "data": null
+        }
+      }
+    }
+  }
+}
