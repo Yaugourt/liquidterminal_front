@@ -10,7 +10,7 @@ const NO_ACTIVE = "The active stake is not read";
 
 export function stakerColumns(read: number, withBar: boolean): FoldColumn<StakerRow>[] {
   return [
-    { id: "address", header: "Address", width: "auto", cell: (row) => <span className="flex items-center gap-2"><span className="mono w-6 shrink-0 text-right text-[12px] text-text-secondary">{row.rank}</span><Address address={row.address} />{withBar && (row.tier ? <Tag>{TIER_LABEL[row.tier]}</Tag> : null)}</span> },
+    { id: "address", header: "Address", width: "auto", cell: (row) => <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5"><span className="flex items-center gap-2"><span className="mono w-6 shrink-0 text-right text-[12px] text-text-secondary">{row.rank}</span><Address address={row.address} /></span>{withBar && (row.tier ? <Tag>{TIER_LABEL[row.tier]}</Tag> : null)}</span> },
     { id: "hype", header: "Delegated, HYPE", width: "auto", numeric: true, phone: true, cell: (row) => hypeText(row.hype) },
     ...(withBar ? [{ id: "bar", header: "", width: "minmax(0,1fr)", desktopOnly: true, cell: (row: StakerRow) => <RowBar value={row.share ?? 0} max={1} className="min-w-[80px]" /> }] : []),
     { id: "share", header: `Of the ${countText(read)}`, width: "auto", numeric: true, cell: (row) => <Val text={pctText(row.share)} reason={NOTHING} /> },

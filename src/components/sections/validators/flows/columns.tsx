@@ -31,7 +31,7 @@ export const pendingColumns: readonly FoldColumn<QueueRow>[] = [
   { id: "address", header: "Address", width: "minmax(0,1fr)", cell: (row) => <Address address={row.address} /> },
   { id: "hype", header: "HYPE", width: "auto", numeric: true, phone: true, cell: (row) => hypeText(row.hype) },
   { id: "started", header: "Started, UTC", width: "auto", numeric: true, cell: (row) => momentText(row.startedAt) },
-  { id: "release", header: "Released, UTC", width: "auto", numeric: true, phone: true, cell: (row) => momentText(row.releaseAt) },
+  { id: "release", header: "Released, UTC", width: "auto", numeric: true, cell: (row) => momentText(row.releaseAt) },
 ];
 export const pendingId = (row: QueueRow) => `${row.address}-${row.startedAt}-${row.hype}`;
 
