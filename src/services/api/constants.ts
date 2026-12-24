@@ -185,6 +185,8 @@ export const ENDPOINTS = {
   VALIDATORS_VALIDATOR: '/validators/validator',
   // DAT page (docs/DATA_BUDGET.md FR-260)
   DAT_OVERVIEW: '/dat/overview',
+  // HIP-4 Deployers tab (docs/DATA_BUDGET.md FR-222)
+  HIP4_DEPLOYERS: '/hip4/deployers',
 } as const;
 
 // Helper functions pour construire les URLs complètes
