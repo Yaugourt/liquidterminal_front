@@ -77,6 +77,10 @@ How to use it: every pull request whose change is visible to a user adds one lin
 
 - USDH, which is no longer issued: the swap page (old links land on the spot overview), its place in the stablecoin totals, charts and share images, its wiki sub-chapter (the chapter is now Stablecoins, old links follow), its name as a collateral, and the quote of the few spot pairs still quoted in it (they are written by their token name). A HIP-3 DEX whose collateral is not USDC no longer shows as USDC. The HIP-4 research notes, which quote testnet posts made in USDH, are no longer served by the site and stay in the repository.
 
+### Fixed
+
+- The spot table shows a dash, not $0, for a token whose market cap or supply is not known.
+
 ## 2026-11-17
 
 ### Security
