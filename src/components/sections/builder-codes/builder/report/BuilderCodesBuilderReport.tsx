@@ -5,6 +5,7 @@ import type { DataTableColumn } from "@/components/socle/DataTable";
 import { truncateAddress } from "@/lib/formatters/numberFormatting";
 import type { BuilderCodesBuilder, BuilderCodesMarketRow, BuilderCodesUserRow, Reasoned } from "@/services/builder-codes";
 import { NoData } from "../../../perpetuals/shared/checkup/NoData";
+import { useIsPhone } from "../../../perpetuals/shared/checkup/PhoneFold";
 import { createSourceList, readNote, ReportTable, ReportWaiting } from "../../../perpetuals/shared/report-parts";
 import { changeText, pctText } from "../../../hip3/shared/labels";
 import { countText, fullCountText, reasonText, usdText, WINDOW_TEXT } from "../../shared/labels";
@@ -24,6 +25,7 @@ interface ProfileLine {
  * is "this builder" in our sentences: its name stays in the page's own line above.
  */
 export function BuilderCodesBuilderReport({ data, onRetry }: { data: BuilderCodesBuilder; onRetry: () => void }) {
+  const phone = useIsPhone();
   const p = data.profile.data;
   const readAt = data.profile.readAt;
   if (!p || readAt === null || p.fills === 0) return <ReportWaiting failed={false} onRetry={onRetry} loadingText={p?.fills === 0 ? "No fill went through this address in this window" : "Nothing to report yet"} />;
@@ -78,7 +80,7 @@ export function BuilderCodesBuilderReport({ data, onRetry }: { data: BuilderCode
       text: "The data source lists the markets by builder fees. A share is a part of this builder's own fees.",
       caption,
       note: `Source ${builderSource()}.`,
-      figure: <ReportTable caption={caption} columns={columns} rows={markets.rows} rowId={(row) => row.coin} />,
+      figure: <ReportTable caption={caption} columns={phone ? columns.filter((column) => column.id !== "u") : columns} rows={markets.rows} rowId={(row) => row.coin} />,
     });
   }
 
@@ -88,7 +90,7 @@ export function BuilderCodesBuilderReport({ data, onRetry }: { data: BuilderCode
       { id: "w", header: "Wallet", width: "minmax(104px,1fr)", cell: (row) => <span className="mono">{truncateAddress(row.address)}</span> },
       { id: "f", header: "Builder fees", width: "minmax(72px,auto)", numeric: true, cell: (row) => usdText(row.builderFees) },
       { id: "v", header: "Volume", width: "minmax(60px,auto)", numeric: true, cell: (row) => usdText(row.volume) },
-      { id: "x", header: "Fills", width: "minmax(56px,auto)", numeric: true, cell: (row) => countText(row.fills) },
+      { id: "x", header: "Fills", width: "minmax(48px,auto)", numeric: true, cell: (row) => countText(row.fills) },
     ];
     const caption = `Its ${fullCountText(users.rows.length)} largest users, by builder fees`;
     chapters.push({

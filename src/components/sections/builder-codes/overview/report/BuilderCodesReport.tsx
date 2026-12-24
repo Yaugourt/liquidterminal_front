@@ -6,6 +6,7 @@ import type { DataTableColumn } from "@/components/socle/DataTable";
 import { ReportChapter, ReportSheet } from "@/components/socle/ReportSheet";
 import type { BuilderCodesOverview, BuilderCodesWindowRow, BuilderRow, Reasoned } from "@/services/builder-codes";
 import { NoData } from "../../../perpetuals/shared/checkup/NoData";
+import { useIsPhone } from "../../../perpetuals/shared/checkup/PhoneFold";
 import { createSourceList, readNote, ReportFigure, ReportTable, ReportWaiting } from "../../../perpetuals/shared/report-parts";
 import { changeText, pctText } from "../../../hip3/shared/labels";
 import { builderLabel } from "../../shared/BuilderCell";
@@ -31,6 +32,7 @@ interface Chapter {
  * table cells, never in a sentence of ours.
  */
 export function BuilderCodesReport({ data, onRetry }: { data: BuilderCodesOverview; onRetry: () => void }) {
+  const phone = useIsPhone();
   const readAt = oldestReadAt(data);
   if (readAt === null) return <ReportWaiting failed={false} onRetry={onRetry} loadingText="Nothing to report yet" />;
 
@@ -50,9 +52,9 @@ export function BuilderCodesReport({ data, onRetry }: { data: BuilderCodesOvervi
     ];
     const columns: DataTableColumn<(typeof rows)[number]>[] = [
       { id: "w", header: "Window", width: "minmax(0,1fr)", cell: (row) => row.window },
-      { id: "f", header: "Builder fees", width: "minmax(88px,auto)", numeric: true, cell: (row) => row.fees },
+      { id: "f", header: "Builder fees", width: "minmax(72px,auto)", numeric: true, cell: (row) => row.fees },
       { id: "c", header: "Change", width: "minmax(64px,auto)", numeric: true, cell: (row) => row.change },
-      { id: "v", header: "Volume, buyer side", width: "minmax(112px,auto)", numeric: true, cell: (row) => row.volume },
+      { id: "v", header: "Volume", width: "minmax(64px,auto)", numeric: true, cell: (row) => row.volume },
       { id: "u", header: "Users", width: "minmax(72px,auto)", numeric: true, cell: (row) => row.users },
     ];
     chapters.push({
@@ -62,8 +64,8 @@ export function BuilderCodesReport({ data, onRetry }: { data: BuilderCodesOvervi
       text: `On ${usdText(a.volume)} of volume counted on the buyer side, over ${fullCountText(a.fills)} fills. The share of Hyperliquid's volume is not given: which side and which markets Hyperliquid's own volume counts is not confirmed yet.`,
       label: label(),
       caption: "Builder activity by rolling window",
-      note: `The 7 day change is withheld: the previous week is not verified. Source ${statsSource()}.`,
-      figure: <ReportTable caption="Builder activity by rolling window" columns={columns} rows={rows} rowId={(row) => row.id} />,
+      note: `Volume counts the buyer side. The 7 day change is withheld: the previous week is not verified. Source ${statsSource()}.`,
+      figure: <ReportTable caption="Builder activity by rolling window" columns={phone ? columns.filter((column) => column.id !== "u") : columns} rows={rows} rowId={(row) => row.id} />,
     });
   }
 
@@ -71,9 +73,9 @@ export function BuilderCodesReport({ data, onRetry }: { data: BuilderCodesOvervi
   if (top) {
     const columns: DataTableColumn<BuilderRow>[] = [
       { id: "n", header: "#", width: "28px", numeric: true, cell: (row) => String(top.rows.indexOf(row) + 1) },
-      { id: "b", header: "Builder", width: "minmax(0,1fr)", cell: (row) => <span className={row.name.text ? undefined : "mono"}>{builderLabel(row)}</span> },
-      { id: "f", header: "Builder fees", width: "minmax(88px,auto)", numeric: true, cell: (row) => usdText(row.builderFees) },
-      { id: "v", header: "Volume, buyer side", width: "minmax(112px,auto)", numeric: true, cell: (row) => usdText(row.volume) },
+      { id: "b", header: "Builder", width: "minmax(104px,1fr)", cell: (row) => <span className={row.name.text ? undefined : "mono"}>{builderLabel(row)}</span> },
+      { id: "f", header: "Builder fees", width: "minmax(72px,auto)", numeric: true, cell: (row) => usdText(row.builderFees) },
+      { id: "v", header: "Volume", width: "minmax(64px,auto)", numeric: true, cell: (row) => usdText(row.volume) },
     ];
     chapters.push({
       id: "top",
@@ -82,7 +84,7 @@ export function BuilderCodesReport({ data, onRetry }: { data: BuilderCodesOvervi
       text: top.sum.value !== null ? `Together they earned ${usdText(top.sum.value)}. The ranking is the data source's own, sorted by builder fees.` : "The ranking is the data source's own, sorted by builder fees.",
       label: label(),
       caption: "The ten builders with the most builder fees, 24h",
-      note: `A builder with no registered code shows its address. Sources ${rankSource()} and ${statsSource()}.`,
+      note: `Volume counts the buyer side. A builder with no registered code shows its address. Sources ${rankSource()} and ${statsSource()}.`,
       figure: <ReportTable caption="The ten builders with the most builder fees, 24h" columns={columns} rows={top.rows} rowId={(row) => row.address} />,
     });
   }
@@ -104,7 +106,7 @@ export function BuilderCodesReport({ data, onRetry }: { data: BuilderCodesOvervi
       label: label(),
       caption: "Fees paid on builder fills",
       note: `Source ${statsSource()}.`,
-      figure: <ReportTable caption="Fees paid on builder fills" columns={columns} rows={split.rows} rowId={(row) => row.window} />,
+      figure: <ReportTable caption="Fees paid on builder fills" columns={phone ? columns.filter((column) => column.id !== "p") : columns} rows={split.rows} rowId={(row) => row.window} />,
     });
   }
 

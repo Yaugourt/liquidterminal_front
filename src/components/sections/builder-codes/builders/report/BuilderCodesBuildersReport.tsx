@@ -3,6 +3,7 @@
 import type { DataTableColumn } from "@/components/socle/DataTable";
 import type { BuilderCodesBuilders, BuilderCodesRankedRow, BuilderCodesSort } from "@/services/builder-codes";
 import { NoData } from "../../../perpetuals/shared/checkup/NoData";
+import { useIsPhone } from "../../../perpetuals/shared/checkup/PhoneFold";
 import { createSourceList, readNote, ReportTable, ReportWaiting } from "../../../perpetuals/shared/report-parts";
 import { pctText } from "../../../hip3/shared/labels";
 import { builderLabel } from "../../shared/BuilderCell";
@@ -32,6 +33,7 @@ interface TierLine {
  * codes, in their own table cells, never in a sentence of ours.
  */
 export function BuilderCodesBuildersReport({ data, onRetry }: { data: BuilderCodesBuilders; onRetry: () => void }) {
+  const phone = useIsPhone();
   const ranking = data.ranking.data;
   const readAt = data.ranking.readAt;
   if (!ranking || readAt === null || ranking.rows.length === 0) return <ReportWaiting failed={false} onRetry={onRetry} loadingText="Nothing to report yet" />;
@@ -44,16 +46,19 @@ export function BuilderCodesBuildersReport({ data, onRetry }: { data: BuilderCod
   const statsSource = () => sources.cite("stats", `Data source, totals of all builders over ${window}, read through Liquid Terminal${readNote(data.asOf.statsAt)}.`);
   const chapters: ReportPage[] = [];
 
-  const rankColumns: DataTableColumn<BuilderCodesRankedRow>[] = [
+  const allColumns: DataTableColumn<BuilderCodesRankedRow>[] = [
     { id: "n", header: "#", width: "28px", numeric: true, cell: (row) => String(row.rank) },
     { id: "b", header: "Builder", width: "minmax(104px,1fr)", cell: (row) => <span className={row.name.text ? undefined : "mono"}>{builderLabel(row)}</span> },
     { id: "f", header: "Builder fees", width: "minmax(72px,auto)", numeric: true, cell: (row) => usdText(row.builderFees) },
     { id: "v", header: "Volume", width: "minmax(60px,auto)", numeric: true, cell: (row) => usdText(row.volume) },
-    // One count column, so the table fits a phone: fills only when they are the ranking.
+    // One count column: fills only when they are the ranking.
     sort === "fills"
       ? { id: "x", header: "Fills", width: "minmax(56px,auto)", numeric: true, cell: (row) => countText(row.fills) }
       : { id: "u", header: "Users", width: "minmax(56px,auto)", numeric: true, cell: (row) => fullCountText(row.users) },
   ];
+  // A phone has room for one amount: the one that ranks, else the fees. The Screen keeps them all.
+  const dropped = sort === "volume" ? "f" : "v";
+  const rankColumns = phone ? allColumns.filter((column) => column.id !== dropped) : allColumns;
   const listed = rows.slice(0, LISTED);
   const rankCaption = `The ${fullCountText(listed.length)} largest builders by ${words}, ${window}`;
   chapters.push({

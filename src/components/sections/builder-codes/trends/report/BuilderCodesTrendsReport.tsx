@@ -6,6 +6,7 @@ import type { DataTableColumn } from "@/components/socle/DataTable";
 import { ReportChapter, ReportSheet } from "@/components/socle/ReportSheet";
 import type { BuilderCodesFeeSeries, BuilderCodesRecentRow, BuilderCodesTrends, BuilderCodesTrendsRange, BuilderCodesWeek, Reasoned } from "@/services/builder-codes";
 import { NoData } from "../../../perpetuals/shared/checkup/NoData";
+import { useIsPhone } from "../../../perpetuals/shared/checkup/PhoneFold";
 import { createSourceList, readNote, ReportFigure, ReportTable, ReportWaiting } from "../../../perpetuals/shared/report-parts";
 import { changeText, pctText } from "../../../hip3/shared/labels";
 import { builderLabel } from "../../shared/BuilderCell";
@@ -32,6 +33,7 @@ interface Chapter {
  * not read are not in any figure, and the chapter says how many days its figures cover.
  */
 export function BuilderCodesTrendsReport({ data, range, onRetry }: { data: BuilderCodesTrends; range: BuilderCodesTrendsRange; onRetry: () => void }) {
+  const phone = useIsPhone();
   const readAt = oldestReadAt(data);
   if (readAt === null) return <ReportWaiting failed={false} onRetry={onRetry} loadingText="Nothing to report yet" />;
 
@@ -48,7 +50,7 @@ export function BuilderCodesTrendsReport({ data, range, onRetry }: { data: Build
     const columns: DataTableColumn<BuilderCodesRecentRow>[] = [
       { id: "w", header: "Window", width: "minmax(0,1fr)", cell: (row) => WINDOW_TEXT[row.window] },
       { id: "f", header: "Builder fees", width: "minmax(96px,auto)", numeric: true, cell: (row) => usdText(row.builderFees) },
-      { id: "c", header: "Change on the period before", width: "minmax(160px,auto)", numeric: true, cell: (row) => reasoned(row.change, changeText) },
+      { id: "c", header: "Change", width: "minmax(72px,auto)", numeric: true, cell: (row) => reasoned(row.change, changeText) },
     ];
     chapters.push({
       id: "recent",
@@ -57,7 +59,7 @@ export function BuilderCodesTrendsReport({ data, range, onRetry }: { data: Build
       text: "These are rolling windows that end now, from the data source. They are not the UTC days of the daily history and are not added to it.",
       label: label(),
       caption: "Builder fees, rolling windows",
-      note: `The change over 7 days is withheld: the previous week is not verified. Source ${statsSource()}.`,
+      note: `Change on the period before. The change over 7 days is withheld: the previous week is not verified. Source ${statsSource()}.`,
       figure: <ReportTable caption="Builder fees, rolling windows" columns={columns} rows={recent.rows} rowId={(row) => row.window} />,
     });
   }
@@ -81,7 +83,7 @@ export function BuilderCodesTrendsReport({ data, range, onRetry }: { data: Build
         label: label(),
         caption: "Builder fees by complete week",
         note: `A week has figures only when all seven days were read. Source ${filesSource()}.`,
-        figure: <ReportTable caption="Builder fees by complete week" columns={columns} rows={complete} rowId={(row) => row.start} />,
+        figure: <ReportTable caption="Builder fees by complete week" columns={phone ? columns.filter((column) => column.id !== "p") : columns} rows={complete} rowId={(row) => row.start} />,
       });
     }
   }
