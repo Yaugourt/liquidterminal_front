@@ -3,6 +3,7 @@ import type {
   Hip4QuestionOutcome,
   Hip4QuestionWithOutcomesRow,
 } from "@/services/indexer/hip4";
+import { formatHip4Number } from "./market-names";
 
 const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 
@@ -26,20 +27,17 @@ export function formatExpiryDate(expiry: string): string {
 }
 
 /** Canonical "BTC above 67,297 on Jun 4 at 6:00 AM UTC?" title for a priceBinary
- * market. Returns null when the structured fields aren't all present (caller
- * falls back to the market's own name). Shared by `formatMarketTitle` and the
- * outcomeMeta live-market builder. */
+ * market. The strike is the market's condition: it is never rounded. Returns
+ * null when the structured fields aren't all present (caller falls back to the
+ * market's own name). Shared by `formatMarketTitle` and the outcomeMeta
+ * live-market builder. */
 export function formatPriceBinaryTitle(
   underlying: string | null,
   targetPrice: number | null,
   expiry: string | null
 ): string | null {
   if (!underlying || targetPrice == null || !expiry) return null;
-  const price =
-    targetPrice >= 1000
-      ? targetPrice.toLocaleString("en-US", { maximumFractionDigits: 0 })
-      : String(targetPrice);
-  return `${underlying} above ${price} on ${formatExpiryDate(expiry)}?`;
+  return `${underlying} above ${formatHip4Number(targetPrice)} on ${formatExpiryDate(expiry)}?`;
 }
 
 /**
@@ -237,7 +235,7 @@ export function formatPriceBucketTitle(desc: string | null | undefined): string 
     .split(",")
     .map((x) => Number(x))
     .filter((x) => Number.isFinite(x) && x > 0)
-    .map((x) => x.toLocaleString("en-US", { maximumFractionDigits: 0 }));
+    .map((x) => formatHip4Number(x));
   const range = bounds.length ? ` · ${bounds.join(" / ")}` : "";
   return `${f.underlying} price range on ${formatExpiryDate(f.expiry)}${range}`;
 }

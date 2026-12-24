@@ -82,6 +82,10 @@ How to use it: every pull request whose change is visible to a user adds one lin
 
 - The spot table shows a dash, not $0, for a token whose market cap or supply is not known.
 
+### Fixed
+
+- HIP-4 price markets show their exact price condition ("ETH above 1,484.8"): above 1,000 it was rounded to the dollar, in the title, in the rules and in the threshold.
+
 ## 2026-11-17
 
 ### Security
