@@ -10,6 +10,7 @@ How to use it: every pull request whose change is visible to a user adds one lin
 
 ### Added
 
+- Traders, liquidated wallets: says the liquidations are not stored instead of "No liquidation in the window" when our table is empty.
 - Traders Exposure at `/traders/exposure` (preview): what a group of top traders (up to 80 wallets from the 24 hour lists) holds on native perpetual markets, by leverage, margin type and distance to liquidation, every open position paged by 50, the exposure by market and the wallets liquidated in 24 hours, and a Report. Top traders, not the market: no signal. A position Hyperliquid gives no liquidation price for shows a dash, and a distance above 100% reads "> 100%" and is counted apart as indicative.
 - Traders, Report of the Exposure and Distribution tabs: the tables fit a phone. They scrolled sideways or their first column ran into the next one; a phone now shows fewer columns, a computer shows them all.
 - Traders, on a phone: the size, result, concentration and exposure tables of the Screen fit a 360 px screen without scrolling sideways.
