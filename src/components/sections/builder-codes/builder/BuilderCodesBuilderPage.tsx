@@ -13,7 +13,7 @@ import { useReportReadTime } from "@/components/socle/page-chrome";
 import { PERPETUALS_PHOTO } from "@/components/socle/photos/perpetuals";
 import { PanelRow, PanelStack } from "@/components/socle/PanelRow";
 import { SectionHeader } from "@/components/socle/SectionHeader";
-import { ScreenOnly, ViewModeProvider } from "@/components/socle/ViewMode";
+import { ReportOnly, ScreenOnly, ViewModeProvider } from "@/components/socle/ViewMode";
 import type { ViewMode } from "@/components/socle/view-mode";
 import { truncateAddress } from "@/lib/formatters/numberFormatting";
 import { HL_SECTIONS, rebuiltGroup } from "@/lib/sidebar-config";
@@ -23,11 +23,13 @@ import { CardValue, PhoneCard, PhoneCards } from "../../perpetuals/shared/checku
 import { useIsPhone } from "../../perpetuals/shared/checkup/PhoneFold";
 import { StatusLine } from "../../perpetuals/shared/checkup/StatusLine";
 import { useReadState, type ReadState } from "../../perpetuals/shared/read";
+import { ReportWaiting } from "../../perpetuals/shared/report-parts";
 import { useBlockPanel } from "../../perpetuals/shared/useBlockPanel";
 import { fitColumns, track, type FitColumn } from "../../hip3/shared/fitColumns";
 import { changeText, pctText } from "../../hip3/shared/labels";
 import { BuilderCell } from "../shared/BuilderCell";
 import { countText, fullCountText, reasonText, usdText, WINDOW_TEXT } from "../shared/labels";
+import { BuilderCodesBuilderReport } from "./report/BuilderCodesBuilderReport";
 
 const SECTION = HL_SECTIONS.find((section) => section.id === "builder-codes");
 const EXPECTED = ["hypedexer"] as const;
@@ -176,19 +178,23 @@ function BuilderBody({ address, initialWindow }: { address: string; initialWindo
   const failed = read.data === null && read.hasError && !read.isLoading;
   const name = read.data?.profile.data?.name ?? null;
 
+  const crumb = (
+    <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 px-1 text-[14px] leading-5">
+      <Link href="/builder-codes/builders" className="focus-ring rounded-control text-text-secondary hover:text-text-primary">
+        Builders
+      </Link>
+      <span aria-hidden className="text-text-tertiary">/</span>
+      {name ? <BuilderCell row={{ address, name }} page={false} /> : <span className="mono text-text-secondary">{truncateAddress(address)}</span>}
+      {name?.text && <span className="text-[12px] text-text-tertiary">name: the builder code registered for this address</span>}
+    </div>
+  );
+
   return (
     <>
       <SectionHeader section={section} title="Builder codes" photo={PERPETUALS_PHOTO} activeHref="/builder-codes/builders" />
       <ScreenOnly>
         <PanelStack>
-          <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 px-1 text-[14px] leading-5">
-            <Link href="/builder-codes/builders" className="focus-ring rounded-control text-text-secondary hover:text-text-primary">
-              Builders
-            </Link>
-            <span aria-hidden className="text-text-tertiary">/</span>
-            {name ? <BuilderCell row={{ address, name }} page={false} /> : <span className="mono text-text-secondary">{truncateAddress(address)}</span>}
-            {name?.text && <span className="text-[12px] text-text-tertiary">name: the builder code registered for this address</span>}
-          </div>
+          {crumb}
           {failed ? (
             <StatusLine title="This builder could not be read" action={{ label: "Retry", onClick: read.refetch }}>
               The builder did not come back. It is asked again by itself.
@@ -206,6 +212,12 @@ function BuilderBody({ address, initialWindow }: { address: string; initialWindo
           )}
         </PanelStack>
       </ScreenOnly>
+      <ReportOnly>
+        <PanelStack>
+          {crumb}
+          {read.data ? <BuilderCodesBuilderReport data={read.data} onRetry={read.refetch} /> : <ReportWaiting failed={failed} onRetry={read.refetch} loadingText="Reading the builder" />}
+        </PanelStack>
+      </ReportOnly>
     </>
   );
 }
