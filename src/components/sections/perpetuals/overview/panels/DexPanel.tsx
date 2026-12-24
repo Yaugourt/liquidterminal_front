@@ -100,7 +100,7 @@ export function DexPanel({ read }: { read: OverviewRead }) {
                 ) : (
                   <span className="flex min-w-0 flex-col leading-4">
                     <span className="truncate">{nameOf(line.dex)}</span>
-                    <small className="truncate text-[12px] text-text-tertiary">{line.dex.fullName}</small>
+                    <small data-capture-hide className="truncate text-[12px] text-text-tertiary">{line.dex.fullName}</small>
                   </span>
                 ),
             },

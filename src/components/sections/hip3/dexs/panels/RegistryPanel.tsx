@@ -38,7 +38,7 @@ function DexName({ row, palette, withName = true }: { row: Hip3DexRow; palette: 
       <DexSwatch className={palette.of(row.dex).swatch} />
       <span className="flex min-w-0 flex-col">
         <span className="mono truncate leading-[18px] group-hover/dx:underline group-hover/dx:decoration-text-tertiary group-hover/dx:underline-offset-[3px]">{row.dex}</span>
-        {withName && row.fullName !== null && row.fullName !== row.dex && <span className="truncate text-[12px] leading-4 text-text-secondary">{row.fullName}</span>}
+        {withName && row.fullName !== null && row.fullName !== row.dex && <span data-capture-hide className="truncate text-[12px] leading-4 text-text-secondary">{row.fullName}</span>}
       </span>
     </Link>
   );
