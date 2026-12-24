@@ -1,4 +1,5 @@
 import type * as z from "@/lib/zod-mini";
+import { HIP4_DEPLOYER_BLOCK_SCHEMAS, hip4DeployerEnvelopeSchema, type Hip4DeployerPage } from "./deployer-types";
 import { HIP4_DEPLOYERS_BLOCK_SCHEMAS, hip4DeployersEnvelopeSchema, type Hip4Deployers } from "./deployers-types";
 import { HIP4_OVERVIEW_BLOCK_SCHEMAS, hip4OverviewEnvelopeSchema, type Block, type Hip4Overview } from "./types";
 
@@ -48,6 +49,23 @@ export function parseHip4Deployers(raw: unknown): Hip4Deployers {
     glance: read(s.glance, "glance"),
     table: read(s.table, "table"),
     shares: read(s.shares, "shares"),
+    delegations: read(s.delegations, "delegations"),
+    fees: read(s.fees, "fees"),
+  };
+}
+
+/**
+ * Reads the `data` of a `GET /hip4/deployers/:venue` answer, the same way: the envelope (`deployer`, `asOf`) must be
+ * right, each block stands on its own. The block the back has not built (`settlements`) is not read.
+ */
+export function parseHip4Deployer(raw: unknown): Hip4DeployerPage {
+  const envelope = hip4DeployerEnvelopeSchema.parse(raw);
+  const read = blockReader(raw);
+  const s = HIP4_DEPLOYER_BLOCK_SCHEMAS;
+  return {
+    ...envelope,
+    head: read(s.head, "head"),
+    markets: read(s.markets, "markets"),
     delegations: read(s.delegations, "delegations"),
     fees: read(s.fees, "fees"),
   };

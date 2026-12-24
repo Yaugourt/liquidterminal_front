@@ -29,7 +29,7 @@ export function oldestReadAt(data: Hip4Deployers): number | null {
  * The fees block as the Fee scales panel reads it. The back always marks it `partial` because the fee amounts are not
  * built, and the panel draws none of them: without that reason the block is what its other reasons say.
  */
-export function scalesBlock(block: Block<Hip4DeployersFees>): Block<Hip4DeployersFees> {
+export function scalesBlock<T>(block: Block<T>): Block<T> {
   if (!block.reasons.includes(HIP4_REASON.feesNotBuilt) || block.status === "unavailable") return block;
   const reasons = block.reasons.filter((reason) => reason !== HIP4_REASON.feesNotBuilt);
   if (block.status !== "partial") return { ...block, reasons };

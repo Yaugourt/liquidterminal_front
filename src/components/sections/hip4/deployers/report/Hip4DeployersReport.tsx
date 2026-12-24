@@ -27,7 +27,7 @@ const chapterNote = (text: string, sources: readonly number[]) => `${text} Sourc
 /** A registry name on paper; the protocol carries an asterisk, since it is not an entry of the registry. */
 const reportName = (row: Hip4DeployerTableRow) => (
   <span>
-    <DeployerName deployer={row.deployer} />
+    <DeployerName deployer={row.deployer} listed={row.inRegistry} />
     {!row.inRegistry && " *"}
   </span>
 );

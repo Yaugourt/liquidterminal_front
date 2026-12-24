@@ -17,6 +17,10 @@ export const WHOLE_IN_IMAGE = "min-w-0 [[data-capture-frame]_&_.overflow-x-auto]
 const ONE_LINE_IN_IMAGE = "[[data-capture-frame]_&]:flex-row [[data-capture-frame]_&]:items-baseline [[data-capture-frame]_&]:gap-1.5";
 const stack = (end: boolean) => cn("flex min-w-0 flex-col leading-4", ONE_LINE_IN_IMAGE, end ? "items-end [[data-capture-frame]_&]:justify-end" : "items-start");
 
+/** Six cells of a ribbon on two rows of three from 761 px (the kit's ribbon sets six side by side, too narrow for their lines). */
+export const THREE_BY_TWO =
+  "min-[761px]:[&_[data-ribbon]]:grid-cols-3 min-[761px]:[&_[data-ribbon]>:nth-child(4)]:border-l-0 min-[761px]:[&_[data-ribbon]>:nth-child(n+4)]:border-t";
+
 /** A dash with its reason: the full sentence in its tip and accessible name, two words written under it. */
 export function Dash({ why, end = true }: { why: { reason: string; words: string }; end?: boolean }) {
   return (
@@ -68,7 +72,7 @@ export function DeployerCell({ row }: { row: Hip4DeployerTableRow }) {
   return (
     <span className="flex min-w-0 flex-col">
       <span className="truncate leading-[18px]">
-        <DeployerName deployer={row.deployer} />
+        <DeployerName deployer={row.deployer} listed={row.inRegistry} />
       </span>
       {/* An image keeps the name alone: its rows hold one line, and an address is for the screen. */}
       <span data-capture-hide className="flex">

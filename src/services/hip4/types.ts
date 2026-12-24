@@ -51,7 +51,7 @@ export const glanceSchema = z.object({
 export type Hip4Glance = z.infer<typeof glanceSchema>;
 
 /** One market of a list: a question, or an isolated outcome. `title` is third-party DATA: shown verbatim, never inside a sentence of ours. */
-export const marketRowSchema = z.object({
+export const marketRowShape = {
   kind: z.enum(["question", "outcome"]),
   /** A question's id or an isolated outcome's id: two namespaces, `kind` says which. */
   id: count,
@@ -68,7 +68,8 @@ export const marketRowSchema = z.object({
   feeScale: nullableNumber,
   /** `awaiting`: the closing time has passed and Hyperliquid still lists the market. */
   status: z.enum(["live", "awaiting"]),
-});
+};
+export const marketRowSchema = z.object(marketRowShape);
 export type Hip4MarketRow = z.infer<typeof marketRowSchema>;
 
 /** `mostTraded`: two lists of ten, each sorted by one named measure. */
@@ -148,4 +149,6 @@ export const HIP4_REASON = {
   feesNotBuilt: "HIP4_FEES_NOT_BUILT",
   feeScaleAbsent: "HIP4_FEE_SCALE_ABSENT",
   notARegistryEntry: "HIP4_NOT_A_REGISTRY_ENTRY",
+  noTradeSeen: "HIP4_NO_TRADE_SEEN",
+  fillsFeedOff: "HIP4_FILLS_FEED_OFF",
 } as const;

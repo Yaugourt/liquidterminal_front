@@ -1,8 +1,10 @@
 import { get } from "@/services/api/axios-config";
 import { ENDPOINTS } from "@/services/api/constants";
 import { withErrorHandling } from "@/services/api/error-handler";
+import type { StandardError } from "@/services/api/types";
+import type { Hip4DeployerRead } from "./deployer-types";
 import type { Hip4Deployers } from "./deployers-types";
-import { parseHip4Deployers, parseHip4Overview } from "./parse";
+import { parseHip4Deployer, parseHip4Deployers, parseHip4Overview } from "./parse";
 import type { Hip4Overview } from "./types";
 
 /** The standard envelope of the backend: `{ success: true, data }`. */
@@ -37,4 +39,34 @@ export const fetchHip4Deployers = async (signal?: AbortSignal): Promise<Hip4Depl
     const response = await get<Envelope>(ENDPOINTS.HIP4_DEPLOYERS, undefined, { signal, retryOnError: false });
     return parseHip4Deployers(response.data);
   }, "fetching the HIP-4 deployers");
+};
+
+/** The status and the code of a refused call, to tell an unknown name from a failure. */
+function failureOf(error: unknown): { status: number | null; code: string | null } {
+  const failure = error as Partial<StandardError> | null;
+  const status = failure?.response?.status;
+  const code = (failure?.response?.data as { code?: unknown } | undefined)?.code;
+  return { status: typeof status === "number" ? status : null, code: typeof code === "string" ? code : null };
+}
+
+/**
+ * The page of one deployer (head, markets, delegations, fees), read like the tab: from the copies the backend's loop
+ * keeps, revalidated by the browser with the ETag, with no transport retry. The name is matched in any case. A name the
+ * registry does not list (404 `HIP4_DEPLOYER_UNKNOWN`) and a text that cannot be a name (400) come back as
+ * `{ known: false }`; any other failure (503 `HIP4_DEPLOYER_UNAVAILABLE` or `HIP4_DISABLED` included) is thrown.
+ * @param venue The deployer's name, as the address says it.
+ * @param signal Cancels the request.
+ */
+export const fetchHip4Deployer = async (venue: string, signal?: AbortSignal): Promise<Hip4DeployerRead> => {
+  return withErrorHandling(async (): Promise<Hip4DeployerRead> => {
+    try {
+      const response = await get<Envelope>(`${ENDPOINTS.HIP4_DEPLOYERS}/${encodeURIComponent(venue)}`, undefined, { signal, retryOnError: false });
+      return { known: true, page: parseHip4Deployer(response.data) };
+    } catch (error) {
+      const { status, code } = failureOf(error);
+      if (status === 404 && code === "HIP4_DEPLOYER_UNKNOWN") return { known: false, why: "unknown" };
+      if (status === 400) return { known: false, why: "not-a-name" };
+      throw error;
+    }
+  }, "fetching a HIP-4 deployer");
 };

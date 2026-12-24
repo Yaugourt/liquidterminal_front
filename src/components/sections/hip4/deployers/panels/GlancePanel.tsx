@@ -9,6 +9,7 @@ import { NoData } from "../../../perpetuals/shared/checkup/NoData";
 import { useIsPhone } from "../../../perpetuals/shared/checkup/PhoneFold";
 import { useBlockPanel } from "../../../perpetuals/shared/useBlockPanel";
 import { pctText } from "../../../hip3/shared/labels";
+import { THREE_BY_TWO } from "../cells";
 import { collateralText, contractsText } from "../../shared/labels";
 import { hip4Door } from "../../shared/doors";
 import { plural, WHY } from "../labels";
@@ -18,10 +19,6 @@ import type { Hip4DeployersRead } from "../read";
 const pick = (answer: Hip4Deployers) => answer.glance;
 const EXPECTED = ["hyperliquid"] as const;
 const isEmpty = (data: Hip4DeployersGlance) => data.marketsOpen.total === 0 && data.registry.entries === 0;
-
-/** Six cells on two rows of three from 761 px (the kit's ribbon sets six side by side, too narrow for their lines). */
-const THREE_BY_TWO =
-  "min-[761px]:[&_[data-ribbon]]:grid-cols-3 min-[761px]:[&_[data-ribbon]>:nth-child(4)]:border-l-0 min-[761px]:[&_[data-ribbon]>:nth-child(n+4)]:border-t";
 
 /**
  * The deployers at a glance: the registry, the open markets they run against those of the protocol, the contracts and the

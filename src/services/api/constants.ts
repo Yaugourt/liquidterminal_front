@@ -186,6 +186,7 @@ export const ENDPOINTS = {
   // DAT page (docs/DATA_BUDGET.md FR-260)
   DAT_OVERVIEW: '/dat/overview',
   // HIP-4 Deployers tab (docs/DATA_BUDGET.md FR-222)
+  // HIP-4 Deployers tab (docs/DATA_BUDGET.md FR-222) and the page of one deployer, `/hip4/deployers/<name>` (FR-223)
   HIP4_DEPLOYERS: '/hip4/deployers',
 } as const;
 
