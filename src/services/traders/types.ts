@@ -153,6 +153,7 @@ export const TRADERS_REASON = {
   rankingStale: "TRADERS_RANKING_STALE",
   seriesEmpty: "TRADERS_SERIES_EMPTY",
   liquidationsNotRead: "TRADERS_LIQUIDATIONS_NOT_READ",
+  liquidationsStale: "TRADERS_LIQUIDATIONS_STALE",
   cohortNoCopy: "TRADERS_COHORT_NO_COPY",
   cohortStale: "TRADERS_COHORT_STALE",
   vaultsNoCopy: "TRADERS_VAULTS_NO_COPY",
