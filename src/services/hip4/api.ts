@@ -6,7 +6,8 @@ import type { Hip4Activity, Hip4ActivityHistory } from "./activity-types";
 import type { Hip4DeployerRead } from "./deployer-types";
 import type { Hip4Deployers } from "./deployers-types";
 import { HIP4_FILLS_MAX, type Hip4Fills } from "./fills-types";
-import { parseHip4Activity, parseHip4ActivityHistory, parseHip4Deployer, parseHip4Deployers, parseHip4Fills, parseHip4Overview } from "./parse";
+import { parseHip4Activity, parseHip4ActivityHistory, parseHip4Deployer, parseHip4Deployers, parseHip4Fills, parseHip4Overview, parseHip4Settled } from "./parse";
+import { HIP4_SETTLED_DEFAULT_QUERY, type Hip4SettledQuery, type Hip4SettledRead } from "./settled-types";
 import type { Hip4Overview } from "./types";
 
 /** The standard envelope of the backend: `{ success: true, data }`. */
@@ -109,4 +110,33 @@ export const fetchHip4Fills = async (min: number, signal?: AbortSignal): Promise
     const response = await get<Envelope>(ENDPOINTS.HIP4_FILLS, params, { signal, retryOnError: false });
     return parseHip4Fills(response.data);
   }, "fetching the HIP-4 fills");
+};
+
+/** The parameters of a query: what differs from the route's defaults, so the plain page asks the plain address. */
+function settledParams(query: Hip4SettledQuery): Record<string, string | number> {
+  const params: Record<string, string | number> = {};
+  for (const [name, value] of Object.entries(query) as Array<[keyof Hip4SettledQuery, string | number | null]>) {
+    if (value !== null && value !== HIP4_SETTLED_DEFAULT_QUERY[name]) params[name] = value;
+  }
+  return params;
+}
+
+/**
+ * The Settled tab (glance, days, awaiting, breakdown, table): one request, its filters, sort and page applying to the
+ * table alone. Read like the other tabs: from the copies the backend keeps, revalidated by the browser with the ETag,
+ * with no transport retry. A deployer the back no longer knows (404 `HIP4_DEPLOYER_UNKNOWN`) comes back as
+ * `{ known: false }`; any other failure (503 `HIP4_SETTLED_UNAVAILABLE` or `HIP4_DISABLED` included) is thrown.
+ * @param signal Cancels the request.
+ */
+export const fetchHip4Settled = async (query: Hip4SettledQuery, signal?: AbortSignal): Promise<Hip4SettledRead> => {
+  return withErrorHandling(async (): Promise<Hip4SettledRead> => {
+    try {
+      const response = await get<Envelope>(ENDPOINTS.HIP4_SETTLED, settledParams(query), { signal, retryOnError: false });
+      return { known: true, answer: parseHip4Settled(response.data) };
+    } catch (error) {
+      const { status, code } = failureOf(error);
+      if (status === 404 && code === "HIP4_DEPLOYER_UNKNOWN") return { known: false };
+      throw error;
+    }
+  }, "fetching the HIP-4 settled markets");
 };

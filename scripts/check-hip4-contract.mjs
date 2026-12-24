@@ -1,9 +1,10 @@
 // Parses the answers the backend recorded for GET /hip4/overview, GET /hip4/deployers, GET /hip4/deployers/:venue,
-// GET /hip4/activity, GET /hip4/activity/history and GET /hip4/fills (scripts/fixtures/hip4/*.json,
+// GET /hip4/activity, GET /hip4/activity/history, GET /hip4/fills and GET /hip4/settled (scripts/fixtures/hip4/*.json,
 // copied from the API repo's recordings: the real router, services and pure code called in process; the inputs are
 // Hyperliquid's own answers, the clock is set to their moment, Redis is a fake) with the front's own copy of the contract
-// (src/services/hip4/types.ts, deployers-types.ts, deployer-types.ts, activity-types.ts, fills-types.ts), so a drift
+// (src/services/hip4/types.ts, deployers-types.ts, deployer-types.ts, activity-types.ts, fills-types.ts, settled-types.ts), so a drift
 // between the two repos fails loudly.
+// The settled recordings are of 2026-12-21 08:45 UTC, with their table rows cut to 5 (their `reduced` field says so).
 // The activity and fills recordings are of 2026-12-07: the live feed had run for two minutes (`coveredMs`).
 // The overview recordings and the deployers states are those of 2026-12-07 08:56:47 UTC (4 registry entries);
 // deployers-normal.json is the reading of 2026-12-21 08:45 UTC (5 entries).
@@ -40,7 +41,8 @@ const deployersTypes = await import(pathToFileURL(path.join(dir, "deployers-type
 const deployerTypes = await import(pathToFileURL(path.join(dir, "deployer-types.ts")).href);
 const activityTypes = await import(pathToFileURL(path.join(dir, "activity-types.ts")).href);
 const fillsTypes = await import(pathToFileURL(path.join(dir, "fills-types.ts")).href);
-const { parseHip4Overview, parseHip4Deployers, parseHip4Deployer, parseHip4Activity, parseHip4ActivityHistory, parseHip4Fills, CONTRACT_MISMATCH } = await import(pathToFileURL(path.join(dir, "parse.ts")).href);
+const settledTypes = await import(pathToFileURL(path.join(dir, "settled-types.ts")).href);
+const { parseHip4Overview, parseHip4Deployers, parseHip4Deployer, parseHip4Activity, parseHip4ActivityHistory, parseHip4Fills, parseHip4Settled, CONTRACT_MISMATCH } = await import(pathToFileURL(path.join(dir, "parse.ts")).href);
 
 const fixtureDir = path.resolve("scripts/fixtures/hip4");
 /** The recording: the request, the clock, and the response the route gave (status, headers, body). */
@@ -545,6 +547,64 @@ check("activity and fills: a block that drifts becomes unavailable, the others s
   assert.equal(parsed.glance.status, "ok");
   assert.throws(() => parseHip4Activity({ ...raw, asOf: "now" }));
   assert.throws(() => parseHip4Fills({ ...fills("normal"), filters: null }));
+});
+
+// ---------------------------------------------------------------- GET /hip4/settled
+
+const settled = (name) => recording(name, "settled").response.body.data;
+for (const name of ["normal", "filter-category", "filter-detail-price", "page-past-last", "filter-deployer-none", "first-day", "seeding", "gap", "stale", "empty", "tracker-off", "store-missing", "copy-missing", "provider-missing", "provider-late"]) {
+  const raw = settled(name);
+  check(`settled ${name}: envelope fits`, () => settledTypes.hip4SettledEnvelopeSchema.parse(raw));
+  blocksFit(`settled ${name}`, raw, settledTypes.HIP4_SETTLED_BLOCK_SCHEMAS, parseHip4Settled);
+}
+check("settled normal: the results by kind, by source, by day and by each grouping are the same results", () => {
+  const { glance, days, breakdown, table } = settled("normal");
+  const { results, byKind, bySource } = glance.data;
+  assert.equal(byKind.yes + byKind.no + byKind.fraction, results);
+  assert.equal(bySource.provider + bySource.detected, results);
+  assert.equal(sum(days.data.points, (point) => point.yes + point.no + point.fraction), results);
+  for (const rows of [breakdown.data.byDetail, breakdown.data.byCategory, breakdown.data.byDeployer]) assert.equal(sum(rows, (row) => row.results), results);
+  assert.equal(table.data.total, results);
+  for (const facet of Object.values(table.data.counts)) assert.equal(sum(Object.values(facet.values), (n) => n), facet.all);
+});
+check("settled: an instant only detected has no delay and is in no median; the unnamed fallback gives no row", () => {
+  for (const name of ["normal", "filter-detail-price", "first-day"]) {
+    const { glance, table } = settled(name);
+    assert.ok(glance.data.delay.of <= glance.data.bySource.provider, `${name}: delays`);
+    for (const row of table.data.rows) {
+      if (row.settledAtSource === "detected") assert.equal(row.delayMs, null, `${name}: ${row.outcomeId}`);
+      else assert.equal(row.uncertaintyMs, 0, `${name}: ${row.outcomeId}`);
+      assert.notEqual(row.outcomeName, "Recurring Named Outcome", `${name}: ${row.outcomeId}`);
+    }
+  }
+});
+check("settled: a filter narrows the table and nothing else; a page past the last is served as the last", () => {
+  const all = settled("normal");
+  const filtered = settled("filter-category");
+  assert.ok(filtered.table.data.total < all.table.data.total);
+  assert.ok(filtered.table.data.rows.every((row) => row.category === "price"));
+  for (const block of ["glance", "days", "awaiting", "breakdown"]) assert.deepEqual(filtered[block].data, all[block].data, block);
+  const past = settled("page-past-last").table.data;
+  assert.equal(past.page, Math.ceil(past.total / past.size));
+});
+check("settled: not modified, no copy, section off, unknown deployer, bad parameter", () => {
+  assert.equal(recording("not-modified", "settled").response.status, 304);
+  const missing = recording("503", "settled").response;
+  assert.deepEqual([missing.status, missing.body.code], [503, "HIP4_SETTLED_UNAVAILABLE"]);
+  const off = recording("section-off", "settled").response;
+  assert.deepEqual([off.status, off.body.code], [503, "HIP4_DISABLED"]);
+  const unknown = recording("unknown-deployer-404", "settled").response;
+  assert.deepEqual([unknown.status, unknown.body.code], [404, "HIP4_DEPLOYER_UNKNOWN"]);
+  assert.equal(recording("bad-parameter-400", "settled").response.status, 400);
+});
+check("settled: a block that drifts becomes unavailable, the others stay; a bad envelope throws", () => {
+  const raw = settled("normal");
+  const rows = structuredClone(raw.table.data.rows);
+  delete rows[0].settledAtSource;
+  const parsed = parseHip4Settled({ ...raw, table: { ...raw.table, data: { ...raw.table.data, rows } } });
+  assert.deepEqual(parsed.table.reasons, [CONTRACT_MISMATCH]);
+  assert.equal(parsed.glance.status, "ok");
+  assert.throws(() => parseHip4Settled({ ...raw, asOf: "now" }));
 });
 
 if (failures.length > 0) {

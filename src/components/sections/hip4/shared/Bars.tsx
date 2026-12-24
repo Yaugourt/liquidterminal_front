@@ -8,6 +8,10 @@ import { niceTicks, useMeasuredWidth } from "@/components/socle/charts/useMeasur
 export interface Bar {
   key: string;
   value: number | null;
+  /** The parts a bar is stacked from, the bottom one first; they add up to `value`. A bar without them has one colour. */
+  parts?: ReadonlyArray<{ value: number; className: string }>;
+  /** A slot read in part only: the hatching stands behind its bar. */
+  partial?: boolean;
 }
 
 /** A slot the chart points out with a dashed line and a word above it. */
@@ -32,6 +36,8 @@ interface BarsProps {
   /** Count the words of the axis back from the last slot (a series of days) or on from the first (the hours of a day). */
   from: "start" | "end";
   height?: number;
+  /** The measure is a count: the scale has no mark between two whole numbers. */
+  whole?: boolean;
 }
 
 const BOTTOM = 24;
@@ -47,13 +53,13 @@ const WORD_GAP = 12;
  * and the arrow keys move it from one slot to the next.
  * To move into the kit: `DayBars` writes dollars only, marks no day and keeps its scale over the bars.
  */
-export function Bars({ bars, label, axisText, slotText, tip, marks = [], minEvery = 1, from, height = 200 }: BarsProps) {
+export function Bars({ bars, label, axisText, slotText, tip, marks = [], minEvery = 1, from, height = 200, whole = false }: BarsProps) {
   const [boxRef, width] = useMeasuredWidth<HTMLDivElement>();
   const [anchor, setAnchor] = useState<(TipAnchor & { index: number }) | null>(null);
 
   const count = bars.length;
   const max = Math.max(0, ...bars.map((bar) => bar.value ?? 0));
-  const ticks = niceTicks(0, max || 1, 3);
+  const ticks = niceTicks(0, max || 1, 3).filter((tick) => !whole || Number.isInteger(tick));
   // The last mark is at or above the tallest bar, so the scale is read up to it.
   if (ticks[ticks.length - 1] < max) ticks.push(Number((ticks[ticks.length - 1] + (ticks[1] - ticks[0])).toFixed(10)));
   const top = marks.length > 0 ? 24 : 10;
@@ -122,10 +128,22 @@ export function Bars({ bars, label, axisText, slotText, tip, marks = [], minEver
           {anchor && <rect x={gutter + anchor.index * step} y={top} width={step} height={plot} className="fill-text-primary" fillOpacity={0.06} />}
           {bars.map((bar, index) => {
             const x = gutter + index * step + gap / 2;
-            if (bar.value === null) return <rect key={bar.key} data-bar="none" x={x} y={top} width={barWidth} height={plot} fill="url(#hip4-bars-hatch)" opacity={0.6} />;
-            // A hairline keeps a small day visible; a zero draws nothing.
-            const barTop = bar.value > 0 ? Math.min(y(bar.value), y(0) - 1) : y(0);
-            return <rect key={bar.key} data-bar="value" x={x} y={barTop} width={barWidth} height={y(0) - barTop} className="socle-grow-y fill-series-1" />;
+            const hatch = <rect x={x} y={top} width={barWidth} height={plot} fill="url(#hip4-bars-hatch)" opacity={0.6} />;
+            if (bar.value === null) return <g key={bar.key} data-bar="none">{hatch}</g>;
+            let below = 0;
+            return (
+              <g key={bar.key}>
+                {bar.partial && <g data-partial>{hatch}</g>}
+                {(bar.parts ?? [{ value: bar.value, className: "fill-series-1" }]).map((part) => {
+                  // A hairline keeps a small day visible; a zero draws nothing.
+                  if (part.value <= 0) return null;
+                  const bottom = y(below);
+                  below += part.value;
+                  const partTop = Math.min(y(below), bottom - 1);
+                  return <rect key={part.className} data-bar="value" x={x} y={partTop} width={barWidth} height={bottom - partTop} className={`socle-grow-y ${part.className}`} />;
+                })}
+              </g>
+            );
           })}
           {marks.map((mark) => (
             <line key={mark.index} data-mark x1={middle(mark.index)} x2={middle(mark.index)} y1={top - 6} y2={y(0)} strokeWidth={1} strokeDasharray="3 3" className="stroke-text-primary" />

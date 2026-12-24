@@ -11,7 +11,7 @@ import { formatRatio } from "@/lib/formatters/numberFormatting";
 import type { Hip4ActivityHistory, Hip4ActivityHours, Hip4HoursPeriod } from "@/services/hip4";
 import { useIsPhone } from "../../../perpetuals/shared/checkup/PhoneFold";
 import { useBlockPanel } from "../../../perpetuals/shared/useBlockPanel";
-import { Bars } from "../Bars";
+import { Bars } from "../../shared/Bars";
 import { hourText, measureWords, MEASURES } from "../labels";
 import { hourFacts, measureOf, type Measure } from "../model";
 import type { Hip4HistoryRead } from "../read";

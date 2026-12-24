@@ -192,6 +192,8 @@ export const ENDPOINTS = {
   HIP4_ACTIVITY: '/hip4/activity',
   HIP4_ACTIVITY_HISTORY: '/hip4/activity/history',
   HIP4_FILLS: '/hip4/fills',
+  /** The results of the settled outcomes, their counts and the markets awaiting theirs. */
+  HIP4_SETTLED: '/hip4/settled',
 } as const;
 
 // Helper functions pour construire les URLs complètes
