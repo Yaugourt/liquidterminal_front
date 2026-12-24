@@ -148,6 +148,10 @@ export const ENDPOINTS = {
   TRADERS_ACTIVITY: '/traders/activity',
   TRADERS_DISTRIBUTION: '/traders/distribution',
   TRADERS_EXPOSURE: '/traders/exposure',
+  // Builder codes Overview tab (docs/DATA_BUDGET.md FR-182)
+  BUILDER_CODES_OVERVIEW: '/builder-codes/overview',
+  BUILDER_CODES_BUILDERS: '/builder-codes/builders',
+  BUILDER_CODES_TRENDS: '/builder-codes/trends',
 } as const;
 
 // Helper functions pour construire les URLs complètes

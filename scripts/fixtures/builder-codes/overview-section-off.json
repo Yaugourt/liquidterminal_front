@@ -1,0 +1,21 @@
+{
+  "scenario": "BUILDER_CODES_ENABLED=false: the whole section answers 503 before anything is read.",
+  "request": {
+    "method": "GET",
+    "path": "/builder-codes/overview",
+    "headers": {}
+  },
+  "clockMs": 1797621360000,
+  "response": {
+    "status": 503,
+    "headers": {
+      "etag": "W/\"59-HFeEk/aUeWxBCJBke5gLz1bg5TQ\"",
+      "content-type": "application/json; charset=utf-8"
+    },
+    "body": {
+      "success": false,
+      "error": "Builder codes is switched off",
+      "code": "BUILDER_CODES_DISABLED"
+    }
+  }
+}

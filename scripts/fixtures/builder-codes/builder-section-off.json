@@ -1,0 +1,21 @@
+{
+  "scenario": "BUILDER_CODES_ENABLED=false: 503.",
+  "request": {
+    "method": "GET",
+    "path": "/builder-codes/builders/0x5af1b5f44207784dcb850bbb4143c5dcd1885f71?window=30d",
+    "headers": {}
+  },
+  "clockMs": 1797626460000,
+  "response": {
+    "status": 503,
+    "headers": {
+      "etag": "W/\"59-HFeEk/aUeWxBCJBke5gLz1bg5TQ\"",
+      "content-type": "application/json; charset=utf-8"
+    },
+    "body": {
+      "success": false,
+      "error": "Builder codes is switched off",
+      "code": "BUILDER_CODES_DISABLED"
+    }
+  }
+}
