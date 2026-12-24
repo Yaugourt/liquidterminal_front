@@ -160,6 +160,11 @@ export const ENDPOINTS = {
   PUBLIC_GOODS_SUMMARY: '/publicgoods/summary',
   PUBLIC_GOODS: '/publicgoods',
   PUBLIC_GOODS_MINE: '/publicgoods/my-submissions',
+  // HYPE section, one route per page (docs/DATA_BUDGET.md FR-214 to FR-217)
+  HYPE_OVERVIEW: '/hype/overview',
+  HYPE_SUPPLY: '/hype/supply',
+  HYPE_BUYBACKS: '/hype/buybacks',
+  HYPE_REVENUE: '/hype/revenue',
 } as const;
 
 // Helper functions pour construire les URLs complètes
