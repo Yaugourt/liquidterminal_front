@@ -1,7 +1,7 @@
 // Parses the answers the backend recorded (scripts/fixtures/perps/*.json: the overview, markets and series
 // ones copied from the API repo's tests/fixtures/perps, the liquidations, funding, heat, history, open interest and positioning ones from the readings of 2026-12-08,
 // the order flow ones from the answers the back built from the provider's recorded pages of 2026-12-06)
-// with the front's own copy of the contract (src/services/perps/types.ts, liquidations-types.ts, funding-types.ts, funding-history-types.ts, oi-types.ts, positioning-types.ts and order-flow-types.ts), so a
+// with the front's own copy of the contract (src/services/perps/types.ts, market-types.ts, liquidations-types.ts, funding-types.ts, funding-history-types.ts, oi-types.ts, positioning-types.ts and order-flow-types.ts and liquidity-types.ts), so a
 // drift between the two repos fails loudly.
 // No test runner in the repo: run it with `pnpm run check:perps-contract` (Node 22 strips types).
 import { register } from "node:module";
@@ -35,8 +35,10 @@ const historyTypes = await import(pathToFileURL(path.join(dir, "funding-history-
 const oiTypes = await import(pathToFileURL(path.join(dir, "oi-types.ts")).href);
 const positioningTypes = await import(pathToFileURL(path.join(dir, "positioning-types.ts")).href);
 const orderFlowTypes = await import(pathToFileURL(path.join(dir, "order-flow-types.ts")).href);
+const liquidityTypes = await import(pathToFileURL(path.join(dir, "liquidity-types.ts")).href);
+const marketTypes = await import(pathToFileURL(path.join(dir, "market-types.ts")).href);
 const heatModel = await import(pathToFileURL(path.resolve("src/components/sections/perpetuals/funding/heat-model.ts")).href);
-const { parseOverview, parseLiquidations, parseFunding, parseFundingHeat, parseFundingHistory, parseOi, parseOiHistory, parsePositioning, parsePositioningCoin, parsePositioningLeaderboard, parsePositioningHip3Leaderboard, parseOrderFlow, CONTRACT_MISMATCH } = await import(pathToFileURL(path.join(dir, "parse.ts")).href);
+const { parseLiquidity, parseLiquidityHistory, parseOverview, parseLiquidations, parseFunding, parseFundingHeat, parseFundingHistory, parseOi, parseOiHistory, parsePositioning, parsePositioningCoin, parsePositioningLeaderboard, parsePositioningHip3Leaderboard, parseOrderFlow, parseMarket, parsePriceHistory, parseMarketLiquidations, parseLiquidityMarket, parsePositioningMarket, CONTRACT_MISMATCH } = await import(pathToFileURL(path.join(dir, "parse.ts")).href);
 
 const fixture = (name) => JSON.parse(readFileSync(path.resolve("scripts/fixtures/perps", name), "utf8")).data;
 const failures = [];
@@ -514,6 +516,222 @@ check("an order flow block that drifts becomes unavailable, the others stay", ()
   assert.equal(parsed.fills.data, null);
   assert.deepEqual(parsed.fills.reasons, [CONTRACT_MISMATCH]);
   assert.equal(parsed.running.status, raw.running.status);
+});
+
+// Liquidity: the books are real (2026-12-07), the history is synthetic (the history table starts empty, so no real one exists yet).
+for (const file of ["liquidity-top-depth50-response-2026-12-07.json", "liquidity-all-depth50-response-2026-12-07.json", "liquidity-rest-off-response-2026-12-07.json"]) {
+  check(`${file} fits the liquidity contract and keeps every block`, () => {
+    const raw = fixture(file);
+    liquidityTypes.liquidityEnvelopeSchema.parse(raw);
+    const parsed = parseLiquidity(raw);
+    for (const name of ["rows", "groups", "cost"]) {
+      assert.equal(parsed[name].status, raw[name].status, name);
+      assert.notEqual(parsed[name].data, null, name);
+    }
+    assert.ok(parsed.rows.data.rows.length > 0 && parsed.rows.data.rows.length === parsed.rows.data.withRead);
+  });
+}
+check("a liquidity depth keeps its bounds: an aggregated book has a lower bound and a larger upper one", () => {
+  const rows = parseLiquidity(fixture("liquidity-top-depth50-response-2026-12-07.json")).rows.data.rows;
+  const btc = rows.find((row) => row.id === "BTC");
+  const side = btc.bands[50].bid;
+  assert.notEqual(side.book, "default");
+  assert.ok(side.upperUsd > side.usd);
+  assert.ok(rows.some((row) => row.bands[10].bid.book === "default" && row.bands[10].bid.upperUsd === row.bands[10].bid.usd));
+});
+check("the groups sum the rows they cover and the cost lists a row per market", () => {
+  const parsed = parseLiquidity(fixture("liquidity-all-depth50-response-2026-12-07.json"));
+  const { total, byDex } = parsed.groups.data;
+  assert.equal(total.key, "all");
+  assert.equal(byDex.filter((group) => group.key !== "all").reduce((sum, group) => sum + group.markets, 0), total.markets);
+  assert.equal(parsed.cost.data.rows.length, parsed.rows.data.markets);
+  assert.ok(parsed.cost.data.rows.some((row) => row.costBps !== null));
+  assert.ok(parsed.cost.data.rows.every((row) => row.costBps !== null || row.reason !== null));
+});
+check("the hourly pass being off says so and leaves the markets without a read out of the rows", () => {
+  const parsed = parseLiquidity(fixture("liquidity-rest-off-response-2026-12-07.json"));
+  assert.ok(parsed.rows.reasons.includes("LIQUIDITY_REST_OFF"));
+  assert.ok(parsed.rows.data.markets > parsed.rows.data.withRead);
+});
+check("a liquidity block that drifts becomes unavailable, the others stay", () => {
+  const raw = fixture("liquidity-top-depth50-response-2026-12-07.json");
+  const parsed = parseLiquidity({ ...raw, groups: { ...raw.groups, data: { nonsense: true } } });
+  assert.equal(parsed.groups.status, "unavailable");
+  assert.equal(parsed.groups.data, null);
+  assert.deepEqual(parsed.groups.reasons, [CONTRACT_MISMATCH]);
+  assert.equal(parsed.rows.status, raw.rows.status);
+});
+check("the liquidity history keeps its parallel arrays the same length and its gaps", () => {
+  const parsed = parseLiquidityHistory(fixture("liquidity-history-BTC-168h-response-2026-12-07.json"));
+  assert.equal(parsed.series.status, "partial");
+  const series = parsed.series.data;
+  for (const key of ["midPx", "spreadBp", "bid10Usd", "ask10Usd", "bid50Usd", "ask50Usd", "bid100Usd", "ask100Usd", "slip10kBp", "slip100kBp", "slip1mBp"]) {
+    assert.equal(series[key].length, series.times.length, key);
+  }
+  assert.equal(series.coverage.present + series.coverage.missingHours, series.coverage.hours);
+  assert.ok(series.gaps.length > 0);
+});
+check("a market whose history is still being recorded has no series and says why", () => {
+  const parsed = parseLiquidityHistory(fixture("liquidity-history-empty-response-2026-12-07.json"));
+  assert.equal(parsed.series.status, "unavailable");
+  assert.equal(parsed.series.data, null);
+  assert.deepEqual(parsed.series.reasons, ["LIQUIDITY_HISTORY_WARMING"]);
+});
+
+/* ---------------------------------------------------------------- The market page */
+
+const marketFiles = {
+  btc24: "market-BTC-24h-closed-on-response-2026-12-08.json",
+  btc1: "market-BTC-1h-closed-on-response-2026-12-08.json",
+  btcOff: "market-BTC-24h-closed-off-response-2026-12-08.json",
+  btcJournal: "market-BTC-24h-journal-down-journal-not-started-response-2026-12-08.json",
+  btcDown: "market-BTC-24h-twap-and-snapshot-down-response-2026-12-08.json",
+  xyz100: "market-xyz-XYZ100-24h-closed-on-response-2026-12-08.json",
+  sp500: "market-xyz-SP500-24h-closed-off-response-2026-12-08.json",
+  sp500NoCopy: "market-xyz-SP500-24h-closed-on-no-copy-response-2026-12-08.json",
+};
+for (const [label, file] of Object.entries(marketFiles)) {
+  check(`market answer ${label}: envelope and every block fit their schema`, () => {
+    const raw = fixture(file);
+    marketTypes.marketEnvelopeSchema.parse(raw);
+    for (const [name, schema] of Object.entries(marketTypes.MARKET_BLOCK_SCHEMAS)) schema.parse(raw[name]);
+    const parsed = parseMarket(raw);
+    for (const name of ["row", "trades", "twaps", "closed", "events"]) {
+      assert.equal(parsed[name].status, raw[name].status, name);
+      assert.notDeepEqual(parsed[name].reasons, [CONTRACT_MISMATCH], name);
+    }
+  });
+}
+check("a native market has no cap and a HIP-3 market has one, with its rank among its DEX", () => {
+  const btc = parseMarket(fixture(marketFiles.btc24)).row.data;
+  assert.equal(btc.row.capUsd, null);
+  assert.equal(btc.rank.dex, "native");
+  const hip3 = parseMarket(fixture(marketFiles.xyz100)).row.data;
+  assert.equal(hip3.row.capUsd, 1_000_000_000);
+  assert.equal(hip3.row.dex, "xyz");
+  assert.equal(hip3.rank.dex, "xyz");
+  assert.ok(hip3.rank.oiRank <= hip3.rank.oiRanked);
+});
+check("the closed trades block is off by default and says so, with no data", () => {
+  const closed = parseMarket(fixture(marketFiles.btcOff)).closed;
+  assert.equal(closed.status, "unavailable");
+  assert.equal(closed.data, null);
+  assert.deepEqual(closed.reasons, ["MARKET_CLOSED_OFF"]);
+  assert.deepEqual(parseMarket(fixture(marketFiles.sp500NoCopy)).closed.reasons, ["MARKET_CLOSED_NO_COPY"]);
+  const on = parseMarket(fixture(marketFiles.btc24)).closed.data;
+  assert.equal(on.window, "all");
+  assert.equal("topCoins" in on.summary, false);
+});
+check("a journal that has not started is unavailable with no data; a journal that has has a since", () => {
+  const down = parseMarket(fixture(marketFiles.btcJournal)).events;
+  assert.equal(down.status, "unavailable");
+  assert.equal(down.data, null);
+  const up = parseMarket(fixture(marketFiles.xyz100)).events.data;
+  assert.ok(up.since !== null && up.rows.length > 0 && up.rows.length <= up.limit);
+  for (let i = 1; i < up.rows.length; i += 1) assert.ok(up.rows[i - 1].time >= up.rows[i].time, "newest first");
+});
+check("a row and a TWAP view that are down leave the trades and the events: one source down never fails the answer", () => {
+  const parsed = parseMarket(fixture(marketFiles.btcDown));
+  assert.equal(parsed.row.status, "unavailable");
+  assert.equal(parsed.row.data, null);
+  assert.equal(parsed.twaps.status, "unavailable");
+  assert.equal(parsed.trades.status, "ok");
+  assert.equal(parsed.events.status, "ok");
+});
+check("the TWAP tally of a market adds up: running orders are listed, the by-status counts hold the started ones", () => {
+  const twaps = parseMarket(fixture(marketFiles.xyz100)).twaps.data;
+  const counted = Object.values(twaps.byStatus).reduce((sum, entry) => sum + entry.n, 0);
+  assert.equal(counted, twaps.started);
+  assert.ok(twaps.orders.length <= 50);
+  assert.equal(twaps.running, twaps.byStatus.running.n);
+  assert.ok(twaps.orders.every((order) => order.market === "xyz:XYZ100"));
+});
+check("a market block that drifts becomes unavailable, the others stay", () => {
+  const raw = fixture(marketFiles.btc24);
+  const parsed = parseMarket({ ...raw, twaps: { ...raw.twaps, data: { nonsense: true } } });
+  assert.equal(parsed.twaps.status, "unavailable");
+  assert.deepEqual(parsed.twaps.reasons, [CONTRACT_MISMATCH]);
+  assert.equal(parsed.row.status, "ok");
+});
+
+const priceFile = (name) => `price-${name}-response-2026-12-08.json`;
+check("the price line is one mark an hour, the arrays are as long as the axis, a missing hour is null", () => {
+  for (const name of ["BTC-168h", "BTC-168h-4-hours-missing", "BTC-720h-table-14-days-old", "xyz-XYZ100-168h"]) {
+    const parsed = parsePriceHistory(fixture(priceFile(name)));
+    const series = parsed.series.data;
+    assert.equal(series.markPx.length, series.times.length, name);
+    assert.equal(series.coverage.hours, series.times.length, name);
+    assert.equal(series.coverage.present, series.markPx.filter((value) => value !== null).length, name);
+    for (let i = 1; i < series.times.length; i += 1) assert.equal(series.times[i] - series.times[i - 1], 3_600_000, name);
+  }
+});
+check("a young price table says so and its leading nulls are not gaps; missing hours are gaps", () => {
+  const young = parsePriceHistory(fixture(priceFile("BTC-720h-table-14-days-old"))).series;
+  assert.equal(young.status, "partial");
+  assert.ok(young.reasons.includes("PRICE_HISTORY_WARMING"));
+  assert.ok(young.data.coverage.firstHourMs > young.data.times[0]);
+  assert.equal(young.data.gaps.length, 0);
+  const gaps = parsePriceHistory(fixture(priceFile("BTC-168h-4-hours-missing"))).series;
+  assert.ok(gaps.reasons.includes("PRICE_HISTORY_GAPS"));
+  assert.equal(gaps.data.gaps.length, 1);
+  assert.equal(gaps.data.coverage.missingHours, 5);
+});
+check("a market with no price row is unavailable with no data and a known reason", () => {
+  const empty = parsePriceHistory(fixture(priceFile("xyz-SP500-168h-empty-table"))).series;
+  assert.equal(empty.status, "unavailable");
+  assert.equal(empty.data, null);
+  assert.deepEqual(empty.reasons, ["PRICE_HISTORY_WARMING"]);
+});
+check("a price series that drifts becomes an unavailable block", () => {
+  const raw = fixture(priceFile("BTC-168h"));
+  const parsed = parsePriceHistory({ ...raw, series: { ...raw.series, data: { nonsense: true } } });
+  assert.equal(parsed.series.status, "unavailable");
+  assert.deepEqual(parsed.series.reasons, [CONTRACT_MISMATCH]);
+});
+
+const marketLiquidations = (name) => fixture(`liquidations-market-${name}-24h-response-2026-12-08.json`);
+for (const name of ["BTC", "xyz-NVDA"]) {
+  check(`the liquidations of ${name} fit the contract and add up: the bars hold the totals`, () => {
+    const raw = marketLiquidations(name);
+    marketTypes.marketLiquidationsEnvelopeSchema.parse(raw);
+    const parsed = parseMarketLiquidations(raw);
+    for (const block of ["totals", "sides", "top", "chart"]) assert.equal(parsed[block].status, "ok", block);
+    const bars = parsed.chart.data.buckets;
+    const events = bars.reduce((sum, bar) => sum + bar.longCount + bar.shortCount + bar.noSideCount, 0);
+    assert.equal(events, parsed.totals.data.events);
+    assert.ok(Math.abs(bars.reduce((sum, bar) => sum + bar.longUsd + bar.shortUsd + bar.noSideUsd, 0) - parsed.totals.data.volumeUsd) < 1);
+    assert.equal(parsed.totals.data.markets, 1);
+  });
+}
+
+check("the liquidity of a market keeps its rank among the markets with a read and its cost row", () => {
+  const parsed = parseLiquidityMarket(fixture("liquidity-market-BTC-depth50-response-2026-12-08.json"));
+  const row = parsed.row.data;
+  assert.equal(row.row.id, "BTC");
+  assert.ok(row.row.rank >= 1 && row.row.rank <= row.ranked && row.ranked <= row.withRead && row.withRead <= row.markets);
+  assert.deepEqual(parsed.cost.data.sizesUsd, [10_000, 100_000, 1_000_000]);
+  assert.ok(parsed.cost.data.row.costBps.usd10k !== null);
+});
+check("a market with no book read yet has an unavailable row and cost, with their reasons", () => {
+  const parsed = parseLiquidityMarket(fixture("liquidity-market-ATOM-no-row-yet-depth50-response-2026-12-08.json"));
+  assert.equal(parsed.row.status, "unavailable");
+  assert.equal(parsed.row.data, null);
+  assert.ok(parsed.row.reasons.includes("LIQUIDITY_MARKETS_MISSING"));
+  assert.equal(parsed.cost.data, null);
+});
+check("the positioning of a native coin has its row, its rank among the coins held and the cohort it was counted on", () => {
+  const now = parsePositioningMarket(fixture("positioning-market-BTC-response-2026-12-08.json")).now.data;
+  assert.equal(now.row.coin, "BTC");
+  assert.ok(now.rank >= 1 && now.rank <= now.coins);
+  assert.ok(Math.abs(now.row.longNotional / (now.row.longNotional + now.row.shortNotional) - now.row.longShare) < 1e-9);
+  assert.ok(now.row.traderCount >= now.minTraders);
+});
+check("a HIP-3 market is not covered by the cohort: unavailable, no data, and no update time", () => {
+  const parsed = parsePositioningMarket(fixture("positioning-market-xyz-SP500-response-2026-12-08.json"));
+  assert.equal(parsed.now.status, "unavailable");
+  assert.equal(parsed.now.data, null);
+  assert.deepEqual(parsed.now.reasons, ["POSITIONING_COIN_NOT_COVERED"]);
+  assert.equal(parsed.updatedAt, null);
 });
 
 if (failures.length > 0) {

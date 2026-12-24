@@ -51,6 +51,10 @@ export interface SectionTab {
   href: string;
   /** Decided but not built yet: the tab bar shows it as disabled text, not as a link. */
   off?: boolean;
+  /** The tab lights for its own address only, not for the addresses below it (HIP-4's `/hip4` sits above the documentation chapters). */
+  exact?: boolean;
+  /** The address the tab lights for when it is not the one it links to (Learn's HIP-4 docs link to `/hip4/home` and light for every chapter under `/hip4`). */
+  lights?: string;
 }
 
 /** What every tab bar shares: a name, a landing page, an icon and its pages. */
@@ -128,7 +132,7 @@ export const HL_SECTIONS: NavSection[] = [
       { label: 'Open interest', href: '/perpetuals/open-interest' },
       { label: 'Liquidations', href: '/perpetuals/liquidations' },
       { label: 'Order flow', href: '/perpetuals/order-flow' },
-      { label: 'Liquidity', href: '/perpetuals/liquidity', off: true },
+      { label: 'Liquidity', href: '/perpetuals/liquidity' },
       { label: 'Positioning', href: '/perpetuals/positioning' },
     ],
     tabs: [
@@ -138,7 +142,12 @@ export const HL_SECTIONS: NavSection[] = [
     ],
   },
   {
-    id: 'hip3', name: 'HIP-3', href: '/market/perpdex', v2Href: '/hip3', status: 'legacy', IconComponent: Hip3Icon,
+    id: 'hip3', name: 'HIP-3', href: '/market/perpdex', v2Href: '/hip3', status: 'preview', IconComponent: Hip3Icon,
+    v2Tabs: [
+      { label: 'Overview', href: '/hip3' },
+      { label: 'DEXs', href: '/hip3/dexs' },
+      { label: 'Auctions', href: '/hip3/auctions' },
+    ],
     tabs: [
       { label: 'Perp DEXs', href: '/market/perpdex' },
       { label: 'Auctions', href: '/market/perp/auction' },
@@ -152,7 +161,14 @@ export const HL_SECTIONS: NavSection[] = [
     ],
   },
   {
-    id: 'hip4', name: 'HIP-4', href: '/market/hip4', v2Href: '/hip4', status: 'legacy', IconComponent: Hip4Icon,
+    id: 'hip4', name: 'HIP-4', href: '/market/hip4', v2Href: '/hip4', status: 'preview', IconComponent: Hip4Icon,
+    v2Tabs: [
+      { label: 'Overview', href: '/hip4', exact: true },
+      { label: 'Markets', href: '/hip4/markets', off: true },
+      { label: 'Deployers', href: '/hip4/deployers', off: true },
+      { label: 'Settled', href: '/hip4/settled', off: true },
+      { label: 'Activity', href: '/hip4/activity', off: true },
+    ],
     tabs: [{ label: 'Outcomes', href: '/market/hip4' }],
   },
   {
@@ -245,12 +261,19 @@ const PAGE_GROUPS: Record<PageGroupId, TabGroup & { id: PageGroupId }> = {
       { label: 'Wiki', href: '/wiki' },
       { label: 'Topics', href: '/wiki/topics' },
       { label: 'Read lists', href: '/wiki/readlist' },
-      { label: 'HIP-4 docs', href: '/hip4' },
+      { label: 'HIP-4 docs', href: '/hip4/home', lights: '/hip4' },
     ],
   },
 };
 
 const pathIn = (pathname: string, href: string) => pathname === href || pathname.startsWith(`${href}/`);
+
+/** How well a tab matches a path: the length of the address it matched, or 0 for no match (the longest match wins). */
+function matchLength(pathname: string, tab: SectionTab): number {
+  const address = tab.lights ?? tab.href;
+  const matches = tab.exact ? pathname === address : pathIn(pathname, address);
+  return matches ? address.length : 0;
+}
 
 /** True when the section's rebuilt pages are public: in the menu, indexed, in the sitemap and llms.txt. */
 export const isPublic = (section: NavSection): boolean => section.status === 'v2';
@@ -278,18 +301,23 @@ export const menuHref = (section: NavSection): string => (isPublic(section) ? se
 export function barForPath(pathname: string | null | undefined): { group: TabGroup; tab: SectionTab; rebuilt: boolean } | undefined {
   if (!pathname || toolForPath(pathname)) return undefined;
   let hit: { group: TabGroup; tab: SectionTab; rebuilt: boolean } | undefined;
+  let hitLength = 0;
   for (const group of [...HL_SECTIONS, ...Object.values(PAGE_GROUPS)]) {
     const section = 'status' in group ? (group as NavSection) : undefined;
     const legacy = section && isPublic(section) && section.v2Tabs ? [] : group.tabs;
     for (const tab of legacy) {
-      if (pathIn(pathname, tab.href) && (!hit || tab.href.length > hit.tab.href.length)) {
+      const length = matchLength(pathname, tab);
+      if (length > 0 && length > hitLength) {
         hit = { group, tab, rebuilt: section?.status === 'v2' };
+        hitLength = length;
       }
     }
     if (section?.v2Tabs && section.status !== 'legacy') {
       for (const tab of section.v2Tabs) {
-        if (!tab.off && pathIn(pathname, tab.href) && (!hit || tab.href.length > hit.tab.href.length)) {
+        const length = tab.off ? 0 : matchLength(pathname, tab);
+        if (length > 0 && length > hitLength) {
           hit = { group: rebuiltGroup(section), tab, rebuilt: true };
+          hitLength = length;
         }
       }
     }

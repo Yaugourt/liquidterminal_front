@@ -113,6 +113,28 @@ export const ENDPOINTS = {
   PERPS_POSITIONING_LEADERBOARD: '/perps/positioning/leaderboard',
   PERPS_POSITIONING_HIP3_LEADERBOARD: '/perps/positioning/hip3-leaderboard',
   PERPS_ORDER_FLOW: '/perps/order-flow',
+  PERPS_LIQUIDITY: '/perps/liquidity',
+  PERPS_LIQUIDITY_HISTORY: '/perps/liquidity/history',
+  PERPS_LIQUIDITY_MARKET: '/perps/liquidity/market',
+  PERPS_LIQUIDATIONS_MARKET: '/perps/liquidations/market',
+  PERPS_POSITIONING_MARKET: '/perps/positioning/market',
+  PERPS_PRICE_HISTORY: '/perps/price/history',
+  /** One market's live figures: the route takes the market id as its last path segment (`/perps/market/BTC`) */
+  PERPS_MARKET: '/perps/market',
+
+  // HIP-3 Overview (docs/DATA_BUDGET.md FR-171, FR-172)
+  HIP3_OVERVIEW: '/hip3/overview',
+  HIP3_HISTORY: '/hip3/history',
+  // HIP-3 DEXs tab (docs/DATA_BUDGET.md FR-173)
+  HIP3_DEXS: '/hip3/dexs',
+  // HIP-3 DEX page: `/hip3/dexs/<dex>` (+ `/history`, `/traders`), the journal and the registrations feed (docs/DATA_BUDGET.md FR-174 to FR-178)
+  HIP3_EVENTS: '/hip3/events',
+  HIP3_REGISTRATIONS: '/hip3/registrations',
+  // HIP-3 Auctions tab (docs/DATA_BUDGET.md FR-179, FR-180)
+  HIP3_AUCTIONS: '/hip3/auctions',
+
+  // HIP-4 Overview tab (docs/DATA_BUDGET.md FR-181)
+  HIP4_OVERVIEW: '/hip4/overview',
 } as const;
 
 // Helper functions pour construire les URLs complètes

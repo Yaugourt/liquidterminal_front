@@ -1,0 +1,59 @@
+import type { Hip4MarketRow } from "@/services/hip4";
+import { NoData } from "../../perpetuals/shared/checkup/NoData";
+import { categoryText, closesText, closeKeyText, REASON, untilText } from "./labels";
+
+/**
+ * The market of a row: its title (third-party DATA, verbatim and escaped, in a cell of its own, cut with an ellipsis only
+ * on screen with its full text in the tip) and, under it, its category, its deployer ("by fox", "by the protocol" for the
+ * protocol's own recurring markets) and how many outcomes it holds. The deployer is plain text: its page does not exist yet.
+ */
+export function MarketCell({ row }: { row: Hip4MarketRow }) {
+  return (
+    <span className="flex min-w-0 flex-col">
+      <span className="truncate leading-[18px]" title={row.title}>
+        {row.title}
+      </span>
+      <span className="truncate text-[12px] leading-4 text-text-secondary">
+        {categoryText(row.category)}
+        <span aria-hidden> · </span>
+        {/* "by fox" reads as a deployer; a bare "fox" next to the category read as a second category. */}
+        {row.deployer === "protocol" ? "by the protocol" : <>by <span className="mono">{row.deployer}</span></>}
+        {row.kind === "question" && (
+          <>
+            <span aria-hidden> · </span>
+            {`${row.outcomeCount} outcomes`}
+          </>
+        )}
+      </span>
+    </span>
+  );
+}
+
+/**
+ * The title of a market on paper: the market's own words (third-party DATA, verbatim and escaped) on up to two lines, so a
+ * sheet reads it whole where a screen row would cut it; the full text stays in the tip for the rare title longer than that.
+ */
+export function MarketTitle({ row }: { row: Hip4MarketRow }) {
+  return (
+    <span className="line-clamp-2 min-w-0 whitespace-normal break-words leading-[18px]" title={row.title}>
+      {row.title}
+    </span>
+  );
+}
+
+/**
+ * When a market closes: the UTC day and time (the header says UTC), and with `until` the span from the read under it. The
+ * tip names the key of the description the time was read from; a market with no key shows the no-data mark with its reason,
+ * never a typed dash and never 0.
+ */
+export function ClosesCell({ row, readAt, until = false }: { row: Hip4MarketRow; readAt: number | null; until?: boolean }) {
+  if (row.closesAt === null || row.closesKey === null) return <NoData reason={REASON.closes} />;
+  const tip = `Closes at ${closesText(row.closesAt, readAt)} UTC. The date used is the market's ${closeKeyText(row.closesKey)}.`;
+  const sub = row.status === "awaiting" ? "awaiting settlement" : until && readAt !== null ? `in ${untilText(row.closesAt, readAt)}` : null;
+  return (
+    <span className="flex min-w-0 flex-col" title={tip}>
+      <span className="mono truncate leading-[18px]">{closesText(row.closesAt, readAt)}</span>
+      {sub !== null && <span className="truncate text-[12px] leading-4 text-text-secondary">{sub}</span>}
+    </span>
+  );
+}

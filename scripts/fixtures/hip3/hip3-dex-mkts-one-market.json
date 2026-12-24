@@ -1,0 +1,837 @@
+{
+  "success": true,
+  "data": {
+    "updatedAt": 1796614500000,
+    "seq": 1796614500000,
+    "identity": {
+      "status": "ok",
+      "readAt": 1796614440000,
+      "source": [
+        "hyperliquid",
+        "liquidterminal"
+      ],
+      "reasons": [],
+      "data": {
+        "dex": "mkts",
+        "fullName": "Markets By Kinetiq",
+        "status": "active",
+        "collateral": {
+          "tokenId": 0,
+          "symbol": "USDC"
+        },
+        "deployer": "0x71f0019cc7fa79e4f42587fb7b9a817d8d2429ec",
+        "createdAt": null,
+        "firstRegisteredAt": 1789494882631,
+        "marketsListed": 24,
+        "marketsLive": 1,
+        "marketsHalted": 23,
+        "haltedSince": null,
+        "haltedSinceReason": null
+      }
+    },
+    "ribbon": {
+      "status": "ok",
+      "readAt": 1796614200000,
+      "source": [
+        "hyperliquid",
+        "hypedexer",
+        "liquidterminal"
+      ],
+      "reasons": [],
+      "data": {
+        "volumeUsd": 231388.35369,
+        "oiUsd": 288747.6645,
+        "volumeShare": 0.0001470336579688751,
+        "oiShare": 0.00007225995750900797,
+        "rank": {
+          "position": 4,
+          "of": 4
+        },
+        "volumeOverOi": 0.8013514294242888,
+        "feesUsd": 264.96864200000016,
+        "trades": 1978,
+        "feesMarkets": 24,
+        "feeRateBp": 11.063447471752097,
+        "feesPerTradeUsd": 0.13395785743174932,
+        "cap": {
+          "totalUsd": 100000000,
+          "usedPct": 0.2887476645,
+          "roomUsd": 99711252.3355
+        },
+        "stake": {
+          "delegatedHype": 500320.65656288,
+          "pendingWithdrawalHype": 0,
+          "nPendingWithdrawals": 0,
+          "readAt": 1796614200000,
+          "stale": false,
+          "requiredHype": 500000
+        },
+        "netDepositUsd": 693876.682319,
+        "registrations": {
+          "registered": 1,
+          "failed": 1,
+          "last30d": {
+            "registered": 0,
+            "failed": 0
+          },
+          "firstAt": 1789494882631
+        }
+      }
+    },
+    "caps": {
+      "status": "ok",
+      "readAt": 1796614200000,
+      "source": [
+        "hyperliquid",
+        "hypedexer"
+      ],
+      "reasons": [],
+      "data": {
+        "dex": {
+          "totalUsd": 100000000,
+          "usedPct": 0.2887476645,
+          "roomUsd": 99711252.3355
+        },
+        "marketsWithCap": 5,
+        "marketsListed": 24,
+        "marketCaps": {
+          "liveWithCap": 1,
+          "overHalf": 0,
+          "fullest": {
+            "market": "mkts:BVIV",
+            "oiUsd": 288747.6645,
+            "capUsd": 2000000,
+            "usedPct": 14.437383225
+          },
+          "nearest": [
+            {
+              "market": "mkts:BVIV",
+              "oiUsd": 288747.6645,
+              "capUsd": 2000000,
+              "usedPct": 14.437383225
+            }
+          ]
+        }
+      }
+    },
+    "markets": {
+      "status": "ok",
+      "readAt": 1796614440000,
+      "source": [
+        "hyperliquid",
+        "hypedexer"
+      ],
+      "reasons": [],
+      "data": {
+        "rows": [
+          {
+            "id": "mkts:BVIV",
+            "name": "BVIV",
+            "status": "live",
+            "category": "other",
+            "volumeUsd": 231388.35369,
+            "oiUsd": 288747.6645,
+            "capUsd": 2000000,
+            "capUsedPct": 14.437383225,
+            "fundingYr": -286.29896279999997,
+            "gapBp": 0,
+            "feesUsd": 264.96864200000016,
+            "trades": 1978,
+            "maxLeverage": 5,
+            "markPx": 89.205,
+            "oraclePx": 89.205,
+            "marginMode": "strictIsolated",
+            "growth": false,
+            "feeScale": 1,
+            "feeScaleChangedAt": null,
+            "fundingMultiplier": null
+          },
+          {
+            "id": "mkts:AAPL",
+            "name": "AAPL",
+            "status": "halted",
+            "category": null,
+            "volumeUsd": 0,
+            "oiUsd": 0,
+            "capUsd": null,
+            "capUsedPct": null,
+            "fundingYr": null,
+            "gapBp": null,
+            "feesUsd": 0,
+            "trades": 0,
+            "maxLeverage": 15,
+            "markPx": null,
+            "oraclePx": null,
+            "marginMode": "strictIsolated",
+            "growth": false,
+            "feeScale": 1,
+            "feeScaleChangedAt": 1782124051147,
+            "fundingMultiplier": null
+          },
+          {
+            "id": "mkts:BABA",
+            "name": "BABA",
+            "status": "halted",
+            "category": null,
+            "volumeUsd": 0,
+            "oiUsd": 0,
+            "capUsd": null,
+            "capUsedPct": null,
+            "fundingYr": null,
+            "gapBp": null,
+            "feesUsd": 0,
+            "trades": 0,
+            "maxLeverage": 10,
+            "markPx": null,
+            "oraclePx": null,
+            "marginMode": "strictIsolated",
+            "growth": false,
+            "feeScale": 1,
+            "feeScaleChangedAt": 1782124051147,
+            "fundingMultiplier": null
+          },
+          {
+            "id": "mkts:BMNR",
+            "name": "BMNR",
+            "status": "halted",
+            "category": null,
+            "volumeUsd": 0,
+            "oiUsd": 0,
+            "capUsd": null,
+            "capUsedPct": null,
+            "fundingYr": null,
+            "gapBp": null,
+            "feesUsd": 0,
+            "trades": 0,
+            "maxLeverage": 10,
+            "markPx": null,
+            "oraclePx": null,
+            "marginMode": "strictIsolated",
+            "growth": false,
+            "feeScale": 1,
+            "feeScaleChangedAt": 1782124051147,
+            "fundingMultiplier": null
+          },
+          {
+            "id": "mkts:EUR",
+            "name": "EUR",
+            "status": "halted",
+            "category": null,
+            "volumeUsd": 0,
+            "oiUsd": 0,
+            "capUsd": null,
+            "capUsedPct": null,
+            "fundingYr": null,
+            "gapBp": null,
+            "feesUsd": 0,
+            "trades": 0,
+            "maxLeverage": 50,
+            "markPx": null,
+            "oraclePx": null,
+            "marginMode": "strictIsolated",
+            "growth": false,
+            "feeScale": 1,
+            "feeScaleChangedAt": 1782124051147,
+            "fundingMultiplier": null
+          },
+          {
+            "id": "mkts:GLDMINE",
+            "name": "GLDMINE",
+            "status": "halted",
+            "category": null,
+            "volumeUsd": 0,
+            "oiUsd": 0,
+            "capUsd": null,
+            "capUsedPct": null,
+            "fundingYr": null,
+            "gapBp": null,
+            "feesUsd": 0,
+            "trades": 0,
+            "maxLeverage": 10,
+            "markPx": null,
+            "oraclePx": null,
+            "marginMode": "strictIsolated",
+            "growth": false,
+            "feeScale": 1,
+            "feeScaleChangedAt": 1782124051147,
+            "fundingMultiplier": null
+          },
+          {
+            "id": "mkts:GOLD",
+            "name": "GOLD",
+            "status": "halted",
+            "category": null,
+            "volumeUsd": 0,
+            "oiUsd": 0,
+            "capUsd": null,
+            "capUsedPct": null,
+            "fundingYr": null,
+            "gapBp": null,
+            "feesUsd": 0,
+            "trades": 0,
+            "maxLeverage": 25,
+            "markPx": null,
+            "oraclePx": null,
+            "marginMode": "strictIsolated",
+            "growth": false,
+            "feeScale": 1,
+            "feeScaleChangedAt": 1782124051147,
+            "fundingMultiplier": null
+          },
+          {
+            "id": "mkts:GOOGL",
+            "name": "GOOGL",
+            "status": "halted",
+            "category": null,
+            "volumeUsd": 0,
+            "oiUsd": 0,
+            "capUsd": null,
+            "capUsedPct": null,
+            "fundingYr": null,
+            "gapBp": null,
+            "feesUsd": 0,
+            "trades": 0,
+            "maxLeverage": 15,
+            "markPx": null,
+            "oraclePx": null,
+            "marginMode": "strictIsolated",
+            "growth": false,
+            "feeScale": 1,
+            "feeScaleChangedAt": 1782124051147,
+            "fundingMultiplier": null
+          },
+          {
+            "id": "mkts:JPN225",
+            "name": "JPN225",
+            "status": "halted",
+            "category": null,
+            "volumeUsd": 0,
+            "oiUsd": 0,
+            "capUsd": null,
+            "capUsedPct": null,
+            "fundingYr": null,
+            "gapBp": null,
+            "feesUsd": 0,
+            "trades": 0,
+            "maxLeverage": 25,
+            "markPx": null,
+            "oraclePx": null,
+            "marginMode": "strictIsolated",
+            "growth": false,
+            "feeScale": 1,
+            "feeScaleChangedAt": 1782124051147,
+            "fundingMultiplier": null
+          },
+          {
+            "id": "mkts:MU",
+            "name": "MU",
+            "status": "halted",
+            "category": null,
+            "volumeUsd": 0,
+            "oiUsd": 0,
+            "capUsd": null,
+            "capUsedPct": null,
+            "fundingYr": null,
+            "gapBp": null,
+            "feesUsd": 0,
+            "trades": 0,
+            "maxLeverage": 10,
+            "markPx": null,
+            "oraclePx": null,
+            "marginMode": "strictIsolated",
+            "growth": false,
+            "feeScale": 1,
+            "feeScaleChangedAt": 1782124051147,
+            "fundingMultiplier": null
+          },
+          {
+            "id": "mkts:NVDA",
+            "name": "NVDA",
+            "status": "halted",
+            "category": null,
+            "volumeUsd": 0,
+            "oiUsd": 0,
+            "capUsd": null,
+            "capUsedPct": null,
+            "fundingYr": null,
+            "gapBp": null,
+            "feesUsd": 0,
+            "trades": 0,
+            "maxLeverage": 12,
+            "markPx": null,
+            "oraclePx": null,
+            "marginMode": "strictIsolated",
+            "growth": false,
+            "feeScale": 1,
+            "feeScaleChangedAt": 1782124051147,
+            "fundingMultiplier": null
+          },
+          {
+            "id": "mkts:PLTR",
+            "name": "PLTR",
+            "status": "halted",
+            "category": null,
+            "volumeUsd": 0,
+            "oiUsd": 0,
+            "capUsd": null,
+            "capUsedPct": null,
+            "fundingYr": null,
+            "gapBp": null,
+            "feesUsd": 0,
+            "trades": 0,
+            "maxLeverage": 12,
+            "markPx": null,
+            "oraclePx": null,
+            "marginMode": "strictIsolated",
+            "growth": false,
+            "feeScale": 1,
+            "feeScaleChangedAt": 1782124051147,
+            "fundingMultiplier": null
+          },
+          {
+            "id": "mkts:RTX",
+            "name": "RTX",
+            "status": "halted",
+            "category": null,
+            "volumeUsd": 0,
+            "oiUsd": 0,
+            "capUsd": null,
+            "capUsedPct": null,
+            "fundingYr": null,
+            "gapBp": null,
+            "feesUsd": 0,
+            "trades": 0,
+            "maxLeverage": 10,
+            "markPx": null,
+            "oraclePx": null,
+            "marginMode": "strictIsolated",
+            "growth": false,
+            "feeScale": 1,
+            "feeScaleChangedAt": 1782124051147,
+            "fundingMultiplier": null
+          },
+          {
+            "id": "mkts:SEMI",
+            "name": "SEMI",
+            "status": "halted",
+            "category": null,
+            "volumeUsd": 0,
+            "oiUsd": 0,
+            "capUsd": null,
+            "capUsedPct": null,
+            "fundingYr": null,
+            "gapBp": null,
+            "feesUsd": 0,
+            "trades": 0,
+            "maxLeverage": 15,
+            "markPx": null,
+            "oraclePx": null,
+            "marginMode": "strictIsolated",
+            "growth": false,
+            "feeScale": 1,
+            "feeScaleChangedAt": 1782124051147,
+            "fundingMultiplier": null
+          },
+          {
+            "id": "mkts:SILVER",
+            "name": "SILVER",
+            "status": "halted",
+            "category": null,
+            "volumeUsd": 0,
+            "oiUsd": 0,
+            "capUsd": null,
+            "capUsedPct": null,
+            "fundingYr": null,
+            "gapBp": null,
+            "feesUsd": 0,
+            "trades": 0,
+            "maxLeverage": 20,
+            "markPx": null,
+            "oraclePx": null,
+            "marginMode": "strictIsolated",
+            "growth": false,
+            "feeScale": 1,
+            "feeScaleChangedAt": 1782124051147,
+            "fundingMultiplier": null
+          },
+          {
+            "id": "mkts:SMALL2000",
+            "name": "SMALL2000",
+            "status": "halted",
+            "category": null,
+            "volumeUsd": 0,
+            "oiUsd": 0,
+            "capUsd": null,
+            "capUsedPct": null,
+            "fundingYr": null,
+            "gapBp": null,
+            "feesUsd": 0,
+            "trades": 0,
+            "maxLeverage": 20,
+            "markPx": null,
+            "oraclePx": null,
+            "marginMode": null,
+            "growth": true,
+            "feeScale": 1,
+            "feeScaleChangedAt": 1787750812535,
+            "fundingMultiplier": null
+          },
+          {
+            "id": "mkts:TENCENT",
+            "name": "TENCENT",
+            "status": "halted",
+            "category": null,
+            "volumeUsd": 0,
+            "oiUsd": 0,
+            "capUsd": null,
+            "capUsedPct": null,
+            "fundingYr": null,
+            "gapBp": null,
+            "feesUsd": 0,
+            "trades": 0,
+            "maxLeverage": 10,
+            "markPx": null,
+            "oraclePx": null,
+            "marginMode": "strictIsolated",
+            "growth": false,
+            "feeScale": 1,
+            "feeScaleChangedAt": 1782124051147,
+            "fundingMultiplier": null
+          },
+          {
+            "id": "mkts:TSLA",
+            "name": "TSLA",
+            "status": "halted",
+            "category": null,
+            "volumeUsd": 0,
+            "oiUsd": 0,
+            "capUsd": null,
+            "capUsedPct": null,
+            "fundingYr": null,
+            "gapBp": null,
+            "feesUsd": 0,
+            "trades": 0,
+            "maxLeverage": 12,
+            "markPx": null,
+            "oraclePx": null,
+            "marginMode": "strictIsolated",
+            "growth": false,
+            "feeScale": 1,
+            "feeScaleChangedAt": 1782124051147,
+            "fundingMultiplier": null
+          },
+          {
+            "id": "mkts:US500",
+            "name": "US500",
+            "status": "halted",
+            "category": null,
+            "volumeUsd": 0,
+            "oiUsd": 0,
+            "capUsd": null,
+            "capUsedPct": null,
+            "fundingYr": null,
+            "gapBp": null,
+            "feesUsd": 0,
+            "trades": 0,
+            "maxLeverage": 25,
+            "markPx": null,
+            "oraclePx": null,
+            "marginMode": null,
+            "growth": true,
+            "feeScale": 1,
+            "feeScaleChangedAt": 1782350543589,
+            "fundingMultiplier": null
+          },
+          {
+            "id": "mkts:USBOND",
+            "name": "USBOND",
+            "status": "halted",
+            "category": null,
+            "volumeUsd": 0,
+            "oiUsd": 0,
+            "capUsd": null,
+            "capUsedPct": null,
+            "fundingYr": null,
+            "gapBp": null,
+            "feesUsd": 0,
+            "trades": 0,
+            "maxLeverage": 10,
+            "markPx": null,
+            "oraclePx": null,
+            "marginMode": "strictIsolated",
+            "growth": true,
+            "feeScale": 1,
+            "feeScaleChangedAt": 1787750860995,
+            "fundingMultiplier": null
+          },
+          {
+            "id": "mkts:USENERGY",
+            "name": "USENERGY",
+            "status": "halted",
+            "category": null,
+            "volumeUsd": 0,
+            "oiUsd": 0,
+            "capUsd": null,
+            "capUsedPct": null,
+            "fundingYr": null,
+            "gapBp": null,
+            "feesUsd": 0,
+            "trades": 0,
+            "maxLeverage": 15,
+            "markPx": null,
+            "oraclePx": null,
+            "marginMode": "strictIsolated",
+            "growth": false,
+            "feeScale": 1,
+            "feeScaleChangedAt": 1782124051147,
+            "fundingMultiplier": null
+          },
+          {
+            "id": "mkts:USOIL",
+            "name": "USOIL",
+            "status": "halted",
+            "category": null,
+            "volumeUsd": 0,
+            "oiUsd": 0,
+            "capUsd": null,
+            "capUsedPct": null,
+            "fundingYr": null,
+            "gapBp": null,
+            "feesUsd": 0,
+            "trades": 0,
+            "maxLeverage": 10,
+            "markPx": null,
+            "oraclePx": null,
+            "marginMode": "strictIsolated",
+            "growth": false,
+            "feeScale": 1,
+            "feeScaleChangedAt": 1782124051147,
+            "fundingMultiplier": null
+          },
+          {
+            "id": "mkts:USTECH",
+            "name": "USTECH",
+            "status": "halted",
+            "category": null,
+            "volumeUsd": 0,
+            "oiUsd": 0,
+            "capUsd": null,
+            "capUsedPct": null,
+            "fundingYr": null,
+            "gapBp": null,
+            "feesUsd": 0,
+            "trades": 0,
+            "maxLeverage": 25,
+            "markPx": null,
+            "oraclePx": null,
+            "marginMode": null,
+            "growth": true,
+            "feeScale": 1,
+            "feeScaleChangedAt": 1782350543589,
+            "fundingMultiplier": null
+          },
+          {
+            "id": "mkts:XIAOMI",
+            "name": "XIAOMI",
+            "status": "halted",
+            "category": null,
+            "volumeUsd": 0,
+            "oiUsd": 0,
+            "capUsd": null,
+            "capUsedPct": null,
+            "fundingYr": null,
+            "gapBp": null,
+            "feesUsd": 0,
+            "trades": 0,
+            "maxLeverage": 10,
+            "markPx": null,
+            "oraclePx": null,
+            "marginMode": "strictIsolated",
+            "growth": false,
+            "feeScale": 1,
+            "feeScaleChangedAt": 1782124051147,
+            "fundingMultiplier": null
+          }
+        ]
+      }
+    },
+    "oracle": {
+      "status": "ok",
+      "readAt": 1796614495000,
+      "source": [
+        "hyperliquid"
+      ],
+      "reasons": [],
+      "data": {
+        "thresholdBp": 50,
+        "markets": 1,
+        "compared": 1,
+        "staleRows": 0,
+        "medianBp": 0,
+        "weighted": {
+          "n": 1,
+          "avg": 0,
+          "med": 0,
+          "flip": false,
+          "influencer": null,
+          "head": 0,
+          "headKind": "avg"
+        },
+        "over": {
+          "count": 0,
+          "oiUsd": 0
+        },
+        "largestOi": {
+          "market": "mkts:BVIV",
+          "share": 1
+        },
+        "widest": [
+          {
+            "market": "mkts:BVIV",
+            "gapBp": 0,
+            "oiUsd": 288747.6645
+          }
+        ]
+      }
+    },
+    "settings": {
+      "status": "ok",
+      "readAt": 1796614200000,
+      "source": [
+        "hyperliquid",
+        "hypedexer"
+      ],
+      "reasons": [],
+      "data": {
+        "collateral": {
+          "tokenId": 0,
+          "symbol": "USDC"
+        },
+        "growth": {
+          "growth": 0,
+          "standard": 1,
+          "unknown": 0,
+          "share": 0,
+          "basis": "live"
+        },
+        "growthFlow": {
+          "growth": {
+            "markets": 0,
+            "volumeUsd": 0,
+            "oiUsd": 0
+          },
+          "standard": {
+            "markets": 1,
+            "volumeUsd": 231388.35369,
+            "oiUsd": 288747.6645
+          },
+          "unlisted": 0,
+          "volumeShare": 0,
+          "oiShare": 0
+        },
+        "feeScale": {
+          "min": 1,
+          "max": 1,
+          "atOne": 1
+        },
+        "marginModes": [
+          {
+            "mode": "strictIsolated",
+            "markets": 21
+          },
+          {
+            "mode": null,
+            "markets": 3
+          }
+        ],
+        "fundingMultipliers": [],
+        "szCapPerPerp": 10000000000,
+        "maxTransferUsd": 300000000,
+        "marketsWithCap": 5,
+        "marketsListed": 24,
+        "netDepositUsd": 693876.682319
+      }
+    },
+    "roles": {
+      "status": "ok",
+      "readAt": 1796614440000,
+      "source": [
+        "hyperliquid"
+      ],
+      "reasons": [],
+      "data": {
+        "deployer": {
+          "address": "0x71f0019cc7fa79e4f42587fb7b9a817d8d2429ec",
+          "alsoOn": [
+            "km"
+          ]
+        },
+        "feeRecipient": {
+          "address": "0xbcd4071d023bf2aae484d724c130b5af6f0ca0d2",
+          "alsoOn": [
+            "km"
+          ]
+        },
+        "oracleUpdater": null,
+        "subDeployers": [
+          {
+            "address": "0x2cb0dc3ac9a528527db7cc9210b9d4e3c7f68e19",
+            "permissions": [
+              "registerAsset"
+            ],
+            "alsoOn": [
+              "km"
+            ]
+          },
+          {
+            "address": "0x64752ac82334692392e7f9aba941dc9ce470c46e",
+            "permissions": [
+              "setOracle"
+            ],
+            "alsoOn": []
+          },
+          {
+            "address": "0xc4514914debbe9caee3e8786aa29b27a05c4957c",
+            "permissions": [
+              "registerAsset"
+            ],
+            "alsoOn": []
+          },
+          {
+            "address": "0xe38a4ea7103894d8d29f38bfe69b5d28f038581a",
+            "permissions": [
+              "setFundingInterestRates"
+            ],
+            "alsoOn": []
+          },
+          {
+            "address": "0xe99202afc998c66b16c1dbb41148ed25efda86c4",
+            "permissions": [
+              "setOracle"
+            ],
+            "alsoOn": [
+              "km"
+            ]
+          },
+          {
+            "address": "0xecc1e0731ca1cbd237c0564935637c4c9e899e41",
+            "permissions": [
+              "haltTrading",
+              "setMarginTableIds",
+              "setOpenInterestCaps",
+              "setFundingMultipliers",
+              "setMarginModes",
+              "setDeployerFees",
+              "setFundingInterestRates",
+              "setPerpAnnotation",
+              "setFundingClamps"
+            ],
+            "alsoOn": [
+              "km"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

@@ -15,6 +15,24 @@ import {
   type PerpsPositioningHip3Leaderboard,
   type PerpsPositioningLeaderboard,
 } from "./positioning-types";
+import { LIQUIDITY_BLOCK_SCHEMAS, LIQUIDITY_HISTORY_BLOCK_SCHEMA, liquidityEnvelopeSchema, liquidityHistoryEnvelopeSchema, type PerpsLiquidity, type PerpsLiquidityHistory } from "./liquidity-types";
+import {
+  LIQUIDITY_MARKET_BLOCK_SCHEMAS,
+  liquidityMarketEnvelopeSchema,
+  MARKET_BLOCK_SCHEMAS,
+  MARKET_LIQUIDATIONS_BLOCK_SCHEMAS,
+  marketEnvelopeSchema,
+  marketLiquidationsEnvelopeSchema,
+  POSITIONING_MARKET_BLOCK_SCHEMA,
+  positioningMarketEnvelopeSchema,
+  PRICE_HISTORY_BLOCK_SCHEMA,
+  priceHistoryEnvelopeSchema,
+  type PerpsLiquidityMarket,
+  type PerpsMarket,
+  type PerpsMarketLiquidations,
+  type PerpsPositioningMarket,
+  type PerpsPriceHistory,
+} from "./market-types";
 import { ORDER_FLOW_BLOCK_SCHEMAS, orderFlowEnvelopeSchema, type PerpsOrderFlow } from "./order-flow-types";
 import { OI_BLOCK_SCHEMAS, OI_HISTORY_BLOCK_SCHEMA, oiEnvelopeSchema, oiHistoryEnvelopeSchema, type PerpsOi, type PerpsOiHistory } from "./oi-types";
 import { LIQUIDATIONS_BLOCK_SCHEMAS, liquidationsEnvelopeSchema, type PerpsLiquidations } from "./liquidations-types";
@@ -180,4 +198,54 @@ export function parseOrderFlow(raw: unknown): PerpsOrderFlow {
     closed: read(s.closed, "closed"),
     pnl: read(s.pnl, "pnl"),
   };
+}
+
+/** Reads the `data` of a `GET /perps/liquidity` answer, a block at a time like `parseOverview`. */
+export function parseLiquidity(raw: unknown): PerpsLiquidity {
+  const envelope = liquidityEnvelopeSchema.parse(raw);
+  const read = blockReader(raw);
+  const s = LIQUIDITY_BLOCK_SCHEMAS;
+  return { ...envelope, rows: read(s.rows, "rows"), groups: read(s.groups, "groups"), cost: read(s.cost, "cost") };
+}
+
+/** Reads the `data` of a `GET /perps/liquidity/history` answer: the envelope must be right, the series block becomes unavailable when it does not fit. */
+export function parseLiquidityHistory(raw: unknown): PerpsLiquidityHistory {
+  const envelope = liquidityHistoryEnvelopeSchema.parse(raw);
+  return { ...envelope, series: blockReader(raw)(LIQUIDITY_HISTORY_BLOCK_SCHEMA, "series") };
+}
+
+/** Reads the `data` of a `GET /perps/market/:id` answer, a block at a time like `parseOverview`. */
+export function parseMarket(raw: unknown): PerpsMarket {
+  const envelope = marketEnvelopeSchema.parse(raw);
+  const read = blockReader(raw);
+  const s = MARKET_BLOCK_SCHEMAS;
+  return { ...envelope, row: read(s.row, "row"), trades: read(s.trades, "trades"), twaps: read(s.twaps, "twaps"), closed: read(s.closed, "closed"), events: read(s.events, "events") };
+}
+
+/** Reads the `data` of a `GET /perps/price/history` answer: the envelope must be right, the series block becomes unavailable when it does not fit. */
+export function parsePriceHistory(raw: unknown): PerpsPriceHistory {
+  const envelope = priceHistoryEnvelopeSchema.parse(raw);
+  return { ...envelope, series: blockReader(raw)(PRICE_HISTORY_BLOCK_SCHEMA, "series") };
+}
+
+/** Reads the `data` of a `GET /perps/liquidations/market` answer, a block at a time. */
+export function parseMarketLiquidations(raw: unknown): PerpsMarketLiquidations {
+  const envelope = marketLiquidationsEnvelopeSchema.parse(raw);
+  const read = blockReader(raw);
+  const s = MARKET_LIQUIDATIONS_BLOCK_SCHEMAS;
+  return { ...envelope, totals: read(s.totals, "totals"), sides: read(s.sides, "sides"), top: read(s.top, "top"), chart: read(s.chart, "chart") };
+}
+
+/** Reads the `data` of a `GET /perps/liquidity/market` answer, a block at a time. */
+export function parseLiquidityMarket(raw: unknown): PerpsLiquidityMarket {
+  const envelope = liquidityMarketEnvelopeSchema.parse(raw);
+  const read = blockReader(raw);
+  const s = LIQUIDITY_MARKET_BLOCK_SCHEMAS;
+  return { ...envelope, row: read(s.row, "row"), cost: read(s.cost, "cost") };
+}
+
+/** Reads the `data` of a `GET /perps/positioning/market` answer: the envelope must be right, the `now` block becomes unavailable when it does not fit. */
+export function parsePositioningMarket(raw: unknown): PerpsPositioningMarket {
+  const envelope = positioningMarketEnvelopeSchema.parse(raw);
+  return { ...envelope, now: blockReader(raw)(POSITIONING_MARKET_BLOCK_SCHEMA, "now") };
 }
