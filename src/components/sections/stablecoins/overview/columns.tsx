@@ -31,7 +31,7 @@ export const bookColumns: readonly FoldColumn<OverviewBook>[] = [
 
 export const paymentsText = (count: number | null) => (count === null ? "" : count === 0 ? "none" : plural(count, "payment"));
 export const roleColumns: readonly FoldColumn<Role>[] = [
-  { id: "symbol", header: "Stablecoin", width: "minmax(0,1fr)", cell: (row) => row.symbol },
+  { id: "symbol", header: "Coin", width: "minmax(0,1fr)", cell: (row) => row.symbol },
   { id: "pairs", header: "Spot pairs", width: "auto", numeric: true, cell: (row) => countText(row.pairs) },
   { id: "active", header: "Traded, 24h", width: "auto", numeric: true, cell: (row) => countText(row.activePairs) },
   { id: "share", header: "Of spot volume", width: "auto", numeric: true, phone: true, cell: (row) => <Val text={shareText(row.shareOfSpotVolume)} reason="No spot volume read" /> },
