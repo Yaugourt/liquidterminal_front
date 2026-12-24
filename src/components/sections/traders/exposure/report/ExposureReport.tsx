@@ -1,0 +1,140 @@
+"use client";
+
+import { RankBar } from "@/components/socle/RankBar";
+import { ReportChapter, ReportSheet, type ReportFinding } from "@/components/socle/ReportSheet";
+import type { TradersExposure } from "@/services/traders";
+import { useIsPhone } from "../../../perpetuals/shared/checkup/PhoneFold";
+import { ReportFigure } from "../../../perpetuals/shared/report-parts";
+import { countText, pctText, usdText } from "../../shared/labels";
+import { DISTANCE_TEXT, LEVERAGE_TEXT } from "../model";
+import { BucketTable } from "../panels/BucketTable";
+
+/** Markets drawn in the Report; the screen has them all. */
+const REPORT_MARKETS = 10;
+
+/**
+ * The Report of the Exposure: what the read wallets hold, as sentences about a group of top traders, never about the
+ * market and never a signal. A chapter whose block was not read says so in one line.
+ */
+export function ExposureReport({ data, readAt }: { data: TradersExposure; readAt: number }) {
+  const phone = useIsPhone();
+  const g = data.glance.data;
+  const lev = data.leverage.data;
+  const margin = data.margin.data;
+  const dist = data.distance.data;
+  const markets = data.markets.data;
+  const liq = data.liquidated.data;
+  const notRead = (what: string) => <p className="text-text-secondary">{`${what} could not be read for this Report.`}</p>;
+  const positions = g ? g.longPositions + g.shortPositions : 0;
+  const value = g ? g.longValue + g.shortValue : 0;
+
+  const findings: ReportFinding[] = [
+    ...(g ? [{ id: "book", text: `${countText(g.withPosition)} of ${countText(g.addressesRead)} top-trader wallets read hold ${countText(positions)} open positions worth ${usdText(value)}, ${pctText(value > 0 ? g.longValue / value : null)} of it long.` }] : []),
+    ...(dist ? [{ id: "distance", text: `Of ${countText(dist.counted + dist.noPrice + dist.above + dist.pastMark)} positions, ${countText(dist.noPrice)} have no liquidation price from Hyperliquid and ${countText(dist.above)} sit above 100% (indicative).` }] : []),
+    ...(liq ? [{ id: "liquidated", text: `${countText(liq.wallets)} wallets were liquidated on Hyperliquid in ${liq.hours} hours.` }] : []),
+  ];
+
+  return (
+    <ReportSheet
+      kicker="Traders"
+      title="What a group of top traders holds"
+      deck="The open positions of the wallets of the positioning cohort on native perpetual markets, by leverage, margin and distance to liquidation. Top traders, not the market: no signal and no direction."
+      readAt={new Date(readAt)}
+      findings={findings}
+      sources={[
+        { n: 1, label: "Hyperliquid, account states of the cohort wallets, read by the positioning loop" },
+        { n: 2, label: "Liquid Terminal API, liquidation table (liquidated wallets, 24 hours)" },
+      ]}
+    >
+      <ReportChapter id="book" n={1} subject="Open positions" title="The book read">
+        {g ? (
+          <p>{`${countText(g.addressesRead)} wallets were read (up to ${countText(g.cohortSize)} are picked), ${countText(g.withPosition)} with a position. They hold ${countText(g.longPositions)} long and ${countText(g.shortPositions)} short positions: ${usdText(g.longValue)} long and ${usdText(g.shortValue)} short.${g.largest ? ` The largest is a ${g.largest.side} on ${g.largest.coin}, ${usdText(g.largest.value)}.` : ""}`}</p>
+        ) : (
+          notRead("The positions")
+        )}
+      </ReportChapter>
+      <ReportChapter
+        id="leverage"
+        n={2}
+        subject="Open positions"
+        title="Leverage and margin"
+        figure={
+          lev && (
+            <ReportFigure label="Table 1" caption="Value held by leverage" note="Leverage as Hyperliquid gives it for each position.">
+              <BucketTable caption="Open positions by leverage" head="Leverage" rows={lev.buckets.map((row) => ({ key: row.key, label: LEVERAGE_TEXT[row.key] ?? row.key, value: row.value, positions: row.positions }))} phone={phone} />
+            </ReportFigure>
+          )
+        }
+      >
+        {lev ? (
+          <p>
+            {lev.median !== null && lev.weightedMedian !== null ? `The median leverage is ${lev.median}x when every position counts once, and ${lev.weightedMedian}x when positions weigh by their value.` : "No position is open."}
+            {margin ? ` Cross margin holds ${usdText(margin.cross.value)} in ${countText(margin.cross.positions)} positions, isolated ${usdText(margin.isolated.value)} in ${countText(margin.isolated.positions)}.` : ""}
+          </p>
+        ) : (
+          notRead("The leverage")
+        )}
+      </ReportChapter>
+      <ReportChapter
+        id="distance"
+        n={3}
+        subject="Open positions"
+        title="Distance to liquidation"
+        figure={
+          dist && (
+            <ReportFigure label="Table 2" caption="Value held by distance to liquidation" note="Distance from the mark of the same reading, on the side the position loses on.">
+              <BucketTable caption="Open positions by distance to liquidation" head="Distance" rows={dist.buckets.map((row) => ({ key: row.key, label: DISTANCE_TEXT[row.key] ?? row.key, value: row.value, positions: row.positions }))} phone={phone} />
+            </ReportFigure>
+          )
+        }
+      >
+        {dist ? (
+          <p>
+            {`${countText(dist.counted)} positions have a liquidation price within 100% of the mark.`}
+            {` ${countText(dist.noPrice)} have no price from Hyperliquid and ${countText(dist.above)} are above 100%, which with cross margin is indicative only; neither is in the table.`}
+          </p>
+        ) : (
+          notRead("The distances")
+        )}
+      </ReportChapter>
+      <ReportChapter
+        id="markets"
+        n={4}
+        subject="Native markets"
+        title="Exposure by market"
+        figure={
+          markets && (
+            <ReportFigure label="Figure 1" caption={`The ${countText(Math.min(REPORT_MARKETS, markets.rows.length))} largest markets, long and short value`} note="Green is long, red is short, on one scale.">
+              <RankBar
+                caption="Largest markets by value held"
+                head={["Market", "", "Value"]}
+                rows={markets.rows.slice(0, REPORT_MARKETS).map((row) => ({
+                  id: row.coin,
+                  label: row.coin,
+                  segments: [
+                    { value: row.longValue, tone: "up" as const },
+                    { value: row.shortValue, tone: "down" as const },
+                  ],
+                  value: usdText(row.value),
+                }))}
+              />
+            </ReportFigure>
+          )
+        }
+      >
+        {markets ? (
+          <p>{`${countText(markets.markets)} markets are held.${markets.largest ? ` The largest is ${markets.largest.coin} at ${usdText(markets.largest.value)}.` : ""}${markets.topTenShare !== null ? ` The ten largest hold ${pctText(markets.topTenShare)} of the value read.` : ""} ${countText(markets.singleAddress)} markets are held by one address only.`}</p>
+        ) : (
+          notRead("The markets")
+        )}
+      </ReportChapter>
+      <ReportChapter id="liquidated" n={5} subject="All wallets" title="Liquidated wallets">
+        {liq ? (
+          <p>{`${countText(liq.wallets)} wallets were liquidated in ${liq.hours} hours (${countText(liq.walletsRepeat)} more than once): ${countText(liq.events)} events, ${countText(liq.longs)} of longs and ${countText(liq.shorts)} of shorts, ${usdText(liq.notional)} in all, the largest ${usdText(liq.largest)}. Counted from our liquidation table, at its own read time.`}</p>
+        ) : (
+          notRead("The liquidations")
+        )}
+      </ReportChapter>
+    </ReportSheet>
+  );
+}
