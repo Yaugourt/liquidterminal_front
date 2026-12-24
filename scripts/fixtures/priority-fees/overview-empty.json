@@ -1,0 +1,22 @@
+{
+  "scenario": "No copy at all and every read failing: no block has data, 503 with Retry-After.",
+  "request": {
+    "method": "GET",
+    "path": "/priority-fees/overview",
+    "headers": {}
+  },
+  "clockMs": 1797621240000,
+  "response": {
+    "status": 503,
+    "headers": {
+      "etag": "W/\"70-OOzDTuLw5CveZxZXzyr6Bm5gUnU\"",
+      "retry-after": "5",
+      "content-type": "application/json; charset=utf-8"
+    },
+    "body": {
+      "success": false,
+      "error": "Priority fees overview not available yet",
+      "code": "PRIORITY_FEES_OVERVIEW_UNAVAILABLE"
+    }
+  }
+}

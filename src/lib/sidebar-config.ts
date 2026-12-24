@@ -180,8 +180,9 @@ export const HL_SECTIONS: NavSection[] = [
     tabs: [{ label: 'Portfolio margin', href: '/market/portfolio-margin' }],
   },
   {
-    id: 'priority-fees', name: 'Priority fees', href: '/explorer/priority-fees', v2Href: '/priority-fees', status: 'legacy', IconComponent: PriorityFeesIcon,
+    id: 'priority-fees', name: 'Priority fees', href: '/explorer/priority-fees', v2Href: '/priority-fees', status: 'preview', IconComponent: PriorityFeesIcon,
     tabs: [{ label: 'Priority fees', href: '/explorer/priority-fees' }],
+    v2Tabs: [{ label: 'Overview', href: '/priority-fees' }],
   },
   {
     id: 'hype', name: 'HYPE', href: '/hype', v2Href: '/hype', status: 'legacy', tokenIcon: 'HYPE',
