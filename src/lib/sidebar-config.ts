@@ -172,7 +172,14 @@ export const HL_SECTIONS: NavSection[] = [
     tabs: [{ label: 'Outcomes', href: '/market/hip4' }],
   },
   {
-    id: 'validators', name: 'Validators', href: '/explorer/validator', v2Href: '/validators', status: 'legacy', IconComponent: ValidatorsIcon,
+    id: 'validators', name: 'Validators', href: '/explorer/validator', v2Href: '/validators/overview', status: 'preview', IconComponent: ValidatorsIcon,
+    v2Tabs: [
+      { label: 'Overview', href: '/validators/overview' },
+      // Lights the page of one validator too: every other address of the section has a tab of its own, which matches longer.
+      { label: 'Validators', href: '/validators/set', lights: '/validators' },
+      { label: 'Flows', href: '/validators/flows' },
+      { label: 'Stakers', href: '/validators/stakers' },
+    ],
     tabs: [{ label: 'Validators', href: '/explorer/validator' }],
   },
   {

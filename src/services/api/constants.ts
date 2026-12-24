@@ -177,6 +177,12 @@ export const ENDPOINTS = {
   STABLE_FLOWS: '/stablecoins/flows',
   STABLE_RESERVE_YIELD: '/stablecoins/reserve-yield',
   STABLE_STABLECOIN: '/stablecoins/stablecoin',
+  // Validators section
+  VALIDATORS_OVERVIEW: '/validators/overview',
+  VALIDATORS_SET: '/validators/set',
+  VALIDATORS_STAKERS: '/validators/stakers',
+  VALIDATORS_FLOWS: '/validators/flows',
+  VALIDATORS_VALIDATOR: '/validators/validator',
 } as const;
 
 // Helper functions pour construire les URLs complètes
