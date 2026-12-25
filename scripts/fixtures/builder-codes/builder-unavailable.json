@@ -1,0 +1,22 @@
+{
+  "scenario": "Neither the builder nor its users could be read: 503.",
+  "request": {
+    "method": "GET",
+    "path": "/builder-codes/builders/0x5af1b5f44207784dcb850bbb4143c5dcd1885f71?window=30d",
+    "headers": {}
+  },
+  "clockMs": 1797626460000,
+  "response": {
+    "status": 503,
+    "headers": {
+      "etag": "W/\"60-0GZ9bdMBIm5fRqXTPModz6tHgpY\"",
+      "content-type": "application/json; charset=utf-8",
+      "retry-after": "5"
+    },
+    "body": {
+      "success": false,
+      "error": "Builder not available yet",
+      "code": "BUILDER_CODES_BUILDER_UNAVAILABLE"
+    }
+  }
+}

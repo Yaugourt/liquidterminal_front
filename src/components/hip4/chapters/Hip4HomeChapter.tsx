@@ -84,32 +84,32 @@ export function Hip4HomeChapter() {
         </Hip4DocList>
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
           <Hip4SectionCardLink
-            href="/hip4/research"
+            href="/hip4/docs/research"
             title="Timeline"
             description="3-day sprint + X archive (10 posts)"
           />
           <Hip4SectionCardLink
-            href="/hip4/core"
+            href="/hip4/docs/core"
             title="HyperCore (L1)"
             description="Architecture, lifecycle, pair minting, open questions"
           />
           <Hip4SectionCardLink
-            href="/hip4/fees"
+            href="/hip4/docs/fees"
             title="Trading fees (L1)"
             description="Spot-like testnet evidence, userFees, feeToken normalization"
           />
           <Hip4SectionCardLink
-            href="/hip4/info-api"
+            href="/hip4/docs/info-api"
             title="Info endpoint"
             description="POST /info + WS — same layout as official Spot docs"
           />
           <Hip4SectionCardLink
-            href="/hip4/reference"
+            href="/hip4/docs/reference"
             title="API & data (overview)"
             description="URLs, channels, L1 actions, wallets, S3 — quick tables"
           />
           <Hip4SectionCardLink
-            href="/hip4/compare"
+            href="/hip4/docs/compare"
             title="Industry compare"
             description="HIP-4 vs Polymarket vs Kalshi"
           />
@@ -124,7 +124,7 @@ export function Hip4HomeChapter() {
           mechanics, precompiles.
         </Hip4DocLead>
         <Hip4SectionCardLink
-          href="/hip4/bridge"
+          href="/hip4/docs/bridge"
           title="Bridge L1↔EVM"
           description="Architecture, CoreWriter, precompiles, asset indices"
         />
@@ -139,47 +139,47 @@ export function Hip4HomeChapter() {
         <Hip4SubsectionTitle>Contract & mechanics</Hip4SubsectionTitle>
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
           <Hip4SectionCardLink
-            href="/hip4/overview"
+            href="/hip4/docs/overview"
             title="EVM overview"
             description="Addresses, owner, fees, access control"
           />
           <Hip4SectionCardLink
-            href="/hip4/abi"
+            href="/hip4/docs/abi"
             title="Full ABI"
             description="V1 vs V2 table, tabs, JSON"
           />
           <Hip4SectionCardLink
-            href="/hip4/events"
+            href="/hip4/docs/events"
             title="Events"
             description="topic0, DepositReceived vs Deposit"
           />
           <Hip4SectionCardLink
-            href="/hip4/reverts"
+            href="/hip4/docs/reverts"
             title="Revert strings"
             description="Messages from bytecode / source"
           />
           <Hip4SectionCardLink
-            href="/hip4/markets"
+            href="/hip4/docs/markets"
             title="Active markets"
             description="HyperCore samples + on-chain EVM scan"
           />
           <Hip4SectionCardLink
-            href="/hip4/mechanics"
+            href="/hip4/docs/mechanics"
             title="Mechanics"
             description="Contest lifecycle, deposit flow"
           />
           <Hip4SectionCardLink
-            href="/hip4/txexamples"
+            href="/hip4/docs/txexamples"
             title="Real txs"
             description="Decoded calldata examples"
           />
           <Hip4SectionCardLink
-            href="/hip4/storage"
+            href="/hip4/docs/storage"
             title="Storage"
             description="Slots and struct layout"
           />
           <Hip4SectionCardLink
-            href="/hip4/docs"
+            href="/hip4/docs/sources"
             title="Docs & code"
             description="JS/Python examples, file paths"
           />
@@ -188,7 +188,7 @@ export function Hip4HomeChapter() {
 
       <p className="text-center text-[11px] text-text-tertiary">
         Full narrative:{" "}
-        <Link href="/hip4/research" className="text-brand underline hover:text-gold">
+        <Link href="/hip4/docs/research" className="text-brand underline hover:text-gold">
           Research timeline
         </Link>
       </p>

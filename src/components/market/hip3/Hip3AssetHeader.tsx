@@ -32,10 +32,12 @@ export function Hip3AssetHeader({ view }: { view: Hip3AssetView }) {
       <div className="flex items-center gap-2 flex-wrap min-w-0">
         <span className="font-inter text-xl font-semibold text-text-primary tracking-tight">
           {ticker}
-          <span className="text-sm font-normal text-text-tertiary tracking-normal">
-            {" "}
-            / {asset.collateralToken}
-          </span>
+          {asset.collateralToken && (
+            <span className="text-sm font-normal text-text-tertiary tracking-normal">
+              {" "}
+              / {asset.collateralToken}
+            </span>
+          )}
         </span>
 
         <span className="inline-flex items-center text-[10px] px-1.5 py-0.5 rounded bg-brand/10 border border-brand/25 text-brand font-medium">

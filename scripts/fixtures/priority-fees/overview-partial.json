@@ -1,0 +1,293 @@
+{
+  "scenario": "Only the 24 hour series and the live gossip auctions have a copy (first start, the other reads failing): the other blocks say why they are empty.",
+  "request": {
+    "method": "GET",
+    "path": "/priority-fees/overview",
+    "headers": {}
+  },
+  "clockMs": 1797621240000,
+  "response": {
+    "status": 200,
+    "headers": {
+      "etag": "W/\"priority-fees-overview-b31591dc3266cbca\"",
+      "cache-control": "no-cache",
+      "content-type": "application/json; charset=utf-8"
+    },
+    "body": {
+      "success": true,
+      "data": {
+        "window24h": {
+          "status": "ok",
+          "readAt": 1797621240033,
+          "source": [
+            "hypedexer"
+          ],
+          "reasons": [],
+          "data": {
+            "window": "24h",
+            "from": 1797534839000,
+            "to": 1797621221000,
+            "hype": 2500.275602669997,
+            "fills": 700569,
+            "payers": 385,
+            "meanPerFill": 0.0035689212663848964,
+            "largestFill": 17.85924962,
+            "allFills": 11420357,
+            "allTraders": 73727,
+            "hypeUsd": 65.543
+          }
+        },
+        "window7d": {
+          "status": "unavailable",
+          "readAt": null,
+          "source": [],
+          "reasons": [
+            "PF_WINDOW_7D_NO_DATA"
+          ],
+          "data": null
+        },
+        "hourly": {
+          "status": "ok",
+          "readAt": 1797621240033,
+          "source": [
+            "hypedexer"
+          ],
+          "reasons": [],
+          "data": {
+            "slices": [
+              {
+                "start": 1797534839000,
+                "end": 1797538439000,
+                "hype": 31.72945223999932,
+                "fills": 20412
+              },
+              {
+                "start": 1797538439000,
+                "end": 1797542039000,
+                "hype": 509.55523034999874,
+                "fills": 67412
+              },
+              {
+                "start": 1797542039000,
+                "end": 1797545640000,
+                "hype": 65.73756412000034,
+                "fills": 30816
+              },
+              {
+                "start": 1797545640000,
+                "end": 1797549239000,
+                "hype": 51.87853165999968,
+                "fills": 24323
+              },
+              {
+                "start": 1797549239000,
+                "end": 1797552840000,
+                "hype": 173.73870071999954,
+                "fills": 45863
+              },
+              {
+                "start": 1797552840000,
+                "end": 1797556439000,
+                "hype": 44.478434559999414,
+                "fills": 32239
+              },
+              {
+                "start": 1797556439000,
+                "end": 1797560039000,
+                "hype": 58.55002764000142,
+                "fills": 27677
+              },
+              {
+                "start": 1797560039000,
+                "end": 1797563634000,
+                "hype": 106.52569428999755,
+                "fills": 26261
+              },
+              {
+                "start": 1797563634000,
+                "end": 1797567234000,
+                "hype": 16.029449209999484,
+                "fills": 13360
+              },
+              {
+                "start": 1797567234000,
+                "end": 1797570837000,
+                "hype": 16.04231836000008,
+                "fills": 10544
+              },
+              {
+                "start": 1797570837000,
+                "end": 1797574436000,
+                "hype": 21.71394629000133,
+                "fills": 14078
+              },
+              {
+                "start": 1797574436000,
+                "end": 1797578034000,
+                "hype": 39.88809859000071,
+                "fills": 13835
+              },
+              {
+                "start": 1797578034000,
+                "end": 1797581634000,
+                "hype": 25.065049639999643,
+                "fills": 13304
+              },
+              {
+                "start": 1797581634000,
+                "end": 1797585234000,
+                "hype": 45.62885927999832,
+                "fills": 22746
+              },
+              {
+                "start": 1797585234000,
+                "end": 1797588834000,
+                "hype": 31.770892640001648,
+                "fills": 20627
+              },
+              {
+                "start": 1797588834000,
+                "end": 1797592426000,
+                "hype": 33.02554703999817,
+                "fills": 17467
+              },
+              {
+                "start": 1797592426000,
+                "end": 1797596024000,
+                "hype": 20.314599810000573,
+                "fills": 14297
+              },
+              {
+                "start": 1797596024000,
+                "end": 1797599625000,
+                "hype": 59.570323380000445,
+                "fills": 16917
+              },
+              {
+                "start": 1797599625000,
+                "end": 1797603225000,
+                "hype": 34.16501154999992,
+                "fills": 21010
+              },
+              {
+                "start": 1797603225000,
+                "end": 1797606824000,
+                "hype": 733.5629545600007,
+                "fills": 104497
+              },
+              {
+                "start": 1797606824000,
+                "end": 1797610424000,
+                "hype": 151.9710106100003,
+                "fills": 53626
+              },
+              {
+                "start": 1797610424000,
+                "end": 1797614025000,
+                "hype": 143.0926073099998,
+                "fills": 40500
+              },
+              {
+                "start": 1797614025000,
+                "end": 1797617625000,
+                "hype": 37.86749936000002,
+                "fills": 25086
+              },
+              {
+                "start": 1797617625000,
+                "end": 1797621221000,
+                "hype": 48.37379946000001,
+                "fills": 23672
+              }
+            ],
+            "expected": 24,
+            "answered": 24,
+            "hypeUsd": 65.543
+          }
+        },
+        "daily": {
+          "status": "unavailable",
+          "readAt": null,
+          "source": [],
+          "reasons": [
+            "PF_DAILY_NO_DATA"
+          ],
+          "data": null
+        },
+        "payers24h": {
+          "status": "unavailable",
+          "readAt": null,
+          "source": [],
+          "reasons": [
+            "PF_PAYERS_NO_DATA"
+          ],
+          "data": null
+        },
+        "payers7d": {
+          "status": "unavailable",
+          "readAt": null,
+          "source": [],
+          "reasons": [
+            "PF_PAYERS_NO_DATA"
+          ],
+          "data": null
+        },
+        "fills": {
+          "status": "unavailable",
+          "readAt": null,
+          "source": [],
+          "reasons": [
+            "PF_FILLS_NO_DATA"
+          ],
+          "data": null
+        },
+        "gossipLive": {
+          "status": "ok",
+          "readAt": 1797621191000,
+          "source": [
+            "hyperliquid"
+          ],
+          "reasons": [],
+          "data": {
+            "slots": [
+              {
+                "slot": 0,
+                "start": 1797621120000,
+                "durationSeconds": 180,
+                "startPrice": 11.3173562,
+                "price": 3.25170318,
+                "previousWinner": "18.180.228.50"
+              },
+              {
+                "slot": 1,
+                "start": 1797621120000,
+                "durationSeconds": 180,
+                "startPrice": 1.2678669,
+                "price": 0.42813167,
+                "previousWinner": "13.158.244.192"
+              },
+              {
+                "slot": 2,
+                "start": 1797621120000,
+                "durationSeconds": 180,
+                "startPrice": 0.1,
+                "price": 0.1,
+                "previousWinner": null
+              }
+            ],
+            "floor": 0.1
+          }
+        },
+        "gossipCycles": {
+          "status": "unavailable",
+          "readAt": null,
+          "source": [],
+          "reasons": [
+            "PF_GOSSIP_HISTORY_NO_DATA"
+          ],
+          "data": null
+        }
+      }
+    }
+  }
+}

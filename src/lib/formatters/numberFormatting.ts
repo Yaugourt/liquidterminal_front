@@ -430,3 +430,191 @@ export function formatPct(
   if (value < 0 && Number(fixed) !== 0) return `-${text}`;
   return signed ? `+${text}` : text;
 }
+
+/* ------------------------------------------------------------------------
+ * Data design system formats (docs: DESIGN_SYSTEM.md "Formats of the data
+ * panels"). One fixed US format for every figure of a rebuilt page, whatever
+ * the visitor's number setting, so a Capture reads like the screen. Unlike the
+ * helpers above, an absent value gives an EMPTY string by default: the DS
+ * writes absence as an empty cell, never as 0 and never as a dash.
+ * ---------------------------------------------------------------------- */
+
+const US_LOCALE = 'en-US';
+
+const groupDigits = (value: number, decimals: number): string =>
+  value.toLocaleString(US_LOCALE, { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+
+/**
+ * Amount in dollars, compact, as the data panels write it: `$18.84B`,
+ * `$430.2M` (1 decimal from 10M, else 2), `$6.73M`, `$205K` (0 decimals from
+ * 10K, else 1), `$742`. `signed` adds `+` on positive values (`-` is always
+ * written). Differs from `compactUsd` (K and M always have the same decimals).
+ */
+export function formatUsdFigure(
+  n: number | null | undefined,
+  opts: { signed?: boolean; fallback?: string } = {}
+): string {
+  const { signed = false, fallback = '' } = opts;
+  if (n == null || !Number.isFinite(n)) return fallback;
+  const { value, suffix } = compactParts(Math.abs(n), [
+    { min: 0, div: 1, suffix: '', dp: 0 },
+    { min: 1e3, div: 1e3, suffix: 'K', dp: 1 },
+    { min: 1e4, div: 1e3, suffix: 'K', dp: 0 },
+    { min: 1e6, div: 1e6, suffix: 'M', dp: 2 },
+    { min: 1e7, div: 1e6, suffix: 'M', dp: 1 },
+    { min: 1e9, div: 1e9, suffix: 'B', dp: 2 },
+  ]);
+  const sign = n < 0 && Number(value) !== 0 ? '-' : signed && n > 0 ? '+' : '';
+  const [whole, decimals] = value.split('.');
+  const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return `${sign}$${decimals === undefined ? grouped : `${grouped}.${decimals}`}${suffix}`;
+}
+
+/**
+ * Amount in dollars on the axis of a chart, whole units only: `$20M`, `$500K`,
+ * `$2B`, `$0`. (A value on the axis is a mark of the scale, not a reading:
+ * the readings keep `formatUsdFigure`.)
+ */
+export function formatUsdAxis(n: number | null | undefined, opts: { fallback?: string } = {}): string {
+  const { fallback = '' } = opts;
+  if (n == null || !Number.isFinite(n)) return fallback;
+  const a = Math.abs(n);
+  const sign = n < 0 ? '-' : '';
+  if (a >= 1e9) return `${sign}$${groupDigits(a / 1e9, a % 1e9 === 0 ? 0 : 1)}B`;
+  if (a >= 1e6) return `${sign}$${groupDigits(a / 1e6, a % 1e6 === 0 ? 0 : 1)}M`;
+  if (a >= 1e3) return `${sign}$${groupDigits(a / 1e3, a % 1e3 === 0 ? 0 : 1)}K`;
+  return `${sign}$${groupDigits(a, 0)}`;
+}
+
+/**
+ * A part of a whole, as a whole percent: `34%`, and `<1%` for a part that
+ * exists but rounds to nothing. Pass `decimals` to keep decimals (then no
+ * `<1%` rule). A zero whole gives the fallback.
+ */
+export function formatShare(
+  part: number | null | undefined,
+  whole: number | null | undefined,
+  opts: { decimals?: number; fallback?: string } = {}
+): string {
+  const { decimals = 0, fallback = '' } = opts;
+  if (part == null || whole == null || !Number.isFinite(part) || !Number.isFinite(whole) || whole === 0) return fallback;
+  const share = (part / whole) * 100;
+  if (decimals === 0 && part > 0 && share < 0.5) return '<1%';
+  return `${groupDigits(share, decimals)}%`;
+}
+
+/**
+ * A part of a whole with one decimal, for a table where most rows are small (`21.2%`, `0.4%`), and `<0.1%` for a
+ * part that exists but rounds to nothing. A zero whole gives the fallback.
+ */
+export function formatShareFine(part: number | null | undefined, whole: number | null | undefined, opts: { fallback?: string } = {}): string {
+  const { fallback = '' } = opts;
+  if (part == null || whole == null || !Number.isFinite(part) || !Number.isFinite(whole) || whole === 0) return fallback;
+  const share = (part / whole) * 100;
+  if (part > 0 && share < 0.05) return '<0.1%';
+  return `${groupDigits(share, 1)}%`;
+}
+
+/** Hours in a year of funding payments: the DS annualises the hourly rate with it. */
+const FUNDING_PAYMENTS_PER_YEAR = 24 * 365;
+
+/**
+ * Hourly funding rate (a ratio, `0.0000125`) as a signed rate per year with
+ * 1 decimal: `+11.0%`, `-390.1%`. Not coloured by the DS: funding has no good
+ * or bad side.
+ */
+export function formatFundingYear(hourlyRate: number | null | undefined, opts: { fallback?: string } = {}): string {
+  const { fallback = '' } = opts;
+  if (hourlyRate == null || !Number.isFinite(hourlyRate)) return fallback;
+  return formatFundingYearPercent(hourlyRate * FUNDING_PAYMENTS_PER_YEAR * 100, opts);
+}
+
+/**
+ * The same rate when it is already a percent per year (the backend's
+ * `fundingYr` and the weighted figures of its funding block): `10.95` gives
+ * `+11.0%`.
+ */
+export function formatFundingYearPercent(percentPerYear: number | null | undefined, opts: { fallback?: string } = {}): string {
+  const { fallback = '' } = opts;
+  if (percentPerYear == null || !Number.isFinite(percentPerYear)) return fallback;
+  // Intl rounds the decimal value (10.95 -> 11.0, the hourly rate of 0.0000125 so many markets sit at), `toFixed` the binary one (10.9).
+  const text = groupDigits(Math.abs(percentPerYear), 1);
+  if (percentPerYear < 0 && Number(text.replace(/,/g, '')) !== 0) return `-${text}%`;
+  return `+${text}%`;
+}
+
+/**
+ * A gap between two annual rates, in percentage points with 1 decimal and no unit (the panel says "pts"):
+ * `45.4`, or `+2.1` / `-3.0` with `signed`.
+ */
+export function formatPoints(points: number | null | undefined, opts: { signed?: boolean; fallback?: string } = {}): string {
+  const { signed = false, fallback = '' } = opts;
+  if (points == null || !Number.isFinite(points)) return fallback;
+  const text = groupDigits(Math.abs(points), 1);
+  if (points < 0 && Number(text.replace(/,/g, '')) !== 0) return `-${text}`;
+  return signed ? `+${text}` : text;
+}
+
+/**
+ * A ratio in basis points, no unit (the panel says "bp"): `+34.6` (a premium:
+ * signed, 1 decimal) or `1.11` (an execution cost: `signed: false`,
+ * `decimals: 2`).
+ */
+export function formatBasisPoints(
+  ratio: number | null | undefined,
+  opts: { decimals?: number; signed?: boolean; fallback?: string } = {}
+): string {
+  const { decimals = 1, signed = true, fallback = '' } = opts;
+  if (ratio == null || !Number.isFinite(ratio)) return fallback;
+  const bp = ratio * 1e4;
+  const text = groupDigits(Math.abs(bp), decimals);
+  if (bp < 0 && Number(text.replace(/,/g, '')) !== 0) return `-${text}`;
+  return signed ? `+${text}` : text;
+}
+
+/**
+ * Market price, decimals by size: 0 from 10,000 (`58,004`), 2 from 100
+ * (`128.54`), 3 from 1 (`25.313`), 5 below (`0.28248`). No currency sign:
+ * the column or label says it.
+ */
+export function formatMarketPrice(price: number | null | undefined, opts: { fallback?: string } = {}): string {
+  const { fallback = '' } = opts;
+  if (price == null || !Number.isFinite(price)) return fallback;
+  const abs = Math.abs(price);
+  return groupDigits(price, abs >= 1e4 ? 0 : abs >= 100 ? 2 : abs >= 1 ? 3 : 5);
+}
+
+/** An amount in dollars with a fixed number of decimals, `$12.34` or `$0.0100`: one fill's amount or fee. */
+export function formatUsdExact(n: number | null | undefined, decimals: number, opts: { fallback?: string } = {}): string {
+  const { fallback = '' } = opts;
+  if (n == null || !Number.isFinite(n)) return fallback;
+  return `${n < 0 ? '-' : ''}$${groupDigits(Math.abs(n), decimals)}`;
+}
+
+/** A count: an integer with thousands separators, `35,662`. */
+export function formatCount(n: number | null | undefined, opts: { fallback?: string } = {}): string {
+  const { fallback = '' } = opts;
+  if (n == null || !Number.isFinite(n)) return fallback;
+  return groupDigits(Math.round(n), 0);
+}
+
+/**
+ * A ratio of two amounts that the screen already worked out (24 h volume over open interest): `1.88x`, 2 decimals,
+ * grouped. Empty when the ratio is absent. (`formatMultiple` divides two amounts itself and keeps 1 decimal.)
+ */
+export function formatRatio(ratio: number | null | undefined, opts: { fallback?: string } = {}): string {
+  const { fallback = '' } = opts;
+  if (ratio == null || !Number.isFinite(ratio)) return fallback;
+  return `${groupDigits(ratio, 2)}x`;
+}
+
+/**
+ * A multiple of a reference: `18.7x`, 1 decimal, none from 100 (`112x`). Empty when either side is missing or
+ * the reference is 0 (a multiple of nothing is not a figure).
+ */
+export function formatMultiple(value: number | null | undefined, reference: number | null | undefined, opts: { fallback?: string } = {}): string {
+  const { fallback = '' } = opts;
+  if (value == null || reference == null || !Number.isFinite(value) || !Number.isFinite(reference) || reference === 0) return fallback;
+  const multiple = value / reference;
+  return `${groupDigits(multiple, Math.abs(multiple) >= 100 ? 0 : 1)}x`;
+}

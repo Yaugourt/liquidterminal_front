@@ -26,19 +26,21 @@ export const HIP4_CHAPTERS = [
   { slug: "mechanics", title: "Mechanics", section: "evm" },
   { slug: "txexamples", title: "Real txs", section: "evm" },
   { slug: "storage", title: "Storage", section: "evm" },
-  { slug: "docs", title: "Docs & code", section: "evm" },
+  { slug: "sources", title: "Docs & code", section: "evm" },
 ] as const;
 
 export type Hip4Slug = (typeof HIP4_CHAPTERS)[number]["slug"];
 
 export const HIP4_SLUGS = HIP4_CHAPTERS.map((c) => c.slug);
 
+const HIP4_DOCS_PATH = "/hip4/docs";
+
+/** The address of a chapter: the home is the root of the documentation. */
+export const hip4ChapterPath = (slug: Hip4Slug): string => (slug === "home" ? HIP4_DOCS_PATH : `${HIP4_DOCS_PATH}/${slug}`);
+
+/** The chapter an address of the documentation shows. */
+export const hip4ChapterAt = (pathname: string) => HIP4_CHAPTERS.find((c) => hip4ChapterPath(c.slug) === pathname) ?? null;
+
 export function getHip4Chapter(slug: string) {
   return HIP4_CHAPTERS.find((c) => c.slug === slug) ?? null;
-}
-
-/** Section id for a slug — used for default-open accordion in mobile nav. */
-export function getHip4SectionForSlug(slug: string): Hip4NavSection | null {
-  const ch = getHip4Chapter(slug);
-  return ch?.section ?? null;
 }

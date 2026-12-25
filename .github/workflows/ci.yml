@@ -45,6 +45,11 @@ jobs:
       - name: Type check
         run: pnpm run typecheck
 
+      # The front's copy of the Perpetuals contract against the answers the back recorded
+      # (scripts/fixtures/perps): a drift between the two repos fails here, not on the page.
+      - name: Perpetuals contract
+        run: pnpm run check:perps-contract
+
       # src/lib/env.ts refuses to load without these two variables. They are
       # placeholders: the API address points at nothing, so the build never
       # reads the production backend and its result does not depend on it.

@@ -1,0 +1,153 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { Figure, Figures } from "@/components/socle/Figure";
+import { Legend } from "@/components/socle/Legend";
+import { Panel } from "@/components/socle/Panel";
+import { PanelSegment } from "@/components/socle/PanelSegment";
+import { TipFigure, TipLine, TipTitle } from "@/components/socle/RowTip";
+import { WarnIcon } from "@/components/socle/panel-icons";
+import { formatUtcDay } from "@/lib/formatters/dateFormatting";
+import { formatCount, formatUsdFigure } from "@/lib/formatters/numberFormatting";
+import type { Hip4ActivityDays, Hip4ActivityHistory, Hip4ActivityStep } from "@/services/hip4";
+import { useBlockPanel } from "../../../perpetuals/shared/useBlockPanel";
+import { hip4Door } from "../../shared/doors";
+import { Bars, type Mark } from "../../shared/Bars";
+import { dayWithYear, measureWords, MEASURES } from "../labels";
+import { daySlots, historyFacts, latestStep, measureOf, rangeSlots, type DaySlot, type Measure, type Range } from "../model";
+import type { Hip4HistoryRead } from "../read";
+
+const pick = (answer: Hip4ActivityHistory) => answer.days;
+const EXPECTED = ["hypedexer"] as const;
+const isEmpty = (data: Hip4ActivityDays) => data.points.length === 0;
+
+const RANGES: ReadonlyArray<{ value: Range; label: string }> = [
+  { value: "30d", label: "30d" },
+  { value: "90d", label: "90d" },
+  { value: "all", label: "All" },
+];
+
+/**
+ * The latest step inside the days shown, on one line: the two days side by side, in fills and in buy notional. The cause
+ * of a step is not read, and the line says so.
+ */
+function StepLine({ step }: { step: Hip4ActivityStep }) {
+  const day = formatUtcDay(step.at);
+  return (
+    <p data-step-line className="mb-3 flex gap-2 text-[12px] leading-[18px] text-text-secondary">
+      <span className="mt-[3px] shrink-0 text-warning">
+        <WarnIcon />
+      </span>
+      <span>
+        <b className="font-medium text-text-primary">{`Step on ${day}`}</b>
+        {" · fills "}
+        <b className="mono font-medium text-text-primary">{MEASURES[0].text(step.before.fills)}</b>
+        {" the day before, "}
+        <b className="mono font-medium text-text-primary">{MEASURES[0].text(step.on.fills)}</b>
+        {" that day · buy notional "}
+        <b className="mono font-medium text-text-primary">{formatUsdFigure(step.before.buyNotionalUsdc)}</b>
+        {", then "}
+        <b className="mono font-medium text-text-primary">{formatUsdFigure(step.on.buyNotionalUsdc)}</b>
+        {" · cause not read"}
+      </span>
+    </p>
+  );
+}
+
+/** What the tip of a day says: every measure of it, or that the series has no reading. */
+function dayTip({ at, point }: DaySlot) {
+  return (
+    <>
+      <TipTitle>{`${dayWithYear(at)}, UTC day`}</TipTitle>
+      {point ? (
+        <>
+          <TipLine>
+            <TipFigure label="Fills" value={formatCount(point.fills)} />
+            <TipFigure label="Users" value={formatCount(point.users)} />
+          </TipLine>
+          <TipLine>
+            <TipFigure label="Buy notional" value={formatUsdFigure(point.buyNotionalUsdc)} />
+            <TipFigure label="Fees" value={formatUsdFigure(point.feesUsdc)} />
+          </TipLine>
+        </>
+      ) : (
+        "No reading"
+      )}
+    </>
+  );
+}
+
+/**
+ * One measure per complete UTC day over 30 days, 90 days or the whole series (a switch reads nothing). A day the fills
+ * step up is marked with a dashed line, and the latest one shown is put in words above the chart.
+ */
+export function HistoryPanel({ read }: { read: Hip4HistoryRead }) {
+  const [measure, setMeasure] = useState<Measure>("fills");
+  const [range, setRange] = useState<Range>("90d");
+  const state = useBlockPanel(read, pick, { expected: EXPECTED, isEmpty });
+  const data = read.data?.days.data ?? null;
+  const all = useMemo(() => daySlots(data?.points ?? []), [data]);
+  const slots = useMemo(() => rangeSlots(all, range), [all, range]);
+  const facts = historyFacts(slots, measure);
+  const words = measureWords(measure);
+  const step = latestStep(data?.steps ?? [], slots);
+  const marks: Mark[] = slots.flatMap((slot, index) => ((data?.steps ?? []).some((entry) => entry.at === slot.at) ? [{ index, text: formatUtcDay(slot.at) }] : []));
+  const rangeText = range === "all" ? `all ${formatCount(slots.length)} days` : `${formatCount(slots.length)} days`;
+  const holes = slots.filter((slot) => slot.point === null).length;
+
+  return (
+    <Panel
+      id="hip4-activity-history"
+      title="Activity history"
+      suffix={data ? `per UTC day, ${rangeText}` : "per UTC day"}
+      controlWraps
+      control={
+        <span className="flex flex-wrap items-center gap-2">
+          <PanelSegment label="Measure of the history" options={MEASURES} value={measure} onChange={setMeasure} />
+          <PanelSegment label="Range of the history" options={RANGES} value={range} onChange={setRange} />
+        </span>
+      }
+      capture={{ filename: "hip4-activity-history", claim: facts ? `${words.head} on HIP-4: ${words.text(facts.last.value)} on ${formatUtcDay(facts.last.at)}, ${words.text(facts.average)} a day over ${formatCount(facts.days)} days.` : undefined }}
+      figures={
+        facts && (
+          <Figures>
+            <Figure label={`${words.head}, last full day`} value={words.text(facts.last.value)} sub={`${formatUtcDay(facts.last.at)}, UTC day`} />
+            {facts.total === null ? (
+              <Figure label="Average a day" size="sm" value={words.text(facts.average)} sub={`over ${formatCount(facts.days)} days`} />
+            ) : (
+              <Figure label={`${formatCount(facts.days)}-day total`} size="sm" value={words.text(facts.total)} sub="complete days" />
+            )}
+            <Figure label="Peak day" size="sm" value={words.text(facts.peak.value)} sub={`${formatUtcDay(facts.peak.at)}, UTC day`} />
+            {facts.total === null && <Figure label="Lowest day" size="sm" value={words.text(facts.lowest.value)} sub={`${formatUtcDay(facts.lowest.at)}, UTC day`} />}
+          </Figures>
+        )
+      }
+      legend={
+        <Legend
+          items={[
+            { label: words.head, tone: "hip3" },
+            ...(marks.length > 0 ? [{ label: "Dashed line: a day the fills step up" }] : []),
+            ...(holes > 0 ? [{ label: "Hatched: a day with no reading" }] : []),
+            { label: "Complete UTC days only" },
+          ]}
+        />
+      }
+      door={hip4Door("Overview")}
+      emptyLabel="No complete day yet"
+      skeleton="block"
+      reserveHeight={260}
+      {...state}
+    >
+      {step && <StepLine step={step} />}
+      <Bars
+        label={`${words.head} per UTC day over ${rangeText}`}
+        from="end"
+        bars={slots.map((slot) => ({ key: String(slot.at), value: slot.point ? measureOf(slot.point, measure) : null }))}
+        axisText={words.axis}
+        slotText={(index) => formatUtcDay(slots[index]?.at ?? 0)}
+        marks={marks}
+        tip={(index) => (slots[index] ? dayTip(slots[index]) : null)}
+      />
+    </Panel>
+  );
+}

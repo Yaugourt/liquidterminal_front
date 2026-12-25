@@ -1,0 +1,131 @@
+{
+ "scenario": "Same read: a row not linked to the index.",
+ "request": {
+  "method": "GET",
+  "path": "/projects/bozo",
+  "headers": {}
+ },
+ "clockMs": 1796646493000,
+ "response": {
+  "status": 200,
+  "headers": {
+   "etag": "W/\"projects-page-d8e20a8396f8de3d\"",
+   "cache-control": "no-cache",
+   "content-type": "application/json; charset=utf-8"
+  },
+  "body": {
+   "success": true,
+   "data": {
+    "asOf": {
+     "directoryAt": 1796646493000,
+     "indexAt": 1796646503000
+    },
+    "facts": {
+     "status": "ok",
+     "readAt": 1796646493000,
+     "source": [
+      "liquidterminal"
+     ],
+     "reasons": [],
+     "data": {
+      "row": {
+       "id": 4,
+       "slug": "bozo",
+       "title": "$BOZO",
+       "logo": "projects/logos/$BOZO.jpg",
+       "categories": [
+        "Community"
+       ],
+       "website": {
+        "url": "https://linktr.ee/bozo_onhl",
+        "host": "linktr.ee",
+        "secure": null
+       },
+       "links": {
+        "x": "https://x.com/Bozo_HL",
+        "discord": null,
+        "telegram": null
+       },
+       "ticker": null,
+       "addedDay": "2025-08-14",
+       "addedSameDay": 132,
+       "index": {
+        "state": "not_linked",
+        "hlTvl": null,
+        "change7d": null,
+        "change7dGap": null,
+        "fees24h": null,
+        "products": null
+       }
+      },
+      "sectionLinks": []
+     }
+    },
+    "index": {
+     "status": "ok",
+     "readAt": 1796646503000,
+     "source": [],
+     "reasons": [],
+     "data": {
+      "index": {
+       "state": "not_linked",
+       "hlTvl": null,
+       "change7d": null,
+       "change7dGap": null,
+       "fees24h": null,
+       "products": null
+      },
+      "rank": null,
+      "withTvl": 26,
+      "linked": 71,
+      "floorUsd": 1000
+     }
+    },
+    "neighbours": {
+     "status": "ok",
+     "readAt": 1796646493000,
+     "source": [
+      "liquidterminal"
+     ],
+     "reasons": [],
+     "data": {
+      "category": "Community",
+      "rows": [
+       {
+        "slug": "hl-global",
+        "title": "HL Global",
+        "logo": "projects/logos/hl-global-1793562262357-12b72b95.jpeg",
+        "addedDay": "2026-11-01"
+       },
+       {
+        "slug": "hyperliquid-ru",
+        "title": "Hyperliquid RU",
+        "logo": "projects/logos/hyperliquid-global-russian-speaking-community-1793562310606-43f10543.jpg",
+        "addedDay": "2026-11-01"
+       },
+       {
+        "slug": "rekt-gang",
+        "title": "Rekt Gang",
+        "logo": "projects/logos/rekt-gang-1793562335096-350beadd.jpeg",
+        "addedDay": "2026-11-01"
+       },
+       {
+        "slug": "catalyst-builders-dao-cbd",
+        "title": "Catalyst Builders DAO (CBD)",
+        "logo": "projects/logos/catalyst-builders-dao-cbd-22bea498.avif",
+        "addedDay": "2026-07-18"
+       },
+       {
+        "slug": "hype-global",
+        "title": "Hype Global",
+        "logo": "projects/logos/hype-global-00457688.jpg",
+        "addedDay": "2026-07-18"
+       }
+      ],
+      "total": 24
+     }
+    }
+   }
+  }
+ }
+}

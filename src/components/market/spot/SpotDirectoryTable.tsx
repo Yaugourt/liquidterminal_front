@@ -18,6 +18,13 @@ import type {
 } from "@/services/market/spot/hooks/useSpotDirectory";
 import { isBridged } from "@/services/market/spot/bridged";
 
+/**
+ * True when a row's market cap says something: not a bridged underlying (its
+ * supply mirrors the asset's whole supply elsewhere) and not the 0 the backend
+ * serves when the supply is only HIP-1's "no limit" placeholder.
+ */
+const hasMarketCap = (token: SpotToken) => !isBridged(token.name) && token.marketCap > 0;
+
 function buildColumns(format: NumberFormatType): Column<SpotToken>[] {
   return [
     {
@@ -38,7 +45,8 @@ function buildColumns(format: NumberFormatType): Column<SpotToken>[] {
           assetName={t.name}
           kind="spot"
           name={t.name}
-          sub={`${t.name}/${t.quote ?? "USDC"}${isBridged(t.name) ? " · bridged" : ""}`}
+          // A pair quoted in USDH (no longer issued) is written by its token name alone.
+          sub={`${t.name}${t.quote === "USDH" ? "" : `/${t.quote ?? "USDC"}`}${isBridged(t.name) ? " · bridged" : ""}`}
         />
       ),
     },
@@ -75,9 +83,9 @@ function buildColumns(format: NumberFormatType): Column<SpotToken>[] {
       sortable: true,
       // Price × circulating supply from the pair's own context, less the
       // bridge reserve on the token's HyperEVM system address (backend).
-      getSortValue: (t) => (isBridged(t.name) ? -1 : t.marketCap),
+      getSortValue: (t) => (hasMarketCap(t) ? t.marketCap : -1),
       className: "hidden sm:table-cell whitespace-nowrap",
-      accessor: (t) => (isBridged(t.name) ? "—" : compactUsd(t.marketCap)),
+      accessor: (t) => (hasMarketCap(t) ? compactUsd(t.marketCap) : "—"),
     },
     {
       key: "supply",
@@ -86,12 +94,15 @@ function buildColumns(format: NumberFormatType): Column<SpotToken>[] {
       sortable: true,
       getSortValue: (t) => t.supply,
       className: "hidden md:table-cell whitespace-nowrap",
+      // 0 is the backend's "not known" (a placeholder supply) or "all of it is a bridge reserve".
       accessor: (t) =>
-        formatMetricValue(t.supply, {
-          format: "US",
-          minimumFractionDigits: 2,
-          maximumFractionDigits: 2,
-        }),
+        t.supply > 0
+          ? formatMetricValue(t.supply, {
+              format: "US",
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2,
+            })
+          : "—",
     },
   ];
 }

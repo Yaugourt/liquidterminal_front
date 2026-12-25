@@ -13,7 +13,6 @@ import {
   Blocks,
   BookOpen,
   Search,
-  Settings2,
   Wallet,
   Radar,
   BookMarked,
@@ -22,13 +21,11 @@ import type { Mission, MissionCategory } from "./types";
 
 export const MISSION_CATEGORY_ORDER: readonly MissionCategory[] = [
   "discover",
-  "personalize",
   "engage",
 ];
 
 export const MISSION_CATEGORY_LABELS: Record<MissionCategory, string> = {
   discover: "Discover",
-  personalize: "Personalize",
   engage: "Engage",
 };
 
@@ -88,18 +85,6 @@ export const MISSIONS: readonly Mission[] = [
     category: "discover",
     requiresAuth: false,
     clientAction: "open-search",
-  },
-
-  // ---- Personalize: make the terminal yours ----
-  {
-    id: "customize-sidebar",
-    title: "Make it yours",
-    description: "Use Customize at the bottom of the sidebar to reorder or hide sections.",
-    href: "/dashboard",
-    icon: Settings2,
-    xpReward: 20,
-    category: "personalize",
-    requiresAuth: false,
   },
 
   // ---- Engage: log in and use the personal features ----

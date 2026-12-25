@@ -1,0 +1,67 @@
+"use client";
+
+import type { ViewMode } from "@/components/socle/view-mode";
+import { ViewModeProvider } from "@/components/socle/ViewMode";
+import { useValidatorsOverview } from "@/services/validators";
+import { useReadState } from "../../perpetuals/shared/read";
+import { nameText, PAGE } from "../shared/bits";
+import { ENOUGH_DAYS } from "../shared/days";
+import { countText, hypeWords, pctText, plural } from "../shared/format";
+import { DAYS_SOURCE, MIXED_SOURCE, panelOf } from "../shared/panel";
+import { ValidatorsShell, type PanelRowEntry } from "../shared/ValidatorsShell";
+import { OVERVIEW_FAQ } from "./faq";
+import { OverviewReport } from "./OverviewReport";
+import { ConcentrationPanel, GlancePanel, HistoryPanel, isNotStarted, KnownPanel, LargestPanel, OutsidePanel, QueuePanel } from "./panels";
+
+const WAIT = "Loading";
+
+function Content() {
+  const hook = useValidatorsOverview();
+  const read = useReadState(hook);
+  const d = read.data;
+  const first = d?.largest.data?.rows[0];
+  const third = d?.concentration.data?.thresholds.find((row) => row.over === "third");
+  const known = d?.known.data ?? null;
+  const queue = d?.queue.data ?? null;
+  const outside = d?.outside.data ?? null;
+  const history = d?.history.data ?? null;
+  const rows: PanelRowEntry[] = [
+    { variant: "full", panels: [{ block: "glance", title: "Staking at a glance", summary: WAIT, node: <GlancePanel {...panelOf(read, d?.glance)} /> }] },
+    { variant: "full", panels: [{ block: "largest", title: "Stake by validator", summary: first ? `Largest: ${nameText(first.validator)}, ${pctText(first.share)}` : WAIT, node: <LargestPanel {...panelOf(read, d?.largest)} /> }] },
+    {
+      variant: "halves",
+      panels: [
+        { block: "concentration", title: "Concentration", summary: third ? `${countText(third.validators)} validators over one third` : WAIT, node: <ConcentrationPanel {...panelOf(read, d?.concentration)} /> },
+        {
+          block: "known",
+          title: "The largest stakers",
+          summary: known ? `${pctText(known.shareOfActive)} of active stake` : WAIT,
+          node: <KnownPanel {...panelOf(read, d?.known)} />,
+          below: { block: "queue", title: "Waiting to leave staking", summary: queue ? hypeWords(queue.hype) : WAIT, node: <QueuePanel {...panelOf(read, d?.queue)} /> },
+        },
+      ],
+    },
+    {
+      variant: "full",
+      panels: [
+        {
+          block: "outside",
+          title: "Outside the active group",
+          summary: outside ? plural(outside.rows.length, "validator") : WAIT,
+          node: <OutsidePanel {...panelOf(read, d?.outside, d?.changes.data ? MIXED_SOURCE : undefined)} changes={d?.changes.data ?? null} history={history} notStarted={isNotStarted(d?.changes.reasons)} />,
+        },
+      ],
+    },
+    { variant: "full", panels: [{ block: "history", title: "Staked HYPE by day", isLine: history !== null && history.points.length < ENOUGH_DAYS, summary: history ? `Since the first reading kept` : WAIT, node: <HistoryPanel {...panelOf(read, d?.history, DAYS_SOURCE)} /> }] },
+  ];
+  return <ValidatorsShell read={read} notReady={hook.notReady} isOff={hook.isOff} href={PAGE.overview} subject="The staking overview" rows={rows} faq={OVERVIEW_FAQ} report={(data) => <OverviewReport data={data} onRetry={read.refetch} />} />;
+}
+
+/** The Overview tab of the Validators section, Screen and Report from one read. */
+export function OverviewPage({ initialView }: { initialView: ViewMode }) {
+  return (
+    <ViewModeProvider initial={initialView}>
+      <Content />
+    </ViewModeProvider>
+  );
+}

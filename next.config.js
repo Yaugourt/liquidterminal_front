@@ -4,6 +4,9 @@ const withBundleAnalyzer = require('@next/bundle-analyzer')({
     enabled: process.env.ANALYZE === 'true',
 });
 
+/** The chapters of the HIP-4 documentation whose old address, /hip4/<chapter>, is free for a permanent redirect. */
+const HIP4_MOVED_CHAPTERS = 'research|core|fees|reference|info-api|compare|bridge|overview|abi|events|reverts|mechanics|txexamples|storage';
+
 const nextConfig = {
     async redirects() {
         return [
@@ -21,14 +24,27 @@ const nextConfig = {
             // /ecosystem has no page of its own; it was the (404) canonical
             // target of the project directory for months, so keep a redirect.
             { source: '/ecosystem', destination: '/ecosystem/project', permanent: true },
-            { source: '/docs/hip4', destination: '/hip4/home', permanent: true },
-            { source: '/docs/hip4/:path*', destination: '/hip4/:path*', permanent: true },
+            // The HIP-4 documentation moved twice: /docs/hip4, then /hip4, now
+            // /hip4/docs. Each old address goes straight to the last one.
+            { source: '/docs/hip4', destination: '/hip4/docs', permanent: true },
+            { source: '/docs/hip4/home', destination: '/hip4/docs', permanent: true },
+            { source: '/docs/hip4/docs', destination: '/hip4/docs/sources', permanent: true },
+            { source: `/docs/hip4/:chapter(${HIP4_MOVED_CHAPTERS}|markets)`, destination: '/hip4/docs/:chapter', permanent: true },
+            { source: '/hip4/home', destination: '/hip4/docs', permanent: true },
+            { source: `/hip4/:chapter(${HIP4_MOVED_CHAPTERS})`, destination: '/hip4/docs/:chapter', permanent: true },
             // The wiki landing IS the introduction chapter now; keep the old
             // deep-link canonical by folding it back onto /wiki.
             { source: '/wiki/learn/introduction', destination: '/wiki', permanent: true },
             // /wiki/learn only ever existed as a path prefix (/wiki/learn/:chapter),
             // so the bare segment 404'd even though it reads like a real page.
             { source: '/wiki/learn', destination: '/wiki', permanent: true },
+            // USDH is no longer issued (2026-12-07): its swap page and its wiki sub-chapter are gone. Old links land on
+            // the stablecoins of the spot overview and on the renamed Stablecoins chapter.
+            { source: '/usdh', destination: '/market/spot', permanent: true },
+            { source: '/usdh/:path*', destination: '/market/spot', permanent: true },
+            { source: '/wiki/learn/stablecoins-usdh', destination: '/wiki/learn/stablecoins', permanent: true },
+            { source: '/wiki/learn/stablecoins-usdh/:sub', destination: '/wiki/learn/stablecoins/:sub', permanent: true },
+            { source: '/wiki/learn/stablecoins/usdh', destination: '/wiki/learn/stablecoins', permanent: true },
         ];
     },
     typescript: {

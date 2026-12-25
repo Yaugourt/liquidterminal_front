@@ -1,0 +1,20 @@
+import type { Metadata } from "next";
+import { StakersPage } from "@/components/sections/validators/stakers/StakersPage";
+import { parseViewMode } from "@/components/socle/view-mode";
+import { HL_SECTIONS, isPublic } from "@/lib/sidebar-config";
+
+const SECTION = HL_SECTIONS.find((section) => section.id === "validators");
+// While the section is `preview` in the registry the page answers a direct visit and tells crawlers to stay out.
+const indexable = SECTION !== undefined && isPublic(SECTION);
+
+export const metadata: Metadata = {
+  title: "HYPE stakers",
+  description: "What the largest HYPE stakers delegate and to which validators, the staking tiers, and how the stake is spread over every staker.",
+  robots: indexable ? { index: true, follow: true } : { index: false, follow: false },
+};
+
+/** The Stakers tab of the Validators section; `?view=` opens on the Report. */
+export default async function ValidatorsStakersRoute({ searchParams }: { searchParams: Promise<{ view?: string | string[] }> }) {
+  const { view } = await searchParams;
+  return <StakersPage initialView={parseViewMode(view)} />;
+}

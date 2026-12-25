@@ -1,0 +1,342 @@
+{
+  "scenario": "The spot poller copy holds no outcome context: the blocks are partial, contracts and collateral are null, the contracts sort is unavailable.",
+  "request": {
+    "method": "GET",
+    "path": "/hip4/overview",
+    "headers": {}
+  },
+  "clockMs": 1796633807000,
+  "response": {
+    "status": 200,
+    "headers": {
+      "etag": "W/\"hip4-overview-811cdb042de77992\"",
+      "cache-control": "no-cache",
+      "content-type": "application/json; charset=utf-8"
+    },
+    "body": {
+      "success": true,
+      "data": {
+        "asOf": {
+          "marketsAt": 1796633807000,
+          "contextsAt": null,
+          "templatesAt": 1796633807000
+        },
+        "glance": {
+          "status": "partial",
+          "readAt": 1796633807000,
+          "source": [
+            "hyperliquid"
+          ],
+          "reasons": [
+            "HIP4_CONTEXTS_NO_COPY"
+          ],
+          "data": {
+            "marketsOpen": {
+              "total": 206,
+              "questions": 36,
+              "isolated": 170
+            },
+            "outcomesOpen": 328,
+            "contracts24h": null,
+            "collateralUsdc": {
+              "value": null,
+              "method": "ours"
+            },
+            "closes": {
+              "h1": 16,
+              "h24": 66,
+              "d7": 179,
+              "later": 22,
+              "noKey": 4
+            },
+            "awaiting": 1,
+            "top10Share": null
+          }
+        },
+        "activity": {
+          "status": "unavailable",
+          "readAt": null,
+          "source": [],
+          "reasons": [
+            "HIP4_ACTIVITY_NOT_BUILT"
+          ],
+          "data": null
+        },
+        "moves": {
+          "status": "unavailable",
+          "readAt": null,
+          "source": [],
+          "reasons": [
+            "HIP4_MOVES_NOT_BUILT"
+          ],
+          "data": null
+        },
+        "mostTraded": {
+          "status": "unavailable",
+          "readAt": null,
+          "source": [],
+          "reasons": [
+            "HIP4_CONTEXTS_NO_COPY"
+          ],
+          "data": null
+        },
+        "byCategory": {
+          "status": "partial",
+          "readAt": 1796633807000,
+          "source": [
+            "hyperliquid"
+          ],
+          "reasons": [
+            "HIP4_CONTEXTS_NO_COPY"
+          ],
+          "data": {
+            "rows": [
+              {
+                "category": "economy",
+                "marketsOpen": 1,
+                "outcomesOpen": 4,
+                "contracts24h": null,
+                "shareOfContracts": null
+              },
+              {
+                "category": "price",
+                "marketsOpen": 157,
+                "outcomesOpen": 157,
+                "contracts24h": null,
+                "shareOfContracts": null
+              },
+              {
+                "category": "recurring",
+                "marketsOpen": 5,
+                "outcomesOpen": 8,
+                "contracts24h": null,
+                "shareOfContracts": null
+              },
+              {
+                "category": "sports",
+                "marketsOpen": 43,
+                "outcomesOpen": 159,
+                "contracts24h": null,
+                "shareOfContracts": null
+              }
+            ]
+          }
+        },
+        "byDeployer": {
+          "status": "partial",
+          "readAt": 1796633807000,
+          "source": [
+            "hyperliquid"
+          ],
+          "reasons": [
+            "HIP4_CONTEXTS_NO_COPY"
+          ],
+          "data": {
+            "rows": [
+              {
+                "deployer": "fox",
+                "inRegistry": true,
+                "marketsOpen": 14,
+                "outcomesOpen": 14,
+                "contracts24h": null,
+                "shareOfContracts": null,
+                "feeScale": {
+                  "min": null,
+                  "max": null,
+                  "atOne": 0,
+                  "absent": 14
+                }
+              },
+              {
+                "deployer": "out",
+                "inRegistry": true,
+                "marketsOpen": 80,
+                "outcomesOpen": 199,
+                "contracts24h": null,
+                "shareOfContracts": null,
+                "feeScale": {
+                  "min": 1,
+                  "max": 1,
+                  "atOne": 196,
+                  "absent": 3
+                }
+              },
+              {
+                "deployer": "protocol",
+                "inRegistry": false,
+                "marketsOpen": 5,
+                "outcomesOpen": 8,
+                "contracts24h": null,
+                "shareOfContracts": null,
+                "feeScale": {
+                  "min": null,
+                  "max": null,
+                  "atOne": 0,
+                  "absent": 8
+                }
+              },
+              {
+                "deployer": "skew",
+                "inRegistry": true,
+                "marketsOpen": 107,
+                "outcomesOpen": 107,
+                "contracts24h": null,
+                "shareOfContracts": null,
+                "feeScale": {
+                  "min": 1,
+                  "max": 1,
+                  "atOne": 107,
+                  "absent": 0
+                }
+              },
+              {
+                "deployer": "txyz",
+                "inRegistry": true,
+                "marketsOpen": 0,
+                "outcomesOpen": 0,
+                "contracts24h": null,
+                "shareOfContracts": null,
+                "feeScale": null
+              }
+            ]
+          }
+        },
+        "closingSoon": {
+          "status": "partial",
+          "readAt": 1796633807000,
+          "source": [
+            "hyperliquid"
+          ],
+          "reasons": [
+            "HIP4_CONTEXTS_NO_COPY"
+          ],
+          "data": {
+            "rows": [
+              {
+                "kind": "outcome",
+                "id": 62150,
+                "title": "BTC above 47,900 at Dec 7, 9:00 AM UTC?",
+                "category": "price",
+                "deployer": "fox",
+                "outcomeCount": 1,
+                "contracts24h": null,
+                "collateralUsdc": null,
+                "closesAt": 1796634000000,
+                "closesKey": "time",
+                "feeScale": null,
+                "status": "live"
+              },
+              {
+                "kind": "outcome",
+                "id": 62151,
+                "title": "xyz:ANT above 122.5 at Dec 7, 9:00 AM UTC?",
+                "category": "price",
+                "deployer": "fox",
+                "outcomeCount": 1,
+                "contracts24h": null,
+                "collateralUsdc": null,
+                "closesAt": 1796634000000,
+                "closesKey": "time",
+                "feeScale": null,
+                "status": "live"
+              },
+              {
+                "kind": "outcome",
+                "id": 62152,
+                "title": "xyz:CL above 84 at Dec 7, 9:00 AM UTC?",
+                "category": "price",
+                "deployer": "fox",
+                "outcomeCount": 1,
+                "contracts24h": null,
+                "collateralUsdc": null,
+                "closesAt": 1796634000000,
+                "closesKey": "time",
+                "feeScale": null,
+                "status": "live"
+              },
+              {
+                "kind": "outcome",
+                "id": 62234,
+                "title": "BTC above 48,111 at Dec 7, 9:00 AM UTC?",
+                "category": "price",
+                "deployer": "skew",
+                "outcomeCount": 1,
+                "contracts24h": null,
+                "collateralUsdc": null,
+                "closesAt": 1796634000000,
+                "closesKey": "time",
+                "feeScale": 1,
+                "status": "live"
+              },
+              {
+                "kind": "outcome",
+                "id": 62235,
+                "title": "BTC from 48,000 to 49,000 at Dec 7, 9:00 AM UTC",
+                "category": "price",
+                "deployer": "skew",
+                "outcomeCount": 1,
+                "contracts24h": null,
+                "collateralUsdc": null,
+                "closesAt": 1796634000000,
+                "closesKey": "time",
+                "feeScale": 1,
+                "status": "live"
+              },
+              {
+                "kind": "outcome",
+                "id": 62240,
+                "title": "BTC from 49,000 to 50,000 at Dec 7, 9:00 AM UTC",
+                "category": "price",
+                "deployer": "skew",
+                "outcomeCount": 1,
+                "contracts24h": null,
+                "collateralUsdc": null,
+                "closesAt": 1796634000000,
+                "closesKey": "time",
+                "feeScale": 1,
+                "status": "live"
+              },
+              {
+                "kind": "outcome",
+                "id": 62241,
+                "title": "BTC from 47,000 to 48,000 at Dec 7, 9:00 AM UTC",
+                "category": "price",
+                "deployer": "skew",
+                "outcomeCount": 1,
+                "contracts24h": null,
+                "collateralUsdc": null,
+                "closesAt": 1796634000000,
+                "closesKey": "time",
+                "feeScale": 1,
+                "status": "live"
+              },
+              {
+                "kind": "outcome",
+                "id": 62278,
+                "title": "BTC above 48,350 at Dec 7, 9:00 AM UTC?",
+                "category": "price",
+                "deployer": "fox",
+                "outcomeCount": 1,
+                "contracts24h": null,
+                "collateralUsdc": null,
+                "closesAt": 1796634000000,
+                "closesKey": "time",
+                "feeScale": null,
+                "status": "live"
+              }
+            ]
+          }
+        },
+        "latestSettled": {
+          "status": "unavailable",
+          "readAt": null,
+          "source": [],
+          "reasons": [
+            "HIP4_LATEST_SETTLED_NOT_BUILT"
+          ],
+          "data": null
+        }
+      }
+    }
+  }
+}

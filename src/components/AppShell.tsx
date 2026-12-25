@@ -1,21 +1,24 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { Header } from "@/components/Header";
+import { useState, useEffect, useRef, useCallback } from "react";
+import { usePathname } from "next/navigation";
 import { Sidebar } from "@/components/Sidebar";
 import { ExplorerSearchBar } from "@/components/explorer/ExplorerSearchBar";
-import { SidebarToggle, DonatePrompt } from "@/components/common";
+import { DonatePrompt } from "@/components/common";
+import { SectionBand } from "@/components/socle/SectionBand";
+import { TopBar } from "@/components/socle/TopBar";
 import { HlNamesPrompt } from "@/components/names/HlNamesPrompt";
 import { useWindowSize } from "@/hooks/use-window-size";
 import { useSidebarUi } from "@/store/use-sidebar-ui";
-// Direct paths (not the barrels): the barrels also re-export the lazy-loaded
-// tour / widget, which would pull them back into the shell.
+import { isFlushPath } from "@/lib/sidebar-config";
+// Direct path (not the barrel): the barrel also re-exports the lazy-loaded
+// tour, which would pull it back into the shell. The missions pill lives in the top bar.
 import { OnboardingGate } from "@/components/onboarding/OnboardingGate";
-import { MissionsGate } from "@/components/missions/MissionsGate";
+import { SectionTutorialHost } from "@/components/socle/tutorial/SectionTutorialHost";
 import { cn } from "@/lib/utils";
 
 /**
- * Interactive frame of the app routes (sidebar, header, mobile menu). The
+ * Interactive frame of the app routes (sidebar, top bar, tab bar, mobile menu). The
  * `(app)` layout is a server component that renders it; static parts come in
  * already rendered through `footer` and `children`.
  */
@@ -34,47 +37,71 @@ export function AppShell({ children, footer }: { children: React.ReactNode; foot
         return () => clearTimeout(t);
     }, []);
 
+    // The drawer only exists on a phone: growing past it closes it.
     useEffect(() => {
-        if (width && width >= 1024) {
+        if (width && width >= 761) {
             setIsSidebarOpen(false);
         }
     }, [width]);
 
-    // Content offset follows the sidebar width (56px rail / 232px panel).
-    // Gated on hasMounted so SSR markup matches the first client render.
+    // Closing the drawer hands the focus back to the button that opened it. The
+    // page behind the drawer is inert until it closes, so the focus moves once
+    // the drawer is gone from the render, not in the same event.
+    const burgerRef = useRef<HTMLButtonElement>(null);
+    const restoreFocus = useRef(false);
+    const closeDrawer = useCallback(() => {
+        restoreFocus.current = true;
+        setIsSidebarOpen(false);
+    }, []);
+    useEffect(() => {
+        if (isSidebarOpen || !restoreFocus.current) return;
+        restoreFocus.current = false;
+        burgerRef.current?.focus();
+    }, [isSidebarOpen]);
+
+    // Content offset follows the menu width (64px rail / 240px panel); `data-rail`
+    // also drives the menu's own `rail:` styles. Gated on hasMounted so SSR
+    // markup matches the first client render.
     const isCollapsed = hasMounted && collapsed;
+    // A rebuilt (v2) page lays its own rows out, edge to edge; the others keep the shell's padding.
+    const flush = isFlushPath(usePathname());
 
     return (
-        <div className="min-h-screen bg-base text-text-primary font-inter">
-            {/* Mobile menu button: centred on the header row (py-2.5, 36px
-                controls) and clear of the network pill, which it used to touch. */}
-            <div className="fixed top-2.5 left-2 z-50 lg:hidden">
-                <SidebarToggle onClick={() => setIsSidebarOpen(!isSidebarOpen)} />
-            </div>
+        <div data-rail={isCollapsed} className="min-h-screen bg-base text-text-primary font-inter print:bg-transparent">
+            {/* First focusable element of the page: jumps over the menu to the content. */}
+            <a
+                href="#main"
+                className="absolute -top-[60px] left-3 z-[100] rounded-control bg-primary-btn px-3 py-2 font-semibold text-primary-btn-fg focus:top-3 print:hidden"
+            >
+                Skip to content
+            </a>
 
-            <Sidebar isOpen={isSidebarOpen} setIsOpen={setIsSidebarOpen} />
+            <Sidebar isOpen={isSidebarOpen} onClose={closeDrawer} />
 
-            <div className={cn(
+            {/* While the drawer is open the page behind it is out of reach of the keyboard. */}
+            <div inert={isSidebarOpen} className={cn(
                 "relative z-10 transition-[padding] duration-200 ease-out",
                 !animReady && "sidebar-no-anim",
-                isCollapsed ? "lg:pl-14" : "lg:pl-[232px]"
+                "pl-16 max-[760px]:pl-0 full:pl-60 print:!pl-0"
             )}>
-                <Header />
+                <TopBar burgerRef={burgerRef} onOpenMenu={() => setIsSidebarOpen(true)} menuOpen={isSidebarOpen} />
+                {/* Tab bar of the pages not yet rebuilt; it stays in view under the top bar. */}
+                <SectionBand />
 
                 {/* Mobile SearchBar */}
-                <div className="p-2 lg:hidden">
+                <div className="p-2 lg:hidden print:hidden">
                     <ExplorerSearchBar placeholder="Search..." />
                 </div>
 
-                <main className="px-6 py-8 space-y-8 max-w-[1600px] mx-auto overflow-x-clip">
+                <main id="main" tabIndex={-1} className={cn("max-w-[1600px] mx-auto overflow-x-clip outline-none print:p-0", flush ? "p-0" : "px-6 py-8 space-y-8")}>
                     {children}
                 </main>
 
-                {footer}
+                <div className="print:hidden">{footer}</div>
             </div>
 
             <OnboardingGate />
-            <MissionsGate />
+            <SectionTutorialHost />
             {/* The Cmd+K palette is mounted once in the root layout. */}
             <DonatePrompt />
             <HlNamesPrompt />

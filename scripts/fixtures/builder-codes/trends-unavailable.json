@@ -1,0 +1,22 @@
+{
+  "scenario": "Neither the table nor the totals could be read: 503 with Retry-After.",
+  "request": {
+    "method": "GET",
+    "path": "/builder-codes/trends?range=30d",
+    "headers": {}
+  },
+  "clockMs": 1797760800000,
+  "response": {
+    "status": 503,
+    "headers": {
+      "etag": "W/\"66-hBJszBlKFeyHHgMvvFYPtGhyInA\"",
+      "content-type": "application/json; charset=utf-8",
+      "retry-after": "5"
+    },
+    "body": {
+      "success": false,
+      "error": "Builder trends not available yet",
+      "code": "BUILDER_CODES_TRENDS_UNAVAILABLE"
+    }
+  }
+}

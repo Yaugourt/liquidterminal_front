@@ -1,0 +1,1655 @@
+{
+ "scenario": "Same read, sorted by import day, page 2 of 50.",
+ "request": {
+  "method": "GET",
+  "path": "/projects/directory?sort=added&page=2",
+  "headers": {}
+ },
+ "clockMs": 1796646493000,
+ "response": {
+  "status": 200,
+  "headers": {
+   "etag": "W/\"projects-directory-b398c69578efd9ee\"",
+   "cache-control": "no-cache",
+   "content-type": "application/json; charset=utf-8"
+  },
+  "body": {
+   "success": true,
+   "data": {
+    "asOf": {
+     "directoryAt": 1796646493000,
+     "indexAt": 1796646503000
+    },
+    "list": {
+     "status": "ok",
+     "readAt": 1796646493000,
+     "source": [
+      "liquidterminal"
+     ],
+     "reasons": [],
+     "data": {
+      "rows": [
+       {
+        "id": 398,
+        "slug": "hyperalpha",
+        "title": "Hyperalpha",
+        "logo": "projects/logos/hyperalpha-1793562264477-6029b4ab.jpg",
+        "categories": [
+         "Tools"
+        ],
+        "website": {
+         "url": "https://app.hyperalpha.org/",
+         "host": "app.hyperalpha.org",
+         "secure": null
+        },
+        "links": {
+         "x": "https://x.com/HyperAlphaOrg",
+         "discord": null,
+         "telegram": "https://t.me/hyperalphaorg"
+        },
+        "ticker": null,
+        "addedDay": "2026-11-01",
+        "addedSameDay": 119,
+        "index": {
+         "state": "not_linked",
+         "hlTvl": null,
+         "change7d": null,
+         "change7dGap": null,
+         "fees24h": null,
+         "products": null
+        }
+       },
+       {
+        "id": 400,
+        "slug": "hypergrok",
+        "title": "HyperGrok",
+        "logo": "projects/logos/hypergrok-1793562306761-d9d17d84.jpeg",
+        "categories": [
+         "AI"
+        ],
+        "website": {
+         "url": "https://github.com/galleonlabs/hypergrok-trading-desk",
+         "host": "github.com",
+         "secure": null
+        },
+        "links": {
+         "x": "https://x.com/andrewwilkinson",
+         "discord": null,
+         "telegram": null
+        },
+        "ticker": null,
+        "addedDay": "2026-11-01",
+        "addedSameDay": 119,
+        "index": {
+         "state": "not_linked",
+         "hlTvl": null,
+         "change7d": null,
+         "change7dGap": null,
+         "fees24h": null,
+         "products": null
+        }
+       },
+       {
+        "id": 401,
+        "slug": "hyperhelm",
+        "title": "Hyperhelm",
+        "logo": "projects/logos/hyperhelm-1793562307218-1d07154a.jpg",
+        "categories": [
+         "Tools"
+        ],
+        "website": {
+         "url": "https://hyperhelm.xyz/",
+         "host": "hyperhelm.xyz",
+         "secure": null
+        },
+        "links": {
+         "x": "https://x.com/Hyperhelm",
+         "discord": null,
+         "telegram": null
+        },
+        "ticker": null,
+        "addedDay": "2026-11-01",
+        "addedSameDay": 119,
+        "index": {
+         "state": "not_linked",
+         "hlTvl": null,
+         "change7d": null,
+         "change7dGap": null,
+         "fees24h": null,
+         "products": null
+        }
+       },
+       {
+        "id": 402,
+        "slug": "hyperion-defi",
+        "title": "Hyperion DeFi",
+        "logo": "projects/logos/hyperion-defi-1793562307671-a00e66cf.jpeg",
+        "categories": [
+         "Institutions"
+        ],
+        "website": {
+         "url": "https://hyperiondefi.com/",
+         "host": "hyperiondefi.com",
+         "secure": null
+        },
+        "links": {
+         "x": "https://x.com/hyperiondefi",
+         "discord": null,
+         "telegram": null
+        },
+        "ticker": null,
+        "addedDay": "2026-11-01",
+        "addedSameDay": 119,
+        "index": {
+         "state": "not_linked",
+         "hlTvl": null,
+         "change7d": null,
+         "change7dGap": null,
+         "fees24h": null,
+         "products": null
+        }
+       },
+       {
+        "id": 403,
+        "slug": "hyperlink",
+        "title": "HyperLink",
+        "logo": "projects/logos/hyperlink-1793562308111-72230eb8.jpg",
+        "categories": [
+         "Infrastructure"
+        ],
+        "website": {
+         "url": "https://hyperlink.xyz/",
+         "host": "hyperlink.xyz",
+         "secure": null
+        },
+        "links": {
+         "x": "https://x.com/hyperlink_xyz",
+         "discord": null,
+         "telegram": null
+        },
+        "ticker": null,
+        "addedDay": "2026-11-01",
+        "addedSameDay": 119,
+        "index": {
+         "state": "not_linked",
+         "hlTvl": null,
+         "change7d": null,
+         "change7dGap": null,
+         "fees24h": null,
+         "products": null
+        }
+       },
+       {
+        "id": 404,
+        "slug": "hyperliquid-labs",
+        "title": "Hyperliquid Labs",
+        "logo": "projects/logos/hyperliquid-labs-1793562308571-d24ec2d4.jpeg",
+        "categories": [
+         "Institutions"
+        ],
+        "website": {
+         "url": "https://hyperliquid.xyz/",
+         "host": "hyperliquid.xyz",
+         "secure": null
+        },
+        "links": {
+         "x": "https://x.com/hyperliquidx",
+         "discord": null,
+         "telegram": null
+        },
+        "ticker": "HYPE",
+        "addedDay": "2026-11-01",
+        "addedSameDay": 119,
+        "index": {
+         "state": "not_linked",
+         "hlTvl": null,
+         "change7d": null,
+         "change7dGap": null,
+         "fees24h": null,
+         "products": null
+        }
+       },
+       {
+        "id": 405,
+        "slug": "hyperliquid-policy-center",
+        "title": "Hyperliquid Policy Center",
+        "logo": "projects/logos/hyperliquid-policy-center-1793562309049-94febcce.jpeg",
+        "categories": [
+         "Institutions"
+        ],
+        "website": {
+         "url": "https://hyperliquidpolicy.org/",
+         "host": "hyperliquidpolicy.org",
+         "secure": null
+        },
+        "links": {
+         "x": "https://x.com/hyperliquidpc",
+         "discord": null,
+         "telegram": null
+        },
+        "ticker": null,
+        "addedDay": "2026-11-01",
+        "addedSameDay": 119,
+        "index": {
+         "state": "not_linked",
+         "hlTvl": null,
+         "change7d": null,
+         "change7dGap": null,
+         "fees24h": null,
+         "products": null
+        }
+       },
+       {
+        "id": 406,
+        "slug": "hyperliquid-ru",
+        "title": "Hyperliquid RU",
+        "logo": "projects/logos/hyperliquid-global-russian-speaking-community-1793562310606-43f10543.jpg",
+        "categories": [
+         "Community"
+        ],
+        "website": null,
+        "links": {
+         "x": null,
+         "discord": null,
+         "telegram": "https://t.me/Hyperliquid_ru_news"
+        },
+        "ticker": null,
+        "addedDay": "2026-11-01",
+        "addedSameDay": 119,
+        "index": {
+         "state": "not_linked",
+         "hlTvl": null,
+         "change7d": null,
+         "change7dGap": null,
+         "fees24h": null,
+         "products": null
+        }
+       },
+       {
+        "id": 407,
+        "slug": "hyperliquid-strategies",
+        "title": "Hyperliquid Strategies",
+        "logo": "projects/logos/hyperliquid-strategies-1793562311066-59d3f126.jpeg",
+        "categories": [
+         "Institutions"
+        ],
+        "website": {
+         "url": "https://www.hypestrat.xyz/",
+         "host": "hypestrat.xyz",
+         "secure": null
+        },
+        "links": {
+         "x": "https://x.com/hypestrat",
+         "discord": null,
+         "telegram": null
+        },
+        "ticker": null,
+        "addedDay": "2026-11-01",
+        "addedSameDay": 119,
+        "index": {
+         "state": "not_linked",
+         "hlTvl": null,
+         "change7d": null,
+         "change7dGap": null,
+         "fees24h": null,
+         "products": null
+        }
+       },
+       {
+        "id": 408,
+        "slug": "hyperlynx",
+        "title": "Hyperlynx",
+        "logo": "projects/logos/hyperlynx-1793562311612-4a6a712c.jpg",
+        "categories": [
+         "DeFi"
+        ],
+        "website": {
+         "url": "https://hyperlynx.fi/",
+         "host": "hyperlynx.fi",
+         "secure": null
+        },
+        "links": {
+         "x": "https://x.com/HyperlynxFi",
+         "discord": null,
+         "telegram": "https://t.me/hyperlynxchat"
+        },
+        "ticker": null,
+        "addedDay": "2026-11-01",
+        "addedSameDay": 119,
+        "index": {
+         "state": "not_linked",
+         "hlTvl": null,
+         "change7d": null,
+         "change7dGap": null,
+         "fees24h": null,
+         "products": null
+        }
+       },
+       {
+        "id": 409,
+        "slug": "hypermeat",
+        "title": "HyperMeat",
+        "logo": "projects/logos/hypermeat-1793562312107-beafd3f5.jpeg",
+        "categories": [
+         "Content Creation"
+        ],
+        "website": {
+         "url": "https://www.youtube.com/@HyperMeatHYPE",
+         "host": "youtube.com",
+         "secure": null
+        },
+        "links": {
+         "x": "https://x.com/B33Fbanks",
+         "discord": null,
+         "telegram": null
+        },
+        "ticker": null,
+        "addedDay": "2026-11-01",
+        "addedSameDay": 119,
+        "index": {
+         "state": "not_linked",
+         "hlTvl": null,
+         "change7d": null,
+         "change7dGap": null,
+         "fees24h": null,
+         "products": null
+        }
+       },
+       {
+        "id": 410,
+        "slug": "hypernova",
+        "title": "Hypernova",
+        "logo": "projects/logos/hypernova-1793562312549-f933d015.jpeg",
+        "categories": [
+         "DeFi"
+        ],
+        "website": {
+         "url": "https://hypernova.xyz/",
+         "host": "hypernova.xyz",
+         "secure": null
+        },
+        "links": {
+         "x": "https://x.com/hypernovax",
+         "discord": null,
+         "telegram": null
+        },
+        "ticker": null,
+        "addedDay": "2026-11-01",
+        "addedSameDay": 119,
+        "index": {
+         "state": "not_linked",
+         "hlTvl": null,
+         "change7d": null,
+         "change7dGap": null,
+         "fees24h": null,
+         "products": null
+        }
+       },
+       {
+        "id": 411,
+        "slug": "hyperstats-org",
+        "title": "Hyperstats.org",
+        "logo": "projects/logos/hyperstats-org-1793562313071-f3b89927.jpg",
+        "categories": [
+         "Data Analytics"
+        ],
+        "website": {
+         "url": "https://hyperstats.org/",
+         "host": "hyperstats.org",
+         "secure": null
+        },
+        "links": {
+         "x": "https://x.com/hyperstats_org",
+         "discord": null,
+         "telegram": "https://t.me/hyperstats"
+        },
+        "ticker": null,
+        "addedDay": "2026-11-01",
+        "addedSameDay": 119,
+        "index": {
+         "state": "not_linked",
+         "hlTvl": null,
+         "change7d": null,
+         "change7dGap": null,
+         "fees24h": null,
+         "products": null
+        }
+       },
+       {
+        "id": 412,
+        "slug": "hyperstrategy",
+        "title": "HyperStrategy",
+        "logo": "projects/logos/hyperstrategy-1793562313874-49fcac59.jpg",
+        "categories": [
+         "DeFi"
+        ],
+        "website": {
+         "url": "https://hyperstrategy.com/",
+         "host": "hyperstrategy.com",
+         "secure": null
+        },
+        "links": {
+         "x": "https://x.com/Hyper_Strategy",
+         "discord": null,
+         "telegram": "https://t.me/Hyper_Strategy"
+        },
+        "ticker": "HSTR",
+        "addedDay": "2026-11-01",
+        "addedSameDay": 119,
+        "index": {
+         "state": "not_linked",
+         "hlTvl": null,
+         "change7d": null,
+         "change7dGap": null,
+         "fees24h": null,
+         "products": null
+        }
+       },
+       {
+        "id": 414,
+        "slug": "hypurr-nfts",
+        "title": "Hypurr (NFTs)",
+        "logo": "projects/logos/hypurr-nfts-1793562314977-a3ea80f6.jpeg",
+        "categories": [
+         "NFT"
+        ],
+        "website": {
+         "url": "https://opensea.io/collection/hypurr-hyperevm",
+         "host": "opensea.io",
+         "secure": null
+        },
+        "links": {
+         "x": "https://x.com/hypurr",
+         "discord": null,
+         "telegram": null
+        },
+        "ticker": null,
+        "addedDay": "2026-11-01",
+        "addedSameDay": 119,
+        "index": {
+         "state": "not_linked",
+         "hlTvl": null,
+         "change7d": null,
+         "change7dGap": null,
+         "fees24h": null,
+         "products": null
+        }
+       },
+       {
+        "id": 416,
+        "slug": "hypurr-world",
+        "title": "Hypurr World",
+        "logo": "projects/logos/hypurr-world-1793562315897-d9dbc116.jpg",
+        "categories": [
+         "Gaming"
+        ],
+        "website": {
+         "url": "https://www.hypurrworld.xyz/",
+         "host": "hypurrworld.xyz",
+         "secure": null
+        },
+        "links": {
+         "x": "https://x.com/hypurrworld",
+         "discord": null,
+         "telegram": "https://t.me/hypurr_world_portal"
+        },
+        "ticker": null,
+        "addedDay": "2026-11-01",
+        "addedSameDay": 119,
+        "index": {
+         "state": "not_linked",
+         "hlTvl": null,
+         "change7d": null,
+         "change7dGap": null,
+         "fees24h": null,
+         "products": null
+        }
+       },
+       {
+        "id": 413,
+        "slug": "hypurrcorea",
+        "title": "HypurrCorea",
+        "logo": "projects/logos/hypurrcorea-1793562314363-9611afe1.jpeg",
+        "categories": [
+         "Infrastructure"
+        ],
+        "website": {
+         "url": "https://www.hypurrcorea.com/",
+         "host": "hypurrcorea.com",
+         "secure": null
+        },
+        "links": {
+         "x": "https://x.com/hypurrcorea",
+         "discord": null,
+         "telegram": null
+        },
+        "ticker": null,
+        "addedDay": "2026-11-01",
+        "addedSameDay": 119,
+        "index": {
+         "state": "not_linked",
+         "hlTvl": null,
+         "change7d": null,
+         "change7dGap": null,
+         "fees24h": null,
+         "products": null
+        }
+       },
+       {
+        "id": 415,
+        "slug": "hypurrquant",
+        "title": "HypurrQuant",
+        "logo": "projects/logos/hypurrquant-1793562315438-4d1ccf07.jpg",
+        "categories": [
+         "DeFi"
+        ],
+        "website": {
+         "url": "https://app.hypurrquant.com/",
+         "host": "app.hypurrquant.com",
+         "secure": null
+        },
+        "links": {
+         "x": "https://x.com/hypurrquant",
+         "discord": null,
+         "telegram": "https://t.me/@hypurrquant_official"
+        },
+        "ticker": null,
+        "addedDay": "2026-11-01",
+        "addedSameDay": 119,
+        "index": {
+         "state": "not_linked",
+         "hlTvl": null,
+         "change7d": null,
+         "change7dGap": null,
+         "fees24h": null,
+         "products": null
+        }
+       },
+       {
+        "id": 417,
+        "slug": "infinex",
+        "title": "Infinex",
+        "logo": "projects/logos/infinex-1793562316514-02358129.png",
+        "categories": [
+         "Mobile Apps"
+        ],
+        "website": {
+         "url": "https://infinex.xyz/",
+         "host": "infinex.xyz",
+         "secure": null
+        },
+        "links": {
+         "x": "https://x.com/infinex",
+         "discord": null,
+         "telegram": null
+        },
+        "ticker": "INX",
+        "addedDay": "2026-11-01",
+        "addedSameDay": 119,
+        "index": {
+         "state": "not_linked",
+         "hlTvl": null,
+         "change7d": null,
+         "change7dGap": null,
+         "fees24h": null,
+         "products": null
+        }
+       },
+       {
+        "id": 418,
+        "slug": "infinite-field",
+        "title": "Infinite Field",
+        "logo": "projects/logos/infinite-field-1793562316989-ea24e6ba.png",
+        "categories": [
+         "Institutions"
+        ],
+        "website": {
+         "url": "https://www.infinitefield.xyz/",
+         "host": "infinitefield.xyz",
+         "secure": null
+        },
+        "links": {
+         "x": null,
+         "discord": null,
+         "telegram": null
+        },
+        "ticker": null,
+        "addedDay": "2026-11-01",
+        "addedSameDay": 119,
+        "index": {
+         "state": "not_linked",
+         "hlTvl": null,
+         "change7d": null,
+         "change7dGap": null,
+         "fees24h": null,
+         "products": null
+        }
+       },
+       {
+        "id": 419,
+        "slug": "intercontinental-exchange-ice",
+        "title": "Intercontinental Exchange (ICE)",
+        "logo": "projects/logos/intercontinental-exchange-ice-1793562317526-f6d01e3a.jpeg",
+        "categories": [
+         "Institutions"
+        ],
+        "website": {
+         "url": "https://www.ice.com/",
+         "host": "ice.com",
+         "secure": null
+        },
+        "links": {
+         "x": "https://x.com/ice_markets",
+         "discord": null,
+         "telegram": null
+        },
+        "ticker": null,
+        "addedDay": "2026-11-01",
+        "addedSameDay": 119,
+        "index": {
+         "state": "not_linked",
+         "hlTvl": null,
+         "change7d": null,
+         "change7dGap": null,
+         "fees24h": null,
+         "products": null
+        }
+       },
+       {
+        "id": 420,
+        "slug": "keel",
+        "title": "Keel",
+        "logo": "projects/logos/keel-1793562318152-7102a6de.png",
+        "categories": [
+         "Tools"
+        ],
+        "website": {
+         "url": "https://usekeel.io/",
+         "host": "usekeel.io",
+         "secure": null
+        },
+        "links": {
+         "x": "https://x.com/usekeelio",
+         "discord": null,
+         "telegram": null
+        },
+        "ticker": null,
+        "addedDay": "2026-11-01",
+        "addedSameDay": 119,
+        "index": {
+         "state": "not_linked",
+         "hlTvl": null,
+         "change7d": null,
+         "change7dGap": null,
+         "fees24h": null,
+         "products": null
+        }
+       },
+       {
+        "id": 421,
+        "slug": "komainu",
+        "title": "Komainu",
+        "logo": "projects/logos/komainu-1793562318614-96e544d3.jpeg",
+        "categories": [
+         "Institutions"
+        ],
+        "website": {
+         "url": "https://www.komainu.com/",
+         "host": "komainu.com",
+         "secure": null
+        },
+        "links": {
+         "x": "https://x.com/komainu",
+         "discord": null,
+         "telegram": null
+        },
+        "ticker": null,
+        "addedDay": "2026-11-01",
+        "addedSameDay": 119,
+        "index": {
+         "state": "not_linked",
+         "hlTvl": null,
+         "change7d": null,
+         "change7dGap": null,
+         "fees24h": null,
+         "products": null
+        }
+       },
+       {
+        "id": 422,
+        "slug": "korban",
+        "title": "Korban",
+        "logo": "projects/logos/korban-1793562319097-858b1488.jpg",
+        "categories": [
+         "Mobile Apps"
+        ],
+        "website": {
+         "url": "https://korban.app/",
+         "host": "korban.app",
+         "secure": null
+        },
+        "links": {
+         "x": "https://x.com/korban_hq",
+         "discord": null,
+         "telegram": null
+        },
+        "ticker": null,
+        "addedDay": "2026-11-01",
+        "addedSameDay": 119,
+        "index": {
+         "state": "not_linked",
+         "hlTvl": null,
+         "change7d": null,
+         "change7dGap": null,
+         "fees24h": null,
+         "products": null
+        }
+       },
+       {
+        "id": 423,
+        "slug": "kraken",
+        "title": "Kraken",
+        "logo": "projects/logos/kraken-1793562319622-22d52c79.jpeg",
+        "categories": [
+         "Institutions"
+        ],
+        "website": {
+         "url": "https://www.kraken.com/",
+         "host": "kraken.com",
+         "secure": null
+        },
+        "links": {
+         "x": "https://x.com/krakenfx",
+         "discord": null,
+         "telegram": null
+        },
+        "ticker": null,
+        "addedDay": "2026-11-01",
+        "addedSameDay": 119,
+        "index": {
+         "state": "not_linked",
+         "hlTvl": null,
+         "change7d": null,
+         "change7dGap": null,
+         "fees24h": null,
+         "products": null
+        }
+       },
+       {
+        "id": 424,
+        "slug": "kriptok",
+        "title": "KriptoK",
+        "logo": "projects/logos/kriptok-1793562320173-2891f6c2.jpg",
+        "categories": [
+         "Mobile Apps"
+        ],
+        "website": {
+         "url": "https://www.kriptok.io/",
+         "host": "kriptok.io",
+         "secure": null
+        },
+        "links": {
+         "x": "https://x.com/kriptok",
+         "discord": null,
+         "telegram": "https://t.me/KriptoKOfficial"
+        },
+        "ticker": null,
+        "addedDay": "2026-11-01",
+        "addedSameDay": 119,
+        "index": {
+         "state": "not_linked",
+         "hlTvl": null,
+         "change7d": null,
+         "change7dGap": null,
+         "fees24h": null,
+         "products": null
+        }
+       },
+       {
+        "id": 425,
+        "slug": "labelyx",
+        "title": "LabelYX",
+        "logo": "projects/logos/labelyx-1793562320715-2115bd78.webp",
+        "categories": [
+         "Data Analytics"
+        ],
+        "website": {
+         "url": "https://labelyx.com/",
+         "host": "labelyx.com",
+         "secure": null
+        },
+        "links": {
+         "x": null,
+         "discord": null,
+         "telegram": null
+        },
+        "ticker": null,
+        "addedDay": "2026-11-01",
+        "addedSameDay": 119,
+        "index": {
+         "state": "not_linked",
+         "hlTvl": null,
+         "change7d": null,
+         "change7dGap": null,
+         "fees24h": null,
+         "products": null
+        }
+       },
+       {
+        "id": 426,
+        "slug": "layerzero",
+        "title": "LayerZero",
+        "logo": "projects/logos/layerzero-1793562321146-c3893db8.jpeg",
+        "categories": [
+         "Bridge"
+        ],
+        "website": {
+         "url": "https://layerzero.network/",
+         "host": "layerzero.network",
+         "secure": null
+        },
+        "links": {
+         "x": "https://x.com/layerzero_core",
+         "discord": null,
+         "telegram": null
+        },
+        "ticker": "ZRO",
+        "addedDay": "2026-11-01",
+        "addedSameDay": 119,
+        "index": {
+         "state": "not_linked",
+         "hlTvl": null,
+         "change7d": null,
+         "change7dGap": null,
+         "fees24h": null,
+         "products": null
+        }
+       },
+       {
+        "id": 427,
+        "slug": "liquidiction",
+        "title": "Liquidiction",
+        "logo": "projects/logos/liquidiction-1793562321599-b0311066.png",
+        "categories": [
+         "HIP-4",
+         "Prediction Markets"
+        ],
+        "website": {
+         "url": "https://liquidiction.xyz/",
+         "host": "liquidiction.xyz",
+         "secure": null
+        },
+        "links": {
+         "x": "https://x.com/LiquidictionHL",
+         "discord": null,
+         "telegram": "https://t.me/Liquidiction"
+        },
+        "ticker": null,
+        "addedDay": "2026-11-01",
+        "addedSameDay": 119,
+        "index": {
+         "state": "not_linked",
+         "hlTvl": null,
+         "change7d": null,
+         "change7dGap": null,
+         "fees24h": null,
+         "products": null
+        }
+       },
+       {
+        "id": 428,
+        "slug": "luganodes",
+        "title": "Luganodes",
+        "logo": "projects/logos/luganodes-1793562322100-aafb5a2a.jpeg",
+        "categories": [
+         "Institutions"
+        ],
+        "website": {
+         "url": "https://www.luganodes.com/",
+         "host": "luganodes.com",
+         "secure": null
+        },
+        "links": {
+         "x": "https://x.com/luganodes",
+         "discord": null,
+         "telegram": null
+        },
+        "ticker": null,
+        "addedDay": "2026-11-01",
+        "addedSameDay": 119,
+        "index": {
+         "state": "not_linked",
+         "hlTvl": null,
+         "change7d": null,
+         "change7dGap": null,
+         "fees24h": null,
+         "products": null
+        }
+       },
+       {
+        "id": 429,
+        "slug": "mats",
+        "title": "MATS",
+        "logo": "projects/logos/mats----multi-agent-trading-system-self-evolving-ai-trading-brain-1793562322559-a7cb631f.jpg",
+        "categories": [
+         "AI"
+        ],
+        "website": {
+         "url": "https://mats.trading/",
+         "host": "mats.trading",
+         "secure": null
+        },
+        "links": {
+         "x": "https://x.com/mats_trading",
+         "discord": null,
+         "telegram": "https://t.me/mats_trading"
+        },
+        "ticker": null,
+        "addedDay": "2026-11-01",
+        "addedSameDay": 119,
+        "index": {
+         "state": "not_linked",
+         "hlTvl": null,
+         "change7d": null,
+         "change7dGap": null,
+         "fees24h": null,
+         "products": null
+        }
+       },
+       {
+        "id": 430,
+        "slug": "mirrortrade",
+        "title": "MirrorTrade",
+        "logo": "projects/logos/mirrortrade-1793562322968-5755932b.jpeg",
+        "categories": [
+         "Data Analytics"
+        ],
+        "website": {
+         "url": "https://mirrortrade.co/",
+         "host": "mirrortrade.co",
+         "secure": null
+        },
+        "links": {
+         "x": "https://x.com/mirrortrade_co",
+         "discord": null,
+         "telegram": null
+        },
+        "ticker": null,
+        "addedDay": "2026-11-01",
+        "addedSameDay": 119,
+        "index": {
+         "state": "not_linked",
+         "hlTvl": null,
+         "change7d": null,
+         "change7dGap": null,
+         "fees24h": null,
+         "products": null
+        }
+       },
+       {
+        "id": 431,
+        "slug": "morpho",
+        "title": "Morpho",
+        "logo": "projects/logos/morpho-1793562323388-113d34af.jpeg",
+        "categories": [
+         "DeFi"
+        ],
+        "website": {
+         "url": "https://morpho.org/",
+         "host": "morpho.org",
+         "secure": null
+        },
+        "links": {
+         "x": "https://x.com/morpho",
+         "discord": null,
+         "telegram": null
+        },
+        "ticker": "MORPHO",
+        "addedDay": "2026-11-01",
+        "addedSameDay": 119,
+        "index": {
+         "state": "not_linked",
+         "hlTvl": null,
+         "change7d": null,
+         "change7dGap": null,
+         "fees24h": null,
+         "products": null
+        }
+       },
+       {
+        "id": 432,
+        "slug": "moss",
+        "title": "Moss",
+        "logo": "projects/logos/moss-1793562323902-b2bd0ece.png",
+        "categories": [
+         "AI"
+        ],
+        "website": {
+         "url": "https://moss.site/",
+         "host": "moss.site",
+         "secure": null
+        },
+        "links": {
+         "x": "https://x.com/MossAI_Official",
+         "discord": null,
+         "telegram": "https://t.me/mossai_official"
+        },
+        "ticker": null,
+        "addedDay": "2026-11-01",
+        "addedSameDay": 119,
+        "index": {
+         "state": "not_linked",
+         "hlTvl": null,
+         "change7d": null,
+         "change7dGap": null,
+         "fees24h": null,
+         "products": null
+        }
+       },
+       {
+        "id": 433,
+        "slug": "mozi-finance",
+        "title": "MOZI Finance",
+        "logo": "projects/logos/mozi-finance-1793562324341-40104654.jpg",
+        "categories": [
+         "Tools"
+        ],
+        "website": {
+         "url": "https://mozi.finance/",
+         "host": "mozi.finance",
+         "secure": null
+        },
+        "links": {
+         "x": "https://x.com/mozifinance",
+         "discord": null,
+         "telegram": "https://t.me/Mozi_Community"
+        },
+        "ticker": null,
+        "addedDay": "2026-11-01",
+        "addedSameDay": 119,
+        "index": {
+         "state": "not_linked",
+         "hlTvl": null,
+         "change7d": null,
+         "change7dGap": null,
+         "fees24h": null,
+         "products": null
+        }
+       },
+       {
+        "id": 434,
+        "slug": "nanoreth",
+        "title": "Nanoreth",
+        "logo": "projects/logos/nanoreth-1793562324848-11d129e9.png",
+        "categories": [
+         "Infrastructure"
+        ],
+        "website": {
+         "url": "https://github.com/hl-archive-node/nanoreth",
+         "host": "github.com",
+         "secure": null
+        },
+        "links": {
+         "x": null,
+         "discord": null,
+         "telegram": null
+        },
+        "ticker": null,
+        "addedDay": "2026-11-01",
+        "addedSameDay": 119,
+        "index": {
+         "state": "not_linked",
+         "hlTvl": null,
+         "change7d": null,
+         "change7dGap": null,
+         "fees24h": null,
+         "products": null
+        }
+       },
+       {
+        "id": 435,
+        "slug": "near-intents",
+        "title": "NEAR Intents",
+        "logo": "projects/logos/near-intents-1793562325264-a4c0e2bc.jpg",
+        "categories": [
+         "Bridge"
+        ],
+        "website": {
+         "url": "https://intents.near.org/",
+         "host": "intents.near.org",
+         "secure": null
+        },
+        "links": {
+         "x": "https://x.com/near_intents",
+         "discord": null,
+         "telegram": "https://t.me/near_intents"
+        },
+        "ticker": "NEAR",
+        "addedDay": "2026-11-01",
+        "addedSameDay": 119,
+        "index": {
+         "state": "not_linked",
+         "hlTvl": null,
+         "change7d": null,
+         "change7dGap": null,
+         "fees24h": null,
+         "products": null
+        }
+       },
+       {
+        "id": 436,
+        "slug": "okx",
+        "title": "OKX",
+        "logo": "projects/logos/okx-1793562325745-783f1ebe.jpeg",
+        "categories": [
+         "Institutions"
+        ],
+        "website": {
+         "url": "https://www.okx.com/",
+         "host": "okx.com",
+         "secure": null
+        },
+        "links": {
+         "x": "https://x.com/okx",
+         "discord": null,
+         "telegram": null
+        },
+        "ticker": null,
+        "addedDay": "2026-11-01",
+        "addedSameDay": 119,
+        "index": {
+         "state": "not_linked",
+         "hlTvl": null,
+         "change7d": null,
+         "change7dGap": null,
+         "fees24h": null,
+         "products": null
+        }
+       },
+       {
+        "id": 437,
+        "slug": "opensea",
+        "title": "OpenSea",
+        "logo": "projects/logos/opensea-1793562326244-043efdad.jpeg",
+        "categories": [
+         "NFT"
+        ],
+        "website": {
+         "url": "https://opensea.io/",
+         "host": "opensea.io",
+         "secure": null
+        },
+        "links": {
+         "x": "https://x.com/opensea",
+         "discord": null,
+         "telegram": null
+        },
+        "ticker": null,
+        "addedDay": "2026-11-01",
+        "addedSameDay": 119,
+        "index": {
+         "state": "not_linked",
+         "hlTvl": null,
+         "change7d": null,
+         "change7dGap": null,
+         "fees24h": null,
+         "products": null
+        }
+       },
+       {
+        "id": 438,
+        "slug": "orbiter-finance",
+        "title": "Orbiter Finance",
+        "logo": "projects/logos/orbiter-finance-1793562326790-ba873fea.jpg",
+        "categories": [
+         "Bridge"
+        ],
+        "website": {
+         "url": "https://orbiter.finance/",
+         "host": "orbiter.finance",
+         "secure": null
+        },
+        "links": {
+         "x": "https://x.com/Orbiter_Finance",
+         "discord": null,
+         "telegram": null
+        },
+        "ticker": "OBT",
+        "addedDay": "2026-11-01",
+        "addedSameDay": 119,
+        "index": {
+         "state": "not_linked",
+         "hlTvl": null,
+         "change7d": null,
+         "change7dGap": null,
+         "fees24h": null,
+         "products": null
+        }
+       },
+       {
+        "id": 439,
+        "slug": "owly-fi",
+        "title": "Owly.Fi",
+        "logo": "projects/logos/owly-fi-1793562327570-b9dfc44c.jpg",
+        "categories": [
+         "Tools"
+        ],
+        "website": {
+         "url": "https://owly.fi/",
+         "host": "owly.fi",
+         "secure": null
+        },
+        "links": {
+         "x": "https://x.com/owlyfi",
+         "discord": null,
+         "telegram": null
+        },
+        "ticker": null,
+        "addedDay": "2026-11-01",
+        "addedSameDay": 119,
+        "index": {
+         "state": "not_linked",
+         "hlTvl": null,
+         "change7d": null,
+         "change7dGap": null,
+         "fees24h": null,
+         "products": null
+        }
+       },
+       {
+        "id": 440,
+        "slug": "p2p-org",
+        "title": "P2P.org",
+        "logo": "projects/logos/p2p-org-1793562328020-9e184da8.png",
+        "categories": [
+         "Institutions"
+        ],
+        "website": {
+         "url": "https://p2p.org/",
+         "host": "p2p.org",
+         "secure": null
+        },
+        "links": {
+         "x": "https://x.com/p2pvalidator",
+         "discord": null,
+         "telegram": null
+        },
+        "ticker": null,
+        "addedDay": "2026-11-01",
+        "addedSameDay": 119,
+        "index": {
+         "state": "not_linked",
+         "hlTvl": null,
+         "change7d": null,
+         "change7dGap": null,
+         "fees24h": null,
+         "products": null
+        }
+       },
+       {
+        "id": 441,
+        "slug": "paragon",
+        "title": "Paragon",
+        "logo": "projects/logos/paragon-1793562328488-63ee7c2f.jpeg",
+        "categories": [
+         "HIP-3"
+        ],
+        "website": {
+         "url": "https://paragon.trade/",
+         "host": "paragon.trade",
+         "secure": null
+        },
+        "links": {
+         "x": "https://x.com/tradeparagon",
+         "discord": null,
+         "telegram": "https://t.me/paragon_trade"
+        },
+        "ticker": null,
+        "addedDay": "2026-11-01",
+        "addedSameDay": 119,
+        "index": {
+         "state": "not_linked",
+         "hlTvl": null,
+         "change7d": null,
+         "change7dGap": null,
+         "fees24h": null,
+         "products": null
+        }
+       },
+       {
+        "id": 442,
+        "slug": "pheasant-network",
+        "title": "Pheasant Network",
+        "logo": "projects/logos/pheasant-network-1793562328943-8584b628.png",
+        "categories": [
+         "DeFi"
+        ],
+        "website": {
+         "url": "https://home.pheasant.network/",
+         "host": "home.pheasant.network",
+         "secure": null
+        },
+        "links": {
+         "x": "https://x.com/pheasantnetwork",
+         "discord": null,
+         "telegram": null
+        },
+        "ticker": "PNT",
+        "addedDay": "2026-11-01",
+        "addedSameDay": 119,
+        "index": {
+         "state": "not_linked",
+         "hlTvl": null,
+         "change7d": null,
+         "change7dGap": null,
+         "fees24h": null,
+         "products": null
+        }
+       },
+       {
+        "id": 443,
+        "slug": "pitchmkt",
+        "title": "PitchMkt",
+        "logo": "projects/logos/pitchmkt-1793562329518-65eaf7bd.jpg",
+        "categories": [
+         "Prediction Markets"
+        ],
+        "website": {
+         "url": "https://test.pitchmkt.xyz/",
+         "host": "test.pitchmkt.xyz",
+         "secure": null
+        },
+        "links": {
+         "x": "https://x.com/pitchmkt",
+         "discord": null,
+         "telegram": "https://t.me/pitchmkt"
+        },
+        "ticker": null,
+        "addedDay": "2026-11-01",
+        "addedSameDay": 119,
+        "index": {
+         "state": "not_linked",
+         "hlTvl": null,
+         "change7d": null,
+         "change7dGap": null,
+         "fees24h": null,
+         "products": null
+        }
+       },
+       {
+        "id": 444,
+        "slug": "propr",
+        "title": "Propr",
+        "logo": "projects/logos/propr-1793562329955-04ae1b0d.jpg",
+        "categories": [
+         "DeFi"
+        ],
+        "website": {
+         "url": "https://www.propr.xyz/",
+         "host": "propr.xyz",
+         "secure": null
+        },
+        "links": {
+         "x": "https://x.com/proprxyz",
+         "discord": null,
+         "telegram": null
+        },
+        "ticker": null,
+        "addedDay": "2026-11-01",
+        "addedSameDay": 119,
+        "index": {
+         "state": "not_linked",
+         "hlTvl": null,
+         "change7d": null,
+         "change7dGap": null,
+         "fees24h": null,
+         "products": null
+        }
+       },
+       {
+        "id": 445,
+        "slug": "pump-fun",
+        "title": "Pump.fun",
+        "logo": "projects/logos/pump-fun-1793562330585-12d41638.jpeg",
+        "categories": [
+         "Mobile Apps"
+        ],
+        "website": {
+         "url": "https://pump.fun/",
+         "host": "pump.fun",
+         "secure": null
+        },
+        "links": {
+         "x": "https://x.com/pumpfun",
+         "discord": null,
+         "telegram": null
+        },
+        "ticker": "PUMP",
+        "addedDay": "2026-11-01",
+        "addedSameDay": 119,
+        "index": {
+         "state": "not_linked",
+         "hlTvl": null,
+         "change7d": null,
+         "change7dGap": null,
+         "fees24h": null,
+         "products": null
+        }
+       },
+       {
+        "id": 446,
+        "slug": "purrposeful",
+        "title": "Purrposeful",
+        "logo": "projects/logos/purrposeful-1793562331162-1d6dc8e1.jpeg",
+        "categories": [
+         "Infrastructure"
+        ],
+        "website": {
+         "url": "https://www.hypeburn.fun/",
+         "host": "hypeburn.fun",
+         "secure": null
+        },
+        "links": {
+         "x": "https://x.com/purrposefulnode",
+         "discord": null,
+         "telegram": null
+        },
+        "ticker": null,
+        "addedDay": "2026-11-01",
+        "addedSameDay": 119,
+        "index": {
+         "state": "not_linked",
+         "hlTvl": null,
+         "change7d": null,
+         "change7dGap": null,
+         "fees24h": null,
+         "products": null
+        }
+       },
+       {
+        "id": 447,
+        "slug": "purrtrace",
+        "title": "PurrTrace",
+        "logo": "projects/logos/purrtrace-1793562331817-90ce1c78.webp",
+        "categories": [
+         "Tools"
+        ],
+        "website": {
+         "url": "https://purrtrace.com/",
+         "host": "purrtrace.com",
+         "secure": null
+        },
+        "links": {
+         "x": null,
+         "discord": null,
+         "telegram": null
+        },
+        "ticker": null,
+        "addedDay": "2026-11-01",
+        "addedSameDay": 119,
+        "index": {
+         "state": "not_linked",
+         "hlTvl": null,
+         "change7d": null,
+         "change7dGap": null,
+         "fees24h": null,
+         "products": null
+        }
+       },
+       {
+        "id": 448,
+        "slug": "rabby-wallet",
+        "title": "Rabby Wallet",
+        "logo": "projects/logos/rabby-wallet-1793562332213-a16c585e.jpeg",
+        "categories": [
+         "Mobile Apps"
+        ],
+        "website": {
+         "url": "https://rabby.io/",
+         "host": "rabby.io",
+         "secure": null
+        },
+        "links": {
+         "x": "https://x.com/rabby_io",
+         "discord": null,
+         "telegram": null
+        },
+        "ticker": null,
+        "addedDay": "2026-11-01",
+        "addedSameDay": 119,
+        "index": {
+         "state": "not_linked",
+         "hlTvl": null,
+         "change7d": null,
+         "change7dGap": null,
+         "fees24h": null,
+         "products": null
+        }
+       }
+      ],
+      "total": 462,
+      "listed": 462,
+      "page": 2,
+      "pages": 10,
+      "limit": 50,
+      "sort": "added",
+      "query": "",
+      "category": null,
+      "data": "all",
+      "categories": [
+       {
+        "label": "DeFi",
+        "count": 136
+       },
+       {
+        "label": "Infrastructure",
+        "count": 44
+       },
+       {
+        "label": "Tools",
+        "count": 42
+       },
+       {
+        "label": "Mobile Apps",
+        "count": 36
+       },
+       {
+        "label": "Data Analytics",
+        "count": 29
+       },
+       {
+        "label": "Institutions",
+        "count": 28
+       },
+       {
+        "label": "AI",
+        "count": 26
+       },
+       {
+        "label": "Community",
+        "count": 25
+       },
+       {
+        "label": "Meme",
+        "count": 19
+       },
+       {
+        "label": "Bridge",
+        "count": 16
+       },
+       {
+        "label": "NFT",
+        "count": 12
+       },
+       {
+        "label": "Gaming",
+        "count": 9
+       },
+       {
+        "label": "Data",
+        "count": 5
+       },
+       {
+        "label": "Fund",
+        "count": 5
+       },
+       {
+        "label": "SocialFi",
+        "count": 5
+       },
+       {
+        "label": "GambleFi",
+        "count": 4
+       },
+       {
+        "label": "HIP-4",
+        "count": 4
+       },
+       {
+        "label": "Builder Codes",
+        "count": 3
+       },
+       {
+        "label": "Content Creation",
+        "count": 3
+       },
+       {
+        "label": "Prediction Markets",
+        "count": 3
+       },
+       {
+        "label": "HIP-3",
+        "count": 2
+       },
+       {
+        "label": "Launchpad",
+        "count": 2
+       },
+       {
+        "label": "RWA",
+        "count": 2
+       },
+       {
+        "label": "News",
+        "count": 1
+       },
+       {
+        "label": "Oracle",
+        "count": 1
+       },
+       {
+        "label": "Wallet",
+        "count": 1
+       }
+      ],
+      "attached": {
+       "index": 71,
+       "none": 391,
+       "withFigures": 26
+      }
+     }
+    }
+   }
+  }
+ }
+}

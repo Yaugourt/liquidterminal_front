@@ -1,5 +1,5 @@
 /**
- * Research timeline + tweet archive (source: public/hip4/HIP4-research-complete.md).
+ * Research timeline + tweet archive (source: docs/hip4/HIP4-research-complete.md).
  */
 
 export interface Hip4ResearchDay {
@@ -89,7 +89,7 @@ export const HIP4_TWEET_ARCHIVE: Hip4TweetArchiveEntry[] = [
     id: "t4",
     title: "Tweet 4 — First live test",
     url: "https://x.com/Yaugourt/status/2036925934947725798",
-    excerpt: "15m HYPE market: YES at 0.50 for 15 USDH — link to testnet trade UI.",
+    excerpt: "15m HYPE market: YES at 0.50 — link to testnet trade UI.",
   },
   {
     id: "t5",

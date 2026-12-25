@@ -1,0 +1,21 @@
+{
+  "scenario": "A deployer the registry does not list.",
+  "request": {
+    "method": "GET",
+    "path": "/hip4/markets?deployer=nope",
+    "headers": {}
+  },
+  "clockMs": 1796688622000,
+  "response": {
+    "status": 404,
+    "headers": {
+      "etag": "W/\"4b-QvopN3XxCnTbAMqOJGiCXcypi2c\"",
+      "content-type": "application/json; charset=utf-8"
+    },
+    "body": {
+      "success": false,
+      "error": "Unknown deployer",
+      "code": "HIP4_DEPLOYER_UNKNOWN"
+    }
+  }
+}

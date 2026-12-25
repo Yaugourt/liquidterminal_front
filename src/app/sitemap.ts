@@ -4,7 +4,8 @@ import { CHAPTER_CATEGORY_MAP, slugify } from '@/components/wiki/hub/topics'
 import { env } from '@/lib/env'
 import { serverFetch } from '@/lib/backendCaller'
 import { API_URLS } from '@/services/api/constants'
-import { HIP4_SLUGS } from '@/lib/hip4-chapters'
+import { hip4ChapterPath, HIP4_SLUGS } from '@/lib/hip4-chapters'
+import { publicRebuiltPages } from '@/lib/sidebar-config'
 
 export const revalidate = 3600
 
@@ -67,11 +68,13 @@ const STATIC_ROUTES: Array<{ path: string; changeFrequency: MetadataRoute.Sitema
   ...['', '/start', '/ecosystem', '/launchpads', '/network', '/simulate', '/check', '/tx', '/decode', '/contracts', '/tokens', '/dex', '/bridge', '/users', '/economics', '/fees', '/node', '/share'].map(
     (p) => ({ path: `/elysium${p}`, changeFrequency: 'daily' as const, priority: p === '' ? 0.7 : 0.6 })
   ),
-  // HIP-4 docs: /hip4 itself only redirects to /hip4/home, so list the chapters
-  ...HIP4_SLUGS.map((slug) => ({ path: `/hip4/${slug}`, changeFrequency: 'monthly' as const, priority: slug === 'home' ? 0.6 : 0.4 })),
+  // HIP-4 docs: the chapters live under /hip4/docs (the tabs of the rebuilt section, at /hip4, are a preview and not listed)
+  ...HIP4_SLUGS.map((slug) => ({ path: hip4ChapterPath(slug), changeFrequency: 'monthly' as const, priority: slug === 'home' ? 0.6 : 0.4 })),
   // Ecosystem (the bare /ecosystem route does not exist — never list it)
   { path: '/ecosystem/publicgoods', changeFrequency: 'weekly', priority: 0.9 },
   { path: '/ecosystem/project', changeFrequency: 'weekly', priority: 0.7 },
+  // Rebuilt sections that are public (the registry's `status: 'v2'`); a `preview` section is not listed
+  ...publicRebuiltPages().map(({ tab }) => ({ path: tab.href, changeFrequency: 'hourly' as const, priority: 0.8 })),
   // Wiki (Atlas routes)
   { path: '/wiki', changeFrequency: 'daily', priority: 0.8 },
   { path: '/wiki/topics', changeFrequency: 'weekly', priority: 0.7 },

@@ -1,0 +1,2061 @@
+{
+  "scenario": "Page of out without contexts: head and markets partial, contracts and collateral null.",
+  "request": {
+    "method": "GET",
+    "path": "/hip4/deployers/out",
+    "headers": {}
+  },
+  "clockMs": 1796633807000,
+  "response": {
+    "status": 200,
+    "headers": {
+      "etag": "W/\"hip4-deployer-e8674eb9cda33898\"",
+      "cache-control": "no-cache",
+      "content-type": "application/json; charset=utf-8"
+    },
+    "body": {
+      "success": true,
+      "data": {
+        "deployer": "out",
+        "asOf": {
+          "marketsAt": 1796633807000,
+          "contextsAt": null,
+          "templatesAt": 1796633807000
+        },
+        "head": {
+          "status": "partial",
+          "readAt": 1796633807000,
+          "source": [
+            "hyperliquid"
+          ],
+          "reasons": [
+            "HIP4_CONTEXTS_NO_COPY"
+          ],
+          "data": {
+            "deployer": "out",
+            "inRegistry": true,
+            "address": "0x0c46eb73fae2816f219fcf11f50d6d3c59b5819e",
+            "marketsOpen": 80,
+            "outcomesOpen": 199,
+            "contracts24h": null,
+            "shareOfContracts": null,
+            "questions": 35,
+            "isolated": 45,
+            "collateralUsdc": null,
+            "shares": {
+              "markets": 0.3883495145631068,
+              "outcomes": 0.6067073170731707,
+              "contracts24h": null,
+              "collateralUsdc": null
+            },
+            "feeScale": {
+              "min": 1,
+              "max": 1,
+              "atOne": 196,
+              "absent": 3
+            },
+            "delegates": 3,
+            "delegatesAll": 3,
+            "nullBecause": {}
+          }
+        },
+        "markets": {
+          "status": "partial",
+          "readAt": 1796633807000,
+          "source": [
+            "hyperliquid"
+          ],
+          "reasons": [
+            "HIP4_CONTEXTS_NO_COPY"
+          ],
+          "data": {
+            "total": 80,
+            "bound": 300,
+            "rows": [
+              {
+                "kind": "outcome",
+                "id": 53200,
+                "title": "NFL Regular Season: Seattle Seahawks v Dallas Cowboys",
+                "category": "sports",
+                "deployer": "out",
+                "outcomeCount": 1,
+                "contracts24h": null,
+                "collateralUsdc": null,
+                "closesAt": 1796692500000,
+                "closesKey": "scheduledStart",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "outcomeId": 53200,
+                  "outcomeName": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 53891,
+                "title": "HYPE touches 75 by Jan 1, 12:00 AM UTC",
+                "category": "price",
+                "deployer": "out",
+                "outcomeCount": 1,
+                "contracts24h": null,
+                "collateralUsdc": null,
+                "closesAt": 1798761600000,
+                "closesKey": "time",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "outcomeId": 53891,
+                  "outcomeName": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 53892,
+                "title": "HYPE touches 80 by Jan 1, 12:00 AM UTC",
+                "category": "price",
+                "deployer": "out",
+                "outcomeCount": 1,
+                "contracts24h": null,
+                "collateralUsdc": null,
+                "closesAt": 1798761600000,
+                "closesKey": "time",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "outcomeId": 53892,
+                  "outcomeName": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 53897,
+                "title": "BTC touches 65,000 by Jan 1, 12:00 AM UTC",
+                "category": "price",
+                "deployer": "out",
+                "outcomeCount": 1,
+                "contracts24h": null,
+                "collateralUsdc": null,
+                "closesAt": 1798761600000,
+                "closesKey": "time",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "outcomeId": 53897,
+                  "outcomeName": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 53902,
+                "title": "BTC touches 70,000 by Jan 1, 12:00 AM UTC",
+                "category": "price",
+                "deployer": "out",
+                "outcomeCount": 1,
+                "contracts24h": null,
+                "collateralUsdc": null,
+                "closesAt": 1798761600000,
+                "closesKey": "time",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "outcomeId": 53902,
+                  "outcomeName": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 53907,
+                "title": "BTC touches 75,000 by Jan 1, 12:00 AM UTC",
+                "category": "price",
+                "deployer": "out",
+                "outcomeCount": 1,
+                "contracts24h": null,
+                "collateralUsdc": null,
+                "closesAt": 1798761600000,
+                "closesKey": "time",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "outcomeId": 53907,
+                  "outcomeName": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 53915,
+                "title": "xyz:CL touches 90 by Jan 1, 12:00 AM UTC",
+                "category": "price",
+                "deployer": "out",
+                "outcomeCount": 1,
+                "contracts24h": null,
+                "collateralUsdc": null,
+                "closesAt": 1798761600000,
+                "closesKey": "time",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "outcomeId": 53915,
+                  "outcomeName": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 53916,
+                "title": "xyz:CL touches 80 by Jan 1, 12:00 AM UTC",
+                "category": "price",
+                "deployer": "out",
+                "outcomeCount": 1,
+                "contracts24h": null,
+                "collateralUsdc": null,
+                "closesAt": 1798761600000,
+                "closesKey": "time",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "outcomeId": 53916,
+                  "outcomeName": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 53921,
+                "title": "xyz:CL touches 77.5 by Jan 1, 12:00 AM UTC",
+                "category": "price",
+                "deployer": "out",
+                "outcomeCount": 1,
+                "contracts24h": null,
+                "collateralUsdc": null,
+                "closesAt": 1798761600000,
+                "closesKey": "time",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "outcomeId": 53921,
+                  "outcomeName": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 53927,
+                "title": "xyz:CL touches 75 by Jan 1, 12:00 AM UTC",
+                "category": "price",
+                "deployer": "out",
+                "outcomeCount": 1,
+                "contracts24h": null,
+                "collateralUsdc": null,
+                "closesAt": 1798761600000,
+                "closesKey": "time",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "outcomeId": 53927,
+                  "outcomeName": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 55648,
+                "title": "HYPE touches 70 by Jan 1, 12:00 AM UTC",
+                "category": "price",
+                "deployer": "out",
+                "outcomeCount": 1,
+                "contracts24h": null,
+                "collateralUsdc": null,
+                "closesAt": 1798761600000,
+                "closesKey": "time",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "outcomeId": 55648,
+                  "outcomeName": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 56894,
+                "title": "BTC touches 60,000 by Jan 1, 12:00 AM UTC",
+                "category": "price",
+                "deployer": "out",
+                "outcomeCount": 1,
+                "contracts24h": null,
+                "collateralUsdc": null,
+                "closesAt": 1798761600000,
+                "closesKey": "time",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "outcomeId": 56894,
+                  "outcomeName": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 58379,
+                "title": "BTC touches 55,000 by Jan 1, 12:00 AM UTC",
+                "category": "price",
+                "deployer": "out",
+                "outcomeCount": 1,
+                "contracts24h": null,
+                "collateralUsdc": null,
+                "closesAt": 1798761600000,
+                "closesKey": "time",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "outcomeId": 58379,
+                  "outcomeName": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 58381,
+                "title": "xyz:CL touches 85 by Jan 1, 12:00 AM UTC",
+                "category": "price",
+                "deployer": "out",
+                "outcomeCount": 1,
+                "contracts24h": null,
+                "collateralUsdc": null,
+                "closesAt": 1798761600000,
+                "closesKey": "time",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "outcomeId": 58381,
+                  "outcomeName": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 58382,
+                "title": "xyz:CL touches 87.5 by Jan 1, 12:00 AM UTC",
+                "category": "price",
+                "deployer": "out",
+                "outcomeCount": 1,
+                "contracts24h": null,
+                "collateralUsdc": null,
+                "closesAt": 1798761600000,
+                "closesKey": "time",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "outcomeId": 58382,
+                  "outcomeName": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 58384,
+                "title": "NBA Regular Season: Indiana Pacers v Miami Heat",
+                "category": "sports",
+                "deployer": "out",
+                "outcomeCount": 1,
+                "contracts24h": null,
+                "collateralUsdc": null,
+                "closesAt": 1796688000000,
+                "closesKey": "scheduledStart",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "outcomeId": 58384,
+                  "outcomeName": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 58385,
+                "title": "NBA Regular Season: Toronto Raptors v Charlotte Hornets",
+                "category": "sports",
+                "deployer": "out",
+                "outcomeCount": 1,
+                "contracts24h": null,
+                "collateralUsdc": null,
+                "closesAt": 1796689800000,
+                "closesKey": "scheduledStart",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "outcomeId": 58385,
+                  "outcomeName": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 58390,
+                "title": "NBA Regular Season: Chicago Bulls v Brooklyn Nets",
+                "category": "sports",
+                "deployer": "out",
+                "outcomeCount": 1,
+                "contracts24h": null,
+                "collateralUsdc": null,
+                "closesAt": 1796691600000,
+                "closesKey": "scheduledStart",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "outcomeId": 58390,
+                  "outcomeName": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 58391,
+                "title": "NBA Regular Season: New Orleans Pelicans v Golden State Warriors",
+                "category": "sports",
+                "deployer": "out",
+                "outcomeCount": 1,
+                "contracts24h": null,
+                "collateralUsdc": null,
+                "closesAt": 1796691600000,
+                "closesKey": "scheduledStart",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "outcomeId": 58391,
+                  "outcomeName": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 59646,
+                "title": "HYPE touches 65 by Jan 1, 12:00 AM UTC",
+                "category": "price",
+                "deployer": "out",
+                "outcomeCount": 1,
+                "contracts24h": null,
+                "collateralUsdc": null,
+                "closesAt": 1798761600000,
+                "closesKey": "time",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "outcomeId": 59646,
+                  "outcomeName": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 59647,
+                "title": "BTC touches 50,000 by Jan 1, 12:00 AM UTC",
+                "category": "price",
+                "deployer": "out",
+                "outcomeCount": 1,
+                "contracts24h": null,
+                "collateralUsdc": null,
+                "closesAt": 1798761600000,
+                "closesKey": "time",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "outcomeId": 59647,
+                  "outcomeName": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 59652,
+                "title": "BTC touches 40,000 by Jan 1, 12:00 AM UTC",
+                "category": "price",
+                "deployer": "out",
+                "outcomeCount": 1,
+                "contracts24h": null,
+                "collateralUsdc": null,
+                "closesAt": 1798761600000,
+                "closesKey": "time",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "outcomeId": 59652,
+                  "outcomeName": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 60042,
+                "title": "HYPE touches 55 by Jan 1, 12:00 AM UTC",
+                "category": "price",
+                "deployer": "out",
+                "outcomeCount": 1,
+                "contracts24h": null,
+                "collateralUsdc": null,
+                "closesAt": 1798761600000,
+                "closesKey": "time",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "outcomeId": 60042,
+                  "outcomeName": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 60043,
+                "title": "HYPE touches 50 by Jan 1, 12:00 AM UTC",
+                "category": "price",
+                "deployer": "out",
+                "outcomeCount": 1,
+                "contracts24h": null,
+                "collateralUsdc": null,
+                "closesAt": 1798761600000,
+                "closesKey": "time",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "outcomeId": 60043,
+                  "outcomeName": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 61562,
+                "title": "xyz:SP500 above 7,309.6 at Dec 7, 9:00 PM UTC?",
+                "category": "price",
+                "deployer": "out",
+                "outcomeCount": 1,
+                "contracts24h": null,
+                "collateralUsdc": null,
+                "closesAt": 1796677200000,
+                "closesKey": "time",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "outcomeId": 61562,
+                  "outcomeName": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 61563,
+                "title": "xyz:ANT above 124.57 at Dec 7, 9:00 PM UTC?",
+                "category": "price",
+                "deployer": "out",
+                "outcomeCount": 1,
+                "contracts24h": null,
+                "collateralUsdc": null,
+                "closesAt": 1796677200000,
+                "closesKey": "time",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "outcomeId": 61563,
+                  "outcomeName": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 61564,
+                "title": "xyz:SNDK above 104.99 at Dec 7, 9:00 PM UTC?",
+                "category": "price",
+                "deployer": "out",
+                "outcomeCount": 1,
+                "contracts24h": null,
+                "collateralUsdc": null,
+                "closesAt": 1796677200000,
+                "closesKey": "time",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "outcomeId": 61564,
+                  "outcomeName": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 61568,
+                "title": "xyz:NVDA above 140.35 at Dec 7, 9:00 PM UTC?",
+                "category": "price",
+                "deployer": "out",
+                "outcomeCount": 1,
+                "contracts24h": null,
+                "collateralUsdc": null,
+                "closesAt": 1796677200000,
+                "closesKey": "time",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "outcomeId": 61568,
+                  "outcomeName": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 61569,
+                "title": "xyz:XYZ100 above 27,037 at Dec 7, 9:00 PM UTC?",
+                "category": "price",
+                "deployer": "out",
+                "outcomeCount": 1,
+                "contracts24h": null,
+                "collateralUsdc": null,
+                "closesAt": 1796677200000,
+                "closesKey": "time",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "outcomeId": 61569,
+                  "outcomeName": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 61570,
+                "title": "xyz:SPCX above 134.61 at Dec 7, 9:00 PM UTC?",
+                "category": "price",
+                "deployer": "out",
+                "outcomeCount": 1,
+                "contracts24h": null,
+                "collateralUsdc": null,
+                "closesAt": 1796677200000,
+                "closesKey": "time",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "outcomeId": 61570,
+                  "outcomeName": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 61571,
+                "title": "xyz:MU above 747.13 at Dec 7, 9:00 PM UTC?",
+                "category": "price",
+                "deployer": "out",
+                "outcomeCount": 1,
+                "contracts24h": null,
+                "collateralUsdc": null,
+                "closesAt": 1796677200000,
+                "closesKey": "time",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "outcomeId": 61571,
+                  "outcomeName": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 61620,
+                "title": "xyz:GOLD above 3,797.3 at Dec 7, 10:00 PM UTC?",
+                "category": "price",
+                "deployer": "out",
+                "outcomeCount": 1,
+                "contracts24h": null,
+                "collateralUsdc": null,
+                "closesAt": 1796680800000,
+                "closesKey": "time",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "outcomeId": 61620,
+                  "outcomeName": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 61623,
+                "title": "xyz:SILVER above 46.386 at Dec 7, 10:00 PM UTC?",
+                "category": "price",
+                "deployer": "out",
+                "outcomeCount": 1,
+                "contracts24h": null,
+                "collateralUsdc": null,
+                "closesAt": 1796680800000,
+                "closesKey": "time",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "outcomeId": 61623,
+                  "outcomeName": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 61624,
+                "title": "xyz:CL above 83.551 at Dec 7, 10:00 PM UTC?",
+                "category": "price",
+                "deployer": "out",
+                "outcomeCount": 1,
+                "contracts24h": null,
+                "collateralUsdc": null,
+                "closesAt": 1796680800000,
+                "closesKey": "time",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "outcomeId": 61624,
+                  "outcomeName": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 62017,
+                "title": "xyz:CL touches 82.5 by Jan 1, 12:00 AM UTC",
+                "category": "price",
+                "deployer": "out",
+                "outcomeCount": 1,
+                "contracts24h": null,
+                "collateralUsdc": null,
+                "closesAt": 1798761600000,
+                "closesKey": "time",
+                "feeScale": null,
+                "status": "live",
+                "price": {
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "outcomeId": 62017,
+                  "outcomeName": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 62018,
+                "title": "HYPE touches 60 by Jan 1, 12:00 AM UTC",
+                "category": "price",
+                "deployer": "out",
+                "outcomeCount": 1,
+                "contracts24h": null,
+                "collateralUsdc": null,
+                "closesAt": 1798761600000,
+                "closesKey": "time",
+                "feeScale": null,
+                "status": "live",
+                "price": {
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "outcomeId": 62018,
+                  "outcomeName": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 62019,
+                "title": "BTC touches 45,000 by Jan 1, 12:00 AM UTC",
+                "category": "price",
+                "deployer": "out",
+                "outcomeCount": 1,
+                "contracts24h": null,
+                "collateralUsdc": null,
+                "closesAt": 1798761600000,
+                "closesKey": "time",
+                "feeScale": null,
+                "status": "live",
+                "price": {
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "outcomeId": 62019,
+                  "outcomeName": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 62082,
+                "title": "xyz:SKHX above 937.61 at Dec 8, 6:30 AM UTC?",
+                "category": "price",
+                "deployer": "out",
+                "outcomeCount": 1,
+                "contracts24h": null,
+                "collateralUsdc": null,
+                "closesAt": 1796711400000,
+                "closesKey": "time",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "outcomeId": 62082,
+                  "outcomeName": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 62165,
+                "title": "CS2: PGL Major Singapore Playoffs Quarterfinal: G2 v Ninjas in Pyjamas",
+                "category": "sports",
+                "deployer": "out",
+                "outcomeCount": 1,
+                "contracts24h": null,
+                "collateralUsdc": null,
+                "closesAt": 1796893200000,
+                "closesKey": "scheduledStart",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "outcomeId": 62165,
+                  "outcomeName": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 62166,
+                "title": "CS2: PGL Major Singapore Playoffs Quarterfinal: FUT v Natus Vincere",
+                "category": "sports",
+                "deployer": "out",
+                "outcomeCount": 1,
+                "contracts24h": null,
+                "collateralUsdc": null,
+                "closesAt": 1796904000000,
+                "closesKey": "scheduledStart",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "outcomeId": 62166,
+                  "outcomeName": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 62167,
+                "title": "CS2: PGL Major Singapore Playoffs Quarterfinal: Vitality v 1win",
+                "category": "sports",
+                "deployer": "out",
+                "outcomeCount": 1,
+                "contracts24h": null,
+                "collateralUsdc": null,
+                "closesAt": 1796979600000,
+                "closesKey": "scheduledStart",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "outcomeId": 62167,
+                  "outcomeName": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 62168,
+                "title": "CS2: PGL Major Singapore Playoffs Quarterfinal: FURIA v Spirit",
+                "category": "sports",
+                "deployer": "out",
+                "outcomeCount": 1,
+                "contracts24h": null,
+                "collateralUsdc": null,
+                "closesAt": 1796990400000,
+                "closesKey": "scheduledStart",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "outcomeId": 62168,
+                  "outcomeName": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 62282,
+                "title": "ETH above 1,501.7 at Dec 7, 9:00 AM UTC?",
+                "category": "price",
+                "deployer": "out",
+                "outcomeCount": 1,
+                "contracts24h": null,
+                "collateralUsdc": null,
+                "closesAt": 1796634000000,
+                "closesKey": "time",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "outcomeId": 62282,
+                  "outcomeName": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 62283,
+                "title": "HYPE above 62.43 at Dec 7, 9:00 AM UTC?",
+                "category": "price",
+                "deployer": "out",
+                "outcomeCount": 1,
+                "contracts24h": null,
+                "collateralUsdc": null,
+                "closesAt": 1796634000000,
+                "closesKey": "time",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "outcomeId": 62283,
+                  "outcomeName": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 62284,
+                "title": "BTC above 48,427 at Dec 7, 9:00 AM UTC?",
+                "category": "price",
+                "deployer": "out",
+                "outcomeCount": 1,
+                "contracts24h": null,
+                "collateralUsdc": null,
+                "closesAt": 1796634000000,
+                "closesKey": "time",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "outcomeId": 62284,
+                  "outcomeName": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "question",
+                "id": 198,
+                "title": "2026/2027 English Premier League winner",
+                "category": "sports",
+                "deployer": "out",
+                "outcomeCount": 7,
+                "contracts24h": null,
+                "collateralUsdc": null,
+                "closesAt": null,
+                "closesKey": null,
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "outcomeId": 198,
+                  "outcomeName": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "question",
+                "id": 199,
+                "title": "2026/2027 UEFA Champions League winner",
+                "category": "sports",
+                "deployer": "out",
+                "outcomeCount": 7,
+                "contracts24h": null,
+                "collateralUsdc": null,
+                "closesAt": null,
+                "closesKey": null,
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "outcomeId": 199,
+                  "outcomeName": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "question",
+                "id": 200,
+                "title": "2027 USA National Football League (NFL) winner",
+                "category": "sports",
+                "deployer": "out",
+                "outcomeCount": 7,
+                "contracts24h": null,
+                "collateralUsdc": null,
+                "closesAt": null,
+                "closesKey": null,
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "outcomeId": 200,
+                  "outcomeName": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "question",
+                "id": 430,
+                "title": "2026/2027 NBA winner",
+                "category": "sports",
+                "deployer": "out",
+                "outcomeCount": 9,
+                "contracts24h": null,
+                "collateralUsdc": null,
+                "closesAt": null,
+                "closesKey": null,
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "outcomeId": 430,
+                  "outcomeName": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "question",
+                "id": 545,
+                "title": "Federal Open Market Committee December 2026 rate decision",
+                "category": "economy",
+                "deployer": "out",
+                "outcomeCount": 4,
+                "contracts24h": null,
+                "collateralUsdc": null,
+                "closesAt": 1796842800000,
+                "closesKey": "scheduledDecision",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "outcomeId": 545,
+                  "outcomeName": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "question",
+                "id": 772,
+                "title": "Spanish La Liga Matchday 15: Sevilla FC v Malaga",
+                "category": "sports",
+                "deployer": "out",
+                "outcomeCount": 4,
+                "contracts24h": null,
+                "collateralUsdc": null,
+                "closesAt": 1796673600000,
+                "closesKey": "scheduledStart",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "outcomeId": 772,
+                  "outcomeName": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "question",
+                "id": 780,
+                "title": "UEFA Champions League Matchday 6: FC Barcelona v Manchester City",
+                "category": "sports",
+                "deployer": "out",
+                "outcomeCount": 4,
+                "contracts24h": null,
+                "collateralUsdc": null,
+                "closesAt": 1796760000000,
+                "closesKey": "scheduledStart",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "outcomeId": 780,
+                  "outcomeName": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "question",
+                "id": 781,
+                "title": "UEFA Champions League Matchday 6: Aston Villa v Paris Saint Germain",
+                "category": "sports",
+                "deployer": "out",
+                "outcomeCount": 4,
+                "contracts24h": null,
+                "collateralUsdc": null,
+                "closesAt": 1796760000000,
+                "closesKey": "scheduledStart",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "outcomeId": 781,
+                  "outcomeName": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "question",
+                "id": 782,
+                "title": "UEFA Champions League Matchday 6: Manchester United v RB Leipzig",
+                "category": "sports",
+                "deployer": "out",
+                "outcomeCount": 4,
+                "contracts24h": null,
+                "collateralUsdc": null,
+                "closesAt": 1796760000000,
+                "closesKey": "scheduledStart",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "outcomeId": 782,
+                  "outcomeName": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "question",
+                "id": 783,
+                "title": "UEFA Champions League Matchday 6: FC Bayern Munich v SK Slavia Praha",
+                "category": "sports",
+                "deployer": "out",
+                "outcomeCount": 4,
+                "contracts24h": null,
+                "collateralUsdc": null,
+                "closesAt": 1796760000000,
+                "closesKey": "scheduledStart",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "outcomeId": 783,
+                  "outcomeName": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "question",
+                "id": 784,
+                "title": "UEFA Champions League Matchday 6: Napoli v Club Brugge",
+                "category": "sports",
+                "deployer": "out",
+                "outcomeCount": 4,
+                "contracts24h": null,
+                "collateralUsdc": null,
+                "closesAt": 1796760000000,
+                "closesKey": "scheduledStart",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "outcomeId": 784,
+                  "outcomeName": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "question",
+                "id": 785,
+                "title": "UEFA Champions League Matchday 6: Villarreal CF v Sabah Baku",
+                "category": "sports",
+                "deployer": "out",
+                "outcomeCount": 4,
+                "contracts24h": null,
+                "collateralUsdc": null,
+                "closesAt": 1796751900000,
+                "closesKey": "scheduledStart",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "outcomeId": 785,
+                  "outcomeName": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "question",
+                "id": 786,
+                "title": "UEFA Champions League Matchday 6: Viking v Feyenoord",
+                "category": "sports",
+                "deployer": "out",
+                "outcomeCount": 4,
+                "contracts24h": null,
+                "collateralUsdc": null,
+                "closesAt": 1796751900000,
+                "closesKey": "scheduledStart",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "outcomeId": 786,
+                  "outcomeName": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "question",
+                "id": 788,
+                "title": "UEFA Champions League Matchday 6: AS Roma v Sporting CP",
+                "category": "sports",
+                "deployer": "out",
+                "outcomeCount": 4,
+                "contracts24h": null,
+                "collateralUsdc": null,
+                "closesAt": 1796760000000,
+                "closesKey": "scheduledStart",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "outcomeId": 788,
+                  "outcomeName": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "question",
+                "id": 789,
+                "title": "UEFA Champions League Matchday 6: AEK Athens v Galatasaray",
+                "category": "sports",
+                "deployer": "out",
+                "outcomeCount": 4,
+                "contracts24h": null,
+                "collateralUsdc": null,
+                "closesAt": 1796760000000,
+                "closesKey": "scheduledStart",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "outcomeId": 789,
+                  "outcomeName": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "question",
+                "id": 790,
+                "title": "UEFA Champions League Matchday 6: Arsenal v Real Madrid",
+                "category": "sports",
+                "deployer": "out",
+                "outcomeCount": 4,
+                "contracts24h": null,
+                "collateralUsdc": null,
+                "closesAt": 1796846400000,
+                "closesKey": "scheduledStart",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "outcomeId": 790,
+                  "outcomeName": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "question",
+                "id": 791,
+                "title": "UEFA Champions League Matchday 6: Borussia Dortmund v Inter Milan",
+                "category": "sports",
+                "deployer": "out",
+                "outcomeCount": 4,
+                "contracts24h": null,
+                "collateralUsdc": null,
+                "closesAt": 1796846400000,
+                "closesKey": "scheduledStart",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "outcomeId": 791,
+                  "outcomeName": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "question",
+                "id": 792,
+                "title": "UEFA Champions League Matchday 6: PSV Eindhoven v Atletico Madrid",
+                "category": "sports",
+                "deployer": "out",
+                "outcomeCount": 4,
+                "contracts24h": null,
+                "collateralUsdc": null,
+                "closesAt": 1796846400000,
+                "closesKey": "scheduledStart",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "outcomeId": 792,
+                  "outcomeName": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "question",
+                "id": 793,
+                "title": "UEFA Champions League Matchday 6: Liverpool v FC Porto",
+                "category": "sports",
+                "deployer": "out",
+                "outcomeCount": 4,
+                "contracts24h": null,
+                "collateralUsdc": null,
+                "closesAt": 1796846400000,
+                "closesKey": "scheduledStart",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "outcomeId": 793,
+                  "outcomeName": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "question",
+                "id": 794,
+                "title": "UEFA Champions League Matchday 6: Real Betis v Como",
+                "category": "sports",
+                "deployer": "out",
+                "outcomeCount": 4,
+                "contracts24h": null,
+                "collateralUsdc": null,
+                "closesAt": 1796838300000,
+                "closesKey": "scheduledStart",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "outcomeId": 794,
+                  "outcomeName": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "question",
+                "id": 795,
+                "title": "UEFA Champions League Matchday 6: Slovan Bratislava v Shakhtar Donetsk",
+                "category": "sports",
+                "deployer": "out",
+                "outcomeCount": 4,
+                "contracts24h": null,
+                "collateralUsdc": null,
+                "closesAt": 1796838300000,
+                "closesKey": "scheduledStart",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "outcomeId": 795,
+                  "outcomeName": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "question",
+                "id": 797,
+                "title": "UEFA Champions League Matchday 6: VfB Stuttgart v LOSC Lille",
+                "category": "sports",
+                "deployer": "out",
+                "outcomeCount": 4,
+                "contracts24h": null,
+                "collateralUsdc": null,
+                "closesAt": 1796846400000,
+                "closesKey": "scheduledStart",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "outcomeId": 797,
+                  "outcomeName": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "question",
+                "id": 798,
+                "title": "UEFA Champions League Matchday 6: LASK Linz v Fenerbahce",
+                "category": "sports",
+                "deployer": "out",
+                "outcomeCount": 4,
+                "contracts24h": null,
+                "collateralUsdc": null,
+                "closesAt": 1796846400000,
+                "closesKey": "scheduledStart",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "outcomeId": 798,
+                  "outcomeName": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "question",
+                "id": 799,
+                "title": "UEFA Champions League Matchday 6: RC Lens v FK Bodo/Glimt",
+                "category": "sports",
+                "deployer": "out",
+                "outcomeCount": 4,
+                "contracts24h": null,
+                "collateralUsdc": null,
+                "closesAt": 1796846400000,
+                "closesKey": "scheduledStart",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "outcomeId": 799,
+                  "outcomeName": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "question",
+                "id": 800,
+                "title": "UEFA Europa League Matchday 6: AC Milan v Sunderland",
+                "category": "sports",
+                "deployer": "out",
+                "outcomeCount": 4,
+                "contracts24h": null,
+                "collateralUsdc": null,
+                "closesAt": 1796932800000,
+                "closesKey": "scheduledStart",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "outcomeId": 800,
+                  "outcomeName": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "question",
+                "id": 801,
+                "title": "UEFA Europa League Matchday 6: Jagiellonia Bialystok v Crystal Palace",
+                "category": "sports",
+                "deployer": "out",
+                "outcomeCount": 4,
+                "contracts24h": null,
+                "collateralUsdc": null,
+                "closesAt": 1796924700000,
+                "closesKey": "scheduledStart",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "outcomeId": 801,
+                  "outcomeName": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "question",
+                "id": 802,
+                "title": "UEFA Europa League Matchday 6: Bournemouth AFC v FC Viktoria Plzeň",
+                "category": "sports",
+                "deployer": "out",
+                "outcomeCount": 4,
+                "contracts24h": null,
+                "collateralUsdc": null,
+                "closesAt": 1796932800000,
+                "closesKey": "scheduledStart",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "outcomeId": 802,
+                  "outcomeName": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "question",
+                "id": 803,
+                "title": "UEFA Europa League Matchday 6: Hapoel Beer Sheva v Juventus",
+                "category": "sports",
+                "deployer": "out",
+                "outcomeCount": 4,
+                "contracts24h": null,
+                "collateralUsdc": null,
+                "closesAt": 1796924700000,
+                "closesKey": "scheduledStart",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "outcomeId": 803,
+                  "outcomeName": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "question",
+                "id": 804,
+                "title": "UEFA Europa League Matchday 6: Bayer 04 Leverkusen v Besiktas JK",
+                "category": "sports",
+                "deployer": "out",
+                "outcomeCount": 4,
+                "contracts24h": null,
+                "collateralUsdc": null,
+                "closesAt": 1796932800000,
+                "closesKey": "scheduledStart",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "outcomeId": 804,
+                  "outcomeName": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "question",
+                "id": 805,
+                "title": "UEFA Europa League Matchday 6: Real Sociedad v SCU Torreense",
+                "category": "sports",
+                "deployer": "out",
+                "outcomeCount": 4,
+                "contracts24h": null,
+                "collateralUsdc": null,
+                "closesAt": 1796932800000,
+                "closesKey": "scheduledStart",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "outcomeId": 805,
+                  "outcomeName": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "question",
+                "id": 806,
+                "title": "UEFA Europa League Matchday 6: Marseille v RC Celta",
+                "category": "sports",
+                "deployer": "out",
+                "outcomeCount": 4,
+                "contracts24h": null,
+                "collateralUsdc": null,
+                "closesAt": 1796924700000,
+                "closesKey": "scheduledStart",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "outcomeId": 806,
+                  "outcomeName": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "question",
+                "id": 807,
+                "title": "UEFA Europa League Matchday 6: Lyon v Union Saint-Gilloise",
+                "category": "sports",
+                "deployer": "out",
+                "outcomeCount": 4,
+                "contracts24h": null,
+                "collateralUsdc": null,
+                "closesAt": 1796932800000,
+                "closesKey": "scheduledStart",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "outcomeId": 807,
+                  "outcomeName": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "question",
+                "id": 808,
+                "title": "UEFA Europa League Matchday 6: Stade Rennais FC v Dinamo Zagreb",
+                "category": "sports",
+                "deployer": "out",
+                "outcomeCount": 4,
+                "contracts24h": null,
+                "collateralUsdc": null,
+                "closesAt": 1796924700000,
+                "closesKey": "scheduledStart",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "outcomeId": 808,
+                  "outcomeName": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "question",
+                "id": 809,
+                "title": "UEFA Europa League Matchday 6: Anderlecht v TSG Hoffenheim",
+                "category": "sports",
+                "deployer": "out",
+                "outcomeCount": 4,
+                "contracts24h": null,
+                "collateralUsdc": null,
+                "closesAt": 1796924700000,
+                "closesKey": "scheduledStart",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "outcomeId": 809,
+                  "outcomeName": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "question",
+                "id": 810,
+                "title": "Super Heavyweight Boxing Main Event: Tyson Fury v Anthony Joshua",
+                "category": "sports",
+                "deployer": "out",
+                "outcomeCount": 4,
+                "contracts24h": null,
+                "collateralUsdc": null,
+                "closesAt": 1797039000000,
+                "closesKey": "scheduledStart",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "outcomeId": 810,
+                  "outcomeName": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              }
+            ]
+          }
+        },
+        "delegations": {
+          "status": "ok",
+          "readAt": 1796633807000,
+          "source": [
+            "hyperliquid"
+          ],
+          "reasons": [],
+          "data": {
+            "permissions": [
+              "registerStandaloneOutcomeFromTemplate",
+              "registerQuestionFromTemplate",
+              "registerAndAssociateNamedOutcomeFromTemplate",
+              "settleOutcome",
+              "settleQuestion"
+            ],
+            "addresses": [
+              {
+                "address": "0x6947a610ef50f8b5d4b59abcd94dd75aaaa645b9",
+                "permissions": {
+                  "registerStandaloneOutcomeFromTemplate": true,
+                  "registerQuestionFromTemplate": true,
+                  "registerAndAssociateNamedOutcomeFromTemplate": true,
+                  "settleOutcome": true,
+                  "settleQuestion": true
+                }
+              },
+              {
+                "address": "0xe5051ac5db90efacb1daffd43135dd477e5dbdab",
+                "permissions": {
+                  "registerStandaloneOutcomeFromTemplate": true,
+                  "registerQuestionFromTemplate": true,
+                  "registerAndAssociateNamedOutcomeFromTemplate": true,
+                  "settleOutcome": true,
+                  "settleQuestion": true
+                }
+              },
+              {
+                "address": "0xf1923927d7d2847191fb7ef8b1a16028aa5ae754",
+                "permissions": {
+                  "registerStandaloneOutcomeFromTemplate": true,
+                  "registerQuestionFromTemplate": true,
+                  "registerAndAssociateNamedOutcomeFromTemplate": true,
+                  "settleOutcome": true,
+                  "settleQuestion": true
+                }
+              }
+            ],
+            "byPermission": [
+              {
+                "permission": "registerStandaloneOutcomeFromTemplate",
+                "holders": [
+                  "0x6947a610ef50f8b5d4b59abcd94dd75aaaa645b9",
+                  "0xe5051ac5db90efacb1daffd43135dd477e5dbdab",
+                  "0xf1923927d7d2847191fb7ef8b1a16028aa5ae754"
+                ]
+              },
+              {
+                "permission": "registerQuestionFromTemplate",
+                "holders": [
+                  "0x6947a610ef50f8b5d4b59abcd94dd75aaaa645b9",
+                  "0xe5051ac5db90efacb1daffd43135dd477e5dbdab",
+                  "0xf1923927d7d2847191fb7ef8b1a16028aa5ae754"
+                ]
+              },
+              {
+                "permission": "registerAndAssociateNamedOutcomeFromTemplate",
+                "holders": [
+                  "0x6947a610ef50f8b5d4b59abcd94dd75aaaa645b9",
+                  "0xe5051ac5db90efacb1daffd43135dd477e5dbdab",
+                  "0xf1923927d7d2847191fb7ef8b1a16028aa5ae754"
+                ]
+              },
+              {
+                "permission": "settleOutcome",
+                "holders": [
+                  "0x6947a610ef50f8b5d4b59abcd94dd75aaaa645b9",
+                  "0xe5051ac5db90efacb1daffd43135dd477e5dbdab",
+                  "0xf1923927d7d2847191fb7ef8b1a16028aa5ae754"
+                ]
+              },
+              {
+                "permission": "settleQuestion",
+                "holders": [
+                  "0x6947a610ef50f8b5d4b59abcd94dd75aaaa645b9",
+                  "0xe5051ac5db90efacb1daffd43135dd477e5dbdab",
+                  "0xf1923927d7d2847191fb7ef8b1a16028aa5ae754"
+                ]
+              }
+            ]
+          }
+        },
+        "fees": {
+          "status": "partial",
+          "readAt": 1796633807000,
+          "source": [
+            "hyperliquid"
+          ],
+          "reasons": [
+            "HIP4_FEES_NOT_BUILT"
+          ],
+          "data": {
+            "ladder": [
+              {
+                "scale": 1,
+                "outcomes": 196,
+                "markets": 77,
+                "userPaysMultiple": 2,
+                "deployerShare": 0.5
+              }
+            ],
+            "notWritten": {
+              "outcomes": 3,
+              "markets": 3
+            },
+            "scale": {
+              "min": 1,
+              "max": 1,
+              "atOne": 196,
+              "absent": 3
+            },
+            "feesPaidUsdc": null,
+            "deployerEstimateUsdc": null,
+            "fillsCounted": null,
+            "nullBecause": {
+              "feesPaidUsdc": "HIP4_FEES_NOT_BUILT",
+              "deployerEstimateUsdc": "HIP4_FEES_NOT_BUILT",
+              "fillsCounted": "HIP4_FEES_NOT_BUILT"
+            }
+          }
+        },
+        "settlements": {
+          "status": "unavailable",
+          "readAt": null,
+          "source": [],
+          "reasons": [
+            "HIP4_SETTLEMENTS_NOT_BUILT"
+          ],
+          "data": null
+        }
+      }
+    }
+  },
+  "derived": "A recording of before the price field: a null price (reason HIP4_NO_TRADE_SEEN) was added to each market row."
+}

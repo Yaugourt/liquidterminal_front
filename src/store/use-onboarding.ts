@@ -9,7 +9,7 @@ import { persist, createJSONStorage } from "zustand/middleware";
  * onboarding is finished. Treat the exported state/actions as a stable API.
  *
  * Persistence: localStorage via zustand/persist (same pattern as
- * `use-sidebar-preferences`). SSR-safe: `createJSONStorage` defers the
+ * `use-sidebar-ui`). SSR-safe: `createJSONStorage` defers the
  * `localStorage` access to the client; components must still gate rendering
  * on a `hasMounted` flag to avoid hydration mismatches (see
  * `OnboardingGate`).

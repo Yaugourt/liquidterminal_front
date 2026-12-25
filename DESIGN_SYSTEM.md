@@ -15,30 +15,47 @@
 
 ### Colors
 
+The values below are the v2 tokens (redesign foundation, `globals.css`). They apply to the whole site; the legacy names further down are aliases that go away page by page.
+
 | Tailwind token | Hex | Usage |
 |---|---|---|
-| `bg-base` | `#08101A` | App background |
-| `bg-surface` | `#0F1421` | Card / sidebar background |
-| `bg-surface-2` | `#141B2A` | Table header, hover, pills |
-| `bg-surface-3` | `#1C2436` | Deeper hover, dropdown items |
-| `border-subtle` | `#1E2535` | Internal borders, separators |
-| `border-default` | `#2C354A` | Card borders, inputs |
-| `text-primary` | `#E8EAED` | Primary text |
-| `text-secondary` | `#9CA3AF` | Labels, subtitles |
-| `text-tertiary` | `#6B7280` | Muted text, captions |
-| `brand` | `#83E9FF` | Cyan accent — links, focus, active state |
-| `brand-deep` | `#1692AD` | Darker brand variant (gradients) |
-| `gold` | `#F9E370` | Fees, secondary accent |
-| `success` | `#1FA85B` | Positive, long, buy |
-| `danger` | `#E53E3E` | Negative, short, sell |
+| `bg-base` | `#08101a` | App background |
+| `bg-surface` | `#0e1722` | Card / sidebar background |
+| `bg-surface-2` | `#141e2a` | Table header, hover, pills |
+| `bg-surface-3` | `#1a2532` | Deeper hover, dropdown items |
+| `border-subtle` | `#232f3e` | Internal borders, separators |
+| `border-strong` | `#627081` | Card borders, inputs, emphasised separators |
+| `text-primary` | `#e8eaed` | Primary text |
+| `text-secondary` | `#acbdcf` | Labels, subtitles |
+| `text-tertiary` | `#8d9daf` | Muted text, captions |
+| `brand` | `#83e9ff` | Cyan: live data, selection, focus |
+| `brand-deep` | `#007385` | Deep cyan (gradients, accents on paper) |
+| `on-brand` | `#08101a` | Text on cyan |
+| `primary-btn` / `primary-btn-fg` / `primary-btn-hover` | `#e8eaed` / `#08101a` / `#ffffff` | The primary button is white with dark text. Cyan is never a button fill. |
+| `up` / `down` | `#6eefa0` / `#e5654d` | Positive, long, buy / negative, short, sell |
+| `warning` / `error` | `#ffd580` / `#e5654d` | Stale data, alerts / failures |
+| `series-1` ... `series-5` | `#6baffa` `#7885f8` `#c369cc` `#f7b900` `#848d98` | Chart series, in this order |
 
-**Charts** — dedicated palette in `@/components/common` (`chartPalette`): `accent`, `gold`, `violet` (`#A78BFA`), `down` (rose), `roseLight`, `roseSoft`.
+**Paper register**: `data-register="paper"` on an element redefines the same variables for the Report mode (a light sheet set into the dark instrument: `#f1f4f6` background, `#08101a` ink, `#007385` cyan, `#047741` / `#b63d28` up / down). Every token class works inside it unchanged. `warning`, `series-2..5`, `on-brand` and the primary button have no value in the validated mockup; their paper values are derived (the dark-register colours darkened to stay readable on paper, the button inverted to ink on the sheet).
+
+**Legacy aliases** (V4 names, kept so pages not yet migrated still render; do not use in new code):
+
+| Legacy token | Now resolves to |
+|---|---|
+| `border-default` | `border-strong` (`#627081`): v2 has no middle weight |
+| `gold` | `series-1` (`#6baffa`): v2 dropped the fees colour |
+| `success` | `up` |
+| `danger` | `down` |
+| `brand-text-on` | `on-brand` |
+
+**Charts**: dedicated palette in `@/components/common` (`chartPalette`): `accent`, `gold`, `violet` (`#A78BFA`), `down` (rose), `roseLight`, `roseSoft` and the legacy `multiSeries`, which existing charts keep until their page migrates. New sections use `chartPalette.series` (the five v2 series), `upV2` and `downV2`.
 
 ### Typography
 
-- Two families, both loaded in `layout.tsx`: **Geist** for UI / body / headings (`font-sans`), **Geist Mono** for all numeric data (`font-mono`).
+- Two families, both loaded in `layout.tsx`: **Inter** for UI / body / headings (`font-sans`), **JetBrains Mono** for all numeric data (`font-mono`).
 - `.mono` class for tabular numbers (`font-feature-settings: "tnum"`). Prefer `.mono` over `tabular-nums`.
-- Common sizes:
+- **New folders (`src/components/socle/**`, `src/components/sections/**`, `src/app/(app)/socle/**`) have a 12 px floor**: no `text-2xs`, no `text-xs` (both are under 12 px in this repo), no `text-[Npx]` with N under 12 (ESLint, see §10). The scale there runs 12, 13, 14, 16, 18, 22, 28, 34.
+- Legacy pages keep the sizes below until their section is rebuilt:
   - Card hero: `text-[20px]` to `text-[23px]`, `font-semibold`, `tracking-[-0.02em]`.
   - Card title (card-head): `text-[13px] font-medium` (via `<CardHead>`).
   - Stat label: `text-[10.5px] uppercase tracking-[0.06em] text-text-tertiary font-semibold`.
@@ -49,6 +66,11 @@
 
 - `rounded-md` (6px) — pills, buttons, small cells.
 - `rounded-lg` (8px) — cards, inputs.
+- `rounded-panel` (4px) and `rounded-control` (3px): panels and controls of the new folders only. `rounded-lg` is not changed globally.
+
+### Focus
+
+One treatment everywhere: `.focus-ring`, a 2px cyan outline offset by 2px.
 
 ### Spacing
 
@@ -61,14 +83,16 @@
 ### Page background
 
 ```tsx
-<div className="min-h-screen bg-base text-text-primary font-inter">
+<div data-rail={collapsed} className="min-h-screen bg-base text-text-primary font-inter">
+  <a href="#main">Skip to content</a>   {/* first focusable element */}
   {/* Subtle halo — gives depth to the flat background */}
   <div className="pointer-events-none fixed inset-x-0 top-0 z-0 h-[340px]
                   bg-gradient-to-b from-surface/60 to-transparent" />
   <Sidebar … />
-  <div className="relative z-10 lg:pl-[232px]">
-    <Header />
-    <main className="px-6 py-8 space-y-8 max-w-[1920px] mx-auto">
+  <div className="relative z-10 pl-16 max-[760px]:pl-0 full:pl-60">
+    <TopBar … />
+    <SectionBand />   {/* tab bar of the pages not yet rebuilt */}
+    <main id="main" tabIndex={-1} className="px-6 py-8 space-y-8 max-w-[1920px] mx-auto">
       {children}
     </main>
   </div>
@@ -77,19 +101,29 @@
 
 **z-index rule**: the halo is `z-0`, the content **must** be `relative z-10`. Otherwise the halo paints over and washes out the text.
 
-### Sidebar
+### Side menu
 
-- Width **`232px`** at `lg+`, `208px` on mobile.
-- `bg-surface` + `border-r border-border-subtle`.
-- Brand block (logo + "Liquid Terminal" + subtitle `HYPERLIQUID DATA`).
-- Group labels: `text-[10px] uppercase tracking-[0.1em] text-text-tertiary font-semibold`.
-- Active item: `bg-brand/10 text-text-primary` + cyan icon + side rail `w-[2px] h-4 bg-brand`.
+One markup (`components/Sidebar.tsx`), three layouts switched by CSS only:
 
-### Header
+| Width | Layout |
+|---|---|
+| 1181 px and up | Full menu, **`240px`** (`w-60`). The visitor can collapse it to the rail with the toggle at the foot (stored in `use-sidebar-ui`, version 5: only `collapsed` is kept). |
+| 761 to 1180 px | **`64px`** icon rail (forced). Every line keeps an `aria-label` and gets a `title`. |
+| up to 760 px | Drawer, `280px`, full height, veil. Closed by the veil, by following a link, by Escape and by its close button; the focus goes back to the burger. |
 
-- **Sticky**: `sticky top-0 z-30 bg-base/80 backdrop-blur-xl`.
-- **No bottom border** (`border-b` removed for a clean transition).
-- Search bar: `bg-surface border border-border-default rounded-lg`, magnifier icon left in `text-text-tertiary`, focus `border-brand`. Suggestions dropdown in `bg-surface-2 border-border-default`.
+Two Tailwind variants (`tailwind.config.ts`) pick the layout: `rail:` matches 761 to 1180 px, and above that whenever the shell carries `data-rail="true"`; `full:` matches 1181 px and up with the shell not collapsed. Neither matches on a phone, and they never match together.
+
+- `bg-base` + `border-r border-border-subtle`; the partners block is `bg-surface`; the active line is `bg-surface` with a `text-brand` icon and `aria-current="page"`.
+- Top to bottom: brand lockup (links to the network's home), network switch (Hyperliquid / Elysium, `NetworkSwitch`), search field (`SearchTrigger variant="menu"`, Ctrl K), then the **only scrolling zone**: one line per section of the registry (`HL_SECTIONS`, hidden ones left out, never a sub-page) and the "Tools" group (Explorer, Learn, Wallet tracker, Alerts, All tools). The partners block (`SponsorCard`) sits below the scroll, so it is always visible. Line text 14 px (sections) and 13 px (tools), group label 12 px, nothing smaller.
+- The HYPE line carries the live price move (`useSidebarBadges`); no other line carries a number.
+- The list is fixed: there is no per-visitor reordering or hiding. While the Elysium network is active, the menu lists the Elysium pages and tools instead.
+
+### Top bar and tab bar
+
+- **Top bar** (`socle/TopBar.tsx`): `sticky top-0 z-30`, 52 px, `bg-base` with a bottom `border-subtle`. Left to right: the burger (phone only), the icon and name of where you are (the section, or the page group: Home, Explorer, Learn; or the tool), "updated HH:MM:SS UTC" **only when the page published a read time** (`useReportReadTime`, hidden on a phone, never a made-up time), a spacer, the Screen / Report switch **only on a page that has a Report**, then Donate, the display settings and the account controls, with the white Connect button last. **Signed in, under 761 px** (a phone, 390 or 360 px) the bar keeps the XP chip and the avatar and moves the heart, the display settings, the daily tasks, Telegram and Log out into one "More" menu (`socle/AccountControls.tsx`, `SignedInControls`): every function stays, none is more than two taps away, and the bar never scrolls sideways. From 761 px every control is in the bar. Signed out, the bar is the heart, the settings and Connect, which fit at 360 px.
+- **Tab bar** (`socle/SectionBand.tsx`, the compact `SectionHeader`): `sticky top-[52px] z-20`, under the top bar, 44 px, aligned with the page content. Tabs come from the registry; one tab bar style exists in the site. A section with a single page shows none (the top bar already names it). Counts after a label are `.mono` 12 px.
+- The network switch and the search field live in the side menu. The section switcher of the old tab bar is gone: Home is the brand lockup, and the other sections, Explorer and Learn are menu lines.
+- An anchor or a focused field scrolls to below both bars (`scroll-padding-top` on `html`).
 
 ## 4. Card (central pattern)
 
@@ -600,6 +634,19 @@ Everything lives in `@/lib/formatters/numberFormatting.ts` and `dateFormatting.t
 - `formatMetricValue(value, opts)` — display formatter for KPI ribbons.
 - `formatLargeNumber(value, { prefix, decimals })` — chart Y axis.
 
+Formats of the data panels (rebuilt pages, `socle/`), fixed to en-US whatever the visitor's number-format setting is, because a figure must read the same in a panel, a Capture and a Report. An absent value (`null`, `undefined`, `NaN`) gives `""`, never `0`; `DataTable` then draws a muted dash whose title says why the value is absent (the column's `absent`), so a cell is never left blank.
+
+- `formatUsdFigure(n, { signed? })`: `$18.84B`, `$430.2M` (10M and up), `$6.73M` (under 10M), `$205K`, `+$27.5M`.
+- `formatShare(part, whole, { decimals? })`: `34%` (0 decimals by default); a non-zero share under 0.5% reads `<1%`; a whole of 0 gives an empty cell. Pass `whole = 1` for a ratio.
+- `formatPoints(points, { signed?, fallback? })`: a gap between two rates in percentage points, one decimal, grouped (`45.4`, `+2.1`); an empty value gives the fallback.
+- `formatFundingYear(hourlyRate)`: the hourly rate times 8,760, signed, one decimal (`+11.0%`). `formatBasisPoints(ratio, { decimals?, signed? })`: `+34.6` (premium) or `0.11` (cost, `signed: false`).
+- `formatMarketPrice(n)`: no currency sign, thousands grouped; 0 decimals from 10,000 (`58,004`), 2 from 100 (`128.54`), 3 from 1 (`25.313`), 5 below 1 (`0.28248`).
+- `formatCount(n)`: an integer with grouped thousands (`15,892`).
+- `formatShareFine(part, whole)`: a share with one decimal (`21.2%`) and `<0.1%` for a part that rounds to nothing: tables where most rows are small.
+- `formatRatio(ratio)`: a ratio already worked out, 2 decimals (`1.88x`, volume over open interest); `formatMultiple(value, reference)` divides two amounts and keeps 1 decimal.
+
+`scripts/check-formats.mjs` runs the 30 cases of these formats (`node scripts/check-formats.mjs`, Node 22+): the repo has no test runner, this is the check.
+
 Token-icon helpers in `@/lib/tokenIconUrl.ts`:
 
 - `getTokenIconUrl(assetName, kind?)` — single source of truth for the HL CDN URL. Handles `xyz:` (HIP-3), `_spot` / `_USDC` (spot), and bare tickers (perp). When the backend already returns a `logo: string` field on a row (perp / spot via `/market/...`), use that — only build the URL yourself when the source doesn't expose one (HIP-3 indexer, liquidation feed, …).
@@ -618,6 +665,7 @@ Token-icon helpers in `@/lib/tokenIconUrl.ts`:
 - `no-restricted-syntax` — **forbids a `data-[state=active]:` recipe in a consumer's `className`**: the active tab look comes from `<TabsList size>` / `<TabsTrigger size>` or `<PillTabs>`. Exempt: the HIP-4 static doc chapters (`components/hip4/**`) and the labs showcases.
 - `no-restricted-syntax` — **forbids a raw `<table>`**: use `<ModuleTable>` in a card or `<TypedDataTable>` for a page (§5). Exempt: `components/ui/**` (the table primitive) and the labs showcases.
 - `no-restricted-syntax` — **forbids a local percent helper**: a function named `pct`, `fmtPct`, `fmtSignedPct`, `signedPct`, `formatPct` or `formatPercent` in `src/components` / `src/app`. Use `formatPct` (§9). Numeric variables named `pct` stay allowed. Exempt: the labs showcases.
+- `no-restricted-syntax`: **forbids text under 12 px in the new folders** (`src/components/socle/**`, `src/components/sections/**`, `src/app/(app)/socle/**`): `text-2xs`, `text-xs` and `text-[Npx]` with N under 12, in any string (so also inside `cva()` / `cn()`). Legacy folders are not affected.
 - The migration locks live in `MIGRATION_LOCKS` in `eslint.config.mjs`; an exemption block lifts only the lock its files legitimately break (`lockRules("rawTable")`, …).
 
 ## 11. Honest constraints (learned during the refactor)
@@ -631,7 +679,7 @@ Documenting these limits to avoid running into them again:
   - `/liquidations/historical/chart` — local DB, up to **90 days**, adaptive granularity.
   - `/market/fees/raw` — Hypurrscan, full fee history.
   - `/market/stablecoins/history` — DefiLlama, stablecoin supply.
-  - Hypurrscan `/spotUSDC` — on-spot supply series per stablecoin (USDC, USDH, USDT0, USDE) + holders.
+  - Hypurrscan `/spotUSDC` — on-spot supply series per stablecoin (the hook reads USDC, USDT0 and USDE; a stablecoin that is no longer issued is ignored) + holders.
   - DefiLlama `hyperliquid-bridge` — historical Bridge TVL.
   - Hyperliquid `info` `candleSnapshot` — OHLCV per token.
 - **Charts to avoid**: anything that only depends on hypedexer (HIP-3 OHLCV, funding history, vault snapshots, etc.) until the subscription is stabilized.
@@ -661,6 +709,59 @@ Documenting these limits to avoid running into them again:
 - `Num` — tabular numeric display primitive.
 - `TokenIcon` — **legacy** (cyan-on-navy circle). Kept for legacy pages. **Do not use inside a leaderboard card** — always go through `<ModuleAsset>`.
 
+### Foundation (`src/components/socle/`)
+Home of the new primitives of the redesign (top bar, section header, Screen / Report, panel, Capture, tutorial, bell, track button). They are additive: nothing in `common/` or `ui/` is removed. New folders follow the 12 px floor and the `rounded-panel` / `rounded-control` radii (§2). `socle/demo/` builds the hidden `/socle` page (`noindex`, absent from the menu and the sitemap, 404 when `VERCEL_ENV` is `production`, visible on previews and locally); each brick adds its own block to it.
+
+#### Header band: `SectionHeader`, `SectionTabs`
+
+`<SectionHeader section={group} title? onHelp? photo? activeHref? counts? />` is the band under the top bar. `section` is an entry of the registry (`sidebar-config`); the tabs come from it, the current one carries `aria-current="page"` with a 2 px `brand` underline, a tab marked `off` in the registry is disabled text, and on a phone the strip scrolls inside itself without a scrollbar (fade at the right edge).
+
+- **Compact band** (no `title`): the tab bar alone. Every page not yet rebuilt gets it, mounted once by the shell (`SectionBand`). Use it for nothing else.
+- **Big band** (with `title`): the page title (34 px, 30 px on a phone), the "?" button (rendered only with `onHelp`; the tutorial is a later change), then the tab bar. A v2 section renders it itself and the shell then skips the compact band (its registry `status` is `v2`). With a `photo` the band is 152 px tall (204 px on a phone) and the photograph condenses into dots at the right, the credit line at the right of the tab bar (screen readers only below 1181 px); without one it is just the title and the tabs.
+- The dotted photograph is **the only dotted object of a page**. `photo` is a `SectionPhoto` (image in `public/photos/`, its tone grid, credit): see `socle/photos/perpetuals.ts` and `socle/dot-raster/`. The dots are drawn on a canvas once the image, the fonts and the band's size are known, the band's height never changes, the settle animation plays once and not under `prefers-reduced-motion`, and the photograph stays visible if the canvas cannot draw.
+
+#### Screen / Report
+
+A page with a Report is the same page written on paper. Rules:
+
+- The mode lives in the address: `?view=report`. Screen is the default and leaves no trace. A link to a Report opens the Report, the Back button returns to Screen, and switching adds a history entry without any request.
+- The page is a **server component** that awaits `searchParams` and wraps itself in `<ViewModeProvider initial={parseViewMode(view)}>`. That is what lets the server render the right mode (no Screen paint before a Report), and what declares the Report to the top bar (the switch appears) and to the header band (the switch under the title on a phone).
+- `<ScreenOnly>` and `<ReportOnly>` do **not mount** the hidden mode's children. Data hooks therefore live in the page, above both, so switching mode never fetches again; the gates hold presentation only.
+- `<ReportSheet kicker title deck readAt findings figure sources>` is the paper sheet (`data-register="paper"`: every token takes its paper value, text and marks keep their contrast). Inside it, `<ReportChapter id n title subject figure>` is one numbered chapter (number, prose, figure). The Report text is English, the title is the strongest finding of the reading, every figure has its source, the read time is UTC (`formatReadTime(date, "stamp")`), a missing figure is written "n/a", never a made-up value.
+- The sheet prints alone: the menu, the top bar, the tab bar and the footer carry `print:hidden`, the page ground is transparent, A4 with 16 mm margins.
+- The switch is two buttons in a group named "View", `aria-pressed` on the active one (`bg-surface-3`, quiet: Connect stays the only filled control). It is visible on a phone, under the title.
+- A page publishes its **newest** read time with `useReportReadTime(date)`; the top bar says "updated 09:43:25 UTC". Each panel shows its own read time and says when it is stale, so the bar is never older than a time a panel shows. A page that publishes nothing shows no time.
+
+#### Data panel: `Panel` and its pieces
+
+`<Panel>` is the card of every figure of a rebuilt page (`socle/Panel.tsx`). One `status` drives it, the same words as the back's blocks: feed it with `<Panel {...blockToPanelState(block)}>` (`socle/panel-state.ts`, typed against `{status: ok|stale|partial|unavailable, readAt, source[], reasons[], data}`; a missing block is `loading`, `unavailable` is `error`, an `ok` block with no data is `empty`).
+
+- **Structure**, top to bottom: head (title 15 px + quiet suffix such as `24h`; then the control slot, the bell slot, the Capture slot), figures row, body, legend row with the door link at the right, foot. The foot says **only** the source and the read time: `Source: Hyperliquid, HypeDexer` at the left (from `socle/sources.ts`, the one list of sources; a panel names ids, never free text; add no source without the product owner) and `Read 21 Nov 09:43 UTC` at the right (`formatReadTime`), or `Live` for a streamed panel. `/socle` alone uses the `demo` source ("Demo data") so that its fake figures cannot pass for a reading.
+- **States**, all at the same height: `loading` hides the drawing under a placeholder (the panel is as tall as when loaded, no layout shift; without children `reserveHeight` gives the body its height; an empty panel keeps 120 px at most, one line needs no more), `empty` and `error` replace the drawing with one short line (`error` has a Retry button, `onRetry`), `stale` dims the drawing and dates the foot (`Stale · read 09:40 UTC`, warning colour), `partial` keeps it and says `Partial · read ...` in the foot. A panel in `loading`, `empty` or `error` disables its Capture slot (`usePanelContext().showsData`).
+- **Rows** (`PanelRow variant="full|halves|thirds|main-side"`, inside a `PanelStack`): the page margin is 20 px (16 px under 1181 px, 12 px under 761 px) and the gutter 12 px (8 px on a phone), `--page-px` / `--page-gut` in `globals.css`. Rows stack to one column under 900 px. The panels of a row share its height; `align="start"` lets each keep its own when they hold unequal amounts of data, so a short panel is not stretched into an empty band by a tall neighbour.
+- **Pieces**: `Ribbon` + `RibbonCell` (the flush row of headline figures: label, 28 px value, split bar, two lines; a panel with `flush`; a label or a line's label too long for its cell wraps, a figure never runs past the cell), `Figures` + `Figure` (22 px head figure, 16 px secondary, `word` for a value that is a name; the row wraps on a phone and in any box too narrow to hold it on one line), `SplitBar` (two or more parts; a whole of zero draws an empty slot), `BreadthBar` (a two-sided count over its bar), `RankBar` + `BarCell` (a bar per row on one scale), `Spark` (48 x 18, a missing hour is a gap, never bridged, fewer than 2 points draws nothing, `zeroLine` for series that cross zero), `DexTag` + `MarketName` (`xyz:NVDA` reads `NVDA` and a `xyz` tag), `Legend`, `DoorLink` (label + arrow, underline on hover), `PanelSegment` (the segmented switch of a head), `PanelToolButton` (the 32 px square of the bell and Capture slots).
+- **`DataTable`** is the dense table of a panel (`rowHeight` 32 ranked, 28 compact): a header row, ruled rows, labels left, numbers right in mono, an absent value drawn as a muted dash whose title gives the column's `absent` reason (never a blank cell, never `0`; a column no row has a value for is folded away; `blankWhenAbsent` keeps a button column blank; a table wider than its panel folds: `phoneColumns` names the ids it always keeps (by default its first column only), and past the panel's width the other columns go one at a time, the rightmost first, into each row, opened by a chevron at its end as label and value lines, and come back when the room is there, at any width and with any data; `foldOnly` makes a column a line of the fold only, for a tag a wide screen shows inside another cell; only a table still too wide once everything is folded scrolls inside its panel, with a fade on the right edge; the perpetuals tables name their kept columns, the Report keeps its first two); on a phone a table shows 10 rows at most before "Show all", whatever its page size, a sortable column when it has a `sortValue` (the empty values sink whatever the direction, `aria-sort` on the heading), `pageSize` + "Show all" for the long ones. Only a table still wider than its panel once its folds are done scrolls sideways **inside the panel**, and only then (under 1101 px) its first column stays in view; a table that fits keeps every row inside the panel padding. It is not `TypedDataTable`: that one is the page table of legacy pages, and stays so until a page is rebuilt.
+- **Capture** (`socle/capture/`): every `Panel` has the Capture button in its head (`capture={false}` removes it; `capture={{ claim?, filename?, tileSrc? }}` tunes it). It is disabled while the panel shows no data. It opens a dialog (the site's `Dialog`: focus trapped, Escape closes, focus returns to the button) with the image of the panel as it will be shared, 1200 x 675 PNG: the Liquid Terminal mark and address (`liquidterminal.xyz/<path>`), the title and suffix, the sentence (`claim`, optional, **only here and in the Report, never on screen**), the figures, the drawing in its capture form, the legend, and the foot with the source and the read time of the panel (a stale or partial panel says so). Actions: Copy image (clipboard, else the file is downloaded), Download (`<filename or id>.png`), Copy link (`?capture=<panel id>#<panel id>`: opening it scrolls to the panel and opens this dialog). No door, arrow, sort mark or "Showing N of M" in the image (mark such an element `data-capture-hide`). The image is always the **desktop layout**, made on a phone as anywhere: it is laid out as on a 1600 px screen. A `DataTable` gives its first 10 rows of the current view (`captureRows`) and at most 8 columns (`captureHide` on a column drops it first); the ribbon is drawn 3 + 2; the panel body and legend give back their bottom padding; a chart wider than the zone holds at the 14 px floor (946 px) is redrawn at that width (the live chart is narrowed for a moment behind the dialog, then restored), never scaled down, which would shrink its 12 px text; a ribbon panel gives a one-line sentence (two rows of cells leave no room for two); the smallest text of the image is 14 px (the scale is chosen so that the content fills the frame, never below 14 px for 12 px text). It is drawn in the browser with no library: the panel is cloned, laid out in an iframe, written into an SVG `foreignObject` with the page's CSS and the fonts it uses embedded, and drawn on a canvas. A canvas is read from the live panel; an `<img>` is inlined; what cannot be read is dropped. `tileSrc` (an `/api/tile/*` route) is the fallback if the browser cannot draw it. A canvas is cloned as an image. A grid that scrolls on screen carries `data-capture-stretch`: in the image its scroller does not scroll, its content is stretched to the zone's width, and a `data-heat-rows` box keeps only its first `--capture-rows` rows (whole rows, the label column and the bitmap cut at the same row; `--rows` and `--rh` give the bitmap its height). A control that makes no sense in a picture (a row's history button, a cursor) carries `data-capture-hide`.
+- **Section tutorial** (`socle/tutorial/`, store `store/use-section-tutorials.ts`): a dialog of 3 to 5 screens (a drawing, the kicker `Perpetuals, 2 of 5`, a 26 px sentence, a 15 px text, step dots, Back / Next, Done on the last, Skip before it) on the site's `Dialog`: focus trapped, Escape and the arrow keys, focus handed back to the "?" button, a phone layout (full width minus 16 px, drawing 200 px tall, 44 px buttons), no animation under `prefers-reduced-motion`. The content is data: one `SectionTutorialContent { version, kicker, steps }` per section in `tutorial/tutorials.tsx` (drawings are React SVG functions of the box size, tokens only, 12 px floor; a phone gets its own layout under 600 px). `SectionHeader` wires everything by itself: the "?" (`TutorialButton`, marked `data-tutorial-help`) appears when the section has a tutorial, and a titled header opens it on the first visit (`useAutoOpenTutorial`). It is **once per browser and per version** (`seen["perpetuals@1"]` in `section-tutorials-storage`; bump `version` after a rewrite), counted as seen the moment it is on screen (Escape and Skip included). `SectionTutorialHost` (mounted in `AppShell`) renders the one dialog. Rules of the first visit: **only sections whose registry `status` is `v2`** (plus the `/socle` demo), never in the page load where the welcome tour is shown (the welcome tour goes first, the tutorial comes on the next load), never while another Radix dialog or Privy's window is open (it waits, looking again every second), never on `?view=report`, never on a `?capture=` link, never in a hidden tab. `HlNamesPrompt` waits for an open tutorial. A new tutorial is added to the registry and written from the section's structure document; the `/socle` demo previews the written ones of legacy sections (`preview:<section>`).
+- **Alert bell** (`socle/AlertBell.tsx`, `socle/alerts/`, store `store/use-alert-rules.ts`): `<AlertBell preset={{ type, params?, label, reference? }} size="md" | "sm" />` goes in a `Panel`'s `bell` slot (28 px square) or in a table row (`DataTable rowBell={(row) => preset | null}` adds a last, 24 px column that is left out of Capture). Outline when the visitor has no alert on that subject, filled and `aria-pressed` when there is one; the accessible name is `preset.label` ("Alert on the funding of BTC"). Pressing it opens `AlertDialog` (lazy, the site's `Dialog`; a sheet from the bottom on a phone): the type and market are read-only (set by the panel), the thresholds are fields with their unit, the visitor's existing alerts on this subject are listed with a delete button, and the channel is Telegram (the only one the backend has). States, in order: signed out (one line and Connect, no form, no request made), reading, could not read (Retry), Telegram not linked (the link card), plan full (`25/25`, link to `/alerts`), form. `socle/alerts/registry.ts` is the **one registry of alert types** (id = the backend's `type`, fields with unit and limits copied from the backend's zod schemas, `available`): the bell, the dialog and the `/alerts` catalogue read it. **A bell is drawn only for what the backend can create today**: a type with `available: false`, a HIP-3 market (`dex:COIN`, the engine reads native perpetuals only) or a market the type does not take draw nothing, never a dead control (`alertSupport`). All bells of a page share one `GET /alerts/rules` (`use-alert-rules`, kept 30 s, emptied on account change by `resetUserStores`). The `/socle` demo swaps the data source (`AlertSourceProvider`) for a stand-in account in memory, labelled in the window.
+- **Track button** (`socle/TrackButton.tsx`, `socle/track/`, store `store/use-wallets-read.ts`): `<TrackButton address variant="icon" | "full" />` tracks a wallet in the visitor's track list from anywhere an address shows. It is a `PanelToolButton` (`icon`: a 24 px square for a row or an address, with a 44 px hit area; `full`: the same tool with the word "Track", icon only on a phone). Three states: **not tracked** (outline bookmark), **pending** (disabled, `aria-busy`, pulses unless reduced motion: the wallets or lists are being read, or the wallet is being added) and **tracked** (filled bookmark, cyan, a link to `/market/tracker/my-wallets`). A visitor with track lists is asked where to put the wallet (a radio group: "All wallets" and each list, in the same `SocleDialog` as the alert window), a visitor with no list (or whose lists could not be read) tracks straight into all wallets with no window. Signed out, it opens the window with one line and Connect, no form, and makes no request (same path as the alert bell). `25/25` is said before the visitor hits the limit, with the way to the track list. It uses the tracker's own stores and services (`useWallets.addWallet` with the optional list id, `GET /walletlists/userlists`): no new route. All buttons of a page share one wallets read and one lists read (`use-wallets-read`, kept 30 s, emptied on account change by `resetUserStores`). `AddressDisplay` has an opt-in `trackable` prop that adds the icon button after the copy button (lazy: nothing is loaded without it, and the component is unchanged without it). `SocleDialog` (`socle/SocleDialog.tsx`) is the chrome shared with the alert window: centred, a sheet from the bottom on a phone, focus trapped, hands over to Privy's window and back, `dialogStyle` for its fields and buttons. The `/socle` demo swaps the data source (`TrackSourceProvider`) for a stand-in account in memory, labelled in the window.
+- **Head filters** (`socle/PanelSearch.tsx`, `socle/PanelSelect.tsx`, `Panel controlWraps`): a table panel that filters itself puts its controls in the head's `control` slot: `PanelSearch` (a 28 px search field, `type=search`, labelled by its placeholder), `PanelSegment` (perimeter), `PanelSelect` (a native 28 px `<select>` for a filter with more choices than a segment holds; 44 px on a phone). The title is never cut to make room: the head's tools (control, bell, Capture) are one group that goes under the title, whole and right-aligned, when the row is too short; under 761 px, and under 1360 px with `controlWraps`, the control takes a row of its own under the title and the bell and Capture stay beside the title. The filters are state of the panel, applied to the rows before the table; the figures of the other panels never follow them.
+- **Row tip** (`socle/RowTip.tsx`, `DataTable rowTip={(row) => ...}`, `TipTitle`, `TipLine`, `TipFigure`): the card that follows the pointer over a row or a bar (also on focus; never the only place a figure appears). `useRowTip` anchors it; a chart passes its own `tip` render.
+- **Charts** (`socle/charts/`): drawn at the real pixel size of their box (`useMeasuredWidth`, so 12 px text stays 12 px), with a `role="img"` label, a hover/focus tip and the `socle-grow-y` / `socle-grow-x` entrance (off under reduced motion). `StackedBars` (a signed pair of series per time bucket, one above and one below the axis, e.g. liquidations; `bucketSpan` writes the bucket for the tip), `DayBars` (one bar per UTC day, a day with no reading is a hatched slot, never a zero), `FlowBars` (a row per market with a sold bar to the left and a bought bar to the right of one axis, then the net). Axis ticks come from `formatUsdAxis`, times from `formatUtcClock` / `formatUtcDay` (`dateFormatting.ts`). `StackedBars` also takes `axisLabel(startMs)` (which bars carry a time mark: `sixHourMarks` by default, a day or Monday mark for 7 and 30 days) and a bucket flagged `partial` is drawn at half opacity (a bar cut by the start of the window or still running: the Liquidations timeline). `HeatGrid` (a grid of rows by hours or days, one cell each, drawn on **one canvas with one pointer listener**, never one node per cell: 60 markets x 336 hours is 20,160 cells and the panel stays near 225 DOM nodes; a cell is `{ tone: "ink" | "series", strength: 0..1 }` or `null` for no value, painted at `0.14 + 0.86 x strength` of the `--text-primary` or `--series-2` token, read with `getComputedStyle` so a theme change repaints; the row labels are DOM in a column that stays in view, the cells scroll sideways inside their own box at 3 px a column at least, so a phone never scrolls the page; the grid is one `role=group` with `tabIndex=0` and an `aria-live` line: arrows move a cell, Home / End the first / last hour, PageUp / PageDown a day, Escape closes the tip; `rowHeight` is the row's own height and a button in a row label must be no taller than it, or it covers its neighbour's; a day label that would run past the right edge is left out). `LineChart` (one series with gaps: a `null` is a hole, never joined across and never a zero, runs of two or more hours are paths, a lone hour is a dot, zero is always inside the scale and drawn dotted unless `scale="fit"`, which fits the scale to the series for a level that never comes near zero (open interest of the largest markets: the line would be flat on a zero-based scale; the legend then says "Scale fitted to the window"), pointer and keyboard cursor with a tip). `SocleDialog` takes `size="wide"` (760 px instead of 460) for a window that holds a chart.
+- **Faq** (`socle/Faq.tsx`): the folded FAQ at the foot of a rebuilt page, native `<details>` so every answer is in the first HTML, with the FAQPage JSON-LD built from the same strings. It is not a data panel (no source line).
+- **`DoorLink off`**: a door to a tab that is not built yet is drawn as disabled text (`aria-disabled`, hidden from a Capture), never as a dead link. A panel gets a door only to a place that exists or is listed in `v2Tabs`.
+- **`DataTable rowHeight`**: 28 compact, 30 / 32 ranked, 38 when a cell has two lines (a name and its sub-line, e.g. the By DEX panel), 22 in a Capture.
+- **Registry state `preview`** (`sidebar-config.ts`): the page of a section exists at its decided address but is not announced (not in the menu, sitemap, `llms.txt` or other pages; `noindex`; its tutorial is already available). One word switches it on: `status: "v2"`.
+- **Page pattern of a rebuilt tab** (see `components/sections/perpetuals/overview/`): the server page reads `?view=`; one client component owns the hooks and renders `SectionHeader`, then `ScreenOnly` (`PanelStack` of `PanelRow`s, one component per panel that spreads `useBlockPanel(...)` into `<Panel>`) and `ReportOnly` (`ReportSheet` with chapters written by a pure function of the data). A panel never reads on its own.
+- **What the tabs of a section share** (`components/sections/perpetuals/shared/`): `labels.ts` (category names, market text, links to the market pages), `read.ts` (`useReadState`: one hook result handed to every panel and to the Report), `cells.tsx` (signed change cell, At cap tag), `MarketTip.tsx` (the row tip of a market, `tab: "overview" | "markets"` picks which lines it carries), `market-columns.tsx` (`marketColumns({ measure, rows, spark?, cap?, showAtCap? })`: the column set of a market table), `report-parts.tsx` (`ReportFigure`, `ReportTable`, `ReportRanking`, `ReportWaiting`, `createSourceList`, `ChapterText`). A second tab reuses these instead of copying: change one and both tabs change.
+- **Liquidations tab** (`components/sections/perpetuals/liquidations/`, `/perpetuals/liquidations`): the window is chosen by two `PanelSegment`s in the ribbon's head (1h / 24h / 7d / 30d and All / Native / HIP-3), kept in the address (`?period=`, `?scope=`, defaults leave no trace) and read once per pair; a pair the back has no copy of yet (503 `PERPS_LIQUIDATIONS_UNAVAILABLE`) shows every panel `empty` with "Preparing this period" and is asked again every 30 s. Two lists share the same blocks as the timeline (`BusiestPanel` ranks complete periods only, the first bar is cut and the last still running) and the sizes panel takes its class bounds from the answer. A block the answer marks `unavailable` becomes that panel's `error` with a Retry; a ribbon with `totals` partial leaves out the number of markets. The long, forced-sale side (long liquidated) takes the down colour and the short, forced-buy side the up colour, in every bar and cell. Shares that round to nothing read `<0.1%` (`smallShare`), never `0.0%`.
+- **Funding tab** (`components/sections/perpetuals/funding/`, `/perpetuals/funding`): funding is a side, not a direction, so no up/down colour: longs pay is the `native` tone (ink), shorts pay the `muted` one. Rates are `+11.0%` a year (`formatFundingYear`) and per hour; a difference of two rates is `formatPoints` (`45.4`, `+2.1`, in points). A history block (sign changes, averages) holds a figure only for the markets the hourly table reaches: an empty cell is left empty, never zero, and its foot says whether the rates were paid or sampled. While the table is being built the block is `unavailable` with FUNDING_HISTORY_WARMING and its panel is an empty one saying "Building the history", with no Retry. Panel toggles (DEX / Category, 24h / 7d) are the panel's own state, not the address. **Hourly grid** (`panels/HeatPanel.tsx`): one cell per market and hour of the 60 markets with the most open interest, 14 days with a 7d / 14d switch that cuts the same read; the side is the hue (longs pay = ink, shorts pay = the `--series-2` hue, no up/down colour) and the strength the **square root of the annual rate over 100 %**, floored at 0.14 opacity so the usual +11 % a year is a visible shade, a rate beyond 100 % a year drawn at full strength; the legend (`HeatScale`, tokens only) runs from shorts pay -100 % to longs pay +100 % a year with zero in the middle. A market with no rate in the window is a row that says "No data", never a row of zeros. The grid opens on 20 rows ("Show all 60"), a row is 20 px (28 px on a phone), and its Capture keeps the first rows that fit at the 14 px floor. **History window** (`history/`): the chart button at the end of a market row (in the heat grid, Average by market, Highest and lowest, Funding in dollars, Changed side) opens one `SocleDialog size="wide"` with a `LineChart` of that market's hourly rate (7 / 14 / 30 / 90 d, 30 by default), the basis (paid / sampled), the coverage ("719 of 720 hours") and the gaps in words; a market the table does not reach says "Building the history", an unknown one "This market is not in the list", and nothing is read until a button is clicked. The Report writes an "Hour by hour" chapter (share of market hours where longs paid, with the same grid) only when the grid has been read.
+- **Open interest tab** (`components/sections/perpetuals/open-interest/`, `/perpetuals/open-interest`): same architecture as Funding. A change is signed and coloured by the rule of the Markets tab; a market with no hourly history has an empty change cell, never `0` (the changes, the moves and every series cover the 40 largest markets of 365), and every figure that comes from that history says so ("Change: 40 of 365 markets that have a history"). A group history line sums only the markets that have a row each hour: its title carries the count ("40 of 365 markets, hourly"), it is never called a total unless the count equals the ribbon's, it is not rescaled, and a Window switch (24h, 7d, 30d, 90d, 1y) and a Perimeter switch (All, Native, HIP-3) each read their series, the Measure switch (Open interest, Volume / OI) none. The history window of a market is the shared `shared/history/MarketHistory.tsx` (also Funding's). `formatRatio` writes a volume over open interest as `1.88x`, `formatShareFine` a share with one decimal (`<0.1%` under 0.05 %). A block unavailable for OI_HISTORY_WARMING / OI_SAMPLES_WARMING is an empty panel "Building the history", with no Retry; a block unavailable for any other reason is the standard failed state (the DEX caps block always is).
+- **Positioning tab** (`components/sections/perpetuals/positioning/`, `/perpetuals/positioning`): same architecture as Open interest. Every figure is about the cohort of 80 wallets the back follows, never "the market": the ribbon title carries "of 80 top traders", every legend says "Cohort only, not the market", and a share of open interest is written "Long of OI" / "Short of OI" (the cohort's side over the market's whole open interest). Long and short are a side, not good or bad: long is the `native` tone, short the `muted` tone, and `up` / `down` are kept for results (a wallet's PnL). The net bias line plots the long share as its distance from an even book (the dotted line is 50 %) on a fitted scale, and a Window switch (24h, 7d, 30d) reads the whole answer again, so only that panel waits for its own window. A figure the answer does not carry (the cohort's churn and the per-hour cohort columns in the first days, a wallet with no 24h figure) is left out or a muted dash, never `0`. The rankings (leaderboard, HIP-3) have their own reads and states: a 503 on a first visit is "Preparing the ranking", never a failure. The Top traders table gives each wallet its 24 h figures (volume, result, win rate, trades) and what it holds now (exposure with a long over short bar in the native and muted tones, signed net, account value, and its three largest positions as a small side square plus the coin, a link to its market page, followed by "+N" with the title "N more positions" when the wallet holds more positions than the coins listed; the count itself is a column only in the Report's second table). The table fits its box on a desktop with no sideways scroll, which is why the two bars are narrow (32 px minimum), there is no Positions column, Win rate and Trades are left out below 1440 px and Picked by below 1280 px (the head's filter says it; the Report keeps every column); on a phone it scrolls inside its box like the other wide tables; the first bar still measures the 24 h volume and the table opens sorted by it; a figure the members block does not carry is an empty cell, and nothing is summed from the rows (the totals block is the only source of the cohort's book, so the table can never contradict the ribbon). `LegendItem` has a `captureHide` flag for a note about a column or a mark a Capture image does not show. An address is the shared `shared/Wallet.tsx` (truncated address, whole address in its title, a Tracker door to `/market/tracker/wallet/[address]` that a Capture hides); Liquidations' largest table uses it too. A Capture of a table panel keeps whole rows, so the images list fewer rows than the panel (the Net positions panel is sorted by size of net so the strongest of each side stays in the image).
+- **Order flow tab** (`components/sections/perpetuals/order-flow/`, `/perpetuals/order-flow`): same architecture as Positioning, one read for the whole page. Large trades are "of the trades held": every panel that counts them says since when ("since 09:53 UTC", or "whole 24h" only when the back holds the whole window) in its legend or its figures, and the Report says it in a sentence and in its Method. A running TWAP's executed and left amounts carry one small `est.` tag per row, after Left (or `live, partial`), until they are counted from the live book, and an exact one has no tag; when every row is of the same kind the headings say it once (`Executed, est.`) and the cells carry none. The running list is perpetuals only: spot orders are counted apart in its legend. Buy and sell are a side: buy is the `native` tone, sell the `muted` tone, always with the word beside the square; green and red are kept for a result (closed trades, the daily result). A taker, direction or liquidation marker that is not known is a muted dash that says so. The daily result is off by default: while it is off, its two panels are not drawn at all. `DayBars` takes `signed`: negative days hang below a zero line in the `down` colour and gains stand in `up` (a result, never a side), the largest day in either direction carries its figure with 20 px of room under a deep loss, and a day in progress is a `partial` slot drawn at half opacity. `resultCell` (a result in its direction colour) lives in `shared/cells.tsx`.
+- **Flush pages**: a page whose registry `status` is `v2` (or one of the demo pages, `isFlushPath` in `sidebar-config.ts`) is rendered by the shell with no padding of its own, the page lays its rows out with `PanelStack`. Every other page keeps `px-6 py-8`.
+- Text: 12 px minimum, numbers `.mono`, a figure never wraps in the middle (`whitespace-nowrap`). No sentence in Screen mode other than the states above.
+
 ### Dashboard (`src/components/dashboard/`)
 - `SectionHead` — section title (`title` + `subtitle` + optional link).
 - `Sparkline` — inline SVG mini-curve (stat or hero cell).
@@ -684,7 +785,7 @@ Documenting these limits to avoid running into them again:
 - `useRecentLiquidations({ limit: 1000, hours: 24 })` — raw stream for client-side bucketing (see §11 on corrupted `time_ms`).
 
 ### Shell (`src/components/`)
-- `Sidebar`, `Header`, `ExplorerSearchBar`.
+- `Sidebar`, `ExplorerSearchBar`; the top bar (`TopBar`) and the compact tab bar (`SectionBand`) are in `socle/`.
 
 ## 13. Liquid layer
 

@@ -1,0 +1,20 @@
+{
+ "scenario": "An address that names no row: 404.",
+ "request": {
+  "method": "GET",
+  "path": "/projects/no-such-project",
+  "headers": {}
+ },
+ "clockMs": 1796646493000,
+ "response": {
+  "status": 404,
+  "headers": {
+   "content-type": "application/json; charset=utf-8"
+  },
+  "body": {
+   "success": false,
+   "error": "No project has this address",
+   "code": "PROJECT_NOT_FOUND"
+  }
+ }
+}

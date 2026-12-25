@@ -186,7 +186,7 @@ export const seoConfig = {
       "testnet",
       "contest contract",
     ],
-    path: "/hip4",
+    path: "/hip4/docs",
   },
   
   tracker: {
@@ -584,13 +584,6 @@ export const seoConfig = {
     description: "Turn live Hyperliquid data into branded images ready to post: markets, revenue, liquidations, HYPE, validators and stablecoins, or build your own card.",
     keywords: ["Hyperliquid charts", "Hyperliquid stats image", "share Hyperliquid data"],
     path: "/share",
-  },
-  usdh: {
-    title: "USDH Swap",
-    description: "Swap USDC into USDH between HyperCore and HyperEVM.",
-    path: "/usdh",
-    // USDH is being wound down in favour of USDC: do not promote the swap in search.
-    noIndex: true,
   },
   wikiTopics: {
     title: "Hyperliquid Topics - Wiki Resources by Subject",

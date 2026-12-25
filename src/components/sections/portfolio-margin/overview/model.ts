@@ -1,0 +1,98 @@
+import { formatCount, formatPct, formatUsdFigure } from "@/lib/formatters/numberFormatting";
+import type { Block, PmAccountRow, PmOverview, PmReserveRow, PmTokenAmount } from "@/services/portfolio-margin";
+
+/**
+ * The pure model of the Portfolio margin page: what the panels and the Report take from the answer, with no React in it.
+ * A figure that was not read is `null`, never 0; a true 0 stays 0. Nothing here knows how many reserves or accounts
+ * there are: every list comes from the read.
+ */
+
+/** The blocks the page draws (the liquidations block is never read: the back does not store them yet). */
+const blocksOf = (data: PmOverview): ReadonlyArray<Block<unknown>> => [data.glance, data.reserves, data.accounts];
+
+const readTimes = (data: PmOverview) => blocksOf(data).flatMap((block) => (block.data !== null && block.readAt !== null ? [block.readAt] : []));
+
+/** The oldest read time among the blocks with figures: the page is as old as its oldest figure. */
+export function oldestReadAt(data: PmOverview): number | null {
+  const times = readTimes(data);
+  return times.length === 0 ? null : Math.min(...times);
+}
+
+/** Dollars as the panels write them (`$369.8M`); empty for an absent value (the caller puts the en dash). */
+export const usdText = (usd: number | null | undefined) => formatUsdFigure(usd);
+
+/** A rate or a share, one decimal: `5.0%`. */
+export const pctText = (fraction: number | null | undefined) => formatPct(fraction, { decimals: 1, fallback: "" });
+
+/** A margin ratio, two decimals: `0.42`. Hyperliquid makes an account liquidatable above 0.95. */
+export const ratioText = (ratio: number) => ratio.toFixed(2);
+
+/** A token amount in units, compact: `518.5K HYPE`. */
+export function amountText(amount: number, name: string): string {
+  const abs = Math.abs(amount);
+  const value = abs >= 1e9 ? `${(amount / 1e9).toFixed(2)}B` : abs >= 1e6 ? `${(amount / 1e6).toFixed(2)}M` : abs >= 1e4 ? `${(amount / 1e3).toFixed(1)}K` : abs >= 100 ? formatCount(amount) : amount.toFixed(2);
+  return `${value} ${name}`;
+}
+
+/** The words of the reasons a cell or a line may need. One place, so the same absence reads the same everywhere. */
+export const REASON = {
+  collateralNotBorrowed: "Collateral only: nobody borrows it, so it has no rate, utilization or free liquidity",
+  lentNoThreshold: "Lent and borrowed, not posted as collateral: no liquidation threshold",
+  noPrice: "The reserve gives no price for this token",
+  noCap: "Hyperliquid's documentation gives no cap for this reserve",
+  noBorrowCap: "Collateral only: nobody borrows it, so it has no borrow cap",
+  ratioNotRead: "The margin ratio of this account is not read",
+} as const;
+
+/** What a reserve's cap is used: the share of the documented global cap. */
+export interface CapUse {
+  share: number;
+  cap: number;
+}
+
+export function capUse(row: PmReserveRow, side: "supply" | "borrow"): CapUse | null {
+  const share = row.capUsed[side];
+  const cap = row.caps?.[side]?.global ?? null;
+  return share === null || cap === null ? null : { share, cap };
+}
+
+/** The lent reserves (borrowed by accounts) and the collateral ones, each in the order of the back. */
+export function reservesByRole(rows: readonly PmReserveRow[]) {
+  return { lent: rows.filter((row) => row.role === "lent"), collateral: rows.filter((row) => row.role === "collateral") };
+}
+
+/** "21.4M USDC, 1.1M USDT0": the parts of a list of token amounts, largest first, in units. */
+export const amountsText = (parts: readonly PmTokenAmount[]) =>
+  [...parts]
+    .sort((a, b) => (b.usd ?? 0) - (a.usd ?? 0))
+    .map((part) => amountText(part.amount, part.name))
+    .join(", ");
+
+/** The share of an account's debt against the collateral it posted: a plain ratio of the two dollar estimates. */
+export const debtToCollateral = (row: PmAccountRow): number | null => (row.collateralUsd > 0 ? row.debtUsd / row.collateralUsd : null);
+
+/** The ranges the history panels cut the samples to, in the page: the back sends every sample once. */
+export const RANGES = [
+  { value: "7d", label: "7D", ms: 7 * 86_400_000 },
+  { value: "30d", label: "30D", ms: 30 * 86_400_000 },
+  { value: "all", label: "All", ms: null },
+] as const;
+export type RangeId = (typeof RANGES)[number]["value"];
+
+/** The samples within a range, counted back from the last sample (not from the clock: a stale read stays readable). */
+export function inRange<T extends { t: number }>(points: readonly T[], range: RangeId): T[] {
+  const span = RANGES.find((entry) => entry.value === range)?.ms ?? null;
+  if (span === null || points.length === 0) return [...points];
+  const last = points[points.length - 1].t;
+  return points.filter((point) => point.t >= last - span);
+}
+
+/** A token amount on the axis of a chart, whole marks only: `800M`, `25M`, `4K`, `500`. */
+export function unitsAxis(value: number): string {
+  const abs = Math.abs(value);
+  const whole = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1));
+  if (abs >= 1e9) return `${whole(value / 1e9)}B`;
+  if (abs >= 1e6) return `${whole(value / 1e6)}M`;
+  if (abs >= 1e3) return `${whole(value / 1e3)}K`;
+  return whole(value);
+}

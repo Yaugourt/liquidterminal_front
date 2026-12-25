@@ -1,0 +1,2357 @@
+{
+  "scenario": "The totals could not be read: the ranking stands, its shares are withheld (partial).",
+  "request": {
+    "method": "GET",
+    "path": "/builder-codes/builders?window=30d&sort=builderFees",
+    "headers": {}
+  },
+  "clockMs": 1797621360000,
+  "response": {
+    "status": 200,
+    "headers": {
+      "etag": "W/\"builder-codes-builders-30d:builderFees-838fe28f64f7380f\"",
+      "cache-control": "no-cache",
+      "content-type": "application/json; charset=utf-8"
+    },
+    "body": {
+      "success": true,
+      "data": {
+        "asOf": {
+          "statsAt": null,
+          "rankingAt": 1797621360000
+        },
+        "ranking": {
+          "status": "partial",
+          "readAt": 1797621360000,
+          "source": [
+            "hypedexer"
+          ],
+          "reasons": [
+            "BUILDER_CODES_STATS_NOT_READ"
+          ],
+          "data": {
+            "window": "30d",
+            "sort": "builderFees",
+            "rows": [
+              {
+                "address": "0x5af1b5f44207784dcb850bbb4143c5dcd1885f71",
+                "name": {
+                  "text": "TRUSTHL",
+                  "source": "code",
+                  "withheld": false
+                },
+                "builderFees": 3926024.6893760012,
+                "volume": 3926029625.6008797,
+                "totalFees": 5376815.949469,
+                "fills": 889527,
+                "users": 14844,
+                "markets": 326,
+                "rank": 1,
+                "shareOfFees": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                },
+                "shareOfVolume": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                }
+              },
+              {
+                "address": "0x2a2b6b093a9813fbd8cddae800c3d17d46460d17",
+                "name": {
+                  "text": "FOMOFAMILY",
+                  "source": "code",
+                  "withheld": false
+                },
+                "builderFees": 3650182.9296870003,
+                "volume": 8389229737.94601,
+                "totalFees": 6295173.820065002,
+                "fills": 2183486,
+                "users": 28737,
+                "markets": 310,
+                "rank": 2,
+                "shareOfFees": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                },
+                "shareOfVolume": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                }
+              },
+              {
+                "address": "0xb84168cf3be63c6b8dad05ff5d755e97432ff80b",
+                "name": {
+                  "text": "PURPS",
+                  "source": "code",
+                  "withheld": false
+                },
+                "builderFees": 1866090.6924330005,
+                "volume": 3559237654.2731824,
+                "totalFees": 3182792.125536001,
+                "fills": 2253286,
+                "users": 41873,
+                "markets": 322,
+                "rank": 3,
+                "shareOfFees": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                },
+                "shareOfVolume": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                }
+              },
+              {
+                "address": "0xe95a5e31904e005066614247d309e00d8ad753aa",
+                "name": {
+                  "text": "MMCSI",
+                  "source": "code",
+                  "withheld": false
+                },
+                "builderFees": 1777779.4936239992,
+                "volume": 1981778733.029605,
+                "totalFees": 2327399.458429,
+                "fills": 651083,
+                "users": 12502,
+                "markets": 311,
+                "rank": 4,
+                "shareOfFees": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                },
+                "shareOfVolume": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                }
+              },
+              {
+                "address": "0xad9be64fd7a35d99a138b87cb212baefbcdcf045",
+                "name": {
+                  "text": "RABBYWALLET",
+                  "source": "code",
+                  "withheld": false
+                },
+                "builderFees": 779735.800675,
+                "volume": 1963819726.1656308,
+                "totalFees": 1438411.9963309993,
+                "fills": 583156,
+                "users": 5825,
+                "markets": 345,
+                "rank": 5,
+                "shareOfFees": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                },
+                "shareOfVolume": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                }
+              },
+              {
+                "address": "0x6d4e7f472e6a491b98cbeed327417e310ae8ce48",
+                "name": {
+                  "text": null,
+                  "source": null,
+                  "withheld": false
+                },
+                "builderFees": 627598.6454822301,
+                "volume": 1492050325.7433138,
+                "totalFees": 1017987.5329034,
+                "fills": 583929,
+                "users": 4764,
+                "markets": 5246,
+                "rank": 6,
+                "shareOfFees": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                },
+                "shareOfVolume": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                }
+              },
+              {
+                "address": "0x5aafc1f252d544f744d17a4e734afd6efc47ede4",
+                "name": {
+                  "text": null,
+                  "source": null,
+                  "withheld": false
+                },
+                "builderFees": 505294.25252700003,
+                "volume": 594463948.4875441,
+                "totalFees": 735788.8731690003,
+                "fills": 217581,
+                "users": 3120,
+                "markets": 283,
+                "rank": 7,
+                "shareOfFees": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                },
+                "shareOfVolume": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                }
+              },
+              {
+                "address": "0xdf39721d2c4fc0fedc92c68e3879ba594bb64750",
+                "name": {
+                  "text": "BITGETWALLET",
+                  "source": "code",
+                  "withheld": false
+                },
+                "builderFees": 489239.8674960001,
+                "volume": 636492492.8396486,
+                "totalFees": 699088.17154,
+                "fills": 190043,
+                "users": 2006,
+                "markets": 298,
+                "rank": 8,
+                "shareOfFees": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                },
+                "shareOfVolume": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                }
+              },
+              {
+                "address": "0x557edb253b1d7ed5f15b248a5a3fd919fa5d3c81",
+                "name": {
+                  "text": "INVO",
+                  "source": "code",
+                  "withheld": false
+                },
+                "builderFees": 472060.6604,
+                "volume": 1348747729.123162,
+                "totalFees": 1042594.3138249998,
+                "fills": 2174300,
+                "users": 28858,
+                "markets": 178,
+                "rank": 9,
+                "shareOfFees": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                },
+                "shareOfVolume": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                }
+              },
+              {
+                "address": "0xe966a12bf7b93838096e4519a684519ab22df618",
+                "name": {
+                  "text": null,
+                  "source": null,
+                  "withheld": true
+                },
+                "builderFees": 397637.18026518996,
+                "volume": 2454314310.5799007,
+                "totalFees": 966615.4151967694,
+                "fills": 963815,
+                "users": 1318,
+                "markets": 344,
+                "rank": 10,
+                "shareOfFees": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                },
+                "shareOfVolume": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                }
+              },
+              {
+                "address": "0x524cbf002a925af7356f2c5c9074179e5c0d571e",
+                "name": {
+                  "text": null,
+                  "source": null,
+                  "withheld": false
+                },
+                "builderFees": 367991.86541299993,
+                "volume": 735983815.6787252,
+                "totalFees": 586706.118164,
+                "fills": 104775,
+                "users": 532,
+                "markets": 196,
+                "rank": 11,
+                "shareOfFees": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                },
+                "shareOfVolume": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                }
+              },
+              {
+                "address": "0x9c87bb379d5ff2fcbf2f83e619f9fccb95a40ad9",
+                "name": {
+                  "text": null,
+                  "source": null,
+                  "withheld": false
+                },
+                "builderFees": 325122.17631232005,
+                "volume": 304717959.5826942,
+                "totalFees": 443773.77249850694,
+                "fills": 99593,
+                "users": 1299,
+                "markets": 297,
+                "rank": 12,
+                "shareOfFees": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                },
+                "shareOfVolume": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                }
+              },
+              {
+                "address": "0x9b12e858da780a96876e3018780cf0d83359b0bb",
+                "name": {
+                  "text": "1KREF",
+                  "source": "code",
+                  "withheld": false
+                },
+                "builderFees": 315549.7490844699,
+                "volume": 395949643.3424031,
+                "totalFees": 462198.8828024186,
+                "fills": 91017,
+                "users": 838,
+                "markets": 275,
+                "rank": 13,
+                "shareOfFees": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                },
+                "shareOfVolume": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                }
+              },
+              {
+                "address": "0x7cc0fd2b76835ab96aa4a3501a9f65e75677e781",
+                "name": {
+                  "text": null,
+                  "source": null,
+                  "withheld": false
+                },
+                "builderFees": 289373.289147,
+                "volume": 908058134.9130428,
+                "totalFees": 364688.19133600005,
+                "fills": 861578,
+                "users": 21408,
+                "markets": 99,
+                "rank": 14,
+                "shareOfFees": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                },
+                "shareOfVolume": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                }
+              },
+              {
+                "address": "0x1cc34f6af34653c515b47a83e1de70ba9b0cda1f",
+                "name": {
+                  "text": null,
+                  "source": null,
+                  "withheld": true
+                },
+                "builderFees": 215368.71881899997,
+                "volume": 682125635.2392939,
+                "totalFees": 469261.356083,
+                "fills": 223680,
+                "users": 2534,
+                "markets": 229,
+                "rank": 15,
+                "shareOfFees": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                },
+                "shareOfVolume": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                }
+              },
+              {
+                "address": "0x2868fc0d9786a740b491577a43502259efa78a39",
+                "name": {
+                  "text": null,
+                  "source": null,
+                  "withheld": true
+                },
+                "builderFees": 202400.92659012004,
+                "volume": 2028211005.7782178,
+                "totalFees": 684626.0141718369,
+                "fills": 778142,
+                "users": 587,
+                "markets": 331,
+                "rank": 16,
+                "shareOfFees": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                },
+                "shareOfVolume": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                }
+              },
+              {
+                "address": "0x14c1cf26360f42681105a03137cf6951bddb1293",
+                "name": {
+                  "text": null,
+                  "source": null,
+                  "withheld": false
+                },
+                "builderFees": 182911.79412899996,
+                "volume": 182911805.71894094,
+                "totalFees": 256690.67072400005,
+                "fills": 28223,
+                "users": 414,
+                "markets": 163,
+                "rank": 17,
+                "shareOfFees": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                },
+                "shareOfVolume": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                }
+              },
+              {
+                "address": "0xea2c82b5aba243ab631c0ce151763d5e38df75b3",
+                "name": {
+                  "text": null,
+                  "source": null,
+                  "withheld": false
+                },
+                "builderFees": 132952.475906,
+                "volume": 132952525.68674305,
+                "totalFees": 179077.51436799995,
+                "fills": 69710,
+                "users": 1658,
+                "markets": 262,
+                "rank": 18,
+                "shareOfFees": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                },
+                "shareOfVolume": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                }
+              },
+              {
+                "address": "0x74c362cd3a141769f38c48d66ee51b1938ea4bd0",
+                "name": {
+                  "text": "HYBRIDGE",
+                  "source": "code",
+                  "withheld": false
+                },
+                "builderFees": 99232.26729197001,
+                "volume": 5602756724.945498,
+                "totalFees": 528212.464103053,
+                "fills": 346475,
+                "users": 45,
+                "markets": 106,
+                "rank": 19,
+                "shareOfFees": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                },
+                "shareOfVolume": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                }
+              },
+              {
+                "address": "0xdbc27ea7aa99274026404b2fa21114815d9997a6",
+                "name": {
+                  "text": "BCDC",
+                  "source": "code",
+                  "withheld": false
+                },
+                "builderFees": 79696.16447681002,
+                "volume": 97849081.56636408,
+                "totalFees": 110322.82874788,
+                "fills": 44177,
+                "users": 507,
+                "markets": 219,
+                "rank": 20,
+                "shareOfFees": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                },
+                "shareOfVolume": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                }
+              },
+              {
+                "address": "0xb84c7fb41ee7d8781e2b0d59eed2accd2ae99533",
+                "name": {
+                  "text": null,
+                  "source": null,
+                  "withheld": true
+                },
+                "builderFees": 77724.44975898997,
+                "volume": 502528054.6121024,
+                "totalFees": 246171.3506396424,
+                "fills": 196735,
+                "users": 171,
+                "markets": 371,
+                "rank": 21,
+                "shareOfFees": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                },
+                "shareOfVolume": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                }
+              },
+              {
+                "address": "0x3b51cfa12aed5cdb9b02b7e7bfa8a87676356e85",
+                "name": {
+                  "text": null,
+                  "source": null,
+                  "withheld": false
+                },
+                "builderFees": 75095.35566700003,
+                "volume": 75095381.49038498,
+                "totalFees": 103989.81835299998,
+                "fills": 59394,
+                "users": 2902,
+                "markets": 259,
+                "rank": 22,
+                "shareOfFees": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                },
+                "shareOfVolume": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                }
+              },
+              {
+                "address": "0x173076adf3f1459a8e2477f67603dc80597e204d",
+                "name": {
+                  "text": null,
+                  "source": null,
+                  "withheld": false
+                },
+                "builderFees": 74236.567717,
+                "volume": 726330087.4407371,
+                "totalFees": 282883.83236400003,
+                "fills": 45611,
+                "users": 42,
+                "markets": 96,
+                "rank": 23,
+                "shareOfFees": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                },
+                "shareOfVolume": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                }
+              },
+              {
+                "address": "0x64c06812904d342367ad155d7a8f3b7c7fb27f5f",
+                "name": {
+                  "text": "ONCHAINCC",
+                  "source": "code",
+                  "withheld": false
+                },
+                "builderFees": 73173.59338364004,
+                "volume": 113525553.00421225,
+                "totalFees": 88811.86080159001,
+                "fills": 219777,
+                "users": 1298,
+                "markets": 165,
+                "rank": 24,
+                "shareOfFees": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                },
+                "shareOfVolume": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                }
+              },
+              {
+                "address": "0x4e65de9ca0abe3d36f7e3d7a7ce9f0dbe406a412",
+                "name": {
+                  "text": null,
+                  "source": null,
+                  "withheld": true
+                },
+                "builderFees": 69366.86320419998,
+                "volume": 130575832.184616,
+                "totalFees": 111491.68151091998,
+                "fills": 221969,
+                "users": 3050,
+                "markets": 280,
+                "rank": 25,
+                "shareOfFees": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                },
+                "shareOfVolume": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                }
+              },
+              {
+                "address": "0x43ccc0618e4358494f87a4b8699230203dc4ab67",
+                "name": {
+                  "text": null,
+                  "source": null,
+                  "withheld": false
+                },
+                "builderFees": 69318.58305455999,
+                "volume": 154100453.82478255,
+                "totalFees": 97134.2185067312,
+                "fills": 67151,
+                "users": 27,
+                "markets": 41,
+                "rank": 26,
+                "shareOfFees": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                },
+                "shareOfVolume": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                }
+              },
+              {
+                "address": "0xf85a61857c0682b9b59d562310df106b4f785688",
+                "name": {
+                  "text": null,
+                  "source": null,
+                  "withheld": false
+                },
+                "builderFees": 59533.10665,
+                "volume": 85047325.07676394,
+                "totalFees": 87693.91322599998,
+                "fills": 44583,
+                "users": 419,
+                "markets": 181,
+                "rank": 27,
+                "shareOfFees": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                },
+                "shareOfVolume": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                }
+              },
+              {
+                "address": "0xa9ab442f9dfe752dc74b666c41e7a0498baf8687",
+                "name": {
+                  "text": null,
+                  "source": null,
+                  "withheld": true
+                },
+                "builderFees": 55692.907170950006,
+                "volume": 310146090.461791,
+                "totalFees": 3462365.9366346793,
+                "fills": 1334010,
+                "users": 854,
+                "markets": 525,
+                "rank": 28,
+                "shareOfFees": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                },
+                "shareOfVolume": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                }
+              },
+              {
+                "address": "0xf5e3aef7366c8e5ccc5bdc62d34aed19080aeb36",
+                "name": {
+                  "text": null,
+                  "source": null,
+                  "withheld": false
+                },
+                "builderFees": 46320.27887300001,
+                "volume": 219375638.406486,
+                "totalFees": 59958.22799399998,
+                "fills": 14617,
+                "users": 12,
+                "markets": 29,
+                "rank": 29,
+                "shareOfFees": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                },
+                "shareOfVolume": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                }
+              },
+              {
+                "address": "0xf944069b489f1ebff4c3c6a6014d58cbef7c7009",
+                "name": {
+                  "text": "MASS",
+                  "source": "code",
+                  "withheld": false
+                },
+                "builderFees": 46209.66284299999,
+                "volume": 81979306.14639303,
+                "totalFees": 79075.098509,
+                "fills": 33113,
+                "users": 242,
+                "markets": 154,
+                "rank": 30,
+                "shareOfFees": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                },
+                "shareOfVolume": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                }
+              },
+              {
+                "address": "0x60dc8e3dad2e4e0738e813b9cb09b9c00b5e0fc9",
+                "name": {
+                  "text": null,
+                  "source": null,
+                  "withheld": false
+                },
+                "builderFees": 44634.259815,
+                "volume": 89268543.662684,
+                "totalFees": 76850.700036,
+                "fills": 27632,
+                "users": 581,
+                "markets": 181,
+                "rank": 31,
+                "shareOfFees": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                },
+                "shareOfVolume": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                }
+              },
+              {
+                "address": "0xcd254d2a328f7f67c7c6fef930a4757516f7b601",
+                "name": {
+                  "text": null,
+                  "source": null,
+                  "withheld": false
+                },
+                "builderFees": 42488.23466599998,
+                "volume": 359654284.55591613,
+                "totalFees": 93840.55523099998,
+                "fills": 880692,
+                "users": 5545,
+                "markets": 293,
+                "rank": 32,
+                "shareOfFees": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                },
+                "shareOfVolume": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                }
+              },
+              {
+                "address": "0x22047776933bc123d0602ed17aaf0d2f5647df0c",
+                "name": {
+                  "text": "DEXLY",
+                  "source": "code",
+                  "withheld": false
+                },
+                "builderFees": 41301.27156929001,
+                "volume": 82656227.72678685,
+                "totalFees": 68116.41953126839,
+                "fills": 32943,
+                "users": 167,
+                "markets": 202,
+                "rank": 33,
+                "shareOfFees": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                },
+                "shareOfVolume": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                }
+              },
+              {
+                "address": "0x68c68ba58f50bdbe5c4a6faf0186b140eab2b764",
+                "name": {
+                  "text": null,
+                  "source": null,
+                  "withheld": false
+                },
+                "builderFees": 39369.60143,
+                "volume": 117470365.11145306,
+                "totalFees": 65181.086083,
+                "fills": 45743,
+                "users": 254,
+                "markets": 166,
+                "rank": 34,
+                "shareOfFees": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                },
+                "shareOfVolume": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                }
+              },
+              {
+                "address": "0x7f77bad9eb06373fe3aee84f85a9d701ff820eeb",
+                "name": {
+                  "text": null,
+                  "source": null,
+                  "withheld": false
+                },
+                "builderFees": 37062.88299700001,
+                "volume": 37062897.20524201,
+                "totalFees": 51227.94190846,
+                "fills": 16938,
+                "users": 403,
+                "markets": 84,
+                "rank": 35,
+                "shareOfFees": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                },
+                "shareOfVolume": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                }
+              },
+              {
+                "address": "0x6ce222920b7d4bed16e770efbb8fceb401bc7f40",
+                "name": {
+                  "text": null,
+                  "source": null,
+                  "withheld": false
+                },
+                "builderFees": 34874.514004000004,
+                "volume": 63408244.490375,
+                "totalFees": 57541.88741699999,
+                "fills": 41989,
+                "users": 643,
+                "markets": 232,
+                "rank": 36,
+                "shareOfFees": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                },
+                "shareOfVolume": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                }
+              },
+              {
+                "address": "0x73f097297d8045fa2f6d2548272761d68dbe7199",
+                "name": {
+                  "text": "BITSO",
+                  "source": "code",
+                  "withheld": false
+                },
+                "builderFees": 30573.803647000004,
+                "volume": 71577521.65681799,
+                "totalFees": 52714.777515000016,
+                "fills": 64121,
+                "users": 1034,
+                "markets": 201,
+                "rank": 37,
+                "shareOfFees": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                },
+                "shareOfVolume": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                }
+              },
+              {
+                "address": "0xa66df6fea67a0a2531a6c8fe4cbdd3599430b902",
+                "name": {
+                  "text": "LOCALBOTTOM",
+                  "source": "code",
+                  "withheld": false
+                },
+                "builderFees": 24980.841504,
+                "volume": 54783554.38559,
+                "totalFees": 40770.12413800001,
+                "fills": 59831,
+                "users": 15,
+                "markets": 101,
+                "rank": 38,
+                "shareOfFees": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                },
+                "shareOfVolume": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                }
+              },
+              {
+                "address": "0x9f83fe01f4a62d44e8ca471e2eeb42b5c05531d9",
+                "name": {
+                  "text": null,
+                  "source": null,
+                  "withheld": false
+                },
+                "builderFees": 23890.657665020004,
+                "volume": 68408833.58447099,
+                "totalFees": 48748.530826715796,
+                "fills": 29662,
+                "users": 336,
+                "markets": 146,
+                "rank": 39,
+                "shareOfFees": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                },
+                "shareOfVolume": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                }
+              },
+              {
+                "address": "0xd20a4aa3f17485e747df4b876b5e67174689eab4",
+                "name": {
+                  "text": null,
+                  "source": null,
+                  "withheld": false
+                },
+                "builderFees": 22531.037404000002,
+                "volume": 45062105.763881974,
+                "totalFees": 39029.76932299999,
+                "fills": 33867,
+                "users": 428,
+                "markets": 216,
+                "rank": 40,
+                "shareOfFees": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                },
+                "shareOfVolume": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                }
+              },
+              {
+                "address": "0x1924b8561eef20e70ede628a296175d358be80e5",
+                "name": {
+                  "text": "SHIFU",
+                  "source": "code",
+                  "withheld": false
+                },
+                "builderFees": 21940.437047460007,
+                "volume": 103135995.52431545,
+                "totalFees": 57380.0981527346,
+                "fills": 89220,
+                "users": 1899,
+                "markets": 333,
+                "rank": 41,
+                "shareOfFees": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                },
+                "shareOfVolume": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                }
+              },
+              {
+                "address": "0x46f64c854d3736f31b1650823a7fcfc592e202f1",
+                "name": {
+                  "text": null,
+                  "source": null,
+                  "withheld": false
+                },
+                "builderFees": 21610.548751039998,
+                "volume": 22386024.762395795,
+                "totalFees": 49676.0695061027,
+                "fills": 11731,
+                "users": 100,
+                "markets": 69,
+                "rank": 42,
+                "shareOfFees": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                },
+                "shareOfVolume": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                }
+              },
+              {
+                "address": "0xcf56dd84ed85eb4929e0a76a0f2f04049b4ffc1a",
+                "name": {
+                  "text": "PATRONS",
+                  "source": "code",
+                  "withheld": false
+                },
+                "builderFees": 21311.920534459998,
+                "volume": 42631518.40170902,
+                "totalFees": 37547.28248631689,
+                "fills": 12570,
+                "users": 118,
+                "markets": 85,
+                "rank": 43,
+                "shareOfFees": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                },
+                "shareOfVolume": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                }
+              },
+              {
+                "address": "0x3dca96c1facc33d41c71488662817c70a626ac9d",
+                "name": {
+                  "text": null,
+                  "source": null,
+                  "withheld": false
+                },
+                "builderFees": 19882.9311938,
+                "volume": 44967054.45580497,
+                "totalFees": 35963.04278336,
+                "fills": 135161,
+                "users": 268,
+                "markets": 313,
+                "rank": 44,
+                "shareOfFees": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                },
+                "shareOfVolume": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                }
+              },
+              {
+                "address": "0xc6ce1c323698de26bae187ca00b72525c1e188b5",
+                "name": {
+                  "text": null,
+                  "source": null,
+                  "withheld": false
+                },
+                "builderFees": 18126.170845400004,
+                "volume": 18115916.87858101,
+                "totalFees": 26206.97061033998,
+                "fills": 2520,
+                "users": 95,
+                "markets": 89,
+                "rank": 45,
+                "shareOfFees": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                },
+                "shareOfVolume": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                }
+              },
+              {
+                "address": "0xf8dd4ee34c26804c12bb543adf6e93eb8e96f068",
+                "name": {
+                  "text": null,
+                  "source": null,
+                  "withheld": false
+                },
+                "builderFees": 17961.62839,
+                "volume": 17961634.867240995,
+                "totalFees": 25016.208947000006,
+                "fills": 15387,
+                "users": 213,
+                "markets": 148,
+                "rank": 46,
+                "shareOfFees": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                },
+                "shareOfVolume": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                }
+              },
+              {
+                "address": "0x119d168548b882164897d52e786f6699ae4cdb8b",
+                "name": {
+                  "text": null,
+                  "source": null,
+                  "withheld": false
+                },
+                "builderFees": 17216.755430999998,
+                "volume": 34433512.681719944,
+                "totalFees": 30869.153671999997,
+                "fills": 2209,
+                "users": 1,
+                "markets": 8,
+                "rank": 47,
+                "shareOfFees": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                },
+                "shareOfVolume": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                }
+              },
+              {
+                "address": "0xc5be9a8d99f7b508fcf24f4c9dbf39e5f584f708",
+                "name": {
+                  "text": null,
+                  "source": null,
+                  "withheld": false
+                },
+                "builderFees": 17084.150295000007,
+                "volume": 105446190.932693,
+                "totalFees": 30427.19627400001,
+                "fills": 2958590,
+                "users": 477,
+                "markets": 78,
+                "rank": 48,
+                "shareOfFees": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                },
+                "shareOfVolume": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                }
+              },
+              {
+                "address": "0x9a7402ac73c61216b47426ff2ab435f1034f2f24",
+                "name": {
+                  "text": null,
+                  "source": null,
+                  "withheld": false
+                },
+                "builderFees": 16936.756958999995,
+                "volume": 37627656.16158401,
+                "totalFees": 25235.282520999994,
+                "fills": 3184,
+                "users": 5,
+                "markets": 17,
+                "rank": 49,
+                "shareOfFees": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                },
+                "shareOfVolume": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                }
+              },
+              {
+                "address": "0x4950994884602d1b6c6d96e4fe30f58205c39395",
+                "name": {
+                  "text": null,
+                  "source": null,
+                  "withheld": false
+                },
+                "builderFees": 16257.986027269997,
+                "volume": 37556397.4279203,
+                "totalFees": 32007.471056357197,
+                "fills": 27834,
+                "users": 1087,
+                "markets": 231,
+                "rank": 50,
+                "shareOfFees": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                },
+                "shareOfVolume": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                }
+              },
+              {
+                "address": "0x9f4e80f17ddb4a7efc1dc07fae6b34abab77d6df",
+                "name": {
+                  "text": null,
+                  "source": null,
+                  "withheld": false
+                },
+                "builderFees": 16173.422027500004,
+                "volume": 24861505.35771,
+                "totalFees": 23361.251289379994,
+                "fills": 14645,
+                "users": 240,
+                "markets": 182,
+                "rank": 51,
+                "shareOfFees": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                },
+                "shareOfVolume": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                }
+              },
+              {
+                "address": "0xd055a509ec9b09889386ac4e4b10056d3573e1ff",
+                "name": {
+                  "text": null,
+                  "source": null,
+                  "withheld": false
+                },
+                "builderFees": 15886.140386,
+                "volume": 31167589.756056998,
+                "totalFees": 19980.279232999997,
+                "fills": 6598,
+                "users": 21,
+                "markets": 120,
+                "rank": 52,
+                "shareOfFees": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                },
+                "shareOfVolume": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                }
+              },
+              {
+                "address": "0x19147cedfb1b2909bdfc19aa27f3fbf71ddfcd0f",
+                "name": {
+                  "text": null,
+                  "source": null,
+                  "withheld": false
+                },
+                "builderFees": 15339.971150480002,
+                "volume": 79366448.52494171,
+                "totalFees": 38703.258861189104,
+                "fills": 50835,
+                "users": 193,
+                "markets": 206,
+                "rank": 53,
+                "shareOfFees": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                },
+                "shareOfVolume": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                }
+              },
+              {
+                "address": "0x09db8a3500c63c4792c171b6b15eb8635e3638f1",
+                "name": {
+                  "text": null,
+                  "source": null,
+                  "withheld": false
+                },
+                "builderFees": 15153.825579,
+                "volume": 30307663.483128987,
+                "totalFees": 22663.638326000008,
+                "fills": 13723,
+                "users": 120,
+                "markets": 101,
+                "rank": 54,
+                "shareOfFees": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                },
+                "shareOfVolume": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                }
+              },
+              {
+                "address": "0xefb11579b24ecc9bc611489d8946ec72ca02dea1",
+                "name": {
+                  "text": null,
+                  "source": null,
+                  "withheld": false
+                },
+                "builderFees": 14612.322479,
+                "volume": 29224656.005215995,
+                "totalFees": 21099.835698,
+                "fills": 12315,
+                "users": 60,
+                "markets": 113,
+                "rank": 55,
+                "shareOfFees": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                },
+                "shareOfVolume": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                }
+              },
+              {
+                "address": "0x999a4b5f268a8fbf33736feff360d462ad248dbf",
+                "name": {
+                  "text": null,
+                  "source": null,
+                  "withheld": false
+                },
+                "builderFees": 14069.482075989998,
+                "volume": 110067441.43735354,
+                "totalFees": 24069.284317594105,
+                "fills": 1123018,
+                "users": 272,
+                "markets": 333,
+                "rank": 56,
+                "shareOfFees": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                },
+                "shareOfVolume": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                }
+              },
+              {
+                "address": "0x0cbf655b0d22ae71fba3a674b0e1c0c7e7f975af",
+                "name": {
+                  "text": null,
+                  "source": null,
+                  "withheld": true
+                },
+                "builderFees": 13822.27996287,
+                "volume": 39442747.89062889,
+                "totalFees": 29026.459725958808,
+                "fills": 14900,
+                "users": 162,
+                "markets": 81,
+                "rank": 57,
+                "shareOfFees": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                },
+                "shareOfVolume": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                }
+              },
+              {
+                "address": "0x5db1bb0f5d1ba46837e742508c6178e8e4b88d25",
+                "name": {
+                  "text": null,
+                  "source": null,
+                  "withheld": false
+                },
+                "builderFees": 13664.334641999996,
+                "volume": 34160853.186084986,
+                "totalFees": 25188.15627,
+                "fills": 14543,
+                "users": 78,
+                "markets": 100,
+                "rank": 58,
+                "shareOfFees": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                },
+                "shareOfVolume": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                }
+              },
+              {
+                "address": "0x49b976f3505a9627c18749216fed870f4f0e9534",
+                "name": {
+                  "text": null,
+                  "source": null,
+                  "withheld": false
+                },
+                "builderFees": 13373.974764000004,
+                "volume": 23599695.048194997,
+                "totalFees": 22180.654264000004,
+                "fills": 33412,
+                "users": 52,
+                "markets": 194,
+                "rank": 59,
+                "shareOfFees": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                },
+                "shareOfVolume": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                }
+              },
+              {
+                "address": "0x181c51123c3d1152bda4dde111c72711d2131719",
+                "name": {
+                  "text": null,
+                  "source": null,
+                  "withheld": false
+                },
+                "builderFees": 12463.697859,
+                "volume": 558071793.893588,
+                "totalFees": 170456.12015234845,
+                "fills": 75925,
+                "users": 10,
+                "markets": 55,
+                "rank": 60,
+                "shareOfFees": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                },
+                "shareOfVolume": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                }
+              },
+              {
+                "address": "0x446fbc72549fdcf656a5165f97b354e5a0e7d6c6",
+                "name": {
+                  "text": "TRAD",
+                  "source": "code",
+                  "withheld": false
+                },
+                "builderFees": 12337.095771000004,
+                "volume": 41123675.703908995,
+                "totalFees": 21091.273630000003,
+                "fills": 13737,
+                "users": 51,
+                "markets": 112,
+                "rank": 61,
+                "shareOfFees": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                },
+                "shareOfVolume": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                }
+              },
+              {
+                "address": "0xf967dec519ccdf8713549edbce0d224c968208ea",
+                "name": {
+                  "text": null,
+                  "source": null,
+                  "withheld": false
+                },
+                "builderFees": 12239.147899999998,
+                "volume": 14357162.941975996,
+                "totalFees": 17873.339318000002,
+                "fills": 160695,
+                "users": 1333,
+                "markets": 127,
+                "rank": 62,
+                "shareOfFees": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                },
+                "shareOfVolume": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                }
+              },
+              {
+                "address": "0x85f35d8b864139febf47c09a754e89505e33466a",
+                "name": {
+                  "text": null,
+                  "source": null,
+                  "withheld": false
+                },
+                "builderFees": 11974.332163000003,
+                "volume": 29935839.200696997,
+                "totalFees": 22276.403996000005,
+                "fills": 8126,
+                "users": 265,
+                "markets": 130,
+                "rank": 63,
+                "shareOfFees": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                },
+                "shareOfVolume": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                }
+              },
+              {
+                "address": "0x2c22225424e6e2bf39008c41be148e70cf8e0193",
+                "name": {
+                  "text": null,
+                  "source": null,
+                  "withheld": false
+                },
+                "builderFees": 11837.082558,
+                "volume": 46817892.285680965,
+                "totalFees": 17762.676497,
+                "fills": 34377,
+                "users": 348,
+                "markets": 79,
+                "rank": 64,
+                "shareOfFees": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                },
+                "shareOfVolume": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                }
+              },
+              {
+                "address": "0x90c8737fcc9d607b15e718eaf9c4465fb2436d32",
+                "name": {
+                  "text": null,
+                  "source": null,
+                  "withheld": false
+                },
+                "builderFees": 11829.528994,
+                "volume": 54047934.90107401,
+                "totalFees": 32124.319779000016,
+                "fills": 36936,
+                "users": 23,
+                "markets": 76,
+                "rank": 65,
+                "shareOfFees": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                },
+                "shareOfVolume": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                }
+              },
+              {
+                "address": "0x9585dc2df331106464f56e73d57cecda7d226510",
+                "name": {
+                  "text": null,
+                  "source": null,
+                  "withheld": false
+                },
+                "builderFees": 11709.304313999997,
+                "volume": 32585579.38508302,
+                "totalFees": 17841.11587499999,
+                "fills": 3110,
+                "users": 3,
+                "markets": 12,
+                "rank": 66,
+                "shareOfFees": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                },
+                "shareOfVolume": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                }
+              },
+              {
+                "address": "0x941fe0efc8fa2561c995b81d3316b76df33e23b5",
+                "name": {
+                  "text": "SANTOKU",
+                  "source": "code",
+                  "withheld": false
+                },
+                "builderFees": 11119.961224049996,
+                "volume": 23327756.11176201,
+                "totalFees": 16908.500092669998,
+                "fills": 14217,
+                "users": 135,
+                "markets": 82,
+                "rank": 67,
+                "shareOfFees": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                },
+                "shareOfVolume": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                }
+              },
+              {
+                "address": "0x42f3226007290b02c5a0b15bccbb1ba6df04f992",
+                "name": {
+                  "text": null,
+                  "source": null,
+                  "withheld": false
+                },
+                "builderFees": 10412.20954897,
+                "volume": 59586034.230138645,
+                "totalFees": 24949.907115101192,
+                "fills": 70257,
+                "users": 256,
+                "markets": 157,
+                "rank": 68,
+                "shareOfFees": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                },
+                "shareOfVolume": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                }
+              },
+              {
+                "address": "0x376ada17e18541d0e9b3fce6ab46c812042d069c",
+                "name": {
+                  "text": null,
+                  "source": null,
+                  "withheld": false
+                },
+                "builderFees": 10172.365569,
+                "volume": 20344734.70682902,
+                "totalFees": 17181.831908,
+                "fills": 4215,
+                "users": 3,
+                "markets": 7,
+                "rank": 69,
+                "shareOfFees": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                },
+                "shareOfVolume": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                }
+              },
+              {
+                "address": "0xa9300365e8f6d0112a756c98f9acfc3543b295c0",
+                "name": {
+                  "text": null,
+                  "source": null,
+                  "withheld": false
+                },
+                "builderFees": 10025.652757000002,
+                "volume": 20051371.9087,
+                "totalFees": 12644.037934999998,
+                "fills": 25276,
+                "users": 506,
+                "markets": 126,
+                "rank": 70,
+                "shareOfFees": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                },
+                "shareOfVolume": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                }
+              },
+              {
+                "address": "0x008adf65b8c404e8bba73f18671306066643761f",
+                "name": {
+                  "text": null,
+                  "source": null,
+                  "withheld": false
+                },
+                "builderFees": 9820.673722290001,
+                "volume": 16366994.486950003,
+                "totalFees": 14916.399764040001,
+                "fills": 7424,
+                "users": 88,
+                "markets": 81,
+                "rank": 71,
+                "shareOfFees": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                },
+                "shareOfVolume": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                }
+              },
+              {
+                "address": "0x75982eb8b734b24b653b39e308489a428041f162",
+                "name": {
+                  "text": null,
+                  "source": null,
+                  "withheld": true
+                },
+                "builderFees": 9304.840850859999,
+                "volume": 26658513.466070414,
+                "totalFees": 20464.9937416961,
+                "fills": 90173,
+                "users": 375,
+                "markets": 200,
+                "rank": 72,
+                "shareOfFees": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                },
+                "shareOfVolume": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                }
+              },
+              {
+                "address": "0xbb8392ca7c533e3bfde1108f3a08adb5868613c0",
+                "name": {
+                  "text": null,
+                  "source": null,
+                  "withheld": false
+                },
+                "builderFees": 8796.072462999999,
+                "volume": 8796079.057224002,
+                "totalFees": 9235.100601000002,
+                "fills": 15828,
+                "users": 1,
+                "markets": 7,
+                "rank": 73,
+                "shareOfFees": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                },
+                "shareOfVolume": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                }
+              },
+              {
+                "address": "0x502819965c05c8e7247b292cb6b2954ed524e6d6",
+                "name": {
+                  "text": null,
+                  "source": null,
+                  "withheld": false
+                },
+                "builderFees": 8456.953743339998,
+                "volume": 34908991.67309001,
+                "totalFees": 22016.722230040003,
+                "fills": 1602056,
+                "users": 64,
+                "markets": 1110,
+                "rank": 74,
+                "shareOfFees": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                },
+                "shareOfVolume": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                }
+              },
+              {
+                "address": "0x4c8731897503f86a2643959cbaa1e075e84babb7",
+                "name": {
+                  "text": null,
+                  "source": null,
+                  "withheld": false
+                },
+                "builderFees": 8343.713901499998,
+                "volume": 24822429.655210987,
+                "totalFees": 16603.707197427804,
+                "fills": 10924,
+                "users": 110,
+                "markets": 104,
+                "rank": 75,
+                "shareOfFees": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                },
+                "shareOfVolume": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                }
+              },
+              {
+                "address": "0x6f460fb618e52f7df4589450ed3c691e305b51ed",
+                "name": {
+                  "text": null,
+                  "source": null,
+                  "withheld": false
+                },
+                "builderFees": 7967.851325999998,
+                "volume": 26667271.213670056,
+                "totalFees": 19168.390415999995,
+                "fills": 2527,
+                "users": 7,
+                "markets": 12,
+                "rank": 76,
+                "shareOfFees": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                },
+                "shareOfVolume": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                }
+              },
+              {
+                "address": "0x2af94a24e1f744a8e251b4996283ffb4657e915d",
+                "name": {
+                  "text": "ALTA",
+                  "source": "code",
+                  "withheld": false
+                },
+                "builderFees": 7559.369253380004,
+                "volume": 19418198.668657295,
+                "totalFees": 11805.96294316,
+                "fills": 14328,
+                "users": 208,
+                "markets": 177,
+                "rank": 77,
+                "shareOfFees": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                },
+                "shareOfVolume": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                }
+              },
+              {
+                "address": "0x49791d4667e310abe173bc4989aed4f0bed837b8",
+                "name": {
+                  "text": "UNITYWALLET",
+                  "source": "code",
+                  "withheld": false
+                },
+                "builderFees": 7264.650272999998,
+                "volume": 7269638.943913999,
+                "totalFees": 8628.117794000002,
+                "fills": 3776,
+                "users": 19,
+                "markets": 21,
+                "rank": 78,
+                "shareOfFees": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                },
+                "shareOfVolume": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                }
+              },
+              {
+                "address": "0x60bce92a6f6685a8e7cc721ed025c7b848dd52c2",
+                "name": {
+                  "text": "STRYX",
+                  "source": "code",
+                  "withheld": false
+                },
+                "builderFees": 6817.075570999999,
+                "volume": 29455593.869139995,
+                "totalFees": 15368.984466000004,
+                "fills": 16521,
+                "users": 14,
+                "markets": 2,
+                "rank": 79,
+                "shareOfFees": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                },
+                "shareOfVolume": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                }
+              },
+              {
+                "address": "0x929e7687ef00a577818cc5dbd3de8ee4e0027402",
+                "name": {
+                  "text": null,
+                  "source": null,
+                  "withheld": false
+                },
+                "builderFees": 6801.846784,
+                "volume": 14045820.386196971,
+                "totalFees": 8508.258156000002,
+                "fills": 15330,
+                "users": 85,
+                "markets": 68,
+                "rank": 80,
+                "shareOfFees": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                },
+                "shareOfVolume": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                }
+              },
+              {
+                "address": "0xec69601991a8a55be19534483f053bf390a27044",
+                "name": {
+                  "text": null,
+                  "source": null,
+                  "withheld": false
+                },
+                "builderFees": 6454.067660000001,
+                "volume": 14342382.337122004,
+                "totalFees": 11926.007835999995,
+                "fills": 9495,
+                "users": 166,
+                "markets": 47,
+                "rank": 81,
+                "shareOfFees": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                },
+                "shareOfVolume": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                }
+              },
+              {
+                "address": "0x767c98a730e584bcaa9e2f1bd6d125880cd1b8f4",
+                "name": {
+                  "text": null,
+                  "source": null,
+                  "withheld": false
+                },
+                "builderFees": 6343.08266936,
+                "volume": 12689316.8488313,
+                "totalFees": 10216.9142143059,
+                "fills": 26092,
+                "users": 539,
+                "markets": 194,
+                "rank": 82,
+                "shareOfFees": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                },
+                "shareOfVolume": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                }
+              },
+              {
+                "address": "0x0981fd73e3042efd62635923ff9d34dcd9ddfb12",
+                "name": {
+                  "text": null,
+                  "source": null,
+                  "withheld": false
+                },
+                "builderFees": 6337.217574000001,
+                "volume": 31686255.29772302,
+                "totalFees": 11945.597190999997,
+                "fills": 72074,
+                "users": 3,
+                "markets": 118,
+                "rank": 83,
+                "shareOfFees": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                },
+                "shareOfVolume": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                }
+              },
+              {
+                "address": "0x07f33e46f470d1c4bcb655b303f412160b15a166",
+                "name": {
+                  "text": null,
+                  "source": null,
+                  "withheld": false
+                },
+                "builderFees": 6229.248382040003,
+                "volume": 865576.43864,
+                "totalFees": 6832.704796780002,
+                "fills": 1813,
+                "users": 52,
+                "markets": 2,
+                "rank": 84,
+                "shareOfFees": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                },
+                "shareOfVolume": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                }
+              },
+              {
+                "address": "0xc3e8c4fb97a3730574072ff9b1533974d77034cd",
+                "name": {
+                  "text": null,
+                  "source": null,
+                  "withheld": false
+                },
+                "builderFees": 6078.08664559,
+                "volume": 30509901.40912566,
+                "totalFees": 15787.2173326686,
+                "fills": 17976,
+                "users": 158,
+                "markets": 127,
+                "rank": 85,
+                "shareOfFees": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                },
+                "shareOfVolume": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                }
+              },
+              {
+                "address": "0xc74812f67eddaf2f3aed6e061eaa9168b36d7ea1",
+                "name": {
+                  "text": null,
+                  "source": null,
+                  "withheld": false
+                },
+                "builderFees": 5695.242559290001,
+                "volume": 11655797.236177996,
+                "totalFees": 8463.2831780973,
+                "fills": 69056,
+                "users": 107,
+                "markets": 175,
+                "rank": 86,
+                "shareOfFees": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                },
+                "shareOfVolume": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                }
+              },
+              {
+                "address": "0xb58fa01bcae7c055f61394e692d8d6ff2ee0fff9",
+                "name": {
+                  "text": null,
+                  "source": null,
+                  "withheld": false
+                },
+                "builderFees": 5586.856803999999,
+                "volume": 5586857.436751001,
+                "totalFees": 7601.817821999999,
+                "fills": 1585,
+                "users": 49,
+                "markets": 21,
+                "rank": 87,
+                "shareOfFees": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                },
+                "shareOfVolume": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                }
+              },
+              {
+                "address": "0x93053f1e7a5efeda532fe69cbbe43cbec3a0f13f",
+                "name": {
+                  "text": "NSN",
+                  "source": "code",
+                  "withheld": false
+                },
+                "builderFees": 5414.417374399999,
+                "volume": 14413043.503123,
+                "totalFees": 10498.629519999999,
+                "fills": 16065,
+                "users": 438,
+                "markets": 176,
+                "rank": 88,
+                "shareOfFees": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                },
+                "shareOfVolume": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                }
+              },
+              {
+                "address": "0x891dc6f05ad47a3c1a05da55e7a7517971faaf0d",
+                "name": {
+                  "text": "AITRADING",
+                  "source": "code",
+                  "withheld": false
+                },
+                "builderFees": 5399.777376000002,
+                "volume": 13415396.331456006,
+                "totalFees": 10553.770758999997,
+                "fills": 247812,
+                "users": 179,
+                "markets": 124,
+                "rank": 89,
+                "shareOfFees": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                },
+                "shareOfVolume": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                }
+              },
+              {
+                "address": "0xb977b6625dfe3d26eefa4ac6f99ada6546586962",
+                "name": {
+                  "text": "CWALLET",
+                  "source": "code",
+                  "withheld": false
+                },
+                "builderFees": 5341.999672999999,
+                "volume": 22711990.031458005,
+                "totalFees": 8562.292142000002,
+                "fills": 4973,
+                "users": 79,
+                "markets": 39,
+                "rank": 90,
+                "shareOfFees": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                },
+                "shareOfVolume": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                }
+              },
+              {
+                "address": "0x19c31e9a31f75e14d5dd0d490303b08350d702b9",
+                "name": {
+                  "text": null,
+                  "source": null,
+                  "withheld": false
+                },
+                "builderFees": 5231.231977050001,
+                "volume": 17929423.800386097,
+                "totalFees": 9935.157227090003,
+                "fills": 18800,
+                "users": 255,
+                "markets": 140,
+                "rank": 91,
+                "shareOfFees": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                },
+                "shareOfVolume": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                }
+              },
+              {
+                "address": "0xc67f7583d82a10a11b30347f3ff7b7c318d0480a",
+                "name": {
+                  "text": null,
+                  "source": null,
+                  "withheld": false
+                },
+                "builderFees": 5123.666549000001,
+                "volume": 8225473.353348006,
+                "totalFees": 7870.540170999999,
+                "fills": 16573,
+                "users": 1853,
+                "markets": 252,
+                "rank": 92,
+                "shareOfFees": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                },
+                "shareOfVolume": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                }
+              },
+              {
+                "address": "0x799e39644f207baf37185479e0c23d0e5ed11dcc",
+                "name": {
+                  "text": null,
+                  "source": null,
+                  "withheld": false
+                },
+                "builderFees": 4889.106532,
+                "volume": 9778218.978014998,
+                "totalFees": 8836.172112,
+                "fills": 7345,
+                "users": 237,
+                "markets": 69,
+                "rank": 93,
+                "shareOfFees": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                },
+                "shareOfVolume": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                }
+              },
+              {
+                "address": "0x149b9ac52955c4f9ebd2f4a6fd2dc3b22eeb0ea6",
+                "name": {
+                  "text": null,
+                  "source": null,
+                  "withheld": false
+                },
+                "builderFees": 4650.173796000002,
+                "volume": 9300349.449159002,
+                "totalFees": 8148.859656,
+                "fills": 2216,
+                "users": 27,
+                "markets": 36,
+                "rank": 94,
+                "shareOfFees": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                },
+                "shareOfVolume": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                }
+              },
+              {
+                "address": "0x7b851a2c3b5ff1493e15c578c75054df85f6b344",
+                "name": {
+                  "text": null,
+                  "source": null,
+                  "withheld": false
+                },
+                "builderFees": 4555.142799999998,
+                "volume": 15812115.226789996,
+                "totalFees": 7413.487066999998,
+                "fills": 944489,
+                "users": 34,
+                "markets": 25,
+                "rank": 95,
+                "shareOfFees": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                },
+                "shareOfVolume": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                }
+              },
+              {
+                "address": "0x461f93f141a7f93e42823eb74b08fc3b479e50ac",
+                "name": {
+                  "text": null,
+                  "source": null,
+                  "withheld": false
+                },
+                "builderFees": 4548.642392000001,
+                "volume": 15773152.868490996,
+                "totalFees": 11049.536377999997,
+                "fills": 19711,
+                "users": 669,
+                "markets": 112,
+                "rank": 96,
+                "shareOfFees": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                },
+                "shareOfVolume": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                }
+              },
+              {
+                "address": "0x7975cafdff839ed5047244ed3a0dd82a89866081",
+                "name": {
+                  "text": null,
+                  "source": null,
+                  "withheld": true
+                },
+                "builderFees": 4526.150405479999,
+                "volume": 5049864.67226535,
+                "totalFees": 5886.3341142646,
+                "fills": 2447,
+                "users": 53,
+                "markets": 59,
+                "rank": 97,
+                "shareOfFees": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                },
+                "shareOfVolume": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                }
+              },
+              {
+                "address": "0xf945417968b53adc1e0489e5a287d2e41c8b3d79",
+                "name": {
+                  "text": null,
+                  "source": null,
+                  "withheld": false
+                },
+                "builderFees": 4464.588199000002,
+                "volume": 8929198.917253999,
+                "totalFees": 7659.166553,
+                "fills": 24014,
+                "users": 85,
+                "markets": 233,
+                "rank": 98,
+                "shareOfFees": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                },
+                "shareOfVolume": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                }
+              },
+              {
+                "address": "0xfadcf932ff38a8a776d9edc68bd6013ccce44f28",
+                "name": {
+                  "text": null,
+                  "source": null,
+                  "withheld": false
+                },
+                "builderFees": 4418.994261999999,
+                "volume": 8782403.012502,
+                "totalFees": 6156.122887,
+                "fills": 7242,
+                "users": 91,
+                "markets": 127,
+                "rank": 99,
+                "shareOfFees": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                },
+                "shareOfVolume": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                }
+              },
+              {
+                "address": "0xe302c31008033ee4a84da2184b3865d207699473",
+                "name": {
+                  "text": "SENTRAL",
+                  "source": "code",
+                  "withheld": false
+                },
+                "builderFees": 4416.604029000001,
+                "volume": 8833259.801569998,
+                "totalFees": 6018.11707999,
+                "fills": 2839,
+                "users": 4,
+                "markets": 7,
+                "rank": 100,
+                "shareOfFees": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                },
+                "shareOfVolume": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_STATS_NOT_READ"
+                }
+              }
+            ],
+            "activeBuilders": null
+          }
+        },
+        "names": {
+          "status": "ok",
+          "readAt": 1797621360000,
+          "source": [
+            "hypedexer"
+          ],
+          "reasons": [],
+          "data": {
+            "listed": 100,
+            "withCode": 26,
+            "withoutCode": 65,
+            "withheld": 9
+          }
+        }
+      }
+    }
+  }
+}

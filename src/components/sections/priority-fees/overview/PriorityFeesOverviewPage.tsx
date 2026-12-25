@@ -1,0 +1,136 @@
+"use client";
+
+import type { ReactNode } from "react";
+import { Faq } from "@/components/socle/Faq";
+import { useReportReadTime } from "@/components/socle/page-chrome";
+import { PERPETUALS_PHOTO } from "@/components/socle/photos/perpetuals";
+import { PanelRow, PanelStack } from "@/components/socle/PanelRow";
+import { SectionHeader } from "@/components/socle/SectionHeader";
+import { ReportOnly, ScreenOnly, ViewModeProvider } from "@/components/socle/ViewMode";
+import type { ViewMode } from "@/components/socle/view-mode";
+import { HL_SECTIONS, rebuiltGroup } from "@/lib/sidebar-config";
+import { usePriorityFeesOverview, type Block, type PriorityFeesOverview } from "@/services/priority-fees";
+import { BlockLine } from "../../hip3/shared/BlockLine";
+import { PhoneFold, useIsPhone } from "../../perpetuals/shared/checkup/PhoneFold";
+import { StatusLine } from "../../perpetuals/shared/checkup/StatusLine";
+import { useReadState } from "../../perpetuals/shared/read";
+import { ReportWaiting } from "../../perpetuals/shared/report-parts";
+import { useTopOnViewSwitch } from "../../perpetuals/shared/useTopOnViewSwitch";
+import { PRIORITY_FEES_FAQ } from "./faq";
+import { countText, hypeText, newestReadAt, shareText } from "./model";
+import { BurnPanel } from "./panels/BurnPanel";
+import { FillsPanel } from "./panels/FillsPanel";
+import { GlancePanel } from "./panels/GlancePanel";
+import { GossipAuctionsPanel } from "./panels/GossipAuctionsPanel";
+import { GossipWinnersPanel } from "./panels/GossipWinnersPanel";
+import { PayersPanel } from "./panels/PayersPanel";
+import { PriorityFeesReport } from "./report/PriorityFeesReport";
+
+const SECTION = HL_SECTIONS.find((section) => section.id === "priority-fees");
+
+/** The one line a phone shows on a folded panel. */
+function summaries(data: PriorityFeesOverview | null) {
+  const w = data?.window24h.data ?? null;
+  const fills = data?.fills.data?.rows.length ?? 0;
+  const live = data?.gossipLive.data ?? null;
+  const gossip = data?.gossipCycles.data ?? null;
+  const payers = data?.payers24h.data?.rows.length ?? 0;
+  return {
+    burn: w ? `${hypeText(w.hype)} HYPE in 24 hours` : "Order priority burned over time",
+    payers: payers > 0 && w ? `${countText(w.payers)} addresses paid in 24 hours` : "Who paid most",
+    fills: fills > 0 ? `The last ${fills} fills that paid` : "The last fills that paid",
+    auctions: live ? `${live.slots.length} slots running` : "The auctions running",
+    winners: gossip ? `${countText(gossip.auctions)} auctions over, ${shareText(gossip.auctions > 0 ? gossip.priced / gossip.auctions : null)} with a price` : "Who won the auctions",
+  };
+}
+
+/**
+ * The Priority fees Overview. One read (`/priority-fees/overview`, every 20 s while mounted, a 304 when nothing changed)
+ * feeds every panel and the Report; the switches read nothing. Order priority first (glance, burn, payers, fills), the
+ * gossip priority apart (auctions running, winners). A block the back could not read is one line, never an empty box. On
+ * a phone the glance is open and every other panel is folded under its summary.
+ */
+function PriorityFeesBody() {
+  useTopOnViewSwitch();
+  const phone = useIsPhone();
+  const hook = usePriorityFeesOverview();
+  const read = useReadState(hook);
+  const data = read.data;
+  const summary = summaries(data);
+
+  useReportReadTime(data ? newestReadAt(data) : null);
+  const section = SECTION ? rebuiltGroup(SECTION) : undefined;
+  if (!section) return null;
+
+  const retry = read.refetch;
+  const lineOf = (block: Block<unknown> | undefined) => data !== null && block !== undefined && block.data === null;
+  const failed = data === null && read.hasError && !read.isLoading;
+  const lines = {
+    glance: lineOf(data?.window24h) && lineOf(data?.window7d),
+    burn: lineOf(data?.hourly) && lineOf(data?.daily),
+    payers: lineOf(data?.payers24h) && lineOf(data?.payers7d),
+    fills: lineOf(data?.fills),
+    auctions: lineOf(data?.gossipLive),
+    winners: lineOf(data?.gossipCycles),
+  };
+  const nodes = {
+    glance: lines.glance ? <BlockLine name="The glance figures" block={data?.window24h} onRetry={retry} /> : <GlancePanel read={read} />,
+    burn: lines.burn ? <BlockLine name="The burn over time" block={data?.daily} onRetry={retry} /> : <BurnPanel read={read} />,
+    payers: lines.payers ? <BlockLine name="The payers" block={data?.payers24h} onRetry={retry} /> : <PayersPanel read={read} />,
+    fills: lines.fills ? <BlockLine name="The fills paying priority" block={data?.fills} onRetry={retry} /> : <FillsPanel read={read} />,
+    auctions: lines.auctions ? <BlockLine name="The gossip auctions" block={data?.gossipLive} onRetry={retry} /> : <GossipAuctionsPanel read={read} />,
+    winners: lines.winners ? <BlockLine name="The gossip winners" block={data?.gossipCycles} onRetry={retry} /> : <GossipWinnersPanel read={read} />,
+  };
+  const folded = (title: string, text: string, node: ReactNode, isLine: boolean) =>
+    isLine ? node : (
+      <PhoneFold title={title} summary={text}>
+        {node}
+      </PhoneFold>
+    );
+  const alone = (node: ReactNode, isLine: boolean) => (isLine ? node : <PanelRow variant="full">{node}</PanelRow>);
+  return (
+    <>
+      <SectionHeader section={section} title="Priority fees" photo={PERPETUALS_PHOTO} activeHref="/priority-fees" />
+      <ScreenOnly>
+        <PanelStack>
+          {failed ? (
+            <StatusLine title="Priority fees could not be read" action={{ label: "Retry", onClick: retry }}>
+              The overview did not come back. It is asked again by itself.
+            </StatusLine>
+          ) : phone ? (
+            <>
+              {alone(nodes.glance, lines.glance)}
+              {folded("Burn over time", summary.burn, nodes.burn, lines.burn)}
+              {folded("Payers", summary.payers, nodes.payers, lines.payers)}
+              {folded("Fills paying priority", summary.fills, nodes.fills, lines.fills)}
+              {folded("Gossip auctions", summary.auctions, nodes.auctions, lines.auctions)}
+              {folded("Gossip winners", summary.winners, nodes.winners, lines.winners)}
+            </>
+          ) : (
+            <>
+              {alone(nodes.glance, lines.glance)}
+              {alone(nodes.burn, lines.burn)}
+              {alone(nodes.payers, lines.payers)}
+              {alone(nodes.fills, lines.fills)}
+              {alone(nodes.auctions, lines.auctions)}
+              {alone(nodes.winners, lines.winners)}
+            </>
+          )}
+          <Faq items={PRIORITY_FEES_FAQ} />
+        </PanelStack>
+      </ScreenOnly>
+      <ReportOnly>
+        <PanelStack>{data ? <PriorityFeesReport data={data} onRetry={retry} /> : <ReportWaiting failed={read.hasError && !read.isLoading} onRetry={retry} loadingText="Reading the figures" />}</PanelStack>
+      </ReportOnly>
+    </>
+  );
+}
+
+/** The page of `/priority-fees`: the Overview of the Priority fees section, in a view mode the server read from the address. */
+export function PriorityFeesOverviewPage({ initialView }: { initialView: ViewMode }) {
+  return (
+    <ViewModeProvider initial={initialView}>
+      <PriorityFeesBody />
+    </ViewModeProvider>
+  );
+}

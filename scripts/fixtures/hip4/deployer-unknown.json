@@ -1,0 +1,21 @@
+{
+  "scenario": "A name that is neither a registry entry nor protocol: 404, decided before the contexts or any answer is read.",
+  "request": {
+    "method": "GET",
+    "path": "/hip4/deployers/nope",
+    "headers": {}
+  },
+  "clockMs": 1796633807000,
+  "response": {
+    "status": 404,
+    "headers": {
+      "etag": "W/\"4b-QvopN3XxCnTbAMqOJGiCXcypi2c\"",
+      "content-type": "application/json; charset=utf-8"
+    },
+    "body": {
+      "success": false,
+      "error": "Unknown deployer",
+      "code": "HIP4_DEPLOYER_UNKNOWN"
+    }
+  }
+}

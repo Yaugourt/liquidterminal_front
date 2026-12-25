@@ -22,10 +22,10 @@ interface Stables {
   totalSpotUSDC: number;
   totalSpotUSDT0: number;
   totalSpotUSDE: number;
-  totalSpotUSDH: number;
-  totalStablecoins: number;
   USDC_holdersCount: number;
-  totalStablecoins_changePct24h?: number;
+  totalSpotUSDC_change24h?: number;
+  totalSpotUSDT0_change24h?: number;
+  totalSpotUSDE_change24h?: number;
 }
 
 async function load(): Promise<Stables | null> {
@@ -40,18 +40,21 @@ async function load(): Promise<Stables | null> {
 
 export async function GET() {
   const s = await load();
-  if (!s || s.totalStablecoins <= 0) {
+  // The total and its 24h change are summed here from the three stablecoins still issued: the backend's own total also
+  // counts one that is no longer issued.
+  const total = s ? s.totalSpotUSDC + s.totalSpotUSDT0 + s.totalSpotUSDE : 0;
+  if (!s || total <= 0) {
     return new Response("stablecoins unavailable", { status: 503 });
   }
 
-  const usdcShare = (s.totalSpotUSDC / s.totalStablecoins) * 100;
-  const changePct = s.totalStablecoins_changePct24h ?? 0;
+  const usdcShare = (s.totalSpotUSDC / total) * 100;
+  const change24h = (s.totalSpotUSDC_change24h ?? 0) + (s.totalSpotUSDT0_change24h ?? 0) + (s.totalSpotUSDE_change24h ?? 0);
+  const changePct = total - change24h > 0 ? (change24h / (total - change24h)) * 100 : 0;
 
   const cells = [
     { label: "USDC", value: compactUsd(s.totalSpotUSDC) },
     { label: "USDT0", value: compactUsd(s.totalSpotUSDT0) },
     { label: "USDe", value: compactUsd(s.totalSpotUSDE) },
-    { label: "USDH", value: compactUsd(s.totalSpotUSDH) },
   ];
 
   const [fonts, mascot] = await Promise.all([loadTileFonts(), loadHypurr("cash")]);
@@ -62,7 +65,7 @@ export async function GET() {
         title="Stablecoins on Hyperliquid"
         pill="spot"
         eyebrow="Stablecoin supply"
-        hero={compactUsd(s.totalStablecoins)}
+        hero={compactUsd(total)}
         heroSub={`${changePct >= 0 ? "+" : ""}${changePct.toFixed(2)}% · 24h · USDC ${usdcShare.toFixed(
           1
         )}% (${compactCount(s.USDC_holdersCount)} holders)`}
