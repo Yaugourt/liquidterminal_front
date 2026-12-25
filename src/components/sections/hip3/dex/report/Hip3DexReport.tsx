@@ -21,6 +21,9 @@ import { MarketLink } from "../MarketLink";
 import { liveByOi, oldestReadAt, recordedSince } from "../model";
 import { buildDexReport, type DexChapter } from "./model";
 
+/** The recorded days of the figure beside the findings. */
+const OPENING_DAYS = 14;
+
 const usd = (value: number | null, reason = "This figure is not read") => (value === null ? <NoData reason={reason} /> : formatUsdFigure(value));
 const chapterNote = (text: string, sources: readonly number[]) => `${text} Source${sources.length > 1 ? "s" : ""} ${sources.join(" and ")}.`;
 const nameOf = (market: string) => market.slice(market.indexOf(":") + 1);
@@ -212,7 +215,7 @@ export function Hip3DexReport({ page, dex, onRetry }: { page: Hip3DexPage; dex: 
   const tradersSource = () => sources.cite("traders", `HypeDexer, top traders of the DEX${readNote(traders?.readAt)}.`);
   const eventsSource = () => sources.cite("events", `Liquid Terminal, the journal of changes${readNote(events?.readAt)}.`);
   const registrationsSource = () => sources.cite("registrations", `Liquid Terminal, record of the market registrations${readNote(registrations?.readAt)}.`);
-  const counters = { figure: 1, table: 0 };
+  const counters = { figure: 0, table: 0 };
   const label = (kind: "figure" | "table") => `${kind === "figure" ? "Figure" : "Table"} ${++counters[kind]}`;
 
   const identity = page.identity.data;
@@ -221,6 +224,23 @@ export function Hip3DexReport({ page, dex, onRetry }: { page: Hip3DexPage; dex: 
   const oracle = page.oracle.data;
   const roles = page.roles.data;
   const markets = page.markets.data?.rows ?? [];
+
+  const days = historyData ? historyData.days.map((day, index) => ({ day, volume: historyData.series.volumeUsd[index] ?? null, oi: historyData.series.oiUsd[index] ?? null })).filter((row) => row.day !== historyData.incomplete?.day) : [];
+
+  // The figure beside the findings: the volume of the latest recorded days. A DEX that traded on none of them has no figure.
+  const opening = days.slice(-OPENING_DAYS);
+  const highest = Math.max(0, ...opening.map((row) => row.volume ?? 0));
+  const openingFigure =
+    opening.length > 1 && highest > 0 ? (
+      <ReportFigure label={label("figure")} caption={`Volume per day, the last ${formatCount(opening.length)} recorded days`} note={chapterNote("The rolling 24 hours at 23:00 UTC of each day; the day in progress is left out.", [historySource()])}>
+        <RankBar
+          caption="Volume per recorded day"
+          head={["Day, UTC", "", "Volume"]}
+          max={highest}
+          rows={opening.map((row) => ({ id: row.day, label: <span className="whitespace-nowrap">{dateText(row.day)}</span>, segments: row.volume ? [{ value: row.volume, tone: "hip3" as const }] : [], value: usd(row.volume, "The table has no reading for this day") }))}
+        />
+      </ReportFigure>
+    ) : undefined;
 
   const draw = (chapter: DexChapter): { label: string; caption: string; note: ReactNode; figure: ReactNode } | null => {
     switch (chapter.id) {
@@ -243,7 +263,6 @@ export function Hip3DexReport({ page, dex, onRetry }: { page: Hip3DexPage; dex: 
       }
       case "history": {
         if (!historyData) return null;
-        const days = historyData.days.map((day, index) => ({ day, volume: historyData.series.volumeUsd[index] ?? null, oi: historyData.series.oiUsd[index] ?? null })).filter((row) => row.day !== historyData.incomplete?.day);
         const recent = days.slice(-10).reverse();
         const columns: DataTableColumn<(typeof recent)[number]>[] = [
           { id: "day", header: "Day, UTC", width: "minmax(0,1fr)", cell: (row) => dateText(row.day) },
@@ -334,6 +353,7 @@ export function Hip3DexReport({ page, dex, onRetry }: { page: Hip3DexPage; dex: 
         deck={model.deck}
         readAt={new Date(readAt)}
         findings={drawn.map(({ chapter }) => ({ id: `report-${chapter.id}`, text: chapter.title }))}
+        figure={openingFigure}
         sources={sources.list()}
       >
         {drawn.map(({ chapter, figure }, index) => (
