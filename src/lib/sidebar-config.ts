@@ -171,7 +171,7 @@ export const HL_SECTIONS: NavSection[] = [
     id: 'hip4', name: 'HIP-4', href: '/market/hip4', v2Href: '/hip4', status: 'preview', IconComponent: Hip4Icon,
     v2Tabs: [
       { label: 'Overview', href: '/hip4', exact: true },
-      { label: 'Markets', href: '/hip4/markets', off: true },
+      { label: 'Markets', href: '/hip4/markets' },
       { label: 'Deployers', href: '/hip4/deployers' },
       { label: 'Settled', href: '/hip4/settled' },
       { label: 'Activity', href: '/hip4/activity' },

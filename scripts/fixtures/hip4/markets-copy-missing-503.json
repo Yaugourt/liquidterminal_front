@@ -1,0 +1,22 @@
+{
+  "scenario": "No market list yet.",
+  "request": {
+    "method": "GET",
+    "path": "/hip4/markets",
+    "headers": {}
+  },
+  "clockMs": 1796688622000,
+  "response": {
+    "status": 503,
+    "headers": {
+      "etag": "W/\"5d-meghl6hquJzoj/gT38QZPwdzdtQ\"",
+      "retry-after": "5",
+      "content-type": "application/json; charset=utf-8"
+    },
+    "body": {
+      "success": false,
+      "error": "HIP-4 markets not available yet",
+      "code": "HIP4_MARKETS_UNAVAILABLE"
+    }
+  }
+}

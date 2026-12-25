@@ -26,14 +26,14 @@ export function TitleCell({ row }: { row: Hip4DeployerMarket }) {
 }
 
 /** What the tip of a price says: the outcome, the trade's own figure and time, and which side it was on. */
-function priceTip(row: Hip4DeployerMarket, value: number): string {
+export function priceTip(row: Pick<Hip4DeployerMarket, "price">, value: number): string {
   const { at, outcomeName, complement } = row.price;
   const when = at === null ? "" : ` on ${formatUtcDay(at)} at ${formatUtcClock(at)} UTC`;
   return `${outcomeName === null ? "" : `${outcomeName}: `}last trade ${value}${when}${complement ? ", taken from the No side (one minus its price)" : ""}`;
 }
 
 /** The age of the last trade as the page writes it (`4 min old`), or null when the answer does not say when. */
-const ageOf = (row: Hip4DeployerMarket, readAt: number | null): string | null => (row.price.at !== null && readAt !== null ? `${ageText(row.price.at, readAt)} old` : null);
+export const ageOf = (row: Pick<Hip4DeployerMarket, "price">, readAt: number | null): string | null => (row.price.at !== null && readAt !== null ? `${ageText(row.price.at, readAt)} old` : null);
 
 /**
  * The last price on a line of its own, for a phone: the figure, the outcome's name in full and the trade's age, or the
