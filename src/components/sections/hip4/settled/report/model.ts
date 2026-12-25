@@ -1,5 +1,5 @@
 import { formatCount } from "@/lib/formatters/numberFormatting";
-import type { Hip4Settled } from "@/services/hip4";
+import type { Hip4Settled, Hip4SettledGlance } from "@/services/hip4";
 import type { ChapterText } from "../../../perpetuals/shared/report-parts";
 import { pctText } from "../../../hip3/shared/labels";
 import { partOf } from "../../activity/model";
@@ -33,6 +33,18 @@ const share = (part: number, total: number) => {
 
 /** A span that never breaks between its number and its unit, for a title read on a narrow sheet. */
 const span = (ms: number) => spanText(ms).replaceAll(" ", "\u00a0");
+
+/**
+ * The title says whose delay it is: only the results timed to the second have one, and as long as those are all of one
+ * category the median is that category's, not the section's.
+ */
+function titleOf(answer: Hip4Settled, glance: Hip4SettledGlance): string {
+  const { medianMs } = glance.delay;
+  if (medianMs === null) return `${resultsText(glance.results)} of HIP-4 outcomes are held`;
+  const timed = answer.breakdown.data?.byCategory.filter((row) => row.delay.of > 0) ?? [];
+  const who = timed.length === 1 && timed[0].category === "recurring" ? "Recurring HIP-4 markets settle" : "The HIP-4 results timed to the second come";
+  return `${who} a median ${span(medianMs)} after the closing time`;
+}
 
 /** Null when there is no result to write about. */
 export function buildHip4SettledReport(answer: Hip4Settled): Hip4SettledReportModel | null {
@@ -87,7 +99,7 @@ export function buildHip4SettledReport(answer: Hip4Settled): Hip4SettledReportMo
 
   const history = historyLine(answer);
   return {
-    title: delay.medianMs === null ? `${resultsText(results)} of HIP-4 outcomes are held` : `HIP-4 results come a median ${span(delay.medianMs)} after the closing time`,
+    title: titleOf(answer, glance),
     deck: `${resultsText(results)} held, one per outcome, ${formatCount(bySource.provider)} with an instant given to the second.`,
     findings: chapters.map((chapter) => ({ id: REPORT_ANCHORS[chapter.id], text: chapter.title })),
     chapters,
