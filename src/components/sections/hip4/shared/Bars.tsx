@@ -38,6 +38,8 @@ interface BarsProps {
   height?: number;
   /** The measure is a count: the scale has no mark between two whole numbers. */
   whole?: boolean;
+  /** The figure written over each bar, a zero included: left out when a slot is narrower than the longest of them. */
+  valueText?: (value: number) => string;
 }
 
 const BOTTOM = 24;
@@ -53,7 +55,7 @@ const WORD_GAP = 12;
  * and the arrow keys move it from one slot to the next.
  * To move into the kit: `DayBars` writes dollars only, marks no day and keeps its scale over the bars.
  */
-export function Bars({ bars, label, axisText, slotText, tip, marks = [], minEvery = 1, from, height = 200, whole = false }: BarsProps) {
+export function Bars({ bars, label, axisText, slotText, tip, marks = [], minEvery = 1, from, height = 200, whole = false, valueText }: BarsProps) {
   const [boxRef, width] = useMeasuredWidth<HTMLDivElement>();
   const [anchor, setAnchor] = useState<(TipAnchor & { index: number }) | null>(null);
 
@@ -62,7 +64,7 @@ export function Bars({ bars, label, axisText, slotText, tip, marks = [], minEver
   const ticks = niceTicks(0, max || 1, 3).filter((tick) => !whole || Number.isInteger(tick));
   // The last mark is at or above the tallest bar, so the scale is read up to it.
   if (ticks[ticks.length - 1] < max) ticks.push(Number((ticks[ticks.length - 1] + (ticks[1] - ticks[0])).toFixed(10)));
-  const top = marks.length > 0 ? 24 : 10;
+  const top = marks.length > 0 ? 24 : valueText ? 20 : 10;
   const ceiling = ticks[ticks.length - 1] || 1;
   const plot = height - top - BOTTOM;
   const y = (value: number) => top + plot * (1 - value / ceiling);
@@ -75,6 +77,8 @@ export function Bars({ bars, label, axisText, slotText, tip, marks = [], minEver
 
   const wordWidth = count > 0 ? Math.max(...bars.map((_, index) => slotText(index).length)) * CHAR : 0;
   const every = step > 0 ? Math.max(minEvery, Math.ceil((wordWidth + WORD_GAP) / step)) : 1;
+  // One figure per slot, or none: a figure written over its neighbour says nothing.
+  const figureText = valueText && bars.every((bar) => bar.value === null || valueText(bar.value).length * CHAR + 2 <= step) ? valueText : null;
   const wordAt = (index: number) => (from === "end" ? (count - 1 - index) % every === 0 : index % every === 0);
 
   // The words of the marks, the latest first: one that would be written over another is left out, its line stays.
@@ -153,6 +157,15 @@ export function Bars({ bars, label, axisText, slotText, tip, marks = [], minEver
               {mark.text}
             </text>
           ))}
+          {figureText &&
+            bars.map(
+              (bar, index) =>
+                bar.value !== null && (
+                  <text key={`v${bar.key}`} data-bar-figure x={middle(index)} y={y(bar.value) - 5} textAnchor="middle" className="mono fill-text-secondary text-[12px]">
+                    {figureText(bar.value)}
+                  </text>
+                )
+            )}
           {ticks.map((tick) => (
             <text key={tick} x={gutter - GUTTER_PAD} y={y(tick) + 4} textAnchor="end" data-axis-label className="mono fill-text-secondary text-[12px]">
               {axisText(tick)}
