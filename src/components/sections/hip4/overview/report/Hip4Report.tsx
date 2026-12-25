@@ -3,6 +3,7 @@
 import { useMemo, type ReactNode } from "react";
 import { PageSection } from "@/components/common";
 import { DataTable, type DataTableColumn } from "@/components/socle/DataTable";
+import { RankBar } from "@/components/socle/RankBar";
 import { ReportChapter, ReportSheet } from "@/components/socle/ReportSheet";
 import { useMeasuredWidth } from "@/components/socle/charts/useMeasuredWidth";
 import { formatCount } from "@/lib/formatters/numberFormatting";
@@ -142,6 +143,18 @@ function LinesTable({ caption, head, rows }: { caption: string; head: string; ro
   return <DataTable caption={caption} columns={columns} rows={rows} rowId={(row) => row.id} rowHeight={30} />;
 }
 
+/** Counts of open markets as bars, each with its share of the total. No bar is drawn under 1%: it could not be told from nothing. */
+function CountBars({ caption, head, rows, total }: { caption: string; head: string; rows: ReadonlyArray<{ id: string; label: string; count: number }>; total: number }) {
+  return (
+    <RankBar
+      caption={caption}
+      head={[head, "", "Markets", "Share"]}
+      max={Math.max(...rows.map((row) => row.count), 1)}
+      rows={rows.map((row) => ({ id: row.id, label: row.label, segments: row.count / total >= 0.01 ? [{ value: row.count, tone: "hip3" as const }] : [], value: formatCount(row.count), share: pctText(row.count / total) }))}
+    />
+  );
+}
+
 /**
  * The Report of the HIP-4 Overview: the same page written on paper, from the answer the screen already holds (no second
  * read). The title is the strongest finding, the contents list the findings, each chapter has its table, then the method
@@ -209,6 +222,40 @@ export function Hip4Report({ data, onRetry }: { data: Hip4Overview; onRetry: () 
     }
   };
 
+  // Beside the findings: every open market once, by the time left before it closes, then by category.
+  const total = g?.marketsOpen.total ?? 0;
+  const categories = data.byCategory.data?.rows.filter((row) => row.marketsOpen > 0) ?? [];
+  const openingFigure =
+    g && total > 0 ? (
+      <div className="space-y-8">
+        <ReportFigure label="Figure 1" caption="Open markets, by time left before closing" note={chapterNote("Each market is counted once. No bar is drawn under 1%.", [listSource()])}>
+          <CountBars
+            caption="Open markets by time left before closing"
+            head="Closes"
+            total={total}
+            rows={[
+              { id: "h1", label: "Within 1 hour", count: g.closes.h1 },
+              { id: "h24", label: "1 to 24 hours", count: g.closes.h24 - g.closes.h1 },
+              { id: "d7", label: "1 to 7 days", count: g.closes.d7 - g.closes.h24 },
+              { id: "later", label: "After 7 days", count: g.closes.later },
+              { id: "none", label: "No closing time", count: g.closes.noKey },
+              { id: "await", label: "Awaiting settlement", count: g.awaiting },
+            ]}
+          />
+        </ReportFigure>
+        {categories.length > 1 && (
+          <ReportFigure label="Figure 2" caption="Open markets, by category" note={chapterNote("No bar is drawn under 1%.", [listSource()])}>
+            <CountBars
+              caption="Open markets by category"
+              head="Category"
+              total={total}
+              rows={[...categories].sort((a, b) => b.marketsOpen - a.marketsOpen).map((row) => ({ id: row.category, label: categoryText(row.category), count: row.marketsOpen }))}
+            />
+          </ReportFigure>
+        )}
+      </div>
+    ) : undefined;
+
   // The chapters are drawn first, so the source numbers they cite are known before the list is printed.
   const drawn = model.chapters.map((chapter) => ({ chapter, figure: draw(chapter) })).filter((entry) => entry.figure !== null);
 
@@ -220,6 +267,7 @@ export function Hip4Report({ data, onRetry }: { data: Hip4Overview; onRetry: () 
         deck={model.deck}
         readAt={new Date(readAt)}
         findings={drawn.map(({ chapter }) => ({ id: `report-${chapter.id}`, text: chapter.title }))}
+        figure={openingFigure}
         sources={sources.list()}
       >
         {drawn.map(({ chapter, figure }, index) => (
