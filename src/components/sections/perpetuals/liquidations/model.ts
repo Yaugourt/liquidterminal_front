@@ -15,6 +15,7 @@ import type {
   PerpsLiquidations,
 } from "@/services/perps";
 import { fractionOf } from "../shared/figures";
+import { isFeedLate } from "../shared/liquidation-feed";
 
 /**
  * Every figure of the Liquidations tab, worked out from the blocks of `GET /perps/liquidations` and nothing
@@ -139,24 +140,21 @@ export function ribbonFigures(answer: PerpsLiquidations): RibbonFigures | null {
 /* What the table leaves out and how fresh it is                       */
 /* ------------------------------------------------------------------ */
 
-/** The feed is called late when the latest event is older than this at the end of the window. */
-export const LATE_FEED_S = 15 * 60;
-
 export interface QualityFacts {
   /** Time of the latest event, epoch ms. */
   lastEventAt: number | null;
   ingestLagS: number | null;
-  /** The latest event is more than 15 minutes older than the end of the window. */
+  /** The API found the recording late when it computed these figures. */
   late: boolean;
   /** Rows dated after the end of the window, left out of every figure. `null` when there were none. */
   futureRows: { count: number; usd: number } | null;
 }
 
-export function qualityFacts(quality: LiquidationQuality): QualityFacts {
+export function qualityFacts(quality: LiquidationQuality, reasons: readonly string[] | undefined): QualityFacts {
   return {
     lastEventAt: quality.lastEventAt,
     ingestLagS: quality.ingestLagS,
-    late: quality.ingestLagS !== null && quality.ingestLagS > LATE_FEED_S,
+    late: isFeedLate(reasons),
     futureRows: quality.futureRows.count > 0 ? { count: quality.futureRows.count, usd: quality.futureRows.volumeUsd } : null,
   };
 }

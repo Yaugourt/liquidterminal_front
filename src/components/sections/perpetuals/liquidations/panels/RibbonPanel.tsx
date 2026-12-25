@@ -38,7 +38,7 @@ export function RibbonPanel({ read, params, onChange }: { read: LiquidationsRead
   const state = useLiquidationsPanel(read, pick, { isEmpty });
   const answer = read.data;
   const figures = useMemo(() => (answer ? ribbonFigures(answer) : null), [answer]);
-  const quality = useMemo(() => (answer?.quality.data ? qualityFacts(answer.quality.data) : null), [answer]);
+  const quality = useMemo(() => (answer?.quality.data ? qualityFacts(answer.quality.data, answer.quality.reasons) : null), [answer]);
   // The `sides` block is part of this panel: without it the cells have no lines and the panel says it is partial.
   const status = state.status === "ready" && answer && !answer.sides.data ? "partial" : state.status;
 

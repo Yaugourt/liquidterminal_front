@@ -6,6 +6,7 @@ import type { SourceId } from "@/components/socle/sources";
 import { formatCount, formatShare, formatUsdFigure } from "@/lib/formatters/numberFormatting";
 import type { PerpsOverview, Ribbon as RibbonData } from "@/services/perps";
 import { doorToTab } from "../../shared/labels";
+import { feedWord } from "../../shared/liquidation-feed";
 import { useBlockPanel } from "../../shared/useBlockPanel";
 import type { OverviewRead } from "../useBlockPanel";
 
@@ -42,6 +43,7 @@ export function RibbonPanel({ read }: { read: OverviewRead }) {
   };
   const liquidated = block?.liquidations ? block.liquidations.long.volumeUsd + block.liquidations.short.volumeUsd : null;
   const liquidations = block?.liquidations ?? null;
+  const feed = feedWord(state.reasons);
   const twap = block?.twap ?? null;
   const usd = (n: number | null) => formatUsdFigure(n);
   const count = (n: number | null) => formatCount(n);
@@ -84,14 +86,15 @@ export function RibbonPanel({ read }: { read: OverviewRead }) {
             href={door("Liquidations")}
             value={usd(liquidated)}
             split={liquidations ? [{ value: liquidations.long.volumeUsd, tone: "down" }, { value: liquidations.short.volumeUsd, tone: "up" }] : undefined}
-            lines={
-              liquidations
+            lines={[
+              ...(liquidations
                 ? [
                     { label: "Longs", value: usd(liquidations.long.volumeUsd), share: formatShare(liquidations.long.share, 1) },
                     { label: "Shorts", value: usd(liquidations.short.volumeUsd), share: formatShare(liquidations.short.share, 1) },
                   ]
-                : undefined
-            }
+                : []),
+              ...(feed ? [{ label: "Liquidation feed", value: feed }] : []),
+            ]}
           />
           <RibbonCell
             label={twap && !twap.complete ? `TWAPs started · ${formatCount(twap.hours)}h` : "TWAPs started"}
