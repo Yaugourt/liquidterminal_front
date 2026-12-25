@@ -13,6 +13,7 @@ import { useIsPhone } from "../../../perpetuals/shared/checkup/PhoneFold";
 import { fitColumns, type FitColumn } from "../../../hip3/shared/fitColumns";
 import { columnEmpty } from "../../deployers/model";
 import { WHOLE_IN_IMAGE } from "../../shared/cells";
+import { ListInstead, ListPager, ListWaiting, pagerButton } from "../../shared/Paging";
 import { closesCell, delayCell, InstantCell, priceCell, ResultCell, ResultMarket } from "../cells";
 import { closedText, resultsText, resultText } from "../labels";
 import { filtersSet } from "../model";
@@ -51,42 +52,6 @@ function tableColumns(data: Hip4SettledTable, query: Hip4SettledQuery, readAt: n
   return kept.map((column) => (column.id === "market" ? { ...column, cell: (row: Hip4SettledRow) => <ResultMarket row={row} closes={closedText(row, readAt)} /> } : column));
 }
 
-/** Rows of placeholder while a page is read, as tall as the rows they replace, so the page does not jump. */
-function Waiting({ rows }: { rows: number }) {
-  return (
-    <div data-settled-pending role="status" aria-label="Reading the results" style={{ minHeight: 28 + rows * ROW_HEIGHT }}>
-      {Array.from({ length: Math.min(rows, 25) }, (_, index) => (
-        <div key={index} aria-hidden className="flex h-[38px] items-center border-t border-border-subtle">
-          <span className="h-3 w-full animate-pulse rounded-[2px] bg-surface-2" />
-        </div>
-      ))}
-    </div>
-  );
-}
-
-const pagerButton = "focus-ring inline-flex h-7 items-center rounded-control border border-border-strong px-2.5 text-[12px] font-medium text-text-primary hover:bg-surface-2 aria-disabled:cursor-default aria-disabled:opacity-40 aria-disabled:hover:bg-transparent max-[760px]:h-11 max-[760px]:px-3";
-
-/** A button of the pager. Off, it says so (`aria-disabled`) but keeps the focus, which a disabled button would drop. */
-function Turn({ label, off, onClick }: { label: string; off: boolean; onClick: () => void }) {
-  return (
-    <button type="button" className={pagerButton} aria-disabled={off} onClick={off ? undefined : onClick}>
-      {label}
-    </button>
-  );
-}
-
-/** What a line in place of the rows says, with the way out of it. */
-function Instead({ text, action }: { text: string; action: { label: string; onClick: () => void } }) {
-  return (
-    <div role="status" data-settled-instead className="flex min-h-[152px] flex-col items-center justify-center gap-3 border-t border-border-subtle text-center text-[13px] text-text-secondary">
-      <span>{text}</span>
-      <button type="button" className={pagerButton} onClick={action.onClick}>
-        {action.label}
-      </button>
-    </div>
-  );
-}
-
 interface SettledTablePanelProps extends Omit<SettledToolsProps, "names" | "counts" | "phone"> {
   read: ReturnType<typeof useHip4Settled>;
   onPage: (page: number) => void;
@@ -122,8 +87,6 @@ export function SettledTablePanel({ read, query, onQuery, onPage, text, onText, 
   const status = read.last === null ? (failed ? "error" : pending ? "loading" : "ready") : state && data ? (state.status === "ready" && read.isStale ? "stale" : state.status) : "ready";
 
   const set = filtersSet(query);
-  const pages = data ? Math.max(1, Math.ceil(data.total / data.size)) : 1;
-  const first = data && data.total > 0 ? (data.page - 1) * data.size + 1 : 0;
   const turn = (page: number) => {
     onPage(page);
     // The pager is under the rows: the next page is read from its first row. Nothing moves when that is already in view.
@@ -156,11 +119,11 @@ export function SettledTablePanel({ read, query, onQuery, onPage, text, onText, 
       <div ref={top} className="scroll-mt-24">
         <SettledTools query={query} onQuery={onQuery} text={text} onText={onText} onClear={onClear} names={last?.counts ?? null} counts={data?.counts ?? null} phone={phone} />
       </div>
-      {pending && <Waiting rows={Math.max(1, last?.rows.length ?? query.size)} />}
-      {failed && <Instead text="These results could not be loaded." action={{ label: "Retry", onClick: read.refetch }} />}
-      {unknown && <Instead text={`${query.deployer} is not a deployer the service knows.`} action={{ label: "All deployers", onClick: () => onQuery({ deployer: null }) }} />}
-      {block && !data && <Instead text="The list could not be read." action={{ label: "Retry", onClick: read.refetch }} />}
-      {data && data.total === 0 && <Instead text="No result matches." action={{ label: "Clear the filters", onClick: onClear }} />}
+      {pending && <ListWaiting scope="settled" rows={Math.max(1, last?.rows.length ?? query.size)} rowHeight={ROW_HEIGHT} label="Reading the results" />}
+      {failed && <ListInstead scope="settled" text="These results could not be loaded." action={{ label: "Retry", onClick: read.refetch }} />}
+      {unknown && <ListInstead scope="settled" text={`${query.deployer} is not a deployer the service knows.`} action={{ label: "All deployers", onClick: () => onQuery({ deployer: null }) }} />}
+      {block && !data && <ListInstead scope="settled" text="The list could not be read." action={{ label: "Retry", onClick: read.refetch }} />}
+      {data && data.total === 0 && <ListInstead scope="settled" text="No result matches." action={{ label: "Clear the filters", onClick: onClear }} />}
       {data && data.total > 0 && (
         <>
           {phone ? (
@@ -197,17 +160,7 @@ export function SettledTablePanel({ read, query, onQuery, onPage, text, onText, 
           )}
         </>
       )}
-      {/* The pager stays while a page is read, so the button that asked for it keeps the focus. */}
-      {(pending ? read.last !== null : data !== null && data.total > 0) && (
-        <nav data-settled-pager data-capture-hide aria-label="Pages of the list" className="mt-3 flex flex-wrap items-center gap-3 text-[12px] leading-4 text-text-secondary">
-          <span aria-live="polite">{data ? `Rows ${formatCount(first)} to ${formatCount(first + rows.length - 1)} of ${formatCount(data.total)}` : "Reading the results"}</span>
-          <span className="ml-auto flex items-center gap-2">
-            <Turn label="Previous" off={!data || data.page <= 1} onClick={() => data && turn(data.page - 1)} />
-            <span className="whitespace-nowrap">{data ? `Page ${formatCount(data.page)} of ${formatCount(pages)}` : `Page ${formatCount(query.page)}`}</span>
-            <Turn label="Next" off={!data || data.page >= pages} onClick={() => data && turn(data.page + 1)} />
-          </span>
-        </nav>
-      )}
+      {(pending ? read.last !== null : data !== null && data.total > 0) && <ListPager scope="settled" data={data} asked={query.page} readingText="Reading the results" onTurn={turn} />}
     </Panel>
   );
 }
