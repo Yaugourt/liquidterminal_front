@@ -32,6 +32,9 @@ function QuoteName({ row }: { row: SpotQuoteRow }) {
   );
 }
 
+/** Two lines in a row need more than the 38 px the table of the kit gives: 6 px over and under them. An image keeps the row of the kit. */
+const ROOMY_ROWS = "[&_[role=cell]]:!h-[46px] [[data-capture-frame]_&_[role=cell]]:!h-[var(--rh)]";
+
 const columns: DataTableColumn<SpotQuoteRow>[] = [
   { id: "quote", header: "Quote", width: "minmax(92px,1fr)", cell: (row) => <QuoteName row={row} /> },
   {
@@ -125,7 +128,9 @@ export function QuotesPanel({ read }: { read: SpotRead }) {
           )}
         />
       ) : (
-        <DataTable caption="The quote assets of the spot market" columns={columns} rows={rows} rowId={(row) => String(row.token.index)} rowHeight={38} rowTip={quoteTip} emptyLabel="No quote asset" />
+        <div className={ROOMY_ROWS}>
+          <DataTable caption="The quote assets of the spot market" columns={columns} rows={rows} rowId={(row) => String(row.token.index)} rowHeight={38} rowTip={quoteTip} emptyLabel="No quote asset" />
+        </div>
       )}
     </Panel>
   );
