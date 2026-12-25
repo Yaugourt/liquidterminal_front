@@ -14,8 +14,8 @@ import { fitColumns, type FitColumn } from "../../../hip3/shared/fitColumns";
 import { pctText } from "../../../hip3/shared/labels";
 import { Dash, WHOLE_IN_IMAGE } from "../../shared/cells";
 import { BarValue } from "../cells";
-import { durationText, sizeText, WHY } from "../labels";
-import { coversADay, partOf, sizeClassId } from "../model";
+import { sizesWindowText, sizeText, WHY } from "../labels";
+import { coversWindow, partOf, sizeClassId } from "../model";
 import type { Hip4ActivityRead } from "../read";
 
 const pick = (answer: Hip4Activity) => answer.sizes;
@@ -46,8 +46,9 @@ function tableColumns(data: Hip4ActivitySizes, max: number): Array<FitColumn<Hip
 }
 
 /**
- * How big a fill is: every trade line the live stream delivered over the last 24 hours, in five classes of contracts.
- * A count of what was received, never an estimate of the rest, so it says how much of the 24 hours it covers.
+ * How big a fill is: every trade line the live stream delivered in the running hour and the 23 before it, in five
+ * classes of contracts. A count of what was received, never an estimate of the rest, so it says since when it counts and
+ * how much of that window it covers.
  */
 export function SizesPanel({ read }: { read: Hip4ActivityRead }) {
   const phone = useIsPhone();
@@ -57,15 +58,14 @@ export function SizesPanel({ read }: { read: Hip4ActivityRead }) {
   const max = Math.max(0, ...rows.map((row) => row.fills));
   const [boxRef, boxWidth] = useMeasuredWidth<HTMLDivElement>();
   const columns = data ? fitColumns(tableColumns(data, max), boxWidth) : [];
-  const whole = data ? coversADay(data.coveredMs) : true;
-  const covered = data && !whole ? `covers ${durationText(data.coveredMs)} of the last 24 hours` : null;
+  const counted = data ? `${coversWindow(data) ? "" : "covers "}${sizesWindowText(data)}` : null;
   const single = data && data.fills > 0 ? data.classes[0] : null;
 
   return (
     <Panel
       id="hip4-activity-sizes"
       title="Fill sizes"
-      suffix={covered ?? "last 24 hours, in contracts"}
+      suffix={counted ?? "in contracts"}
       capture={{
         filename: "hip4-fill-sizes",
         claim: single && data ? `${pctText(partOf(single.fills, data.fills))} of ${formatCount(data.fills)} HIP-4 fills were of ${sizeText(single)} ${single.max === 1 ? "contract" : "contracts"}.` : undefined,
@@ -79,7 +79,7 @@ export function SizesPanel({ read }: { read: Hip4ActivityRead }) {
           </Figures>
         )
       }
-      legend={<Legend items={[{ label: "Trade lines of the live feed; splits and merges are left out" }, ...(phone && covered ? [{ label: covered }] : [])]} />}
+      legend={<Legend items={[{ label: "Trade lines of the live feed; splits and merges are left out" }, ...(phone && counted ? [{ label: counted }] : [])]} />}
       emptyLabel="No fill counted yet"
       skeletonSize={5}
       reserveHeight={220}
@@ -91,7 +91,7 @@ export function SizesPanel({ read }: { read: Hip4ActivityRead }) {
             rows={rows}
             rowId={sizeClassId}
             title="Fill sizes"
-            description="The trade lines of the last 24 hours in five classes of contracts."
+            description="The trade lines counted, in five classes of contracts."
             card={(row) => (
               <li className="border-t border-border-subtle px-4 py-3 first:border-t-0">
                 <span className="mono block text-[14px] leading-5">{`${sizeText(row)} ${row.max === 1 ? "contract" : "contracts"}`}</span>
@@ -105,7 +105,7 @@ export function SizesPanel({ read }: { read: Hip4ActivityRead }) {
           />
         ) : (
           <div ref={boxRef} className={WHOLE_IN_IMAGE}>
-            <DataTable caption="Fill sizes of the last 24 hours" columns={columns} rows={rows} rowId={sizeClassId} rowHeight={38} />
+            <DataTable caption="Fill sizes, in contracts" columns={columns} rows={rows} rowId={sizeClassId} rowHeight={38} />
           </div>
         ))}
     </Panel>

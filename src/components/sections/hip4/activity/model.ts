@@ -1,4 +1,4 @@
-import type { Block, Hip4Activity, Hip4ActivityDay, Hip4ActivityHistory, Hip4ActivityStep, Hip4FillRow, Hip4HoursPeriod, Hip4SizeClass, Hip4TradedMarket } from "@/services/hip4";
+import type { Block, Hip4Activity, Hip4ActivityDay, Hip4ActivityHistory, Hip4ActivitySizes, Hip4ActivityStep, Hip4FillRow, Hip4HoursPeriod, Hip4SizeClass, Hip4TradedMarket } from "@/services/hip4";
 
 /**
  * The pure model of the HIP-4 Activity tab: what the panels and the Report take from the two answers, with no React in
@@ -141,11 +141,14 @@ export const BAR_FLOOR = 0.005;
 /** A part of a total, or null when there is no total to take a part of. */
 export const partOf = (value: number, total: number): number | null => (total > 0 ? value / total : null);
 
-/** How long a sizes block may miss of the 24 hours before the page says so: one missed minute is not worth a sentence. */
+/** How long a sizes block may miss of its window before the page says so: one missed minute is not worth a sentence. */
 const COVERAGE_SLACK_MS = 60_000;
 
-/** True when the counts cover the whole of the last 24 hours. */
-export const coversADay = (coveredMs: number): boolean => coveredMs >= DAY_MS - COVERAGE_SLACK_MS;
+/**
+ * True when the counts cover their whole window. The window is the running hour and the 23 before it, so it is 23 to 24
+ * hours long: it is never compared with 24 hours.
+ */
+export const coversWindow = ({ from, to, coveredMs }: Pick<Hip4ActivitySizes, "from" | "to" | "coveredMs">): boolean => coveredMs >= to - from - COVERAGE_SLACK_MS;
 
 export const sizeClassId = (size: Hip4SizeClass): string => `${size.min}-${size.max ?? "up"}`;
 
