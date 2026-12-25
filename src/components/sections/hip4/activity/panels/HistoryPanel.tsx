@@ -12,7 +12,7 @@ import { formatCount, formatUsdFigure } from "@/lib/formatters/numberFormatting"
 import type { Hip4ActivityDays, Hip4ActivityHistory, Hip4ActivityStep } from "@/services/hip4";
 import { useBlockPanel } from "../../../perpetuals/shared/useBlockPanel";
 import { hip4Door } from "../../shared/doors";
-import { Bars, type Mark } from "../Bars";
+import { Bars, type Mark } from "../../shared/Bars";
 import { dayWithYear, measureWords, MEASURES } from "../labels";
 import { daySlots, historyFacts, latestStep, measureOf, rangeSlots, type DaySlot, type Measure, type Range } from "../model";
 import type { Hip4HistoryRead } from "../read";

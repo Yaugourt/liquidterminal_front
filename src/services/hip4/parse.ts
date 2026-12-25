@@ -3,6 +3,7 @@ import { HIP4_ACTIVITY_BLOCK_SCHEMAS, HIP4_ACTIVITY_HISTORY_BLOCK_SCHEMAS, hip4A
 import { HIP4_DEPLOYER_BLOCK_SCHEMAS, hip4DeployerEnvelopeSchema, type Hip4DeployerPage } from "./deployer-types";
 import { HIP4_DEPLOYERS_BLOCK_SCHEMAS, hip4DeployersEnvelopeSchema, type Hip4Deployers } from "./deployers-types";
 import { HIP4_FILLS_BLOCK_SCHEMA, hip4FillsEnvelopeSchema, type Hip4Fills } from "./fills-types";
+import { HIP4_SETTLED_BLOCK_SCHEMAS, hip4SettledEnvelopeSchema, type Hip4Settled } from "./settled-types";
 import { HIP4_OVERVIEW_BLOCK_SCHEMAS, hip4OverviewEnvelopeSchema, type Block, type Hip4Overview } from "./types";
 
 /** Reason given to a block whose data does not fit the contract: the panel reads it as an unavailable block, the others are not touched. */
@@ -98,4 +99,19 @@ export function parseHip4ActivityHistory(raw: unknown): Hip4ActivityHistory {
 export function parseHip4Fills(raw: unknown): Hip4Fills {
   const envelope = hip4FillsEnvelopeSchema.parse(raw);
   return { ...envelope, fills: blockReader(raw)(HIP4_FILLS_BLOCK_SCHEMA, "fills") };
+}
+
+/** Reads the `data` of a `GET /hip4/settled` answer, the same way: the envelope must be right, each block stands on its own. */
+export function parseHip4Settled(raw: unknown): Hip4Settled {
+  const envelope = hip4SettledEnvelopeSchema.parse(raw);
+  const read = blockReader(raw);
+  const s = HIP4_SETTLED_BLOCK_SCHEMAS;
+  return {
+    ...envelope,
+    glance: read(s.glance, "glance"),
+    days: read(s.days, "days"),
+    awaiting: read(s.awaiting, "awaiting"),
+    breakdown: read(s.breakdown, "breakdown"),
+    table: read(s.table, "table"),
+  };
 }

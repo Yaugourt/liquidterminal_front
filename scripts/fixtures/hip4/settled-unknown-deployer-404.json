@@ -1,0 +1,1 @@
+{"scenario":"A name neither the registry nor a result carries","request":{"method":"GET","path":"/hip4/settled?deployer=nobody","headers":{}},"clockMs":1797842735000,"response":{"status":404,"headers":{"etag":"W/\"4b-QvopN3XxCnTbAMqOJGiCXcypi2c\"","content-type":"application/json; charset=utf-8"},"body":{"success":false,"error":"Unknown deployer","code":"HIP4_DEPLOYER_UNKNOWN"}}}
