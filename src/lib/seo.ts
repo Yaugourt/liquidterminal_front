@@ -186,7 +186,7 @@ export const seoConfig = {
       "testnet",
       "contest contract",
     ],
-    path: "/hip4/home",
+    path: "/hip4/docs",
   },
   
   tracker: {

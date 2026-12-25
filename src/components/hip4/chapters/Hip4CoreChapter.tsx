@@ -63,11 +63,11 @@ export function Hip4CoreChapter() {
             </p>
             <p>
               For API field names and examples, pair this page with{" "}
-              <Link href="/hip4/info-api" className="text-brand hover:underline">
+              <Link href="/hip4/docs/info-api" className="text-brand hover:underline">
                 Info endpoint
               </Link>{" "}
               and{" "}
-              <Link href="/hip4/reference" className="text-brand hover:underline">
+              <Link href="/hip4/docs/reference" className="text-brand hover:underline">
                 API & data overview
               </Link>
               .
@@ -105,7 +105,7 @@ export function Hip4CoreChapter() {
           Minimum notional (community formula):{" "}
           <code className="font-mono text-brand">size × min(markPx, 1 − markPx) ≥ $10</code>{" "}
           USDH — feeds in{" "}
-          <Link href="/hip4/info-api" className="text-brand hover:underline">
+          <Link href="/hip4/docs/info-api" className="text-brand hover:underline">
             Info endpoint
           </Link>
           .
@@ -150,7 +150,7 @@ export function Hip4CoreChapter() {
         </p>
         <p className="text-xs text-text-tertiary">
           Full table + proof link:{" "}
-          <Link href="/hip4/reference#system-wallets" className="text-brand hover:underline">
+          <Link href="/hip4/docs/reference#system-wallets" className="text-brand hover:underline">
             API & data — system wallets
           </Link>
           . On mainnet, duties would likely be distributed across validators — not guaranteed here.
