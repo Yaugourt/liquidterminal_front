@@ -633,18 +633,18 @@ Note: Polymarket and Kalshi also offer continuous CLOB trading. The CLOB mechani
 
 ---
 
-## Site map (Liquid Terminal `/hip4`)
+## Site map (Liquid Terminal `/hip4/docs`)
 
-Routes in the app (grouped nav under `/hip4`):
+Routes in the app (grouped nav under `/hip4/docs`):
 
-- `/hip4` — Home (L1-first, links to research / core / info-api / reference / compare + EVM annex)
-- `/hip4/research` — Timeline + tweet archive
-- `/hip4/core` — HyperCore L1 lifecycle, pair mint, open questions
-- `/hip4/info-api` — POST /info + WebSocket (GitBook-style layout; HIP-4 fields)
-- `/hip4/reference` — Compact overview: URLs, channels, L1 actions, wallets, S3
-- `/hip4/compare` — Industry comparison table
-- `/hip4/bridge` — L1 ↔ HyperEVM bridge narrative
-- `/hip4/overview` … `/hip4/docs` — Third-party EVM contract docs (unchanged content, secondary nav group)
+- `/hip4/docs` — Home (L1-first, links to research / core / info-api / reference / compare + EVM annex)
+- `/hip4/docs/research` — Timeline + tweet archive
+- `/hip4/docs/core` — HyperCore L1 lifecycle, pair mint, open questions
+- `/hip4/docs/info-api` — POST /info + WebSocket (GitBook-style layout; HIP-4 fields)
+- `/hip4/docs/reference` — Compact overview: URLs, channels, L1 actions, wallets, S3
+- `/hip4/docs/compare` — Industry comparison table
+- `/hip4/docs/bridge` — L1 ↔ HyperEVM bridge narrative
+- `/hip4/docs/overview` … `/hip4/docs/sources` — Third-party EVM contract docs (unchanged content, secondary nav group)
 
 ## Credits
 

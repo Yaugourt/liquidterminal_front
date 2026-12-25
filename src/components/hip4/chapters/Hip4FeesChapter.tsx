@@ -48,7 +48,7 @@ export function Hip4FeesChapter() {
               This page is <strong className="text-text-primary">HyperCore L1</strong> only. Third-party
               HyperEVM parimutuel contracts document a separate{" "}
               <strong className="text-text-primary">platform fee</strong> (e.g. 90 bps) — see{" "}
-              <Link href="/hip4/overview" className="text-brand hover:underline">
+              <Link href="/hip4/docs/overview" className="text-brand hover:underline">
                 EVM overview
               </Link>
               .
@@ -64,7 +64,7 @@ export function Hip4FeesChapter() {
                 HIP4-fees.md
               </Link>
               . Structured <code className="font-mono text-[11px]">POST /info</code> entries:{" "}
-              <Link href="/hip4/info-api" className="text-brand hover:underline">
+              <Link href="/hip4/docs/info-api" className="text-brand hover:underline">
                 Info endpoint
               </Link>
               .

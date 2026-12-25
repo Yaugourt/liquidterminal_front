@@ -51,9 +51,9 @@ export interface SectionTab {
   href: string;
   /** Decided but not built yet: the tab bar shows it as disabled text, not as a link. */
   off?: boolean;
-  /** The tab lights for its own address only, not for the addresses below it (HIP-4's `/hip4` sits above the documentation chapters). */
+  /** The tab lights for its own address only, not for the addresses below it (HIP-4's `/hip4` sits above the other tabs and the documentation). */
   exact?: boolean;
-  /** The address the tab lights for when it is not the one it links to (Learn's HIP-4 docs link to `/hip4/home` and light for every chapter under `/hip4`). */
+  /** The address the tab lights for when it is not the one it links to (Vaults' `/vaults/user-vaults` lights for the page of one vault under `/vaults`). */
   lights?: string;
 }
 
@@ -261,7 +261,7 @@ const PAGE_GROUPS: Record<PageGroupId, TabGroup & { id: PageGroupId }> = {
       { label: 'Wiki', href: '/wiki' },
       { label: 'Topics', href: '/wiki/topics' },
       { label: 'Read lists', href: '/wiki/readlist' },
-      { label: 'HIP-4 docs', href: '/hip4/home', lights: '/hip4' },
+      { label: 'HIP-4 docs', href: '/hip4/docs' },
     ],
   },
 };
