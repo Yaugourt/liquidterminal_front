@@ -70,6 +70,10 @@ How to use it: every pull request whose change is visible to a user adds one lin
 - Perpetuals, Funding tab: an hour by hour grid of the 60 largest markets over 7 or 14 days (one cell per market and hour, ink where longs pay and blue where shorts pay, with a legend and a tip on every cell), and, from any market row, a window with that market's hourly funding over 7 to 90 days where a missing hour stays a gap. The Report gets an hour by hour chapter when the grid has been read.
 - Perpetuals, Open interest tab (still a preview, not in the menu): the open interest of all 365 markets with its share, a one-hour, 24-hour and 7-day change for the 40 largest (the others show nothing rather than a zero), the hourly line of all, native or HIP-3 markets over 24 hours to a year with its market count said, the biggest rises and falls, concentration, DEX and category splits, the markets at their cap, and the same page as a written Report.
 
+### Fixed
+
+- Page of one perpetual market: when the recording of liquidations is late, the panel and the Report say so and since when, instead of saying that the market had no liquidation.
+
 ### Removed
 
 - "Customize sidebar" and its mission: the list of sections is now the same for everyone. The social links moved to the page footer.

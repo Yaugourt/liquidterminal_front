@@ -187,6 +187,8 @@ export const marketLiquidationsEnvelopeSchema = z.object({
   /** The market's id as asked, in the spelling of the market list. */
   market: z.string(),
   window: z.enum(["24h", "7d", "30d"]),
+  /** Time of the latest liquidation recorded on any market, epoch ms; null when none is. Absent from an API older than the feed rule. */
+  lastEventAt: z.optional(z.nullable(count)),
 });
 
 /** The answer of `GET /perps/liquidations/market`: one market, one window, the blocks of the Liquidations tab that apply to one market. */
@@ -194,6 +196,7 @@ export interface PerpsMarketLiquidations {
   updatedAt: number;
   market: string;
   window: MarketLiquidationsWindow;
+  lastEventAt?: number | null;
   totals: Block<z.infer<typeof liquidationTotalsSchema>>;
   sides: Block<z.infer<typeof liquidationSidesSchema>>;
   top: Block<z.infer<typeof liquidationTopSchema>>;
