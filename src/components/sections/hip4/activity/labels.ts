@@ -1,7 +1,7 @@
 import { formatReadTime, formatUtcDay } from "@/lib/formatters/dateFormatting";
 import { compactCount, formatCount, formatUsdAxis, formatUsdFigure } from "@/lib/formatters/numberFormatting";
-import type { Hip4SizeClass } from "@/services/hip4";
-import type { Measure } from "./model";
+import type { Hip4ActivitySizes, Hip4SizeClass } from "@/services/hip4";
+import { coversWindow, type Measure } from "./model";
 
 /** The words of the Activity tab: the measures, the days and hours, the reasons of its dashes. */
 
@@ -40,6 +40,13 @@ export function durationText(ms: number): string {
   if (minutes < 60) return `${minutes} min`;
   return `${Math.floor(minutes / 60)}h ${String(minutes % 60).padStart(2, "0")}m`;
 }
+
+/** `20 Dec 09:00 UTC`: the hour the counts of the fill sizes begin at. */
+const countedSince = (from: number): string => `${formatUtcDay(from)} ${hourText(new Date(from).getUTCHours())} UTC`;
+
+/** What the fill sizes count: `since 20 Dec 09:00 UTC`, or how much of that window when a part of it is missing. */
+export const sizesWindowText = (sizes: Pick<Hip4ActivitySizes, "from" | "to" | "coveredMs">): string =>
+  coversWindow(sizes) ? `since ${countedSince(sizes.from)}` : `${durationText(sizes.coveredMs)} of the ${durationText(sizes.to - sizes.from)} since ${countedSince(sizes.from)}`;
 
 /** `1`, `2 to 9`, `1,000 or more`: a class of size, in contracts. */
 export function sizeText({ min, max }: Pick<Hip4SizeClass, "min" | "max">): string {

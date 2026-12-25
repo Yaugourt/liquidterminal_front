@@ -3,7 +3,6 @@
 import { useMemo, type ReactNode } from "react";
 import { PageSection } from "@/components/common";
 import { DataTable } from "@/components/socle/DataTable";
-import { RankBar } from "@/components/socle/RankBar";
 import { ReportChapter, ReportSheet } from "@/components/socle/ReportSheet";
 import { useMeasuredWidth } from "@/components/socle/charts/useMeasuredWidth";
 import { formatUtcDay } from "@/lib/formatters/dateFormatting";
@@ -15,8 +14,9 @@ import { fitColumns, track, type FitColumn } from "../../../hip3/shared/fitColum
 import { MarketTitle } from "../../shared/MarketCell";
 import { closesText } from "../../shared/labels";
 import { KIND_TEXT, spanText } from "../labels";
-import { dayTotal, oldestReadAt } from "../model";
+import { dayTotal, oldestReadAt, rangeDays, recurringOnlyNote } from "../model";
 import { delayCell, groupRows, GROUPING_HEADER, nameCell, shareText, type Grouping, type GroupRow } from "../panels/BreakdownPanel";
+import { DayResultsBars, KindKeys } from "../panels/DaysPanel";
 import { buildHip4SettledReport, REPORT_ANCHORS, type Hip4SettledChapterId } from "./model";
 
 /** The days of the table of the second chapter, and the markets of the last one. */
@@ -95,15 +95,19 @@ export function Hip4SettledReport({ answer, onRetry }: { answer: Hip4Settled; on
   let table = 0;
   const tableLabel = () => `Table ${++table}`;
 
-  const details = breakdown ? groupRows(breakdown, "detail") : [];
+  const chartDays = days ? rangeDays(days.points, "30d") : [];
+  const recurringOnly = glance && chartDays.length > 0 ? recurringOnlyNote(glance, chartDays[0].at, answer.days.readAt) : null;
   const figure =
-    details.length > 0 ? (
-      <ReportFigure label="Figure 1" caption="Results held, by what the source gives with them" note={chapterNote("", [chainSource(), historySource()])}>
-        <RankBar
-          caption="Results by detail"
-          head={["Detail", "", "Results"]}
-          rows={details.map((row) => ({ id: row.id, label: row.name, segments: [{ value: row.results, tone: "hip3" as const }], value: formatCount(row.results) }))}
-        />
+    chartDays.length > 0 ? (
+      <ReportFigure
+        label="Figure 1"
+        caption={`Results per UTC day, the last ${formatCount(chartDays.length)} days`}
+        note={chapterNote(`${recurringOnly ? `${recurringOnly}. ` : ""}${chartDays.some((day) => day.partial) ? "Hatched: a day not followed whole. " : ""}The last day is the day of the read.`, [chainSource(), historySource()])}
+      >
+        <DayResultsBars points={chartDays} label="Results per UTC day, by what they settled to" />
+        <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[12px] leading-4 text-text-secondary">
+          <KindKeys />
+        </div>
       </ReportFigure>
     ) : undefined;
 

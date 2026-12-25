@@ -26,7 +26,7 @@ export function hip4ActivityFaq(steps: readonly Hip4ActivityStep[]): FaqEntry[] 
     { q: "Why is the current day not drawn?", a: "It is not over. The history and the hours hold complete UTC days only, so two bars can be compared." },
     { q: "What is a distinct user?", a: "An address with at least one fill in the period, a day or an hour. Distinct users are never added across days or hours, since one address can be in several." },
     { q: "How is the hour of the day computed?", a: "For each UTC hour, the mean of that hour over the complete days of the period written under the title. A period never crosses a step, so its mean is made of days counted alike." },
-    { q: "What do the fill sizes count?", a: "Every trade line the live feed delivered over the last 24 hours, by the number of contracts on the line. It is a count of what was received: when the feed covers less than 24 hours, the panel says how much it covers." },
+    { q: "What do the fill sizes count?", a: "Every trade line the live feed delivered in the running UTC hour and the 23 before it, by the number of contracts on the line. It is a count of what was received: the panel says since when it counts, and how much of that time it covers when a part is missing." },
     { q: "Does the page say what will happen?", a: "No. A price is what a fill was done at. The page gives no advice and highlights no market: a ranking is a sort by a measure it names." },
   ];
 }
