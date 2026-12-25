@@ -1,0 +1,22 @@
+{
+  "scenario": "No copy of either series (cold start, or the provider down since the start).",
+  "request": {
+    "method": "GET",
+    "path": "/hip4/activity/history",
+    "headers": {}
+  },
+  "clockMs": 1796676340000,
+  "response": {
+    "status": 503,
+    "headers": {
+      "etag": "W/\"6f-PzNes6LXyC5rNLWaY6SahEQ9jtE\"",
+      "retry-after": "5",
+      "content-type": "application/json; charset=utf-8"
+    },
+    "body": {
+      "success": false,
+      "error": "HIP-4 activity history not available yet",
+      "code": "HIP4_ACTIVITY_HISTORY_UNAVAILABLE"
+    }
+  }
+}

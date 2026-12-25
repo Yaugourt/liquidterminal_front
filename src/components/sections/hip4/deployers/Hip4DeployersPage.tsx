@@ -19,7 +19,7 @@ import { ReportWaiting } from "../../perpetuals/shared/report-parts";
 import { useTopOnViewSwitch } from "../../perpetuals/shared/useTopOnViewSwitch";
 import { HIP4_DEPLOYERS_FAQ } from "./faq";
 import { plural } from "./labels";
-import { MissingLine } from "./lines";
+import { MissingLine } from "../shared/MissingLine";
 import { largestDeployer, newestReadAt, shareOf } from "./model";
 import { DelegationsPanel } from "./panels/DelegationsPanel";
 import { DeployersPanel } from "./panels/DeployersPanel";

@@ -167,7 +167,7 @@ export const HL_SECTIONS: NavSection[] = [
       { label: 'Markets', href: '/hip4/markets', off: true },
       { label: 'Deployers', href: '/hip4/deployers' },
       { label: 'Settled', href: '/hip4/settled', off: true },
-      { label: 'Activity', href: '/hip4/activity', off: true },
+      { label: 'Activity', href: '/hip4/activity' },
     ],
     tabs: [{ label: 'Outcomes', href: '/market/hip4' }],
   },

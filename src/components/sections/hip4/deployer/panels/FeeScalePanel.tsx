@@ -12,7 +12,7 @@ import { useIsPhone } from "../../../perpetuals/shared/checkup/PhoneFold";
 import { useBlockPanel } from "../../../perpetuals/shared/useBlockPanel";
 import { fitColumns, type FitColumn } from "../../../hip3/shared/fitColumns";
 import { pctText } from "../../../hip3/shared/labels";
-import { Dash, WHOLE_IN_IMAGE } from "../../deployers/cells";
+import { Dash, WHOLE_IN_IMAGE } from "../../shared/cells";
 import { plural, scaleNumber, WHY } from "../../deployers/labels";
 import { scalesBlock } from "../../deployers/model";
 import { deployerLabel } from "../../shared/DeployerName";

@@ -1,0 +1,25 @@
+{
+  "scenario": "HIP4_FILLS_FEED_ENABLED=false.",
+  "request": {
+    "method": "GET",
+    "path": "/hip4/fills",
+    "headers": {}
+  },
+  "clockMs": 1796676307065,
+  "response": {
+    "status": 503,
+    "headers": {
+      "etag": "W/\"77-gxg6Dum1DktbNttYWYeQT9s+SIE\"",
+      "retry-after": "5",
+      "content-type": "application/json; charset=utf-8"
+    },
+    "body": {
+      "success": false,
+      "error": "HIP-4 fills not available",
+      "code": "HIP4_FILLS_UNAVAILABLE",
+      "reasons": [
+        "HIP4_FILLS_FEED_OFF"
+      ]
+    }
+  }
+}

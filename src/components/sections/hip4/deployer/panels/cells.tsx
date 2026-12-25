@@ -1,7 +1,7 @@
 import { formatUtcClock, formatUtcDay } from "@/lib/formatters/dateFormatting";
 import type { Hip4DeployerMarket } from "@/services/hip4";
 import { NoData } from "../../../perpetuals/shared/checkup/NoData";
-import { Dash } from "../../deployers/cells";
+import { Dash } from "../../shared/cells";
 import { ClosesCell } from "../../shared/MarketCell";
 import { categoryText, closesText, untilText } from "../../shared/labels";
 import { ageText, NO_CLOSE_DATE, priceText, priceWhy } from "../labels";

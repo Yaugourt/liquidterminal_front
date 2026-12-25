@@ -11,7 +11,8 @@ import { CardValue, PhoneCards } from "../../../perpetuals/shared/checkup/PhoneC
 import { useIsPhone } from "../../../perpetuals/shared/checkup/PhoneFold";
 import { useBlockPanel } from "../../../perpetuals/shared/useBlockPanel";
 import { fitColumns, type FitColumn } from "../../../hip3/shared/fitColumns";
-import { DeployerAddress, WHOLE_IN_IMAGE } from "../../deployers/cells";
+import { WHOLE_IN_IMAGE } from "../../shared/cells";
+import { DeployerAddress } from "../../deployers/cells";
 import { permissionText, plural } from "../../deployers/labels";
 import { deployerLabel } from "../../shared/DeployerName";
 import { permissionShort } from "../labels";

@@ -14,7 +14,7 @@ import { useIsPhone } from "../../../perpetuals/shared/checkup/PhoneFold";
 import { useBlockPanel } from "../../../perpetuals/shared/useBlockPanel";
 import { fitColumns, type FitColumn } from "../../../hip3/shared/fitColumns";
 import { deployerLabel, DeployerName } from "../../shared/DeployerName";
-import { Dash, WHOLE_IN_IMAGE, Words } from "../cells";
+import { Dash, WHOLE_IN_IMAGE, Words } from "../../shared/cells";
 import { gapText, permissionText, plural, WHY } from "../labels";
 import { delegationLines, linesThatDiffer, type DelegationLine } from "../model";
 import type { Hip4DeployersRead } from "../read";

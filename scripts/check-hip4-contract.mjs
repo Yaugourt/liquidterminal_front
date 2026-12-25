@@ -1,7 +1,10 @@
-// Parses the answers the backend recorded for GET /hip4/overview, GET /hip4/deployers and GET /hip4/deployers/:venue (scripts/fixtures/hip4/*.json,
+// Parses the answers the backend recorded for GET /hip4/overview, GET /hip4/deployers, GET /hip4/deployers/:venue,
+// GET /hip4/activity, GET /hip4/activity/history and GET /hip4/fills (scripts/fixtures/hip4/*.json,
 // copied from the API repo's recordings: the real router, services and pure code called in process; the inputs are
 // Hyperliquid's own answers, the clock is set to their moment, Redis is a fake) with the front's own copy of the contract
-// (src/services/hip4/types.ts, deployers-types.ts, deployer-types.ts), so a drift between the two repos fails loudly.
+// (src/services/hip4/types.ts, deployers-types.ts, deployer-types.ts, activity-types.ts, fills-types.ts), so a drift
+// between the two repos fails loudly.
+// The activity and fills recordings are of 2026-12-07: the live feed had run for two minutes (`coveredMs`).
 // The overview recordings and the deployers states are those of 2026-12-07 08:56:47 UTC (4 registry entries);
 // deployers-normal.json is the reading of 2026-12-21 08:45 UTC (5 entries).
 // The pages of one deployer (deployer-<name>.json) are of 2026-12-21 (no market has a price); deployer-prices*.json and the
@@ -35,7 +38,9 @@ const dir = path.resolve("src/services/hip4");
 const types = await import(pathToFileURL(path.join(dir, "types.ts")).href);
 const deployersTypes = await import(pathToFileURL(path.join(dir, "deployers-types.ts")).href);
 const deployerTypes = await import(pathToFileURL(path.join(dir, "deployer-types.ts")).href);
-const { parseHip4Overview, parseHip4Deployers, parseHip4Deployer, CONTRACT_MISMATCH } = await import(pathToFileURL(path.join(dir, "parse.ts")).href);
+const activityTypes = await import(pathToFileURL(path.join(dir, "activity-types.ts")).href);
+const fillsTypes = await import(pathToFileURL(path.join(dir, "fills-types.ts")).href);
+const { parseHip4Overview, parseHip4Deployers, parseHip4Deployer, parseHip4Activity, parseHip4ActivityHistory, parseHip4Fills, CONTRACT_MISMATCH } = await import(pathToFileURL(path.join(dir, "parse.ts")).href);
 
 const fixtureDir = path.resolve("scripts/fixtures/hip4");
 /** The recording: the request, the clock, and the response the route gave (status, headers, body). */
@@ -431,6 +436,115 @@ check("deployer: a block that drifts becomes unavailable, the others stay; a bad
   const before = structuredClone(raw);
   delete before.markets.data.rows[0].price;
   assert.deepEqual(parseHip4Deployer(before).markets.reasons, [CONTRACT_MISMATCH], "a row without the price field is not the back's");
+});
+
+// ---------------------------------------------------------------- GET /hip4/activity, /hip4/activity/history, /hip4/fills
+
+/** Every block of a recorded answer fits its schema, and the parser hands it over as the back sent it. */
+const blocksFit = (label, raw, schemas, parse) => {
+  for (const [block, schema] of Object.entries(schemas)) check(`${label}: ${block} fits its schema`, () => schema.parse(raw[block]));
+  check(`${label}: the parser keeps every block as the back sent it`, () => {
+    const parsed = parse(raw);
+    for (const block of Object.keys(schemas)) {
+      assert.notEqual(parsed[block].reasons[0], CONTRACT_MISMATCH, `${block} was replaced by a mismatch block`);
+      assert.deepEqual(parsed[block], raw[block], block);
+      assert.equal(raw[block].data === null, raw[block].status === "unavailable", `${block}: data is null exactly when unavailable`);
+    }
+  });
+};
+
+const activity = (name) => recording(name, "activity").response.body.data;
+for (const name of ["normal", "cold-start", "contexts-missing", "copy-missing", "feed-off", "provider-off", "provider-missing", "stale", "stream-down", "stream-gap"]) {
+  const raw = activity(name);
+  check(`activity ${name}: envelope fits`, () => activityTypes.hip4ActivityEnvelopeSchema.parse(raw));
+  blocksFit(`activity ${name}`, raw, activityTypes.HIP4_ACTIVITY_BLOCK_SCHEMAS, parseHip4Activity);
+}
+
+const activityHistory = (name) => recording(name, "activity-history").response.body.data;
+for (const name of ["normal", "hourly-missing", "stale"]) blocksFit(`activity history ${name}`, activityHistory(name), activityTypes.HIP4_ACTIVITY_HISTORY_BLOCK_SCHEMAS, parseHip4ActivityHistory);
+
+check("activity normal: the rows of each grouping add up to the section, the most contracts first, shares to 1", () => {
+  const where = activity("normal").where.data;
+  for (const [name, rows] of [["byCategory", where.byCategory], ["byDeployer", where.byDeployer]]) {
+    assert.equal(sum(rows, (row) => row.marketsOpen), where.marketsOpen, name);
+    assert.equal(sum(rows, (row) => row.marketsTraded), where.marketsTraded, name);
+    assert.equal(sum(rows, (row) => row.contracts24h), where.contracts24h, name);
+    assert.ok(Math.abs(sum(rows, (row) => row.shareOfContracts) - 1) < 1e-5, `${name} shares`);
+    for (let i = 1; i < rows.length; i += 1) assert.ok(rows[i].contracts24h <= rows[i - 1].contracts24h, `${name} order`);
+  }
+});
+check("activity normal: 25 markets at most, sorted by contracts, none with 0, the cumulative share is the running sum", () => {
+  const { rows } = activity("normal").mostTraded.data;
+  assert.ok(rows.length > 0 && rows.length <= 25);
+  let running = 0;
+  rows.forEach((row, index) => {
+    assert.ok(row.contracts24h > 0, `${row.kind} ${row.id}`);
+    if (index > 0) assert.ok(row.contracts24h <= rows[index - 1].contracts24h, "order");
+    running += row.shareOfContracts;
+    assert.ok(Math.abs(running - row.cumulativeShare) < 1e-4, `cumulative of ${row.kind} ${row.id}`);
+  });
+});
+check("activity normal: the size classes add up to the totals", () => {
+  const sizes = activity("normal").sizes.data;
+  assert.equal(sum(sizes.classes, (row) => row.fills), sizes.fills);
+  assert.ok(Math.abs(sum(sizes.classes, (row) => row.contracts) - sizes.contracts) < 1e-3, "contracts");
+  assert.ok(Math.abs(sum(sizes.classes, (row) => row.notionalUsdc) - sizes.notionalUsdc) < 1e-3, "notional");
+});
+check("activity normal: the last day of the history is the day of the glance, and the glance sums are the last 30 points", () => {
+  const glance = activity("normal").glance.data;
+  const { points } = activityHistory("normal").days.data;
+  const last = points[points.length - 1];
+  assert.equal(glance.day.at, last.at);
+  assert.equal(glance.day.fills, last.fills);
+  assert.equal(glance.window.days, 30);
+  assert.equal(sum(points.slice(-30), (point) => point.fills), glance.sums.fills);
+});
+check("activity history normal: days ascend with no repeat, each step sits on a day of the series, the periods never cross one", () => {
+  const { days, hours } = activityHistory("normal");
+  const at = days.data.points.map((point) => point.at);
+  for (let i = 1; i < at.length; i += 1) assert.ok(at[i] > at[i - 1], "order");
+  for (const step of days.data.steps) assert.ok(at.includes(step.at) && step.on.fills >= 2 * step.before.fills, "step");
+  for (const period of [hours.data.month, hours.data.week]) {
+    assert.ok(days.data.steps.every((step) => !(step.at > period.from && step.at <= period.to)), "a period crosses a step");
+    assert.deepEqual(period.hours.map((entry) => entry.hour), Array.from({ length: 24 }, (_, i) => i));
+    for (const { mean, low, high } of period.hours) assert.ok(low.fills <= mean.fills && mean.fills <= high.fills, "low, mean, high");
+  }
+});
+
+const fills = (name) => recording(name, "fills").response.body.data;
+for (const name of ["normal", "empty", "stream-gap", "stream-down", "all-kinds-min", "deployer-out", "market"]) {
+  const raw = fills(name);
+  check(`fills ${name}: envelope fits`, () => fillsTypes.hip4FillsEnvelopeSchema.parse(raw));
+  blocksFit(`fills ${name}`, raw, { fills: fillsTypes.HIP4_FILLS_BLOCK_SCHEMA }, parseHip4Fills);
+}
+check("fills normal: trade lines only, the newest first, the amount is price times size", () => {
+  const { rows } = fills("normal").fills.data;
+  assert.ok(rows.length > 0 && rows.length <= fillsTypes.HIP4_FILLS_MAX);
+  rows.forEach((row, index) => {
+    assert.equal(row.kind, "trade");
+    if (index > 0) assert.ok(row.time <= rows[index - 1].time, "order");
+    assert.ok(Math.abs(row.px * row.sz - row.notionalUsdc) < 0.01, `amount of ${row.tid}`);
+  });
+});
+
+check("activity and history: not modified, no copy, section off: 304, 503 with its code", () => {
+  for (const [route, code] of [["activity", "HIP4_ACTIVITY_UNAVAILABLE"], ["activity-history", "HIP4_ACTIVITY_HISTORY_UNAVAILABLE"]]) {
+    assert.equal(recording("not-modified", route).response.status, 304);
+    const missing = recording("503", route).response;
+    assert.deepEqual([missing.status, missing.body.code, missing.headers["retry-after"]], [503, code, "5"]);
+    const off = recording("section-off", route).response;
+    assert.deepEqual([off.status, off.body.code], [503, "HIP4_DISABLED"]);
+  }
+  const feed = recording("feed-off-503", "fills").response;
+  assert.deepEqual([feed.status, feed.body.code], [503, "HIP4_FILLS_UNAVAILABLE"]);
+});
+check("activity and fills: a block that drifts becomes unavailable, the others stay; a bad envelope throws", () => {
+  const raw = activity("normal");
+  const parsed = parseHip4Activity({ ...raw, sizes: { ...raw.sizes, data: { nonsense: true } } });
+  assert.deepEqual(parsed.sizes.reasons, [CONTRACT_MISMATCH]);
+  assert.equal(parsed.glance.status, "ok");
+  assert.throws(() => parseHip4Activity({ ...raw, asOf: "now" }));
+  assert.throws(() => parseHip4Fills({ ...fills("normal"), filters: null }));
 });
 
 if (failures.length > 0) {

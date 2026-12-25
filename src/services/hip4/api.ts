@@ -2,9 +2,11 @@ import { get } from "@/services/api/axios-config";
 import { ENDPOINTS } from "@/services/api/constants";
 import { withErrorHandling } from "@/services/api/error-handler";
 import type { StandardError } from "@/services/api/types";
+import type { Hip4Activity, Hip4ActivityHistory } from "./activity-types";
 import type { Hip4DeployerRead } from "./deployer-types";
 import type { Hip4Deployers } from "./deployers-types";
-import { parseHip4Deployer, parseHip4Deployers, parseHip4Overview } from "./parse";
+import { HIP4_FILLS_MAX, type Hip4Fills } from "./fills-types";
+import { parseHip4Activity, parseHip4ActivityHistory, parseHip4Deployer, parseHip4Deployers, parseHip4Fills, parseHip4Overview } from "./parse";
 import type { Hip4Overview } from "./types";
 
 /** The standard envelope of the backend: `{ success: true, data }`. */
@@ -69,4 +71,42 @@ export const fetchHip4Deployer = async (venue: string, signal?: AbortSignal): Pr
       throw error;
     }
   }, "fetching a HIP-4 deployer");
+};
+
+/**
+ * The figures of the HIP-4 Activity tab that move by the minute (glance, where, mostTraded, sizes), read like the other
+ * tabs: from the copies the backend keeps, revalidated by the browser with the ETag, with no transport retry.
+ * @param signal Cancels the request.
+ */
+export const fetchHip4Activity = async (signal?: AbortSignal): Promise<Hip4Activity> => {
+  return withErrorHandling(async () => {
+    const response = await get<Envelope>(ENDPOINTS.HIP4_ACTIVITY, undefined, { signal, retryOnError: false });
+    return parseHip4Activity(response.data);
+  }, "fetching the HIP-4 activity");
+};
+
+/**
+ * The days and the hours of the day of the Activity tab (days, hours). They move once an hour at most, so the page asks
+ * for them apart and rarely.
+ * @param signal Cancels the request.
+ */
+export const fetchHip4ActivityHistory = async (signal?: AbortSignal): Promise<Hip4ActivityHistory> => {
+  return withErrorHandling(async () => {
+    const response = await get<Envelope>(ENDPOINTS.HIP4_ACTIVITY_HISTORY, undefined, { signal, retryOnError: false });
+    return parseHip4ActivityHistory(response.data);
+  }, "fetching the HIP-4 activity history");
+};
+
+/**
+ * The newest trade lines of the live fills, from the memory of the backend's stream consumer: the splits, merges and
+ * negations are left out by the route's default.
+ * @param min Keeps the lines of at least this amount, USDC; 0 keeps all.
+ * @param signal Cancels the request.
+ */
+export const fetchHip4Fills = async (min: number, signal?: AbortSignal): Promise<Hip4Fills> => {
+  return withErrorHandling(async () => {
+    const params = min > 0 ? { limit: HIP4_FILLS_MAX, min } : { limit: HIP4_FILLS_MAX };
+    const response = await get<Envelope>(ENDPOINTS.HIP4_FILLS, params, { signal, retryOnError: false });
+    return parseHip4Fills(response.data);
+  }, "fetching the HIP-4 fills");
 };
