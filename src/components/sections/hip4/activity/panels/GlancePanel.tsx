@@ -54,27 +54,30 @@ export function GlancePanel({ read }: { read: Hip4ActivityRead }) {
       door={hip4Door("Overview")}
       {...state}
     >
+      {/* The rules between the cells stop short of the notes under them. */}
       {g && (
-        <Ribbon count={4}>
-          {MEASURES.map(({ value: measure, head, text }) => (
-            <RibbonCell
-              key={measure}
-              label={head}
-              value={text(measureOf(g.day, measure))}
-              lines={
-                measure === "users"
-                  ? [
-                      { label: word("Highest day", "High"), value: text(g.users.highest.value), share: formatUtcDay(g.users.highest.at) },
-                      { label: word("Lowest day", "Low"), value: text(g.users.lowest.value), share: formatUtcDay(g.users.lowest.at) },
-                    ]
-                  : [
-                      { label: word(`Last ${g.window.days} days`, `${g.window.days} days`), value: text(measureOf({ ...g.sums, users: 0 }, measure)) },
-                      { label: word("Peak day", "Peak"), value: text(peakOf(g, measure).value), share: formatUtcDay(peakOf(g, measure).at) },
-                    ]
-              }
-            />
-          ))}
-        </Ribbon>
+        <div className="pb-3">
+          <Ribbon count={4}>
+            {MEASURES.map(({ value: measure, head, text }) => (
+              <RibbonCell
+                key={measure}
+                label={head}
+                value={text(measureOf(g.day, measure))}
+                lines={
+                  measure === "users"
+                    ? [
+                        { label: word("Highest day", "High"), value: text(g.users.highest.value), share: formatUtcDay(g.users.highest.at) },
+                        { label: word("Lowest day", "Low"), value: text(g.users.lowest.value), share: formatUtcDay(g.users.lowest.at) },
+                      ]
+                    : [
+                        { label: word(`Last ${g.window.days} days`, `${g.window.days}d`), value: text(measureOf({ ...g.sums, users: 0 }, measure)) },
+                        { label: word("Peak day", "Peak"), value: text(peakOf(g, measure).value), share: formatUtcDay(peakOf(g, measure).at) },
+                      ]
+                }
+              />
+            ))}
+          </Ribbon>
+        </div>
       )}
     </Panel>
   );
