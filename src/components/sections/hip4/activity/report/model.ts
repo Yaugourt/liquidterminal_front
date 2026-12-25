@@ -5,8 +5,8 @@ import { pctText } from "../../../hip3/shared/labels";
 import type { ChapterText } from "../../../perpetuals/shared/report-parts";
 import { categoryText, contractsText } from "../../shared/labels";
 import { periodText } from "../panels/HoursPanel";
-import { dayWithYear, durationText, hourText, MEASURES, sizeText } from "../labels";
-import { coversADay, dayBefore, heldByFirst, hourFacts, partOf } from "../model";
+import { dayWithYear, hourText, MEASURES, sizesWindowText, sizeText } from "../labels";
+import { coversWindow, dayBefore, heldByFirst, hourFacts, partOf } from "../model";
 
 /** The chapters of the Report, in the order of the screen. */
 export type Hip4ActivityChapterId = "days" | "steps" | "where" | "hours" | "sizes";
@@ -124,11 +124,11 @@ export function buildHip4ActivityReport(activity: Hip4Activity | null, history: 
   const single = sizes && sizes.fills > 0 ? sizes.classes[0] : null;
   const singleShare = sizes && single ? partOf(single.fills, sizes.fills) : null;
   if (sizes && single && singleShare !== null) {
-    const coverage = coversADay(sizes.coveredMs) ? "the last 24 hours" : `${durationText(sizes.coveredMs)} of the last 24 hours`;
+    const counted = coversWindow(sizes) ? sizesWindowText(sizes) : `over ${sizesWindowText(sizes)}`;
     add({
       id: "sizes",
       subject: "Sizes",
-      title: `Of the ${formatCount(sizes.fills)} fills counted over ${coverage}, ${pctText(singleShare)} were of ${sizeText(single)} ${single.max === 1 ? "contract" : "contracts"}; the average fill was ${formatUsdExact(sizes.notionalUsdc / sizes.fills, 2)}.`,
+      title: `Of the ${formatCount(sizes.fills)} fills counted ${counted}, ${pctText(singleShare)} were of ${sizeText(single)} ${single.max === 1 ? "contract" : "contracts"}; the average fill was ${formatUsdExact(sizes.notionalUsdc / sizes.fills, 2)}.`,
       text: "Every trade line the live feed delivered is counted by the number of contracts on it. It is a count of what was received, not an estimate of what was not.",
     });
   }

@@ -49,7 +49,7 @@ function summaries(activity: Hip4Activity | null, history: Hip4ActivityHistory |
     where: category && category.shareOfContracts !== null ? `${categoryText(category.category)}: ${pctText(category.shareOfContracts)} of contracts` : "By category and by deployer",
     traded: held ? `The first ${held.markets} hold ${pctText(held.share)} of contracts` : "By contracts of the last 24 hours",
     hours: busiest ? `Most fills at ${hourText(busiest.hour)} UTC` : "Mean per UTC hour",
-    sizes: single && singleShare !== null ? `${sizeText(single)} contract: ${pctText(singleShare)} of fills` : "In contracts, last 24 hours",
+    sizes: single && singleShare !== null ? `${sizeText(single)} contract: ${pctText(singleShare)} of fills` : "In contracts, by the size of the line",
     fills: "Newest first, one line per side",
   };
 }
