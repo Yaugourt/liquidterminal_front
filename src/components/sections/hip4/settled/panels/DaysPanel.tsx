@@ -41,6 +41,37 @@ function dayTip(day: Hip4SettledDay) {
   );
 }
 
+/** The colours of the three results. */
+export function KindKeys() {
+  return HIP4_RESULT_KINDS.map((kind) => (
+    <span key={kind} className="flex items-center gap-1.5">
+      <i aria-hidden className={cn("inline-block h-2.5 w-2.5 shrink-0 rounded-[2px]", KIND_CLASS[kind].swatch)} />
+      {KIND_TEXT[kind]}
+    </span>
+  ));
+}
+
+/** One bar a day, stacked by what the results settled to: the chart of the panel and of the Report. */
+export function DayResultsBars({ points, label }: { points: readonly Hip4SettledDay[]; label: string }) {
+  return (
+    <Bars
+      label={label}
+      from="end"
+      whole
+      height={220}
+      bars={points.map((day) => ({
+        key: String(day.at),
+        value: dayTotal(day),
+        partial: day.partial,
+        parts: HIP4_RESULT_KINDS.map((kind) => ({ value: day[kind], className: KIND_CLASS[kind].fill })),
+      }))}
+      axisText={(value) => formatCount(value)}
+      slotText={(index) => formatUtcDay(points[index]?.at ?? 0)}
+      tip={(index) => (points[index] ? dayTip(points[index]) : null)}
+    />
+  );
+}
+
 /**
  * Results per UTC day, stacked by what they settled to, over 30 days, 90 days or every day held (a switch reads
  * nothing). A day the tracker could not follow whole is hatched, and the intervals are written above the chart.
@@ -77,12 +108,7 @@ export function DaysPanel({ read }: { read: Hip4SettledRead }) {
       }
       legend={
         <Legend>
-          {HIP4_RESULT_KINDS.map((kind) => (
-            <span key={kind} className="flex items-center gap-1.5">
-              <i aria-hidden className={cn("inline-block h-2.5 w-2.5 shrink-0 rounded-[2px]", KIND_CLASS[kind].swatch)} />
-              {KIND_TEXT[kind]}
-            </span>
-          ))}
+          <KindKeys />
           {recurringOnly && <span>{recurringOnly}</span>}
           {partial > 0 && <span>Hatched: a day not followed whole</span>}
           <span>The day of the read is still running</span>
@@ -101,21 +127,7 @@ export function DaysPanel({ read }: { read: Hip4SettledRead }) {
           <span>{gap}</span>
         </p>
       )}
-      <Bars
-        label={`Results per UTC day over ${rangeText}`}
-        from="end"
-        whole
-        height={220}
-        bars={points.map((day) => ({
-          key: String(day.at),
-          value: dayTotal(day),
-          partial: day.partial,
-          parts: HIP4_RESULT_KINDS.map((kind) => ({ value: day[kind], className: KIND_CLASS[kind].fill })),
-        }))}
-        axisText={(value) => formatCount(value)}
-        slotText={(index) => formatUtcDay(points[index]?.at ?? 0)}
-        tip={(index) => (points[index] ? dayTip(points[index]) : null)}
-      />
+      <DayResultsBars points={points} label={`Results per UTC day over ${rangeText}`} />
     </Panel>
   );
 }
