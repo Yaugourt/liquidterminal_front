@@ -5,11 +5,13 @@ import { bucketSpan, StackedBars } from "@/components/socle/charts/StackedBars";
 import { Figure, Figures } from "@/components/socle/Figure";
 import { Legend } from "@/components/socle/Legend";
 import { Panel } from "@/components/socle/Panel";
+import { WarnIcon } from "@/components/socle/panel-icons";
 import { TipFigure } from "@/components/socle/RowTip";
 import type { SourceId } from "@/components/socle/sources";
 import { formatCount, formatShare, formatUsdFigure } from "@/lib/formatters/numberFormatting";
 import type { Liquidations, PerpsOverview } from "@/services/perps";
 import { doorToTab, marketText } from "../../shared/labels";
+import { feedLabel, isFeedLate, withFeedState } from "../../shared/liquidation-feed";
 import { useBlockPanel } from "../../shared/useBlockPanel";
 import type { OverviewRead } from "../useBlockPanel";
 
@@ -26,6 +28,7 @@ export function LiquidationsPanel({ read }: { read: OverviewRead }) {
   const total = block ? block.long.volumeUsd + block.short.volumeUsd : 0;
   const events = block ? block.long.count + block.short.count : 0;
   const bucketMinutes = block?.bucketMinutes ?? 30;
+  const late = isFeedLate(state.reasons);
 
   return (
     <Panel
@@ -35,7 +38,7 @@ export function LiquidationsPanel({ read }: { read: OverviewRead }) {
       emptyLabel="Nothing in this period"
       capture={{
         filename: "liquidations",
-        claim: block && total > 0 ? `${formatUsdFigure(total)} was liquidated in 24 hours, ${formatShare(block.long.volumeUsd, total)} of it on longs.` : undefined,
+        claim: block && total > 0 && !late ? `${formatUsdFigure(total)} was liquidated in 24 hours, ${formatShare(block.long.volumeUsd, total)} of it on longs.` : undefined,
       }}
       bell={
         <AlertBell
@@ -57,11 +60,21 @@ export function LiquidationsPanel({ read }: { read: OverviewRead }) {
           </Figures>
         )
       }
-      legend={<Legend items={[{ label: "Longs liquidated", tone: "down" }, { label: "Shorts liquidated", tone: "up" }, { label: `${bucketMinutes}-minute bars, UTC` }]} />}
+      legend={
+        <>
+          <Legend items={[{ label: "Longs liquidated", tone: "down" }, { label: "Shorts liquidated", tone: "up" }, { label: `${bucketMinutes}-minute bars, UTC` }]} />
+          {late && (
+            <span className="flex items-center gap-1.5 whitespace-nowrap text-warning">
+              <WarnIcon size={12} />
+              {feedLabel(state.reasons, block?.lastEventAt)}
+            </span>
+          )}
+        </>
+      }
       door={doorToTab("Liquidations")}
       skeleton="block"
       reserveHeight={220}
-      {...state}
+      {...withFeedState(state, events === 0, block?.lastEventAt)}
     >
       {block?.buckets && (
         <StackedBars

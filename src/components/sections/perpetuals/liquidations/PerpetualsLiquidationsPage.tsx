@@ -9,6 +9,7 @@ import { SectionHeader } from "@/components/socle/SectionHeader";
 import { ReportOnly, ScreenOnly, ViewModeProvider } from "@/components/socle/ViewMode";
 import type { ViewMode } from "@/components/socle/view-mode";
 import { HL_SECTIONS, rebuiltGroup } from "@/lib/sidebar-config";
+import { feedLabel } from "../shared/liquidation-feed";
 import { ReportWaiting } from "../shared/report-parts";
 import { useTopOnViewSwitch } from "../shared/useTopOnViewSwitch";
 import { LIQUIDATIONS_FAQ } from "./faq";
@@ -91,7 +92,7 @@ function LiquidationsBody({ initial }: { initial: LiquidationsParams }) {
             <ReportWaiting
               failed={read.hasError && !read.isLoading && !read.notReady}
               onRetry={read.refetch}
-              loadingText={read.notReady ? "Preparing this period" : answer ? "Nothing was liquidated in this window" : "Reading the figures"}
+              loadingText={read.notReady ? "Preparing this period" : answer ? (feedLabel(answer.totals.reasons, answer.quality.data?.lastEventAt) ?? "Nothing was liquidated in this window") : "Reading the figures"}
             />
           )}
         </PanelStack>
