@@ -67,7 +67,7 @@ export function reportFacts(answer: PerpsLiquidations): LiquidationsReportFacts 
     sizes: answer.classes.data ? sizes(answer.classes.data) : null,
     largest: answer.top.data ? largestTotals(answer.top.data, answer.totals.data?.volumeUsd ?? null) : null,
     cascades: answer.cascades.data ? cascades(answer.cascades.data) : null,
-    quality: answer.quality.data ? qualityFacts(answer.quality.data) : null,
+    quality: answer.quality.data ? qualityFacts(answer.quality.data, answer.quality.reasons) : null,
   };
 }
 

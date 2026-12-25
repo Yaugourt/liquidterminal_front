@@ -3,6 +3,7 @@ import { formatBasisPoints, formatCount, formatFundingYearPercent, formatPct, fo
 import type { MarketRow, PerpsOverview, PerpsSeries } from "@/services/perps";
 import { categoryLabel, marketText } from "../../shared/labels";
 import type { ChapterText as SharedChapterText } from "../../shared/report-parts";
+import { feedLabel, isFeedLate } from "../../shared/liquidation-feed";
 
 export type ChapterText = SharedChapterText<"volume" | "oi" | "prices" | "funding" | "categories" | "liquidity" | "liquidations" | "twap" | "caps" | "fees">;
 
@@ -150,7 +151,8 @@ export function buildReportModel(overview: PerpsOverview, series: PerpsSeries | 
       text:
         (heaviest ? `The heaviest half hour started at ${formatReadTime(heaviest.t, "stamp")}, with ${usd(heaviest.longUsd + heaviest.shortUsd)} liquidated. ` : "") +
         (liquidations.topCoin ? `${text(liquidations.topCoin.coin)} accounts for ${usd(liquidations.topCoin.volumeUsd)} of the total. ` : "") +
-        `Liquidations exclude the liquidator rows that carry no amount, and the ${count(liquidations.unsided.count)} rows that carry no side.`,
+        `Liquidations exclude the liquidator rows that carry no amount, and the ${count(liquidations.unsided.count)} rows that carry no side.` +
+        (isFeedLate(overview.liquidations.reasons) ? ` ${feedLabel(overview.liquidations.reasons, liquidations.lastEventAt)}: the window holds nothing recorded after it.` : ""),
     });
   }
 

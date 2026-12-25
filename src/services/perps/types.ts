@@ -442,6 +442,8 @@ export type LiquidationBucket = z.infer<typeof liquidationBucketSchema>;
 /** O8: liquidations over the last 24 hours, from our database. */
 export const liquidationsSchema = z.object({
   windowHours: z.literal(24),
+  /** Time of the latest liquidation recorded on any market, epoch ms. Absent from an API older than the feed rule. */
+  lastEventAt: z.optional(count),
   long: liquidationSideSchema,
   short: liquidationSideSchema,
   /** (long + short volume) / (long + short count). Null when there is none. */
