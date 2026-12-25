@@ -19,6 +19,7 @@ import {
 import { formatUtcClock, formatUtcDay } from "@/lib/formatters/dateFormatting";
 import { NoData } from "../../shared/checkup/NoData";
 import { hourText, marketText } from "../../shared/labels";
+import { feedLabel } from "../../shared/liquidation-feed";
 import { createSourceList, readNote, ReportFigure, ReportTable } from "../../shared/report-parts";
 import { costCell, depthCell, spreadCell } from "../../liquidity/cells";
 import { bpText, COST_SIZES } from "../../liquidity/model";
@@ -190,19 +191,23 @@ function ReportBody({ market, answer, traders }: { market: string; answer: Perps
   const totals = liquidations.data?.totals.data ?? null;
   const sides = liquidations.data?.sides.data ?? null;
   if (liquidations.data && liquidations.data.market.toLowerCase() === market.toLowerCase() && totals) {
+    // A late feed holds nothing after its last event: no liquidation in the window is then not a fact.
+    const late = feedLabel(liquidations.data.totals.reasons, liquidations.data.lastEventAt);
+    const none = late ? { title: "Liquidations of the last 24 hours are not known", text: "" } : { title: "Nothing was liquidated in 24 hours", text: `No liquidation of ${name} was recorded in the last 24 hours.` };
+    const unknown = late && totals.events === 0 ? <NoData reason={late} /> : null;
     chapters.push({
       id: "liquidations",
       subject: "Liquidations",
-      title: totals.events === 0 ? "Nothing was liquidated in 24 hours" : `${formatUsdFigure(totals.volumeUsd)} liquidated in 24 hours`,
-      text: totals.events === 0 ? `No liquidation of ${name} was recorded in the last 24 hours.` : `${formatCount(totals.events)} liquidations of ${name} added up to ${formatUsdFigure(totals.volumeUsd)} in the last 24 hours${totals.largestUsd === null ? "" : `, the largest ${formatUsdFigure(totals.largestUsd)}`}.`,
+      title: totals.events === 0 ? none.title : `${formatUsdFigure(totals.volumeUsd)} liquidated in 24 hours`,
+      text: `${late ? `${late}: nothing recorded after it is counted. ` : ""}${totals.events === 0 ? none.text : `${formatCount(totals.events)} liquidations of ${name} added up to ${formatUsdFigure(totals.volumeUsd)} in the last 24 hours${totals.largestUsd === null ? "" : `, the largest ${formatUsdFigure(totals.largestUsd)}`}.`}`.trim(),
       caption: "Liquidations in 24 hours",
       note: `Longs liquidated are forced sales, shorts liquidated forced purchases. Source ${dexed("liq", "liquidations", liquidations.data.totals)}.`,
       facts: [
-        { id: "events", label: "Events", value: formatCount(totals.events) },
-        { id: "volume", label: "Liquidated", value: formatUsdFigure(totals.volumeUsd) },
-        { id: "long", label: "Longs liquidated", value: sides ? `${formatUsdFigure(sides.long.volumeUsd)}, ${formatCount(sides.long.count)} events` : <NoData reason="The split by side was not read" /> },
-        { id: "short", label: "Shorts liquidated", value: sides ? `${formatUsdFigure(sides.short.volumeUsd)}, ${formatCount(sides.short.count)} events` : <NoData reason="The split by side was not read" /> },
-        { id: "largest", label: "Largest event", value: totals.largestUsd === null ? <NoData reason="No liquidation in this window" /> : formatUsdFigure(totals.largestUsd) },
+        { id: "events", label: "Events", value: unknown ?? formatCount(totals.events) },
+        { id: "volume", label: "Liquidated", value: unknown ?? formatUsdFigure(totals.volumeUsd) },
+        { id: "long", label: "Longs liquidated", value: unknown ?? (sides ? `${formatUsdFigure(sides.long.volumeUsd)}, ${formatCount(sides.long.count)} events` : <NoData reason="The split by side was not read" />) },
+        { id: "short", label: "Shorts liquidated", value: unknown ?? (sides ? `${formatUsdFigure(sides.short.volumeUsd)}, ${formatCount(sides.short.count)} events` : <NoData reason="The split by side was not read" />) },
+        { id: "largest", label: "Largest event", value: unknown ?? (totals.largestUsd === null ? <NoData reason="No liquidation in this window" /> : formatUsdFigure(totals.largestUsd)) },
       ],
     });
   }
