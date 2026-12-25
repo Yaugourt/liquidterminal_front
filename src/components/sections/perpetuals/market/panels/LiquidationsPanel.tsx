@@ -6,6 +6,7 @@ import { bucketSpan, StackedBars } from "@/components/socle/charts/StackedBars";
 import { Figure, Figures } from "@/components/socle/Figure";
 import { Legend } from "@/components/socle/Legend";
 import { Panel } from "@/components/socle/Panel";
+import { WarnIcon } from "@/components/socle/panel-icons";
 import { PanelSegment } from "@/components/socle/PanelSegment";
 import { TipFigure } from "@/components/socle/RowTip";
 import { formatCount, formatMultiple, formatShare, formatUsdFigure } from "@/lib/formatters/numberFormatting";
@@ -17,6 +18,7 @@ import { useBlocksPanel } from "../../shared/useBlocksPanel";
 import { axisMarks, stepWords, timeline, timelineIsEmpty } from "../../liquidations/model";
 import { barStart } from "../../liquidations/panels/TimelinePanel";
 import { doorToTab, marketText } from "../../shared/labels";
+import { feedLabel, isFeedLate, withFeedState } from "../../shared/liquidation-feed";
 import { LIQUIDATION_WINDOWS, wordsOf } from "../model";
 import { useReportedRead } from "../reads";
 
@@ -26,25 +28,29 @@ const EXPECTED = ["hypedexer"] as const;
 /**
  * What was liquidated on this market, and when: longs liquidated (a forced sale) under the line, shorts above, in bars
  * whose length follows the window. The first and the last bar do not cover a whole period and are drawn lighter. A
- * window with no liquidation is a status line, not a flat chart: the figure is 0 events, said as such.
+ * window with no liquidation is a status line, not a flat chart: the figure is 0 events, said as such. When the feed of
+ * liquidations is late, on any market, a window without one proves nothing: the panel says the feed is late instead.
  */
 export function LiquidationsPanel({ market }: { market: string }) {
   const [window, setWindow] = useState<MarketLiquidationsWindow>("24h");
   const hook = usePerpsMarketLiquidations(market, window);
   const read = useMatchedReadState(hook, (answer) => answer.window === window && answer.market.toLowerCase() === market.toLowerCase());
-  const state = useBlocksPanel(read, pick, EXPECTED);
-  useReportedRead("liquidations", state.readAt);
+  const blocks = useBlocksPanel(read, pick, EXPECTED);
+  useReportedRead("liquidations", blocks.readAt);
   const answer = read.data;
+  // Blocks that are all unavailable read as a failure without its reasons; the feed's are kept.
+  const state = { ...blocks, reasons: answer?.totals.reasons ?? blocks.reasons };
   const totals = answer?.totals.data ?? null;
   const sides = answer?.sides.data ?? null;
   const chart = answer?.chart.data ?? null;
   const facts = useMemo(() => (chart ? timeline(chart) : null), [chart]);
   const empty = chart !== null && timelineIsEmpty(chart);
   const busiest = facts?.busiest[0] ?? null;
+  const late = isFeedLate(state.reasons);
   const words = wordsOf(LIQUIDATION_WINDOWS, window);
   const step = facts ? stepWords(facts.stepMinutes) : undefined;
   const control = <PanelSegment label="Liquidations window" options={LIQUIDATION_WINDOWS.map((entry) => ({ value: entry.value, label: entry.label }))} value={window} onChange={setWindow} />;
-  const claim = totals ? `${formatCount(totals.events)} liquidations of ${marketText(market)} in ${words}, ${formatUsdFigure(totals.volumeUsd)} in all${totals.largestUsd === null ? "" : `, the largest ${formatUsdFigure(totals.largestUsd)}`}.` : undefined;
+  const claim = totals && !late ? `${formatCount(totals.events)} liquidations of ${marketText(market)} in ${words}, ${formatUsdFigure(totals.volumeUsd)} in all${totals.largestUsd === null ? "" : `, the largest ${formatUsdFigure(totals.largestUsd)}`}.` : undefined;
 
   if (empty && state.status === "ready") {
     return (
@@ -76,17 +82,25 @@ export function LiquidationsPanel({ market }: { market: string }) {
         )
       }
       legend={
-        <Legend
-          items={[
-            { label: "Longs liquidated", tone: "down" },
-            { label: "Shorts liquidated", tone: "up" },
-            { label: "Lighter bars: period cut or in progress" },
-          ]}
-        />
+        <>
+          <Legend
+            items={[
+              { label: "Longs liquidated", tone: "down" },
+              { label: "Shorts liquidated", tone: "up" },
+              { label: "Lighter bars: period cut or in progress" },
+            ]}
+          />
+          {late && (
+            <span className="flex items-center gap-1.5 whitespace-nowrap text-warning">
+              <WarnIcon size={12} />
+              {feedLabel(state.reasons, answer?.lastEventAt)}
+            </span>
+          )}
+        </>
       }
       skeleton="block"
       reserveHeight={260}
-      {...state}
+      {...withFeedState(state, empty, answer?.lastEventAt)}
     >
       {facts && (
         <StackedBars
