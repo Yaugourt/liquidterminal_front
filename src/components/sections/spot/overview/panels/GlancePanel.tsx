@@ -134,7 +134,10 @@ export function GlancePanel({ read }: { read: SpotRead }) {
       {...state}
       source={source.length > 0 ? source : state.source}
     >
-      <Ribbon count={cells.length}>{cells}</Ribbon>
+      {/* The rules between the cells stop short of the notes under them. */}
+      <div className="pb-3">
+        <Ribbon count={cells.length}>{cells}</Ribbon>
+      </div>
     </Panel>
   );
 }
