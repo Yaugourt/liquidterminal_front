@@ -4,7 +4,7 @@ import { CHAPTER_CATEGORY_MAP, slugify } from '@/components/wiki/hub/topics'
 import { env } from '@/lib/env'
 import { serverFetch } from '@/lib/backendCaller'
 import { API_URLS } from '@/services/api/constants'
-import { HIP4_SLUGS } from '@/lib/hip4-chapters'
+import { hip4ChapterPath, HIP4_SLUGS } from '@/lib/hip4-chapters'
 import { publicRebuiltPages } from '@/lib/sidebar-config'
 
 export const revalidate = 3600
@@ -68,8 +68,8 @@ const STATIC_ROUTES: Array<{ path: string; changeFrequency: MetadataRoute.Sitema
   ...['', '/start', '/ecosystem', '/launchpads', '/network', '/simulate', '/check', '/tx', '/decode', '/contracts', '/tokens', '/dex', '/bridge', '/users', '/economics', '/fees', '/node', '/share'].map(
     (p) => ({ path: `/elysium${p}`, changeFrequency: 'daily' as const, priority: p === '' ? 0.7 : 0.6 })
   ),
-  // HIP-4 docs: the chapters live under /hip4 (the Overview tab of the rebuilt section is /hip4 itself, a preview, not listed)
-  ...HIP4_SLUGS.map((slug) => ({ path: `/hip4/${slug}`, changeFrequency: 'monthly' as const, priority: slug === 'home' ? 0.6 : 0.4 })),
+  // HIP-4 docs: the chapters live under /hip4/docs (the tabs of the rebuilt section, at /hip4, are a preview and not listed)
+  ...HIP4_SLUGS.map((slug) => ({ path: hip4ChapterPath(slug), changeFrequency: 'monthly' as const, priority: slug === 'home' ? 0.6 : 0.4 })),
   // Ecosystem (the bare /ecosystem route does not exist — never list it)
   { path: '/ecosystem/publicgoods', changeFrequency: 'weekly', priority: 0.9 },
   { path: '/ecosystem/project', changeFrequency: 'weekly', priority: 0.7 },

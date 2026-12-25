@@ -51,10 +51,8 @@ export interface SectionTab {
   href: string;
   /** Decided but not built yet: the tab bar shows it as disabled text, not as a link. */
   off?: boolean;
-  /** The tab lights for its own address only, not for the addresses below it (HIP-4's `/hip4` sits above the documentation chapters). */
+  /** The tab lights for its own address only, not for the addresses below it (HIP-4's `/hip4` sits above the other tabs and the documentation). */
   exact?: boolean;
-  /** The address the tab lights for when it is not the one it links to (Learn's HIP-4 docs link to `/hip4/home` and light for every chapter under `/hip4`). */
-  lights?: string;
 }
 
 /** What every tab bar shares: a name, a landing page, an icon and its pages. */
@@ -310,7 +308,7 @@ const PAGE_GROUPS: Record<PageGroupId, TabGroup & { id: PageGroupId }> = {
       { label: 'Wiki', href: '/wiki' },
       { label: 'Topics', href: '/wiki/topics' },
       { label: 'Read lists', href: '/wiki/readlist' },
-      { label: 'HIP-4 docs', href: '/hip4/home', lights: '/hip4' },
+      { label: 'HIP-4 docs', href: '/hip4/docs' },
     ],
   },
 };
@@ -319,9 +317,8 @@ const pathIn = (pathname: string, href: string) => pathname === href || pathname
 
 /** How well a tab matches a path: the length of the address it matched, or 0 for no match (the longest match wins). */
 function matchLength(pathname: string, tab: SectionTab): number {
-  const address = tab.lights ?? tab.href;
-  const matches = tab.exact ? pathname === address : pathIn(pathname, address);
-  return matches ? address.length : 0;
+  const matches = tab.exact ? pathname === tab.href : pathIn(pathname, tab.href);
+  return matches ? tab.href.length : 0;
 }
 
 /** True when the section's rebuilt pages are public: in the menu, indexed, in the sitemap and llms.txt. */

@@ -61,7 +61,7 @@ ${rebuilt}- [Market overview](${base}/market): every venue on one page: volume, 
 - [Priority fees](${base}/explorer/priority-fees): priority gas on fills and leaderboards
 - [Explorer](${base}/explorer): HyperCore transactions, blocks, addresses
 - [Ecosystem projects](${base}/ecosystem/project): directory of projects building on Hyperliquid, with TVL and fees
-- [HIP-4 docs](${base}/hip4/home): reverse-engineered prediction-markets documentation
+- [HIP-4 docs](${base}/hip4/docs): reverse-engineered prediction-markets documentation
 
 ## Elysium (Kinetiq L2 testnet on HyperEVM, chain 99801)
 

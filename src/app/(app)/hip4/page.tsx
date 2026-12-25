@@ -15,8 +15,7 @@ export const metadata: Metadata = {
 
 /**
  * The Overview tab of the HIP-4 section, at `/hip4`. A server component that reads `?view=` and hands it to the page, so a
- * link to the Report opens on the Report with no Screen paint first. The documentation that used to live at `/hip4` is in
- * the `(docs)` route group, with its addresses unchanged (`/hip4/home` and the chapters).
+ * link to the Report opens on the Report with no Screen paint first. The documentation is at `/hip4/docs`.
  */
 export default async function Hip4OverviewRoute({ searchParams }: { searchParams: Promise<{ view?: string | string[] }> }) {
   const { view } = await searchParams;

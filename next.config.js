@@ -4,6 +4,9 @@ const withBundleAnalyzer = require('@next/bundle-analyzer')({
     enabled: process.env.ANALYZE === 'true',
 });
 
+/** The chapters of the HIP-4 documentation whose old address, /hip4/<chapter>, is free for a permanent redirect. */
+const HIP4_MOVED_CHAPTERS = 'research|core|fees|reference|info-api|compare|bridge|overview|abi|events|reverts|mechanics|txexamples|storage';
+
 const nextConfig = {
     async redirects() {
         return [
@@ -21,8 +24,17 @@ const nextConfig = {
             // /ecosystem has no page of its own; it was the (404) canonical
             // target of the project directory for months, so keep a redirect.
             { source: '/ecosystem', destination: '/ecosystem/project', permanent: true },
-            { source: '/docs/hip4', destination: '/hip4/home', permanent: true },
-            { source: '/docs/hip4/:path*', destination: '/hip4/:path*', permanent: true },
+            // The HIP-4 documentation moved twice: /docs/hip4, then /hip4, now
+            // /hip4/docs. Each old address goes straight to the last one.
+            { source: '/docs/hip4', destination: '/hip4/docs', permanent: true },
+            { source: '/docs/hip4/home', destination: '/hip4/docs', permanent: true },
+            { source: '/docs/hip4/docs', destination: '/hip4/docs/sources', permanent: true },
+            { source: `/docs/hip4/:chapter(${HIP4_MOVED_CHAPTERS}|markets)`, destination: '/hip4/docs/:chapter', permanent: true },
+            { source: '/hip4/home', destination: '/hip4/docs', permanent: true },
+            { source: `/hip4/:chapter(${HIP4_MOVED_CHAPTERS})`, destination: '/hip4/docs/:chapter', permanent: true },
+            // Not permanent: a browser remembers a permanent one for good, and
+            // this address is the one of the section's Markets tab, to come.
+            { source: '/hip4/markets', destination: '/hip4/docs/markets', permanent: false },
             // The wiki landing IS the introduction chapter now; keep the old
             // deep-link canonical by folding it back onto /wiki.
             { source: '/wiki/learn/introduction', destination: '/wiki', permanent: true },
