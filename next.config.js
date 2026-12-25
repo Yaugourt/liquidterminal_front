@@ -32,9 +32,6 @@ const nextConfig = {
             { source: `/docs/hip4/:chapter(${HIP4_MOVED_CHAPTERS}|markets)`, destination: '/hip4/docs/:chapter', permanent: true },
             { source: '/hip4/home', destination: '/hip4/docs', permanent: true },
             { source: `/hip4/:chapter(${HIP4_MOVED_CHAPTERS})`, destination: '/hip4/docs/:chapter', permanent: true },
-            // Not permanent: a browser remembers a permanent one for good, and
-            // this address is the one of the section's Markets tab, to come.
-            { source: '/hip4/markets', destination: '/hip4/docs/markets', permanent: false },
             // The wiki landing IS the introduction chapter now; keep the old
             // deep-link canonical by folding it back onto /wiki.
             { source: '/wiki/learn/introduction', destination: '/wiki', permanent: true },
