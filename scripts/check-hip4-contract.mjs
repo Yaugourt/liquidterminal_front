@@ -1,10 +1,11 @@
 // Parses the answers the backend recorded for GET /hip4/overview, GET /hip4/deployers, GET /hip4/deployers/:venue,
-// GET /hip4/activity, GET /hip4/activity/history, GET /hip4/fills and GET /hip4/settled (scripts/fixtures/hip4/*.json,
+// GET /hip4/activity, GET /hip4/activity/history, GET /hip4/fills, GET /hip4/settled and GET /hip4/markets (scripts/fixtures/hip4/*.json,
 // copied from the API repo's recordings: the real router, services and pure code called in process; the inputs are
 // Hyperliquid's own answers, the clock is set to their moment, Redis is a fake) with the front's own copy of the contract
-// (src/services/hip4/types.ts, deployers-types.ts, deployer-types.ts, activity-types.ts, fills-types.ts, settled-types.ts), so a drift
+// (src/services/hip4/types.ts, deployers-types.ts, deployer-types.ts, activity-types.ts, fills-types.ts, settled-types.ts, markets-types.ts), so a drift
 // between the two repos fails loudly.
 // The settled recordings are of 2026-12-21 08:45 UTC, with their table rows cut to 5 (their `reduced` field says so).
+// The markets recordings are of 2026-12-08 00:10 UTC (the last trades: recorded fills of 2026-12-07 replayed), table rows cut to 5 too.
 // The activity and fills recordings are of 2026-12-07: the live feed had run for two minutes (`coveredMs`).
 // The overview recordings and the deployers states are those of 2026-12-07 08:56:47 UTC (4 registry entries);
 // deployers-normal.json is the reading of 2026-12-21 08:45 UTC (5 entries).
@@ -42,7 +43,8 @@ const deployerTypes = await import(pathToFileURL(path.join(dir, "deployer-types.
 const activityTypes = await import(pathToFileURL(path.join(dir, "activity-types.ts")).href);
 const fillsTypes = await import(pathToFileURL(path.join(dir, "fills-types.ts")).href);
 const settledTypes = await import(pathToFileURL(path.join(dir, "settled-types.ts")).href);
-const { parseHip4Overview, parseHip4Deployers, parseHip4Deployer, parseHip4Activity, parseHip4ActivityHistory, parseHip4Fills, parseHip4Settled, CONTRACT_MISMATCH } = await import(pathToFileURL(path.join(dir, "parse.ts")).href);
+const marketsTypes = await import(pathToFileURL(path.join(dir, "markets-types.ts")).href);
+const { parseHip4Overview, parseHip4Deployers, parseHip4Deployer, parseHip4Activity, parseHip4ActivityHistory, parseHip4Fills, parseHip4Settled, parseHip4Markets, CONTRACT_MISMATCH } = await import(pathToFileURL(path.join(dir, "parse.ts")).href);
 
 const fixtureDir = path.resolve("scripts/fixtures/hip4");
 /** The recording: the request, the clock, and the response the route gave (status, headers, body). */
@@ -605,6 +607,82 @@ check("settled: a block that drifts becomes unavailable, the others stay; a bad 
   assert.deepEqual(parsed.table.reasons, [CONTRACT_MISMATCH]);
   assert.equal(parsed.glance.status, "ok");
   assert.throws(() => parseHip4Settled({ ...raw, asOf: "now" }));
+});
+
+// ---------------------------------------------------------------- GET /hip4/markets
+
+const markets = (name) => recording(name, "markets").response.body.data;
+const listedNames = ["normal", "stale", "contexts-missing", "prices", "prices-none", "feed-off", "filter-category", "filter-deployer", "filter-deployer-none", "filter-awaiting", "filter-combined", "page-2", "sort-closes", "sort-title", "search-hit", "search-miss", "empty"];
+for (const name of listedNames) {
+  const raw = markets(name);
+  check(`markets ${name}: envelope fits`, () => marketsTypes.hip4MarketsEnvelopeSchema.parse(raw));
+  blocksFit(`markets ${name}`, raw, marketsTypes.HIP4_MARKETS_BLOCK_SCHEMAS, parseHip4Markets);
+}
+check("markets: what the back does not build yet carries no data (the quotes, the sum of a question's prices)", () => {
+  for (const name of listedNames) {
+    const raw = markets(name);
+    for (const [block, reason] of Object.entries(marketsTypes.HIP4_MARKETS_NOT_BUILT_BLOCKS)) {
+      assert.deepEqual([raw[block].status, raw[block].data, raw[block].reasons], ["unavailable", null, [reason]], `${name}: ${block}`);
+    }
+    for (const row of raw.table.data.rows) assert.equal(row.sum?.value ?? null, null, `${name}: ${row.kind} ${row.id} carries a sum`);
+  }
+});
+check("markets normal: live and awaiting part the listed markets; the schedule, the windows and the facets count the same ones", () => {
+  const { glance, schedule, awaiting, table } = markets("normal");
+  const g = glance.data;
+  assert.equal(g.live.total + g.awaiting, g.marketsOpen.total);
+  assert.equal(g.live.questions + g.live.isolated, g.live.total);
+  assert.ok(g.closes.h1 <= g.closes.h24 && g.closes.h24 <= g.closes.d7);
+  assert.equal(g.closes.d7 + g.closes.later + g.closes.noKey, g.live.total);
+  const s = schedule.data;
+  assert.equal(sum(s.days, (day) => day.total) + s.later.total + s.noKey.total, g.live.total);
+  for (const day of [...s.days, s.later, s.noKey]) assert.equal(sum(Object.values(day.byCategory), (n) => n), day.total);
+  for (let i = 1; i < s.days.length; i += 1) assert.equal(s.days[i].at - s.days[i - 1].at, 86_400_000, "consecutive days");
+  assert.equal(awaiting.data.total, g.awaiting);
+  for (let i = 1; i < awaiting.data.rows.length; i += 1) assert.ok(awaiting.data.rows[i].delayMs <= awaiting.data.rows[i - 1].delayMs, "the longest wait first");
+  assert.equal(table.data.total, g.marketsOpen.total);
+  for (const [name, facet] of Object.entries(table.data.counts)) {
+    // The closing windows contain one another: they do not add up.
+    if (name !== "closes") assert.equal(sum(Object.values(facet.values), (n) => n), facet.all, name);
+  }
+});
+check("markets: a filter narrows the table and nothing else", () => {
+  const all = markets("normal");
+  for (const name of ["filter-category", "filter-deployer", "filter-awaiting", "filter-combined", "search-hit", "page-2", "sort-title"]) {
+    const filtered = markets(name);
+    for (const block of ["glance", "schedule", "awaiting"]) assert.deepEqual(filtered[block].data, all[block].data, `${name}: ${block}`);
+  }
+  assert.ok(markets("filter-category").table.data.rows.every((row) => row.category === "economy"));
+  assert.ok(markets("filter-awaiting").table.data.rows.every((row) => row.status === "awaiting"));
+  assert.equal(markets("page-2").table.data.page, 2);
+});
+check("markets: a price is the last trade, strictly between 0 and 1, or null with a reason", () => {
+  for (const name of ["prices", "prices-none", "feed-off"]) {
+    for (const row of markets(name).table.data.rows) {
+      const { price } = row;
+      if (price.value === null) assert.ok(price.reason !== null && price.kind === null, `${name}: ${row.kind} ${row.id}`);
+      else assert.ok(price.kind === "last" && price.value > 0 && price.value < 1 && price.at !== null, `${name}: ${row.kind} ${row.id}`);
+    }
+  }
+});
+check("markets: not modified, no copy, section off, unknown deployer, bad parameter", () => {
+  assert.equal(recording("not-modified", "markets").response.status, 304);
+  const missing = recording("copy-missing-503", "markets").response;
+  assert.deepEqual([missing.status, missing.body.code], [503, "HIP4_MARKETS_UNAVAILABLE"]);
+  const off = recording("section-off", "markets").response;
+  assert.deepEqual([off.status, off.body.code], [503, "HIP4_DISABLED"]);
+  const unknown = recording("unknown-deployer-404", "markets").response;
+  assert.deepEqual([unknown.status, unknown.body.code], [404, "HIP4_DEPLOYER_UNKNOWN"]);
+  assert.equal(recording("bad-parameter-400", "markets").response.status, 400);
+});
+check("markets: a block that drifts becomes unavailable, the others stay; a bad envelope throws", () => {
+  const raw = markets("normal");
+  const rows = structuredClone(raw.table.data.rows);
+  delete rows[0].status;
+  const parsed = parseHip4Markets({ ...raw, table: { ...raw.table, data: { ...raw.table.data, rows } } });
+  assert.deepEqual(parsed.table.reasons, [CONTRACT_MISMATCH]);
+  assert.equal(parsed.glance.status, "ok");
+  assert.throws(() => parseHip4Markets({ ...raw, asOf: "now" }));
 });
 
 if (failures.length > 0) {

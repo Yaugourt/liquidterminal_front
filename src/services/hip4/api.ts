@@ -5,8 +5,9 @@ import type { StandardError } from "@/services/api/types";
 import type { Hip4Activity, Hip4ActivityHistory } from "./activity-types";
 import type { Hip4DeployerRead } from "./deployer-types";
 import type { Hip4Deployers } from "./deployers-types";
+import { HIP4_MARKET_SORT_DIR, HIP4_MARKETS_DEFAULT_QUERY, type Hip4MarketsQuery, type Hip4MarketsRead } from "./markets-types";
 import { HIP4_FILLS_MAX, type Hip4Fills } from "./fills-types";
-import { parseHip4Activity, parseHip4ActivityHistory, parseHip4Deployer, parseHip4Deployers, parseHip4Fills, parseHip4Overview, parseHip4Settled } from "./parse";
+import { parseHip4Activity, parseHip4ActivityHistory, parseHip4Deployer, parseHip4Deployers, parseHip4Fills, parseHip4Markets, parseHip4Overview, parseHip4Settled } from "./parse";
 import { HIP4_SETTLED_DEFAULT_QUERY, type Hip4SettledQuery, type Hip4SettledRead } from "./settled-types";
 import type { Hip4Overview } from "./types";
 
@@ -139,4 +140,35 @@ export const fetchHip4Settled = async (query: Hip4SettledQuery, signal?: AbortSi
       throw error;
     }
   }, "fetching the HIP-4 settled markets");
+};
+
+/** The parameters of a query: what differs from the route's defaults, the direction judged against the sort's own. */
+function marketsParams(query: Hip4MarketsQuery): Record<string, string | number> {
+  const { dir, ...rest } = query;
+  const params: Record<string, string | number> = {};
+  for (const [name, value] of Object.entries(rest) as Array<[keyof typeof rest, string | number | null]>) {
+    if (value !== null && value !== HIP4_MARKETS_DEFAULT_QUERY[name]) params[name] = value;
+  }
+  if (dir !== HIP4_MARKET_SORT_DIR[query.sort]) params.dir = dir;
+  return params;
+}
+
+/**
+ * The Markets tab (glance, schedule, awaiting, table): one request, its filters, search, sort and page applying to the
+ * table alone. Read like the other tabs: from the copies the backend keeps, revalidated by the browser with the ETag,
+ * with no transport retry. A deployer the back no longer knows (404 `HIP4_DEPLOYER_UNKNOWN`) comes back as
+ * `{ known: false }`; any other failure (503 `HIP4_MARKETS_UNAVAILABLE` or `HIP4_DISABLED` included) is thrown.
+ * @param signal Cancels the request.
+ */
+export const fetchHip4Markets = async (query: Hip4MarketsQuery, signal?: AbortSignal): Promise<Hip4MarketsRead> => {
+  return withErrorHandling(async (): Promise<Hip4MarketsRead> => {
+    try {
+      const response = await get<Envelope>(ENDPOINTS.HIP4_MARKETS, marketsParams(query), { signal, retryOnError: false });
+      return { known: true, answer: parseHip4Markets(response.data) };
+    } catch (error) {
+      const { status, code } = failureOf(error);
+      if (status === 404 && code === "HIP4_DEPLOYER_UNKNOWN") return { known: false };
+      throw error;
+    }
+  }, "fetching the HIP-4 markets");
 };

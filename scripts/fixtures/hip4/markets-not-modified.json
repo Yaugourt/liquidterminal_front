@@ -1,0 +1,19 @@
+{
+  "scenario": "The same request with the ETag of markets-normal.json.",
+  "request": {
+    "method": "GET",
+    "path": "/hip4/markets",
+    "headers": {
+      "If-None-Match": "W/\"hip4-markets-6c067e700803271b\""
+    }
+  },
+  "clockMs": 1796688622000,
+  "response": {
+    "status": 304,
+    "headers": {
+      "etag": "W/\"hip4-markets-6c067e700803271b\"",
+      "cache-control": "no-cache"
+    },
+    "body": null
+  }
+}

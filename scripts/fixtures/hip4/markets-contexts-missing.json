@@ -1,0 +1,516 @@
+{
+  "scenario": "No contexts: no contracts and no collateral, the blocks are partial.",
+  "request": {
+    "method": "GET",
+    "path": "/hip4/markets",
+    "headers": {}
+  },
+  "clockMs": 1796688622000,
+  "response": {
+    "status": 200,
+    "headers": {
+      "etag": "W/\"hip4-markets-f17448ecec191eae\"",
+      "cache-control": "no-cache",
+      "content-type": "application/json; charset=utf-8"
+    },
+    "body": {
+      "success": true,
+      "data": {
+        "asOf": {
+          "marketsAt": 1796688622000,
+          "contextsAt": null,
+          "templatesAt": 1796688622000
+        },
+        "filters": {
+          "category": null,
+          "deployer": null,
+          "status": null,
+          "closes": null,
+          "q": null
+        },
+        "glance": {
+          "status": "partial",
+          "readAt": 1796688622000,
+          "source": [
+            "hyperliquid"
+          ],
+          "reasons": [
+            "HIP4_CONTEXTS_NO_COPY"
+          ],
+          "data": {
+            "marketsOpen": {
+              "total": 208,
+              "questions": 35,
+              "isolated": 173
+            },
+            "live": {
+              "total": 206,
+              "questions": 35,
+              "isolated": 171
+            },
+            "awaiting": 2,
+            "collateralUsdc": {
+              "total": null,
+              "live": null,
+              "awaiting": null,
+              "largest": null,
+              "method": "ours"
+            },
+            "contracts24h": {
+              "total": null,
+              "sports": null,
+              "marketsTraded": null
+            },
+            "closes": {
+              "h1": 19,
+              "h24": 70,
+              "d7": 180,
+              "later": 22,
+              "noKey": 4
+            }
+          }
+        },
+        "schedule": {
+          "status": "ok",
+          "readAt": 1796688622000,
+          "source": [
+            "hyperliquid"
+          ],
+          "reasons": [],
+          "data": {
+            "days": [
+              {
+                "at": 1796688000000,
+                "total": 70,
+                "byCategory": {
+                  "sports": 13,
+                  "price": 52,
+                  "economy": 0,
+                  "recurring": 5,
+                  "other": 0
+                }
+              },
+              {
+                "at": 1796774400000,
+                "total": 23,
+                "byCategory": {
+                  "sports": 9,
+                  "price": 13,
+                  "economy": 1,
+                  "recurring": 0,
+                  "other": 0
+                }
+              },
+              {
+                "at": 1796860800000,
+                "total": 12,
+                "byCategory": {
+                  "sports": 12,
+                  "price": 0,
+                  "economy": 0,
+                  "recurring": 0,
+                  "other": 0
+                }
+              },
+              {
+                "at": 1796947200000,
+                "total": 54,
+                "byCategory": {
+                  "sports": 2,
+                  "price": 52,
+                  "economy": 0,
+                  "recurring": 0,
+                  "other": 0
+                }
+              },
+              {
+                "at": 1797033600000,
+                "total": 1,
+                "byCategory": {
+                  "sports": 1,
+                  "price": 0,
+                  "economy": 0,
+                  "recurring": 0,
+                  "other": 0
+                }
+              },
+              {
+                "at": 1797120000000,
+                "total": 0,
+                "byCategory": {
+                  "sports": 0,
+                  "price": 0,
+                  "economy": 0,
+                  "recurring": 0,
+                  "other": 0
+                }
+              },
+              {
+                "at": 1797206400000,
+                "total": 20,
+                "byCategory": {
+                  "sports": 0,
+                  "price": 20,
+                  "economy": 0,
+                  "recurring": 0,
+                  "other": 0
+                }
+              },
+              {
+                "at": 1797292800000,
+                "total": 0,
+                "byCategory": {
+                  "sports": 0,
+                  "price": 0,
+                  "economy": 0,
+                  "recurring": 0,
+                  "other": 0
+                }
+              },
+              {
+                "at": 1797379200000,
+                "total": 0,
+                "byCategory": {
+                  "sports": 0,
+                  "price": 0,
+                  "economy": 0,
+                  "recurring": 0,
+                  "other": 0
+                }
+              },
+              {
+                "at": 1797465600000,
+                "total": 0,
+                "byCategory": {
+                  "sports": 0,
+                  "price": 0,
+                  "economy": 0,
+                  "recurring": 0,
+                  "other": 0
+                }
+              },
+              {
+                "at": 1797552000000,
+                "total": 0,
+                "byCategory": {
+                  "sports": 0,
+                  "price": 0,
+                  "economy": 0,
+                  "recurring": 0,
+                  "other": 0
+                }
+              },
+              {
+                "at": 1797638400000,
+                "total": 0,
+                "byCategory": {
+                  "sports": 0,
+                  "price": 0,
+                  "economy": 0,
+                  "recurring": 0,
+                  "other": 0
+                }
+              },
+              {
+                "at": 1797724800000,
+                "total": 0,
+                "byCategory": {
+                  "sports": 0,
+                  "price": 0,
+                  "economy": 0,
+                  "recurring": 0,
+                  "other": 0
+                }
+              },
+              {
+                "at": 1797811200000,
+                "total": 0,
+                "byCategory": {
+                  "sports": 0,
+                  "price": 0,
+                  "economy": 0,
+                  "recurring": 0,
+                  "other": 0
+                }
+              }
+            ],
+            "later": {
+              "total": 22,
+              "byCategory": {
+                "sports": 0,
+                "price": 22,
+                "economy": 0,
+                "recurring": 0,
+                "other": 0
+              }
+            },
+            "noKey": {
+              "total": 4,
+              "byCategory": {
+                "sports": 4,
+                "price": 0,
+                "economy": 0,
+                "recurring": 0,
+                "other": 0
+              }
+            }
+          }
+        },
+        "awaiting": {
+          "status": "partial",
+          "readAt": 1796688622000,
+          "source": [
+            "hyperliquid"
+          ],
+          "reasons": [
+            "HIP4_CONTEXTS_NO_COPY"
+          ],
+          "data": {
+            "total": 2,
+            "rows": [
+              {
+                "kind": "outcome",
+                "id": 62868,
+                "title": "xyz:ANT above 116.35 at Dec 7, 8:00 PM UTC?",
+                "category": "price",
+                "deployer": "fox",
+                "outcomeCount": 1,
+                "contracts24h": null,
+                "collateralUsdc": null,
+                "closesAt": 1796673600000,
+                "closesKey": "time",
+                "feeScale": null,
+                "status": "awaiting",
+                "price": {
+                  "outcomeId": 62868,
+                  "outcomeName": null,
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                },
+                "delayMs": 15022000
+              },
+              {
+                "kind": "outcome",
+                "id": 58384,
+                "title": "NBA Regular Season: Indiana Pacers v Miami Heat",
+                "category": "sports",
+                "deployer": "out",
+                "outcomeCount": 1,
+                "contracts24h": null,
+                "collateralUsdc": null,
+                "closesAt": 1796688000000,
+                "closesKey": "scheduledStart",
+                "feeScale": 1,
+                "status": "awaiting",
+                "price": {
+                  "outcomeId": 58384,
+                  "outcomeName": null,
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                },
+                "delayMs": 622000
+              }
+            ]
+          }
+        },
+        "quotes": {
+          "status": "unavailable",
+          "readAt": null,
+          "source": [],
+          "reasons": [
+            "HIP4_BOOKS_NOT_BUILT"
+          ],
+          "data": null
+        },
+        "table": {
+          "status": "partial",
+          "readAt": 1796688622000,
+          "source": [
+            "hyperliquid"
+          ],
+          "reasons": [
+            "HIP4_CONTEXTS_NO_COPY"
+          ],
+          "data": {
+            "total": 208,
+            "page": 1,
+            "size": 25,
+            "sort": "contracts",
+            "dir": "desc",
+            "rows": [
+              {
+                "kind": "outcome",
+                "id": 53200,
+                "title": "NFL Regular Season: Seattle Seahawks v Dallas Cowboys",
+                "category": "sports",
+                "deployer": "out",
+                "outcomeCount": 1,
+                "contracts24h": null,
+                "collateralUsdc": null,
+                "closesAt": 1796692500000,
+                "closesKey": "scheduledStart",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "outcomeId": 53200,
+                  "outcomeName": null,
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                },
+                "sum": null
+              },
+              {
+                "kind": "outcome",
+                "id": 53891,
+                "title": "HYPE touches 75 by Jan 1, 12:00 AM UTC",
+                "category": "price",
+                "deployer": "out",
+                "outcomeCount": 1,
+                "contracts24h": null,
+                "collateralUsdc": null,
+                "closesAt": 1798761600000,
+                "closesKey": "time",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "outcomeId": 53891,
+                  "outcomeName": null,
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                },
+                "sum": null
+              },
+              {
+                "kind": "outcome",
+                "id": 53892,
+                "title": "HYPE touches 80 by Jan 1, 12:00 AM UTC",
+                "category": "price",
+                "deployer": "out",
+                "outcomeCount": 1,
+                "contracts24h": null,
+                "collateralUsdc": null,
+                "closesAt": 1798761600000,
+                "closesKey": "time",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "outcomeId": 53892,
+                  "outcomeName": null,
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                },
+                "sum": null
+              },
+              {
+                "kind": "outcome",
+                "id": 53897,
+                "title": "BTC touches 65,000 by Jan 1, 12:00 AM UTC",
+                "category": "price",
+                "deployer": "out",
+                "outcomeCount": 1,
+                "contracts24h": null,
+                "collateralUsdc": null,
+                "closesAt": 1798761600000,
+                "closesKey": "time",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "outcomeId": 53897,
+                  "outcomeName": null,
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                },
+                "sum": null
+              },
+              {
+                "kind": "outcome",
+                "id": 53902,
+                "title": "BTC touches 70,000 by Jan 1, 12:00 AM UTC",
+                "category": "price",
+                "deployer": "out",
+                "outcomeCount": 1,
+                "contracts24h": null,
+                "collateralUsdc": null,
+                "closesAt": 1798761600000,
+                "closesKey": "time",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "outcomeId": 53902,
+                  "outcomeName": null,
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                },
+                "sum": null
+              }
+            ],
+            "counts": {
+              "category": {
+                "all": 208,
+                "values": {
+                  "sports": 42,
+                  "price": 160,
+                  "economy": 1,
+                  "recurring": 5,
+                  "other": 0
+                }
+              },
+              "deployer": {
+                "all": 208,
+                "values": {
+                  "skew": 113,
+                  "out": 79,
+                  "fox": 11,
+                  "txyz": 0,
+                  "protocol": 5
+                }
+              },
+              "status": {
+                "all": 208,
+                "values": {
+                  "live": 206,
+                  "awaiting": 2
+                }
+              },
+              "closes": {
+                "all": 208,
+                "values": {
+                  "1h": 19,
+                  "24h": 70,
+                  "7d": 180
+                }
+              }
+            },
+            "rules": {
+              "price": "last",
+              "maxSpreadPts": null,
+              "minSize": null
+            }
+          }
+        }
+      }
+    }
+  },
+  "reduced": "the table's rows are cut to the first 5; nothing else is changed"
+}

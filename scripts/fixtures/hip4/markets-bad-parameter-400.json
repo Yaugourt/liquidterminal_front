@@ -1,0 +1,25 @@
+{
+  "scenario": "A sort that needs the books, not built: refused.",
+  "request": {
+    "method": "GET",
+    "path": "/hip4/markets?sort=spread",
+    "headers": {}
+  },
+  "clockMs": 1796688622000,
+  "response": {
+    "status": 400,
+    "headers": {
+      "etag": "W/\"9c-CWW94pBM7W1FphvDLPWizYyAuo8\"",
+      "content-type": "application/json; charset=utf-8"
+    },
+    "body": {
+      "error": "Validation Error",
+      "details": [
+        {
+          "path": "query.sort",
+          "message": "Invalid option: expected one of \"contracts\"|\"collateral\"|\"closes\"|\"title\""
+        }
+      ]
+    }
+  }
+}
