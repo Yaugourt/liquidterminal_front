@@ -5,6 +5,7 @@ import { Panel } from "@/components/socle/Panel";
 import { Ribbon, RibbonCell } from "@/components/socle/Ribbon";
 import { formatCount } from "@/lib/formatters/numberFormatting";
 import type { Hip4Settled, Hip4SettledGlance } from "@/services/hip4";
+import { useIsPhone } from "../../../perpetuals/shared/checkup/PhoneFold";
 import { useBlockPanel } from "../../../perpetuals/shared/useBlockPanel";
 import { pctText } from "../../../hip3/shared/labels";
 import { partOf } from "../../activity/model";
@@ -31,6 +32,9 @@ const claimOf = (g: Hip4SettledGlance) =>
  * and the last seven days. What the counts leave out is said once, in the legend.
  */
 export function GlancePanel({ read }: { read: Hip4SettledRead }) {
+  const phone = useIsPhone();
+  // A phone's cell is too narrow for long labels beside a figure and its share.
+  const word = (long: string, short: string) => (phone ? short : long);
   const state = useBlockPanel(read, pick, { expected: EXPECTED });
   const block = read.data?.glance ?? null;
   const g = block?.data ?? null;
@@ -64,7 +68,7 @@ export function GlancePanel({ read }: { read: Hip4SettledRead }) {
                 { value: g.bySource.detected, tone: "muted" },
               ]}
               lines={[
-                { label: "To the second", value: formatCount(g.bySource.provider), share: share(g.bySource.provider, g.results) },
+                { label: word("To the second", "Exact"), value: formatCount(g.bySource.provider), share: share(g.bySource.provider, g.results) },
                 { label: "Detected", value: formatCount(g.bySource.detected), share: share(g.bySource.detected, g.results) },
               ]}
             />
@@ -92,9 +96,9 @@ export function GlancePanel({ read }: { read: Hip4SettledRead }) {
               label="Last 7 UTC days"
               value={g.last7d === 0 && missed > 0 && missed === week.length ? <Dash why={WHY.notFollowed} end={false} /> : formatCount(g.last7d)}
               lines={[
-                ...(missed === 0 ? [] : [{ label: "Not followed whole", value: `${missed} of ${week.length} days` }]),
+                ...(missed === 0 ? [] : [{ label: word("Not followed whole", "Not whole"), value: `${missed} of ${week.length} days` }]),
                 ...(g.coverage.since === null ? [] : [{ label: "Oldest held", value: dayText(g.coverage.since, readAt) }]),
-                ...(g.coverage.followedSince === null ? [] : [{ label: "All followed since", value: dayText(g.coverage.followedSince, readAt) }]),
+                ...(g.coverage.followedSince === null ? [] : [{ label: word("All followed since", "All since"), value: dayText(g.coverage.followedSince, readAt) }]),
               ]}
             />
           </Ribbon>
