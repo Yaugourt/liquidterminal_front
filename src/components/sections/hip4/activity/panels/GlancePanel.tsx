@@ -70,7 +70,7 @@ export function GlancePanel({ read }: { read: Hip4ActivityRead }) {
                         { label: word("Lowest day", "Low"), value: text(g.users.lowest.value), share: formatUtcDay(g.users.lowest.at) },
                       ]
                     : [
-                        { label: word(`Last ${g.window.days} days`, `${g.window.days} days`), value: text(measureOf({ ...g.sums, users: 0 }, measure)) },
+                        { label: word(`Last ${g.window.days} days`, `${g.window.days}d`), value: text(measureOf({ ...g.sums, users: 0 }, measure)) },
                         { label: word("Peak day", "Peak"), value: text(peakOf(g, measure).value), share: formatUtcDay(peakOf(g, measure).at) },
                       ]
                 }
