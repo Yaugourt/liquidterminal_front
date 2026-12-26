@@ -8,6 +8,7 @@ import { PanelSelect } from "@/components/socle/PanelSelect";
 import { TipFigure, TipLine, TipTitle } from "@/components/socle/RowTip";
 import { formatUtcDay } from "@/lib/formatters/dateFormatting";
 import { usePmHistory, type PmHistory, type PmHistoryPoint, type PmReserveRow } from "@/services/portfolio-margin";
+import { useIsPhone } from "../../../perpetuals/shared/checkup/PhoneFold";
 import { useBlockPanel } from "../../../perpetuals/shared/useBlockPanel";
 import { useMatchedReadState } from "../../../perpetuals/shared/read";
 import { amountText, inRange, unitsAxis, pctText, RANGES, type RangeId } from "../model";
@@ -161,6 +162,9 @@ export function RatesPanel({ lent }: { lent: readonly PmReserveRow[] }) {
  * no borrow cap.
  */
 export function AmountsPanel({ reserves }: { reserves: readonly PmReserveRow[] }) {
+  const phone = useIsPhone();
+  // As tall as the two charts of the panel beside it, so the row has no empty half; a phone keeps the shorter one.
+  const height = phone ? 240 : 396;
   const [chosen, setChosen] = useState<number | null>(null);
   const [range, setRange] = useState<RangeId>("30d");
   const token = chosen ?? reserves[0]?.token ?? 0;
@@ -203,13 +207,14 @@ export function AmountsPanel({ reserves }: { reserves: readonly PmReserveRow[] }
       }
       emptyLabel="No sample is kept for this reserve"
       skeleton="block"
-      reserveHeight={240}
+      reserveHeight={height}
       {...state}
     >
       <MultiLineChart
         series={series}
         references={references}
         marks={dayMarks(points)}
+        height={height}
         formatValue={short}
         label={`${name} supplied and borrowed, every 4 hours`}
         describe={(index) => {
