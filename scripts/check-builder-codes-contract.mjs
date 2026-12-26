@@ -1,0 +1,413 @@
+// Parses the answers the backend recorded for GET /builder-codes/overview (scripts/fixtures/builder-codes/overview-*.json,
+// recorded from the API repo: the real router, service and pure code called in process; the inputs are the data source's
+// own answers of 2026-12-18 19:10 to 19:16 UTC, the clock is set to 19:16) with the front's own copy of the contract
+// (src/services/builder-codes/types.ts), so a drift between the two repos fails loudly.
+// Run it with `pnpm run check:builder-codes-contract` (Node 22 strips types).
+import { register } from "node:module";
+import { pathToFileURL } from "node:url";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import assert from "node:assert/strict";
+
+const root = pathToFileURL(path.resolve("src") + path.sep).href;
+const hooks = `
+  import { existsSync } from "node:fs";
+  import { fileURLToPath } from "node:url";
+  export async function resolve(specifier, context, next) {
+    const base = specifier.startsWith("@/")
+      ? ${JSON.stringify(root)} + specifier.slice(2)
+      : specifier.startsWith(".") && context.parentURL ? new URL(specifier, context.parentURL).href : null;
+    if (base) {
+      for (const ext of [".ts", ".tsx", "/index.ts"]) {
+        if (existsSync(fileURLToPath(base + ext))) return next(base + ext, context);
+      }
+    }
+    return next(specifier, context);
+  }`;
+register("data:text/javascript," + encodeURIComponent(hooks));
+
+
+const dir = path.resolve("src/services/builder-codes");
+const types = await import(pathToFileURL(path.join(dir, "types.ts")).href);
+const { parseBuilderCodesOverview, CONTRACT_MISMATCH } = await import(pathToFileURL(path.join(dir, "parse.ts")).href);
+const R = types.BUILDER_CODES_REASON;
+
+const fixtureDir = path.resolve("scripts/fixtures/builder-codes");
+const recording = (name) => JSON.parse(readFileSync(path.join(fixtureDir, `overview-${name}.json`), "utf8"));
+const answer = (name) => recording(name).response.body.data;
+const failures = [];
+const check = (label, fn) => {
+  try {
+    fn();
+    console.log(`ok   ${label}`);
+  } catch (error) {
+    failures.push(label);
+    console.log(`FAIL ${label}\n     ${String(error?.message ?? error).split("\n").slice(0, 12).join("\n     ")}`);
+  }
+};
+
+const blockNames = Object.keys(types.BUILDER_CODES_OVERVIEW_BLOCK_SCHEMAS);
+const answers = ["normal", "reads-apart", "stats-missing", "stale", "ranking-missing"];
+
+for (const name of answers) {
+  const raw = answer(name);
+  check(`${name}: envelope fits`, () => types.builderCodesOverviewEnvelopeSchema.parse(raw));
+  for (const block of blockNames) check(`${name}: ${block} fits its schema`, () => types.BUILDER_CODES_OVERVIEW_BLOCK_SCHEMAS[block].parse(raw[block]));
+  check(`${name}: parseBuilderCodesOverview keeps every block as the back sent it`, () => {
+    const parsed = parseBuilderCodesOverview(raw);
+    for (const block of blockNames) {
+      assert.notEqual(parsed[block].reasons[0], CONTRACT_MISMATCH, `${block} was replaced by a mismatch block`);
+      assert.deepEqual(parsed[block], raw[block], block);
+    }
+  });
+  check(`${name}: data is null exactly when a block is unavailable`, () => {
+    for (const block of blockNames) assert.equal(raw[block].data === null, raw[block].status === "unavailable", block);
+  });
+  check(`${name}: the share of Hyperliquid volume is never given, always with its reason`, () => {
+    const activity = raw.activity.data;
+    if (activity) assert.deepEqual(activity.shareOfHyperliquidVolume, { value: null, reason: R.VOLUME_PERIMETER_UNCONFIRMED });
+  });
+  check(`${name}: unique users are never summed across builders`, () => {
+    const users = raw.topBuilders.data?.users;
+    if (users) {
+      assert.equal(users.sum.value, null);
+      assert.equal(users.sum.reason, R.USERS_NOT_ADDITIVE);
+      assert.equal(users.share.value, null);
+    }
+  });
+}
+
+const normal = answer("normal");
+check("normal: every block is ok, the read times are set", () => {
+  for (const block of blockNames) {
+    assert.equal(normal[block].status, "ok", block);
+    assert.deepEqual(normal[block].reasons, [], block);
+    assert.ok(Number.isInteger(normal[block].readAt), block);
+  }
+});
+check("normal: the ranking by builder fees is the source's own sort (descending), ten rows", () => {
+  const rows = normal.topBuilders.data.builderFees.rows;
+  assert.equal(rows.length, 10);
+  for (let i = 1; i < rows.length; i++) assert.ok(rows[i - 1].builderFees >= rows[i].builderFees, `row ${i}`);
+});
+check("normal: shares of the rankings are given (same minute) and at most 1", () => {
+  for (const key of ["builderFees", "volume"]) {
+    const share = normal.topBuilders.data[key].share.value;
+    assert.ok(share !== null && share > 0 && share <= 1, key);
+  }
+  for (const key of ["volume", "builderFees"]) for (const tier of normal.concentration.data[key].tiers) assert.ok(tier.share.value !== null && tier.share.value <= 1, `${key} top ${tier.top}`);
+});
+check("normal: the windows table holds 1h, 7d, 30d (24h is the ribbon) and withholds the 7 day change", () => {
+  const rows = normal.windows.data.rows;
+  assert.deepEqual(rows.map((row) => row.window), ["1h", "7d", "30d"]);
+  assert.deepEqual(rows[1].builderFeesChange, { value: null, reason: R.PREVIOUS_WEEK_UNVERIFIED });
+  assert.deepEqual(rows[0].perDay, { value: null, reason: R.WINDOW_UNDER_A_DAY });
+});
+
+const apart = answer("reads-apart");
+check("reads apart: every share of a ranking is withheld with READS_APART, the sums stay", () => {
+  for (const key of ["builderFees", "volume"]) {
+    assert.deepEqual(apart.topBuilders.data[key].share, { value: null, reason: R.READS_APART }, key);
+    assert.ok(apart.topBuilders.data[key].sum.value !== null, key);
+  }
+  for (const key of ["volume", "builderFees"]) for (const tier of apart.concentration.data[key].tiers) assert.equal(tier.share.reason, R.READS_APART);
+});
+
+const missing = answer("stats-missing");
+check("stats missing: ribbon, windows, fee split and concentration unavailable with STATS_NOT_READ; rankings partial", () => {
+  for (const block of ["activity", "windows", "feeSplit", "concentration"]) {
+    assert.equal(missing[block].status, "unavailable", block);
+    assert.deepEqual(missing[block].reasons, [R.STATS_NOT_READ], block);
+  }
+  assert.equal(missing.topBuilders.status, "partial");
+  assert.equal(missing.topBuilders.data.volume.share.reason, R.STATS_NOT_READ);
+});
+
+const stale = answer("stale");
+check("stale: the blocks of the totals are stale with STATS_STALE and keep their figures", () => {
+  for (const block of ["activity", "windows", "feeSplit"]) {
+    assert.equal(stale[block].status, "stale", block);
+    assert.deepEqual(stale[block].reasons, [R.STATS_STALE], block);
+    assert.ok(stale[block].data !== null, block);
+  }
+});
+
+check("ranking missing: the panel keeps two rankings (partial, RANKING_NOT_READ)", () => {
+  const one = answer("ranking-missing").topBuilders;
+  assert.equal(one.status, "partial");
+  assert.deepEqual(one.reasons, [R.RANKING_NOT_READ]);
+  assert.equal(one.data.volume, null);
+  assert.equal(one.data.builderFees.rows.length, 10);
+});
+
+check("not modified: 304 with no body and the ETag of the normal answer", () => {
+  const modified = recording("not-modified");
+  assert.equal(modified.response.status, 304);
+  assert.equal(modified.response.body, null);
+  assert.equal(modified.response.headers.etag, recording("normal").response.headers.etag);
+  assert.equal(modified.request.headers["If-None-Match"], modified.response.headers.etag);
+});
+check("nothing read: 503 BUILDER_CODES_OVERVIEW_UNAVAILABLE with Retry-After 5", () => {
+  const none = recording("unavailable").response;
+  assert.equal(none.status, 503);
+  assert.equal(none.body.code, "BUILDER_CODES_OVERVIEW_UNAVAILABLE");
+  assert.equal(none.headers["retry-after"], "5");
+});
+check("section off: 503 BUILDER_CODES_DISABLED", () => {
+  const off = recording("section-off").response;
+  assert.equal(off.status, 503);
+  assert.equal(off.body.code, "BUILDER_CODES_DISABLED");
+});
+
+check("a block that drifts becomes unavailable, the others stay", () => {
+  const parsed = parseBuilderCodesOverview({ ...normal, topBuilders: { ...normal.topBuilders, data: { nonsense: true } } });
+  assert.deepEqual(parsed.topBuilders.reasons, [CONTRACT_MISMATCH]);
+  assert.equal(parsed.topBuilders.data, null);
+  assert.equal(parsed.activity.status, "ok");
+});
+check("a bad envelope throws", () => {
+  assert.throws(() => parseBuilderCodesOverview({ ...normal, asOf: "now" }));
+});
+
+// The Builders tab: GET /builder-codes/builders?window=&sort=
+const { parseBuilderCodesBuilders } = await import(pathToFileURL(path.join(dir, "parse.ts")).href);
+const builders = (name) => JSON.parse(readFileSync(path.join(fixtureDir, `builders-${name}.json`), "utf8"));
+for (const name of ["fees-30d", "volume-30d", "stats-missing"]) {
+  const raw = builders(name).response.body.data;
+  check(`builders ${name}: envelope and blocks fit, parse keeps them`, () => {
+    types.builderCodesBuildersEnvelopeSchema.parse(raw);
+    for (const block of Object.keys(types.BUILDER_CODES_BUILDERS_BLOCK_SCHEMAS)) types.BUILDER_CODES_BUILDERS_BLOCK_SCHEMAS[block].parse(raw[block]);
+    const parsed = parseBuilderCodesBuilders(raw);
+    assert.deepEqual(parsed.ranking, raw.ranking);
+    assert.deepEqual(parsed.names, raw.names);
+  });
+  check(`builders ${name}: 100 rows ranked 1 to 100 in the order of the measure`, () => {
+    const { rows, sort } = raw.ranking.data;
+    assert.equal(rows.length, 100);
+    rows.forEach((row, index) => assert.equal(row.rank, index + 1));
+    for (let i = 1; i < rows.length; i++) assert.ok(rows[i - 1][sort] >= rows[i][sort], `row ${i} by ${sort}`);
+  });
+  check(`builders ${name}: names add up to the rows listed`, () => {
+    const n = raw.names.data;
+    assert.equal(n.withCode + n.withoutCode + n.withheld, n.listed);
+  });
+}
+check("builders stats missing: partial, every share withheld with STATS_NOT_READ", () => {
+  const ranking = builders("stats-missing").response.body.data.ranking;
+  assert.equal(ranking.status, "partial");
+  assert.ok(ranking.data.rows.every((row) => row.shareOfFees.reason === R.STATS_NOT_READ && row.shareOfFees.value === null));
+});
+check("builders: no ranking 503 with Retry-After, unknown window 400, section off 503", () => {
+  const none = builders("unavailable").response;
+  assert.equal(none.status, 503);
+  assert.equal(none.body.code, "BUILDER_CODES_BUILDERS_UNAVAILABLE");
+  assert.equal(none.headers["retry-after"], "5");
+  assert.equal(builders("bad-window").response.status, 400);
+  assert.equal(builders("section-off").response.body.code, "BUILDER_CODES_DISABLED");
+});
+
+// The page of one builder: GET /builder-codes/builders/:address?window=
+const { parseBuilderCodesBuilder } = await import(pathToFileURL(path.join(dir, "parse.ts")).href);
+const builder = (name) => JSON.parse(readFileSync(path.join(fixtureDir, `builder-${name}.json`), "utf8"));
+for (const name of ["normal", "stats-missing", "users-missing"]) {
+  const raw = builder(name).response.body.data;
+  check(`builder ${name}: envelope and blocks fit, parse keeps them`, () => {
+    types.builderCodesBuilderEnvelopeSchema.parse(raw);
+    for (const block of Object.keys(types.BUILDER_CODES_BUILDER_BLOCK_SCHEMAS)) types.BUILDER_CODES_BUILDER_BLOCK_SCHEMAS[block].parse(raw[block]);
+    const parsed = parseBuilderCodesBuilder(raw);
+    for (const block of ["profile", "markets", "users"]) assert.deepEqual(parsed[block], raw[block], block);
+  });
+}
+check("builder normal: share of all builders given (same minute), markets ordered by builder fees, users stale (read 4 min before)", () => {
+  const raw = builder("normal").response.body.data;
+  assert.ok(raw.profile.data.shareOfFees.value > 0 && raw.profile.data.shareOfFees.value <= 1);
+  const rows = raw.markets.data.rows;
+  for (let i = 1; i < rows.length; i++) assert.ok(rows[i - 1].builderFees >= rows[i].builderFees, `market ${i}`);
+  assert.equal(raw.users.status, "stale");
+});
+check("builder stats missing: profile partial, share withheld with STATS_NOT_READ", () => {
+  const p = builder("stats-missing").response.body.data.profile;
+  assert.equal(p.status, "partial");
+  assert.deepEqual(p.data.shareOfFees, { value: null, reason: R.STATS_NOT_READ });
+});
+check("builder: nothing read 503, bad address 400, section off 503", () => {
+  assert.equal(builder("unavailable").response.body.code, "BUILDER_CODES_BUILDER_UNAVAILABLE");
+  assert.equal(builder("bad-address").response.status, 400);
+  assert.equal(builder("section-off").response.body.code, "BUILDER_CODES_DISABLED");
+});
+
+// The Trends tab: GET /builder-codes/trends?range=  (recorded with the real router, service, repository and SQL on a scratch
+// Postgres holding real builder_daily rows of 15 builders, 2026-11-15 to 2026-12-19; the totals are the data source's own
+// answer of 2026-12-18; the clock is 2026-12-20 10:00 UTC)
+const { parseBuilderCodesTrends } = await import(pathToFileURL(path.join(dir, "parse.ts")).href);
+const trends = (name) => JSON.parse(readFileSync(path.join(fixtureDir, `trends-${name}.json`), "utf8"));
+const trendsBlocks = Object.keys(types.BUILDER_CODES_TRENDS_BLOCK_SCHEMAS);
+const dailyBlocks = ["coverage", "fees", "pairs", "active", "concentration", "weeks"];
+for (const name of ["normal", "partial-days", "empty", "stale", "history-missing", "stats-missing"]) {
+  const raw = trends(name).response.body.data;
+  check(`trends ${name}: envelope and blocks fit, parse keeps every block as the back sent it`, () => {
+    types.builderCodesTrendsEnvelopeSchema.parse(raw);
+    for (const block of trendsBlocks) types.BUILDER_CODES_TRENDS_BLOCK_SCHEMAS[block].parse(raw[block]);
+    const parsed = parseBuilderCodesTrends(raw);
+    for (const block of trendsBlocks) {
+      assert.notEqual(parsed[block].reasons[0], CONTRACT_MISMATCH, `${block} was replaced by a mismatch block`);
+      assert.deepEqual(parsed[block], raw[block], block);
+    }
+  });
+  check(`trends ${name}: data is null exactly when a block is unavailable`, () => {
+    for (const block of trendsBlocks) assert.equal(raw[block].data === null, raw[block].status === "unavailable", block);
+  });
+}
+
+const tn = trends("normal").response.body.data;
+check("trends normal: every block ok with a read time; the files blocks cite Hyperliquid and Liquid Terminal, recent cites the data source", () => {
+  for (const block of trendsBlocks) {
+    assert.equal(tn[block].status, "ok", block);
+    assert.deepEqual(tn[block].reasons, [], block);
+    assert.ok(Number.isInteger(tn[block].readAt), block);
+  }
+  for (const block of dailyBlocks) assert.deepEqual(tn[block].source, ["hyperliquid", "liquidterminal"], block);
+  assert.deepEqual(tn.recent.source, ["hypedexer"]);
+});
+check("trends normal: coverage says 30 of 30 days read, every daily block has the same days and aligned series", () => {
+  const c = tn.coverage.data;
+  assert.equal(c.daysInRange, 30);
+  assert.equal(c.daysRead, 30);
+  assert.deepEqual(c.missingDays, []);
+  const days = tn.fees.data.days;
+  assert.equal(days.length, 30);
+  for (const block of ["pairs", "active", "concentration"]) assert.deepEqual(tn[block].data.days, days, block);
+  const lengths = [tn.fees.data.total, tn.fees.data.others.fees, ...tn.fees.data.builders.map((b) => b.fees), tn.pairs.data.pairs, tn.active.data.active, tn.concentration.data.top1, tn.concentration.data.top5, tn.concentration.data.top10].map((a) => a.length);
+  assert.ok(lengths.every((n) => n === days.length));
+  assert.equal(c.lastReadDay, days[days.length - 1]);
+});
+check("trends normal: the largest builders first (at most 12), and the builders plus the others add up to the day", () => {
+  const f = tn.fees.data;
+  assert.ok(f.builders.length <= 12);
+  for (let i = 1; i < f.builders.length; i++) assert.ok(f.builders[i - 1].total >= f.builders[i].total, `builder ${i}`);
+  f.days.forEach((_, i) => {
+    const sum = f.builders.reduce((t, b) => t + b.fees[i], 0) + f.others.fees[i];
+    assert.ok(Math.abs(sum - f.total[i]) < 1e-3, `day ${i}`);
+  });
+});
+check("trends normal: the concentration is a share, the largest 1 under 5 under 10, at most 1", () => {
+  const c = tn.concentration.data;
+  c.days.forEach((_, i) => {
+    assert.ok(c.top1[i] > 0 && c.top1[i] <= c.top5[i] && c.top5[i] <= c.top10[i] && c.top10[i] <= 1, `day ${i}`);
+  });
+});
+check("trends normal: 13 weeks, newest first; figures only on complete weeks; a change only between two complete weeks", () => {
+  const rows = tn.weeks.data.rows;
+  assert.equal(rows.length, 13);
+  for (let i = 1; i < rows.length; i++) assert.ok(rows[i - 1].start > rows[i].start);
+  rows.forEach((row, i) => {
+    assert.equal(row.complete, row.daysRead === 7);
+    if (row.complete) assert.ok(row.builderFees.value > 0 && row.pairsPerDay.value > 0, row.start);
+    else {
+      assert.deepEqual(row.builderFees, { value: null, reason: R.WEEK_PARTIAL });
+      assert.deepEqual(row.change, { value: null, reason: R.WEEK_PARTIAL });
+    }
+    if (row.change.value !== null) assert.ok(row.complete && rows[i + 1].complete, row.start);
+  });
+  assert.equal(tn.weeks.data.complete + tn.weeks.data.partial, 13);
+});
+check("trends normal: three recent windows from the data source, the 7 day change withheld like the Overview's", () => {
+  const rows = tn.recent.data.rows;
+  assert.deepEqual(rows.map((r) => r.window), ["24h", "7d", "30d"]);
+  assert.deepEqual(rows[1].change, { value: null, reason: R.PREVIOUS_WEEK_UNVERIFIED });
+  assert.ok(rows[0].change.value !== null && rows[2].change.value !== null);
+});
+
+const tp = trends("partial-days").response.body.data;
+check("trends partial days: the days not read are null in every series (never 0), listed once in the coverage, and the weeks that hold them have no figure", () => {
+  const c = tp.coverage.data;
+  assert.deepEqual(c.missingDays, ["2026-12-07", "2026-12-08", "2026-12-19"]);
+  assert.equal(c.daysRead, 27);
+  assert.equal(c.lastReadDay, "2026-12-18");
+  const f = tp.fees.data;
+  for (const day of c.missingDays) {
+    const i = f.days.indexOf(day);
+    for (const series of [f.total, f.others.fees, ...f.builders.map((b) => b.fees), tp.pairs.data.pairs, tp.active.data.active, tp.concentration.data.top1, tp.concentration.data.top5, tp.concentration.data.top10]) assert.equal(series[i], null, day);
+  }
+  const nulls = f.total.filter((v) => v === null).length;
+  assert.equal(nulls, 3);
+  const week = tp.weeks.data.rows.find((r) => r.start === "2026-12-07");
+  assert.equal(week.complete, false);
+  assert.equal(week.builderFees.value, null);
+});
+
+const te = trends("empty").response.body.data;
+check("trends empty: the daily blocks are unavailable with HISTORY_EMPTY, the recent windows stand", () => {
+  for (const block of dailyBlocks) assert.deepEqual([te[block].status, te[block].reasons], ["unavailable", [R.HISTORY_EMPTY]], block);
+  assert.equal(te.recent.status, "ok");
+});
+const ts = trends("stale").response.body.data;
+check("trends stale: the daily blocks are stale with HISTORY_STALE, keep their figures and their own older read time", () => {
+  for (const block of dailyBlocks) {
+    assert.equal(ts[block].status, "stale", block);
+    assert.deepEqual(ts[block].reasons, [R.HISTORY_STALE], block);
+    assert.ok(ts[block].data !== null, block);
+    assert.equal(ts[block].readAt, ts.asOf.historyAt, block);
+  }
+  assert.ok(ts.asOf.statsAt - ts.asOf.historyAt >= 3 * 60_000);
+  assert.equal(ts.recent.status, "ok");
+});
+const th = trends("history-missing").response.body.data;
+check("trends history missing: the daily blocks are unavailable with HISTORY_NOT_READ, the recent windows stand", () => {
+  for (const block of dailyBlocks) assert.deepEqual([th[block].status, th[block].reasons], ["unavailable", [R.HISTORY_NOT_READ]], block);
+  assert.equal(th.recent.status, "ok");
+});
+const tm = trends("stats-missing").response.body.data;
+check("trends stats missing: the recent windows are unavailable with STATS_NOT_READ, the daily blocks stand", () => {
+  assert.deepEqual([tm.recent.status, tm.recent.reasons], ["unavailable", [R.STATS_NOT_READ]]);
+  for (const block of dailyBlocks) assert.equal(tm[block].status, "ok", block);
+});
+check("trends: nothing read 503 with Retry-After, section off 503, an unknown range 400", () => {
+  const none = trends("unavailable").response;
+  assert.equal(none.status, 503);
+  assert.equal(none.body.code, "BUILDER_CODES_TRENDS_UNAVAILABLE");
+  assert.equal(none.headers["retry-after"], "5");
+  assert.equal(trends("section-off").response.body.code, "BUILDER_CODES_DISABLED");
+  assert.equal(trends("bad-range").response.status, 400);
+});
+check("trends: a block that drifts becomes unavailable, the others stay", () => {
+  const parsed = parseBuilderCodesTrends({ ...tn, fees: { ...tn.fees, data: { nonsense: true } } });
+  assert.deepEqual(parsed.fees.reasons, [CONTRACT_MISMATCH]);
+  assert.equal(parsed.fees.data, null);
+  assert.equal(parsed.weeks.status, "ok");
+});
+check("trends: a withheld code keeps its address and no name, no placeholder in the answer", () => {
+  const text = readFileSync(path.join(fixtureDir, "trends-normal.json"), "utf8");
+  assert.ok(!/WITHHELD\d{2}/.test(text), "a placeholder code is shown");
+  const flagged = tn.fees.data.builders.filter((b) => b.name.withheld);
+  assert.ok(flagged.length > 0, "no builder flagged withheld");
+  for (const b of flagged) assert.deepEqual(b.name, { text: null, source: null, withheld: true });
+});
+
+check("withheld codes: every row flagged withheld keeps its address with no name, no placeholder code shown", () => {
+  const isWithheld = (value) => value && typeof value === "object" && value.withheld === true && "text" in value;
+  let flagged = 0;
+  const walk = (value) => {
+    if (Array.isArray(value)) return value.forEach(walk);
+    if (!value || typeof value !== "object") return;
+    if (typeof value.address === "string" && isWithheld(value.name)) {
+      flagged++;
+      assert.match(value.address, /^0x[0-9a-f]{40}$/);
+      assert.deepEqual(value.name, { text: null, source: null, withheld: true });
+    }
+    Object.values(value).forEach(walk);
+  };
+  for (const name of ["overview-normal", "builders-fees-30d", "builders-volume-30d"]) {
+    const text = readFileSync(path.join(fixtureDir, `${name}.json`), "utf8");
+    assert.ok(!/"WITHHELD\d{2}"/.test(text), `${name} shows a placeholder code`);
+    walk(JSON.parse(text));
+  }
+  assert.ok(flagged > 0, "no row flagged withheld");
+  assert.ok(builders("fees-30d").response.body.data.names.data.withheld > 0);
+});
+
+if (failures.length > 0) {
+  console.error(`\n${failures.length} check(s) failed`);
+  process.exit(1);
+}
+console.log("\nbuilder codes contract: all checks passed");

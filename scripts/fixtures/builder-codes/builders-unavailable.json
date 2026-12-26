@@ -1,0 +1,22 @@
+{
+  "scenario": "The ranking could not be read: 503 with Retry-After.",
+  "request": {
+    "method": "GET",
+    "path": "/builder-codes/builders?window=30d&sort=builderFees",
+    "headers": {}
+  },
+  "clockMs": 1797621360000,
+  "response": {
+    "status": 503,
+    "headers": {
+      "etag": "W/\"69-3ew3P44H17YkhMqkUplAxmeb+NM\"",
+      "content-type": "application/json; charset=utf-8",
+      "retry-after": "5"
+    },
+    "body": {
+      "success": false,
+      "error": "Builder ranking not available yet",
+      "code": "BUILDER_CODES_BUILDERS_UNAVAILABLE"
+    }
+  }
+}

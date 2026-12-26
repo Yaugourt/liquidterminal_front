@@ -1,0 +1,25 @@
+{
+  "scenario": "An unknown window is a 400.",
+  "request": {
+    "method": "GET",
+    "path": "/builder-codes/builders?window=2d",
+    "headers": {}
+  },
+  "clockMs": 1797621360000,
+  "response": {
+    "status": 400,
+    "headers": {
+      "etag": "W/\"8a-7V8ZKQyVNgFkNY9WoPqJlsLLDZ0\"",
+      "content-type": "application/json; charset=utf-8"
+    },
+    "body": {
+      "error": "Validation Error",
+      "details": [
+        {
+          "path": "query.window",
+          "message": "Invalid option: expected one of \"1h\"|\"24h\"|\"7d\"|\"30d\""
+        }
+      ]
+    }
+  }
+}

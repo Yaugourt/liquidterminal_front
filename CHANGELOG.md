@@ -8,6 +8,16 @@ How to use it: every pull request whose change is visible to a user adds one lin
 
 ## [Unreleased]
 
+### Added
+
+- Builder codes, Builders: "Many users or a few large ones" places each builder by its users and its volume.
+- Builder codes: the tables of builders, names and weeks show a bar of their measure, and a count of active builders that never changes is a sentence instead of a chart of equal bars.
+- Builder codes, Overview and the page of one builder: on a 1024 px screen the small lines of the top panel no longer run into each other; their labels are shorter.
+- Builder codes at `/builder-codes` (preview): builder fees, volume and users over 1 hour to 30 days, the top builders, the fee split and concentration, a Builders tab ranking every builder, and a page for each builder with its markets and largest users, with a Report on the Overview. Codes that belong to other trading tools show their address only.
+- Builder codes, Trends tab at `/builder-codes/trends`: builder fees by day for the largest builders, builder-user pairs, active builders, the concentration of each day and the last 13 weeks, with the days that were not read shown as hatched gaps, and the recent 24 hour, 7 day and 30 day fees apart.
+- Builder codes, Report view on the Builders tab (the ranking, how much the largest builders hold, where names come from) and on the page of one builder (its activity, markets and largest users). The Report button opened an empty page there.
+- Builder codes, Reports of the four pages: the tables fit a phone. They scrolled sideways or their first column ran into the next one; a phone now shows fewer columns, a computer shows them all.
+
 ### Changed
 
 - New colours and fonts across the whole site: Inter and JetBrains Mono, a lighter text palette, stronger borders, and a white main button.

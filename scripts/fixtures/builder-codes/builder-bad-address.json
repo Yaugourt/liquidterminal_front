@@ -1,0 +1,25 @@
+{
+  "scenario": "An address that is not 40 hex digits: 400.",
+  "request": {
+    "method": "GET",
+    "path": "/builder-codes/builders/0x123?window=30d",
+    "headers": {}
+  },
+  "clockMs": 1797626460000,
+  "response": {
+    "status": 400,
+    "headers": {
+      "etag": "W/\"87-csYstcNuMTpFziX/n7eZTPkgRLw\"",
+      "content-type": "application/json; charset=utf-8"
+    },
+    "body": {
+      "error": "Validation Error",
+      "details": [
+        {
+          "path": "params.address",
+          "message": "Invalid string: must match pattern /^0x[0-9a-fA-F]{40}$/"
+        }
+      ]
+    }
+  }
+}

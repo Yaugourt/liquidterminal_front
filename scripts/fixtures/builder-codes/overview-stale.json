@@ -1,0 +1,727 @@
+{
+  "scenario": "Every read served from a copy four minutes old (the last reads failed).",
+  "request": {
+    "method": "GET",
+    "path": "/builder-codes/overview",
+    "headers": {}
+  },
+  "clockMs": 1797621600000,
+  "response": {
+    "status": 200,
+    "headers": {
+      "etag": "W/\"builder-codes-overview-0175a5e3bba3acc5\"",
+      "cache-control": "no-cache",
+      "content-type": "application/json; charset=utf-8"
+    },
+    "body": {
+      "success": true,
+      "data": {
+        "asOf": {
+          "statsAt": 1797621360000,
+          "rankingsAt": 1797621360000
+        },
+        "activity": {
+          "status": "stale",
+          "readAt": 1797621360000,
+          "source": [
+            "hypedexer"
+          ],
+          "reasons": [
+            "BUILDER_CODES_STATS_STALE"
+          ],
+          "data": {
+            "window": "24h",
+            "builderFees": 571464.96506725,
+            "builderFeesChange": {
+              "value": -0.0587,
+              "reason": null
+            },
+            "builderFeesPrevious": 607086.04241313,
+            "volume": 1592418055.0178094,
+            "volumeChange": {
+              "value": -0.1404,
+              "reason": null
+            },
+            "fills": 2395748,
+            "activeBuilders": 591,
+            "uniqueUsers": 38207,
+            "shareOfHyperliquidVolume": {
+              "value": null,
+              "reason": "BUILDER_CODES_VOLUME_PERIMETER_UNCONFIRMED"
+            }
+          }
+        },
+        "windows": {
+          "status": "stale",
+          "readAt": 1797621360000,
+          "source": [
+            "hypedexer"
+          ],
+          "reasons": [
+            "BUILDER_CODES_STATS_STALE"
+          ],
+          "data": {
+            "rows": [
+              {
+                "window": "1h",
+                "builderFees": 34755.65113490998,
+                "builderFeesChange": {
+                  "value": 0.0833,
+                  "reason": null
+                },
+                "perDay": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_WINDOW_UNDER_A_DAY"
+                },
+                "volume": 88630702.78410774,
+                "fills": 211513,
+                "activeBuilders": 282,
+                "uniqueUsers": 6741
+              },
+              {
+                "window": "7d",
+                "builderFees": 3342689.6789144,
+                "builderFeesChange": {
+                  "value": null,
+                  "reason": "BUILDER_CODES_PREVIOUS_WEEK_UNVERIFIED"
+                },
+                "perDay": {
+                  "value": 477527.0969877714,
+                  "reason": null
+                },
+                "volume": 8909792952.4463,
+                "fills": 14589824,
+                "activeBuilders": 820,
+                "uniqueUsers": 92520
+              },
+              {
+                "window": "30d",
+                "builderFees": 18538393.47529528,
+                "builderFeesChange": {
+                  "value": 0.2909,
+                  "reason": null
+                },
+                "perDay": {
+                  "value": 617946.4491765093,
+                  "reason": null
+                },
+                "volume": 48266751218.097916,
+                "fills": 59151417,
+                "activeBuilders": 1179,
+                "uniqueUsers": 240120
+              }
+            ]
+          }
+        },
+        "topBuilders": {
+          "status": "stale",
+          "readAt": 1797621360000,
+          "source": [
+            "hypedexer"
+          ],
+          "reasons": [
+            "BUILDER_CODES_RANKING_STALE",
+            "BUILDER_CODES_STATS_STALE"
+          ],
+          "data": {
+            "window": "24h",
+            "builderFees": {
+              "readAt": 1797621360000,
+              "rows": [
+                {
+                  "address": "0x5af1b5f44207784dcb850bbb4143c5dcd1885f71",
+                  "name": {
+                    "text": "TRUSTHL",
+                    "source": "code",
+                    "withheld": false
+                  },
+                  "builderFees": 131503.740861,
+                  "volume": 131503754.83724397,
+                  "totalFees": 178519.01142299996,
+                  "fills": 33954,
+                  "users": 1802,
+                  "markets": 193
+                },
+                {
+                  "address": "0xe95a5e31904e005066614247d309e00d8ad753aa",
+                  "name": {
+                    "text": "MMCSI",
+                    "source": "code",
+                    "withheld": false
+                  },
+                  "builderFees": 73932.513034,
+                  "volume": 118157638.40772893,
+                  "totalFees": 95582.78633399999,
+                  "fills": 28217,
+                  "users": 1593,
+                  "markets": 211
+                },
+                {
+                  "address": "0x2a2b6b093a9813fbd8cddae800c3d17d46460d17",
+                  "name": {
+                    "text": "FOMOFAMILY",
+                    "source": "code",
+                    "withheld": false
+                  },
+                  "builderFees": 68691.56492199999,
+                  "volume": 158575242.018493,
+                  "totalFees": 115504.847685,
+                  "fills": 59861,
+                  "users": 3262,
+                  "markets": 187
+                },
+                {
+                  "address": "0xb84168cf3be63c6b8dad05ff5d755e97432ff80b",
+                  "name": {
+                    "text": "PURPS",
+                    "source": "code",
+                    "withheld": false
+                  },
+                  "builderFees": 54628.16758400002,
+                  "volume": 109197722.59572099,
+                  "totalFees": 94122.55262100004,
+                  "fills": 67988,
+                  "users": 5201,
+                  "markets": 232
+                },
+                {
+                  "address": "0x6d4e7f472e6a491b98cbeed327417e310ae8ce48",
+                  "name": {
+                    "text": null,
+                    "source": null,
+                    "withheld": false
+                  },
+                  "builderFees": 30711.440155499982,
+                  "volume": 65877652.68543603,
+                  "totalFees": 42865.88006587,
+                  "fills": 20603,
+                  "users": 1064,
+                  "markets": 377
+                },
+                {
+                  "address": "0xad9be64fd7a35d99a138b87cb212baefbcdcf045",
+                  "name": {
+                    "text": "RABBYWALLET",
+                    "source": "code",
+                    "withheld": false
+                  },
+                  "builderFees": 27913.68519700001,
+                  "volume": 69818623.73179601,
+                  "totalFees": 50854.574576999985,
+                  "fills": 15974,
+                  "users": 802,
+                  "markets": 169
+                },
+                {
+                  "address": "0xdf39721d2c4fc0fedc92c68e3879ba594bb64750",
+                  "name": {
+                    "text": "BITGETWALLET",
+                    "source": "code",
+                    "withheld": false
+                  },
+                  "builderFees": 16920.55558600001,
+                  "volume": 16945417.673901998,
+                  "totalFees": 20953.723521000004,
+                  "fills": 6347,
+                  "users": 318,
+                  "markets": 135
+                },
+                {
+                  "address": "0x5aafc1f252d544f744d17a4e734afd6efc47ede4",
+                  "name": {
+                    "text": null,
+                    "source": null,
+                    "withheld": false
+                  },
+                  "builderFees": 14699.974318000004,
+                  "volume": 17294091.913872004,
+                  "totalFees": 21437.692950000004,
+                  "fills": 8398,
+                  "users": 460,
+                  "markets": 131
+                },
+                {
+                  "address": "0x557edb253b1d7ed5f15b248a5a3fd919fa5d3c81",
+                  "name": {
+                    "text": "INVO",
+                    "source": "code",
+                    "withheld": false
+                  },
+                  "builderFees": 14588.286671,
+                  "volume": 41680889.47984599,
+                  "totalFees": 31214.81067199999,
+                  "fills": 50225,
+                  "users": 4313,
+                  "markets": 132
+                },
+                {
+                  "address": "0x7cc0fd2b76835ab96aa4a3501a9f65e75677e781",
+                  "name": {
+                    "text": null,
+                    "source": null,
+                    "withheld": false
+                  },
+                  "builderFees": 12062.779398000002,
+                  "volume": 31626092.445329003,
+                  "totalFees": 14485.187115,
+                  "fills": 33890,
+                  "users": 3386,
+                  "markets": 98
+                }
+              ],
+              "sum": {
+                "value": 445652.70772650006,
+                "reason": null
+              },
+              "share": {
+                "value": 0.779842571231039,
+                "reason": null
+              }
+            },
+            "volume": {
+              "readAt": 1797621360000,
+              "rows": [
+                {
+                  "address": "0x74c362cd3a141769f38c48d66ee51b1938ea4bd0",
+                  "name": {
+                    "text": "HYBRIDGE",
+                    "source": "code",
+                    "withheld": false
+                  },
+                  "builderFees": 5749.57348918,
+                  "volume": 280317098.2094734,
+                  "totalFees": 26359.285271599998,
+                  "fills": 17892,
+                  "users": 14,
+                  "markets": 23
+                },
+                {
+                  "address": "0x2a2b6b093a9813fbd8cddae800c3d17d46460d17",
+                  "name": {
+                    "text": "FOMOFAMILY",
+                    "source": "code",
+                    "withheld": false
+                  },
+                  "builderFees": 68691.56492199999,
+                  "volume": 158575242.01849303,
+                  "totalFees": 115504.847685,
+                  "fills": 59861,
+                  "users": 3262,
+                  "markets": 187
+                },
+                {
+                  "address": "0x5af1b5f44207784dcb850bbb4143c5dcd1885f71",
+                  "name": {
+                    "text": "TRUSTHL",
+                    "source": "code",
+                    "withheld": false
+                  },
+                  "builderFees": 131503.740861,
+                  "volume": 131503754.83724397,
+                  "totalFees": 178519.01142299996,
+                  "fills": 33954,
+                  "users": 1802,
+                  "markets": 193
+                },
+                {
+                  "address": "0x95985ed24b5d1047cd09c380c7d9cb7d6f2c22ae",
+                  "name": {
+                    "text": null,
+                    "source": null,
+                    "withheld": false
+                  },
+                  "builderFees": 1.058583,
+                  "volume": 121023821.534147,
+                  "totalFees": 39199.186971,
+                  "fills": 50183,
+                  "users": 3283,
+                  "markets": 177
+                },
+                {
+                  "address": "0xe95a5e31904e005066614247d309e00d8ad753aa",
+                  "name": {
+                    "text": "MMCSI",
+                    "source": "code",
+                    "withheld": false
+                  },
+                  "builderFees": 73932.513034,
+                  "volume": 118157638.40772891,
+                  "totalFees": 95582.78633399999,
+                  "fills": 28217,
+                  "users": 1593,
+                  "markets": 211
+                },
+                {
+                  "address": "0xb84168cf3be63c6b8dad05ff5d755e97432ff80b",
+                  "name": {
+                    "text": "PURPS",
+                    "source": "code",
+                    "withheld": false
+                  },
+                  "builderFees": 54628.16758400001,
+                  "volume": 109197722.59572099,
+                  "totalFees": 94122.55262100002,
+                  "fills": 67988,
+                  "users": 5201,
+                  "markets": 232
+                },
+                {
+                  "address": "0xad9be64fd7a35d99a138b87cb212baefbcdcf045",
+                  "name": {
+                    "text": "RABBYWALLET",
+                    "source": "code",
+                    "withheld": false
+                  },
+                  "builderFees": 27913.68519700001,
+                  "volume": 69818623.73179603,
+                  "totalFees": 50854.574576999985,
+                  "fills": 15974,
+                  "users": 802,
+                  "markets": 169
+                },
+                {
+                  "address": "0xe966a12bf7b93838096e4519a684519ab22df618",
+                  "name": {
+                    "text": null,
+                    "source": null,
+                    "withheld": true
+                  },
+                  "builderFees": 10830.13071468,
+                  "volume": 68299874.69140504,
+                  "totalFees": 22879.799628391705,
+                  "fills": 26440,
+                  "users": 316,
+                  "markets": 167
+                },
+                {
+                  "address": "0x6d4e7f472e6a491b98cbeed327417e310ae8ce48",
+                  "name": {
+                    "text": null,
+                    "source": null,
+                    "withheld": false
+                  },
+                  "builderFees": 30711.440155499982,
+                  "volume": 65877652.685436025,
+                  "totalFees": 42865.88006587,
+                  "fills": 20603,
+                  "users": 1064,
+                  "markets": 377
+                },
+                {
+                  "address": "0xf5e3aef7366c8e5ccc5bdc62d34aed19080aeb36",
+                  "name": {
+                    "text": null,
+                    "source": null,
+                    "withheld": false
+                  },
+                  "builderFees": 9483.204802999999,
+                  "volume": 45853676.02486611,
+                  "totalFees": 11486.394605,
+                  "fills": 1030,
+                  "users": 4,
+                  "markets": 5
+                }
+              ],
+              "sum": {
+                "value": 1168625104.7363105,
+                "reason": null
+              },
+              "share": {
+                "value": 0.7338682835539947,
+                "reason": null
+              }
+            },
+            "users": {
+              "readAt": 1797621360000,
+              "rows": [
+                {
+                  "address": "0xb84168cf3be63c6b8dad05ff5d755e97432ff80b",
+                  "name": {
+                    "text": "PURPS",
+                    "source": "code",
+                    "withheld": false
+                  },
+                  "builderFees": 54628.16758400001,
+                  "volume": 109197722.59572095,
+                  "totalFees": 94122.55262100002,
+                  "fills": 67988,
+                  "users": 5201,
+                  "markets": 232
+                },
+                {
+                  "address": "0x557edb253b1d7ed5f15b248a5a3fd919fa5d3c81",
+                  "name": {
+                    "text": "INVO",
+                    "source": "code",
+                    "withheld": false
+                  },
+                  "builderFees": 14588.286671,
+                  "volume": 41680889.47984599,
+                  "totalFees": 31214.81067199999,
+                  "fills": 50225,
+                  "users": 4313,
+                  "markets": 132
+                },
+                {
+                  "address": "0x7cc0fd2b76835ab96aa4a3501a9f65e75677e781",
+                  "name": {
+                    "text": null,
+                    "source": null,
+                    "withheld": false
+                  },
+                  "builderFees": 12062.779398000002,
+                  "volume": 31626092.445329003,
+                  "totalFees": 14485.187115,
+                  "fills": 33890,
+                  "users": 3386,
+                  "markets": 98
+                },
+                {
+                  "address": "0x95985ed24b5d1047cd09c380c7d9cb7d6f2c22ae",
+                  "name": {
+                    "text": null,
+                    "source": null,
+                    "withheld": false
+                  },
+                  "builderFees": 1.058583,
+                  "volume": 121023821.53414704,
+                  "totalFees": 39199.186971,
+                  "fills": 50183,
+                  "users": 3283,
+                  "markets": 177
+                },
+                {
+                  "address": "0x2a2b6b093a9813fbd8cddae800c3d17d46460d17",
+                  "name": {
+                    "text": "FOMOFAMILY",
+                    "source": "code",
+                    "withheld": false
+                  },
+                  "builderFees": 68691.56492199999,
+                  "volume": 158575242.01849306,
+                  "totalFees": 115504.847685,
+                  "fills": 59861,
+                  "users": 3262,
+                  "markets": 187
+                },
+                {
+                  "address": "0xcd254d2a328f7f67c7c6fef930a4757516f7b601",
+                  "name": {
+                    "text": null,
+                    "source": null,
+                    "withheld": false
+                  },
+                  "builderFees": 2744.325013999999,
+                  "volume": 17305044.623236995,
+                  "totalFees": 4451.403836999999,
+                  "fills": 39552,
+                  "users": 2385,
+                  "markets": 113
+                },
+                {
+                  "address": "0x5af1b5f44207784dcb850bbb4143c5dcd1885f71",
+                  "name": {
+                    "text": "TRUSTHL",
+                    "source": "code",
+                    "withheld": false
+                  },
+                  "builderFees": 131503.740861,
+                  "volume": 131503754.837244,
+                  "totalFees": 178519.01142299996,
+                  "fills": 33954,
+                  "users": 1802,
+                  "markets": 193
+                },
+                {
+                  "address": "0xe95a5e31904e005066614247d309e00d8ad753aa",
+                  "name": {
+                    "text": "MMCSI",
+                    "source": "code",
+                    "withheld": false
+                  },
+                  "builderFees": 73932.513034,
+                  "volume": 118157638.4077289,
+                  "totalFees": 95582.78633399999,
+                  "fills": 28217,
+                  "users": 1593,
+                  "markets": 211
+                },
+                {
+                  "address": "0x6d4e7f472e6a491b98cbeed327417e310ae8ce48",
+                  "name": {
+                    "text": null,
+                    "source": null,
+                    "withheld": false
+                  },
+                  "builderFees": 30711.440155499982,
+                  "volume": 65877652.68543604,
+                  "totalFees": 42865.88006587,
+                  "fills": 20603,
+                  "users": 1064,
+                  "markets": 377
+                },
+                {
+                  "address": "0x1924b8561eef20e70ede628a296175d358be80e5",
+                  "name": {
+                    "text": "SHIFU",
+                    "source": "code",
+                    "withheld": false
+                  },
+                  "builderFees": 572.5775932,
+                  "volume": 3241083.1572227003,
+                  "totalFees": 1521.0310329784993,
+                  "fills": 4385,
+                  "users": 934,
+                  "markets": 136
+                }
+              ],
+              "sum": {
+                "value": null,
+                "reason": "BUILDER_CODES_USERS_NOT_ADDITIVE"
+              },
+              "share": {
+                "value": null,
+                "reason": "BUILDER_CODES_USERS_NOT_ADDITIVE"
+              }
+            }
+          }
+        },
+        "concentration": {
+          "status": "stale",
+          "readAt": 1797621360000,
+          "source": [
+            "hypedexer"
+          ],
+          "reasons": [
+            "BUILDER_CODES_RANKING_STALE",
+            "BUILDER_CODES_STATS_STALE"
+          ],
+          "data": {
+            "window": "30d",
+            "volume": {
+              "tiers": [
+                {
+                  "top": 1,
+                  "count": 1,
+                  "share": {
+                    "value": 0.17380970391063744,
+                    "reason": null
+                  }
+                },
+                {
+                  "top": 3,
+                  "count": 3,
+                  "share": {
+                    "value": 0.3712289647904429,
+                    "reason": null
+                  }
+                },
+                {
+                  "top": 10,
+                  "count": 10,
+                  "share": {
+                    "value": 0.7203971912553906,
+                    "reason": null
+                  }
+                },
+                {
+                  "top": 100,
+                  "count": 100,
+                  "share": {
+                    "value": 0.983521076854647,
+                    "reason": null
+                  }
+                }
+              ],
+              "others": {
+                "value": 0.01647892314535304,
+                "reason": null
+              }
+            },
+            "builderFees": {
+              "tiers": [
+                {
+                  "top": 1,
+                  "count": 1,
+                  "share": {
+                    "value": 0.21177804293602456,
+                    "reason": null
+                  }
+                },
+                {
+                  "top": 3,
+                  "count": 3,
+                  "share": {
+                    "value": 0.5093374635768219,
+                    "reason": null
+                  }
+                },
+                {
+                  "top": 10,
+                  "count": 10,
+                  "share": {
+                    "value": 0.7817098192072223,
+                    "reason": null
+                  }
+                },
+                {
+                  "top": 100,
+                  "count": 100,
+                  "share": {
+                    "value": 0.9884354272296918,
+                    "reason": null
+                  }
+                }
+              ],
+              "others": {
+                "value": 0.011564572770308201,
+                "reason": null
+              }
+            }
+          }
+        },
+        "feeSplit": {
+          "status": "stale",
+          "readAt": 1797621360000,
+          "source": [
+            "hypedexer"
+          ],
+          "reasons": [
+            "BUILDER_CODES_STATS_STALE"
+          ],
+          "data": {
+            "rows": [
+              {
+                "window": "24h",
+                "totalFees": 967497.7230947962,
+                "protocolFees": 396032.7580275462,
+                "builderShare": {
+                  "value": 0.5906628526620908,
+                  "reason": null
+                }
+              },
+              {
+                "window": "7d",
+                "totalFees": 5638209.721540825,
+                "protocolFees": 2295520.0426264256,
+                "builderShare": {
+                  "value": 0.5928636648870345,
+                  "reason": null
+                }
+              },
+              {
+                "window": "30d",
+                "totalFees": 35665966.16769081,
+                "protocolFees": 17127572.692395534,
+                "builderShare": {
+                  "value": 0.5197782498904766,
+                  "reason": null
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

@@ -199,7 +199,12 @@ export const HL_SECTIONS: NavSection[] = [
     tabs: [],
   },
   {
-    id: 'builder-codes', name: 'Builder codes', href: '/market/builders', v2Href: '/builder-codes', status: 'legacy', IconComponent: BuilderCodesIcon,
+    id: 'builder-codes', name: 'Builder codes', href: '/market/builders', v2Href: '/builder-codes', status: 'preview', IconComponent: BuilderCodesIcon,
+    v2Tabs: [
+      { label: 'Overview', href: '/builder-codes', exact: true },
+      { label: 'Builders', href: '/builder-codes/builders' },
+      { label: 'Trends', href: '/builder-codes/trends' },
+    ],
     tabs: [
       { label: 'Builders', href: '/market/builders' },
       { label: 'Intelligence', href: '/market/builders/intelligence' },
