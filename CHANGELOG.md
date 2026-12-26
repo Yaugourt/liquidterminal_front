@@ -10,6 +10,7 @@ How to use it: every pull request whose change is visible to a user adds one lin
 
 ### Added
 
+- Priority fees: the payers show a longer bar, the first payer gives its share, and the median label no longer sits on the bars.
 - Priority fees at `/priority-fees` (preview): HYPE burned by order priority over 24 hours or 7 days, the burn day by day, the addresses that paid most, the last fills that paid with their rate, the gossip auctions running now and the nodes that won them, with a Report.
 
 ### Changed
