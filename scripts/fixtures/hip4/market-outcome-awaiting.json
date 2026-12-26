@@ -9,7 +9,7 @@
  "response": {
   "status": 200,
   "headers": {
-   "etag": "W/\"hip4-market-828aecba617505fb\"",
+   "etag": "W/\"hip4-market-ea0ef418c7ebc9e5\"",
    "cache-control": "no-cache",
    "content-type": "application/json; charset=utf-8"
   },
@@ -112,7 +112,7 @@
        "id": "binaryPrice",
        "label": "Binary price"
       },
-      "text": "The market resolves to Yes if the xyz:RBLX price is above 70 at Dec 18, 9:00 PM UTC, and otherwise resolves to No. Settlement is according to the 90-second TWAP of the Hyperliquid xyz:RBLX perp trade price ending at Dec 18, 9:00 PM UTC. If xyz:RBLX is delisted before this market settles, settlement is instead according to the xyz:RBLX settlement price at delisting. metadata=category:price|subCategory:N/A|semanticRestriction:This market must refer to the price of a Hyperliquid perp.",
+      "text": "The market resolves to Yes if the xyz:RBLX price is above 70 at Dec 18, 9:00 PM UTC, and otherwise resolves to No. Settlement is according to the 90-second TWAP of the Hyperliquid xyz:RBLX perp trade price ending at Dec 18, 9:00 PM UTC. If xyz:RBLX is delisted before this market settles, settlement is instead according to the xyz:RBLX settlement price at delisting.",
       "textReason": null,
       "raw": "perp:xyz:RBLX|priceDescription:the Hyperliquid xyz:RBLX perp trade|seconds:90|threshold:70|time:20261218-2100",
       "times": [
