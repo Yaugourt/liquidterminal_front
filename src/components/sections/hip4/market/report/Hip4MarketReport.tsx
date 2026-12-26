@@ -137,8 +137,8 @@ function OpenReport({ market, page, outcomeId, sideLabel }: Hip4MarketReportProp
   const outcomeColumns: Array<FitColumn<Hip4MarketOutcome>> = [
     { id: "outcome", header: "Outcome", width: "minmax(0,1fr)", need: 120, fold: 0, cell: (row) => wrapped(outcomeName(row)) },
     ...(!priced ? [] : [{ id: "price", header: "Last price, Yes", width: track(128), need: 128, fold: 0, numeric: true, cell: (row: Hip4MarketOutcome) => price(row, 0) }]),
-    { id: "contracts", header: "Contracts", width: track(72), need: 72, fold: 1, numeric: true, cell: contractsCell },
-    { id: "share", header: "Share", width: track(48), need: 48, fold: 2, numeric: true, cell: (row) => (row.share === null ? "not read" : formatPct(row.share)) },
+    { id: "contracts", header: "Contracts", width: track(72), need: 72, fold: 2, numeric: true, cell: contractsCell },
+    { id: "share", header: "Share", width: track(48), need: 48, fold: 1, numeric: true, cell: (row) => (row.share === null ? "not read" : formatPct(row.share)) },
   ];
   const sides = chosen ? ([0, 1] as const).map((side) => ({ side, name: sideName(chosen, side) })) : [];
   const sideColumns: Array<FitColumn<(typeof sides)[number]>> = [
