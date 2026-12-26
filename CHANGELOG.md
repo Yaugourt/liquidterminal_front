@@ -19,6 +19,7 @@ How to use it: every pull request whose change is visible to a user adds one lin
 
 ### Added
 
+- Validators Flows: the pending withdrawals show a bar of their amount.
 - Validators, rebuilt as a section of its own at `/validators/overview` (still a preview, not linked from the menu; today's validator page is unchanged): how much HYPE is staked and what it pays net of commission, every validator with its share, commission, reward rate, uptime and own stake, what the 100 largest stakers delegate, undelegate and move, what is waiting to leave staking and when, how the stake is spread over every staker, and a page for each validator, as a Screen and as a Report. Histories start with the first daily reading kept and say since when.
 - Validators, on a phone: addresses and tier labels no longer run into the amounts in the Flows, Stakers and validator pages.
 - Perpetuals, the page of one market at `/perpetuals/<market>` (still a preview, not linked from the tabs yet): price, funding and open interest hour by hour, what it costs to trade it, its liquidations, the large trades and TWAP orders, the top traders of a native market and the changes seen on it, with a switch to another market and the same page as a Report.
