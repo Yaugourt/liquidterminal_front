@@ -12,6 +12,7 @@ import { HL_SECTIONS, rebuiltGroup } from "@/lib/sidebar-config";
 import { useTradersLeaderboard, type Block, type LeaderboardQuery } from "@/services/traders";
 import { BlockLine } from "../../hip3/shared/BlockLine";
 import { PhoneFold, useIsPhone } from "../../perpetuals/shared/checkup/PhoneFold";
+import { WhenVisible } from "../../perpetuals/shared/checkup/WhenVisible";
 import { StatusLine } from "../../perpetuals/shared/checkup/StatusLine";
 import { useReadState } from "../../perpetuals/shared/read";
 import { ReportWaiting } from "../../perpetuals/shared/report-parts";
@@ -21,6 +22,7 @@ import { LEADERBOARD_FAQ } from "./faq";
 import { DEFAULT_QUERY, nextQuery, STEP_PHONE, STEP_SCREEN } from "./model";
 import { LeaderboardPanel } from "./panels/LeaderboardPanel";
 import { RankingGlancePanel } from "./panels/RankingGlancePanel";
+import { ResultOriginPanel } from "./panels/ResultOriginPanel";
 import { StayingPanel } from "./panels/StayingPanel";
 import { LeaderboardReport } from "./report/LeaderboardReport";
 
@@ -56,6 +58,8 @@ function LeaderboardBody() {
   const failed = data === null && read.hasError && !read.isLoading;
   const node = (name: string, block: Block<unknown> | undefined, panel: ReactNode) => (isLine(block) ? <BlockLine name={name} block={block} onRetry={retry} /> : <PanelRow>{panel}</PanelRow>);
   const staying = data?.staying.data ?? null;
+  const ranked = data?.table.data?.rows ?? [];
+  const origin = <ResultOriginPanel accounts={ranked} window={effective.window} phone={phone} />;
   const weekMonth = staying?.pairs.find((pair) => pair.a === "week" && pair.b === "month") ?? null;
 
   return (
@@ -71,6 +75,16 @@ function LeaderboardBody() {
             <>
               {node("The ranking at a glance", data?.glance, <RankingGlancePanel read={read} />)}
               {node("The leaderboard", data?.table, <LeaderboardPanel read={read} query={effective} onQuery={onQuery} step={step} phone={phone} />)}
+              {ranked.length > 0 &&
+                (phone ? (
+                  <PhoneFold title="Where the result came from" summary="Perps or what they hold, first 5 of the table">
+                    {origin}
+                  </PhoneFold>
+                ) : (
+                  <WhenVisible height={420} margin={200}>
+                    <PanelRow>{origin}</PanelRow>
+                  </WhenVisible>
+                ))}
               {phone && !isLine(data?.staying) ? (
                 <PhoneFold title="Staying at the top" summary={staying && weekMonth ? `${countText(weekMonth.count)} of ${staying.top} in both week and month` : "The largest gains across windows"}>
                   <StayingPanel read={read} />

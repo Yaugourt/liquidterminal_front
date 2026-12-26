@@ -41,3 +41,61 @@ export const filterMarkets = (rows: ExposureMarkets["rows"], search: string) => 
 
 /** Shares under this fraction of the largest value are written but not drawn (never a bar of one pixel, never one for zero). */
 export const BAR_MIN = 0.005;
+
+/** What the price did since a position was entered, on its side: +0.03 is 3 % in its favour, before leverage and funding. */
+export interface EntryMove {
+  row: ExposurePositionRow;
+  move: number;
+}
+
+export function entryMove(row: ExposurePositionRow): number | null {
+  if (row.entryPx === null || row.entryPx <= 0) return null;
+  return (row.markPx / row.entryPx - 1) * (row.side === "long" ? 1 : -1);
+}
+
+export interface EntryLane {
+  coin: string;
+  side: "long" | "short";
+  moves: EntryMove[];
+  /** The move of the side as one position: each entry weighs by the money that went in. */
+  average: number;
+  pnl: number;
+}
+
+/** The two sides of the largest markets, the market order of the answer. A side nobody holds has no lane. */
+export function entryLanes(markets: ExposureMarkets["rows"], positions: readonly ExposurePositionRow[], count: number): EntryLane[] {
+  return markets.slice(0, count).flatMap((market) =>
+    (["long", "short"] as const).flatMap((side) => {
+      const moves = positions.flatMap((row): EntryMove[] => {
+        const move = row.coin === market.coin && row.side === side ? entryMove(row) : null;
+        return move === null ? [] : [{ row, move }];
+      });
+      if (moves.length === 0) return [];
+      const entered = moves.reduce((sum, { row }) => sum + row.size * (row.entryPx ?? 0), 0);
+      return [{ coin: market.coin, side, moves, average: moves.reduce((sum, { row, move }) => sum + move * row.size * (row.entryPx ?? 0), 0) / entered, pnl: moves.reduce((sum, { row }) => sum + (row.unrealizedPnl ?? 0), 0) }];
+    })
+  );
+}
+
+const REACHES = [0.02, 0.05, 0.1, 0.2, 0.5];
+/** The half width of the scale: the smallest step that holds 95 % of the value drawn, so one old entry does not crush the rest. */
+export function entryReach(lanes: readonly EntryLane[]): number {
+  const all = lanes.flatMap((lane) => lane.moves);
+  const total = all.reduce((sum, { row }) => sum + row.value, 0);
+  return REACHES.find((reach) => all.reduce((sum, { row, move }) => sum + (Math.abs(move) <= reach ? row.value : 0), 0) >= total * 0.95) ?? 1;
+}
+
+/** How the whole book read stands: shares in profit, the sum, and the one position that weighs most in it. */
+export function bookResult(positions: readonly ExposurePositionRow[]) {
+  const read = positions.filter((row): row is ExposurePositionRow & { unrealizedPnl: number } => row.unrealizedPnl !== null);
+  const value = read.reduce((sum, row) => sum + row.value, 0);
+  const winning = read.filter((row) => row.unrealizedPnl > 0);
+  const largest = read.reduce<(typeof read)[number] | null>((best, row) => (best === null || Math.abs(row.unrealizedPnl) > Math.abs(best.unrealizedPnl) ? row : best), null);
+  return {
+    read: read.length,
+    winning: winning.length,
+    winningShare: value > 0 ? winning.reduce((sum, row) => sum + row.value, 0) / value : null,
+    total: read.reduce((sum, row) => sum + row.unrealizedPnl, 0),
+    largest,
+  };
+}

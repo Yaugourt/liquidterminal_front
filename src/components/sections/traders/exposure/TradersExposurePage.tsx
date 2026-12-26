@@ -19,8 +19,9 @@ import { useMinWidth } from "../../perpetuals/shared/useMinWidth";
 import { useTopOnViewSwitch } from "../../perpetuals/shared/useTopOnViewSwitch";
 import { countText, pctText, stampText, usdText } from "../shared/labels";
 import { EXPOSURE_FAQ } from "./faq";
-import { NATIVE_NOTE, TOP_TRADERS_NOTE } from "./model";
+import { bookResult, NATIVE_NOTE, TOP_TRADERS_NOTE } from "./model";
 import { DistancePanel } from "./panels/DistancePanel";
+import { EntriesPanel } from "./panels/EntriesPanel";
 import { ExposureGlancePanel } from "./panels/ExposureGlancePanel";
 import { ExposureLiquidatedPanel } from "./panels/ExposureLiquidatedPanel";
 import { ExposureMarketsPanel } from "./panels/ExposureMarketsPanel";
@@ -40,7 +41,9 @@ function summaries(data: TradersExposure | null) {
   const positions = data?.positions.data ?? null;
   const markets = data?.markets.data ?? null;
   const liq = data?.liquidated.data ?? null;
+  const book = positions ? bookResult(positions.rows) : null;
   return {
+    entries: book && book.winningShare !== null ? `${pctText(book.winningShare)} of the value in profit` : "The price move since each entry",
     leverage: lev?.median != null ? `Median ${lev.median}x by position` : "Five buckets, cross and isolated",
     distance: dist ? `${countText(dist.counted)} positions within 100% of the mark` : "Up to 100% of the mark",
     positions: positions ? `${countText(positions.rows.length)} positions, ${countText(positions.wallets.length)} wallets` : "Every open position, largest first",
@@ -76,11 +79,14 @@ function ExposureBody() {
     glance: node("The exposure figures", data?.glance, <ExposureGlancePanel read={read} />),
     leverage: node("The leverage", data?.leverage, <LeveragePanel read={read} />),
     distance: node("The distances to liquidation", data?.distance, <DistancePanel read={read} />),
+    entries: <EntriesPanel read={read} />,
     positions: node("The open positions", data?.positions, <ExposurePositionsPanel read={read} />),
     markets: node("The markets", data?.markets, <ExposureMarketsPanel read={read} />),
     liquidated: node("The liquidated wallets", data?.liquidated, <ExposureLiquidatedPanel read={read} />),
   };
-  const lines = { leverage: isLine(data?.leverage), distance: isLine(data?.distance), positions: isLine(data?.positions), markets: isLine(data?.markets), liquidated: isLine(data?.liquidated) };
+  const lines = { leverage: isLine(data?.leverage), distance: isLine(data?.distance), entries: false, positions: isLine(data?.positions), markets: isLine(data?.markets), liquidated: isLine(data?.liquidated) };
+  // Drawn from the positions and the markets: without one of them their own line says it, the drawing adds nothing.
+  const entries = !lines.positions && !lines.markets;
   const folded = (key: keyof typeof lines, title: string) =>
     lines[key] ? (
       <div key={key}>{nodes[key]}</div>
@@ -122,6 +128,7 @@ function ExposureBody() {
               {isLine(data?.glance) ? nodes.glance : <PanelRow>{nodes.glance}</PanelRow>}
               {phone ? (
                 <>
+                  {entries && folded("entries", "In profit since entry")}
                   {folded("leverage", "Leverage and margin")}
                   {folded("distance", "Distance to liquidation")}
                   {folded("positions", "Open positions")}
@@ -130,6 +137,7 @@ function ExposureBody() {
                 </>
               ) : (
                 <>
+                  {entries && single("entries")}
                   {pair(["leverage", "distance"])}
                   {single("positions")}
                   {single("markets")}

@@ -7,6 +7,10 @@ export const EXPOSURE_FAQ: readonly FaqEntry[] = [
     a: "The wallets of the positioning cohort: the first 50 addresses by 24 hour volume, then the best 24 hour results, up to 80. They are top traders, not the market and not \"smart money\". The cohort is picked again at every reading, so a position can leave the page because its wallet left the lists.",
   },
   {
+    q: "What does \"in profit since entry\" compare?",
+    a: "The entry price Hyperliquid keeps for each open position with the mark price of the same reading, on the side of the position. Adding to a position moves its entry. Leverage, funding and what was already closed are not in it: a wallet can be in profit here and have lost over the week.",
+  },
+  {
     q: "Which markets are counted?",
     a: "Native perpetual markets only. The account state Hyperliquid gives carries no HIP-3 market, so no figure here includes one.",
   },

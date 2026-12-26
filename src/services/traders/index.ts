@@ -10,3 +10,6 @@ export { TRADERS_LEADERBOARD_POLL_MS, useTradersLeaderboard } from "./hooks/useT
 export { TRADERS_ACTIVITY_POLL_MS, useTradersActivity } from "./hooks/useTradersActivity";
 export { TRADERS_DISTRIBUTION_POLL_MS, useTradersDistribution } from "./hooks/useTradersDistribution";
 export { TRADERS_EXPOSURE_POLL_MS, useTradersExposure } from "./hooks/useTradersExposure";
+export { fetchPortfolios, parsePortfolio, PORTFOLIO_KEEP_MS } from "./portfolio";
+export type { AccountPortfolio, ResultOrigin } from "./portfolio";
+export { useAccountPortfolios } from "./hooks/useAccountPortfolios";

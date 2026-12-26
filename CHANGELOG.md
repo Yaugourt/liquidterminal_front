@@ -10,6 +10,9 @@ How to use it: every pull request whose change is visible to a user adds one lin
 
 ### Added
 
+- Traders Exposure: "In profit since entry", one dot for each open position of the top traders in the largest markets, by how far the price moved since they entered.
+- Traders Leaderboard: "Where the result came from" splits the result of the first five accounts between perpetuals and the rest of the account, with its path over the window.
+- Traders Activity, By weekday: each UTC day is a dot with the median of its weekday, in place of one average bar. The averages mixed each day with the day before: a Monday carried half of its Sunday.
 - Traders: the Leaderboard and the most active addresses show a bar of the measure they are ranked by, and the open positions of Exposure open on 20 rows instead of 50.
 - Traders, Overview and Distribution: on a 1024 px screen the small lines of the top panel no longer run into each other; their labels are shorter.
 - Traders, liquidated wallets: says the liquidations are not stored instead of "No liquidation in the window" when our table is empty.
