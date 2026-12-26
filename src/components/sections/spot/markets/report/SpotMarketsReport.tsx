@@ -12,12 +12,13 @@ import { useIsPhone } from "../../../perpetuals/shared/checkup/PhoneFold";
 import { createSourceList, ReportFigure, ReportWaiting } from "../../../perpetuals/shared/report-parts";
 import { track, type FitColumn } from "../../../hip3/shared/fitColumns";
 import { costCell, depthCell, spreadCell } from "../../shared/book-cells";
-import { pairText, readSpanText, shareText, volumeText } from "../../shared/labels";
+import { readSpanText, shareText, volumeText } from "../../shared/labels";
 import { noted, ReportMethod, sourceText } from "../../shared/report-parts";
 import { FitTable, LinesTable, type Line } from "../../shared/report-tables";
 import { changeValue, PairName, priceValue, volumeValue } from "../cells";
 import { bracketLabel, bridgedTotals, colouredPairs, dayTotal, oldestReadAt, otherVolume, quoteTotals, type PairSeries, type QuoteTotal } from "../model";
 import { buildSpotMarketsReport, FIGURE_PAIRS, REPORT_PAIRS, type SpotMarketsChapter } from "./model";
+import { PairLinks, TokenLink } from "../../shared/TokenLink";
 
 const share = (value: number | null) => (value === null ? <NoData reason="There is no volume to take a share of" /> : shareText(value));
 
@@ -55,7 +56,7 @@ const BRACKET_COLUMNS: ReadonlyArray<FitColumn<SpotBracketRow>> = [
 ];
 
 const QUOTE_COLUMNS: ReadonlyArray<FitColumn<QuoteTotal>> = [
-  { id: "quote", header: "Quote", width: track(76, true), need: 76, fold: 0, cell: (row) => <span className="truncate">{row.token.name}</span> },
+  { id: "quote", header: "Quote", width: track(76, true), need: 76, fold: 0, cell: (row) => <TokenLink token={row.token} className="truncate" /> },
   { id: "pairs", header: "Pairs", width: track(56), need: 56, fold: 0, numeric: true, cell: (row) => formatCount(row.pairs) },
   { id: "traded", header: "Traded", width: track(56), need: 56, fold: 1, numeric: true, cell: (row) => formatCount(row.traded) },
   { id: "volume", header: "Volume", width: track(72), need: 72, fold: 0, numeric: true, cell: (row) => volumeText(row.volume) },
@@ -87,7 +88,7 @@ export function SpotMarketsReport({ data, onRetry }: { data: SpotMarkets; onRetr
         <RankBar
           caption="The largest pairs by 24 hour volume"
           head={["Pair", "", "Volume", "Share"]}
-          rows={largest.map((row) => ({ id: row.coin, label: pairText(row), segments: [{ value: row.volume24h ?? 0, tone: "hip3" }], value: volumeText(row.volume24h ?? 0), share: share(row.share) }))}
+          rows={largest.map((row) => ({ id: row.coin, label: <PairLinks pair={row} />, segments: [{ value: row.volume24h ?? 0, tone: "hip3" }], value: volumeText(row.volume24h ?? 0), share: share(row.share) }))}
           max={Math.max(1, ...largest.map((row) => row.volume24h ?? 0))}
         />
       </ReportFigure>
@@ -103,7 +104,7 @@ export function SpotMarketsReport({ data, onRetry }: { data: SpotMarkets; onRetr
           { id: "traded", label: "Traded in 24h", value: formatCount(g.pairs.traded) },
           { id: "idle", label: "No trade in 24h", value: formatCount(g.pairs.idle) },
           { id: "volume", label: "Volume, 24h", value: volumeText(g.volume24h) },
-          ...(g.largestPair ? [{ id: "largest", label: `${pairText(g.largestPair)}, 24h`, value: volumeText(g.largestPair.volume24h) }] : []),
+          ...(g.largestPair ? [{ id: "largest", label: <><PairLinks pair={g.largestPair} />, 24h</>, value: volumeText(g.largestPair.volume24h) }] : []),
           { id: "large", label: `Pairs over ${formatUsdAxis(g.large.minVolumeUsd)}`, value: formatCount(g.large.pairs) },
           { id: "largeVolume", label: "Their volume", value: volumeText(g.large.volume24h) },
           { id: "priced", label: "Pairs with a price", value: formatCount(g.pairs.withPrice) },

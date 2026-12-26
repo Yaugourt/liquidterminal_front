@@ -3,8 +3,10 @@ import { cn } from "@/lib/utils";
 import type { SpotTokensRow } from "@/services/spot";
 import { NoData } from "../../perpetuals/shared/checkup/NoData";
 import { AddressLink, BridgeMark, Missing } from "../shared/cells";
+import { DEPLOYER_REASON, TOKEN_PRICE_REASON, TOKEN_SUPPLY_REASON, TOKEN_VOLUME_REASON } from "../shared/figure-reasons";
 import { amountText, BASIS_LABEL, capReason, dayText, LIST_NOT_AVAILABLE, priceText, shareText, volumeText } from "../shared/labels";
 import { basisOf } from "./model";
+import { TokenLink } from "../shared/TokenLink";
 
 /**
  * The cells of a token, shared by the tables, the phone cards and the Report of the Tokens tab. A reason is written once
@@ -14,9 +16,7 @@ import { basisOf } from "./model";
 export function TokenCell({ row, mark }: { row: SpotTokensRow; mark: boolean }) {
   return (
     <span className="flex min-w-0 items-center gap-1.5">
-      <span className="truncate" title={row.fullName ? `${row.name}: ${row.fullName}` : row.name}>
-        {row.name}
-      </span>
+      <TokenLink token={row} title={`${row.fullName ? `${row.name}: ${row.fullName}` : row.name}, open the page of the token`} className="truncate" />
       <span className="mono shrink-0 text-[12px] text-text-tertiary" title={`Token number ${row.index}, id ${row.tokenId}`}>
         {`#${row.index}`}
       </span>
@@ -25,26 +25,13 @@ export function TokenCell({ row, mark }: { row: SpotTokensRow; mark: boolean }) 
   );
 }
 
-const NO_CONTEXT = { short: "not read", long: "Hyperliquid's reading says nothing of this token" };
-const NO_PAIR = { short: "no pair", long: "This token is in no pair" };
-const QUOTE_ONLY = { short: "quote only", long: "This token is only the quote of its pairs: volume, price and supply are those of a base token" };
-
-const VOLUME_REASON = { no_pair: NO_PAIR, quote_only: QUOTE_ONLY, no_context: NO_CONTEXT, unpriced_quote: { short: "quote not priced", long: "The quote tokens of its pairs have no price against USDC" } } as const;
-const PRICE_REASON = {
-  no_pair: NO_PAIR,
-  quote_only: QUOTE_ONLY,
-  no_context: NO_CONTEXT,
-  no_usdc_pair: { short: "no USDC pair", long: "No pair of this token is quoted in USDC" },
-  no_mid: { short: "no price", long: "No price: the book has no best bid and ask" },
-} as const;
-const SUPPLY_REASON = { no_pair: NO_PAIR, quote_only: QUOTE_ONLY, no_context: NO_CONTEXT, placeholder_supply: { short: "no supply limit", long: "The supply is the technical maximum Hyperliquid writes when no limit is set" } } as const;
 
 /** True when the volume cell already says why this other figure is not there. */
 const saidByVolume = (row: SpotTokensRow, reason: string) => row.volumeReason === reason;
 
 export function volumeValue(row: SpotTokensRow) {
   if (row.volume24h !== null) return volumeText(row.volume24h);
-  const reason = VOLUME_REASON[row.volumeReason ?? "no_context"];
+  const reason = TOKEN_VOLUME_REASON[row.volumeReason ?? "no_context"];
   return <Missing word={reason.short} reason={reason.long} />;
 }
 
@@ -52,7 +39,7 @@ export function volumeValue(row: SpotTokensRow) {
 export function priceValue(row: SpotTokensRow) {
   if (row.price === null) {
     const code = row.priceReason ?? "no_context";
-    const reason = PRICE_REASON[code];
+    const reason = TOKEN_PRICE_REASON[code];
     // The supply basis says "no price" for a base token; the volume says the reasons it shares.
     const said = saidByVolume(row, code) || basisOf(row) === "no_price";
     return said ? <NoData reason={reason.long} /> : <Missing word={reason.short} reason={reason.long} />;
@@ -68,7 +55,7 @@ export function priceValue(row: SpotTokensRow) {
 export function supplyValue(row: SpotTokensRow) {
   if (row.supply === null) {
     const code = row.supplyReason ?? "no_context";
-    const reason = SUPPLY_REASON[code];
+    const reason = TOKEN_SUPPLY_REASON[code];
     const said = saidByVolume(row, code) || basisOf(row) === code;
     return said ? <NoData reason={reason.long} /> : <Missing word={reason.short} reason={reason.long} />;
   }
@@ -129,11 +116,6 @@ export function capOrBasis(row: SpotTokensRow, floor: number | null) {
   return words === null ? <NoData reason={NOT_BASE} /> : <span className="text-text-secondary">{words}</span>;
 }
 
-const DEPLOYER_REASON = {
-  details_unread: { short: "not read", long: "The details of this token are not read" },
-  no_details: { short: "no details", long: "Hyperliquid gives no details for this token" },
-  no_deployer: { short: "none named", long: "The details of this token name no deployer" },
-} as const;
 
 export function deployerValue(row: SpotTokensRow) {
   if (row.deployer !== null) return <AddressLink address={row.deployer} />;

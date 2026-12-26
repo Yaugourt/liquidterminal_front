@@ -33,6 +33,7 @@ export interface PairSeries {
   name: string;
   /** The place of the pair in the `series` of a point. */
   index: number;
+  pair: SpotMarketsDays["series"][number];
 }
 
 /**
@@ -40,7 +41,7 @@ export interface PairSeries {
  * is among them (it keeps the first colour, as on the Overview).
  */
 export function colouredPairs(data: SpotMarketsDays): PairSeries[] {
-  const top = data.series.slice(0, COLOURED_PAIRS).map((pair, index) => ({ coin: pair.coin, name: pairText(pair), index }));
+  const top = data.series.slice(0, COLOURED_PAIRS).map((pair, index) => ({ coin: pair.coin, name: pairText(pair), pair, index }));
   return [...top].sort((a, b) => Number(b.name === "HYPE") - Number(a.name === "HYPE"));
 }
 
@@ -55,21 +56,21 @@ export interface DayFacts {
   /** The day of the window with the most volume. */
   busiest: SpotMarketsDayPoint | null;
   /** The pair with the most volume over the window, and its share of the volume held; null without volume. */
-  lead: { name: string; share: number } | null;
+  lead: { name: string; pair: SpotMarketsDays["series"][number]; share: number } | null;
 }
 
 /** The figures of the volume by day over a window of `days` days, from the newest one back. */
 export function dayFacts(data: SpotMarketsDays, days: number): DayFacts {
   const points = data.points.slice(-days);
   const volume = sum(points, dayTotal);
-  const perPair = data.series.map((pair, index) => ({ name: pairText(pair), usd: sum(points, (point) => point.series[index] ?? 0) }));
+  const perPair = data.series.map((pair, index) => ({ name: pairText(pair), pair, usd: sum(points, (point) => point.series[index] ?? 0) }));
   const lead = perPair.reduce<(typeof perPair)[number] | null>((best, pair) => (best === null || pair.usd > best.usd ? pair : best), null);
   return {
     points,
     complete: data.pairsRead === data.pairsTotal,
     last: points[points.length - 1] ?? null,
     busiest: points.reduce<SpotMarketsDayPoint | null>((best, point) => (best === null || dayTotal(point) > dayTotal(best) ? point : best), null),
-    lead: lead && volume > 0 ? { name: lead.name, share: lead.usd / volume } : null,
+    lead: lead && volume > 0 ? { name: lead.name, pair: lead.pair, share: lead.usd / volume } : null,
   };
 }
 

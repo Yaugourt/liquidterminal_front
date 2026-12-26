@@ -18,7 +18,7 @@ export function FitTable<T>({ caption, columns, rows, rowId }: { caption: string
 
 export interface Line {
   id: string;
-  label: string;
+  label: ReactNode;
   value: ReactNode;
 }
 

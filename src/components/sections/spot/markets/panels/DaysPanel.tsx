@@ -19,6 +19,7 @@ import { Swatch } from "../../shared/marks";
 import { blockNote } from "../../shared/reasons";
 import { colouredPairs, DAY_RANGES, dayFacts, dayTotal, otherVolume, type DayRange, type PairSeries } from "../model";
 import type { SpotMarketsRead } from "../read";
+import { PairLinks } from "../../shared/TokenLink";
 
 const pick = (answer: SpotMarkets) => answer.days;
 const EXPECTED = ["hypedexer"] as const;
@@ -85,7 +86,7 @@ export function DaysPanel({ read }: { read: SpotMarketsRead }) {
         facts.busiest && (
           <Figures>
             <Figure label="Last full day" value={formatUsdFigure(dayTotal(facts.last))} sub={`${formatUtcDay(facts.last.at)}, UTC`} />
-            {facts.lead && <Figure label="Largest pair" size="sm" word value={facts.lead.name} sub={`${shareText(facts.lead.share)} ${whose}, ${window}`} />}
+            {facts.lead && <Figure label="Largest pair" size="sm" word value={<PairLinks pair={facts.lead.pair} />} sub={`${shareText(facts.lead.share)} ${whose}, ${window}`} />}
             <Figure label="Busiest day" size="sm" value={formatUsdFigure(dayTotal(facts.busiest))} sub={`${formatUtcDay(facts.busiest.at)}, UTC`} />
             {!facts.complete && <Figure label="Pairs held" size="sm" value={`${formatCount(data.pairsRead)} of ${formatCount(data.pairsTotal)}`} sub="days are of those" />}
           </Figures>
@@ -95,7 +96,7 @@ export function DaysPanel({ read }: { read: SpotMarketsRead }) {
         data && (
           <Legend>
             {coloured.map((pair, index) => (
-              <Swatch key={pair.coin} className={SWATCHES[index]} label={pair.name} />
+              <Swatch key={pair.coin} className={SWATCHES[index]} label={<PairLinks pair={pair.pair} />} />
             ))}
             <Swatch className="bg-series-5" label="All other pairs" />
             <span>{`Colours: the ${formatCount(coloured.length)} largest pairs of the last ${formatCount(data.points.length)} days`}</span>
