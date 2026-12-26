@@ -10,6 +10,7 @@ How to use it: every pull request whose change is visible to a user adds one lin
 
 ### Added
 
+- Builder codes: the tables of builders, names and weeks show a bar of their measure, and a count of active builders that never changes is a sentence instead of a chart of equal bars.
 - Builder codes, Overview and the page of one builder: on a 1024 px screen the small lines of the top panel no longer run into each other; their labels are shorter.
 - Builder codes at `/builder-codes` (preview): builder fees, volume and users over 1 hour to 30 days, the top builders, the fee split and concentration, a Builders tab ranking every builder, and a page for each builder with its markets and largest users, with a Report on the Overview. Codes that belong to other trading tools show their address only.
 - Builder codes, Trends tab at `/builder-codes/trends`: builder fees by day for the largest builders, builder-user pairs, active builders, the concentration of each day and the last 13 weeks, with the days that were not read shown as hatched gaps, and the recent 24 hour, 7 day and 30 day fees apart.

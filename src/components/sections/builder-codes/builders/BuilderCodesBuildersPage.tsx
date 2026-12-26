@@ -6,6 +6,7 @@ import { DataTable, type DataTableColumn } from "@/components/socle/DataTable";
 import { Figure, Figures } from "@/components/socle/Figure";
 import { Legend } from "@/components/socle/Legend";
 import { Panel } from "@/components/socle/Panel";
+import { BarCell } from "@/components/socle/RankBar";
 import { PanelSegment } from "@/components/socle/PanelSegment";
 import { TipFigure, TipLine, TipTitle } from "@/components/socle/RowTip";
 import { useMeasuredWidth } from "@/components/socle/charts/useMeasuredWidth";
@@ -64,10 +65,13 @@ function RankingPanel({ read, window, sort, onWindow, onSort }: { read: Builders
   const [boxRef, boxWidth] = useMeasuredWidth<HTMLDivElement>();
   const words = SORTS.find((entry) => entry.value === sort)?.words ?? sort;
 
+  const longest = useMemo(() => Math.max(1, ...rows.map((row) => row[sort] ?? 0)), [rows, sort]);
+
   const columns = useMemo(() => {
     const list: FitColumn<BuilderCodesRankedRow>[] = [
       { id: "rank", header: "#", width: track(32), need: 32, fold: 0, numeric: true, cell: (row) => String(row.rank) },
-      { id: "builder", header: "Builder", width: track(260, true), need: 260, fold: 0, cell: (row) => <BuilderCell row={row} /> },
+      { id: "builder", header: "Builder", width: track(260), need: 260, fold: 0, cell: (row) => <BuilderCell row={row} /> },
+      { id: "bar", header: "", width: track(80, true), need: 80, fold: 9, captureHide: true, cell: (row) => <BarCell segments={[{ value: row[sort] ?? 0, tone: "hip3" }]} max={longest} /> },
       { id: "fees", header: "Builder fees", width: track(96), need: 96, fold: 0, numeric: true, cell: (row) => usdText(row.builderFees) },
       { id: "feeShare", header: "Share of fees", width: track(88), need: 88, fold: 2, numeric: true, cell: (row) => share(row.shareOfFees) },
       { id: "volume", header: "Volume, buyer side", width: track(120), need: 120, fold: 0, numeric: true, cell: (row) => usdText(row.volume) },
@@ -76,7 +80,7 @@ function RankingPanel({ read, window, sort, onWindow, onSort }: { read: Builders
       { id: "total", header: "Total fees", width: track(88), need: 88, fold: 4, numeric: true, cell: (row) => usdText(row.totalFees) },
     ];
     return fitColumns(list, phone ? 0 : boxWidth);
-  }, [phone, boxWidth]);
+  }, [sort, longest, phone, boxWidth]);
 
   const tip = (row: BuilderCodesRankedRow) => (
     <>
@@ -163,7 +167,8 @@ function NamesPanel({ read }: { read: BuildersRead }) {
   const rows = useMemo(() => read.data?.ranking.data?.rows ?? [], [read.data]);
   const lines = useMemo(() => nameLines(names, rows), [names, rows]);
   const columns: DataTableColumn<NameLine>[] = [
-    { id: "label", header: "Name from", width: "minmax(0,1fr)", cell: (row) => row.label },
+    { id: "label", header: "Name from", width: "auto", cell: (row) => row.label },
+    { id: "bar", header: "", width: "minmax(48px,1fr)", captureHide: true, cell: (row) => (row.volume === null ? <span aria-hidden /> : <BarCell segments={[{ value: row.volume, tone: "hip3" }]} max={1} />) },
     { id: "count", header: "Builders", width: "minmax(72px,auto)", numeric: true, cell: (row) => fullCountText(row.count) },
     { id: "volume", header: "Share of volume", width: "minmax(112px,auto)", numeric: true, cell: (row) => (row.volume === null ? <NoData reason={reasonText("BUILDER_CODES_READS_APART")} /> : pctText(row.volume)) },
   ];
