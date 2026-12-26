@@ -133,3 +133,35 @@ export function newestReadAt(data: PriorityFeesOverview): number | null {
   const times = blocksOf(data).map((b) => b.readAt).filter((t): t is number => t !== null);
   return times.length ? Math.max(...times) : null;
 }
+
+/** Full days compared with the moves of BTC: enough for thirds of 30, short enough that the growth of the mechanism does not lead. */
+export const MOVE_DAYS = 90;
+/** The latest of them, drawn apart: were the busy days only the recent ones? */
+export const MOVE_RECENT = 30;
+export type MoveDay = PfDay & { btcRange: number };
+
+export interface BurnAndMoves {
+  /** Oldest first. */
+  days: MoveDay[];
+  /** Median burn of the third of the days where BTC moved least, and most, with the range that bounds each. */
+  calm: { hype: number; upTo: number };
+  wild: { hype: number; from: number };
+  rho: number | null;
+}
+
+/** The burn of each full day against the range of BTC that day. Null under 15 days: a third would be a handful. */
+export function burnAndMoves(all: readonly PfDay[]): BurnAndMoves | null {
+  const days = all.filter((day): day is MoveDay => !day.partial && day.hype > 0 && day.btcRange !== null && day.btcRange > 0).slice(-MOVE_DAYS);
+  if (days.length < 15) return null;
+  const byMove = [...days].sort((a, b) => a.btcRange - b.btcRange);
+  const third = Math.floor(days.length / 3);
+  const calm = byMove.slice(0, third);
+  const wild = byMove.slice(-third);
+  const median = (list: readonly MoveDay[]) => quantile(list.map((day) => day.hype), 0.5) ?? 0;
+  return {
+    days,
+    calm: { hype: median(calm), upTo: calm[third - 1].btcRange },
+    wild: { hype: median(wild), from: wild[0].btcRange },
+    rho: spearman(days.map((day) => day.hype), days.map((day) => day.btcRange)),
+  };
+}

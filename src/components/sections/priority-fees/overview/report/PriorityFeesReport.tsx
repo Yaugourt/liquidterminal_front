@@ -8,7 +8,8 @@ import { SOURCES } from "@/components/socle/sources";
 import { formatUtcClock, formatUtcDay } from "@/lib/formatters/dateFormatting";
 import type { PriorityFeesOverview } from "@/services/priority-fees";
 import { createSourceList, ReportFigure, ReportWaiting } from "../../../perpetuals/shared/report-parts";
-import { countText, dailyMedian, hypeText, newestReadAt, payerSplit, shareText, spearman, usdText } from "../model";
+import { MovesChart } from "../panels/MovesChart";
+import { burnAndMoves, countText, dailyMedian, hypeText, MOVE_RECENT, newestReadAt, payerSplit, shareText, usdText } from "../model";
 import { spanWords } from "../panels/GlancePanel";
 
 const at = (ms: number | null) => (ms === null ? "" : `, read ${formatUtcDay(ms)} ${formatUtcClock(ms)} UTC`);
@@ -86,14 +87,17 @@ export function PriorityFeesReport({ data, onRetry }: { data: PriorityFeesOvervi
         </ReportFigure>
       ),
     });
-    const pairs = full.filter((d) => d.btcRange !== null);
-    const rho = spearman(
-      pairs.map((d) => d.hype),
-      pairs.map((d) => d.btcRange as number)
-    );
-    if (rho !== null) {
+    const moves = burnAndMoves(daily.days);
+    const rho = moves?.rho ?? null;
+    if (moves && rho !== null) {
       const m = sources.cite("candles", `${SOURCES.hyperliquid.label}, daily candles of the BTC perpetual and of HYPE spot${at(data.daily.readAt)}.`);
-      chapters.push({ id: "btc", subject: "Finding", title: `${rho >= 0.3 ? "The burn moves with" : rho <= -0.3 ? "The burn moves against" : "The burn barely follows"} the BTC range (Spearman ${rho.toFixed(2)})`, text: `On the ${countText(pairs.length)} days with both figures, the rank correlation between the HYPE burned and the daily range of BTC is ${rho.toFixed(2)}. It is a relation over the days read, not a cause. Sources ${n} and ${m}.` });
+      chapters.push({ id: "btc", subject: "Finding", title: `${rho >= 0.3 ? "The burn moves with" : rho <= -0.3 ? "The burn moves against" : "The burn barely follows"} the BTC range (Spearman ${rho.toFixed(2)})`, text: `Over the ${countText(moves.days.length)} latest full days, the third where BTC moved least burned a median of ${hypeText(moves.calm.hype)} HYPE a day; the third where it moved most, ${hypeText(moves.wild.hype)}. The two move together over the days read: it is not a cause. Sources ${n} and ${m}.`,
+        figure: (
+          <ReportFigure label="Figure 3" caption={`HYPE burned and range of BTC, the ${countText(moves.days.length)} latest full days`} note={`One dot per UTC day, the latest ${MOVE_RECENT} in blue. Range: high minus low, over the open. Both scales grow by ratio.`}>
+            <MovesChart moves={moves} height={320} />
+          </ReportFigure>
+        ),
+      });
     }
   }
   if (gossip) {
