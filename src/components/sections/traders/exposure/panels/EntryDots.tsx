@@ -21,7 +21,7 @@ export function useEntryLanes(markets: ExposureMarkets | null, positions: Exposu
     if (!markets || !positions) return null;
     const lanes = entryLanes(markets.rows, positions.rows, count);
     const reach = entryReach(lanes);
-    return { lanes, reach, markets: Math.min(count, markets.rows.length), past: lanes.reduce((sum, lane) => sum + lane.moves.filter(({ move }) => Math.abs(move) > reach).length, 0) };
+    return { lanes, reach, markets: Math.min(count, markets.rows.length), averagePast: lanes.some((lane) => lane.moves.length > 1 && Math.abs(lane.average) > reach), past: lanes.reduce((sum, lane) => sum + lane.moves.filter(({ move }) => Math.abs(move) > reach).length, 0) };
   }, [markets, positions, count]);
 }
 export type EntryDrawing = NonNullable<ReturnType<typeof useEntryLanes>>;

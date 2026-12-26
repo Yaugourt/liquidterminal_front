@@ -6,7 +6,7 @@ import { Legend } from "@/components/socle/Legend";
 import { Panel } from "@/components/socle/Panel";
 import type { ExposurePositions, TradersExposure } from "@/services/traders";
 import { useBlockPanel } from "../../../perpetuals/shared/useBlockPanel";
-import { DotKey, TickKey } from "../../shared/DotRows";
+import { ArrowKey, DotKey, TickKey } from "../../shared/DotRows";
 import { countText, pctText, signedUsdText } from "../../shared/labels";
 import { bookResult } from "../model";
 import type { ExposureRead } from "../read";
@@ -28,6 +28,7 @@ export function EntriesPanel({ read }: { read: ExposureRead }) {
   const book = useMemo(() => (positions ? bookResult(positions.rows) : null), [positions]);
   if (!positions || !drawing || !book) return null;
   const largest = book.largest;
+  const edge = pctText(drawing.reach).replace(".0%", "%");
 
   return (
     <Panel
@@ -47,7 +48,8 @@ export function EntriesPanel({ read }: { read: ExposureRead }) {
           <DotKey tone="up">Long</DotKey>
           <DotKey tone="down">Short</DotKey>
           <TickKey>Average of the side, by money entered</TickKey>
-          {drawing.past > 0 && <DotKey tone="quiet" open>{`${countText(drawing.past)} ${drawing.past === 1 ? "position" : "positions"} past ${pctText(drawing.reach).replace(".0%", "%")}, held at the edge`}</DotKey>}
+          {drawing.averagePast && <ArrowKey>{`Average past ${edge}`}</ArrowKey>}
+          {drawing.past > 0 && <DotKey tone="quiet" open>{`${countText(drawing.past)} ${drawing.past === 1 ? "position" : "positions"} past ${edge}, held at the edge`}</DotKey>}
         </Legend>
       }
       emptyLabel="No position is open"

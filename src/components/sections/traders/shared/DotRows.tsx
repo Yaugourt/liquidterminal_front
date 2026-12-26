@@ -253,3 +253,15 @@ export function TickKey({ children }: { children: ReactNode }) {
     </span>
   );
 }
+
+/** The key of a summary past the scale. */
+export function ArrowKey({ children }: { children: ReactNode }) {
+  return (
+    <span className="flex max-w-full items-center gap-1.5">
+      <svg aria-hidden width={7} height={10} className="shrink-0">
+        <path d="M0,5l7,-5v10z" className="fill-text-primary" />
+      </svg>
+      {children}
+    </span>
+  );
+}
