@@ -9,3 +9,4 @@ export { SPOT_OVERVIEW_POLL_MS, useSpotOverview } from "./hooks/useSpotOverview"
 export { SPOT_TOKENS_POLL_MS, useSpotTokens } from "./hooks/useSpotTokens";
 export { SPOT_CANDLES_FIRST_MS, SPOT_CANDLES_POLL_MS, useSpotCandles } from "./hooks/useSpotCandles";
 export { SPOT_TOKEN_POLL_MS, useSpotToken } from "./hooks/useSpotToken";
+export { useSpotHolders, type SpotHoldersRead } from "./hooks/useSpotHolders";
