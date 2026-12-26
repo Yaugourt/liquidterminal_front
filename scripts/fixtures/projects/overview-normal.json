@@ -1,0 +1,435 @@
+{
+ "scenario": "The production read of 2026-12-07 12:28 UTC: the directory table, its categories, the approved public goods and the proxy copy of the third-party index.",
+ "request": {
+  "method": "GET",
+  "path": "/projects/overview",
+  "headers": {}
+ },
+ "clockMs": 1796646493000,
+ "response": {
+  "status": 200,
+  "headers": {
+   "etag": "W/\"projects-overview-7f7b6b06367f8234\"",
+   "cache-control": "no-cache",
+   "content-type": "application/json; charset=utf-8"
+  },
+  "body": {
+   "success": true,
+   "data": {
+    "asOf": {
+     "directoryAt": 1796646493000,
+     "indexAt": 1796646503000
+    },
+    "glance": {
+     "status": "ok",
+     "readAt": 1796646493000,
+     "source": [
+      "liquidterminal"
+     ],
+     "reasons": [],
+     "data": {
+      "listed": 462,
+      "addedLast30d": 0,
+      "lastBatch": {
+       "day": "2026-11-01",
+       "added": 119
+      },
+      "categories": 26,
+      "linkedToIndex": 71,
+      "sitesListed": 396,
+      "sitesChecked": null,
+      "lastWriteAt": 1793562347561,
+      "publicGoodsApproved": 0
+     }
+    },
+    "byCategory": {
+     "status": "ok",
+     "readAt": 1796646493000,
+     "source": [
+      "liquidterminal"
+     ],
+     "reasons": [],
+     "data": {
+      "rows": [
+       {
+        "label": "DeFi",
+        "ids": [
+         3
+        ],
+        "projects": 136
+       },
+       {
+        "label": "Infrastructure",
+        "ids": [
+         6
+        ],
+        "projects": 44
+       },
+       {
+        "label": "Tools",
+        "ids": [
+         12
+        ],
+        "projects": 42
+       },
+       {
+        "label": "Mobile Apps",
+        "ids": [
+         19
+        ],
+        "projects": 36
+       },
+       {
+        "label": "Data Analytics",
+        "ids": [
+         17
+        ],
+        "projects": 29
+       },
+       {
+        "label": "Institutions",
+        "ids": [
+         28
+        ],
+        "projects": 28
+       },
+       {
+        "label": "AI",
+        "ids": [
+         15
+        ],
+        "projects": 26
+       },
+       {
+        "label": "Community",
+        "ids": [
+         4
+        ],
+        "projects": 25
+       },
+       {
+        "label": "Meme",
+        "ids": [
+         2
+        ],
+        "projects": 19
+       },
+       {
+        "label": "Bridge",
+        "ids": [
+         5
+        ],
+        "projects": 16
+       },
+       {
+        "label": "NFT",
+        "ids": [
+         18
+        ],
+        "projects": 12
+       },
+       {
+        "label": "Gaming",
+        "ids": [
+         16
+        ],
+        "projects": 9
+       },
+       {
+        "label": "Data",
+        "ids": [
+         8
+        ],
+        "projects": 5
+       },
+       {
+        "label": "Fund",
+        "ids": [
+         9
+        ],
+        "projects": 5
+       },
+       {
+        "label": "SocialFi",
+        "ids": [
+         10,
+         11
+        ],
+        "projects": 5
+       },
+       {
+        "label": "GambleFi",
+        "ids": [
+         24
+        ],
+        "projects": 4
+       },
+       {
+        "label": "HIP-4",
+        "ids": [
+         22
+        ],
+        "projects": 4
+       },
+       {
+        "label": "Builder Codes",
+        "ids": [
+         27
+        ],
+        "projects": 3
+       },
+       {
+        "label": "Content Creation",
+        "ids": [
+         23
+        ],
+        "projects": 3
+       },
+       {
+        "label": "Prediction Markets",
+        "ids": [
+         25
+        ],
+        "projects": 3
+       },
+       {
+        "label": "HIP-3",
+        "ids": [
+         26
+        ],
+        "projects": 2
+       },
+       {
+        "label": "Launchpad",
+        "ids": [
+         20
+        ],
+        "projects": 2
+       },
+       {
+        "label": "RWA",
+        "ids": [
+         29
+        ],
+        "projects": 2
+       },
+       {
+        "label": "News",
+        "ids": [
+         7
+        ],
+        "projects": 1
+       },
+       {
+        "label": "Oracle",
+        "ids": [
+         14
+        ],
+        "projects": 1
+       },
+       {
+        "label": "Wallet",
+        "ids": [
+         13
+        ],
+        "projects": 1
+       }
+      ],
+      "uncategorized": 1
+     }
+    },
+    "batches": {
+     "status": "ok",
+     "readAt": 1796646493000,
+     "source": [
+      "liquidterminal"
+     ],
+     "reasons": [],
+     "data": {
+      "rows": [
+       {
+        "day": "2026-11-01",
+        "added": 119
+       },
+       {
+        "day": "2026-07-18",
+        "added": 135
+       },
+       {
+        "day": "2025-11-03",
+        "added": 1
+       },
+       {
+        "day": "2025-10-01",
+        "added": 71
+       },
+       {
+        "day": "2025-09-04",
+        "added": 1
+       },
+       {
+        "day": "2025-09-02",
+        "added": 2
+       },
+       {
+        "day": "2025-08-19",
+        "added": 1
+       },
+       {
+        "day": "2025-08-14",
+        "added": 132
+       }
+      ],
+      "days": 8
+     }
+    },
+    "byValue": {
+     "status": "ok",
+     "readAt": 1796646503000,
+     "source": [],
+     "reasons": [],
+     "data": {
+      "origin": "third-party-index",
+      "rows": [
+       {
+        "projectId": 27,
+        "title": "Kinetiq",
+        "logo": "projects/logos/Kinetiq.jpg",
+        "categories": [
+         "DeFi"
+        ],
+        "hlTvl": 653649831.0162048,
+        "products": null,
+        "change7d": -0.08607558522218252,
+        "change7dGap": null,
+        "fees24h": 35074.02
+       },
+       {
+        "projectId": 18,
+        "title": "HyperLend",
+        "logo": "projects/logos/hyperlend.jpg",
+        "categories": [
+         "DeFi"
+        ],
+        "hlTvl": 231366460.95402116,
+        "products": null,
+        "change7d": -0.08282844931514557,
+        "change7dGap": null,
+        "fees24h": 9339.1
+       },
+       {
+        "projectId": 79,
+        "title": "Valantis",
+        "logo": "projects/logos/valantis.jpg",
+        "categories": [
+         "DeFi"
+        ],
+        "hlTvl": 141162168.07051438,
+        "products": null,
+        "change7d": -0.1197839997888997,
+        "change7dGap": null,
+        "fees24h": 8369.67
+       },
+       {
+        "projectId": 195,
+        "title": "Project X",
+        "logo": "projects/logos/projectx.jpg",
+        "categories": [
+         "DeFi"
+        ],
+        "hlTvl": 30819001.72470262,
+        "products": null,
+        "change7d": -0.08487563952097986,
+        "change7dGap": null,
+        "fees24h": 67755
+       },
+       {
+        "projectId": 64,
+        "title": "Hyperbeat",
+        "logo": "projects/logos/hyperbeat.jpg",
+        "categories": [
+         "DeFi"
+        ],
+        "hlTvl": 28018688.38547735,
+        "products": null,
+        "change7d": null,
+        "change7dGap": "not_reported",
+        "fees24h": 3142.37
+       },
+       {
+        "projectId": 182,
+        "title": "Liminal",
+        "logo": "projects/logos/liminal.jpg",
+        "categories": [
+         "DeFi"
+        ],
+        "hlTvl": 21734209.99430889,
+        "products": null,
+        "change7d": -0.03342549211948367,
+        "change7dGap": null,
+        "fees24h": null
+       },
+       {
+        "projectId": 206,
+        "title": "Upshift",
+        "logo": "projects/logos/upshift.jpg",
+        "categories": [
+         "DeFi"
+        ],
+        "hlTvl": 16134275.593772402,
+        "products": null,
+        "change7d": null,
+        "change7dGap": "not_reported",
+        "fees24h": 233
+       },
+       {
+        "projectId": 53,
+        "title": "HyperSwap",
+        "logo": "projects/logos/hyperSwap.jpg",
+        "categories": [
+         "DeFi"
+        ],
+        "hlTvl": 11598438.779931312,
+        "products": null,
+        "change7d": -0.14075854757659498,
+        "change7dGap": null,
+        "fees24h": 5257.82
+       },
+       {
+        "projectId": 129,
+        "title": "D2 Finance",
+        "logo": "projects/logos/d2finance.jpg",
+        "categories": [
+         "DeFi"
+        ],
+        "hlTvl": 9625877.861432103,
+        "products": null,
+        "change7d": null,
+        "change7dGap": "not_reported",
+        "fees24h": null
+       },
+       {
+        "projectId": 123,
+        "title": "loopedHYPE",
+        "logo": "projects/logos/loopedhype.jpg",
+        "categories": [
+         "DeFi"
+        ],
+        "hlTvl": 5109018.191651744,
+        "products": null,
+        "change7d": -0.11296908875451056,
+        "change7dGap": null,
+        "fees24h": 33.82
+       }
+      ],
+      "linked": 71,
+      "withTvl": 26,
+      "underFloor": 2,
+      "withFees": 23,
+      "floorUsd": 1000
+     }
+    }
+   }
+  }
+ }
+}

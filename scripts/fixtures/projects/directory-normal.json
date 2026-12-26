@@ -1,0 +1,1619 @@
+{
+ "scenario": "The production read of 2026-12-07 12:28 UTC, no filter: first page of 50 by name.",
+ "request": {
+  "method": "GET",
+  "path": "/projects/directory",
+  "headers": {}
+ },
+ "clockMs": 1796646493000,
+ "response": {
+  "status": 200,
+  "headers": {
+   "etag": "W/\"projects-directory-a71761d4b89632e2\"",
+   "cache-control": "no-cache",
+   "content-type": "application/json; charset=utf-8"
+  },
+  "body": {
+   "success": true,
+   "data": {
+    "asOf": {
+     "directoryAt": 1796646493000,
+     "indexAt": 1796646503000
+    },
+    "list": {
+     "status": "ok",
+     "readAt": 1796646493000,
+     "source": [
+      "liquidterminal"
+     ],
+     "reasons": [],
+     "data": {
+      "rows": [
+       {
+        "id": 214,
+        "slug": "0xarchive",
+        "title": "0xArchive",
+        "logo": "projects/logos/0xarchive-b9721f90.png",
+        "categories": [
+         "Infrastructure"
+        ],
+        "website": {
+         "url": "https://www.0xarchive.io/",
+         "host": "0xarchive.io",
+         "secure": null
+        },
+        "links": {
+         "x": "https://x.com/0xArchiveIO",
+         "discord": null,
+         "telegram": "https://t.me/archivedotio"
+        },
+        "ticker": null,
+        "addedDay": "2026-07-18",
+        "addedSameDay": 135,
+        "index": {
+         "state": "not_linked",
+         "hlTvl": null,
+         "change7d": null,
+         "change7dGap": null,
+         "fees24h": null,
+         "products": null
+        }
+       },
+       {
+        "id": 349,
+        "slug": "21shares",
+        "title": "21Shares",
+        "logo": "projects/logos/21shares-1793562244298-c2ca1e8c.jpeg",
+        "categories": [
+         "Institutions"
+        ],
+        "website": {
+         "url": "https://www.21shares.com/",
+         "host": "21shares.com",
+         "secure": null
+        },
+        "links": {
+         "x": "https://x.com/21shares",
+         "discord": null,
+         "telegram": null
+        },
+        "ticker": null,
+        "addedDay": "2026-11-01",
+        "addedSameDay": 119,
+        "index": {
+         "state": "not_linked",
+         "hlTvl": null,
+         "change7d": null,
+         "change7dGap": null,
+         "fees24h": null,
+         "products": null
+        }
+       },
+       {
+        "id": 2,
+        "slug": "abracadabra",
+        "title": "Abracadabra",
+        "logo": "projects/logos/Abracadabra.png",
+        "categories": [
+         "DeFi"
+        ],
+        "website": {
+         "url": "https://abracadabra.money/",
+         "host": "abracadabra.money",
+         "secure": null
+        },
+        "links": {
+         "x": "https://x.com/mim_spell",
+         "discord": "https://discord.com/invite/mim",
+         "telegram": null
+        },
+        "ticker": null,
+        "addedDay": "2025-08-14",
+        "addedSameDay": 132,
+        "index": {
+         "state": "not_reported",
+         "hlTvl": null,
+         "change7d": null,
+         "change7dGap": null,
+         "fees24h": null,
+         "products": null
+        }
+       },
+       {
+        "id": 82,
+        "slug": "across",
+        "title": "Across",
+        "logo": "projects/logos/acrossprotocol.jpg",
+        "categories": [
+         "Bridge"
+        ],
+        "website": {
+         "url": "https://across.to/",
+         "host": "across.to",
+         "secure": null
+        },
+        "links": {
+         "x": "https://x.com/AcrossProtocol",
+         "discord": "https://discord.com/invite/sKSkhTtu8s",
+         "telegram": null
+        },
+        "ticker": "ACX",
+        "addedDay": "2025-08-14",
+        "addedSameDay": 132,
+        "index": {
+         "state": "not_reported",
+         "hlTvl": null,
+         "change7d": null,
+         "change7dGap": null,
+         "fees24h": 1872,
+         "products": null
+        }
+       },
+       {
+        "id": 215,
+        "slug": "across-protocol",
+        "title": "Across Protocol",
+        "logo": "projects/logos/across-protocol-eed414c4.avif",
+        "categories": [
+         "Bridge"
+        ],
+        "website": null,
+        "links": {
+         "x": "https://x.com/AcrossProtocol/",
+         "discord": null,
+         "telegram": null
+        },
+        "ticker": null,
+        "addedDay": "2026-07-18",
+        "addedSameDay": 135,
+        "index": {
+         "state": "not_linked",
+         "hlTvl": null,
+         "change7d": null,
+         "change7dGap": null,
+         "fees24h": null,
+         "products": null
+        }
+       },
+       {
+        "id": 350,
+        "slug": "alchemy",
+        "title": "Alchemy",
+        "logo": "projects/logos/alchemy-1793562245112-75233c98.jpeg",
+        "categories": [
+         "Infrastructure"
+        ],
+        "website": {
+         "url": "https://www.alchemy.com/hyperevm",
+         "host": "alchemy.com",
+         "secure": null
+        },
+        "links": {
+         "x": "https://x.com/alchemy",
+         "discord": null,
+         "telegram": null
+        },
+        "ticker": null,
+        "addedDay": "2026-11-01",
+        "addedSameDay": 119,
+        "index": {
+         "state": "not_linked",
+         "hlTvl": null,
+         "change7d": null,
+         "change7dGap": null,
+         "fees24h": null,
+         "products": null
+        }
+       },
+       {
+        "id": 141,
+        "slug": "allium",
+        "title": "Allium",
+        "logo": "projects/logos/allium.png",
+        "categories": [
+         "Infrastructure"
+        ],
+        "website": {
+         "url": "https://www.allium.so/",
+         "host": "allium.so",
+         "secure": null
+        },
+        "links": {
+         "x": "https://x.com/AlliumLabs",
+         "discord": null,
+         "telegram": null
+        },
+        "ticker": null,
+        "addedDay": "2025-10-01",
+        "addedSameDay": 71,
+        "index": {
+         "state": "not_linked",
+         "hlTvl": null,
+         "change7d": null,
+         "change7dGap": null,
+         "fees24h": null,
+         "products": null
+        }
+       },
+       {
+        "id": 351,
+        "slug": "alphanet",
+        "title": "AlphaNet",
+        "logo": "projects/logos/alphanet-1793562245660-4fc13e61.jpeg",
+        "categories": [
+         "AI"
+        ],
+        "website": {
+         "url": "https://alphanet.global/",
+         "host": "alphanet.global",
+         "secure": null
+        },
+        "links": {
+         "x": "https://x.com/alphanet_ai",
+         "discord": null,
+         "telegram": null
+        },
+        "ticker": null,
+        "addedDay": "2026-11-01",
+        "addedSameDay": 119,
+        "index": {
+         "state": "not_linked",
+         "hlTvl": null,
+         "change7d": null,
+         "change7dGap": null,
+         "fees24h": null,
+         "products": null
+        }
+       },
+       {
+        "id": 98,
+        "slug": "alright-buddy",
+        "title": "Alright buddy",
+        "logo": "projects/logos/alrightbuddy.jpg",
+        "categories": [
+         "Meme"
+        ],
+        "website": {
+         "url": "https://linktr.ee/alrightbuddy",
+         "host": "linktr.ee",
+         "secure": null
+        },
+        "links": {
+         "x": "https://x.com/alrightbuddyHL",
+         "discord": "https://discord.com/invite/alrightbuddy",
+         "telegram": null
+        },
+        "ticker": "BUDDY",
+        "addedDay": "2025-08-14",
+        "addedSameDay": 132,
+        "index": {
+         "state": "not_linked",
+         "hlTvl": null,
+         "change7d": null,
+         "change7dGap": null,
+         "fees24h": null,
+         "products": null
+        }
+       },
+       {
+        "id": 86,
+        "slug": "altitude",
+        "title": "Altitude",
+        "logo": "projects/logos/altitude.jpg",
+        "categories": [
+         "Tools"
+        ],
+        "website": {
+         "url": "https://www.valtitude.xyz/",
+         "host": "valtitude.xyz",
+         "secure": null
+        },
+        "links": {
+         "x": "https://x.com/valtitudexyz",
+         "discord": null,
+         "telegram": null
+        },
+        "ticker": null,
+        "addedDay": "2025-08-14",
+        "addedSameDay": 132,
+        "index": {
+         "state": "not_reported",
+         "hlTvl": null,
+         "change7d": null,
+         "change7dGap": null,
+         "fees24h": null,
+         "products": null
+        }
+       },
+       {
+        "id": 216,
+        "slug": "altura",
+        "title": "Altura",
+        "logo": "projects/logos/altura-e3aa374a.jpg",
+        "categories": [
+         "DeFi"
+        ],
+        "website": null,
+        "links": {
+         "x": "https://x.com/alturax",
+         "discord": null,
+         "telegram": null
+        },
+        "ticker": null,
+        "addedDay": "2026-07-18",
+        "addedSameDay": 135,
+        "index": {
+         "state": "not_linked",
+         "hlTvl": null,
+         "change7d": null,
+         "change7dGap": null,
+         "fees24h": null,
+         "products": null
+        }
+       },
+       {
+        "id": 352,
+        "slug": "anchorage-digital",
+        "title": "Anchorage Digital",
+        "logo": "projects/logos/anchorage-digital-1793562246072-b77d19fa.png",
+        "categories": [
+         "Institutions"
+        ],
+        "website": {
+         "url": "https://www.anchorage.com/",
+         "host": "anchorage.com",
+         "secure": null
+        },
+        "links": {
+         "x": "https://x.com/anchorage",
+         "discord": null,
+         "telegram": null
+        },
+        "ticker": null,
+        "addedDay": "2026-11-01",
+        "addedSameDay": 119,
+        "index": {
+         "state": "not_linked",
+         "hlTvl": null,
+         "change7d": null,
+         "change7dGap": null,
+         "fees24h": null,
+         "products": null
+        }
+       },
+       {
+        "id": 353,
+        "slug": "anello",
+        "title": "Anello",
+        "logo": "projects/logos/anello-1793562246432-2b1e1ef7.jpg",
+        "categories": [
+         "Infrastructure",
+         "Tools"
+        ],
+        "website": {
+         "url": "https://anello.io/",
+         "host": "anello.io",
+         "secure": null
+        },
+        "links": {
+         "x": "https://x.com/anelloapp",
+         "discord": null,
+         "telegram": null
+        },
+        "ticker": null,
+        "addedDay": "2026-11-01",
+        "addedSameDay": 119,
+        "index": {
+         "state": "not_linked",
+         "hlTvl": null,
+         "change7d": null,
+         "change7dGap": null,
+         "fees24h": null,
+         "products": null
+        }
+       },
+       {
+        "id": 142,
+        "slug": "apstation",
+        "title": "ApStation",
+        "logo": "projects/logos/apstation.jpg",
+        "categories": [
+         "DeFi"
+        ],
+        "website": {
+         "url": "https://apstation.io/",
+         "host": "apstation.io",
+         "secure": null
+        },
+        "links": {
+         "x": "https://x.com/apstation_io",
+         "discord": "https://discord.com/invite/apstation",
+         "telegram": null
+        },
+        "ticker": null,
+        "addedDay": "2025-10-01",
+        "addedSameDay": 71,
+        "index": {
+         "state": "not_reported",
+         "hlTvl": null,
+         "change7d": null,
+         "change7dGap": null,
+         "fees24h": null,
+         "products": null
+        }
+       },
+       {
+        "id": 94,
+        "slug": "arcana-network",
+        "title": "Arcana Network",
+        "logo": "projects/logos/arcana.png",
+        "categories": [
+         "Infrastructure"
+        ],
+        "website": {
+         "url": "https://linktr.ee/arcananetwork",
+         "host": "linktr.ee",
+         "secure": null
+        },
+        "links": {
+         "x": "https://x.com/ArcanaNetwork",
+         "discord": null,
+         "telegram": "https://t.me/ArcanaNetwork"
+        },
+        "ticker": "XAR",
+        "addedDay": "2025-08-14",
+        "addedSameDay": 132,
+        "index": {
+         "state": "not_linked",
+         "hlTvl": null,
+         "change7d": null,
+         "change7dGap": null,
+         "fees24h": null,
+         "products": null
+        }
+       },
+       {
+        "id": 217,
+        "slug": "arcex",
+        "title": "Arcex",
+        "logo": "projects/logos/arcex-0facf4f3.png",
+        "categories": [
+         "Mobile Apps"
+        ],
+        "website": {
+         "url": "https://arcex.app/",
+         "host": "arcex.app",
+         "secure": null
+        },
+        "links": {
+         "x": "https://x.com/ArcexApp",
+         "discord": null,
+         "telegram": null
+        },
+        "ticker": null,
+        "addedDay": "2026-07-18",
+        "addedSameDay": 135,
+        "index": {
+         "state": "not_linked",
+         "hlTvl": null,
+         "change7d": null,
+         "change7dGap": null,
+         "fees24h": null,
+         "products": null
+        }
+       },
+       {
+        "id": 354,
+        "slug": "arco",
+        "title": "Arco",
+        "logo": "projects/logos/arco-1793562246821-5d8050fa.jpeg",
+        "categories": [
+         "Tools"
+        ],
+        "website": {
+         "url": "https://arco.so/",
+         "host": "arco.so",
+         "secure": null
+        },
+        "links": {
+         "x": "https://x.com/arcocopy",
+         "discord": null,
+         "telegram": null
+        },
+        "ticker": null,
+        "addedDay": "2026-11-01",
+        "addedSameDay": 119,
+        "index": {
+         "state": "not_linked",
+         "hlTvl": null,
+         "change7d": null,
+         "change7dGap": null,
+         "fees24h": null,
+         "products": null
+        }
+       },
+       {
+        "id": 355,
+        "slug": "asa-analytics-tool-1",
+        "title": "Asa Analytics tool 1",
+        "logo": "projects/logos/asa-analytics-tool-1.png",
+        "categories": [
+         "Data Analytics"
+        ],
+        "website": {
+         "url": "https://analytics-tool-1.example.com/",
+         "host": "analytics-tool-1.example.com",
+         "secure": null
+        },
+        "links": {
+         "x": "https://example.com/x/analytics-tool-1",
+         "discord": null,
+         "telegram": null
+        },
+        "ticker": null,
+        "addedDay": "2026-11-01",
+        "addedSameDay": 119,
+        "index": {
+         "state": "not_linked",
+         "hlTvl": null,
+         "change7d": null,
+         "change7dGap": null,
+         "fees24h": null,
+         "products": null
+        }
+       },
+       {
+        "id": 218,
+        "slug": "astra-terminal",
+        "title": "Astra Terminal",
+        "logo": "projects/logos/astra-terminal-d3ec6417.jpg",
+        "categories": [
+         "Mobile Apps"
+        ],
+        "website": null,
+        "links": {
+         "x": "https://x.com/AstraMarketsX",
+         "discord": null,
+         "telegram": "https://t.me/AstraTerminalBot"
+        },
+        "ticker": null,
+        "addedDay": "2026-07-18",
+        "addedSameDay": 135,
+        "index": {
+         "state": "not_linked",
+         "hlTvl": null,
+         "change7d": null,
+         "change7dGap": null,
+         "fees24h": null,
+         "products": null
+        }
+       },
+       {
+        "id": 356,
+        "slug": "asu-analytics-tool-2",
+        "title": "Asu Analytics tool 2",
+        "logo": "projects/logos/asu-analytics-tool-2.png",
+        "categories": [
+         "Data Analytics"
+        ],
+        "website": {
+         "url": "https://analytics-tool-2.example.com/",
+         "host": "analytics-tool-2.example.com",
+         "secure": null
+        },
+        "links": {
+         "x": "https://example.com/x/analytics-tool-2",
+         "discord": null,
+         "telegram": "https://example.com/telegram/analytics-tool-2"
+        },
+        "ticker": null,
+        "addedDay": "2026-11-01",
+        "addedSameDay": 119,
+        "index": {
+         "state": "not_linked",
+         "hlTvl": null,
+         "change7d": null,
+         "change7dGap": null,
+         "fees24h": null,
+         "products": null
+        }
+       },
+       {
+        "id": 357,
+        "slug": "asymmetric-research",
+        "title": "Asymmetric Research",
+        "logo": "projects/logos/asymmetric-research-1793562247937-7ec9a4c9.jpeg",
+        "categories": [
+         "Infrastructure"
+        ],
+        "website": {
+         "url": "https://www.asymmetric.com/",
+         "host": "asymmetric.com",
+         "secure": null
+        },
+        "links": {
+         "x": "https://x.com/asymmetric_re",
+         "discord": null,
+         "telegram": null
+        },
+        "ticker": null,
+        "addedDay": "2026-11-01",
+        "addedSameDay": 119,
+        "index": {
+         "state": "not_linked",
+         "hlTvl": null,
+         "change7d": null,
+         "change7dGap": null,
+         "fees24h": null,
+         "products": null
+        }
+       },
+       {
+        "id": 49,
+        "slug": "atehun-dred",
+        "title": "ATEHUN'dred",
+        "logo": "projects/logos/ATEHUNdred.jpg",
+        "categories": [
+         "Meme"
+        ],
+        "website": null,
+        "links": {
+         "x": "https://x.com/atehun_dred",
+         "discord": null,
+         "telegram": "https://t.me/atehundredollars"
+        },
+        "ticker": null,
+        "addedDay": "2025-08-14",
+        "addedSameDay": 132,
+        "index": {
+         "state": "not_linked",
+         "hlTvl": null,
+         "change7d": null,
+         "change7dGap": null,
+         "fees24h": null,
+         "products": null
+        }
+       },
+       {
+        "id": 340,
+        "slug": "atehun-dred-point",
+        "title": "atehun'dred/point",
+        "logo": "projects/logos/atehun-dred-point-9aa662d0.avif",
+        "categories": [
+         "Meme"
+        ],
+        "website": null,
+        "links": {
+         "x": "https://x.com/crypto_adair",
+         "discord": null,
+         "telegram": "https://t.me/atehundred"
+        },
+        "ticker": "ATEHUN",
+        "addedDay": "2026-07-18",
+        "addedSameDay": 135,
+        "index": {
+         "state": "not_linked",
+         "hlTvl": null,
+         "change7d": null,
+         "change7dGap": null,
+         "fees24h": null,
+         "products": null
+        }
+       },
+       {
+        "id": 358,
+        "slug": "atlashl",
+        "title": "Atlashl",
+        "logo": "projects/logos/atlashl-1793562248330-de5458bf.jpg",
+        "categories": [
+         "NFT"
+        ],
+        "website": {
+         "url": "https://atlashl.xyz/",
+         "host": "atlashl.xyz",
+         "secure": null
+        },
+        "links": {
+         "x": "https://x.com/AtlasHL",
+         "discord": null,
+         "telegram": null
+        },
+        "ticker": null,
+        "addedDay": "2026-11-01",
+        "addedSameDay": 119,
+        "index": {
+         "state": "not_linked",
+         "hlTvl": null,
+         "change7d": null,
+         "change7dGap": null,
+         "fees24h": null,
+         "products": null
+        }
+       },
+       {
+        "id": 3,
+        "slug": "autist",
+        "title": "Autist",
+        "logo": "projects/logos/Autist.png",
+        "categories": [
+         "Meme"
+        ],
+        "website": null,
+        "links": {
+         "x": "https://x.com/autisthyper",
+         "discord": null,
+         "telegram": "https://t.me/autisthl"
+        },
+        "ticker": "AUTIST",
+        "addedDay": "2025-08-14",
+        "addedSameDay": 132,
+        "index": {
+         "state": "not_linked",
+         "hlTvl": null,
+         "change7d": null,
+         "change7dGap": null,
+         "fees24h": null,
+         "products": null
+        }
+       },
+       {
+        "id": 143,
+        "slug": "avail",
+        "title": "Avail",
+        "logo": "projects/logos/avail.png",
+        "categories": [
+         "Infrastructure"
+        ],
+        "website": {
+         "url": "https://www.availproject.org/",
+         "host": "availproject.org",
+         "secure": null
+        },
+        "links": {
+         "x": "https://x.com/AvailProject",
+         "discord": "https://discord.com/invite/AvailProject",
+         "telegram": null
+        },
+        "ticker": "AVAIL",
+        "addedDay": "2025-10-01",
+        "addedSameDay": 71,
+        "index": {
+         "state": "not_linked",
+         "hlTvl": null,
+         "change7d": null,
+         "change7dGap": null,
+         "fees24h": null,
+         "products": null
+        }
+       },
+       {
+        "id": 144,
+        "slug": "avy",
+        "title": "Avy",
+        "logo": "projects/logos/avy.jpg",
+        "categories": [
+         "Mobile Apps"
+        ],
+        "website": {
+         "url": "https://www.avy.xyz/",
+         "host": "avy.xyz",
+         "secure": null
+        },
+        "links": {
+         "x": "https://x.com/avydotxyz",
+         "discord": null,
+         "telegram": "https://t.me/+LbmiY5JUKsszOGQy"
+        },
+        "ticker": null,
+        "addedDay": "2025-10-01",
+        "addedSameDay": 71,
+        "index": {
+         "state": "not_linked",
+         "hlTvl": null,
+         "change7d": null,
+         "change7dGap": null,
+         "fees24h": null,
+         "products": null
+        }
+       },
+       {
+        "id": 360,
+        "slug": "b-harvest-altus",
+        "title": "B-Harvest (Altus)",
+        "logo": "projects/logos/b-harvest-altus-1793562249152-4ea907b2.png",
+        "categories": [
+         "Infrastructure"
+        ],
+        "website": {
+         "url": "https://altuslabs.io/",
+         "host": "altuslabs.io",
+         "secure": null
+        },
+        "links": {
+         "x": "https://x.com/altuslabshq",
+         "discord": null,
+         "telegram": null
+        },
+        "ticker": null,
+        "addedDay": "2026-11-01",
+        "addedSameDay": 119,
+        "index": {
+         "state": "not_linked",
+         "hlTvl": null,
+         "change7d": null,
+         "change7dGap": null,
+         "fees24h": null,
+         "products": null
+        }
+       },
+       {
+        "id": 145,
+        "slug": "bae",
+        "title": "BAE",
+        "logo": "projects/logos/bae.jpg",
+        "categories": [
+         "NFT"
+        ],
+        "website": {
+         "url": "https://bae.eco/",
+         "host": "bae.eco",
+         "secure": null
+        },
+        "links": {
+         "x": "https://x.com/BAE_Protocol",
+         "discord": "https://discord.com/invite/baeprotocol",
+         "telegram": null
+        },
+        "ticker": null,
+        "addedDay": "2025-10-01",
+        "addedSameDay": 71,
+        "index": {
+         "state": "not_linked",
+         "hlTvl": null,
+         "change7d": null,
+         "change7dGap": null,
+         "fees24h": null,
+         "products": null
+        }
+       },
+       {
+        "id": 146,
+        "slug": "based-app",
+        "title": "Based App",
+        "logo": "projects/logos/based.jpg",
+        "categories": [
+         "Mobile Apps"
+        ],
+        "website": {
+         "url": "https://www.basedapp.io/",
+         "host": "basedapp.io",
+         "secure": null
+        },
+        "links": {
+         "x": "https://x.com/BasedOneX",
+         "discord": "https://discord.com/invite/basedapp",
+         "telegram": "https://t.me/BasedOneX"
+        },
+        "ticker": "BASED",
+        "addedDay": "2025-10-01",
+        "addedSameDay": 71,
+        "index": {
+         "state": "not_reported",
+         "hlTvl": null,
+         "change7d": null,
+         "change7dGap": null,
+         "fees24h": null,
+         "products": null
+        }
+       },
+       {
+        "id": 220,
+        "slug": "basisx",
+        "title": "BasisX",
+        "logo": "projects/logos/basisx-547da698.png",
+        "categories": [
+         "DeFi"
+        ],
+        "website": null,
+        "links": {
+         "x": "https://x.com/BasisFi",
+         "discord": null,
+         "telegram": null
+        },
+        "ticker": null,
+        "addedDay": "2026-07-18",
+        "addedSameDay": 135,
+        "index": {
+         "state": "not_linked",
+         "hlTvl": null,
+         "change7d": null,
+         "change7dGap": null,
+         "fees24h": null,
+         "products": null
+        }
+       },
+       {
+        "id": 99,
+        "slug": "beats-ai",
+        "title": "Beats AI",
+        "logo": "projects/logos/beatsai.jpg",
+        "categories": [
+         "AI"
+        ],
+        "website": {
+         "url": "https://www.beatsfoundation.com/",
+         "host": "beatsfoundation.com",
+         "secure": null
+        },
+        "links": {
+         "x": "https://x.com/0xbeatsai",
+         "discord": null,
+         "telegram": null
+        },
+        "ticker": null,
+        "addedDay": "2025-08-14",
+        "addedSameDay": 132,
+        "index": {
+         "state": "not_linked",
+         "hlTvl": null,
+         "change7d": null,
+         "change7dGap": null,
+         "fees24h": null,
+         "products": null
+        }
+       },
+       {
+        "id": 359,
+        "slug": "bharatliquid",
+        "title": "BharatLiquid",
+        "logo": "projects/logos/bharatliquid-1793562248786-99a07d54.jpg",
+        "categories": [
+         "Builder Codes"
+        ],
+        "website": {
+         "url": "https://bharatliquid.xyz/",
+         "host": "bharatliquid.xyz",
+         "secure": null
+        },
+        "links": {
+         "x": "https://x.com/BL_labs_xyz",
+         "discord": null,
+         "telegram": null
+        },
+        "ticker": null,
+        "addedDay": "2026-11-01",
+        "addedSameDay": 119,
+        "index": {
+         "state": "not_linked",
+         "hlTvl": null,
+         "change7d": null,
+         "change7dGap": null,
+         "fees24h": null,
+         "products": null
+        }
+       },
+       {
+        "id": 221,
+        "slug": "bitfrost",
+        "title": "Bitfrost",
+        "logo": "projects/logos/bitfrost-d628519e.jpg",
+        "categories": [
+         "Infrastructure"
+        ],
+        "website": {
+         "url": "https://bitfrost.xyz/",
+         "host": "bitfrost.xyz",
+         "secure": null
+        },
+        "links": {
+         "x": "https://x.com/_Bitfrost_",
+         "discord": null,
+         "telegram": "https://t.me/bitfrost_hl"
+        },
+        "ticker": null,
+        "addedDay": "2026-07-18",
+        "addedSameDay": 135,
+        "index": {
+         "state": "not_linked",
+         "hlTvl": null,
+         "change7d": null,
+         "change7dGap": null,
+         "fees24h": null,
+         "products": null
+        }
+       },
+       {
+        "id": 361,
+        "slug": "bitgo",
+        "title": "BitGo",
+        "logo": "projects/logos/bitgo-1793562249546-83bc91e2.jpeg",
+        "categories": [
+         "Institutions"
+        ],
+        "website": {
+         "url": "https://www.bitgo.com/",
+         "host": "bitgo.com",
+         "secure": null
+        },
+        "links": {
+         "x": "https://x.com/bitgo",
+         "discord": null,
+         "telegram": null
+        },
+        "ticker": null,
+        "addedDay": "2026-11-01",
+        "addedSameDay": 119,
+        "index": {
+         "state": "not_linked",
+         "hlTvl": null,
+         "change7d": null,
+         "change7dGap": null,
+         "fees24h": null,
+         "products": null
+        }
+       },
+       {
+        "id": 362,
+        "slug": "bitwise",
+        "title": "Bitwise",
+        "logo": "projects/logos/bitwise-1793562249962-e80165df.jpeg",
+        "categories": [
+         "Institutions"
+        ],
+        "website": {
+         "url": "https://bitwiseinvestments.com/",
+         "host": "bitwiseinvestments.com",
+         "secure": null
+        },
+        "links": {
+         "x": "https://x.com/bitwise",
+         "discord": null,
+         "telegram": null
+        },
+        "ticker": null,
+        "addedDay": "2026-11-01",
+        "addedSameDay": 119,
+        "index": {
+         "state": "not_linked",
+         "hlTvl": null,
+         "change7d": null,
+         "change7dGap": null,
+         "fees24h": null,
+         "products": null
+        }
+       },
+       {
+        "id": 222,
+        "slug": "bloxwap",
+        "title": "Bloxwap",
+        "logo": "projects/logos/bloxwap-a0fb968d.jpg",
+        "categories": [
+         "Mobile Apps"
+        ],
+        "website": {
+         "url": "https://bloxwap.com/",
+         "host": "bloxwap.com",
+         "secure": null
+        },
+        "links": {
+         "x": "https://x.com/bloxwap",
+         "discord": null,
+         "telegram": "https://t.me/bloxwap"
+        },
+        "ticker": null,
+        "addedDay": "2026-07-18",
+        "addedSameDay": 135,
+        "index": {
+         "state": "not_linked",
+         "hlTvl": null,
+         "change7d": null,
+         "change7dGap": null,
+         "fees24h": null,
+         "products": null
+        }
+       },
+       {
+        "id": 147,
+        "slug": "blueberry",
+        "title": "Blueberry",
+        "logo": "projects/logos/blueberry.jpg",
+        "categories": [
+         "DeFi"
+        ],
+        "website": {
+         "url": "https://www.blueberry.garden/",
+         "host": "blueberry.garden",
+         "secure": null
+        },
+        "links": {
+         "x": "https://x.com/blueberryfdn",
+         "discord": "https://discord.com/invite/SMuKUZYCtf",
+         "telegram": "https://t.me/+7b0Ld0IioYI0MDFh"
+        },
+        "ticker": "BLB",
+        "addedDay": "2025-10-01",
+        "addedSameDay": 71,
+        "index": {
+         "state": "figures",
+         "hlTvl": 10237.818842302511,
+         "change7d": null,
+         "change7dGap": "not_reported",
+         "fees24h": null,
+         "products": null
+        }
+       },
+       {
+        "id": 223,
+        "slug": "bounce-tech",
+        "title": "Bounce.Tech",
+        "logo": "projects/logos/bounce-tech-4060dfe1.jpg",
+        "categories": [
+         "DeFi"
+        ],
+        "website": {
+         "url": "https://bounce.tech/",
+         "host": "bounce.tech",
+         "secure": null
+        },
+        "links": {
+         "x": "https://x.com/BounceTech",
+         "discord": "https://discord.com/invite/T8DvHhCrGV",
+         "telegram": null
+        },
+        "ticker": null,
+        "addedDay": "2026-07-18",
+        "addedSameDay": 135,
+        "index": {
+         "state": "not_linked",
+         "hlTvl": null,
+         "change7d": null,
+         "change7dGap": null,
+         "fees24h": null,
+         "products": null
+        }
+       },
+       {
+        "id": 4,
+        "slug": "bozo",
+        "title": "$BOZO",
+        "logo": "projects/logos/$BOZO.jpg",
+        "categories": [
+         "Community"
+        ],
+        "website": {
+         "url": "https://linktr.ee/bozo_onhl",
+         "host": "linktr.ee",
+         "secure": null
+        },
+        "links": {
+         "x": "https://x.com/Bozo_HL",
+         "discord": null,
+         "telegram": null
+        },
+        "ticker": null,
+        "addedDay": "2025-08-14",
+        "addedSameDay": 132,
+        "index": {
+         "state": "not_linked",
+         "hlTvl": null,
+         "change7d": null,
+         "change7dGap": null,
+         "fees24h": null,
+         "products": null
+        }
+       },
+       {
+        "id": 219,
+        "slug": "bozo-bozo",
+        "title": "BOZO $BOZO",
+        "logo": "projects/logos/bozo-bozo-92dd3dad.avif",
+        "categories": [
+         "Meme"
+        ],
+        "website": null,
+        "links": {
+         "x": "https://x.com/Bozo_HL",
+         "discord": null,
+         "telegram": null
+        },
+        "ticker": null,
+        "addedDay": "2026-07-18",
+        "addedSameDay": 135,
+        "index": {
+         "state": "not_linked",
+         "hlTvl": null,
+         "change7d": null,
+         "change7dGap": null,
+         "fees24h": null,
+         "products": null
+        }
+       },
+       {
+        "id": 148,
+        "slug": "brahma",
+        "title": "Brahma",
+        "logo": "projects/logos/brahma.jpg",
+        "categories": [
+         "Tools"
+        ],
+        "website": {
+         "url": "https://brahma.fi/",
+         "host": "brahma.fi",
+         "secure": null
+        },
+        "links": {
+         "x": "https://x.com/BrahmaFi",
+         "discord": "https://discord.com/invite/mnQrHXZVeT",
+         "telegram": null
+        },
+        "ticker": null,
+        "addedDay": "2025-10-01",
+        "addedSameDay": 71,
+        "index": {
+         "state": "not_linked",
+         "hlTvl": null,
+         "change7d": null,
+         "change7dGap": null,
+         "fees24h": null,
+         "products": null
+        }
+       },
+       {
+        "id": 363,
+        "slug": "bubbles",
+        "title": "Bubbles",
+        "logo": "projects/logos/bubbles-1793562250314-d89fc2da.jpg",
+        "categories": [
+         "Tools"
+        ],
+        "website": {
+         "url": "https://roya-trading.com/",
+         "host": "roya-trading.com",
+         "secure": null
+        },
+        "links": {
+         "x": null,
+         "discord": null,
+         "telegram": "https://t.me/BubblesTradingBot"
+        },
+        "ticker": null,
+        "addedDay": "2026-11-01",
+        "addedSameDay": 119,
+        "index": {
+         "state": "not_linked",
+         "hlTvl": null,
+         "change7d": null,
+         "change7dGap": null,
+         "fees24h": null,
+         "products": null
+        }
+       },
+       {
+        "id": 149,
+        "slug": "bullpen",
+        "title": "Bullpen",
+        "logo": "projects/logos/bullpen.jpg",
+        "categories": [
+         "Mobile Apps"
+        ],
+        "website": {
+         "url": "https://bullpen.fi/",
+         "host": "bullpen.fi",
+         "secure": null
+        },
+        "links": {
+         "x": "https://x.com/BullpenFi",
+         "discord": "https://discord.com/invite/bullpen",
+         "telegram": null
+        },
+        "ticker": null,
+        "addedDay": "2025-10-01",
+        "addedSameDay": 71,
+        "index": {
+         "state": "not_reported",
+         "hlTvl": null,
+         "change7d": null,
+         "change7dGap": null,
+         "fees24h": 76,
+         "products": null
+        }
+       },
+       {
+        "id": 140,
+        "slug": "bungee",
+        "title": "Bungee",
+        "logo": "projects/logos/bungee.png",
+        "categories": [
+         "Bridge"
+        ],
+        "website": {
+         "url": "https://www.bungee.exchange/",
+         "host": "bungee.exchange",
+         "secure": null
+        },
+        "links": {
+         "x": "https://x.com/BungeeExchange",
+         "discord": "https://discord.com/invite/fVFRJwu6bv",
+         "telegram": null
+        },
+        "ticker": null,
+        "addedDay": "2025-09-04",
+        "addedSameDay": 1,
+        "index": {
+         "state": "not_reported",
+         "hlTvl": null,
+         "change7d": null,
+         "change7dGap": null,
+         "fees24h": null,
+         "products": null
+        }
+       },
+       {
+        "id": 364,
+        "slug": "cabal",
+        "title": "Cabal",
+        "logo": "projects/logos/cabal-1793562250686-c4841a4c.jpg",
+        "categories": [
+         "Fund"
+        ],
+        "website": {
+         "url": "https://www.cabal.market/",
+         "host": "cabal.market",
+         "secure": null
+        },
+        "links": {
+         "x": "https://x.com/cabaldotmarket",
+         "discord": null,
+         "telegram": null
+        },
+        "ticker": null,
+        "addedDay": "2026-11-01",
+        "addedSameDay": 119,
+        "index": {
+         "state": "not_linked",
+         "hlTvl": null,
+         "change7d": null,
+         "change7dGap": null,
+         "fees24h": null,
+         "products": null
+        }
+       },
+       {
+        "id": 365,
+        "slug": "calm",
+        "title": "Calm",
+        "logo": "projects/logos/calm-1793562251036-a8c0255c.webp",
+        "categories": [
+         "Infrastructure"
+        ],
+        "website": {
+         "url": "https://www.calmtreasury.xyz/",
+         "host": "calmtreasury.xyz",
+         "secure": null
+        },
+        "links": {
+         "x": "https://x.com/calmxyz_",
+         "discord": null,
+         "telegram": null
+        },
+        "ticker": null,
+        "addedDay": "2026-11-01",
+        "addedSameDay": 119,
+        "index": {
+         "state": "not_linked",
+         "hlTvl": null,
+         "change7d": null,
+         "change7dGap": null,
+         "fees24h": null,
+         "products": null
+        }
+       },
+       {
+        "id": 5,
+        "slug": "catalyst-builders-dao",
+        "title": "Catalyst Builders DAO",
+        "logo": "projects/logos/Catalyst.jpg",
+        "categories": [
+         "Meme"
+        ],
+        "website": null,
+        "links": {
+         "x": "https://x.com/CBD_HL",
+         "discord": null,
+         "telegram": "https://t.co/QRqDskFQvK"
+        },
+        "ticker": null,
+        "addedDay": "2025-08-14",
+        "addedSameDay": 132,
+        "index": {
+         "state": "not_linked",
+         "hlTvl": null,
+         "change7d": null,
+         "change7dGap": null,
+         "fees24h": null,
+         "products": null
+        }
+       },
+       {
+        "id": 224,
+        "slug": "catalyst-builders-dao-cbd",
+        "title": "Catalyst Builders DAO (CBD)",
+        "logo": "projects/logos/catalyst-builders-dao-cbd-22bea498.avif",
+        "categories": [
+         "Community"
+        ],
+        "website": null,
+        "links": {
+         "x": "https://x.com/CBD_HL",
+         "discord": null,
+         "telegram": null
+        },
+        "ticker": null,
+        "addedDay": "2026-07-18",
+        "addedSameDay": 135,
+        "index": {
+         "state": "not_linked",
+         "hlTvl": null,
+         "change7d": null,
+         "change7dGap": null,
+         "fees24h": null,
+         "products": null
+        }
+       },
+       {
+        "id": 6,
+        "slug": "catbal",
+        "title": "Catbal",
+        "logo": "projects/logos/Catbal.jpg",
+        "categories": [
+         "Meme"
+        ],
+        "website": {
+         "url": "https://www.catbal.io/",
+         "host": "catbal.io",
+         "secure": null
+        },
+        "links": {
+         "x": "https://x.com/CatCabal_hl",
+         "discord": null,
+         "telegram": "https://t.me/catbalhl"
+        },
+        "ticker": "CATBAL",
+        "addedDay": "2025-08-14",
+        "addedSameDay": 132,
+        "index": {
+         "state": "not_linked",
+         "hlTvl": null,
+         "change7d": null,
+         "change7dGap": null,
+         "fees24h": null,
+         "products": null
+        }
+       }
+      ],
+      "total": 462,
+      "listed": 462,
+      "page": 1,
+      "pages": 10,
+      "limit": 50,
+      "sort": "name",
+      "query": "",
+      "category": null,
+      "data": "all",
+      "categories": [
+       {
+        "label": "DeFi",
+        "count": 136
+       },
+       {
+        "label": "Infrastructure",
+        "count": 44
+       },
+       {
+        "label": "Tools",
+        "count": 42
+       },
+       {
+        "label": "Mobile Apps",
+        "count": 36
+       },
+       {
+        "label": "Data Analytics",
+        "count": 29
+       },
+       {
+        "label": "Institutions",
+        "count": 28
+       },
+       {
+        "label": "AI",
+        "count": 26
+       },
+       {
+        "label": "Community",
+        "count": 25
+       },
+       {
+        "label": "Meme",
+        "count": 19
+       },
+       {
+        "label": "Bridge",
+        "count": 16
+       },
+       {
+        "label": "NFT",
+        "count": 12
+       },
+       {
+        "label": "Gaming",
+        "count": 9
+       },
+       {
+        "label": "Data",
+        "count": 5
+       },
+       {
+        "label": "Fund",
+        "count": 5
+       },
+       {
+        "label": "SocialFi",
+        "count": 5
+       },
+       {
+        "label": "GambleFi",
+        "count": 4
+       },
+       {
+        "label": "HIP-4",
+        "count": 4
+       },
+       {
+        "label": "Builder Codes",
+        "count": 3
+       },
+       {
+        "label": "Content Creation",
+        "count": 3
+       },
+       {
+        "label": "Prediction Markets",
+        "count": 3
+       },
+       {
+        "label": "HIP-3",
+        "count": 2
+       },
+       {
+        "label": "Launchpad",
+        "count": 2
+       },
+       {
+        "label": "RWA",
+        "count": 2
+       },
+       {
+        "label": "News",
+        "count": 1
+       },
+       {
+        "label": "Oracle",
+        "count": 1
+       },
+       {
+        "label": "Wallet",
+        "count": 1
+       }
+      ],
+      "attached": {
+       "index": 71,
+       "none": 391,
+       "withFigures": 26
+      }
+     }
+    }
+   }
+  }
+ }
+}

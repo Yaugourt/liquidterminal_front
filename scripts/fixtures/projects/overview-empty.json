@@ -1,0 +1,84 @@
+{
+ "scenario": "The directory table answers with no row and no category, no public good approved: every block is ok and empty, nothing is invented.",
+ "request": {
+  "method": "GET",
+  "path": "/projects/overview",
+  "headers": {}
+ },
+ "clockMs": 1796646493000,
+ "response": {
+  "status": 200,
+  "headers": {
+   "etag": "W/\"projects-overview-124d781927bbe722\"",
+   "cache-control": "no-cache",
+   "content-type": "application/json; charset=utf-8"
+  },
+  "body": {
+   "success": true,
+   "data": {
+    "asOf": {
+     "directoryAt": 1796646493000,
+     "indexAt": 1796646503000
+    },
+    "glance": {
+     "status": "ok",
+     "readAt": 1796646493000,
+     "source": [
+      "liquidterminal"
+     ],
+     "reasons": [],
+     "data": {
+      "listed": 0,
+      "addedLast30d": 0,
+      "lastBatch": null,
+      "categories": 0,
+      "linkedToIndex": 0,
+      "sitesListed": 0,
+      "sitesChecked": null,
+      "lastWriteAt": null,
+      "publicGoodsApproved": 0
+     }
+    },
+    "byCategory": {
+     "status": "ok",
+     "readAt": 1796646493000,
+     "source": [
+      "liquidterminal"
+     ],
+     "reasons": [],
+     "data": {
+      "rows": [],
+      "uncategorized": 0
+     }
+    },
+    "batches": {
+     "status": "ok",
+     "readAt": 1796646493000,
+     "source": [
+      "liquidterminal"
+     ],
+     "reasons": [],
+     "data": {
+      "rows": [],
+      "days": 0
+     }
+    },
+    "byValue": {
+     "status": "ok",
+     "readAt": 1796646503000,
+     "source": [],
+     "reasons": [],
+     "data": {
+      "origin": "third-party-index",
+      "rows": [],
+      "linked": 0,
+      "withTvl": 0,
+      "underFloor": 0,
+      "withFees": 0,
+      "floorUsd": 1000
+     }
+    }
+   }
+  }
+ }
+}

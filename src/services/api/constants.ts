@@ -135,6 +135,15 @@ export const ENDPOINTS = {
 
   // HIP-4 Overview tab (docs/DATA_BUDGET.md FR-181)
   HIP4_OVERVIEW: '/hip4/overview',
+
+  // Projects Overview tab (docs/DATA_BUDGET.md BK-R-95)
+  PROJECTS_OVERVIEW: '/projects/overview',
+  // Projects Directory, project page, public goods counts (docs/DATA_BUDGET.md BK-R-96 to BK-R-98)
+  PROJECTS_DIRECTORY: '/projects/directory',
+  PROJECTS_PAGE: '/projects',
+  PUBLIC_GOODS_SUMMARY: '/publicgoods/summary',
+  PUBLIC_GOODS: '/publicgoods',
+  PUBLIC_GOODS_MINE: '/publicgoods/my-submissions',
 } as const;
 
 // Helper functions pour construire les URLs complètes

@@ -218,7 +218,13 @@ export const HL_SECTIONS: NavSection[] = [
     tabs: [],
   },
   {
-    id: 'projects', name: 'Projects', href: '/ecosystem/project', v2Href: '/projects', status: 'legacy', IconComponent: ProjectsIcon,
+    id: 'projects', name: 'Projects', href: '/ecosystem/project', v2Href: '/projects', status: 'preview', IconComponent: ProjectsIcon,
+    v2Tabs: [
+      { label: 'Overview', href: '/projects', exact: true },
+      // Lights for the page of one project too (`/projects/[slug]`): the Overview is exact, the longest match wins.
+      { label: 'Directory', href: '/projects/directory', lights: '/projects' },
+      { label: 'Public goods', href: '/projects/public-goods' },
+    ],
     tabs: [
       { label: 'Projects', href: '/ecosystem/project' },
       { label: 'Public goods', href: '/ecosystem/publicgoods' },
