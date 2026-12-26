@@ -30,6 +30,7 @@ import { pctText } from "../../hip3/shared/labels";
 import { BuilderCell, builderLabel } from "../shared/BuilderCell";
 import { countText, fullCountText, reasonText, usdText, WINDOW_TEXT } from "../shared/labels";
 import { nameLines, type NameLine } from "./model";
+import { ReachPanel } from "./ReachPanel";
 import { BuilderCodesBuildersReport } from "./report/BuilderCodesBuildersReport";
 
 const SECTION = HL_SECTIONS.find((section) => section.id === "builder-codes");
@@ -219,6 +220,9 @@ function BuildersBody({ initialWindow, initialSort }: { initialWindow: BuilderCo
             <>
               <PanelRow variant="full">
                 <RankingPanel read={read} window={window} sort={sort} onWindow={(next) => go(next, sort)} onSort={(next) => go(window, next)} />
+              </PanelRow>
+              <PanelRow variant="full">
+                <ReachPanel read={read} window={window} />
               </PanelRow>
               <PanelRow variant="full">
                 <NamesPanel read={read} />

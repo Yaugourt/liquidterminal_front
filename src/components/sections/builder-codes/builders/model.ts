@@ -24,3 +24,38 @@ export function nameLines(names: BuilderCodesNames | null, rows: readonly Builde
   ];
   return names.withheld > 0 ? [...list, { id: "withheld", label: "Code not shown", count: names.withheld, volume: volumeOf((row) => row.name.withheld) }] : list;
 }
+
+/** A builder the chart of users against volume can place: a log scale has no zero. */
+export type PlacedBuilder = BuilderCodesRankedRow & { perUser: number };
+
+export interface BuilderReach {
+  rows: PlacedBuilder[];
+  /** Listed builders with no user or no volume, left out of the drawing. */
+  left: number;
+  medianPerUser: number;
+  /** The builder with the most volume for each of its users. */
+  top: PlacedBuilder;
+  /** The half of the builders with the fewest users: how many, the most users one of them has, their part of the listed volume and fees. */
+  small: { count: number; upTo: number; volume: number; fees: number | null };
+}
+
+/**
+ * Does the volume of the builders come from many users or from a few large ones? Read on the listed rows only: users are
+ * each builder's own, so they are compared and never added up. Null under five builders, where the table says it better.
+ */
+export function builderReach(rows: readonly BuilderCodesRankedRow[]): BuilderReach | null {
+  const placed = rows.filter((row) => row.users > 0 && row.volume > 0).map((row) => ({ ...row, perUser: row.volume / row.users }));
+  if (placed.length < 5) return null;
+  const byRate = [...placed].sort((a, b) => b.perUser - a.perUser);
+  const middle = byRate.length >> 1;
+  const small = [...placed].sort((a, b) => a.users - b.users || a.volume - b.volume).slice(0, middle);
+  const sum = (list: readonly BuilderCodesRankedRow[], key: "volume" | "builderFees") => list.reduce((total, row) => total + row[key], 0);
+  const fees = sum(placed, "builderFees");
+  return {
+    rows: placed,
+    left: rows.length - placed.length,
+    medianPerUser: byRate.length % 2 === 1 ? byRate[middle].perUser : (byRate[middle - 1].perUser + byRate[middle].perUser) / 2,
+    top: byRate[0],
+    small: { count: small.length, upTo: small[small.length - 1].users, volume: sum(small, "volume") / sum(placed, "volume"), fees: fees > 0 ? sum(small, "builderFees") / fees : null },
+  };
+}
