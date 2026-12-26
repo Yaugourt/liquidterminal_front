@@ -184,6 +184,7 @@ export function WhyPanel({ block, state }: PanelOf<LargestVaults>) {
             <Key ink="blue">Gain</Key>
             <Key ink="amber">Net flow</Key>
             <Key>Left of the line is negative. Best gain first</Key>
+            <Key>Net flow counts the deposits of the leader too</Key>
             {why.left > 0 && <Key>{`${plural(why.left, "vault")} not read one by one, not drawn`}</Key>}
             <ReadNotes block={block} />
           </>

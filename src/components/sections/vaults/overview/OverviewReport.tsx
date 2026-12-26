@@ -155,7 +155,7 @@ export function OverviewReport({ data, onRetry }: { data: VaultsOverview; onRetr
                 <Key ink="blue">Gain</Key>
                 <Key ink="amber">Net flow</Key>
               </span>
-              {`Left of the line is negative. ${sources.cite("read", "user vaults read one by one", largest)}`}
+              {`Left of the line is negative. Net flow counts the deposits of the leader too. ${sources.cite("read", "user vaults read one by one", largest)}`}
             </>
           }
         >
