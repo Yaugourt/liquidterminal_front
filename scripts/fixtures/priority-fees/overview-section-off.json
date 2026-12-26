@@ -1,0 +1,21 @@
+{
+  "scenario": "PRIORITY_FEES_ENABLED=false: the whole section answers 503 before anything is read.",
+  "request": {
+    "method": "GET",
+    "path": "/priority-fees/overview",
+    "headers": {}
+  },
+  "clockMs": 1797621240000,
+  "response": {
+    "status": 503,
+    "headers": {
+      "etag": "W/\"5a-KvXEPw4VstoWCjo4g95x0bOIdOY\"",
+      "content-type": "application/json; charset=utf-8"
+    },
+    "body": {
+      "success": false,
+      "error": "Priority fees are switched off",
+      "code": "PRIORITY_FEES_DISABLED"
+    }
+  }
+}

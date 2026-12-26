@@ -1,0 +1,153 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { Figure, Figures } from "@/components/socle/Figure";
+import { Legend } from "@/components/socle/Legend";
+import { Panel } from "@/components/socle/Panel";
+import { PanelSegment } from "@/components/socle/PanelSegment";
+import { formatUtcClock, formatUtcDay } from "@/lib/formatters/dateFormatting";
+import type { Block, PfDaily, PfHourly, PriorityFeesOverview } from "@/services/priority-fees";
+import { NoData } from "../../../perpetuals/shared/checkup/NoData";
+import { useBlockPanel } from "../../../perpetuals/shared/useBlockPanel";
+import { countText, dailyMedian, hypeText, quantile, usdText } from "../model";
+import type { PfRead } from "../read";
+import { BurnBars, type TimeBar } from "./BurnBars";
+
+type Range = "24h" | "30d" | "90d" | "all";
+type Measure = "hype" | "fills";
+const RANGES = [
+  { value: "24h" as const, label: "24h" },
+  { value: "30d" as const, label: "30d" },
+  { value: "90d" as const, label: "90d" },
+  { value: "all" as const, label: "All" },
+];
+const MEASURES = [
+  { value: "hype" as const, label: "HYPE" },
+  { value: "fills" as const, label: "Fills" },
+];
+const DAY_MS = 86_400_000;
+const EXPECTED = ["hypedexer"] as const;
+const dayMs = (day: string) => Date.parse(`${day}T00:00:00Z`);
+
+/**
+ * The HYPE burned by the order priority over time: hourly slices for the last 24 hours (or the fills that paid), daily
+ * totals for 30 days, 90 days or every day the source serves. The daily median is a line, the peak and the total are
+ * figures. A span the source does not serve is hatched. The gossip burn is not drawn: its auctions are read for the last
+ * 24 hours only and it is another mechanism (the legend says so).
+ */
+export function BurnPanel({ read }: { read: PfRead }) {
+  const [range, setRange] = useState<Range>("30d");
+  const [measure, setMeasure] = useState<Measure>("hype");
+  const hourly = range === "24h";
+  const pick = (answer: PriorityFeesOverview): Block<PfHourly | PfDaily> => (hourly ? answer.hourly : answer.daily);
+  const state = useBlockPanel(read, pick, { expected: EXPECTED, isEmpty: (d) => ("slices" in d ? d.slices.length === 0 : d.days.length === 0) });
+  const hourlyData = read.data?.hourly.data ?? null;
+  const dailyData = read.data?.daily.data ?? null;
+
+  const view = useMemo(() => {
+    if (hourly) {
+      if (!hourlyData || hourlyData.slices.length === 0) return null;
+      const slices = hourlyData.slices;
+      const bars: TimeBar[] = slices.map((s) => {
+        const value = measure === "hype" ? s.hype : s.fills;
+        return { start: s.start, end: s.end, value, title: `${formatUtcClock(s.start)} to ${formatUtcClock(s.end)} UTC: ${measure === "hype" ? `${hypeText(value)} HYPE` : `${countText(value)} fills`}` };
+      });
+      const values = bars.map((b) => b.value);
+      const peak = bars.reduce((p, b) => (b.value > p.value ? b : p), bars[0]);
+      return {
+        bars,
+        from: slices[0].start,
+        to: slices[slices.length - 1].end,
+        total: values.reduce((s, v) => s + v, 0),
+        median: null as number | null,
+        typical: quantile(values, 0.5),
+        peak,
+        peakText: `${formatUtcClock(peak.start)} UTC`,
+        axis: (ms: number) => formatUtcClock(ms),
+        partial: false,
+      };
+    }
+    if (!dailyData || dailyData.days.length === 0) return null;
+    const all = dailyData.days;
+    const last = dayMs(all[all.length - 1].day) + DAY_MS;
+    const from = range === "all" ? dayMs(all[0].day) : last - (range === "30d" ? 30 : 90) * DAY_MS;
+    const days = all.filter((d) => dayMs(d.day) >= from);
+    const bars: TimeBar[] = days.map((d) => ({
+      start: dayMs(d.day),
+      end: dayMs(d.day) + DAY_MS,
+      value: d.hype,
+      partial: d.partial,
+      title: `${formatUtcDay(d.day)}: ${hypeText(d.hype)} HYPE${d.closeUsd !== null ? `, ${usdText(d.hype * d.closeUsd)} est. at the close` : ""}${d.partial ? " (day running)" : ""}`,
+    }));
+    const full = days.filter((d) => !d.partial);
+    const peakDay = full.reduce((p, d) => (d.hype > p.hype ? d : p), full[0] ?? days[0]);
+    return {
+      bars,
+      from,
+      to: last,
+      total: full.reduce((s, d) => s + d.hype, 0),
+      median: dailyMedian(days),
+      typical: null as number | null,
+      peak: { start: dayMs(peakDay.day), end: dayMs(peakDay.day) + DAY_MS, value: peakDay.hype, title: "" },
+      peakText: formatUtcDay(peakDay.day),
+      axis: (ms: number) => formatUtcDay(ms),
+      partial: days.some((d) => d.partial),
+      served: days.length,
+      expected: Math.round((last - from) / DAY_MS),
+    };
+  }, [hourly, hourlyData, dailyData, range, measure]);
+
+  const unit = hourly && measure === "fills" ? "fills" : "HYPE";
+  const valueText = (v: number) => (unit === "fills" ? countText(v) : hypeText(v));
+  const answered = hourlyData ? `${hourlyData.answered} of ${hourlyData.expected} hourly answers` : null;
+  const coverage = view && "served" in view && view.served !== undefined && view.served < view.expected ? `${view.served} of ${view.expected} days served` : null;
+  const claim = view ? `${valueText(view.total)} ${unit} burned as order priority over ${range === "all" ? "every day served" : range}.` : undefined;
+
+  return (
+    <Panel
+      id="pf-burn"
+      title="Burn over time"
+      suffix={hourly ? "hourly, UTC" : "daily, UTC"}
+      controlWraps
+      control={
+        <div className="flex flex-wrap items-center gap-2">
+          {hourly && <PanelSegment label="Measure" options={MEASURES} value={measure} onChange={setMeasure} />}
+          <PanelSegment label="Range" options={RANGES} value={range} onChange={setRange} />
+        </div>
+      }
+      capture={{ filename: `priority-burn-${range}`, claim }}
+      figures={
+        view && (
+          <Figures>
+            <Figure label={hourly ? `Total, 24h, ${unit}` : "Total of full days, HYPE"} value={valueText(view.total)} sub={hourly ? answered ?? undefined : coverage ?? undefined} />
+            {hourly ? (
+              <Figure label={`Typical hour, ${unit}`} size="sm" value={view.typical === null ? <NoData reason="No slice read" /> : valueText(view.typical)} sub="Median of the slices" />
+            ) : (
+              <Figure label="Median day, HYPE" size="sm" value={view.median === null ? <NoData reason="No full day in the range" /> : hypeText(view.median)} />
+            )}
+            <Figure label={`Peak, ${unit}`} size="sm" value={valueText(view.peak.value)} sub={view.peakText} />
+          </Figures>
+        )
+      }
+      legend={
+        <Legend
+          items={[
+            { label: hourly ? "A slice not answered is covered by its wider neighbour" : "Hatched: a day the source does not serve" },
+            ...(view?.partial ? [{ label: "Lighter: the day still running" }] : []),
+            { label: "Gossip burn not drawn: read for the last 24 hours only" },
+          ]}
+        />
+      }
+      emptyLabel="No priority fee burned in the range"
+      skeletonSize={6}
+      reserveHeight={300}
+      {...state}
+    >
+      {view && (
+        <div className="px-4 pb-2">
+          <BurnBars bars={view.bars} from={view.from} to={view.to} valueText={valueText} median={hourly ? null : view.median} axis={view.axis} label={`Order priority burned, ${range}`} />
+        </div>
+      )}
+    </Panel>
+  );
+}

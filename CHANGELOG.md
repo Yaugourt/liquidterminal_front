@@ -8,6 +8,12 @@ How to use it: every pull request whose change is visible to a user adds one lin
 
 ## [Unreleased]
 
+### Added
+
+- Priority fees: "Burn when BTC moves" sets the HYPE burned each day against how far BTC moved that day.
+- Priority fees: the payers show a longer bar, the first payer gives its share, and the median label no longer sits on the bars.
+- Priority fees at `/priority-fees` (preview): HYPE burned by order priority over 24 hours or 7 days, the burn day by day, the addresses that paid most, the last fills that paid with their rate, the gossip auctions running now and the nodes that won them, with a Report.
+
 ### Changed
 
 - New colours and fonts across the whole site: Inter and JetBrains Mono, a lighter text palette, stronger borders, and a white main button.

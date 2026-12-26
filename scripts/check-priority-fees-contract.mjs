@@ -1,0 +1,160 @@
+// Parses the answers the backend recorded for GET /priority-fees/overview (scripts/fixtures/priority-fees/overview-*.json:
+// the real router, service and pure code of the API repo called in process, with copies made from the upstream answers
+// read on 2026-12-18 between 19:12 and 19:18 UTC, a fake store and a fixed clock) with the front's own copy of the
+// contract (src/services/priority-fees/types.ts), so a drift between the two repos fails loudly.
+// Run it with `node scripts/check-priority-fees-contract.mjs` (Node 22 strips types).
+import { register } from "node:module";
+import { pathToFileURL } from "node:url";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import assert from "node:assert/strict";
+
+const root = pathToFileURL(path.resolve("src") + path.sep).href;
+const hooks = `
+  import { existsSync } from "node:fs";
+  import { fileURLToPath } from "node:url";
+  export async function resolve(specifier, context, next) {
+    const base = specifier.startsWith("@/")
+      ? ${JSON.stringify(root)} + specifier.slice(2)
+      : specifier.startsWith(".") && context.parentURL ? new URL(specifier, context.parentURL).href : null;
+    if (base) {
+      for (const ext of [".ts", ".tsx", "/index.ts"]) {
+        if (existsSync(fileURLToPath(base + ext))) return next(base + ext, context);
+      }
+    }
+    return next(specifier, context);
+  }`;
+register("data:text/javascript," + encodeURIComponent(hooks));
+
+const dir = path.resolve("src/services/priority-fees");
+const types = await import(pathToFileURL(path.join(dir, "types.ts")).href);
+const { parsePriorityFeesOverview, CONTRACT_MISMATCH } = await import(pathToFileURL(path.join(dir, "parse.ts")).href);
+
+const fixtureDir = path.resolve("scripts/fixtures/priority-fees");
+/** The recording: the request, the clock, and the response the route gave (status, headers, body). */
+const recording = (name) => JSON.parse(readFileSync(path.join(fixtureDir, `overview-${name}.json`), "utf8"));
+const answer = (name) => recording(name).response.body.data;
+const failures = [];
+const check = (label, fn) => {
+  try {
+    fn();
+    console.log(`ok   ${label}`);
+  } catch (error) {
+    failures.push(label);
+    console.log(`FAIL ${label}\n     ${String(error?.message ?? error).split("\n").slice(0, 12).join("\n     ")}`);
+  }
+};
+
+const blockNames = Object.keys(types.PRIORITY_FEES_BLOCK_SCHEMAS);
+for (const name of ["normal", "stale", "partial"]) {
+  const raw = answer(name);
+  for (const block of blockNames) check(`${name}: ${block} fits its schema`, () => types.PRIORITY_FEES_BLOCK_SCHEMAS[block].parse(raw[block]));
+  check(`${name}: parsePriorityFeesOverview keeps every block as the back sent it`, () => {
+    const parsed = parsePriorityFeesOverview(raw);
+    for (const block of blockNames) {
+      assert.notEqual(parsed[block].reasons[0], CONTRACT_MISMATCH, `${block} was replaced by a mismatch block`);
+      assert.deepEqual(parsed[block], raw[block], block);
+    }
+  });
+  check(`${name}: data is null exactly when a block is unavailable`, () => {
+    for (const block of blockNames) assert.equal(raw[block].data === null, raw[block].status === "unavailable", block);
+  });
+  check(`${name}: no block outside the contract`, () => assert.deepEqual(Object.keys(raw).sort(), [...blockNames].sort()));
+}
+
+const normal = answer("normal");
+check("normal: every order priority block and the live auctions are ok with a read time", () => {
+  for (const block of blockNames.filter((b) => b !== "gossipCycles")) {
+    assert.equal(normal[block].status, "ok", block);
+    assert.ok(Number.isInteger(normal[block].readAt), block);
+  }
+});
+check("normal: the gossip copy holds one hour, so its block is partial and says it is short", () => {
+  assert.equal(normal.gossipCycles.status, "partial");
+  assert.deepEqual(normal.gossipCycles.reasons, ["PF_GOSSIP_HISTORY_SHORT"]);
+  const g = normal.gossipCycles.data;
+  assert.equal(g.priced + g.unpriced, g.auctions);
+  assert.ok(g.from <= g.to);
+  assert.ok(g.winners.reduce((n, w) => n + w.won, 0) <= g.auctions);
+  for (const w of g.winners) assert.ok(w.priced <= w.won, w.ip);
+});
+check("normal: the 24 hourly slices add up to the 24 hour window (one rollup, slices differenced)", () => {
+  const sum = normal.hourly.data.slices.reduce((s, x) => s + x.hype, 0);
+  assert.equal(normal.hourly.data.answered, 24);
+  assert.ok(Math.abs(sum - normal.window24h.data.hype) < 1e-6, `${sum} vs ${normal.window24h.data.hype}`);
+});
+check("normal: payers are sorted, at most 100, and never sum above the window", () => {
+  for (const key of ["payers24h", "payers7d"]) {
+    const rows = normal[key].data.rows;
+    assert.ok(rows.length <= 100, key);
+    for (let i = 1; i < rows.length; i += 1) assert.ok(rows[i].hype <= rows[i - 1].hype, key);
+  }
+  const sum24 = normal.payers24h.data.rows.reduce((s, r) => s + r.hype, 0);
+  assert.ok(sum24 <= normal.window24h.data.hype * 1.01, "the 100 payers of 24h paid more than the window");
+});
+check("normal: fills are newest first, each paid a fee and has a value", () => {
+  const rows = normal.fills.data.rows;
+  for (let i = 1; i < rows.length; i += 1) assert.ok(rows[i].time <= rows[i - 1].time);
+  for (const f of rows) assert.ok(f.hype > 0 && f.notional > 0);
+});
+check("normal: days are in order, one per day, the 7 day window is wider than the 24 hour one", () => {
+  const days = normal.daily.data.days.map((d) => d.day);
+  for (let i = 1; i < days.length; i += 1) assert.ok(days[i] > days[i - 1]);
+  assert.ok(normal.window7d.data.hype >= normal.window24h.data.hype);
+});
+check("normal: a live slot with no previous winner is null, never an empty string", () => {
+  for (const s of normal.gossipLive.data.slots) assert.ok(s.previousWinner === null || s.previousWinner.length > 0);
+});
+
+const stale = answer("stale");
+check("stale: the copies past three cadences are stale with PF_COPY_STALE and keep their data", () => {
+  for (const block of ["window24h", "window7d", "hourly", "payers24h", "payers7d", "fills", "gossipLive"]) {
+    assert.equal(stale[block].status, "stale", block);
+    assert.deepEqual(stale[block].reasons, ["PF_COPY_STALE"], block);
+    assert.deepEqual(stale[block].data, normal[block].data, block);
+  }
+  assert.equal(stale.daily.status, "ok", "hourly cadence: not stale after 51 minutes");
+});
+
+const partial = answer("partial");
+check("partial: the blocks with no copy are unavailable with their reason, the others are served", () => {
+  const reasons = { window7d: "PF_WINDOW_7D_NO_DATA", daily: "PF_DAILY_NO_DATA", payers24h: "PF_PAYERS_NO_DATA", payers7d: "PF_PAYERS_NO_DATA", fills: "PF_FILLS_NO_DATA", gossipCycles: "PF_GOSSIP_HISTORY_NO_DATA" };
+  for (const [block, reason] of Object.entries(reasons)) {
+    assert.equal(partial[block].status, "unavailable", block);
+    assert.deepEqual(partial[block].reasons, [reason], block);
+  }
+  for (const block of ["window24h", "hourly", "gossipLive"]) assert.ok(partial[block].data !== null, block);
+});
+
+check("not modified: 304 with no body and the ETag of the normal answer", () => {
+  const modified = recording("not-modified");
+  assert.equal(modified.response.status, 304);
+  assert.equal(modified.response.body, null);
+  assert.equal(modified.response.headers.etag, recording("normal").response.headers.etag);
+});
+check("empty: no copy at all, 503 PRIORITY_FEES_OVERVIEW_UNAVAILABLE with Retry-After 5", () => {
+  const empty = recording("empty").response;
+  assert.equal(empty.status, 503);
+  assert.equal(empty.body.code, "PRIORITY_FEES_OVERVIEW_UNAVAILABLE");
+  assert.equal(empty.headers["retry-after"], "5");
+});
+check("section off: 503 PRIORITY_FEES_DISABLED", () => {
+  const off = recording("section-off").response;
+  assert.equal(off.status, 503);
+  assert.equal(off.body.code, "PRIORITY_FEES_DISABLED");
+});
+check("a block that drifts becomes unavailable, the others stay", () => {
+  const parsed = parsePriorityFeesOverview({ ...normal, fills: { ...normal.fills, data: { nonsense: true } } });
+  assert.deepEqual(parsed.fills.reasons, [CONTRACT_MISMATCH]);
+  assert.equal(parsed.fills.data, null);
+  assert.equal(parsed.window24h.status, "ok");
+});
+check("a body that is not an object throws", () => {
+  assert.throws(() => parsePriorityFeesOverview("nope"));
+});
+
+if (failures.length > 0) {
+  console.error(`\n${failures.length} check(s) failed`);
+  process.exit(1);
+}
+console.log("\npriority-fees contract: all checks passed");

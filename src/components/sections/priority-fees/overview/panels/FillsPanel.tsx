@@ -1,0 +1,139 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { DataTable, type DataTableColumn } from "@/components/socle/DataTable";
+import { Figure, Figures } from "@/components/socle/Figure";
+import { Legend } from "@/components/socle/Legend";
+import { Panel } from "@/components/socle/Panel";
+import { PanelSearch } from "@/components/socle/PanelSearch";
+import { formatUtcClock } from "@/lib/formatters/dateFormatting";
+import { formatUsdFigure } from "@/lib/formatters/numberFormatting";
+import type { PfFill, PfFills, PriorityFeesOverview } from "@/services/priority-fees";
+import { NoData } from "../../../perpetuals/shared/checkup/NoData";
+import { CardValue, PhoneCard, PhoneCards } from "../../../perpetuals/shared/checkup/PhoneCards";
+import { useIsPhone } from "../../../perpetuals/shared/checkup/PhoneFold";
+import { useBlockPanel } from "../../../perpetuals/shared/useBlockPanel";
+import { bpText, hypeText, quantile, rateBp, rateClasses, usdText } from "../model";
+import type { PfRead } from "../read";
+import { AddressCell } from "./PayersPanel";
+import { RateHistogram } from "./RateHistogram";
+
+const EXPECTED = ["hypedexer"] as const;
+const pick = (answer: PriorityFeesOverview) => answer.fills;
+const isEmpty = (data: PfFills) => data.rows.length === 0;
+const rowId = (row: PfFill) => `${row.time}-${row.hash ?? ""}-${row.user}-${row.coin}-${row.sz}`;
+const clock = (ms: number) => {
+  const d = new Date(ms);
+  return `${formatUtcClock(ms)}:${String(d.getUTCSeconds()).padStart(2, "0")}`;
+};
+
+function MarketCell({ fill }: { fill: PfFill }) {
+  return (
+    <span className="flex min-w-0 items-center gap-1.5">
+      <span className="min-w-0 truncate">{fill.coin}</span>
+      {fill.liquidation && <span className="shrink-0 rounded-control border border-border-subtle px-1 text-[12px] leading-4 text-down">Liq</span>}
+    </span>
+  );
+}
+
+/**
+ * The last 50 fills that paid an order priority fee, newest first: the market, the side, the value, the HYPE paid and the
+ * rate it makes of the value (an estimate at the HYPE price of the read), and the payer. The histogram counts the fills by
+ * rate class. The dollars column folds when every fill paid less than a cent: the tip of each row still has it.
+ */
+export function FillsPanel({ read }: { read: PfRead }) {
+  const phone = useIsPhone();
+  const [query, setQuery] = useState("");
+  const state = useBlockPanel(read, pick, { expected: EXPECTED, isEmpty });
+  const data = read.data?.fills.data ?? null;
+  const hypeUsd = data?.hypeUsd ?? null;
+  const all = useMemo(() => data?.rows ?? [], [data]);
+  const rows = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return q ? all.filter((f) => f.coin.toLowerCase().includes(q) || f.user.toLowerCase().includes(q)) : all;
+  }, [all, query]);
+  const rates = useMemo(() => all.map((f) => rateBp(f, hypeUsd)).filter((r): r is number => r !== null), [all, hypeUsd]);
+  const counts = useMemo(() => rateClasses(rates), [rates]);
+  const dollarsFold = hypeUsd === null || all.every((f) => f.hype * hypeUsd < 0.01);
+  const noRate = <NoData reason="No HYPE price in this read" />;
+
+  const columns: DataTableColumn<PfFill>[] = [
+    { id: "time", header: "Time, UTC", width: "84px", cell: (f) => <span className="mono">{clock(f.time)}</span>, sortValue: (f) => f.time, firstDirection: "desc" },
+    { id: "market", header: "Market", width: "minmax(96px,1fr)", cell: (f) => <MarketCell fill={f} /> },
+    { id: "side", header: "Side", width: "52px", cell: (f) => <span className={f.side === "B" ? "text-up" : "text-down"}>{f.side === "B" ? "Buy" : "Sell"}</span> },
+    { id: "value", header: "Value, USDC", width: "96px", numeric: true, sortValue: (f) => f.notional, cell: (f) => <span className="mono">{formatUsdFigure(f.notional)}</span> },
+    { id: "hype", header: "HYPE paid", width: "88px", numeric: true, sortValue: (f) => f.hype, cell: (f) => <span className="mono">{hypeText(f.hype)}</span> },
+    ...(dollarsFold ? [] : [{ id: "usd", header: "Dollars, est.", width: "88px", numeric: true, sortValue: (f: PfFill) => f.hype, cell: (f: PfFill) => <span className="mono">{hypeUsd === null ? "" : usdText(f.hype * hypeUsd)}</span> }]),
+    { id: "rate", header: "Rate, bp, est.", width: "88px", numeric: true, sortValue: (f) => rateBp(f, hypeUsd), cell: (f) => (hypeUsd === null ? noRate : <span className="mono">{bpText(rateBp(f, hypeUsd))}</span>) },
+    { id: "payer", header: "Payer", width: "minmax(170px,1.2fr)", cell: (f) => <AddressCell address={f.user} /> },
+  ];
+
+  const median = quantile(rates, 0.5);
+  const p90 = quantile(rates, 0.9);
+  const top = rates.length ? Math.max(...rates) : null;
+
+  return (
+    <Panel
+      id="pf-fills"
+      title="Fills paying priority"
+      suffix={`last ${all.length}`}
+      control={<PanelSearch value={query} onChange={setQuery} placeholder="Market or payer" />}
+      capture={{ filename: "priority-fills" }}
+      figures={
+        data && (
+          <div className="space-y-3">
+            <Figures>
+              <Figure label="Median rate, bp, est." value={median === null ? noRate : bpText(median)} />
+              <Figure label="9 in 10 paid under, bp" size="sm" value={p90 === null ? noRate : bpText(p90)} />
+              <Figure label="Highest rate, bp" size="sm" value={top === null ? noRate : bpText(top)} />
+            </Figures>
+            {rates.length > 0 && (
+              <div className="px-4">
+                <RateHistogram counts={counts} label="Fills by rate class, basis points" />
+              </div>
+            )}
+          </div>
+        )
+      }
+      legend={
+        <Legend
+          items={[
+            { label: "Rate: HYPE paid at the price of the read, over the value" },
+            { label: "Hyperliquid caps the rate at 8 bp" },
+            ...(dollarsFold && hypeUsd !== null ? [{ label: "Dollars folded: every fill paid under $0.01" }] : []),
+          ]}
+        />
+      }
+      emptyLabel="No fill paid a priority fee"
+      skeletonSize={10}
+      reserveHeight={520}
+      {...state}
+    >
+      {phone ? (
+        <PhoneCards
+          rows={rows}
+          rowId={rowId}
+          title="Fills paying priority"
+          description="The last fills that paid an order priority fee, newest first."
+          card={(f) => (
+            <PhoneCard
+              head={
+                <>
+                  <span className="mono shrink-0 text-text-secondary">{clock(f.time)}</span>
+                  <MarketCell fill={f} />
+                </>
+              }
+              values={[
+                <CardValue key="h" label="HYPE paid" value={hypeText(f.hype)} />,
+                <CardValue key="v" label="Value, USDC" value={formatUsdFigure(f.notional)} />,
+                <CardValue key="r" label="Rate, bp, est." value={hypeUsd === null ? noRate : bpText(rateBp(f, hypeUsd))} />,
+              ]}
+            />
+          )}
+        />
+      ) : (
+        <DataTable caption="The last fills that paid an order priority fee" columns={columns} rows={rows} rowId={rowId} rowHeight={32} pageSize={20} captureRows={12} emptyLabel="No fill matches the search" />
+      )}
+    </Panel>
+  );
+}
