@@ -10,7 +10,7 @@ import { NoData } from "../../../perpetuals/shared/checkup/NoData";
 import { useIsPhone } from "../../../perpetuals/shared/checkup/PhoneFold";
 import { createSourceList, readNote, ReportFigure, ReportTable } from "../../../perpetuals/shared/report-parts";
 import { BlockLine } from "../../../hip3/shared/BlockLine";
-import { amountsText, oldestReadAt, pctText, ratioText, REASON, reservesByRole, usdText } from "../model";
+import { debtRoom, nearLimit, oldestReadAt, pctText, ratioText, REASON, reservesByRole, usdText } from "../model";
 
 const lentOnly = (row: PmReserveRow, value: number | null) => (row.role === "collateral" ? <NoData reason={REASON.collateralNotBorrowed} /> : value === null ? <NoData reason={REASON.noPrice} /> : pctText(value));
 
@@ -21,11 +21,12 @@ const RESERVE_COLUMNS: DataTableColumn<PmReserveRow>[] = [
   { id: "rate", header: "Borrow rate", width: "88px", numeric: true, cell: (row) => lentOnly(row, row.borrowRate) },
 ];
 
-const accountColumns = (rows: readonly PmAccountRow[]): DataTableColumn<PmAccountRow>[] => [
+const accountColumns = (rows: readonly PmAccountRow[], reserves: readonly PmReserveRow[]): DataTableColumn<PmAccountRow>[] => [
   { id: "rank", header: "#", width: "28px", numeric: true, cell: (row) => String(rows.indexOf(row) + 1) },
   { id: "account", header: "Account", width: "minmax(100px,1fr)", cell: (row) => <span className="mono">{truncateAddress(row.address)}</span> },
   { id: "debt", header: "Debt", width: "64px", numeric: true, cell: (row) => usdText(row.debtUsd) },
-  { id: "borrows", header: "Borrowed", width: "minmax(0,1fr)", cell: (row) => amountsText(row.borrows) },
+  { id: "used", header: "Of collateral", width: "88px", numeric: true, cell: (row) => pctText(debtRoom(row, reserves)?.used) || <NoData reason="This account posts no collateral" /> },
+  { id: "limit", header: "Limit", width: "56px", numeric: true, cell: (row) => pctText(debtRoom(row, reserves)?.limit) || <NoData reason="The collateral or its reserve is not read" /> },
   ...(rows.some((row) => row.marginRatio !== null) ? [{ id: "ratio", header: "Margin ratio", width: "96px", numeric: true, cell: (row: PmAccountRow) => (row.marginRatio === null ? <NoData reason={REASON.ratioNotRead} /> : ratioText(row.marginRatio)) }] : []),
 ];
 
@@ -49,6 +50,7 @@ export function PmReport({ data, onRetry }: { data: PmOverview; onRetry: () => v
   const title =
     g && g.borrowed.usd !== null && g.lent.borrowedShare !== null ? `${usdText(g.borrowed.usd)} is borrowed through portfolio margin, ${pctText(g.lent.borrowedShare)} of what is supplied to lend` : "Portfolio margin borrowing and lending";
   const deck = usdc && usdc.borrowRate !== null && usdc.utilization !== null ? `${usdc.name} is ${pctText(usdc.utilization)} borrowed at ${pctText(usdc.borrowRate)} a year.` : undefined;
+  const near = accounts && reserves ? nearLimit(accounts.borrowers, reserves.rows) : null;
   const topBorrowers = accounts ? accounts.borrowers.slice(0, 10) : [];
 
   return (
@@ -99,8 +101,8 @@ export function PmReport({ data, onRetry }: { data: PmOverview; onRetry: () => v
             title="The accounts found"
             figure={
               topBorrowers.length > 0 ? (
-                <ReportFigure label="Table 2" caption="The largest borrowers found" note={`Dollars at the oracle price of the read. Source ${accountsSource}.`}>
-                  <ReportTable caption="The largest borrowers found" columns={accountColumns(topBorrowers)} rows={topBorrowers} rowId={(row) => row.address} />
+                <ReportFigure label="Table 2" caption="The largest borrowers found" note={`Dollars at the oracle price of the read. Limit: the loan-to-value of the collateral posted. ${reserves ? `Sources ${accountsSource} and ${reservesSource}` : `Source ${accountsSource}`}.`}>
+                  <ReportTable caption="The largest borrowers found" columns={accountColumns(topBorrowers, reserves?.rows ?? [])} rows={topBorrowers} rowId={(row) => row.address} />
                 </ReportFigure>
               ) : undefined
             }
@@ -108,6 +110,7 @@ export function PmReport({ data, onRetry }: { data: PmOverview; onRetry: () => v
             <p>
               {`The scan found ${formatCount(accounts.stats.found)} accounts in portfolio margin, ${formatCount(accounts.stats.withDebt)} of them with debt. They owe ${usdText(accounts.stats.debtUsd)}${g?.accounts?.coverage != null ? `, ${pctText(g.accounts.coverage)} of all that is borrowed` : ""}. Hyperliquid publishes no list of these accounts, so the rest of the debt is held by accounts not found.`}
             </p>
+            {near && <p>{`${formatCount(near.near)} of the ${formatCount(near.of)} largest borrowers read owe within 5 points of what their collateral lets them borrow, or more. It is not a distance to liquidation: perpetual positions and other balances count too.`}</p>}
           </ReportChapter>
         ) : (
           <BlockLine name="The accounts" block={data.accounts} onRetry={onRetry} />

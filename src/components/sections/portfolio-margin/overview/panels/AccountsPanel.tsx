@@ -16,8 +16,9 @@ import { CardValue, PhoneCard, PhoneCards } from "../../../perpetuals/shared/che
 import { useIsPhone } from "../../../perpetuals/shared/checkup/PhoneFold";
 import { useBlockPanel } from "../../../perpetuals/shared/useBlockPanel";
 import { fitColumns, track, type FitColumn } from "../../../hip3/shared/fitColumns";
-import { amountsText, pctText, ratioText, REASON, usdText } from "../model";
+import { amountsText, debtRoom, nearLimit, pctText, ratioText, REASON, usdText } from "../model";
 import type { PmRead } from "../read";
+import { DebtBar } from "./cells";
 
 const pick = (answer: PmOverview) => answer.accounts;
 const EXPECTED = ["hyperliquid"] as const;
@@ -46,6 +47,8 @@ function AccountCell({ address }: { address: string }) {
     </span>
   );
 }
+
+const NO_COLLATERAL = "This account posts no collateral";
 
 const ratioCell = (row: PmAccountRow) => (row.marginRatio === null ? <NoData reason={REASON.ratioNotRead} /> : ratioText(row.marginRatio));
 
@@ -77,6 +80,8 @@ export function AccountsPanel({ read }: { read: PmRead }) {
   const firstRows = useMemo(() => (data ? (view === "borrowers" ? data.borrowers : data.suppliers) : []), [data, view]);
   const [boxRef, boxWidth] = useMeasuredWidth<HTMLDivElement>();
   const stats = data?.stats ?? null;
+  const reserves = useMemo(() => read.data?.reserves.data?.rows ?? [], [read.data]);
+  const near = useMemo(() => (data ? nearLimit(data.borrowers, reserves) : null), [data, reserves]);
   const total = stats ? (view === "borrowers" ? stats.withDebt : stats.suppliers) : 0;
   const pageSize = data?.pageSize ?? 20;
   const pages = Math.max(1, Math.ceil(total / pageSize));
@@ -98,6 +103,17 @@ export function AccountsPanel({ read }: { read: PmRead }) {
       view === "suppliers" && { id: "lent", header: "Lent", width: track(84), need: 84, fold: 0, numeric: true, cell: (row) => usdText(row.lentUsd) },
       view === "suppliers" && { id: "lentTokens", header: "Tokens lent", width: track(150), need: 150, fold: 3, cell: (row) => <span className="truncate">{amountsText(row.lent)}</span> },
       (view === "borrowers" || anyDebt) && { id: "debt", header: "Debt", width: track(84), need: 84, fold: view === "borrowers" ? 0 : 2, numeric: true, cell: (row) => usdText(row.debtUsd) },
+      view === "borrowers" && {
+        id: "room",
+        header: "Debt of collateral",
+        width: track(150, true),
+        need: 150,
+        fold: 0,
+        cell: (row) => {
+          const room = debtRoom(row, reserves);
+          return room ? <DebtBar room={room} className="w-full" /> : <NoData reason={NO_COLLATERAL} />;
+        },
+      },
       view === "borrowers" && { id: "borrows", header: "Borrowed", width: track(150), need: 150, fold: 3, cell: (row) => <span className="truncate">{amountsText(row.borrows)}</span> },
       { id: "collateral", header: "Collateral", width: track(88), need: 88, fold: 1, numeric: true, cell: (row) => usdText(row.collateralUsd) },
       anyRatio && { id: "ratio", header: "Margin ratio", width: track(96), need: 96, fold: 0, numeric: true, cell: ratioCell },
@@ -141,25 +157,29 @@ export function AccountsPanel({ read }: { read: PmRead }) {
         rowId={(row) => row.address}
         title={view === "borrowers" ? "Borrowers found" : "Suppliers found"}
         description={view === "borrowers" ? "The portfolio margin accounts found, by debt." : "The portfolio margin accounts found, by what they lend."}
-        card={(row) => (
-          <PhoneCard
-            head={
-              <>
-                <span className="mono shrink-0 text-text-secondary">{offset + rows.indexOf(row) + 1}</span>
-                <AccountCell address={row.address} />
-              </>
-            }
-            values={
-              view === "borrowers"
-                ? [
-                    <CardValue key="d" label="Debt" value={usdText(row.debtUsd)} />,
-                    <CardValue key="c" label="Collateral" value={usdText(row.collateralUsd)} />,
-                    anyRatio ? <CardValue key="r" label="Margin ratio" value={ratioCell(row)} /> : <CardValue key="s" label="Perp shorts" words value={row.shorts.length > 0 ? shortsText(row) : "None"} />,
-                  ]
-                : [<CardValue key="l" label="Lent" value={usdText(row.lentUsd)} />, <CardValue key="d" label="Debt" value={usdText(row.debtUsd)} />, <CardValue key="c" label="Collateral" value={usdText(row.collateralUsd)} />]
-            }
-          />
-        )}
+        card={(row) => {
+          const room = debtRoom(row, reserves);
+          return (
+            <PhoneCard
+              head={
+                <>
+                  <span className="mono shrink-0 text-text-secondary">{offset + rows.indexOf(row) + 1}</span>
+                  <AccountCell address={row.address} />
+                  {view === "borrowers" && room && <DebtBar room={room} className="ml-auto w-[132px]" />}
+                </>
+              }
+              values={
+                view === "borrowers"
+                  ? [
+                      <CardValue key="d" label="Debt" value={usdText(row.debtUsd)} />,
+                      <CardValue key="c" label="Collateral" value={usdText(row.collateralUsd)} />,
+                      anyRatio ? <CardValue key="r" label="Margin ratio" value={ratioCell(row)} /> : <CardValue key="s" label="Perp shorts" words value={row.shorts.length > 0 ? shortsText(row) : "None"} />,
+                    ]
+                  : [<CardValue key="l" label="Lent" value={usdText(row.lentUsd)} />, <CardValue key="d" label="Debt" value={usdText(row.debtUsd)} />, <CardValue key="c" label="Collateral" value={usdText(row.collateralUsd)} />]
+              }
+            />
+          );
+        }}
       />
     ) : (
       <div ref={boxRef} className="min-w-0">
@@ -200,6 +220,7 @@ export function AccountsPanel({ read }: { read: PmRead }) {
                 <Figure label="Debt of the accounts found" value={usdText(stats.debtUsd)} sub={`${formatCount(stats.withDebt)} accounts with debt`} />
                 <Figure label={`Held by the top ${stats.topShare.of}`} size="sm" value={stats.topShare.share === null ? <NoData reason="No debt is found" /> : pctText(stats.topShare.share)} sub="of the debt found" />
                 <Figure label="Median debt" size="sm" value={stats.medianDebtUsd === null ? <NoData reason="No debt is found" /> : usdText(stats.medianDebtUsd)} sub="per account with debt" />
+                {near && <Figure label="Near their limit" size="sm" value={`${formatCount(near.near)} of ${formatCount(near.of)}`} sub={`largest borrowers, ${pctText(near.debtShare)} of their debt`} />}
               </>
             ) : (
               <>
@@ -214,6 +235,14 @@ export function AccountsPanel({ read }: { read: PmRead }) {
         <Legend
           items={[
             { label: "Dollars at the oracle price of the read" },
+            ...(view === "borrowers"
+              ? [
+                  { label: "Bar: debt as a share of the collateral" },
+                  { label: "Mark: the most this collateral lets borrow" },
+                  { label: "Near: within 5 points of it, or past" },
+                  { label: "Not a distance to liquidation: perps and other balances count too" },
+                ]
+              : []),
             ...(stats && stats.ratiosRead > 0 ? [{ label: "Margin ratio: Hyperliquid's, liquidatable above 0.95" }] : []),
           ]}
         />
