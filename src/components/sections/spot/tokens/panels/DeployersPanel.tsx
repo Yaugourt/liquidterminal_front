@@ -65,7 +65,7 @@ export const DeployersPanel = memo(function DeployersPanel({ read }: { read: Spo
   const first = rows[0];
   const claim = first && deployers && deployers.topShare !== null ? `Ten addresses deployed ${shareText(deployers.topShare)} of the Hyperliquid spot tokens that have a known deployer.` : undefined;
   const legend = [
-    ...(rows.length > 0 ? [{ label: "Deployer: the address in the details of the token" }] : []),
+    ...(rows.length > 0 ? [{ label: "Deployer: the address in the token's details, else in its past deploy sale" }] : []),
     ...(uncounted > 0 ? [{ label: `Not counted: ${formatCount(uncounted)} ${uncounted === 1 ? "token" : "tokens"} without a known deployer` }] : []),
     ...(note ? [{ label: note }] : []),
   ];

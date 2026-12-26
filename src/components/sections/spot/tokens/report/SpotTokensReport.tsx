@@ -164,7 +164,7 @@ export function SpotTokensReport({ data, onRetry }: { data: SpotTokensAnswer; on
         return {
           label: label(),
           caption: "The addresses that deployed the most tokens",
-          note: noted("A deployer is the address in the details of a token.", data.deployers, [cite("deployers", "the deployers in the details of the spot tokens")]),
+          note: noted("A deployer is the address in the details of a token or, for a token without details, in the past sale of its deploy slot.", data.deployers, [cite("deployers", "the deployers of the spot tokens, from their details and the past deploy sales")]),
           figure: <FitTable caption="Deployers" columns={DEPLOYER_COLUMNS} rows={d.rows} rowId={(row) => row.address} />,
         };
       }

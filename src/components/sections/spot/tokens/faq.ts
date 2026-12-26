@@ -27,7 +27,7 @@ export const SPOT_TOKENS_FAQ: readonly FaqEntry[] = [
   },
   {
     q: "Who is the deployer of a token?",
-    a: "The address that deployed it, as the details Hyperliquid gives for the token record it. A token without details has no deployer on this page.",
+    a: "The address that deployed it, as the details Hyperliquid gives for the token record it. For a token Hyperliquid gives no details for, it is read in the past sale of its deploy slot, when one sale and one token have that name. A token with neither has no deployer on this page.",
   },
   {
     q: "Why is there no fully diluted value?",
