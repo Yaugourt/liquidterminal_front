@@ -1,8 +1,9 @@
-// Parses the answers the backend recorded for GET /spot/overview and GET /spot/markets (scripts/fixtures/spot/*.json, copied
+// Parses the answers the backend recorded for GET /spot/overview, /spot/markets and /spot/tokens (scripts/fixtures/spot/*.json, copied
 // from the API repo's recordings: the real builders over Hyperliquid's own answers) with the front's own copy of the
-// contract (src/services/spot/types.ts, markets-types.ts), so a drift between the two repos fails loudly. It also adds up
+// contract (src/services/spot/types.ts, markets-types.ts, tokens-types.ts), so a drift between the two repos fails loudly. It also adds up
 // the figures of the recorded answers and fails on a reason code the page has no words for.
-// The markets states other than `markets.json` keep the first 5 rows of `pairs` only (their `reduced` field says so).
+// The states other than `markets.json` and `tokens.json` keep the first 5 rows of their long list only (their `reduced`
+// field says so).
 // No test runner in the repo: run it with `pnpm run check:spot-contract` (Node 22 strips types).
 import { register } from "node:module";
 import { pathToFileURL } from "node:url";
@@ -30,7 +31,8 @@ register("data:text/javascript," + encodeURIComponent(hooks));
 const load = (file) => import(pathToFileURL(path.resolve(file)).href);
 const types = await load("src/services/spot/types.ts");
 const markets = await load("src/services/spot/markets-types.ts");
-const { parseSpotOverview, parseSpotMarkets, CONTRACT_MISMATCH } = await load("src/services/spot/parse.ts");
+const tokens = await load("src/services/spot/tokens-types.ts");
+const { parseSpotOverview, parseSpotMarkets, parseSpotTokens, CONTRACT_MISMATCH } = await load("src/services/spot/parse.ts");
 const { SPOT_REASON_TEXT } = await load("src/components/sections/spot/shared/reasons.ts");
 
 const fixtureDir = path.resolve("scripts/fixtures/spot");
@@ -53,9 +55,10 @@ const check = (label, fn) => {
 const names = readdirSync(fixtureDir).filter((file) => file.endsWith(".json")).map((file) => file.slice(0, -5)).sort();
 const overviewNames = names.filter((name) => name.startsWith("overview"));
 const marketsNames = names.filter((name) => name.startsWith("markets"));
-check("the normal answers are recorded", () => assert.ok(overviewNames.includes("overview") && marketsNames.includes("markets")));
+const tokensNames = names.filter((name) => name.startsWith("tokens"));
+check("the normal answers are recorded", () => assert.ok(overviewNames.includes("overview") && marketsNames.includes("markets") && tokensNames.includes("tokens")));
 
-/** What both routes owe the page: each block fits, is kept as sent, and says why it is not whole. */
+/** What every route owes the page: each block fits, is kept as sent, and says why it is not whole. */
 function checkBlocks(name, raw, envelope, schemas, parse) {
   const blockNames = Object.keys(schemas);
   check(`${name}: envelope fits`, () => envelope.parse(raw));
@@ -184,6 +187,56 @@ check("overview: the slot of the auction ends after it starts and has one price 
   const a = normal.auction.data;
   assert.ok(a.endAt > a.startAt);
   assert.ok((a.priceHype === null) !== (a.soldHype === null) || a.priceHype === null);
+});
+
+for (const name of tokensNames) {
+  const raw = answer(name);
+  checkBlocks(name, raw, tokens.spotTokensEnvelopeSchema, tokens.SPOT_TOKENS_BLOCK_SCHEMAS, parseSpotTokens);
+  check(`${name}: a figure is null exactly when it has a reason, and the holder facts go together`, () => {
+    for (const row of raw.tokens.data?.rows ?? []) {
+      for (const [figure, reason] of [["volume24h", "volumeReason"], ["price", "priceReason"], ["supply", "supplyReason"], ["marketCap", "capReason"], ["deployer", "deployerReason"]]) {
+        assert.equal(row[figure] === null, row[reason] !== null, `${row.name} ${figure}`);
+      }
+      const facts = [row.holderAddress, row.holderShare, row.holderIsSystem, row.heldOutside, row.systemHeld, row.holderListAt];
+      assert.ok(facts.every((fact) => fact === null) || facts.every((fact) => fact !== null), `${row.name} holder facts`);
+    }
+  });
+}
+
+const all = answer("tokens");
+const rows = all.tokens.data.rows;
+const volumeOf = (list) => total(list, (row) => row.volume24h ?? 0);
+const base = rows.filter((row) => row.basePairs > 0);
+check("tokens: the ribbon counts the rows", () => {
+  const g = all.glance.data;
+  assert.equal(g.tokens.total, rows.length);
+  assert.equal(g.tokens.withPair, rows.filter((row) => row.pairs > 0).length);
+  assert.equal(g.base.total, base.length);
+  assert.equal(g.base.traded, rows.filter((row) => row.volume24h > 0).length);
+  assert.equal(g.holderLists.read, rows.filter((row) => row.holderShare !== null).length);
+  assert.equal(g.bridged.tokens, rows.filter((row) => row.bridged === true).length);
+  assert.equal(g.deployers.tokens, rows.filter((row) => row.deployer !== null).length);
+  assert.equal(g.deployers.addresses, new Set(rows.flatMap((row) => row.deployer ?? [])).size);
+});
+check("tokens: every base token is in one basis, and the bases make the whole volume", () => {
+  const b = all.basis.data;
+  for (const row of b.rows) {
+    const held = base.filter((token) => (token.capReason ?? "verified") === row.basis);
+    assert.equal(row.tokens, held.length, row.basis);
+    near(row.volume24h, volumeOf(held), row.basis);
+  }
+  assert.equal(total(b.rows, (row) => row.tokens), base.length);
+  near(total(b.rows, (row) => row.share), 1, "shares");
+});
+check("tokens: the bridged panel and the deployers add up the rows", () => {
+  const bridged = rows.filter((row) => row.bridged === true);
+  near(all.bridged.data.volume24h, volumeOf(bridged), "bridged volume");
+  for (const deployer of all.deployers.data.rows) {
+    const theirs = rows.filter((row) => row.deployer === deployer.address);
+    assert.equal(deployer.tokens, theirs.length, deployer.address);
+    assert.equal(deployer.baseTokens, theirs.filter((row) => row.basePairs > 0).length, deployer.address);
+    near(deployer.volume24h, volumeOf(theirs), deployer.address);
+  }
 });
 
 console.log(failures.length === 0 ? `\n${names.length} recorded answers fit the contract.` : `\n${failures.length} failed.`);

@@ -147,6 +147,8 @@ export const ENDPOINTS = {
   SPOT_OVERVIEW: '/spot/overview',
   // Spot Markets tab (docs/DATA_BUDGET.md FR-232)
   SPOT_MARKETS: '/spot/markets',
+  // Spot Tokens tab (docs/DATA_BUDGET.md FR-233)
+  SPOT_TOKENS: '/spot/tokens',
 } as const;
 
 // Helper functions pour construire les URLs complètes
