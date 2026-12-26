@@ -26,6 +26,9 @@ export const outcomeOf = (rows: readonly Hip4MarketOutcome[], id: number | null)
 export const drawnOutcomes = (rows: readonly Hip4MarketOutcome[], chosen: number | null): Hip4MarketOutcome[] =>
   rows.filter((row) => !row.fallback || row.contracts24h === null || row.contracts24h > 0 || row.outcomeId === chosen);
 
+/** True when at least one side of one outcome has a last price: a column with none is not drawn. */
+export const anyPrice = (rows: readonly Hip4MarketOutcome[]): boolean => rows.some((row) => row.sides.some((side) => side.price.value !== null));
+
 /** The name of an outcome of a question, or its number. */
 export const outcomeName = (row: Pick<Hip4MarketOutcome, "name" | "outcomeId">): string => row.name ?? `Outcome ${row.outcomeId}`;
 

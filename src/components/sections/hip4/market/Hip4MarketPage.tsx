@@ -20,9 +20,9 @@ import { ReportWaiting } from "../../perpetuals/shared/report-parts";
 import { useTopOnViewSwitch } from "../../perpetuals/shared/useTopOnViewSwitch";
 import { MissingLine } from "../shared/MissingLine";
 import { HIP4_MARKET_FAQ } from "./faq";
-import { GONE_TEXT, listText, marketNumber } from "./labels";
+import { GONE_TEXT, listText, marketNumber, noPriceLine } from "./labels";
 import { MarketBar } from "./MarketBar";
-import { openingOutcome, outcomeName, outcomeOf, sideName } from "./model";
+import { anyPrice, openingOutcome, outcomeName, outcomeOf, sideName } from "./model";
 import { BookPanel } from "./panels/BookPanel";
 import { HistoryPanel } from "./panels/HistoryPanel";
 import { OutcomesPanel } from "./panels/OutcomesPanel";
@@ -155,7 +155,8 @@ function Hip4MarketBody({ market }: { market: Hip4MarketRef }) {
   const number = head ? marketNumber(head) : marketNumber(market);
   // The pair the live reads are asked with: a named outcome's trades and candles are its question's.
   const pair: Hip4MarketRef = head ? { kind: head.kind, id: head.id } : market;
-  const gone = (page.result.data?.gone ?? []).flatMap((entry) => (GONE_TEXT[entry.figure] ? [GONE_TEXT[entry.figure]] : []));
+  // The side names are said once: a question's sides are Yes and No, and the payout table's legend says it of the others.
+  const gone = (page.result.data?.gone ?? []).flatMap((entry) => (entry.figure !== "sideNames" && GONE_TEXT[entry.figure] ? [GONE_TEXT[entry.figure]] : []));
   const chosenName = chosenRow ? (isolated ? sideName(chosenRow, 0) : outcomeName(chosenRow)) : "";
 
   const headNode = head ? (
@@ -179,6 +180,9 @@ function Hip4MarketBody({ market }: { market: Hip4MarketRef }) {
           Closed, result not read: no price is shown after the closing time.
         </StatusLine>
       );
+    } else if (chosenRow && !anyPrice(rows)) {
+      // Nothing to put in a table: the two sides and why they have no price, on one line.
+      outcomesNode = <StatusLine title="Sides">{`${listText([sideName(chosenRow, 0), sideName(chosenRow, 1)])}. ${noPriceLine(chosenRow.sides[0].price.reason)}`}</StatusLine>;
     } else outcomesNode = <SidesPanel read={answer} />;
   }
 
@@ -209,8 +213,9 @@ function Hip4MarketBody({ market }: { market: Hip4MarketRef }) {
             <>
               {outcomesNode}
               {chosenRow && (
-                // The history beside the book; one under the other when the history is one line, so no hole is left beside the book.
-                <div className={cn("grid items-stretch gap-[var(--page-gut)]", historyOff || phone ? "grid-cols-1" : "grid-cols-[var(--col-side)_minmax(0,1fr)] [--col-side:400px] max-[1320px]:[--col-side:360px] max-[900px]:grid-cols-1")}>
+                // The history beside the book; one under the other when the history is one line, or when the book only holds the
+                // few orders left after the close: no hole is left beside the shorter of the two.
+                <div className={cn("grid items-stretch gap-[var(--page-gut)]", historyOff || closed || phone ? "grid-cols-1" : "grid-cols-[var(--col-side)_minmax(0,1fr)] [--col-side:400px] max-[1320px]:[--col-side:360px] max-[900px]:grid-cols-1")}>
                   <Folded title={closed ? "Orders left" : "Order book"} summary={chosenName}>
                     {bookNode}
                   </Folded>

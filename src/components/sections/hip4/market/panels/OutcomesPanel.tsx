@@ -18,8 +18,8 @@ import { fitColumns, type FitColumn } from "../../../hip3/shared/fitColumns";
 import { Dash, WHOLE_IN_IMAGE } from "../../shared/cells";
 import { contractsText } from "../../shared/labels";
 import { PriceValue } from "../cells";
-import { marketNumber, outcomesText, WHY } from "../labels";
-import { drawnOutcomes, outcomeName } from "../model";
+import { marketNumber, outcomesText, noPriceLine, WHY } from "../labels";
+import { anyPrice, drawnOutcomes, outcomeName } from "../model";
 
 const pick = (page: Hip4MarketPage) => page.outcomes;
 const EXPECTED = ["hyperliquid"] as const;
@@ -67,12 +67,14 @@ export function OutcomesPanel({ read, chosen, onChoose }: { read: ReadState<Hip4
   const readAt = block?.readAt ?? null;
   const rows = useMemo(() => drawnOutcomes(data?.rows ?? [], chosen), [data, chosen]);
   const closed = head?.state === "awaiting";
+  // A column with no figure on any row is not drawn; the legend says why.
+  const priced = !closed && anyPrice(rows);
   const [boxRef, boxWidth] = useMeasuredWidth<HTMLDivElement>();
 
   const rankOf = (row: Hip4MarketOutcome) => rows.indexOf(row) + 1;
   const columns: Array<FitColumn<Hip4MarketOutcome>> = [
     { id: "outcome", header: "Outcome", width: "minmax(180px,2.4fr)", need: 180, fold: 0, cell: (row) => <Choose row={row} rank={rankOf(row)} chosen={row.outcomeId === chosen} onChoose={onChoose} /> },
-    ...(closed ? [] : [{ id: "price", header: "Last price, Yes", width: "minmax(112px,0.8fr)", need: 112, fold: 0, numeric: true, cell: (row: Hip4MarketOutcome) => <PriceValue price={row.sides[0].price} readAt={readAt} /> }]),
+    ...(!priced ? [] : [{ id: "price", header: "Last price, Yes", width: "minmax(112px,0.8fr)", need: 112, fold: 0, numeric: true, cell: (row: Hip4MarketOutcome) => <PriceValue price={row.sides[0].price} readAt={readAt} /> }]),
     { id: "contracts", header: "Contracts, 24h", width: "minmax(104px,0.7fr)", need: 104, fold: 0, numeric: true, cell: (row) => contracts(row) },
     { id: "share", header: "Share", width: "minmax(64px,0.5fr)", need: 64, fold: 1, numeric: true, cell: (row) => share(row) },
   ];
@@ -84,7 +86,7 @@ export function OutcomesPanel({ read, chosen, onChoose }: { read: ReadState<Hip4
   const other = data?.rows.find((row) => row.fallback);
   const legend = [
     { label: "Choose an outcome for its book and price history" },
-    closed ? { label: "No price after the closing time" } : { label: "A last price is what a trade paid, not a probability" },
+    closed ? { label: "No price after the closing time" } : { label: priced ? "A last price is what a trade paid, not a probability" : noPriceLine(rows[0]?.sides[0].price.reason ?? null) },
     ...(other && !rows.includes(other) ? [{ label: "Other: no contract traded in 24 hours" }] : []),
   ];
   const named = head?.namedOutcomes ?? null;
@@ -96,9 +98,10 @@ export function OutcomesPanel({ read, chosen, onChoose }: { read: ReadState<Hip4
       suffix={phone || named === null ? undefined : `${named} named, and Other`}
       capture={{ filename: "hip4-market-outcomes", claim: head ? `${marketNumber(head)} · ${outcomesText(rows.length)} by contracts.` : undefined }}
       figures={
-        data?.sum && (
+        data?.sum &&
+        priced && (
           <Figures>
-            <Figure label="Sum of prices" size="sm" value={<NoData reason={(closed ? WHY.sumClosed : WHY.sumBooks).reason} />} sub={(closed ? WHY.sumClosed : WHY.sumBooks).words} />
+            <Figure label="Sum of prices" size="sm" value={<NoData reason={WHY.sumBooks.reason} />} sub={WHY.sumBooks.words} />
           </Figures>
         )
       }
@@ -119,8 +122,8 @@ export function OutcomesPanel({ read, chosen, onChoose }: { read: ReadState<Hip4
               <div className="-ml-2 flex min-w-0 text-[14px]">
                 <Choose row={row} rank={rankOf(row)} chosen={row.outcomeId === chosen} onChoose={onChoose} wrap />
               </div>
-              <div className={cn("mt-1.5 grid gap-x-3", closed ? "grid-cols-2" : "grid-cols-3")}>
-                {!closed && <CardValue label="Last price, Yes" value={<PriceValue price={row.sides[0].price} readAt={readAt} end={false} />} />}
+              <div className={cn("mt-1.5 grid gap-x-3", priced ? "grid-cols-3" : "grid-cols-2")}>
+                {priced && <CardValue label="Last price, Yes" value={<PriceValue price={row.sides[0].price} readAt={readAt} end={false} />} />}
                 <CardValue label="Contracts, 24h" value={contracts(row, false)} />
                 <CardValue label="Share" value={share(row, false)} />
               </div>

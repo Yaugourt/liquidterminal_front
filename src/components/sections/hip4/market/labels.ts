@@ -64,6 +64,12 @@ export function sideWhy(price: Pick<Hip4SidePrice, "reason">): { reason: string;
   }
 }
 
+/** Why none of the outcomes or sides of a market has a last price, in one sentence. */
+export function noPriceLine(reason: string | null): string {
+  if (reason === HIP4_MARKET_REASON.fillsFeedOff) return "Last prices are not shown: the trades are not read.";
+  return "No last price yet: our feed has received no trade on this market.";
+}
+
 export const WHY = {
   contracts: { reason: "The contracts are not read: the 24 hour volumes are missing", words: "not read" },
   collateral: { reason: "The collateral is not read: the tokens in circulation are missing", words: "not read" },

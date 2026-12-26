@@ -30,7 +30,8 @@ function momentCell(label: string, at: number, lines: readonly RibbonLine[]) {
     <RibbonCell
       label={label}
       value={formatUtcDay(at)}
-      lines={[{ label: String(new Date(at).getUTCFullYear()), value: `${formatUtcClock(at)} UTC` }, ...lines]}
+      // One line of words: a value set in its own column would leave the cell on a phone.
+      lines={[words(`${new Date(at).getUTCFullYear()}, ${formatUtcClock(at)} UTC`), ...lines]}
     />
   );
 }
@@ -45,8 +46,8 @@ function ClosesCell({ head, now }: { head: Hip4MarketHead; now: number | null })
   return (
     <RibbonCell
       label="Closes in"
-      value={<span data-countdown>{left === null ? formatUtcDay(closesAt) : left <= 0 ? <Words>Due</Words> : countdownText(left)}</span>}
-      lines={[{ label: fullDay(closesAt), value: `${formatUtcClock(closesAt)} UTC` }, ...key]}
+      value={<span data-countdown>{left === null ? formatUtcDay(closesAt) : left <= 0 ? <Words>Now</Words> : countdownText(left)}</span>}
+      lines={[words(`${fullDay(closesAt)}, ${formatUtcClock(closesAt)} UTC`), ...key]}
     />
   );
 }
@@ -93,7 +94,7 @@ function settledCells(head: Hip4MarketHead, result: Hip4MarketResult) {
         value={<span data-result>{one ? <Words>{resultWord(one.result)}</Words> : formatCount(rows.length)}</span>}
         lines={
           one
-            ? [words("what each side pays is below")]
+            ? [words("payouts listed below")]
             : [
                 { label: "Settled Yes", value: formatCount(count("yes")) },
                 { label: "Settled No", value: formatCount(count("no")) },

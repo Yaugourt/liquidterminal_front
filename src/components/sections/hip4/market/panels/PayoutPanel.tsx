@@ -7,7 +7,6 @@ import type { Hip4MarketPage, Hip4SettledRow } from "@/services/hip4";
 import type { ReadState } from "../../../perpetuals/shared/read";
 import { useBlockPanel } from "../../../perpetuals/shared/useBlockPanel";
 import { WHOLE_IN_IMAGE } from "../../shared/cells";
-import { hip4Door } from "../../shared/doors";
 import { marketNumber, payoutText, resultWord } from "../labels";
 
 const pick = (page: Hip4MarketPage) => page.result;
@@ -62,7 +61,6 @@ export function PayoutPanel({ read }: { read: ReadState<Hip4MarketPage> }) {
       suffix={question ? "USDC a contract" : undefined}
       capture={{ filename: "hip4-market-payout", claim: head ? `${marketNumber(head)} · what each side pays at settlement.` : undefined }}
       legend={<Legend items={[{ label: "USDC for each contract held at settlement" }, ...(question ? [] : [{ label: "The side names are not kept after settlement" }])]} />}
-      door={hip4Door("Settled")}
       skeletonSize={2}
       reserveHeight={120}
       {...state}

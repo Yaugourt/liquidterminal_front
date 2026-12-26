@@ -13,6 +13,7 @@ import { HIP4_MARKET_REASON, useHip4MarketCandles, type Hip4MarketRef } from "@/
 import { StatusLine } from "../../../perpetuals/shared/checkup/StatusLine";
 import { priceText } from "../../deployer/labels";
 import { CandleChart, CHART_MIN_HEIGHT } from "../CandleChart";
+import { PanelSubject } from "../cells";
 import { useOnScreen } from "../hooks";
 import { candleFacts, rangeCandles, type CandleRange } from "../model";
 
@@ -74,10 +75,19 @@ export function HistoryPanel({ market, outcomeId, name, number, isolated, onOff 
   const to = readAt !== null ? Math.floor(readAt / 3_600_000) * 3_600_000 : (inRange.at(-1)?.t ?? 0);
 
   const off = reasons.includes(HIP4_MARKET_REASON.candlesOff);
+  // Read whole and without one trade in 14 days: one line too, no range would draw anything.
+  const bare = !off && rows !== null && block?.status === "ok" && !read.isStale && candleFacts(rows) === null;
   useEffect(() => {
-    onOff?.(off);
-  }, [off, onOff]);
+    onOff?.(off || bare);
+  }, [off, bare, onOff]);
 
+  if (bare) {
+    return (
+      <div ref={boxRef}>
+        <StatusLine title="Trade price history">{`No trade of ${name} in the last 14 days.`}</StatusLine>
+      </div>
+    );
+  }
   if (off) {
     return <StatusLine title="Trade price history is off">The service does not read it for now.</StatusLine>;
   }
@@ -116,18 +126,20 @@ export function HistoryPanel({ market, outcomeId, name, number, isolated, onOff 
       <Panel
         id="hip4-market-history"
         title="Trade price history"
-        suffix={name}
         className="flex-1"
         control={<PanelSegment label="Range of the history" options={RANGES} value={range} onChange={setRange} />}
         capture={{ filename: "hip4-market-history", claim: `${number} · hourly trade prices of one outcome, ${RANGE_TEXT[range]}.` }}
         figures={
           facts && (
-            <Figures>
-              <Figure label="Change" value={changeText(facts.change)} tone={facts.change > 0.0005 ? "up" : facts.change < -0.0005 ? "down" : "neutral"} sub="first to last trade" />
-              <Figure label="High" size="sm" value={priceText(facts.high)} sub="trade price" />
-              <Figure label="Low" size="sm" value={priceText(facts.low)} sub="trade price" />
-              <Figure label="Contracts" size="sm" value={compactCount(facts.contracts)} sub={`${formatCount(facts.trades)} ${facts.trades === 1 ? "trade" : "trades"}`} />
-            </Figures>
+            <>
+              <PanelSubject kind={isolated ? "Side" : "Outcome"} name={name} />
+              <Figures>
+                <Figure label="Change" value={changeText(facts.change)} tone={facts.change > 0.0005 ? "up" : facts.change < -0.0005 ? "down" : "neutral"} sub="first to last trade" />
+                <Figure label="High" size="sm" value={priceText(facts.high)} sub="trade price" />
+                <Figure label="Low" size="sm" value={priceText(facts.low)} sub="trade price" />
+                <Figure label="Contracts" size="sm" value={compactCount(facts.contracts)} sub={`${formatCount(facts.trades)} ${facts.trades === 1 ? "trade" : "trades"}`} />
+              </Figures>
+            </>
           )
         }
         legend={<Legend items={legend} />}

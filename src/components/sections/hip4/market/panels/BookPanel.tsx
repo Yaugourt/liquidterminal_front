@@ -8,6 +8,7 @@ import { PanelSegment } from "@/components/socle/PanelSegment";
 import type { PanelStatus } from "@/components/socle/panel-state";
 import { compactCount, formatCount } from "@/lib/formatters/numberFormatting";
 import { useMarketBook, type MarketBookState } from "../book";
+import { PanelSubject } from "../cells";
 import { Ladder } from "../Ladder";
 
 const DEPTHS = ["5", "10", "20"] as const;
@@ -69,17 +70,19 @@ export function BookPanel({ coin, name, closed, settled, number, isolated }: Boo
     <Panel
       id="hip4-market-book"
       title={closed ? "Orders left" : "Order book"}
-      suffix={name}
       control={drawn ? <PanelSegment label="Levels shown" options={DEPTHS.map((value) => ({ value, label: value }))} value={depth} onChange={setDepth} /> : undefined}
       capture={{ filename: "hip4-market-book", claim: `${number} · ${closed ? "orders left in the book of one outcome" : "resting orders of one outcome"}.` }}
       figures={
         drawn &&
         totals && (
-          <Figures>
-            <Figure label="Resting bids" size="sm" value={compactCount(totals.bidSize)} sub="contracts" />
-            <Figure label="Resting asks" size="sm" value={compactCount(totals.askSize)} sub="contracts" />
-            <Figure label="Addresses" size="sm" value={formatCount(totals.makers)} sub="with an order" />
-          </Figures>
+          <>
+            <PanelSubject kind={isolated ? "Side" : "Outcome"} name={name} />
+            <Figures>
+              <Figure label="Resting bids" size="sm" value={compactCount(totals.bidSize)} sub="contracts" />
+              <Figure label="Resting asks" size="sm" value={compactCount(totals.askSize)} sub="contracts" />
+              <Figure label="Addresses" size="sm" value={formatCount(totals.makers)} sub="with an order" />
+            </Figures>
+          </>
         )
       }
       legend={<Legend items={legend} />}

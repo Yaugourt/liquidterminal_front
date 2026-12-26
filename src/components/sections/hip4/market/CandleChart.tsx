@@ -20,6 +20,10 @@ const BETWEEN = 8;
 const MIN_SLOT = 3;
 export const CHART_MIN_HEIGHT = 240;
 
+/** The size of the drawing of a Capture image, whatever the size of the panel it was made from. */
+const IMAGE_WIDTH = 900;
+const IMAGE_HEIGHT = 200;
+
 /** The size of the box the ref is on, kept up to date; 0 by 0 until measured. */
 function useBoxSize() {
   const [size, setSize] = useState({ width: 0, height: 0 });
@@ -55,26 +59,8 @@ export function binCandles(rows: readonly Hip4Candle[], from: number, slots: num
   return bins;
 }
 
-export interface CandleChartProps {
-  /** Hourly candles, oldest first. */
-  rows: readonly Hip4Candle[];
-  /** The first and last hour of the range. */
-  from: number;
-  to: number;
-  label: string;
-  /** Told how many hours one candle holds, for the legend. */
-  onHours?: (hours: number) => void;
-}
-
-/**
- * Candles of a trade price on the hours of a range, their contracts as grey bars under them. The prices stand in their
- * own gutter at the left, so no label sits on a candle. Arrow keys and the pointer read one candle.
- * To move into the kit: it has no candle chart.
- */
-export function CandleChart({ rows, from, to, label, onHours }: CandleChartProps) {
-  const [boxRef, { width, height }] = useBoxSize();
-  const [anchor, setAnchor] = useState<(TipAnchor & { index: number }) | null>(null);
-
+/** The geometry of one drawing of the candles, `width` by `height`. */
+function plotOf(rows: readonly Hip4Candle[], from: number, to: number, width: number, height: number) {
   const traded = rows.filter((candle) => candle.n > 0 && candle.t >= from && candle.t <= to);
   const slots = Math.max(1, Math.floor((to - from) / HOUR_MS) + 1);
   const low = traded.length > 0 ? Math.min(...traded.map((candle) => candle.l)) : 0;
@@ -102,6 +88,74 @@ export function CandleChart({ rows, from, to, label, onHours }: CandleChartProps
   const word = (index: number) => (short ? formatUtcClock(from + index * hours * HOUR_MS) : formatUtcDay(from + index * hours * HOUR_MS));
   const every = Math.max(1, Math.ceil((short ? 56 : 64) / step), short ? 1 : Math.round(24 / hours));
   const wordAt = (index: number) => (count - 1 - index) % every === 0 && middle(index) - 24 >= gutter && middle(index) + 8 <= width;
+
+  return { bins, hours, count, step, body, gutter, ticks, axisText, y, base, most, middle, word, wordAt, width, height };
+}
+
+/** The drawing itself; `lit` is the index of the candle being read. */
+function Plot({ plot, lit, label, className }: { plot: ReturnType<typeof plotOf>; lit: number | null; label: string; className: string }) {
+  const { bins, step, body, gutter, ticks, axisText, y, base, most, middle, word, wordAt, width, height } = plot;
+  return (
+    <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} role="img" aria-label={label} className={className}>
+      {ticks.map((tick) => (
+        <line key={tick} x1={gutter} x2={width} y1={y(tick)} y2={y(tick)} className="stroke-border-subtle" strokeWidth={1} />
+      ))}
+      <line x1={gutter} x2={width} y1={base} y2={base} className="stroke-border-strong" strokeWidth={1} />
+      {lit !== null && <rect x={gutter + lit * step} y={TOP} width={step} height={base - TOP} className="fill-text-primary" fillOpacity={0.08} />}
+      {bins.map((candle, index) => {
+        if (!candle) return null;
+        const up = candle.c >= candle.o;
+        const x = middle(index);
+        const top = y(Math.max(candle.o, candle.c));
+        // An hour at one price is still seen.
+        const tall = Math.max(2, y(Math.min(candle.o, candle.c)) - top);
+        const volume = most > 0 ? Math.max(candle.v > 0 ? 1 : 0, (candle.v / most) * VOLUME) : 0;
+        return (
+          <g key={candle.t} data-candle={up ? "up" : "down"}>
+            <line x1={x} x2={x} y1={y(candle.h)} y2={y(candle.l)} className={up ? "stroke-up" : "stroke-down"} strokeWidth={1} />
+            <rect x={x - body / 2} y={top} width={body} height={tall} className={up ? "fill-up" : "fill-down"} />
+            <rect data-volume x={x - body / 2} y={base - volume} width={body} height={volume} className="fill-text-tertiary" fillOpacity={0.45} />
+          </g>
+        );
+      })}
+      {ticks.map((tick) => (
+        <text key={tick} x={gutter - GUTTER_PAD} y={y(tick) + 4} textAnchor="end" data-axis-label className="mono fill-text-secondary text-[12px]">
+          {axisText(tick)}
+        </text>
+      ))}
+      {bins.map((_, index) =>
+        wordAt(index) ? (
+          <text key={index} x={Math.min(middle(index), width - (word(index).length * CHAR) / 2)} y={height - 6} textAnchor="middle" data-axis-label className="mono fill-text-secondary text-[12px]">
+            {word(index)}
+          </text>
+        ) : null
+      )}
+    </svg>
+  );
+}
+
+export interface CandleChartProps {
+  /** Hourly candles, oldest first. */
+  rows: readonly Hip4Candle[];
+  /** The first and last hour of the range. */
+  from: number;
+  to: number;
+  label: string;
+  /** Told how many hours one candle holds, for the legend. */
+  onHours?: (hours: number) => void;
+}
+
+/**
+ * Candles of a trade price on the hours of a range, their contracts as grey bars under them. The prices stand in their
+ * own gutter at the left, so no label sits on a candle. Arrow keys and the pointer read one candle.
+ * To move into the kit: it has no candle chart.
+ */
+export function CandleChart({ rows, from, to, label, onHours }: CandleChartProps) {
+  const [boxRef, { width, height }] = useBoxSize();
+  const [anchor, setAnchor] = useState<(TipAnchor & { index: number }) | null>(null);
+
+  const live = plotOf(rows, from, to, width, height);
+  const { bins, hours, count, step, gutter, middle, y } = live;
 
   useEffect(() => {
     if (width > 0) onHours?.(hours);
@@ -133,7 +187,7 @@ export function CandleChart({ rows, from, to, label, onHours }: CandleChartProps
       tabIndex={0}
       role="group"
       aria-label={`${label}. Arrow keys move from one candle to the next.`}
-      className="focus-ring relative w-full flex-1 touch-pan-y rounded-[2px]"
+      className="focus-ring relative w-full flex-1 touch-pan-y rounded-[2px] [[data-capture-frame]_&]:!min-h-0 [[data-capture-frame]_&]:!flex-none"
       style={{ minHeight: CHART_MIN_HEIGHT }}
       onPointerMove={(event) => show(indexAt(event.clientX, event.currentTarget.getBoundingClientRect()), event.currentTarget.getBoundingClientRect())}
       onPointerDown={(event) => show(indexAt(event.clientX, event.currentTarget.getBoundingClientRect()), event.currentTarget.getBoundingClientRect())}
@@ -142,41 +196,10 @@ export function CandleChart({ rows, from, to, label, onHours }: CandleChartProps
       onBlur={() => setAnchor(null)}
     >
       {width > 0 && height > 0 && (
-        <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} role="img" aria-label={label} className="absolute inset-0 block">
-          {ticks.map((tick) => (
-            <line key={tick} x1={gutter} x2={width} y1={y(tick)} y2={y(tick)} className="stroke-border-subtle" strokeWidth={1} />
-          ))}
-          <line x1={gutter} x2={width} y1={base} y2={base} className="stroke-border-strong" strokeWidth={1} />
-          {active && anchor && <rect x={gutter + anchor.index * step} y={TOP} width={step} height={base - TOP} className="fill-text-primary" fillOpacity={0.08} />}
-          {bins.map((candle, index) => {
-            if (!candle) return null;
-            const up = candle.c >= candle.o;
-            const x = middle(index);
-            const top = y(Math.max(candle.o, candle.c));
-            const tall = Math.max(1, y(Math.min(candle.o, candle.c)) - top);
-            const volume = most > 0 ? Math.max(candle.v > 0 ? 1 : 0, (candle.v / most) * VOLUME) : 0;
-            return (
-              <g key={candle.t} data-candle={up ? "up" : "down"}>
-                <line x1={x} x2={x} y1={y(candle.h)} y2={y(candle.l)} className={up ? "stroke-up" : "stroke-down"} strokeWidth={1} />
-                <rect x={x - body / 2} y={top} width={body} height={tall} className={up ? "fill-up" : "fill-down"} />
-                <rect data-volume x={x - body / 2} y={base - volume} width={body} height={volume} className="fill-text-tertiary" fillOpacity={0.45} />
-              </g>
-            );
-          })}
-          {ticks.map((tick) => (
-            <text key={tick} x={gutter - GUTTER_PAD} y={y(tick) + 4} textAnchor="end" data-axis-label className="mono fill-text-secondary text-[12px]">
-              {axisText(tick)}
-            </text>
-          ))}
-          {bins.map((_, index) =>
-            wordAt(index) ? (
-              <text key={index} x={Math.min(middle(index), width - (word(index).length * CHAR) / 2)} y={height - 6} textAnchor="middle" data-axis-label className="mono fill-text-secondary text-[12px]">
-                {word(index)}
-              </text>
-            ) : null
-          )}
-        </svg>
+        <Plot plot={live} lit={active && anchor ? anchor.index : null} label={label} className="absolute inset-0 block [[data-capture-frame]_&]:hidden" />
       )}
+      {/* The image has one size: the drawing on screen follows the panel, too tall or too wide for it. */}
+      <Plot plot={plotOf(rows, from, to, IMAGE_WIDTH, IMAGE_HEIGHT)} lit={null} label={label} className="hidden [[data-capture-frame]_&]:block" />
       <RowTipCard anchor={active ? anchor : null}>
         {active && (
           <>

@@ -80,6 +80,15 @@ export function TradesPanel({ market, sideLabel, number }: TradesPanelProps) {
   }
 
   const gap = data?.gap ?? null;
+  // No trade to list is one line, not a tall empty panel.
+  if (data !== null && trades.length === 0 && gap === null) {
+    return (
+      <StatusLine title="Latest trades">
+        {data.since ? `No trade of this market since ${when(data.since)} UTC.` : "No trade of this market received yet."}
+      </StatusLine>
+    );
+  }
+
   const legend = [
     { label: "One line per trade, its price on the side shown" },
     ...(anyTaker ? [] : trades.length > 0 ? [{ label: "The source does not say which side took a trade" }] : []),
@@ -94,7 +103,7 @@ export function TradesPanel({ market, sideLabel, number }: TradesPanelProps) {
       live
       capture={{ filename: "hip4-market-trades", claim: trades.length === 0 ? undefined : `${number} · latest trades up to ${formatReadTime(trades[0].line.time, "stamp")}.` }}
       legend={<Legend items={legend} />}
-      emptyLabel={data?.since ? `No trade since ${when(data.since)} UTC` : "No trade received yet"}
+      emptyLabel="No trade while the live feed was down"
       skeletonSize={6}
       reserveHeight={260}
       {...state}

@@ -16,21 +16,25 @@ import { deployerLabel } from "../../shared/DeployerName";
 import { categoryText, collateralText, contractsText } from "../../shared/labels";
 import { useMarketBook } from "../book";
 import { Ladder } from "../Ladder";
-import { fullDate, fullDay, GONE_TEXT, listText, marketNumber, marketTitle, outcomesText, payoutText, resultWord, sideWhy, STATE_TEXT } from "../labels";
-import { dayCandles, drawnOutcomes, outcomeName, sideName, tradesOf, type DayCandle, type Hip4Trade } from "../model";
+import { fullDate, fullDay, GONE_TEXT, listText, marketNumber, marketTitle, noPriceLine, outcomesText, payoutText, resultWord, sideWhy, STATE_TEXT } from "../labels";
+import { anyPrice, dayCandles, drawnOutcomes, outcomeName, sideName, tradesOf, type DayCandle, type Hip4Trade } from "../model";
 import type { SideLabel } from "../panels/TradesPanel";
 
 const REPORT_DAYS = 7;
 const REPORT_TRADES = 10;
 const BOOK_LEVELS = 5;
 
+/** A date in a large title stays on one line. */
+const held = (date: string) => date.replace(/ /g, "\u00a0");
+
 const note = (text: string, source: number) => `${text} Source ${source}.`.trim();
 
 /** A table on paper, its columns fitted to the width of the sheet: it never scrolls sideways. */
 function Fitted<T>({ caption, columns, rows, rowId, rowHeight = 30 }: { caption: string; columns: ReadonlyArray<FitColumn<T>>; rows: readonly T[]; rowId: (row: T) => string; rowHeight?: 30 | 38 }) {
   const [boxRef, boxWidth] = useMeasuredWidth<HTMLDivElement>();
+  // A name can take several lines on paper: the rows of these tables are as tall as their text.
   return (
-    <div ref={boxRef} className="min-w-0">
+    <div ref={boxRef} className="min-w-0 [&_[role=cell]]:h-auto [&_[role=cell]]:min-h-[var(--rh)] [&_[role=cell]]:py-1">
       <DataTable caption={caption} columns={fitColumns(columns, boxWidth)} rows={rows} rowId={rowId} rowHeight={rowHeight} />
     </div>
   );
@@ -115,6 +119,7 @@ function OpenReport({ market, page, outcomeId, sideLabel }: Hip4MarketReportProp
   const days = dayCandles(answer?.candles.data?.rows ?? [], REPORT_DAYS);
   const trades = tradesOf(fills.data?.fills.data?.rows ?? []).slice(0, REPORT_TRADES);
   const readAt = page.outcomes.readAt;
+  const priced = !closed && anyPrice(rows);
 
   const sources = createSourceList();
   const list = () => sources.cite("list", `Hyperliquid, outcome markets with their 24 hour volumes and rules, read through Liquid Terminal${readNote(page.asOf.marketsAt)}.`);
@@ -131,30 +136,32 @@ function OpenReport({ market, page, outcomeId, sideLabel }: Hip4MarketReportProp
 
   const outcomeColumns: Array<FitColumn<Hip4MarketOutcome>> = [
     { id: "outcome", header: "Outcome", width: "minmax(0,1fr)", need: 120, fold: 0, cell: (row) => wrapped(outcomeName(row)) },
-    ...(closed ? [] : [{ id: "price", header: "Last price, Yes", width: track(128), need: 128, fold: 0, numeric: true, cell: (row: Hip4MarketOutcome) => price(row, 0) }]),
+    ...(!priced ? [] : [{ id: "price", header: "Last price, Yes", width: track(128), need: 128, fold: 0, numeric: true, cell: (row: Hip4MarketOutcome) => price(row, 0) }]),
     { id: "contracts", header: "Contracts", width: track(72), need: 72, fold: 1, numeric: true, cell: contractsCell },
     { id: "share", header: "Share", width: track(48), need: 48, fold: 2, numeric: true, cell: (row) => (row.share === null ? "not read" : formatPct(row.share)) },
   ];
   const sides = chosen ? ([0, 1] as const).map((side) => ({ side, name: sideName(chosen, side) })) : [];
   const sideColumns: Array<FitColumn<(typeof sides)[number]>> = [
     { id: "side", header: "Side", width: "minmax(0,1fr)", need: 120, fold: 0, cell: (row) => wrapped(row.name) },
-    ...(closed ? [] : [{ id: "price", header: "Last price", width: track(128), need: 128, fold: 0, numeric: true, cell: (row: (typeof sides)[number]) => price(chosen!, row.side) }]),
+    ...(!priced ? [] : [{ id: "price", header: "Last price", width: track(128), need: 128, fold: 0, numeric: true, cell: (row: (typeof sides)[number]) => price(chosen!, row.side) }]),
   ];
 
   const lead = rows.find((row) => row.share !== null && row.share > 0);
   const chapters: Chapter[] = [];
-  if (data && (!isolated || !closed)) {
+  if (data && (!isolated || priced)) {
     chapters.push({
       id: "report-outcomes",
       subject: isolated ? "Sides" : "Outcomes",
       title: isolated ? "The last trade of each side" : lead?.share != null ? `One outcome holds ${formatPct(lead.share)} of the contracts` : "No contract traded in 24 hours",
       text: closed
         ? "The closing time has passed: no price and no sum of prices are given."
-        : isolated
-          ? "One book serves both sides, so a side that did not trade can take one minus the other side's price. A trade price is not a probability."
+        : !priced
+          ? noPriceLine(rows[0]?.sides[0].price.reason ?? null)
+          : isolated
+            ? "One book serves both sides, so a side that did not trade can take one minus the other side's price. A trade price is not a probability."
           : "Prices are those of the last trades of each Yes side, made at different times, so no sum is given. A trade price is not a probability.",
       body: (
-        <ReportFigure label="Table 1" caption={isolated ? "The two sides" : "Outcomes, the most contracts first"} note={note(closed ? "" : "Last price: the last trade received, with its age at the read.", list())}>
+        <ReportFigure label="Table 1" caption={isolated ? "The two sides" : "Outcomes, the most contracts first"} note={note(priced ? "Last price: the last trade received, with its age at the read." : "", list())}>
           {isolated ? <Fitted caption="The two sides" columns={sideColumns} rows={sides} rowId={(row) => String(row.side)} /> : <Fitted caption="Outcomes of the market" columns={outcomeColumns} rows={rows} rowId={(row) => String(row.outcomeId)} rowHeight={38} />}
         </ReportFigure>
       ),
@@ -171,7 +178,7 @@ function OpenReport({ market, page, outcomeId, sideLabel }: Hip4MarketReportProp
         ? "The market is closed: what rests in the book is what was left, not a quote."
         : "One book serves both sides, in the prices of the first side. It moves with every order.",
       body: drawn ? (
-        <ReportFigure label="Table 2" caption={`Book of ${name}, ${BOOK_LEVELS} levels a side`} note={note(book.at === null ? "" : `As of ${formatUtcClock(book.at)} UTC.`, sources.cite("book", "HypeDexer, copy of the Hyperliquid order book, followed through Liquid Terminal."))}>
+        <ReportFigure label="Table 2" caption={`Book of ${name}, ${BOOK_LEVELS} levels a side`} note={note(book.at === null ? "" : `As of ${formatUtcClock(book.at)} UTC.`, sources.cite("book", "HypeDexer, Hyperliquid order book, followed through Liquid Terminal."))}>
           <Ladder bids={book.bids} asks={book.asks} levels={BOOK_LEVELS} spread={!closed} />
         </ReportFigure>
       ) : (
@@ -217,7 +224,7 @@ function OpenReport({ market, page, outcomeId, sideLabel }: Hip4MarketReportProp
   chapters.push({
     id: "report-trades",
     subject: "Latest trades",
-    title: trades.length > 0 ? `The latest trade was ${fullDate(trades[0].line.time)}` : "No trade received",
+    title: trades.length > 0 ? `The latest trade was ${held(fullDate(trades[0].line.time))}` : "No trade received",
     text: "One line per trade, with the price of the side shown.",
     body:
       trades.length > 0 ? (
@@ -255,7 +262,7 @@ function OpenReport({ market, page, outcomeId, sideLabel }: Hip4MarketReportProp
     ? `${STATE_TEXT.awaiting}: no price is given`
     : head.closesAt === null
       ? `Live, ${contracts}`
-      : `Live until ${fullDay(head.closesAt)}, ${contracts}`;
+      : `Live until ${held(fullDay(head.closesAt))}, ${contracts}`;
   const deck = [
     head.kind === "question" ? `A question of ${outcomesText(head.namedOutcomes ?? rows.length)}, and Other.` : "An outcome with two sides.",
     head.closesAt === null ? "Its description writes no closing time." : closed ? `It closed on ${fullDate(head.closesAt)}.` : `It closes on ${fullDate(head.closesAt)}.`,
@@ -303,7 +310,7 @@ function SettledReport({ page }: Hip4MarketReportProps) {
     { id: "no", header: "No pays", width: track(64), need: 64, fold: 2, numeric: true, cell: (row) => payoutText(1 - row.result.fraction) },
   ];
   const latest = rows.reduce((last, row) => (row.settledAt > last.settledAt ? row : last), rows[0]);
-  const gone = (result?.gone ?? []).flatMap((entry) => (GONE_TEXT[entry.figure] ? [GONE_TEXT[entry.figure]] : []));
+  const gone = (result?.gone ?? []).flatMap((entry) => (entry.figure !== "sideNames" && GONE_TEXT[entry.figure] ? [GONE_TEXT[entry.figure]] : []));
 
   const chapters: Chapter[] = result
     ? [
@@ -318,20 +325,13 @@ function SettledReport({ page }: Hip4MarketReportProps) {
             </ReportFigure>
           ),
         },
-        {
-          id: "report-gone",
-          subject: "Not served",
-          title: "What a settled market no longer has",
-          text: `Not served after settlement: ${listText([...gone, "price history"])}. Latest trades are not shown for a settled market.`,
-          body: null,
-        },
       ]
     : [];
 
   return (
     <Sheet
       page={page}
-      title={latest ? `Settled on ${fullDay(latest.settledAt)}` : "Settled, result not read"}
+      title={latest ? `Settled on ${held(fullDay(latest.settledAt))}` : "Settled, result not read"}
       deck={[
         question ? `A question with ${outcomesText(rows.length)} settled.` : latest ? `Result: ${resultWord(latest.result)}.` : "",
         head.closesAt === null ? "" : `It closed on ${fullDate(head.closesAt)}.`,
@@ -340,7 +340,10 @@ function SettledReport({ page }: Hip4MarketReportProps) {
         .join(" ")}
       chapters={chapters}
       sources={sources}
-      method={["The result is the one Hyperliquid settled the market to; the instant is the data provider's, or the moment the market was seen gone."]}
+      method={[
+        `Not served after settlement: ${listText([...gone, "price history"])}. Latest trades are not shown for a settled market.`,
+        "The result is the one Hyperliquid settled the market to; an instant written to the second is HypeDexer's, a detected one is the moment the market was seen gone.",
+      ]}
     />
   );
 }

@@ -16,3 +16,15 @@ export function PriceValue({ price, readAt, end = true }: { price: Hip4SidePrice
     </span>
   );
 }
+
+/**
+ * Whose book or prices a panel draws, on a line of its own: a panel's head holds one line and would cut a long name,
+ * and a name is read whole on a touch screen.
+ */
+export function PanelSubject({ kind, name }: { kind: "Outcome" | "Side"; name: string }) {
+  return (
+    <p data-panel-subject className="mb-3 break-words text-[13px] leading-5 text-text-secondary [overflow-wrap:anywhere]">
+      {kind} <b className="font-semibold text-text-primary">{name}</b>
+    </p>
+  );
+}
