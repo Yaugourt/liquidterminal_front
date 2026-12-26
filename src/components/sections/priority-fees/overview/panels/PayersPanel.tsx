@@ -53,19 +53,15 @@ export function PayersPanel({ read }: { read: PfRead }) {
 
   const columns: DataTableColumn<PfPayer>[] = [
     { id: "rank", header: "#", width: "36px", numeric: true, cell: (row) => String(rank(row)) },
-    { id: "payer", header: "Payer", width: "minmax(180px,1.4fr)", cell: (row) => <AddressCell address={row.address} /> },
+    { id: "payer", header: "Payer", width: "minmax(180px,auto)", cell: (row) => <AddressCell address={row.address} /> },
+    { id: "bar", header: "", width: "minmax(80px,1fr)", captureHide: true, cell: (row) => (row.hype >= max * MIN_BAR && max > 0 ? <BarCell segments={[{ value: row.hype, tone: "hip3" }]} max={max} /> : <span aria-hidden />) },
     {
       id: "hype",
       header: "HYPE paid",
-      width: "minmax(160px,1fr)",
+      width: "96px",
       numeric: true,
       sortValue: (row) => row.hype,
-      cell: (row) => (
-        <span className="flex items-center justify-end gap-2">
-          <span className="w-[72px] shrink-0">{row.hype >= max * MIN_BAR && max > 0 ? <BarCell segments={[{ value: row.hype, tone: "hip3" }]} max={max} /> : null}</span>
-          <span className="mono">{hypeText(row.hype)}</span>
-        </span>
-      ),
+      cell: (row) => <span className="mono">{hypeText(row.hype)}</span>,
     },
     { id: "fills", header: "Fills", width: "88px", numeric: true, sortValue: (row) => row.fills, cell: (row) => <span className="mono">{countText(row.fills)}</span> },
     { id: "per", header: "HYPE per fill", width: "104px", numeric: true, sortValue: (row) => (row.fills > 0 ? row.hype / row.fills : 0), cell: (row) => <span className="mono">{row.fills > 0 ? hypeText(row.hype / row.fills) : ""}</span> },
@@ -91,7 +87,7 @@ export function PayersPanel({ read }: { read: PfRead }) {
             />
             <Legend
               items={[
-                { label: "Rank 1", tone: "native" },
+                { label: `Rank 1: ${shareText(split.firstShare)}`, tone: "native" },
                 { label: `Ranks 2 to 10: ${shareText(split.top10Share !== null && split.firstShare !== null ? split.top10Share - split.firstShare : null)}`, tone: "hip3" },
                 { label: `Ranks 11 to 100: ${shareText(split.restShare)}`, tone: "up" },
                 { label: `Every other payer: ${shareText(split.othersShare)}`, tone: "muted" },

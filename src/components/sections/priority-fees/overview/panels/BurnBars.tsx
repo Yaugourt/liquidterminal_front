@@ -24,7 +24,7 @@ const MIN_SHARE = 0.01;
  * Bars on a time axis, for the burn of the order priority (local to the section: the kit's `DayBars` reads dollars and
  * draws a hairline for a zero). A bar's width is the span it covers, so a slice the source did not answer shows as its
  * wider neighbour, and a span with no bar at all is hatched (a gap, never a zero). The Y axis has one tick, the tallest
- * value; the median, when given, is a dashed line with its value.
+ * value; the median, when given, is a dashed line, its value written above the plot so that no bar runs under it.
  */
 export function BurnBars({ bars, from, to, valueText, median, label, axis }: { bars: readonly TimeBar[]; from: number; to: number; valueText: (v: number) => string; median?: number | null; label: string; axis: (ms: number) => string }) {
   const [ref, width] = useMeasuredWidth<HTMLDivElement>();
@@ -72,7 +72,7 @@ export function BurnBars({ bars, from, to, valueText, median, label, axis }: { b
           {median != null && median > 0 && max > 0 && (
             <g>
               <line x1={0} x2={width} y1={y(median)} y2={y(median)} className="stroke-series-1" strokeWidth={1} strokeDasharray="4 3" />
-              <text x={width} y={y(median) - 5} textAnchor="end" className="mono fill-series-1 text-[12px] [paint-order:stroke] [stroke-linejoin:round] [stroke-width:5px] stroke-surface">
+              <text x={width} y={TOP - 6} textAnchor="end" className="mono fill-series-1 text-[12px]">
                 median {valueText(median)}
               </text>
             </g>
