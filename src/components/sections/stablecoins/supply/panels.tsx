@@ -76,7 +76,7 @@ export function StepsPanel({ supplies, reserve }: StepsPanelProps) {
 const choicesOf = (d: HistoryBySymbol | null) => COUNTED_SYMBOLS.filter((symbol) => d === null || d[symbol] !== null).map((symbol) => ({ id: symbol, label: symbol, history: d?.[symbol] ?? null, ink: SYMBOL_INK[symbol] }));
 
 export function BalancesPanel({ block, state }: PanelOf<HistoryBySymbol>) {
-  return <HistoryPanel block={block} state={state} id="supply-balances" title="Spot balances" choices={choicesOf(block?.data ?? null)} start="USDC" startWindow="d90" kind="bars" unit="usd" measure={(choice) => `${choice.label} in spot balances`} />;
+  return <HistoryPanel block={block} state={state} id="supply-balances" title="Spot balances" choices={choicesOf(block?.data ?? null)} start="USDC" startWindow="d90" kind="line" unit="usd" measure={(choice) => `${choice.label} in spot balances`} />;
 }
 
 export function DepthPanel({ block, state }: PanelOf<SupplyReserve>) {

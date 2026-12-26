@@ -66,7 +66,7 @@ function Content({ symbol }: { symbol: string }) {
     block: "spotBalances",
     title: "Spot balances",
     summary: d?.spotBalances.data?.windows.d90 ? `Peak ${usdText(d.spotBalances.data.windows.d90.peak.value)} over 90 days` : WAIT,
-    node: <HistoryPanel {...history} id="stablecoin-balances" title="Spot balances" choices={[{ id: "coin", label: coin ?? "", history: d?.spotBalances.data ?? null, ink }]} start="coin" startWindow="d90" kind="bars" unit="usd" measure={(choice) => `${choice.label} in spot balances`} height={350} />,
+    node: <HistoryPanel {...history} id="stablecoin-balances" title="Spot balances" choices={[{ id: "coin", label: coin ?? "", history: d?.spotBalances.data ?? null, ink }]} start="coin" startWindow="d90" kind="line" unit="usd" measure={(choice) => `${choice.label} in spot balances`} height={350} />,
   };
   const roleEntry = { block: "role", title: "Role on Hyperliquid", summary: d?.role.data ? `${plural(d.role.data.pairs, "spot pair")}, ${shareText(d.role.data.shareOfSpotVolume)} of the volume` : WAIT, node: <RolePanel {...panelOf(read, d?.role)} /> };
 
