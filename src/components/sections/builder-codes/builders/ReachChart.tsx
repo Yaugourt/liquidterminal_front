@@ -96,7 +96,7 @@ export function ReachChart({ reach, height, names }: { reach: BuilderReach; heig
     const most = Math.max(1, ...reach.rows.map((row) => row.builderFees));
     // The largest first, so a small dot is drawn over a large one and stays in reach.
     const dots = reach.rows.map((row): Dot => ({ row, x: x(row.users), y: y(row.volume), r: Math.max(MIN_RADIUS, MAX_RADIUS * Math.sqrt(row.builderFees / most)) })).sort((a, b) => b.r - a.r);
-    // A line of equal volume per user, cut to the frame; its name sits where it leaves the frame, above the top or under its right end.
+    // A line of equal volume per user, cut to the frame; its name sits where it leaves the frame, above the top or under its right end, low enough for the slope to clear the words.
     const rates = [1e4, 1e6, 1e8].flatMap((rate) => {
       const from = Math.max(x0, y0 - log(rate));
       const to = Math.min(x1, y1 - log(rate));
@@ -166,7 +166,7 @@ export function ReachChart({ reach, height, names }: { reach: BuilderReach; heig
           {drawing.rates.map((line) => (
             <g key={line.rate}>
               <line x1={line.x1} y1={line.y1} x2={line.x2} y2={line.y2} strokeWidth={1} strokeDasharray="3 4" className="stroke-border-strong" />
-              <text x={line.top ? line.x2 : width - RIGHT} y={line.top ? TOP - 8 : line.y2 + 28} textAnchor={line.top && line.x2 < width - 60 ? "middle" : "end"} className="fill-text-secondary">
+              <text x={line.top ? line.x2 : width - RIGHT} y={line.top ? TOP - 8 : line.y2 + 16 + ((line.y1 - line.y2) / (line.x2 - line.x1)) * (width >= NARROW ? 72 : 32)} textAnchor={line.top && line.x2 < width - 60 ? "middle" : "end"} className="fill-text-secondary">
                 {`$${short(line.rate)}${width >= NARROW ? " a user" : ""}`}
               </text>
             </g>
