@@ -71,6 +71,44 @@ export const amountsText = (parts: readonly PmTokenAmount[]) =>
 /** The share of an account's debt against the collateral it posted: a plain ratio of the two dollar estimates. */
 export const debtToCollateral = (row: PmAccountRow): number | null => (row.collateralUsd > 0 ? row.debtUsd / row.collateralUsd : null);
 
+export interface DebtRoom {
+  /** Debt over collateral. */
+  used: number;
+  /** The loan-to-value of the collateral posted, weighted by its dollars: what new borrowing stops at. Null when a part has no price or no reserve. */
+  limit: number | null;
+}
+
+/**
+ * How much of its collateral an account has borrowed, and the limit of what it posted. A plain comparison of two readings:
+ * it is NOT the distance to a liquidation, which also counts the perpetual positions and the other balances.
+ */
+export function debtRoom(row: PmAccountRow, reserves: readonly PmReserveRow[]): DebtRoom | null {
+  const used = debtToCollateral(row);
+  if (used === null || row.debtUsd <= 0) return null;
+  let weighted = 0;
+  for (const part of row.collateral) {
+    const ltv = reserves.find((reserve) => reserve.token === part.token)?.ltv;
+    if (part.usd === null || ltv === undefined) return { used, limit: null };
+    weighted += part.usd * ltv;
+  }
+  return { used, limit: weighted / row.collateralUsd };
+}
+
+/** An account this close to its limit, or past it, counts as near it. */
+export const NEAR_LIMIT = 0.05;
+
+/** Among the largest borrowers read: how many are within five points of their limit, and their part of these borrowers' debt. */
+export function nearLimit(rows: readonly PmAccountRow[], reserves: readonly PmReserveRow[]): { near: number; of: number; debtShare: number } | null {
+  const read = rows.flatMap((row) => {
+    const room = debtRoom(row, reserves);
+    return room !== null && room.limit !== null ? [{ debt: row.debtUsd, near: room.used >= room.limit - NEAR_LIMIT }] : [];
+  });
+  if (read.length === 0) return null;
+  const near = read.filter((entry) => entry.near);
+  const sum = (list: typeof read) => list.reduce((total, entry) => total + entry.debt, 0);
+  return { near: near.length, of: read.length, debtShare: sum(near) / sum(read) };
+}
+
 /** The ranges the history panels cut the samples to, in the page: the back sends every sample once. */
 export const RANGES = [
   { value: "7d", label: "7D", ms: 7 * 86_400_000 },
