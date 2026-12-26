@@ -1,0 +1,168 @@
+// Parses the answers the backend recorded for the four routes of the Vaults section (scripts/fixtures/vaults/*.json, copied
+// from the API repo's tests/fixtures/vaults; index.json says what each one is and what was altered) with the front's own copy
+// of the contract (src/services/vaults/types.ts), so a drift between the two repos fails loudly.
+// No test runner in the repo: run it with `pnpm run check:vaults-contract`.
+import { register } from "node:module";
+import { pathToFileURL } from "node:url";
+import { readFileSync, readdirSync } from "node:fs";
+import path from "node:path";
+import assert from "node:assert/strict";
+
+const root = pathToFileURL(path.resolve("src") + path.sep).href;
+const hooks = `
+  import { existsSync } from "node:fs";
+  import { fileURLToPath } from "node:url";
+  export async function resolve(specifier, context, next) {
+    const base = specifier.startsWith("@/")
+      ? ${JSON.stringify(root)} + specifier.slice(2)
+      : specifier.startsWith(".") && context.parentURL ? new URL(specifier, context.parentURL).href : null;
+    if (base) {
+      for (const ext of [".ts", ".tsx", "/index.ts"]) {
+        if (existsSync(fileURLToPath(base + ext))) return next(base + ext, context);
+      }
+    }
+    // Next resolves its own entry points without their extension; Node does not.
+    return next(/^next\\/[a-z]+$/.test(specifier) ? specifier + ".js" : specifier, context);
+  }
+  // Compiled rather than stripped: some shared formatters import types without the \`type\` word.
+  import { readFileSync } from "node:fs";
+  import ts from ${JSON.stringify(import.meta.resolve("typescript"))};
+  export async function load(url, context, next) {
+    if (!/\\.tsx?$/.test(url)) return next(url, context);
+    const source = ts.transpileModule(readFileSync(fileURLToPath(url), "utf8"), { fileName: fileURLToPath(url), compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX } }).outputText;
+    return { format: "module", source, shortCircuit: true };
+  }`;
+register("data:text/javascript," + encodeURIComponent(hooks));
+const load = (file) => import(pathToFileURL(path.resolve("src", file)).href);
+
+// The modules read their environment when they load; nothing here calls the API.
+process.env.NEXT_PUBLIC_API ??= "http://localhost";
+process.env.NEXT_PUBLIC_PRIVY_AUDIENCE ??= "contract-check";
+
+const types = await load("services/vaults/types.ts");
+const parse = await load("services/vaults/parse.ts");
+const { usdAxis, eventDayText, shareText } = await load("components/sections/vaults/shared/format.ts");
+const { timeMarks, valueTicks } = await load("components/sections/vaults/shared/chart-frame.ts");
+const { listText } = await load("components/sections/vaults/shared/columns.tsx");
+const { looksLikeAddress } = await load("components/sections/vaults/user-vaults/labels.ts");
+
+const dir = path.resolve("scripts/fixtures/vaults");
+const body = (file) => JSON.parse(readFileSync(path.join(dir, file), "utf8"));
+const failures = [];
+const check = (label, fn) => {
+  try {
+    fn();
+    console.log(`ok   ${label}`);
+  } catch (error) {
+    failures.push(label);
+    console.log(`FAIL ${label}\n     ${String(error?.message ?? error).split("\n").slice(0, 12).join("\n     ")}`);
+  }
+};
+
+const PAGES = {
+  overview: { schemas: types.VAULTS_OVERVIEW_BLOCKS, parse: parse.parseVaultsOverview },
+  hlp: { schemas: types.VAULTS_HLP_BLOCKS, parse: parse.parseVaultsHlp },
+  "user-vaults": { schemas: types.VAULTS_USER_BLOCKS, parse: parse.parseUserVaults },
+  vault: { schemas: types.VAULT_BLOCKS, parse: (raw) => ({ kind: "user", ...parse.parseVault(raw).vault }) },
+};
+const index = body("index.json").files;
+const isDoor = (file) => ["hlp", "inner"].includes(body(file).data?.kind);
+const answers = index.filter(({ file, httpStatus }) => httpStatus === 200 && !isDoor(file)).map(({ file }) => file);
+
+check("the index names every recorded answer, and every one is here", () => {
+  const files = readdirSync(dir).filter((file) => file !== "index.json").sort();
+  assert.deepEqual(index.map(({ file }) => file).sort(), files);
+  assert.ok(answers.length >= 15, `${answers.length} pages`);
+});
+
+for (const file of answers) {
+  const { schemas, parse: read } = PAGES[file.split(".")[0]];
+  const raw = body(file).data;
+  check(`${file}: the page and every block fit, and nothing is dropped`, () => {
+    assert.deepEqual(Object.keys(raw).filter((key) => key !== "kind").sort(), ["page", ...Object.keys(schemas)].sort(), "blocks");
+    for (const [name, schema] of Object.entries(schemas)) {
+      const parsed = schema.safeParse(raw[name]);
+      assert.ok(parsed.success, `${name}: ${JSON.stringify(parsed.error?.issues?.slice(0, 3))}`);
+    }
+    assert.deepEqual(JSON.parse(JSON.stringify(read(raw))), raw);
+  });
+  check(`${file}: the page names its unavailable blocks`, () => {
+    const down = Object.keys(schemas).filter((name) => raw[name].data === null);
+    assert.deepEqual([...raw.page.unavailableBlocks].sort(), down.sort());
+  });
+}
+
+check("HLP and an inner vault answer a door to the HLP page", () => {
+  for (const kind of ["hlp", "inner"]) assert.deepEqual(parse.parseVault(body(`vault.${kind}.json`).data), body(`vault.${kind}.json`).data);
+});
+check("a block in an unknown shape becomes unavailable alone, and the page says so", () => {
+  const raw = structuredClone(body("overview.ok.json").data);
+  raw.sizes.data.classes[0].usd = "a lot";
+  const parsed = parse.parseVaultsOverview(raw);
+  assert.deepEqual(parsed.sizes.reasons, [parse.CONTRACT_MISMATCH]);
+  assert.ok(parsed.page.unavailableBlocks.includes("sizes"));
+  assert.notEqual(parsed.glance.data, null);
+});
+check("the 404 and 503 bodies carry no page: the parsers throw", () => {
+  for (const file of ["unknown.404.json", "down.503.json", "off.503.json"]) {
+    assert.throws(() => parse.parseVaultsOverview(body(file).data), file);
+    assert.throws(() => parse.parseVault(body(file).data), file);
+  }
+});
+check("change of value = net flow + gain, in every window that has the three", () => {
+  let seen = 0;
+  for (const file of answers) {
+    const data = body(file).data;
+    const block = file.startsWith("vault.") ? data.history : null;
+    for (const figures of Object.values(block?.data?.windows ?? {})) {
+      if (!figures || figures.netFlowUsd === null) continue;
+      assert.ok(Math.abs(figures.netFlowUsd + figures.gainUsd - figures.changeUsd) < 0.02, file);
+      seen++;
+    }
+  }
+  assert.ok(seen > 0);
+});
+check("HLP has one net flow: the glance, the history and the ledger agree", () => {
+  const { glance, history, flows } = body("hlp.ok.json").data;
+  assert.equal(glance.data.netFlow30dUsd, flows.data.month.netUsd);
+  for (const window of ["day", "week", "month"]) assert.equal(history.data.windows[window].netFlowUsd, flows.data[window].netUsd, window);
+});
+check("a list of depositors gives a count only when it is complete", () => {
+  assert.equal(listText(body("vault.ok.json").data.depositors.data), "partial list, total not read");
+  const whole = body("vault.complete-list.json").data.depositors.data;
+  assert.equal(whole.complete, true);
+  assert.match(listText(whole), new RegExp(`^${whole.total} in all`));
+});
+check("an axis never writes the same amount twice, even on a value that does not move", () => {
+  for (const [low, high] of [[625.4, 625.5], [625.41, 631.66], [135.1e6, 135.2e6], [-2.5e6, 0], [0, 3], [-0.02, 0.03]]) {
+    const ticks = valueTicks(low, high);
+    const text = usdAxis(ticks);
+    assert.equal(new Set(ticks.map(text)).size, ticks.length, ticks.map(text).join(" "));
+  }
+});
+check("the marks of a time axis are inside it, in order, and none is written twice", () => {
+  const now = body("index.json").now;
+  for (const days of [1, 7, 30, 200, 1400]) {
+    const marks = timeMarks(now - days * 86_400_000, now, 500);
+    assert.ok(marks.length >= 2, `${days} days: ${marks.length} marks`);
+    assert.equal(new Set(marks.map((mark) => mark.text)).size, marks.length, marks.map((mark) => mark.text).join(" "));
+  }
+});
+check("a day of another year is written with its year", () => {
+  const read = Date.UTC(2026, 11, 21);
+  assert.equal(eventDayText(Date.UTC(2026, 6, 8), read), "8 Jul");
+  assert.equal(eventDayText(Date.UTC(2025, 6, 8), read), "8 Jul 2025");
+});
+check("shares: nothing and the whole say so, a search text that starts like an address is one", () => {
+  assert.equal(shareText(1), "100%");
+  assert.equal(shareText(0.99999), ">99.9%");
+  assert.equal(shareText(0.00001), "<0.01%");
+  assert.equal(looksLikeAddress(" 0x97A93a"), true);
+  assert.equal(looksLikeAddress("Backing 0x"), false);
+});
+
+if (failures.length > 0) {
+  console.log(`\n${failures.length} failed`);
+  process.exit(1);
+}
+console.log("\nall checks passed");

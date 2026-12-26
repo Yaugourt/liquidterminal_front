@@ -1,0 +1,13 @@
+import type { FaqEntry } from "@/components/socle/Faq";
+
+export const VAULT_FAQ: readonly FaqEntry[] = [
+  { q: "What is a user vault?", a: "One Hyperliquid account that many people fund and one trader, the leader, trades for everyone. Each depositor owns a share and gains or loses in proportion. The documentation says vaults can trade validator-operated perpetuals and cannot trade spot or HIP-3 perpetuals." },
+  { q: "What does the leader earn, and what must the leader hold?", a: "The documentation says vault leaders receive a 10% profit share and must keep at least 5% of the vault at all times: they cannot withdraw if their share would fall below 5%. The page shows the share read on the vault and says nothing about why it is what it is." },
+  { q: "What is the lock-up?", a: "The documentation says user vaults have a lock-up period of 1 day: you can withdraw one day after your most recent deposit." },
+  { q: "Is the value of a vault its performance?", a: "No. The value includes the deposits and withdrawals of its depositors: it rises when people deposit and falls when they withdraw. The page keeps the net flow, the gain in dollars and the return of a named window apart." },
+  { q: "What is the drawdown, and why is it a lower bound?", a: "It is the largest fall of the vault's cumulative gain, in dollars, from a peak to the lowest point after it. It is computed on the gain so that a withdrawal is never counted as a loss. The points are not evenly spaced, so a fall between two points is invisible. When a vault lost everything it held, a percentage has no base and none is shown." },
+  { q: 'What does "partial list, total not read" mean?', a: "Hyperliquid gives a list of depositors and no total. When the balances listed add up to the value of the vault the list is complete and the page gives the count; otherwise it is partial and no count is given. The gain of the vault since creation is not what a depositor earned: a depositor earns from the day of the deposit." },
+  { q: 'What do "Deposits off" and "Closed" mean?', a: "Deposits off is the vault's own switch: the vault is open but takes no new deposit. Closed means the leader closed it. A closed vault is found by its address; it is in no total." },
+  { q: "Why is a deposit in the ledger shown without an address?", a: 'The ledger of a vault gives the address that withdrew, not the one that deposited. A deposit row therefore says "address not shown".' },
+  { q: "Why is there sometimes no liquidation price?", a: "On cross margin, when the margin is wide enough, no price of the market is in reach of a liquidation and Hyperliquid gives none." },
+];
