@@ -11,7 +11,8 @@ import { HistoryPanel } from "../shared/panels/HistoryPanel";
 import { VaultsShell, type PanelRowEntry } from "../shared/VaultsShell";
 import { OVERVIEW_FAQ } from "./faq";
 import { OverviewReport } from "./OverviewReport";
-import { FlowRankPanel, GainRankPanel, GlancePanel, LargestPanel, SizesPanel } from "./panels";
+import { whyMoved } from "./why";
+import { FlowRankPanel, GainRankPanel, GlancePanel, LargestPanel, SizesPanel, WhyPanel } from "./panels";
 
 const WAIT = "Loading";
 
@@ -19,6 +20,7 @@ function Content() {
   const hook = useVaultsOverview();
   const read = useReadState(hook);
   const d = read.data;
+  const why = d?.largest.data ? whyMoved(d.largest.data.rows) : null;
   const rows: PanelRowEntry[] = [
     { variant: "full", panels: [{ block: "glance", title: "Vaults at a glance", summary: WAIT, node: <GlancePanel {...panelOf(read, d?.glance)} /> }] },
     {
@@ -40,6 +42,7 @@ function Content() {
         { block: "gains", title: "Gain and loss", summary: d?.gains.data ? `${signedUsdText(d.gains.data.windows.month.netUsd)} over 30 days, ${plural(d.gains.data.set.read, "vault")} read` : WAIT, node: <GainRankPanel {...panelOf(read, d?.gains)} /> },
       ],
     },
+    { variant: "full", panels: [{ block: "largest", key: "why", title: "Gains or deposits", summary: why ? `${plural(why.lostAndFilled, "large vault")} lost money while deposits came in` : WAIT, node: <WhyPanel {...panelOf(read, d?.largest)} /> }] },
     { variant: "full", panels: [{ block: "largest", title: "Largest user vaults", summary: d?.glance.data ? `Ten vaults, ${shareText(d.glance.data.topTen.shareOfUserVaults)} of the value` : "The ten largest", node: <LargestPanel {...panelOf(read, d?.largest)} /> }] },
   ];
   return <VaultsShell read={read} notReady={hook.notReady} href="/vaults/overview" subject="The vaults overview" rows={rows} faq={OVERVIEW_FAQ} report={(data) => <OverviewReport data={data} onRetry={read.refetch} />} />;
