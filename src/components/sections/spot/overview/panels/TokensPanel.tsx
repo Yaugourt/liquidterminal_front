@@ -20,6 +20,7 @@ import { pctText } from "../../../hip3/shared/labels";
 import { capColumnShown } from "../../shared/cap-column";
 import { Missing } from "../../shared/cells";
 import { spotDoor } from "../../shared/doors";
+import { FILL_ROWS } from "../../shared/fill-rows";
 import { capReason, shareText } from "../../shared/labels";
 import { blockNote } from "../../shared/reasons";
 import { TokenName } from "../../shared/TokenName";
@@ -36,9 +37,6 @@ function capCell(row: SpotTokenRow) {
   if (row.marketCap.usd !== null) return formatUsdFigure(row.marketCap.usd);
   return reason ? <Missing word={reason.short} reason={reason.long} /> : <NoData reason="The market cap is not computed" />;
 }
-
-/** Ten rows 2 px taller than the kit's: the panel ends with the two beside it, whose rows hold two lines. An image keeps the row of the kit. */
-const EVEN_ROWS = "[&_[role=cell]]:!h-10 [[data-capture-frame]_&_[role=cell]]:!h-[var(--rh)]";
 
 /**
  * The tokens with the most volume over all their pairs. A market cap is shown only when it is verified; while fewer than
@@ -150,10 +148,8 @@ export function TokensPanel({ read }: { read: SpotRead }) {
           )}
         />
       ) : (
-        <div ref={boxRef} className="min-w-0">
-          <div className={EVEN_ROWS}>
-            <DataTable caption="The tokens with the most spot volume in 24 hours" columns={columns} rows={rows} rowId={(row) => String(row.token.index)} rowHeight={38} rowTip={tip} captureRows={10} emptyLabel="No token traded" />
-          </div>
+        <div ref={boxRef} className={FILL_ROWS}>
+          <DataTable caption="The tokens with the most spot volume in 24 hours" columns={columns} rows={rows} rowId={(row) => String(row.token.index)} rowHeight={38} rowTip={tip} captureRows={10} emptyLabel="No token traded" />
         </div>
       )}
       {capLine && (
