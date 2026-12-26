@@ -3,7 +3,7 @@
 import { Panel } from "@/components/socle/Panel";
 import type { Depositors } from "@/services/vaults";
 import { Fig, Figs, ReadNotes, Val } from "../bits";
-import { depositorColumns, listText } from "../columns";
+import { depositorBarColumns, listText } from "../columns";
 import { FoldTable } from "../FoldTable";
 import { countText, plural, shareText, signedUsdText, usdText } from "../format";
 import { Key } from "../ink";
@@ -43,7 +43,7 @@ export function DepositorsPanel({ block, state, of }: PanelOf<Depositors> & { of
         )
       }
     >
-      {data && <FoldTable caption="Depositors listed" columns={depositorColumns({ of, readAt: block?.readAt ?? 0 })} rows={data.rows} rowId={(row) => row.address} pageSize={10} />}
+      {data && <FoldTable caption="Depositors listed" columns={depositorBarColumns({ of, readAt: block?.readAt ?? 0, max: Math.max(1, ...data.rows.map((row) => row.valueUsd)) })} rows={data.rows} rowId={(row) => row.address} pageSize={10} />}
     </Panel>
   );
 }
