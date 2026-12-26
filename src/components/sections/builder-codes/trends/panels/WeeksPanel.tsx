@@ -5,6 +5,7 @@ import { DataTable, type DataTableColumn } from "@/components/socle/DataTable";
 import { Figure, Figures } from "@/components/socle/Figure";
 import { Legend } from "@/components/socle/Legend";
 import { Panel } from "@/components/socle/Panel";
+import { BarCell } from "@/components/socle/RankBar";
 import { formatUtcDay } from "@/lib/formatters/dateFormatting";
 import type { BuilderCodesTrends, BuilderCodesWeek, BuilderCodesWeeks, Reasoned } from "@/services/builder-codes";
 import { NoData } from "../../../perpetuals/shared/checkup/NoData";
@@ -53,18 +54,14 @@ export function WeeksPanel({ read }: { read: TrendsRead }) {
   const columns = useMemo((): DataTableColumn<BuilderCodesWeek>[] => {
     const max = view?.max ?? 1;
     return [
-      { id: "week", header: "Week, UTC", width: "minmax(0,1fr)", cell: (row) => weekText(row) },
+      { id: "week", header: "Week, UTC", width: "auto", cell: (row) => weekText(row) },
+      { id: "bar", header: "", width: "minmax(80px,1fr)", captureHide: true, cell: (row) => <BarCell segments={[{ value: row.builderFees.value ?? 0, tone: "hip3" }]} max={max} /> },
       {
         id: "fees",
         header: "Builder fees",
-        width: "minmax(132px,auto)",
+        width: "minmax(96px,auto)",
         numeric: true,
-        cell: (row) => (
-          <span className="flex flex-col items-end leading-5">
-            <span>{figure(row.builderFees, usdText)}</span>
-            <i aria-hidden className="mt-1 block h-[3px] rounded-[1px] bg-series-1" style={{ width: `${Math.max(2, Math.round(((row.builderFees.value ?? 0) / max) * 100))}%` }} />
-          </span>
-        ),
+        cell: (row) => figure(row.builderFees, usdText),
       },
       { id: "change", header: "Change", width: "minmax(72px,auto)", numeric: true, cell: (row) => figure(row.change, changeText) },
       { id: "pairs", header: "Pairs per day", width: "minmax(96px,auto)", numeric: true, cell: (row) => figure(row.pairsPerDay, (n) => fullCountText(Math.round(n))) },

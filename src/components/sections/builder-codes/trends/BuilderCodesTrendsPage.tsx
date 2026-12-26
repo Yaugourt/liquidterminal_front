@@ -57,6 +57,12 @@ function summaries(data: BuilderCodesTrends | null) {
  * failure of the whole read is one line with a Retry. On a phone the coverage and the fees chart come first and every
  * other panel is folded under its summary.
  */
+/** The one value of a daily series that never changes, with the days read; null when it moves or holds fewer than two days. */
+export function sameEveryDay(values: readonly (number | null)[]): { value: number; days: number } | null {
+  const read = values.filter((value): value is number => value !== null);
+  return read.length > 1 && read.every((value) => value === read[0]) ? { value: read[0], days: read.length } : null;
+}
+
 function TrendsBody({ initialRange }: { initialRange: BuilderCodesTrendsRange }) {
   useTopOnViewSwitch();
   const router = useRouter();
@@ -89,12 +95,17 @@ function TrendsBody({ initialRange }: { initialRange: BuilderCodesTrendsRange })
   const lineOf = (block: Block<unknown> | undefined) => data !== null && block !== undefined && block.data === null;
   const failed = data === null && read.hasError && !read.isLoading;
   const lines = { coverage: lineOf(data?.coverage), recent: lineOf(data?.recent), fees: lineOf(data?.fees), pairs: lineOf(data?.pairs), active: lineOf(data?.active), concentration: lineOf(data?.concentration), weeks: lineOf(data?.weeks) };
+  // The same count every day read is one sentence, not a wall of equal bars.
+  const everyDay = data?.active.data ? sameEveryDay(data.active.data.active) : null;
+  if (everyDay) lines.active = true;
   const nodes = {
     coverage: lines.coverage ? <BlockLine name="The days read" block={data?.coverage} onRetry={retry} /> : <CoveragePanel read={read} range={range} onRange={onRange} />,
     recent: lines.recent ? <BlockLine name="The recent windows" block={data?.recent} onRetry={retry} /> : <RecentPanel read={read} />,
     fees: lines.fees ? <BlockLine name="The builder fees by day" block={data?.fees} onRetry={retry} /> : <FeesPanel read={read} range={range} onRange={onRange} />,
     pairs: lines.pairs ? <BlockLine name="The builder-user pairs" block={data?.pairs} onRetry={retry} /> : <PairsPanel read={read} range={range} />,
-    active: lines.active ? <BlockLine name="The active builders" block={data?.active} onRetry={retry} /> : <ActivePanel read={read} range={range} />,
+    active: everyDay ? (
+      <StatusLine title="Active builders per day">{`${everyDay.value} tracked builders had at least one fill on each of the ${everyDay.days} days read.`}</StatusLine>
+    ) : lines.active ? <BlockLine name="The active builders" block={data?.active} onRetry={retry} /> : <ActivePanel read={read} range={range} />,
     concentration: lines.concentration ? <BlockLine name="The concentration" block={data?.concentration} onRetry={retry} /> : <ConcentrationPanel read={read} range={range} />,
     weeks: lines.weeks ? <BlockLine name="The weeks" block={data?.weeks} onRetry={retry} /> : <WeeksPanel read={read} />,
   };

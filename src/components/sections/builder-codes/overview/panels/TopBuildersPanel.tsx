@@ -5,6 +5,7 @@ import { DataTable } from "@/components/socle/DataTable";
 import { Figure, Figures } from "@/components/socle/Figure";
 import { Legend } from "@/components/socle/Legend";
 import { Panel } from "@/components/socle/Panel";
+import { BarCell } from "@/components/socle/RankBar";
 import { PanelSegment } from "@/components/socle/PanelSegment";
 import { TipFigure, TipLine, TipTitle } from "@/components/socle/RowTip";
 import { useMeasuredWidth } from "@/components/socle/charts/useMeasuredWidth";
@@ -43,10 +44,13 @@ export function TopBuildersPanel({ read }: { read: BuilderCodesRead }) {
   const words = TOP_MEASURES.find((entry) => entry.value === measure)?.words ?? measure;
   const rank = (row: BuilderRow) => rows.indexOf(row) + 1;
 
+  const longest = useMemo(() => Math.max(1, ...rows.map((row) => row[measure] ?? 0)), [rows, measure]);
+
   const columns = useMemo(() => {
     const all: FitColumn<BuilderRow>[] = [
       { id: "rank", header: "#", width: track(28), need: 28, fold: 0, numeric: true, cell: (row) => String(rows.indexOf(row) + 1) },
-      { id: "builder", header: "Builder", width: track(260, true), need: 260, fold: 0, cell: (row) => <BuilderCell row={row} /> },
+      { id: "builder", header: "Builder", width: track(260), need: 260, fold: 0, cell: (row) => <BuilderCell row={row} /> },
+      { id: "bar", header: "", width: track(80, true), need: 80, fold: 9, captureHide: true, cell: (row) => <BarCell segments={[{ value: row[measure] ?? 0, tone: "hip3" }]} max={longest} /> },
       { id: "builderFees", header: "Builder fees", width: track(96), need: 96, fold: 0, numeric: true, cell: (row) => usdText(row.builderFees) },
       { id: "volume", header: "Volume, buyer side", width: track(120), need: 120, fold: 0, numeric: true, cell: (row) => usdText(row.volume) },
       { id: "users", header: "Users", width: track(72), need: 72, fold: 0, numeric: true, cell: (row) => fullCountText(row.users) },
@@ -54,7 +58,7 @@ export function TopBuildersPanel({ read }: { read: BuilderCodesRead }) {
       { id: "markets", header: "Markets", width: track(68), need: 68, fold: 1, numeric: true, cell: (row) => fullCountText(row.markets) },
     ];
     return fitColumns(all, phone ? 0 : boxWidth);
-  }, [rows, phone, boxWidth]);
+  }, [rows, measure, longest, phone, boxWidth]);
 
   const tip = (row: BuilderRow) => (
     <>
