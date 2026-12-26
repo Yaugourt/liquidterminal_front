@@ -35,11 +35,14 @@ export function BridgeMark() {
   );
 }
 
-/** A deployer or a holder: the shortened address, itself the door to the wallet's page (a Capture image keeps the text). */
-export function AddressLink({ address, className }: { address: string; className?: string }) {
+/**
+ * A deployer or a holder: the shortened address (or the name of a known one), itself the door to the wallet's page (a
+ * Capture image keeps the text).
+ */
+export function AddressLink({ address, name, className }: { address: string; name?: string; className?: string }) {
   return (
-    <Link href={walletHref(address)} title={`${address}, open in the wallet tracker`} className={cn("mono focus-ring rounded-[2px] text-text-secondary underline-offset-2 hover:text-text-primary hover:underline", className)}>
-      {truncateAddress(address)}
+    <Link href={walletHref(address)} title={`${address}, open in the wallet tracker`} className={cn("focus-ring rounded-[2px] text-text-secondary underline-offset-2 hover:text-text-primary hover:underline", name === undefined && "mono", className)}>
+      {name ?? truncateAddress(address)}
     </Link>
   );
 }
