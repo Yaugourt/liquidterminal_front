@@ -75,8 +75,6 @@ export const WHY = {
   collateral: { reason: "The collateral is not read: the tokens in circulation are missing", words: "not read" },
   closes: { reason: "The market's description gives no closing time", words: "no date" },
   share: { reason: "The share is not computed: the contracts are not read, or none was traded", words: "no share" },
-  sumBooks: { reason: "A sum of prices needs the order book of every outcome at one time: the books are not read, and last trades made at different times do not add up", words: "no books" },
-  sumClosed: { reason: "The closing time has passed: there is no sum of prices", words: "after closing" },
   settlementPrice: { reason: "The source gives no settlement price with this result", words: "no detail" },
   delayDetected: { reason: "No delay: the instant of this result was only detected", words: "detected" },
   delayNoClose: { reason: "No delay: no closing time is known for this market", words: "no close" },

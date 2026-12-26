@@ -2,14 +2,12 @@
 
 import { useMemo, useState } from "react";
 import { DataTable } from "@/components/socle/DataTable";
-import { Figure, Figures } from "@/components/socle/Figure";
 import { Legend } from "@/components/socle/Legend";
 import { Panel } from "@/components/socle/Panel";
 import { useMeasuredWidth } from "@/components/socle/charts/useMeasuredWidth";
 import { formatCount, formatPct } from "@/lib/formatters/numberFormatting";
 import { cn } from "@/lib/utils";
 import { type Hip4MarketOutcome, type Hip4MarketPage } from "@/services/hip4";
-import { NoData } from "../../../perpetuals/shared/checkup/NoData";
 import { CardValue, PhoneCards } from "../../../perpetuals/shared/checkup/PhoneCards";
 import { useIsPhone } from "../../../perpetuals/shared/checkup/PhoneFold";
 import type { ReadState } from "../../../perpetuals/shared/read";
@@ -54,7 +52,7 @@ const share = (row: Hip4MarketOutcome, end = true) => (row.share === null ? <Das
 
 /**
  * The outcomes of a question, the most traded first: each one's last trade of its Yes side, its contracts of 24 hours and
- * its part of the market's. No price column once the market has closed. The sum of the prices is never given: it says why.
+ * its part of the market's. No price column once the market has closed. The sum of the prices is not given: the FAQ says why.
  * Choosing an outcome drives the book and the price history.
  */
 export function OutcomesPanel({ read, chosen, onChoose }: { read: ReadState<Hip4MarketPage>; chosen: number | null; onChoose: (id: number) => void }) {
@@ -97,14 +95,6 @@ export function OutcomesPanel({ read, chosen, onChoose }: { read: ReadState<Hip4
       title="Outcomes"
       suffix={phone || named === null ? undefined : `${named} named, and Other`}
       capture={{ filename: "hip4-market-outcomes", claim: head ? `${marketNumber(head)} · ${outcomesText(rows.length)} by contracts.` : undefined }}
-      figures={
-        data?.sum &&
-        priced && (
-          <Figures>
-            <Figure label="Sum of prices" size="sm" value={<NoData reason={WHY.sumBooks.reason} />} sub={WHY.sumBooks.words} />
-          </Figures>
-        )
-      }
       legend={<Legend items={legend} />}
       emptyLabel="No outcome"
       skeletonSize={3}

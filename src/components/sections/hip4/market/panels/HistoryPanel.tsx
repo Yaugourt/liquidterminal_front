@@ -89,7 +89,7 @@ export function HistoryPanel({ market, outcomeId, name, number, isolated, onOff 
     );
   }
   if (off) {
-    return <StatusLine title="Trade price history is off">The service does not read it for now.</StatusLine>;
+    return <StatusLine title="Trade price history is off">The trade prices are not read for now.</StatusLine>;
   }
 
   let status: PanelStatus = "ready";

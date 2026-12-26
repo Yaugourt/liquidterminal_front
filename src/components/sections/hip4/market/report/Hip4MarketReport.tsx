@@ -249,8 +249,8 @@ function OpenReport({ market, page, outcomeId, sideLabel }: Hip4MarketReportProp
             {rules.text ?? rules.raw.replaceAll("|", "\n")}
           </p>
           <p className="mt-3 text-[13px] leading-5 text-text-tertiary">
-            {[...rules.times.map((time) => `${time.label}: ${fullDate(time.at)}`), rules.feeScale === null ? null : `Fee scale: ${rules.feeScale}`].filter(Boolean).join(" · ")}
-            {` Source ${list()}.`}
+            {[...rules.times.map((time) => `${time.label}: ${fullDate(time.at)}`), rules.feeScale === null ? null : `Fee scale: ${rules.feeScale}`].filter(Boolean).map((fact) => `${fact}. `)}
+            {`Source ${list()}.`}
           </p>
         </div>
       ),
