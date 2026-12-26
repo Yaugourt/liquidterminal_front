@@ -1,8 +1,9 @@
 import { get } from "@/services/api/axios-config";
 import { ENDPOINTS } from "@/services/api/constants";
 import { failureOf, withErrorHandling } from "@/services/api/error-handler";
+import type { SpotLaunches } from "./launches-types";
 import type { SpotMarkets } from "./markets-types";
-import { parseSpotCandles, parseSpotMarkets, parseSpotOverview, parseSpotToken, parseSpotTokens } from "./parse";
+import { parseSpotCandles, parseSpotLaunches, parseSpotMarkets, parseSpotOverview, parseSpotToken, parseSpotTokens } from "./parse";
 import { SPOT_TOKEN_CODE, type SpotCandleInterval, type SpotCandlesRead, type SpotTokenRead } from "./token-types";
 import type { SpotTokensAnswer } from "./tokens-types";
 import type { SpotOverview } from "./types";
@@ -48,6 +49,18 @@ export const fetchSpotTokens = async (signal?: AbortSignal): Promise<SpotTokensA
     const response = await get<Envelope>(ENDPOINTS.SPOT_TOKENS, undefined, { signal, retryOnError: false });
     return parseSpotTokens(response.data);
   }, "fetching the spot tokens");
+};
+
+/**
+ * The Launches tab: the slot of the deploy auction, the past slots and sales, what became of the listed tokens and the
+ * latest refused purchases, from the copies the backend keeps. Read like the other tabs (ETag, no transport retry).
+ * @param signal Cancels the request.
+ */
+export const fetchSpotLaunches = async (signal?: AbortSignal): Promise<SpotLaunches> => {
+  return withErrorHandling(async () => {
+    const response = await get<Envelope>(ENDPOINTS.SPOT_LAUNCHES, undefined, { signal, retryOnError: false });
+    return parseSpotLaunches(response.data);
+  }, "fetching the spot launches");
 };
 
 /**

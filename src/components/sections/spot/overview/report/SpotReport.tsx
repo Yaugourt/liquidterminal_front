@@ -17,7 +17,8 @@ import { capReason, capReasonsByGroup, hypeAmount, priceText, shareText } from "
 import { noted, ReportMethod, sourceText } from "../../shared/report-parts";
 import { FitTable, LinesTable, type Line } from "../../shared/report-tables";
 import { deployedCell, paidCell, volumeCell } from "../deployCells";
-import { auctionPrice, bridgedState, oldestReadAt } from "../model";
+import { auctionPrice } from "../../shared/auction";
+import { bridgedState, oldestReadAt } from "../model";
 import { buildSpotReport, type SpotChapter } from "./model";
 import { PairLinks, TokenLink } from "../../shared/TokenLink";
 

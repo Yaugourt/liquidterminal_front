@@ -114,7 +114,7 @@ export type SpotQuotes = z.infer<typeof quotesSchema>;
 export const bridgedSchema = z.object({ tokens: count, activeTokens: count, volume24h: z.number(), share: nullableNumber, knownDeployers: count, deployerUnread: count, withoutDetails: count });
 export type SpotBridged = z.infer<typeof bridgedSchema>;
 
-const deployRowSchema = z.object({
+export const deployRowSchema = z.object({
   token: spotTokenRefSchema,
   /** False when Hyperliquid gives no details for the token: what was paid, when and by whom are then null. */
   read: z.boolean(),

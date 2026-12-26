@@ -66,7 +66,10 @@ export function ListTools<Sort extends string, T>({ phone, query, onQuery, searc
   const search = <PanelSearch value={query} onChange={(value) => onQuery(value.slice(0, SEARCH_MAX))} placeholder={searchLabel} className={phone ? "min-w-0 flex-1" : undefined} />;
   const sorting = (
     <>
-      <PanelSegment<Sort> label={sortLabel} options={options} value={order.by} onChange={(by) => by !== order.by && onOrder({ by, dir: sorts[by].dir })} />
+      {/* In the sheet of a phone, a long row of sorts wraps. */}
+      <span className="max-[760px]:[&>[role=group]]:flex-wrap">
+        <PanelSegment<Sort> label={sortLabel} options={options} value={order.by} onChange={(by) => by !== order.by && onOrder({ by, dir: sorts[by].dir })} />
+      </span>
       <button type="button" className={button} onClick={() => onOrder({ by: order.by, dir: order.dir === "asc" ? "desc" : "asc" })} aria-label={`Order: ${sort.words[order.dir]}. Reverse it`}>
         {sort.words[order.dir]}
       </button>

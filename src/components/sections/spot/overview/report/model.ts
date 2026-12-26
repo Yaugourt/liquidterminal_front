@@ -5,7 +5,8 @@ import { changeText, pctText } from "../../../hip3/shared/labels";
 import { spanText } from "../../../hip4/settled/labels";
 import type { ChapterText } from "../../../perpetuals/shared/report-parts";
 import { hypeAmount, pairText, shareText } from "../../shared/labels";
-import { auctionPrice, bridgedState, dayFacts, dayTotal, lastDeploy } from "../model";
+import { auctionPrice } from "../../shared/auction";
+import { bridgedState, dayFacts, dayTotal, lastDeploy } from "../model";
 
 export type SpotChapterId = "glance" | "days" | "movers" | "tokens" | "quotes" | "bridged" | "launches";
 export type SpotChapter = ChapterText<SpotChapterId>;
