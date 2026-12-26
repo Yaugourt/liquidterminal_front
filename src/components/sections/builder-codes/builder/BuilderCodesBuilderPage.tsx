@@ -79,7 +79,7 @@ function ProfilePanel({ read, window, onWindow }: { read: BuilderRead; window: B
           <RibbonCell label="Fills" value={countText(p.fills)} />
           <RibbonCell label="Users" value={fullCountText(p.users)} lines={[{ label: "Change", value: reasoned(p.usersChange, changeText) }]} />
           <RibbonCell label="Markets" value={fullCountText(p.markets)} />
-          <RibbonCell label="Share of builder fees" value={reasoned(p.shareOfFees, pctText)} lines={[{ label: "Of builder volume", value: reasoned(p.shareOfVolume, pctText) }]} />
+          <RibbonCell label="Share of builder fees" value={reasoned(p.shareOfFees, pctText)} lines={[{ label: "Of volume", value: reasoned(p.shareOfVolume, pctText) }]} />
         </Ribbon>
       )}
     </Panel>
