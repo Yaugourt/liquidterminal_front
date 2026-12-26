@@ -1,6 +1,6 @@
 import type { FlowBucket, FlowWindows, KnownQueue, QueueRow, StakeChangeRow, WindowId } from "@/services/validators";
 import { cn } from "@/lib/utils";
-import { Address, Name, Val } from "../shared/bits";
+import { Address, Name, RowBar, Val } from "../shared/bits";
 import type { FoldColumn } from "../shared/FoldTable";
 import { dayText, hypeText, momentText, signedHypeText } from "../shared/format";
 
@@ -33,6 +33,11 @@ export const pendingColumns: readonly FoldColumn<QueueRow>[] = [
   { id: "started", header: "Started, UTC", width: "auto", numeric: true, cell: (row) => momentText(row.startedAt) },
   { id: "release", header: "Released, UTC", width: "auto", numeric: true, cell: (row) => momentText(row.releaseAt) },
 ];
+/** The same columns with a bar of the amount, for the full width of the Screen. */
+export const pendingBarColumns = (max: number): FoldColumn<QueueRow>[] => {
+  const [address, ...figures] = pendingColumns;
+  return [{ ...address, width: "auto" }, { id: "bar", header: "", width: "minmax(0,1fr)", desktopOnly: true, cell: (row) => <RowBar value={row.hype} max={max} ink="violet" className="min-w-[80px]" /> }, ...figures];
+};
 export const pendingId = (row: QueueRow) => `${row.address}-${row.startedAt}-${row.hype}`;
 
 export interface WindowRow {

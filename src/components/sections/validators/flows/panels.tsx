@@ -13,7 +13,7 @@ import { countText, dayText, hypeText, newcomerText, plural, scopeLine, scopeTex
 import { BarRows } from "../shared/HeadFigures";
 import { Key } from "../shared/ink";
 import type { PanelOf } from "../shared/panel";
-import { ChangeBar, changeColumns, pendingColumns, pendingId } from "./columns";
+import { ChangeBar, changeColumns, pendingBarColumns, pendingId } from "./columns";
 import { FlowBars } from "./FlowBars";
 import { useIsPhone } from "../../perpetuals/shared/checkup/PhoneFold";
 
@@ -158,7 +158,7 @@ export function PendingPanel({ all, known, state }: { all: Queue | null; known: 
       control={all && known ? <PanelSegment label="Addresses" options={[{ value: "all" as const, label: "Every address" }, { value: "known" as const, label: `The ${countText(known.scope.read)} read` }]} value={which} onChange={setPicked} /> : undefined}
       legend={d && d.rows.length < d.withdrawals && <Key>{`The ${countText(d.rows.length)} largest of ${countText(d.withdrawals)} are listed`}</Key>}
     >
-      {d && d.rows.length > 0 && <FoldTable key={which} caption="Pending withdrawals" columns={pendingColumns} rows={d.rows} rowId={pendingId} pageSize={10} />}
+      {d && d.rows.length > 0 && <FoldTable key={which} caption="Pending withdrawals" columns={pendingBarColumns(Math.max(1, ...d.rows.map((row) => row.hype)))} rows={d.rows} rowId={pendingId} pageSize={10} />}
     </Panel>
   );
 }
