@@ -1,0 +1,12 @@
+import type { FaqEntry } from "@/components/socle/Faq";
+
+export const PEG_FAQ: readonly FaqEntry[] = [
+  { q: "What is the peg here?", a: "The price of the pair of a stablecoin against USDC, read on the order book: the mid between the best bid and the best ask, and its gap to one dollar in basis points (1 bp is 0.01%). USDC has no peg on this page: every price is read in it, and no pair prices it. Its reserve is on the Supply tab." },
+  { q: "Is a close a price?", a: "The close of a candle is the last traded price of the hour, not a mid and not a quote. One small trade can set it. That is why the page gives the dollars and the trades behind the largest gap, and why a thin hour does not count." },
+  { q: "Which hours count?", a: "An hour with at least 3 trades and $1,000 traded. The others are gaps in the line, hatched and counted apart: they are never read as at one dollar. A daily close uses the same two thresholds on the day. The hour in progress is never drawn." },
+  { q: "What does ≥ mean?", a: "The public book answers 20 levels a side. When they stop before the edge of the band, the dollars counted are a floor: there may be more beyond. A floor above the requirement meets it; a floor under it is not decided." },
+  { q: "What do met, below and not decided mean?", a: "The documentation asks of a quote asset at least $100K on each side within 0.2% of one dollar, and $1M within 1%. Met: each side holds that. Below: a side holds less, and the book is read far enough to be sure. Not decided: the levels read stop before the edge and hold less. The rule of the documentation looks at samples over several days, which one book does not measure." },
+  { q: "What are the thin markets?", a: "The pairs of stablecoins that are not counted. They are behind the switch, with their book and no judgement, and they enter no count of the page. When bid and ask are 100 bp or more apart there is no mid: a price between them would be an invention." },
+  { q: "How is the cost of an order computed?", a: "The dollars of the order walk the levels from the best price: the average price paid or received, against the mid, in basis points. Selling walks the bids, buying the asks. When the levels read hold less than the order there is no figure." },
+  { q: "Is there an alert on a gap?", a: "Not yet. The alerts of the terminal cover perpetual markets, new listings and the reserve yield." },
+];

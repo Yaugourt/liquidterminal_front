@@ -210,7 +210,15 @@ export const HL_SECTIONS: NavSection[] = [
     tabs: [{ label: 'Vaults', href: '/explorer/vaults' }],
   },
   {
-    id: 'stablecoins', name: 'Stablecoins', href: '/stablecoins', v2Href: '/stablecoins', status: 'legacy', hidden: true, IconComponent: StablecoinsIcon,
+    id: 'stablecoins', name: 'Stablecoins', href: '/stablecoins', v2Href: '/stablecoins/overview', status: 'preview', hidden: true, IconComponent: StablecoinsIcon,
+    v2Tabs: [
+      // Lights the page of one stablecoin too: every other address of the section has a tab of its own, which matches longer.
+      { label: 'Overview', href: '/stablecoins/overview', lights: '/stablecoins' },
+      { label: 'Supply', href: '/stablecoins/supply' },
+      { label: 'Peg', href: '/stablecoins/peg' },
+      { label: 'Flows', href: '/stablecoins/flows' },
+      { label: 'Reserve yield', href: '/stablecoins/reserve-yield' },
+    ],
     tabs: [],
   },
   {
