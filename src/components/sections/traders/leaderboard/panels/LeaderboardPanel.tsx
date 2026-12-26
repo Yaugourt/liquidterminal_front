@@ -5,6 +5,7 @@ import { DataTable, type DataTableColumn } from "@/components/socle/DataTable";
 import { Legend } from "@/components/socle/Legend";
 import { Panel } from "@/components/socle/Panel";
 import { PanelSearch } from "@/components/socle/PanelSearch";
+import { BarCell } from "@/components/socle/RankBar";
 import { TipFigure, TipLine, TipTitle } from "@/components/socle/RowTip";
 import { cn } from "@/lib/utils";
 import { FILE_WINDOWS, LEADERBOARD_SORTS, type LeaderboardQuery, type LeaderboardRow, type LeaderboardTable, type TradersLeaderboard } from "@/services/traders";
@@ -25,13 +26,28 @@ const isEmpty = () => false;
 const NOT_LISTED = "This address is not in Hyperliquid's ranking file";
 const SIGNED = (value: number) => <span className={value >= 0 ? "text-up" : "text-down"}>{signedUsdText(value)}</span>;
 
+/** The measure the rows are sorted by, as a bar: the length of a row against the longest one shown. */
+function measureOf(row: LeaderboardRow, sort: LeaderboardTable["sort"]): number {
+  if (sort === "volume") return row.volume;
+  if (sort === "value") return row.account ?? 0;
+  if (sort === "roi") return row.roi ?? 0;
+  return row.result;
+}
+
 function columns(table: LeaderboardTable): DataTableColumn<LeaderboardRow>[] {
   const w = WINDOW_SHORT[table.window];
   const account = `Account, ${clockText(table.accountReadAt)}`;
   const accountCell = (row: LeaderboardRow) => (row.account === null ? <NoData reason={NOT_LISTED} /> : usdText(row.account));
+  const signed = table.sort !== "volume" && table.sort !== "value";
+  const longest = Math.max(Number.MIN_VALUE, ...table.rows.map((row) => Math.abs(measureOf(row, table.sort))));
+  const bar = (row: LeaderboardRow) => {
+    const value = measureOf(row, table.sort);
+    return <BarCell segments={[{ value: Math.abs(value), tone: signed ? (value >= 0 ? "up" : "down") : "hip3" }]} max={longest} />;
+  };
   const head: DataTableColumn<LeaderboardRow>[] = [
     { id: "rank", header: "#", width: "36px", numeric: true, cell: (row) => String(row.rank) },
-    { id: "address", header: "Address", width: "minmax(150px,2fr)", cell: (row) => <AddressCell address={row.address} name={row.name} vault={row.vault} /> },
+    { id: "address", header: "Address", width: "minmax(150px,auto)", cell: (row) => <AddressCell address={row.address} name={row.name} vault={row.vault} /> },
+    { id: "bar", header: SORT_TEXT[table.sort], width: "minmax(80px,1fr)", captureHide: true, cell: bar },
   ];
   if (table.source === "listed") {
     return [

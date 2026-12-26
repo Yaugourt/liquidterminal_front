@@ -10,6 +10,7 @@ How to use it: every pull request whose change is visible to a user adds one lin
 
 ### Added
 
+- Traders: the Leaderboard and the most active addresses show a bar of the measure they are ranked by, and the open positions of Exposure open on 20 rows instead of 50.
 - Traders, Overview and Distribution: on a 1024 px screen the small lines of the top panel no longer run into each other; their labels are shorter.
 - Traders, liquidated wallets: says the liquidations are not stored instead of "No liquidation in the window" when our table is empty.
 - Traders Exposure at `/traders/exposure` (preview): what a group of top traders (up to 80 wallets from the 24 hour lists) holds on native perpetual markets, by leverage, margin type and distance to liquidation, every open position paged by 50, the exposure by market and the wallets liquidated in 24 hours, and a Report. Top traders, not the market: no signal. A position Hyperliquid gives no liquidation price for shows a dash, and a distance above 100% reads "> 100%" and is counted apart as indicative.

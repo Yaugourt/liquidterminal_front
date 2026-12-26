@@ -35,7 +35,7 @@ function DistanceCell({ row }: { row: ExposurePositionRow }) {
 }
 
 /**
- * Every open position of the read wallets, largest value first, paged by 50 in the browser. A wallet is shown by its
+ * Every open position of the read wallets, largest value first, paged by 20 in the browser. A wallet is shown by its
  * address (the link to the wallet tracker) with the name its holder set, when the form of a name allows it. A position
  * with no liquidation price shows a dash and the reason in the legend; a distance above 100% reads "> 100%".
  */

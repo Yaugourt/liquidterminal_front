@@ -7,7 +7,7 @@ export const LEVERAGE_TEXT: Record<string, string> = { "1to3": "1x to 3x", "4to5
 export const DISTANCE_TEXT: Record<string, string> = { under5: "Under 5%", "5to10": "5% to 10%", "10to20": "10% to 20%", "20to50": "20% to 50%", "50to100": "50% to 100%" };
 
 /** Positions the list shows at a time, and the markets before "Show all". */
-export const POSITIONS_STEP = 50;
+export const POSITIONS_STEP = 20;
 export const MARKETS_STEP = 15;
 
 export const WHY_NO_PRICE = "Hyperliquid gives no liquidation price for this position";

@@ -6,6 +6,7 @@ import { Legend } from "@/components/socle/Legend";
 import { Panel } from "@/components/socle/Panel";
 import { PanelSearch } from "@/components/socle/PanelSearch";
 import { PanelSegment } from "@/components/socle/PanelSegment";
+import { BarCell } from "@/components/socle/RankBar";
 import { formatReadTime } from "@/lib/formatters/dateFormatting";
 import { formatPoints } from "@/lib/formatters/numberFormatting";
 import type { ActiveRow, ActivityHours, ActivityMostActive, TradersActivity } from "@/services/traders";
@@ -28,10 +29,11 @@ const LAST_FILL_UP_TO = 12;
 /** Fills per minute: one decimal, grouped (the kit's one-decimal number format). */
 const perMinute = (value: number) => formatPoints(value);
 
-function columns(hours: number): DataTableColumn<ActiveRow>[] {
+function columns(hours: number, most: number): DataTableColumn<ActiveRow>[] {
   return [
     { id: "rank", header: "#", width: "36px", numeric: true, cell: (row) => String(row.rank), sortValue: (row) => row.rank, firstDirection: "asc" },
-    { id: "address", header: "Address", width: "minmax(150px,2fr)", cell: (row) => <AddressCell address={row.address} name={row.name} vault={row.vault} /> },
+    { id: "address", header: "Address", width: "minmax(150px,auto)", cell: (row) => <AddressCell address={row.address} name={row.name} vault={row.vault} /> },
+    { id: "bar", header: "", width: "minmax(80px,1fr)", captureHide: true, cell: (row) => <BarCell segments={[{ value: row.fills, tone: "hip3" }]} max={most} /> },
     { id: "fills", header: "Fills", width: "88px", numeric: true, cell: (row) => countText(row.fills), sortValue: (row) => row.fills },
     { id: "volume", header: "Volume", width: "88px", numeric: true, cell: (row) => usdText(row.volume), sortValue: (row) => row.volume },
     { id: "markets", header: "Markets", width: "72px", numeric: true, cell: (row) => countText(row.markets), sortValue: (row) => row.markets },
@@ -113,7 +115,7 @@ export function MostActivePanel({ read, hours, onHours, phone }: { read: Activit
           )}
         </>
       ) : (
-        <DataTable caption={`Most active addresses, ${w}`} columns={columns(data.hours)} rows={rows} rowId={(row) => row.address} rowHeight={32} pageSize={PAGE_SCREEN} defaultSort={{ column: "fills", direction: "desc" }} />
+        <DataTable caption={`Most active addresses, ${w}`} columns={columns(data.hours, Math.max(1, ...data.rows.map((row) => row.fills)))} rows={rows} rowId={(row) => row.address} rowHeight={32} pageSize={PAGE_SCREEN} defaultSort={{ column: "fills", direction: "desc" }} />
       )}
     </Panel>
   );
