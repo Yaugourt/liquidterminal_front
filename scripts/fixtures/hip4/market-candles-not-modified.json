@@ -1,0 +1,19 @@
+{
+ "scenario": "The same with the ETag of market-candles-normal.",
+ "request": {
+  "method": "GET",
+  "path": "/hip4/market/question/816/candles?outcome=66063",
+  "headers": {
+   "If-None-Match": "W/\"hip4-market-candles-d59aeea9e18d1dfc\""
+  }
+ },
+ "clockMs": 1797844984000,
+ "response": {
+  "status": 304,
+  "headers": {
+   "etag": "W/\"hip4-market-candles-d59aeea9e18d1dfc\"",
+   "cache-control": "no-cache"
+  },
+  "body": null
+ }
+}

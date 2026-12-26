@@ -1,0 +1,43 @@
+{
+ "scenario": "The first request of a coin: nothing held yet, the read is started by the next tick.",
+ "request": {
+  "method": "GET",
+  "path": "/hip4/market/question/816/candles?outcome=66063",
+  "headers": {}
+ },
+ "clockMs": 1797844984000,
+ "response": {
+  "status": 200,
+  "headers": {
+   "etag": "W/\"hip4-market-candles-b75d9179f80ac325\"",
+   "cache-control": "no-cache",
+   "content-type": "application/json; charset=utf-8"
+  },
+  "body": {
+   "success": true,
+   "data": {
+    "market": {
+     "kind": "question",
+     "id": 816
+    },
+    "asked": {
+     "kind": "question",
+     "id": 816
+    },
+    "outcomeId": 66063,
+    "coin": "#660630",
+    "interval": "1h",
+    "windowMs": 1209600000,
+    "candles": {
+     "status": "unavailable",
+     "readAt": null,
+     "source": [],
+     "reasons": [
+      "HIP4_CANDLES_NOT_READ"
+     ],
+     "data": null
+    }
+   }
+  }
+ }
+}

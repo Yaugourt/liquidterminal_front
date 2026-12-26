@@ -1,0 +1,21 @@
+{
+ "scenario": "An id neither the list nor the results have.",
+ "request": {
+  "method": "GET",
+  "path": "/hip4/market/question/999999",
+  "headers": {}
+ },
+ "clockMs": 1797842735000,
+ "response": {
+  "status": 404,
+  "headers": {
+   "etag": "W/\"47-JsLKX4ypHkbt/9sn7j7wse643UA\"",
+   "content-type": "application/json; charset=utf-8"
+  },
+  "body": {
+   "success": false,
+   "error": "Unknown market",
+   "code": "HIP4_MARKET_UNKNOWN"
+  }
+ }
+}

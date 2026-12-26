@@ -1,0 +1,248 @@
+{
+ "scenario": "Reading of 2026-12-21 08:45 UTC (list and contexts), templates of 7 Dec, no recorded trade of that day. A live question (rate decision, three outcomes and Other).",
+ "request": {
+  "method": "GET",
+  "path": "/hip4/market/question/816",
+  "headers": {}
+ },
+ "clockMs": 1797842735000,
+ "response": {
+  "status": 200,
+  "headers": {
+   "etag": "W/\"hip4-market-82b8e1e3e6b7c0bd\"",
+   "cache-control": "no-cache",
+   "content-type": "application/json; charset=utf-8"
+  },
+  "body": {
+   "success": true,
+   "data": {
+    "asOf": {
+     "marketsAt": 1797842733000,
+     "contextsAt": 1797842735000,
+     "templatesAt": 1797842733000
+    },
+    "asked": {
+     "kind": "question",
+     "id": 816
+    },
+    "head": {
+     "status": "ok",
+     "readAt": 1797842733000,
+     "source": [
+      "hyperliquid"
+     ],
+     "reasons": [],
+     "data": {
+      "kind": "question",
+      "id": 816,
+      "title": "Federal Open Market Committee January 2027 rate decision",
+      "category": "economy",
+      "deployer": {
+       "name": "out",
+       "address": "0x0c46eb73fae2816f219fcf11f50d6d3c59b5819e",
+       "reason": null
+      },
+      "state": "live",
+      "closesAt": 1801076400000,
+      "closesKey": "scheduledDecision",
+      "deadline": {
+       "at": 1805310000000,
+       "key": "decisionDeadline"
+      },
+      "namedOutcomes": 3,
+      "contracts24h": 2104374,
+      "contractsRank": 1,
+      "collateralUsdc": 15355,
+      "collateralRank": 16,
+      "marketsOpen": 326
+     }
+    },
+    "outcomes": {
+     "status": "ok",
+     "readAt": 1797842733000,
+     "source": [
+      "hyperliquid"
+     ],
+     "reasons": [],
+     "data": {
+      "rows": [
+       {
+        "outcomeId": 66063,
+        "name": "Increase",
+        "fallback": false,
+        "settled": false,
+        "contracts24h": 1366114,
+        "share": 0.6491783304678731,
+        "sides": [
+         {
+          "coin": "#660630",
+          "name": "Yes",
+          "price": {
+           "value": null,
+           "kind": null,
+           "at": null,
+           "complement": false,
+           "reason": "HIP4_NO_TRADE_SEEN"
+          }
+         },
+         {
+          "coin": "#660631",
+          "name": "No",
+          "price": {
+           "value": null,
+           "kind": null,
+           "at": null,
+           "complement": false,
+           "reason": "HIP4_NO_TRADE_SEEN"
+          }
+         }
+        ]
+       },
+       {
+        "outcomeId": 66061,
+        "name": "No change",
+        "fallback": false,
+        "settled": false,
+        "contracts24h": 736391,
+        "share": 0.34993351942192785,
+        "sides": [
+         {
+          "coin": "#660610",
+          "name": "Yes",
+          "price": {
+           "value": null,
+           "kind": null,
+           "at": null,
+           "complement": false,
+           "reason": "HIP4_NO_TRADE_SEEN"
+          }
+         },
+         {
+          "coin": "#660611",
+          "name": "No",
+          "price": {
+           "value": null,
+           "kind": null,
+           "at": null,
+           "complement": false,
+           "reason": "HIP4_NO_TRADE_SEEN"
+          }
+         }
+        ]
+       },
+       {
+        "outcomeId": 66062,
+        "name": "Decrease",
+        "fallback": false,
+        "settled": false,
+        "contracts24h": 1869,
+        "share": 0.0008881501101990426,
+        "sides": [
+         {
+          "coin": "#660620",
+          "name": "Yes",
+          "price": {
+           "value": null,
+           "kind": null,
+           "at": null,
+           "complement": false,
+           "reason": "HIP4_NO_TRADE_SEEN"
+          }
+         },
+         {
+          "coin": "#660621",
+          "name": "No",
+          "price": {
+           "value": null,
+           "kind": null,
+           "at": null,
+           "complement": false,
+           "reason": "HIP4_NO_TRADE_SEEN"
+          }
+         }
+        ]
+       },
+       {
+        "outcomeId": 66060,
+        "name": "Other",
+        "fallback": true,
+        "settled": false,
+        "contracts24h": 0,
+        "share": 0,
+        "sides": [
+         {
+          "coin": "#660600",
+          "name": "Yes",
+          "price": {
+           "value": null,
+           "kind": null,
+           "at": null,
+           "complement": false,
+           "reason": "HIP4_NO_TRADE_SEEN"
+          }
+         },
+         {
+          "coin": "#660601",
+          "name": "No",
+          "price": {
+           "value": null,
+           "kind": null,
+           "at": null,
+           "complement": false,
+           "reason": "HIP4_NO_TRADE_SEEN"
+          }
+         }
+        ]
+       }
+      ],
+      "leadOutcomeId": 66063,
+      "sum": {
+       "value": null,
+       "reason": "HIP4_BOOKS_NOT_BUILT"
+      }
+     }
+    },
+    "rules": {
+     "status": "ok",
+     "readAt": 1797842733000,
+     "source": [
+      "hyperliquid"
+     ],
+     "reasons": [],
+     "data": {
+      "template": {
+       "id": "policyRateDecision",
+       "label": "Policy rate decision"
+      },
+      "text": "This market has three possible results: No change, Decrease, or Increase. Exactly one corresponding named outcome resolves to Yes; the other two and the protocol-created fallback resolve to No. It covers the January 2027 Federal Open Market Committee decision concerning the upper bound of the target range for the federal funds rate, scheduled for Jan 27, 7:00 PM UTC (the \"Decision\"). The Decision Value is the numeric value of the upper bound of the target range for the federal funds rate announced by Federal Open Market Committee. The Prior Value is the value of that same measure in effect immediately before the Decision. No change resolves to Yes if the Decision Value equals the Prior Value. Decrease resolves to Yes if the Decision Value is lower. Increase resolves to Yes if the Decision Value is higher. If the Decision is rescheduled, the rescheduled decision applies if Federal Open Market Committee publishes it by Mar 17, 7:00 PM UTC. If the Decision is canceled or postponed without a replacement decision, or no official Decision Value is published by Mar 17, 7:00 PM UTC, No change resolves to Yes. Policy changes outside the scheduled Decision are ignored except when establishing the Prior Value. If Federal Open Market Committee replaces the upper bound of the target range for the federal funds rate, the closest official successor measure identified by Federal Open Market Committee is used. Resolution uses the initially published decision; later revisions do not change the resolution. Federal Open Market Committee is the primary resolution source; independent reputable reporting may be used if it has not published the relevant decision. No change resolves to Yes under the deadline rule above only if neither Federal Open Market Committee nor independent reputable reporting establishes a Decision Value by Mar 17, 7:00 PM UTC. metadata=category:economics|subCategory:N/A|semanticRestriction:This market must refer to a scheduled policy rate decision by an official institution.",
+      "textReason": null,
+      "raw": "decisionDeadline:20270317-1900|decisionLabel:January 2027|institution:Federal Open Market Committee |officialSource:Federal Open Market Committee |policyMeasure:the upper bound of the target range for the federal funds rate|scheduledDecision:20270127-1900",
+      "times": [
+       {
+        "key": "decisionDeadline",
+        "label": "Decision deadline",
+        "at": 1805310000000
+       },
+       {
+        "key": "scheduledDecision",
+        "label": "Scheduled decision",
+        "at": 1801076400000
+       }
+      ],
+      "feeScale": 1,
+      "feeScaleReason": null
+     }
+    },
+    "result": {
+     "status": "unavailable",
+     "readAt": null,
+     "source": [],
+     "reasons": [
+      "HIP4_NO_RESULT"
+     ],
+     "data": null
+    }
+   }
+  }
+ }
+}

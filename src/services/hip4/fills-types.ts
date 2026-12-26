@@ -62,7 +62,15 @@ export type Hip4FillsData = z.infer<typeof fillsDataSchema>;
 export const HIP4_FILLS_BLOCK_SCHEMA = blockSchema(fillsDataSchema);
 
 /** The filters as the back understood them: the page shows an answer only under the filter it was asked with. */
-export const hip4FillsEnvelopeSchema = z.object({ filters: z.object({ min: z.number(), kind: z.enum(["trade", "all"]), limit: count }) });
+export const hip4FillsEnvelopeSchema = z.object({
+  filters: z.object({
+    /** The market asked for, as the back understood it (a named outcome is its question); null when none was. */
+    market: z.nullable(z.object({ kind: z.enum(["question", "outcome"]), id: count })),
+    min: z.number(),
+    kind: z.enum(["trade", "all"]),
+    limit: count,
+  }),
+});
 
 /** What `parseHip4Fills` hands the page. */
 export interface Hip4Fills {

@@ -1,0 +1,166 @@
+{
+ "scenario": "No market list: a settled outcome is still answered from the store, partial.",
+ "request": {
+  "method": "GET",
+  "path": "/hip4/market/outcome/60723",
+  "headers": {}
+ },
+ "clockMs": 1797842735000,
+ "response": {
+  "status": 200,
+  "headers": {
+   "etag": "W/\"hip4-market-e229b075648e18a1\"",
+   "cache-control": "no-cache",
+   "content-type": "application/json; charset=utf-8"
+  },
+  "body": {
+   "success": true,
+   "data": {
+    "asOf": {
+     "marketsAt": null,
+     "contextsAt": 1797842735000,
+     "templatesAt": null
+    },
+    "asked": {
+     "kind": "outcome",
+     "id": 60723
+    },
+    "head": {
+     "status": "partial",
+     "readAt": 1797842733000,
+     "source": [
+      "hyperliquid",
+      "hypedexer"
+     ],
+     "reasons": [
+      "HIP4_MARKETS_NO_COPY"
+     ],
+     "data": {
+      "kind": "outcome",
+      "id": 60723,
+      "title": "ETH above 1,388 on Dec 7 at 6:00 AM UTC?",
+      "category": "recurring",
+      "deployer": {
+       "name": "protocol",
+       "address": null,
+       "reason": "HIP4_NOT_A_REGISTRY_ENTRY"
+      },
+      "state": "settled",
+      "closesAt": 1796623200000,
+      "closesKey": "expiry",
+      "deadline": null,
+      "namedOutcomes": null,
+      "contracts24h": null,
+      "contractsRank": null,
+      "collateralUsdc": null,
+      "collateralRank": null,
+      "marketsOpen": null
+     }
+    },
+    "outcomes": {
+     "status": "unavailable",
+     "readAt": null,
+     "source": [],
+     "reasons": [
+      "HIP4_MARKET_SETTLED"
+     ],
+     "data": null
+    },
+    "rules": {
+     "status": "unavailable",
+     "readAt": null,
+     "source": [],
+     "reasons": [
+      "HIP4_MARKET_SETTLED"
+     ],
+     "data": null
+    },
+    "result": {
+     "status": "partial",
+     "readAt": 1797842733000,
+     "source": [
+      "hyperliquid",
+      "hypedexer"
+     ],
+     "reasons": [
+      "HIP4_MARKETS_NO_COPY"
+     ],
+     "data": {
+      "rows": [
+       {
+        "outcomeId": 60723,
+        "market": {
+         "kind": "outcome",
+         "id": 60723
+        },
+        "title": "ETH above 1,388 on Dec 7 at 6:00 AM UTC?",
+        "outcomeName": null,
+        "category": "recurring",
+        "deployer": "protocol",
+        "result": {
+         "kind": "yes",
+         "fraction": 1
+        },
+        "detail": "price",
+        "settlementPrice": 1484.81,
+        "closesAt": 1796623200000,
+        "closesKey": "expiry",
+        "settledAt": 1796623228730,
+        "settledAtSource": "provider",
+        "uncertaintyMs": 0,
+        "delayMs": 28730,
+        "before": null
+       }
+      ],
+      "gone": [
+       {
+        "figure": "rules",
+        "reason": "HIP4_NOT_KEPT_AFTER_SETTLEMENT"
+       },
+       {
+        "figure": "sideNames",
+        "reason": "HIP4_NOT_KEPT_AFTER_SETTLEMENT"
+       },
+       {
+        "figure": "deadline",
+        "reason": "HIP4_NOT_KEPT_AFTER_SETTLEMENT"
+       },
+       {
+        "figure": "feeScale",
+        "reason": "HIP4_NOT_KEPT_AFTER_SETTLEMENT"
+       },
+       {
+        "figure": "book",
+        "reason": "HIP4_NOT_TRADED_AFTER_SETTLEMENT"
+       },
+       {
+        "figure": "contracts24h",
+        "reason": "HIP4_NOT_TRADED_AFTER_SETTLEMENT"
+       },
+       {
+        "figure": "collateral",
+        "reason": "HIP4_NOT_TRADED_AFTER_SETTLEMENT"
+       },
+       {
+        "figure": "rank",
+        "reason": "HIP4_NOT_TRADED_AFTER_SETTLEMENT"
+       },
+       {
+        "figure": "lifeTrades",
+        "reason": "HIP4_LIFE_FIGURES_NOT_HELD"
+       },
+       {
+        "figure": "lifeNotional",
+        "reason": "HIP4_LIFE_FIGURES_NOT_HELD"
+       },
+       {
+        "figure": "lifeUsers",
+        "reason": "HIP4_LIFE_FIGURES_NOT_HELD"
+       }
+      ]
+     }
+    }
+   }
+  }
+ }
+}
