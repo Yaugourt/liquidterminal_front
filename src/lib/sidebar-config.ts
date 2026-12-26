@@ -176,7 +176,8 @@ export const HL_SECTIONS: NavSection[] = [
     tabs: [{ label: 'Validators', href: '/explorer/validator' }],
   },
   {
-    id: 'portfolio-margin', name: 'Portfolio margin', href: '/market/portfolio-margin', v2Href: '/portfolio-margin', status: 'legacy', IconComponent: PortfolioMarginIcon,
+    id: 'portfolio-margin', name: 'Portfolio margin', href: '/market/portfolio-margin', v2Href: '/portfolio-margin', status: 'preview', IconComponent: PortfolioMarginIcon,
+    v2Tabs: [{ label: 'Overview', href: '/portfolio-margin', exact: true }],
     tabs: [{ label: 'Portfolio margin', href: '/market/portfolio-margin' }],
   },
   {

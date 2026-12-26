@@ -1,0 +1,22 @@
+{
+  "scenario": "Neither the reserves nor the accounts can be read: 503 with Retry-After.",
+  "request": {
+    "method": "GET",
+    "path": "/portfolio-margin/overview",
+    "headers": {}
+  },
+  "clockMs": 1797621687064,
+  "response": {
+    "status": 503,
+    "headers": {
+      "etag": "W/\"68-U3E17zxMmumzJKR+Z5RdwfBbho4\"",
+      "content-type": "application/json; charset=utf-8",
+      "retry-after": "5"
+    },
+    "body": {
+      "success": false,
+      "error": "Portfolio margin overview not available yet",
+      "code": "PM_OVERVIEW_UNAVAILABLE"
+    }
+  }
+}

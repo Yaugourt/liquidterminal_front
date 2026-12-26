@@ -1,0 +1,4119 @@
+{
+  "scenario": "The HYPE reserve samples of the relay as read on 2026-12-07 at 22:14 UTC (not read again on 2026-12-18).",
+  "request": {
+    "method": "GET",
+    "path": "/portfolio-margin/history?token=150",
+    "headers": {}
+  },
+  "clockMs": 1796681665000,
+  "response": {
+    "status": 200,
+    "headers": {
+      "etag": "W/\"pm-history-5d02793cd274a78e\"",
+      "cache-control": "no-cache",
+      "content-type": "application/json; charset=utf-8"
+    },
+    "body": {
+      "success": true,
+      "data": {
+        "token": 150,
+        "name": "HYPE",
+        "role": "collateral",
+        "history": {
+          "status": "ok",
+          "readAt": 1796681655000,
+          "source": [
+            "hypedexer"
+          ],
+          "reasons": [],
+          "data": {
+            "points": [
+              {
+                "t": 1790164800000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 11970215.5817695,
+                "borrowed": 0,
+                "oraclePx": 93.014
+              },
+              {
+                "t": 1790179200000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 11784304.2962795,
+                "borrowed": 0,
+                "oraclePx": 93.576
+              },
+              {
+                "t": 1790193600000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 11794647.5177654,
+                "borrowed": 0,
+                "oraclePx": 94.060564
+              },
+              {
+                "t": 1790208000000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 11854820.4565297,
+                "borrowed": 0,
+                "oraclePx": 91.816
+              },
+              {
+                "t": 1790222400000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 11849482.1814835,
+                "borrowed": 0,
+                "oraclePx": 93.883953
+              },
+              {
+                "t": 1790236800000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 11802080.5850407,
+                "borrowed": 0,
+                "oraclePx": 90.973
+              },
+              {
+                "t": 1790251200000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 11841851.794298,
+                "borrowed": 0,
+                "oraclePx": 93.385389
+              },
+              {
+                "t": 1790265600000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 11863502.0381231,
+                "borrowed": 0,
+                "oraclePx": 94.485434
+              },
+              {
+                "t": 1790280000000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 11868685.2971949,
+                "borrowed": 0,
+                "oraclePx": 92.136926
+              },
+              {
+                "t": 1790294400000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 11904960.0562362,
+                "borrowed": 0,
+                "oraclePx": 91.656669
+              },
+              {
+                "t": 1790308800000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 11912210.3419455,
+                "borrowed": 0,
+                "oraclePx": 92.988
+              },
+              {
+                "t": 1790323200000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 11906015.5684709,
+                "borrowed": 0,
+                "oraclePx": 93.335333
+              },
+              {
+                "t": 1790337600000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 11943858.851254,
+                "borrowed": 0,
+                "oraclePx": 90.88
+              },
+              {
+                "t": 1790352000000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 11940549.1043706,
+                "borrowed": 0,
+                "oraclePx": 91.566
+              },
+              {
+                "t": 1790366400000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 11939529.2631768,
+                "borrowed": 0,
+                "oraclePx": 92.344
+              },
+              {
+                "t": 1790380800000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 11933027.8071797,
+                "borrowed": 0,
+                "oraclePx": 91.874
+              },
+              {
+                "t": 1790395200000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 11926905.6082204,
+                "borrowed": 0,
+                "oraclePx": 91.915
+              },
+              {
+                "t": 1790409600000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 11927334.0429643,
+                "borrowed": 0,
+                "oraclePx": 92.179611
+              },
+              {
+                "t": 1790424000000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 11933838.2312479,
+                "borrowed": 0,
+                "oraclePx": 92.53612
+              },
+              {
+                "t": 1790438400000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 11931994.3097527,
+                "borrowed": 0,
+                "oraclePx": 91.606
+              },
+              {
+                "t": 1790452800000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 11994327.0048587,
+                "borrowed": 0,
+                "oraclePx": 92.557967
+              },
+              {
+                "t": 1790467200000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 12002780.7849662,
+                "borrowed": 0,
+                "oraclePx": 93.259
+              },
+              {
+                "t": 1790481600000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 12016884.0314446,
+                "borrowed": 0,
+                "oraclePx": 93.275542
+              },
+              {
+                "t": 1790496000000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 12071040.4087303,
+                "borrowed": 0,
+                "oraclePx": 93.209281
+              },
+              {
+                "t": 1790510400000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 12099687.7738599,
+                "borrowed": 0,
+                "oraclePx": 91.428
+              },
+              {
+                "t": 1790524800000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 12095662.3685588,
+                "borrowed": 0,
+                "oraclePx": 91.772
+              },
+              {
+                "t": 1790539200000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 12087630.4568143,
+                "borrowed": 0,
+                "oraclePx": 91.683
+              },
+              {
+                "t": 1790553600000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 12103159.5411086,
+                "borrowed": 0,
+                "oraclePx": 89.542
+              },
+              {
+                "t": 1790568000000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 12106637.639182,
+                "borrowed": 0,
+                "oraclePx": 88.918
+              },
+              {
+                "t": 1790582400000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 12158330.0917756,
+                "borrowed": 0,
+                "oraclePx": 89.936
+              },
+              {
+                "t": 1790596800000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 12149639.0535219,
+                "borrowed": 0,
+                "oraclePx": 88.259
+              },
+              {
+                "t": 1790611200000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 12199496.8288801,
+                "borrowed": 0,
+                "oraclePx": 87.6182
+              },
+              {
+                "t": 1790625600000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 12288441.8243285,
+                "borrowed": 0,
+                "oraclePx": 87.506
+              },
+              {
+                "t": 1790640000000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 12276650.5210959,
+                "borrowed": 0,
+                "oraclePx": 86.855481
+              },
+              {
+                "t": 1790654400000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 12293020.2120431,
+                "borrowed": 0,
+                "oraclePx": 88.485681
+              },
+              {
+                "t": 1790668800000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 12293734.9850178,
+                "borrowed": 0,
+                "oraclePx": 88.698
+              },
+              {
+                "t": 1790683200000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 12427356.9792599,
+                "borrowed": 0,
+                "oraclePx": 86.151
+              },
+              {
+                "t": 1790697600000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 12529714.0160188,
+                "borrowed": 0,
+                "oraclePx": 85.074
+              },
+              {
+                "t": 1790712000000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 12571207.4527702,
+                "borrowed": 0,
+                "oraclePx": 86.037
+              },
+              {
+                "t": 1790726400000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 12604341.6134641,
+                "borrowed": 0,
+                "oraclePx": 85.975022
+              },
+              {
+                "t": 1790740800000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 12616323.9114702,
+                "borrowed": 0,
+                "oraclePx": 86.132
+              },
+              {
+                "t": 1790755200000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 12627901.4665738,
+                "borrowed": 0,
+                "oraclePx": 86.575041
+              },
+              {
+                "t": 1790769600000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 12812856.0629418,
+                "borrowed": 0,
+                "oraclePx": 87.669
+              },
+              {
+                "t": 1790784000000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 12812145.3994029,
+                "borrowed": 0,
+                "oraclePx": 88.678
+              },
+              {
+                "t": 1790798400000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 12828670.2816082,
+                "borrowed": 0,
+                "oraclePx": 90.913634
+              },
+              {
+                "t": 1790812800000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 12826549.7071588,
+                "borrowed": 0,
+                "oraclePx": 88.825158
+              },
+              {
+                "t": 1790827200000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 12941768.8811613,
+                "borrowed": 0,
+                "oraclePx": 88.837
+              },
+              {
+                "t": 1790841600000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 12962236.823825,
+                "borrowed": 0,
+                "oraclePx": 90.3385
+              },
+              {
+                "t": 1790856000000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 12961819.2383943,
+                "borrowed": 0,
+                "oraclePx": 87.488
+              },
+              {
+                "t": 1790870400000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 12912799.6052685,
+                "borrowed": 0,
+                "oraclePx": 87.715
+              },
+              {
+                "t": 1790884800000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 12925128.4321489,
+                "borrowed": 0,
+                "oraclePx": 87.692377
+              },
+              {
+                "t": 1790899200000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 12929426.3160007,
+                "borrowed": 0,
+                "oraclePx": 88.901107
+              },
+              {
+                "t": 1790913600000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 12935819.8587249,
+                "borrowed": 0,
+                "oraclePx": 89.751601
+              },
+              {
+                "t": 1790928000000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 12970471.8593753,
+                "borrowed": 0,
+                "oraclePx": 90.875
+              },
+              {
+                "t": 1790942400000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 13001752.0695196,
+                "borrowed": 0,
+                "oraclePx": 89.9738
+              },
+              {
+                "t": 1790956800000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 13002588.8111768,
+                "borrowed": 0,
+                "oraclePx": 86.606
+              },
+              {
+                "t": 1790971200000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 13017063.8210208,
+                "borrowed": 0,
+                "oraclePx": 89.0617
+              },
+              {
+                "t": 1790985600000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 13006219.0156096,
+                "borrowed": 0,
+                "oraclePx": 88.256
+              },
+              {
+                "t": 1791000000000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 13011567.5697988,
+                "borrowed": 0,
+                "oraclePx": 88.214
+              },
+              {
+                "t": 1791014400000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 13009587.8438855,
+                "borrowed": 0,
+                "oraclePx": 87.932
+              },
+              {
+                "t": 1791028800000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 13013408.2418771,
+                "borrowed": 0,
+                "oraclePx": 88.841
+              },
+              {
+                "t": 1791043200000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 13021757.1366686,
+                "borrowed": 0,
+                "oraclePx": 89.074
+              },
+              {
+                "t": 1791057600000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 13041111.4471305,
+                "borrowed": 0,
+                "oraclePx": 89.3128
+              },
+              {
+                "t": 1791072000000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 13054388.0773673,
+                "borrowed": 0,
+                "oraclePx": 89.787
+              },
+              {
+                "t": 1791086400000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 13058381.037087,
+                "borrowed": 0,
+                "oraclePx": 90.037
+              },
+              {
+                "t": 1791100800000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 13055482.1265992,
+                "borrowed": 0,
+                "oraclePx": 90.260523
+              },
+              {
+                "t": 1791115200000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 13065036.994828,
+                "borrowed": 0,
+                "oraclePx": 89.986451
+              },
+              {
+                "t": 1791129600000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 13065859.6938702,
+                "borrowed": 0,
+                "oraclePx": 90.321452
+              },
+              {
+                "t": 1791144000000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 13103883.2591139,
+                "borrowed": 0,
+                "oraclePx": 90.56
+              },
+              {
+                "t": 1791158400000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 13115724.5200063,
+                "borrowed": 0,
+                "oraclePx": 90.364246
+              },
+              {
+                "t": 1791172800000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 13126214.4880497,
+                "borrowed": 0,
+                "oraclePx": 92.842289
+              },
+              {
+                "t": 1791187200000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 13138269.005239,
+                "borrowed": 0,
+                "oraclePx": 93.512
+              },
+              {
+                "t": 1791201600000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 13122492.7807532,
+                "borrowed": 0,
+                "oraclePx": 92.694
+              },
+              {
+                "t": 1791216000000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 13131861.1818788,
+                "borrowed": 0,
+                "oraclePx": 94.148941
+              },
+              {
+                "t": 1791230400000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 13221611.4477776,
+                "borrowed": 0,
+                "oraclePx": 94.191232
+              },
+              {
+                "t": 1791244800000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 13250712.2757188,
+                "borrowed": 0,
+                "oraclePx": 93.3327
+              },
+              {
+                "t": 1791259200000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 13347861.5238408,
+                "borrowed": 0,
+                "oraclePx": 92.8954
+              },
+              {
+                "t": 1791273600000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 13380229.9632986,
+                "borrowed": 0,
+                "oraclePx": 93.785
+              },
+              {
+                "t": 1791288000000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 13400695.619527,
+                "borrowed": 0,
+                "oraclePx": 92.277
+              },
+              {
+                "t": 1791302400000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 13398906.4601319,
+                "borrowed": 0,
+                "oraclePx": 92.065921
+              },
+              {
+                "t": 1791316800000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 13404250.3515726,
+                "borrowed": 0,
+                "oraclePx": 91.972241
+              },
+              {
+                "t": 1791331200000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 13378342.1295762,
+                "borrowed": 0,
+                "oraclePx": 90.735
+              },
+              {
+                "t": 1791345600000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 13526543.3159624,
+                "borrowed": 0,
+                "oraclePx": 90.814613
+              },
+              {
+                "t": 1791360000000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 13569237.3639491,
+                "borrowed": 0,
+                "oraclePx": 89.126
+              },
+              {
+                "t": 1791374400000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 13675466.8797069,
+                "borrowed": 0,
+                "oraclePx": 88.574
+              },
+              {
+                "t": 1791388800000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 13684310.3517153,
+                "borrowed": 0,
+                "oraclePx": 87.421
+              },
+              {
+                "t": 1791403200000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 13689636.5069298,
+                "borrowed": 0,
+                "oraclePx": 88.48625
+              },
+              {
+                "t": 1791417600000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 13675541.1855374,
+                "borrowed": 0,
+                "oraclePx": 87.728
+              },
+              {
+                "t": 1791432000000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 13667880.6615389,
+                "borrowed": 0,
+                "oraclePx": 87.241379
+              },
+              {
+                "t": 1791446400000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 13655608.6800589,
+                "borrowed": 0,
+                "oraclePx": 85.374
+              },
+              {
+                "t": 1791460800000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 13692253.5883426,
+                "borrowed": 0,
+                "oraclePx": 83.2806
+              },
+              {
+                "t": 1791475200000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 13680188.0115056,
+                "borrowed": 0,
+                "oraclePx": 84.186
+              },
+              {
+                "t": 1791489600000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 13824686.5875236,
+                "borrowed": 0,
+                "oraclePx": 84.165293
+              },
+              {
+                "t": 1791504000000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 13859165.8202323,
+                "borrowed": 0,
+                "oraclePx": 85.36
+              },
+              {
+                "t": 1791518400000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 13921929.8260968,
+                "borrowed": 0,
+                "oraclePx": 86.015
+              },
+              {
+                "t": 1791532800000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 13944619.9045714,
+                "borrowed": 0,
+                "oraclePx": 86.121548
+              },
+              {
+                "t": 1791547200000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 13940080.9935547,
+                "borrowed": 0,
+                "oraclePx": 85.232725
+              },
+              {
+                "t": 1791561600000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 13999195.6720062,
+                "borrowed": 0,
+                "oraclePx": 83.426764
+              },
+              {
+                "t": 1791576000000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 13967853.318133,
+                "borrowed": 0,
+                "oraclePx": 84.16
+              },
+              {
+                "t": 1791590400000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 13952980.7375909,
+                "borrowed": 0,
+                "oraclePx": 83.851
+              },
+              {
+                "t": 1791604800000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 13958206.7044239,
+                "borrowed": 0,
+                "oraclePx": 84.315361
+              },
+              {
+                "t": 1791619200000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 13952654.2553143,
+                "borrowed": 0,
+                "oraclePx": 84.238544
+              },
+              {
+                "t": 1791633600000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 13975552.9062875,
+                "borrowed": 0,
+                "oraclePx": 85.922396
+              },
+              {
+                "t": 1791648000000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 13950819.6099039,
+                "borrowed": 0,
+                "oraclePx": 85.289
+              },
+              {
+                "t": 1791662400000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 13837419.1927957,
+                "borrowed": 0,
+                "oraclePx": 85.412
+              },
+              {
+                "t": 1791676800000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 13842835.4827113,
+                "borrowed": 0,
+                "oraclePx": 84.913597
+              },
+              {
+                "t": 1791691200000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 13849562.7374751,
+                "borrowed": 0,
+                "oraclePx": 84.665
+              },
+              {
+                "t": 1791705600000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 13854888.5573958,
+                "borrowed": 0,
+                "oraclePx": 85.324208
+              },
+              {
+                "t": 1791720000000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 13922643.2420466,
+                "borrowed": 0,
+                "oraclePx": 86.772
+              },
+              {
+                "t": 1791734400000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 13945453.0527254,
+                "borrowed": 0,
+                "oraclePx": 86.457688
+              },
+              {
+                "t": 1791748800000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 13960892.7115976,
+                "borrowed": 0,
+                "oraclePx": 86.632175
+              },
+              {
+                "t": 1791763200000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 13975813.8352633,
+                "borrowed": 0,
+                "oraclePx": 87.267
+              },
+              {
+                "t": 1791777600000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14014960.9451716,
+                "borrowed": 0,
+                "oraclePx": 87.755704
+              },
+              {
+                "t": 1791792000000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14012066.3599516,
+                "borrowed": 0,
+                "oraclePx": 85.815139
+              },
+              {
+                "t": 1791806400000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14013703.029758,
+                "borrowed": 0,
+                "oraclePx": 84.285714
+              },
+              {
+                "t": 1791820800000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14002676.3705358,
+                "borrowed": 0,
+                "oraclePx": 83.623064
+              },
+              {
+                "t": 1791835200000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14068559.6458062,
+                "borrowed": 0,
+                "oraclePx": 80.943
+              },
+              {
+                "t": 1791849600000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14063986.7868848,
+                "borrowed": 0,
+                "oraclePx": 82.606
+              },
+              {
+                "t": 1791864000000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14156818.643147,
+                "borrowed": 0,
+                "oraclePx": 83.083
+              },
+              {
+                "t": 1791878400000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14070023.7421972,
+                "borrowed": 0,
+                "oraclePx": 82.048
+              },
+              {
+                "t": 1791892800000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14000300.5922861,
+                "borrowed": 0,
+                "oraclePx": 80.753
+              },
+              {
+                "t": 1791907200000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14023939.7524054,
+                "borrowed": 0,
+                "oraclePx": 81.426538
+              },
+              {
+                "t": 1791921600000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14040046.0208389,
+                "borrowed": 0,
+                "oraclePx": 81.518046
+              },
+              {
+                "t": 1791936000000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14058548.9121857,
+                "borrowed": 0,
+                "oraclePx": 82.3797
+              },
+              {
+                "t": 1791950400000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14064517.734559,
+                "borrowed": 0,
+                "oraclePx": 81.951736
+              },
+              {
+                "t": 1791964800000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14094616.0550064,
+                "borrowed": 0,
+                "oraclePx": 81.65
+              },
+              {
+                "t": 1791979200000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14192235.448133,
+                "borrowed": 0,
+                "oraclePx": 80.028275
+              },
+              {
+                "t": 1791993600000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14167885.5508802,
+                "borrowed": 0,
+                "oraclePx": 81.498
+              },
+              {
+                "t": 1792008000000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14231068.1130373,
+                "borrowed": 0,
+                "oraclePx": 80.793
+              },
+              {
+                "t": 1792022400000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14220879.9584339,
+                "borrowed": 0,
+                "oraclePx": 78.301
+              },
+              {
+                "t": 1792036800000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14258144.1304161,
+                "borrowed": 0,
+                "oraclePx": 80.3
+              },
+              {
+                "t": 1792051200000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14290065.1779054,
+                "borrowed": 0,
+                "oraclePx": 79.140966
+              },
+              {
+                "t": 1792065600000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14354558.9600803,
+                "borrowed": 0,
+                "oraclePx": 81.5907
+              },
+              {
+                "t": 1792080000000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14313438.7021109,
+                "borrowed": 0,
+                "oraclePx": 82.06828
+              },
+              {
+                "t": 1792094400000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14353604.1707163,
+                "borrowed": 0,
+                "oraclePx": 81.7147
+              },
+              {
+                "t": 1792108800000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14283890.2351627,
+                "borrowed": 0,
+                "oraclePx": 80.847
+              },
+              {
+                "t": 1792123200000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14307302.3685354,
+                "borrowed": 0,
+                "oraclePx": 81.195
+              },
+              {
+                "t": 1792137600000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14298123.9178235,
+                "borrowed": 0,
+                "oraclePx": 81.859496
+              },
+              {
+                "t": 1792152000000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14279755.9113764,
+                "borrowed": 0,
+                "oraclePx": 78.826
+              },
+              {
+                "t": 1792166400000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14284333.1109548,
+                "borrowed": 0,
+                "oraclePx": 79.11
+              },
+              {
+                "t": 1792180800000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14297957.2375716,
+                "borrowed": 0,
+                "oraclePx": 80.249
+              },
+              {
+                "t": 1792195200000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14334951.7701324,
+                "borrowed": 0,
+                "oraclePx": 79.975
+              },
+              {
+                "t": 1792209600000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14387100.0152045,
+                "borrowed": 0,
+                "oraclePx": 80.125
+              },
+              {
+                "t": 1792224000000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14383618.2936084,
+                "borrowed": 0,
+                "oraclePx": 78.851
+              },
+              {
+                "t": 1792238400000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14357080.8285687,
+                "borrowed": 0,
+                "oraclePx": 78.445
+              },
+              {
+                "t": 1792252800000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14378273.3221667,
+                "borrowed": 0,
+                "oraclePx": 79.118
+              },
+              {
+                "t": 1792267200000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14335438.6715094,
+                "borrowed": 0,
+                "oraclePx": 77.955
+              },
+              {
+                "t": 1792281600000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14332114.5664867,
+                "borrowed": 0,
+                "oraclePx": 79.200503
+              },
+              {
+                "t": 1792296000000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14326189.5835537,
+                "borrowed": 0,
+                "oraclePx": 78.282
+              },
+              {
+                "t": 1792310400000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14333154.8076234,
+                "borrowed": 0,
+                "oraclePx": 78.975
+              },
+              {
+                "t": 1792324800000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14321815.606092,
+                "borrowed": 0,
+                "oraclePx": 77.451
+              },
+              {
+                "t": 1792339200000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14317818.7558956,
+                "borrowed": 0,
+                "oraclePx": 76.455
+              },
+              {
+                "t": 1792353600000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14309303.7716142,
+                "borrowed": 0,
+                "oraclePx": 78.864
+              },
+              {
+                "t": 1792368000000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14346713.1806567,
+                "borrowed": 0,
+                "oraclePx": 79.43781
+              },
+              {
+                "t": 1792382400000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14343946.5172357,
+                "borrowed": 0,
+                "oraclePx": 79.783009
+              },
+              {
+                "t": 1792396800000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14335798.8625813,
+                "borrowed": 0,
+                "oraclePx": 78.979
+              },
+              {
+                "t": 1792411200000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14346297.6613251,
+                "borrowed": 0,
+                "oraclePx": 78.618
+              },
+              {
+                "t": 1792425600000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14201712.4118404,
+                "borrowed": 0,
+                "oraclePx": 77.604
+              },
+              {
+                "t": 1792440000000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14209855.1487837,
+                "borrowed": 0,
+                "oraclePx": 79.183
+              },
+              {
+                "t": 1792454400000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14258276.3530729,
+                "borrowed": 0,
+                "oraclePx": 79.446243
+              },
+              {
+                "t": 1792468800000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14273039.2000738,
+                "borrowed": 0,
+                "oraclePx": 78.508
+              },
+              {
+                "t": 1792483200000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14300651.9188807,
+                "borrowed": 0,
+                "oraclePx": 77.983
+              },
+              {
+                "t": 1792497600000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14353404.7011488,
+                "borrowed": 0,
+                "oraclePx": 79.878828
+              },
+              {
+                "t": 1792512000000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14303244.3264345,
+                "borrowed": 0,
+                "oraclePx": 80.025
+              },
+              {
+                "t": 1792526400000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14355349.7363362,
+                "borrowed": 0,
+                "oraclePx": 80.371283
+              },
+              {
+                "t": 1792540800000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14372813.2084174,
+                "borrowed": 0,
+                "oraclePx": 81.122528
+              },
+              {
+                "t": 1792555200000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14347866.0684065,
+                "borrowed": 0,
+                "oraclePx": 81.699666
+              },
+              {
+                "t": 1792569600000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14360656.2376187,
+                "borrowed": 0,
+                "oraclePx": 81.431
+              },
+              {
+                "t": 1792584000000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14394849.9091458,
+                "borrowed": 0,
+                "oraclePx": 81.412313
+              },
+              {
+                "t": 1792598400000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14410416.7828354,
+                "borrowed": 0,
+                "oraclePx": 81.875465
+              },
+              {
+                "t": 1792612800000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14386438.7900052,
+                "borrowed": 0,
+                "oraclePx": 80.623966
+              },
+              {
+                "t": 1792627200000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14392035.2588606,
+                "borrowed": 0,
+                "oraclePx": 78.889
+              },
+              {
+                "t": 1792641600000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14427727.999017,
+                "borrowed": 0,
+                "oraclePx": 78.457643
+              },
+              {
+                "t": 1792656000000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14357928.7349404,
+                "borrowed": 0,
+                "oraclePx": 78.081
+              },
+              {
+                "t": 1792670400000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14393714.7457637,
+                "borrowed": 0,
+                "oraclePx": 78.184
+              },
+              {
+                "t": 1792684800000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14365146.3115523,
+                "borrowed": 0,
+                "oraclePx": 77.489
+              },
+              {
+                "t": 1792699200000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14349002.8625112,
+                "borrowed": 0,
+                "oraclePx": 77.339
+              },
+              {
+                "t": 1792713600000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14421319.0826699,
+                "borrowed": 0,
+                "oraclePx": 78.040498
+              },
+              {
+                "t": 1792728000000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14407368.0119176,
+                "borrowed": 0,
+                "oraclePx": 78.399245
+              },
+              {
+                "t": 1792742400000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14390397.2734891,
+                "borrowed": 0,
+                "oraclePx": 78.001858
+              },
+              {
+                "t": 1792756800000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14416630.0320987,
+                "borrowed": 0,
+                "oraclePx": 78.376
+              },
+              {
+                "t": 1792771200000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14440907.900334,
+                "borrowed": 0,
+                "oraclePx": 77.080992
+              },
+              {
+                "t": 1792785600000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14475106.3216403,
+                "borrowed": 0,
+                "oraclePx": 77.026919
+              },
+              {
+                "t": 1792800000000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14519838.9273462,
+                "borrowed": 0,
+                "oraclePx": 77.127
+              },
+              {
+                "t": 1792814400000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14481437.1458521,
+                "borrowed": 0,
+                "oraclePx": 76.1
+              },
+              {
+                "t": 1792828800000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14491954.1323066,
+                "borrowed": 0,
+                "oraclePx": 75.561737
+              },
+              {
+                "t": 1792843200000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14504597.4089418,
+                "borrowed": 0,
+                "oraclePx": 75.1446
+              },
+              {
+                "t": 1792857600000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14516240.2008034,
+                "borrowed": 0,
+                "oraclePx": 76.095
+              },
+              {
+                "t": 1792872000000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14531969.0910842,
+                "borrowed": 0,
+                "oraclePx": 76.592
+              },
+              {
+                "t": 1792886400000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14555673.5926247,
+                "borrowed": 0,
+                "oraclePx": 76.494121
+              },
+              {
+                "t": 1792900800000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14556843.1834533,
+                "borrowed": 0,
+                "oraclePx": 76.064069
+              },
+              {
+                "t": 1792915200000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14562559.847194,
+                "borrowed": 0,
+                "oraclePx": 76.487
+              },
+              {
+                "t": 1792929600000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14567474.4533476,
+                "borrowed": 0,
+                "oraclePx": 76.953
+              },
+              {
+                "t": 1792944000000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14592075.8715772,
+                "borrowed": 0,
+                "oraclePx": 77.176
+              },
+              {
+                "t": 1792958400000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14571117.2765686,
+                "borrowed": 0,
+                "oraclePx": 76.247
+              },
+              {
+                "t": 1792972800000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14573150.0369512,
+                "borrowed": 0,
+                "oraclePx": 75.195
+              },
+              {
+                "t": 1792987200000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14574120.423942,
+                "borrowed": 0,
+                "oraclePx": 76.591
+              },
+              {
+                "t": 1793001600000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14569069.2857935,
+                "borrowed": 0,
+                "oraclePx": 77.217
+              },
+              {
+                "t": 1793016000000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14572479.9765198,
+                "borrowed": 0,
+                "oraclePx": 78.351
+              },
+              {
+                "t": 1793030400000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14566579.416279,
+                "borrowed": 0,
+                "oraclePx": 78.4909
+              },
+              {
+                "t": 1793044800000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14532202.2571719,
+                "borrowed": 0,
+                "oraclePx": 78.237
+              },
+              {
+                "t": 1793059200000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14519460.8865214,
+                "borrowed": 0,
+                "oraclePx": 77.655
+              },
+              {
+                "t": 1793073600000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14527383.3174163,
+                "borrowed": 0,
+                "oraclePx": 77.990493
+              },
+              {
+                "t": 1793088000000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14525503.3379415,
+                "borrowed": 0,
+                "oraclePx": 77.809676
+              },
+              {
+                "t": 1793102400000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14595828.5112959,
+                "borrowed": 0,
+                "oraclePx": 79.319317
+              },
+              {
+                "t": 1793116800000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14613931.7165512,
+                "borrowed": 0,
+                "oraclePx": 81.323
+              },
+              {
+                "t": 1793131200000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14615237.2853624,
+                "borrowed": 0,
+                "oraclePx": 81.221
+              },
+              {
+                "t": 1793145600000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14593969.0208397,
+                "borrowed": 0,
+                "oraclePx": 81.402
+              },
+              {
+                "t": 1793160000000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14580387.2840218,
+                "borrowed": 0,
+                "oraclePx": 81.078
+              },
+              {
+                "t": 1793174400000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14608635.2488302,
+                "borrowed": 0,
+                "oraclePx": 81.381122
+              },
+              {
+                "t": 1793188800000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14578420.1846373,
+                "borrowed": 0,
+                "oraclePx": 79.794
+              },
+              {
+                "t": 1793203200000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14597611.887317,
+                "borrowed": 0,
+                "oraclePx": 81.514
+              },
+              {
+                "t": 1793217600000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14548826.8931578,
+                "borrowed": 0,
+                "oraclePx": 80.608
+              },
+              {
+                "t": 1793232000000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14566177.70426,
+                "borrowed": 0,
+                "oraclePx": 78.342
+              },
+              {
+                "t": 1793246400000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14560100.2304487,
+                "borrowed": 0,
+                "oraclePx": 78.79
+              },
+              {
+                "t": 1793260800000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14578138.0752131,
+                "borrowed": 0,
+                "oraclePx": 87.806
+              },
+              {
+                "t": 1793275200000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14615222.7706744,
+                "borrowed": 0,
+                "oraclePx": 93.97
+              },
+              {
+                "t": 1793289600000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14495919.8180983,
+                "borrowed": 0,
+                "oraclePx": 93.930766
+              },
+              {
+                "t": 1793304000000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14494457.0002687,
+                "borrowed": 0,
+                "oraclePx": 89.020811
+              },
+              {
+                "t": 1793318400000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14571135.5939488,
+                "borrowed": 0,
+                "oraclePx": 92.551931
+              },
+              {
+                "t": 1793332800000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14599406.9621971,
+                "borrowed": 0,
+                "oraclePx": 91.479
+              },
+              {
+                "t": 1793347200000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14653390.1459397,
+                "borrowed": 0,
+                "oraclePx": 91.84
+              },
+              {
+                "t": 1793361600000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14658594.6079131,
+                "borrowed": 0,
+                "oraclePx": 92.145389
+              },
+              {
+                "t": 1793376000000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14643548.2990656,
+                "borrowed": 0,
+                "oraclePx": 90.459592
+              },
+              {
+                "t": 1793390400000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14635429.4901563,
+                "borrowed": 0,
+                "oraclePx": 89.872488
+              },
+              {
+                "t": 1793404800000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14641164.9071738,
+                "borrowed": 0,
+                "oraclePx": 89.133736
+              },
+              {
+                "t": 1793419200000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14674613.4844213,
+                "borrowed": 0,
+                "oraclePx": 88.048935
+              },
+              {
+                "t": 1793433600000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14718715.7030077,
+                "borrowed": 0,
+                "oraclePx": 87.226
+              },
+              {
+                "t": 1793448000000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14749400.3801192,
+                "borrowed": 0,
+                "oraclePx": 87.480704
+              },
+              {
+                "t": 1793462400000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14839882.5070608,
+                "borrowed": 0,
+                "oraclePx": 87.857535
+              },
+              {
+                "t": 1793476800000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14839050.0705556,
+                "borrowed": 0,
+                "oraclePx": 87.879436
+              },
+              {
+                "t": 1793491200000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14846538.5224748,
+                "borrowed": 0,
+                "oraclePx": 87.541
+              },
+              {
+                "t": 1793505600000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14841680.9512166,
+                "borrowed": 0,
+                "oraclePx": 87.453981
+              },
+              {
+                "t": 1793520000000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14842773.5567959,
+                "borrowed": 0,
+                "oraclePx": 87.756621
+              },
+              {
+                "t": 1793534400000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14845048.0196879,
+                "borrowed": 0,
+                "oraclePx": 87.517483
+              },
+              {
+                "t": 1793548800000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14851902.9387965,
+                "borrowed": 0,
+                "oraclePx": 86.946
+              },
+              {
+                "t": 1793563200000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14843232.1720339,
+                "borrowed": 0,
+                "oraclePx": 87.780963
+              },
+              {
+                "t": 1793577600000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14886876.3934918,
+                "borrowed": 0,
+                "oraclePx": 88.56238
+              },
+              {
+                "t": 1793592000000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14932072.1923733,
+                "borrowed": 0,
+                "oraclePx": 85.509273
+              },
+              {
+                "t": 1793606400000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14937692.9025371,
+                "borrowed": 0,
+                "oraclePx": 85.815
+              },
+              {
+                "t": 1793620800000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14957936.5483482,
+                "borrowed": 0,
+                "oraclePx": 85.612
+              },
+              {
+                "t": 1793635200000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15033880.6144205,
+                "borrowed": 0,
+                "oraclePx": 83.604
+              },
+              {
+                "t": 1793649600000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15082648.8455259,
+                "borrowed": 0,
+                "oraclePx": 83.989
+              },
+              {
+                "t": 1793664000000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15083495.4472001,
+                "borrowed": 0,
+                "oraclePx": 83.12
+              },
+              {
+                "t": 1793678400000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15092582.5675969,
+                "borrowed": 0,
+                "oraclePx": 83.643
+              },
+              {
+                "t": 1793692800000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15099124.340448,
+                "borrowed": 0,
+                "oraclePx": 84.542209
+              },
+              {
+                "t": 1793707200000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15172090.0373345,
+                "borrowed": 0,
+                "oraclePx": 87.286248
+              },
+              {
+                "t": 1793721600000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15191427.129954,
+                "borrowed": 0,
+                "oraclePx": 85.039
+              },
+              {
+                "t": 1793736000000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15193642.4272986,
+                "borrowed": 0,
+                "oraclePx": 85.0784
+              },
+              {
+                "t": 1793750400000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15158054.8951758,
+                "borrowed": 0,
+                "oraclePx": 82.729969
+              },
+              {
+                "t": 1793764800000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15161986.61009,
+                "borrowed": 0,
+                "oraclePx": 85.173
+              },
+              {
+                "t": 1793779200000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15166563.9489343,
+                "borrowed": 0,
+                "oraclePx": 86.307
+              },
+              {
+                "t": 1793793600000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15069980.4158878,
+                "borrowed": 0,
+                "oraclePx": 85.58
+              },
+              {
+                "t": 1793808000000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15061055.0214122,
+                "borrowed": 0,
+                "oraclePx": 83.488
+              },
+              {
+                "t": 1793822400000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15082917.1374222,
+                "borrowed": 0,
+                "oraclePx": 83.773
+              },
+              {
+                "t": 1793836800000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15067044.6228548,
+                "borrowed": 0,
+                "oraclePx": 83.68
+              },
+              {
+                "t": 1793851200000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15049876.4427878,
+                "borrowed": 0,
+                "oraclePx": 83.207
+              },
+              {
+                "t": 1793865600000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15048926.9760363,
+                "borrowed": 0,
+                "oraclePx": 82.344303
+              },
+              {
+                "t": 1793880000000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15006566.0651551,
+                "borrowed": 0,
+                "oraclePx": 78.654587
+              },
+              {
+                "t": 1793894400000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14969569.4303908,
+                "borrowed": 0,
+                "oraclePx": 78.089
+              },
+              {
+                "t": 1793908800000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14912164.2860395,
+                "borrowed": 0,
+                "oraclePx": 76.673916
+              },
+              {
+                "t": 1793923200000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14938864.5194404,
+                "borrowed": 0,
+                "oraclePx": 77.572656
+              },
+              {
+                "t": 1793937600000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14907573.5718923,
+                "borrowed": 0,
+                "oraclePx": 77.37
+              },
+              {
+                "t": 1793952000000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14868175.5822504,
+                "borrowed": 0,
+                "oraclePx": 78.553
+              },
+              {
+                "t": 1793966400000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14832896.9153552,
+                "borrowed": 0,
+                "oraclePx": 78.2646
+              },
+              {
+                "t": 1793980800000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14830903.2410318,
+                "borrowed": 0,
+                "oraclePx": 78.409
+              },
+              {
+                "t": 1793995200000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14804351.347742,
+                "borrowed": 0,
+                "oraclePx": 78.473
+              },
+              {
+                "t": 1794009600000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14803962.9892878,
+                "borrowed": 0,
+                "oraclePx": 79.436
+              },
+              {
+                "t": 1794024000000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14812536.2874369,
+                "borrowed": 0,
+                "oraclePx": 78.998
+              },
+              {
+                "t": 1794038400000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14804902.3452971,
+                "borrowed": 0,
+                "oraclePx": 77.987
+              },
+              {
+                "t": 1794052800000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14790899.1179048,
+                "borrowed": 0,
+                "oraclePx": 77.356125
+              },
+              {
+                "t": 1794067200000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14773145.6094035,
+                "borrowed": 0,
+                "oraclePx": 77.390627
+              },
+              {
+                "t": 1794081600000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14750581.242778,
+                "borrowed": 0,
+                "oraclePx": 77.731722
+              },
+              {
+                "t": 1794096000000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14727241.3902085,
+                "borrowed": 0,
+                "oraclePx": 77.443
+              },
+              {
+                "t": 1794110400000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14708676.3531552,
+                "borrowed": 0,
+                "oraclePx": 77.180839
+              },
+              {
+                "t": 1794124800000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14710519.3039456,
+                "borrowed": 0,
+                "oraclePx": 77.340285
+              },
+              {
+                "t": 1794139200000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14710051.8538252,
+                "borrowed": 0,
+                "oraclePx": 77.381511
+              },
+              {
+                "t": 1794153600000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14745802.8632326,
+                "borrowed": 0,
+                "oraclePx": 76.733081
+              },
+              {
+                "t": 1794168000000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14766715.0653,
+                "borrowed": 0,
+                "oraclePx": 74.448
+              },
+              {
+                "t": 1794182400000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14722183.9072477,
+                "borrowed": 0,
+                "oraclePx": 74.47
+              },
+              {
+                "t": 1794196800000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14719508.1986282,
+                "borrowed": 0,
+                "oraclePx": 72.55
+              },
+              {
+                "t": 1794211200000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14700605.8802402,
+                "borrowed": 0,
+                "oraclePx": 73.011
+              },
+              {
+                "t": 1794225600000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14711691.6104376,
+                "borrowed": 0,
+                "oraclePx": 76.359237
+              },
+              {
+                "t": 1794240000000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14703916.0672782,
+                "borrowed": 0,
+                "oraclePx": 75.232662
+              },
+              {
+                "t": 1794254400000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14702911.9954382,
+                "borrowed": 0,
+                "oraclePx": 75.061813
+              },
+              {
+                "t": 1794268800000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14693115.8408177,
+                "borrowed": 0,
+                "oraclePx": 73.805773
+              },
+              {
+                "t": 1794283200000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14719979.9857151,
+                "borrowed": 0,
+                "oraclePx": 74.503732
+              },
+              {
+                "t": 1794297600000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14787433.8704283,
+                "borrowed": 0,
+                "oraclePx": 73.627581
+              },
+              {
+                "t": 1794312000000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14816645.7778234,
+                "borrowed": 0,
+                "oraclePx": 71.772723
+              },
+              {
+                "t": 1794326400000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15015928.1631304,
+                "borrowed": 0,
+                "oraclePx": 72.023081
+              },
+              {
+                "t": 1794340800000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15012883.2521339,
+                "borrowed": 0,
+                "oraclePx": 72.238123
+              },
+              {
+                "t": 1794355200000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14994880.3531755,
+                "borrowed": 0,
+                "oraclePx": 71.841
+              },
+              {
+                "t": 1794369600000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14988635.6445714,
+                "borrowed": 0,
+                "oraclePx": 72.42
+              },
+              {
+                "t": 1794384000000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15058383.649018,
+                "borrowed": 0,
+                "oraclePx": 72.318
+              },
+              {
+                "t": 1794398400000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14946909.2136846,
+                "borrowed": 0,
+                "oraclePx": 73.2783
+              },
+              {
+                "t": 1794412800000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14953851.7725022,
+                "borrowed": 0,
+                "oraclePx": 73.179
+              },
+              {
+                "t": 1794427200000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15011445.9453298,
+                "borrowed": 0,
+                "oraclePx": 71.999
+              },
+              {
+                "t": 1794441600000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15001655.0835094,
+                "borrowed": 0,
+                "oraclePx": 72.122853
+              },
+              {
+                "t": 1794456000000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15046899.3017268,
+                "borrowed": 0,
+                "oraclePx": 71.376982
+              },
+              {
+                "t": 1794470400000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15033111.0540725,
+                "borrowed": 0,
+                "oraclePx": 70.757097
+              },
+              {
+                "t": 1794484800000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15173638.6429898,
+                "borrowed": 0,
+                "oraclePx": 71.318325
+              },
+              {
+                "t": 1794499200000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15157775.1998585,
+                "borrowed": 0,
+                "oraclePx": 71.586
+              },
+              {
+                "t": 1794513600000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15192817.9329382,
+                "borrowed": 0,
+                "oraclePx": 72.693
+              },
+              {
+                "t": 1794528000000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15196830.3103833,
+                "borrowed": 0,
+                "oraclePx": 70.811
+              },
+              {
+                "t": 1794542400000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15221953.5356281,
+                "borrowed": 0,
+                "oraclePx": 71.184
+              },
+              {
+                "t": 1794556800000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15263096.2293921,
+                "borrowed": 0,
+                "oraclePx": 73.760605
+              },
+              {
+                "t": 1794571200000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15311188.7839498,
+                "borrowed": 0,
+                "oraclePx": 73.051883
+              },
+              {
+                "t": 1794585600000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15303583.7282583,
+                "borrowed": 0,
+                "oraclePx": 72.869
+              },
+              {
+                "t": 1794600000000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15300761.0769253,
+                "borrowed": 0,
+                "oraclePx": 71.675
+              },
+              {
+                "t": 1794614400000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15291106.0939415,
+                "borrowed": 0,
+                "oraclePx": 67.247
+              },
+              {
+                "t": 1794628800000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15278409.3211273,
+                "borrowed": 0,
+                "oraclePx": 69.737
+              },
+              {
+                "t": 1794643200000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15262151.5309736,
+                "borrowed": 0,
+                "oraclePx": 68.770829
+              },
+              {
+                "t": 1794657600000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15313212.5862897,
+                "borrowed": 0,
+                "oraclePx": 67.627
+              },
+              {
+                "t": 1794672000000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15172412.502165,
+                "borrowed": 0,
+                "oraclePx": 65.215
+              },
+              {
+                "t": 1794686400000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14695508.7097722,
+                "borrowed": 0,
+                "oraclePx": 64.33859
+              },
+              {
+                "t": 1794700800000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14710105.1709432,
+                "borrowed": 0,
+                "oraclePx": 66.122
+              },
+              {
+                "t": 1794715200000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14675083.003237,
+                "borrowed": 0,
+                "oraclePx": 64.905
+              },
+              {
+                "t": 1794729600000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14569112.2735084,
+                "borrowed": 0,
+                "oraclePx": 67.962815
+              },
+              {
+                "t": 1794744000000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14599527.2722387,
+                "borrowed": 0,
+                "oraclePx": 67.224455
+              },
+              {
+                "t": 1794758400000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14602407.7748405,
+                "borrowed": 0,
+                "oraclePx": 67.181
+              },
+              {
+                "t": 1794772800000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14613285.4719078,
+                "borrowed": 0,
+                "oraclePx": 68.164
+              },
+              {
+                "t": 1794787200000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14603554.4866521,
+                "borrowed": 0,
+                "oraclePx": 66.504
+              },
+              {
+                "t": 1794801600000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14617638.088174,
+                "borrowed": 0,
+                "oraclePx": 66.716
+              },
+              {
+                "t": 1794816000000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14637270.7893336,
+                "borrowed": 0,
+                "oraclePx": 66.187478
+              },
+              {
+                "t": 1794830400000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14687155.2248415,
+                "borrowed": 0,
+                "oraclePx": 66.767
+              },
+              {
+                "t": 1794844800000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14694637.831506,
+                "borrowed": 0,
+                "oraclePx": 68.527
+              },
+              {
+                "t": 1794859200000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14720303.9137777,
+                "borrowed": 0,
+                "oraclePx": 69.815
+              },
+              {
+                "t": 1794873600000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14709708.5385072,
+                "borrowed": 0,
+                "oraclePx": 70.28
+              },
+              {
+                "t": 1794888000000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14709478.2593801,
+                "borrowed": 0,
+                "oraclePx": 69.349262
+              },
+              {
+                "t": 1794902400000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14712298.7966558,
+                "borrowed": 0,
+                "oraclePx": 69.373838
+              },
+              {
+                "t": 1794916800000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14694044.1293299,
+                "borrowed": 0,
+                "oraclePx": 68.215656
+              },
+              {
+                "t": 1794931200000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14688906.121606,
+                "borrowed": 0,
+                "oraclePx": 67.84148
+              },
+              {
+                "t": 1794945600000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14710943.2667329,
+                "borrowed": 0,
+                "oraclePx": 69.974
+              },
+              {
+                "t": 1794960000000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14739007.7742691,
+                "borrowed": 0,
+                "oraclePx": 68.641
+              },
+              {
+                "t": 1794974400000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14745561.3812851,
+                "borrowed": 0,
+                "oraclePx": 69.033
+              },
+              {
+                "t": 1794988800000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14904730.4157853,
+                "borrowed": 0,
+                "oraclePx": 68.535234
+              },
+              {
+                "t": 1795003200000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14933366.5213763,
+                "borrowed": 0,
+                "oraclePx": 65.824283
+              },
+              {
+                "t": 1795017600000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 14983482.9972033,
+                "borrowed": 0,
+                "oraclePx": 66.84965
+              },
+              {
+                "t": 1795032000000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15012484.4902858,
+                "borrowed": 0,
+                "oraclePx": 66.919719
+              },
+              {
+                "t": 1795046400000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15019247.7676956,
+                "borrowed": 0,
+                "oraclePx": 67.285252
+              },
+              {
+                "t": 1795060800000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15058493.5267438,
+                "borrowed": 0,
+                "oraclePx": 68.282863
+              },
+              {
+                "t": 1795075200000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15059204.3628894,
+                "borrowed": 0,
+                "oraclePx": 68.559297
+              },
+              {
+                "t": 1795089600000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15093502.3821977,
+                "borrowed": 0,
+                "oraclePx": 67.840175
+              },
+              {
+                "t": 1795104000000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15114927.5735721,
+                "borrowed": 0,
+                "oraclePx": 67.702943
+              },
+              {
+                "t": 1795118400000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15171048.6222671,
+                "borrowed": 0,
+                "oraclePx": 66.732
+              },
+              {
+                "t": 1795132800000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15186841.6306599,
+                "borrowed": 0,
+                "oraclePx": 65.942
+              },
+              {
+                "t": 1795147200000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15113089.5420578,
+                "borrowed": 0,
+                "oraclePx": 65.998431
+              },
+              {
+                "t": 1795161600000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15135835.7401488,
+                "borrowed": 0,
+                "oraclePx": 63.965
+              },
+              {
+                "t": 1795176000000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15240233.7176702,
+                "borrowed": 0,
+                "oraclePx": 61.514
+              },
+              {
+                "t": 1795190400000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15200888.9988017,
+                "borrowed": 0,
+                "oraclePx": 60.724
+              },
+              {
+                "t": 1795204800000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15171996.0000688,
+                "borrowed": 0,
+                "oraclePx": 60.944
+              },
+              {
+                "t": 1795219200000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15166776.4405473,
+                "borrowed": 0,
+                "oraclePx": 56.9265
+              },
+              {
+                "t": 1795233600000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15382228.9659181,
+                "borrowed": 0,
+                "oraclePx": 57.941
+              },
+              {
+                "t": 1795248000000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15421758.42097,
+                "borrowed": 0,
+                "oraclePx": 59.319242
+              },
+              {
+                "t": 1795262400000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15450018.2612804,
+                "borrowed": 0,
+                "oraclePx": 60.6845
+              },
+              {
+                "t": 1795276800000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15400201.5158847,
+                "borrowed": 0,
+                "oraclePx": 61.164
+              },
+              {
+                "t": 1795291200000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15415410.5104649,
+                "borrowed": 0,
+                "oraclePx": 61.269
+              },
+              {
+                "t": 1795305600000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15422974.1503348,
+                "borrowed": 0,
+                "oraclePx": 60.149
+              },
+              {
+                "t": 1795320000000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15528345.8700037,
+                "borrowed": 0,
+                "oraclePx": 60.092
+              },
+              {
+                "t": 1795334400000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15489953.9083041,
+                "borrowed": 0,
+                "oraclePx": 62.5992
+              },
+              {
+                "t": 1795348800000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15506179.8035601,
+                "borrowed": 0,
+                "oraclePx": 62.713904
+              },
+              {
+                "t": 1795363200000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15423929.7028659,
+                "borrowed": 0,
+                "oraclePx": 62.320498
+              },
+              {
+                "t": 1795377600000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15435965.364277,
+                "borrowed": 0,
+                "oraclePx": 62.988
+              },
+              {
+                "t": 1795392000000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15422903.4150995,
+                "borrowed": 0,
+                "oraclePx": 62.69
+              },
+              {
+                "t": 1795406400000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15436388.3214655,
+                "borrowed": 0,
+                "oraclePx": 62.91356
+              },
+              {
+                "t": 1795420800000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15429467.60061,
+                "borrowed": 0,
+                "oraclePx": 64.028928
+              },
+              {
+                "t": 1795435200000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15379041.5271383,
+                "borrowed": 0,
+                "oraclePx": 66.744
+              },
+              {
+                "t": 1795449600000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15459375.9915186,
+                "borrowed": 0,
+                "oraclePx": 64.504206
+              },
+              {
+                "t": 1795464000000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15419941.549797,
+                "borrowed": 0,
+                "oraclePx": 63.71414
+              },
+              {
+                "t": 1795478400000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15401021.5261606,
+                "borrowed": 0,
+                "oraclePx": 63.266
+              },
+              {
+                "t": 1795492800000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15403202.2718624,
+                "borrowed": 0,
+                "oraclePx": 63.841413
+              },
+              {
+                "t": 1795507200000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15426073.9604713,
+                "borrowed": 0,
+                "oraclePx": 63.094834
+              },
+              {
+                "t": 1795521600000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15419469.4401508,
+                "borrowed": 0,
+                "oraclePx": 61.218
+              },
+              {
+                "t": 1795536000000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15447248.6012715,
+                "borrowed": 0,
+                "oraclePx": 59.85
+              },
+              {
+                "t": 1795550400000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15471164.9055941,
+                "borrowed": 0,
+                "oraclePx": 59.889
+              },
+              {
+                "t": 1795564800000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15504011.2970001,
+                "borrowed": 0,
+                "oraclePx": 59.020929
+              },
+              {
+                "t": 1795579200000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15498958.92674,
+                "borrowed": 0,
+                "oraclePx": 58.469
+              },
+              {
+                "t": 1795593600000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15565485.3790813,
+                "borrowed": 0,
+                "oraclePx": 57.819579
+              },
+              {
+                "t": 1795608000000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15598661.2760722,
+                "borrowed": 0,
+                "oraclePx": 57.179669
+              },
+              {
+                "t": 1795622400000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15657922.1405357,
+                "borrowed": 0,
+                "oraclePx": 61.114857
+              },
+              {
+                "t": 1795636800000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15650507.3889603,
+                "borrowed": 0,
+                "oraclePx": 61.68
+              },
+              {
+                "t": 1795651200000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15649102.7593285,
+                "borrowed": 0,
+                "oraclePx": 61.747551
+              },
+              {
+                "t": 1795665600000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15643946.4168707,
+                "borrowed": 0,
+                "oraclePx": 61.183
+              },
+              {
+                "t": 1795680000000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15645038.7834963,
+                "borrowed": 0,
+                "oraclePx": 60.642
+              },
+              {
+                "t": 1795694400000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15642125.9411807,
+                "borrowed": 0,
+                "oraclePx": 60.582436
+              },
+              {
+                "t": 1795708800000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15666679.664739,
+                "borrowed": 0,
+                "oraclePx": 62.0055
+              },
+              {
+                "t": 1795723200000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15661625.8995779,
+                "borrowed": 0,
+                "oraclePx": 62.258
+              },
+              {
+                "t": 1795737600000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15651944.9168829,
+                "borrowed": 0,
+                "oraclePx": 65.969339
+              },
+              {
+                "t": 1795752000000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15629405.9740773,
+                "borrowed": 0,
+                "oraclePx": 65.313606
+              },
+              {
+                "t": 1795766400000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15694170.4198152,
+                "borrowed": 0,
+                "oraclePx": 65.8764
+              },
+              {
+                "t": 1795780800000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15685799.837953,
+                "borrowed": 0,
+                "oraclePx": 64.339
+              },
+              {
+                "t": 1795795200000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15743898.4234765,
+                "borrowed": 0,
+                "oraclePx": 63.964252
+              },
+              {
+                "t": 1795809600000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15804657.3301177,
+                "borrowed": 0,
+                "oraclePx": 63.523629
+              },
+              {
+                "t": 1795824000000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15896018.2048415,
+                "borrowed": 0,
+                "oraclePx": 64.27733
+              },
+              {
+                "t": 1795838400000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15901960.966111,
+                "borrowed": 0,
+                "oraclePx": 63.959
+              },
+              {
+                "t": 1795852800000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15902337.7182221,
+                "borrowed": 0,
+                "oraclePx": 62.57151
+              },
+              {
+                "t": 1795867200000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15919401.9060419,
+                "borrowed": 0,
+                "oraclePx": 62.646774
+              },
+              {
+                "t": 1795881600000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15945601.7701749,
+                "borrowed": 0,
+                "oraclePx": 62.54272
+              },
+              {
+                "t": 1795896000000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15948332.468965,
+                "borrowed": 0,
+                "oraclePx": 62.770677
+              },
+              {
+                "t": 1795910400000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15968666.7925171,
+                "borrowed": 0,
+                "oraclePx": 62.392893
+              },
+              {
+                "t": 1795924800000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15981368.3827357,
+                "borrowed": 0,
+                "oraclePx": 62.733891
+              },
+              {
+                "t": 1795939200000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15992196.9388251,
+                "borrowed": 0,
+                "oraclePx": 62.734
+              },
+              {
+                "t": 1795953600000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 16009901.4411799,
+                "borrowed": 0,
+                "oraclePx": 64.86
+              },
+              {
+                "t": 1795968000000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 16021798.0493106,
+                "borrowed": 0,
+                "oraclePx": 65.7188
+              },
+              {
+                "t": 1795982400000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 16039556.4990904,
+                "borrowed": 0,
+                "oraclePx": 65.885
+              },
+              {
+                "t": 1795996800000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 16069839.5665029,
+                "borrowed": 0,
+                "oraclePx": 67.276
+              },
+              {
+                "t": 1796011200000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 16077131.1360414,
+                "borrowed": 0,
+                "oraclePx": 66.765238
+              },
+              {
+                "t": 1796025600000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 16066286.5759167,
+                "borrowed": 0,
+                "oraclePx": 65.095499
+              },
+              {
+                "t": 1796040000000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 16252685.2931807,
+                "borrowed": 0,
+                "oraclePx": 64.51484
+              },
+              {
+                "t": 1796054400000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 16302875.2094821,
+                "borrowed": 0,
+                "oraclePx": 64.049793
+              },
+              {
+                "t": 1796068800000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 16294115.1347411,
+                "borrowed": 0,
+                "oraclePx": 67.959
+              },
+              {
+                "t": 1796083200000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 16317491.4208802,
+                "borrowed": 0,
+                "oraclePx": 69.267
+              },
+              {
+                "t": 1796097600000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 16242407.7576412,
+                "borrowed": 0,
+                "oraclePx": 69.055624
+              },
+              {
+                "t": 1796112000000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 16238461.7453721,
+                "borrowed": 0,
+                "oraclePx": 70.023
+              },
+              {
+                "t": 1796126400000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 16229635.1154262,
+                "borrowed": 0,
+                "oraclePx": 69.641
+              },
+              {
+                "t": 1796140800000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 16259302.3046336,
+                "borrowed": 0,
+                "oraclePx": 68.736
+              },
+              {
+                "t": 1796155200000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 16276385.061176,
+                "borrowed": 0,
+                "oraclePx": 67.71
+              },
+              {
+                "t": 1796169600000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 16287250.5632166,
+                "borrowed": 0,
+                "oraclePx": 66.638696
+              },
+              {
+                "t": 1796184000000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 16275153.4377106,
+                "borrowed": 0,
+                "oraclePx": 67.311679
+              },
+              {
+                "t": 1796198400000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 16305472.9469935,
+                "borrowed": 0,
+                "oraclePx": 66.79
+              },
+              {
+                "t": 1796212800000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 16279821.3102442,
+                "borrowed": 0,
+                "oraclePx": 66.564088
+              },
+              {
+                "t": 1796227200000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 16284731.7815987,
+                "borrowed": 0,
+                "oraclePx": 67.307
+              },
+              {
+                "t": 1796241600000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 16299645.7233059,
+                "borrowed": 0,
+                "oraclePx": 64.216
+              },
+              {
+                "t": 1796256000000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 16288908.560904,
+                "borrowed": 0,
+                "oraclePx": 64.673
+              },
+              {
+                "t": 1796270400000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 16127822.5243032,
+                "borrowed": 0,
+                "oraclePx": 61.313
+              },
+              {
+                "t": 1796284800000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 16145276.6144837,
+                "borrowed": 0,
+                "oraclePx": 59.0297
+              },
+              {
+                "t": 1796299200000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 16085958.8505533,
+                "borrowed": 0,
+                "oraclePx": 65.443057
+              },
+              {
+                "t": 1796313600000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 16090772.3341719,
+                "borrowed": 0,
+                "oraclePx": 62.81
+              },
+              {
+                "t": 1796328000000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 16097656.2527567,
+                "borrowed": 0,
+                "oraclePx": 65.281
+              },
+              {
+                "t": 1796342400000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 16111218.3863113,
+                "borrowed": 0,
+                "oraclePx": 63.3556
+              },
+              {
+                "t": 1796356800000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15963046.101501,
+                "borrowed": 0,
+                "oraclePx": 63.996565
+              },
+              {
+                "t": 1796371200000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15700246.5146702,
+                "borrowed": 0,
+                "oraclePx": 62.833
+              },
+              {
+                "t": 1796385600000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15734870.1690466,
+                "borrowed": 0,
+                "oraclePx": 62.237451
+              },
+              {
+                "t": 1796400000000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15783169.5404632,
+                "borrowed": 0,
+                "oraclePx": 62.649
+              },
+              {
+                "t": 1796414400000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15700366.4733704,
+                "borrowed": 0,
+                "oraclePx": 61.414
+              },
+              {
+                "t": 1796428800000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15737378.0269176,
+                "borrowed": 0,
+                "oraclePx": 59.289
+              },
+              {
+                "t": 1796443200000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15685107.6094763,
+                "borrowed": 0,
+                "oraclePx": 59.888214
+              },
+              {
+                "t": 1796457600000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15624839.9338052,
+                "borrowed": 0,
+                "oraclePx": 57.451633
+              },
+              {
+                "t": 1796472000000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15801813.4414499,
+                "borrowed": 0,
+                "oraclePx": 56.597
+              },
+              {
+                "t": 1796486400000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15633165.8234155,
+                "borrowed": 0,
+                "oraclePx": 59.372
+              },
+              {
+                "t": 1796500800000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15645516.8239982,
+                "borrowed": 0,
+                "oraclePx": 58.822
+              },
+              {
+                "t": 1796515200000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15603651.8172466,
+                "borrowed": 0,
+                "oraclePx": 60.969993
+              },
+              {
+                "t": 1796529600000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15600231.7179839,
+                "borrowed": 0,
+                "oraclePx": 60.495
+              },
+              {
+                "t": 1796544000000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15593599.7319144,
+                "borrowed": 0,
+                "oraclePx": 61.726358
+              },
+              {
+                "t": 1796558400000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15702420.8453062,
+                "borrowed": 0,
+                "oraclePx": 61.626
+              },
+              {
+                "t": 1796572800000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15702776.8594628,
+                "borrowed": 0,
+                "oraclePx": 62.594617
+              },
+              {
+                "t": 1796587200000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15682609.3451129,
+                "borrowed": 0,
+                "oraclePx": 62.406
+              },
+              {
+                "t": 1796601600000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15695311.5410132,
+                "borrowed": 0,
+                "oraclePx": 61.656514
+              },
+              {
+                "t": 1796616000000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15837276.1621719,
+                "borrowed": 0,
+                "oraclePx": 62.126
+              },
+              {
+                "t": 1796630400000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15750285.8929277,
+                "borrowed": 0,
+                "oraclePx": 60.98
+              },
+              {
+                "t": 1796644800000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15701655.2161607,
+                "borrowed": 0,
+                "oraclePx": 59.56
+              },
+              {
+                "t": 1796659200000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15673895.7205926,
+                "borrowed": 0,
+                "oraclePx": 57.998
+              },
+              {
+                "t": 1796673600000,
+                "utilization": 0,
+                "borrowRate": 0.05,
+                "supplyRate": 0,
+                "supplied": 15672788.6430922,
+                "borrowed": 0,
+                "oraclePx": 58.035
+              }
+            ],
+            "caps": {
+              "supply": 25000000,
+              "borrow": null
+            },
+            "kink": null
+          }
+        }
+      }
+    }
+  }
+}
