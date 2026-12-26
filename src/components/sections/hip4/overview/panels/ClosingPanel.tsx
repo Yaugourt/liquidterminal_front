@@ -15,6 +15,7 @@ import { useIsPhone } from "../../../perpetuals/shared/checkup/PhoneFold";
 import { useBlockPanel } from "../../../perpetuals/shared/useBlockPanel";
 import { fitColumns, track, type FitColumn } from "../../../hip3/shared/fitColumns";
 import { ClosesCell, MarketCell } from "../../shared/MarketCell";
+import { MarketLink } from "../../shared/MarketLink";
 import { categoryText, closeKeyText, closesText, collateralText, contractsText, REASON, titlesAreNumbers } from "../../shared/labels";
 import { columnEmpty } from "../model";
 import type { Hip4Read } from "../read";
@@ -104,9 +105,9 @@ export function ClosingPanel({ read }: { read: Hip4Read }) {
           card={(row) => (
             <PhoneCard
               head={
-                <span className="min-w-0 truncate" title={row.title}>
+                <MarketLink market={row} className="min-w-0 truncate" title={row.title}>
                   {row.title}
-                </span>
+                </MarketLink>
               }
               values={[<CardValue key="t" label="Closes, UTC" value={<ClosesCell row={row} readAt={readAt} until />} />, <CardValue key="c" label="Contracts, 24h" value={contractsCell(row)} />]}
             />

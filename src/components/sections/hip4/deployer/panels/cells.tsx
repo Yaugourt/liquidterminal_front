@@ -3,6 +3,7 @@ import type { Hip4DeployerMarket } from "@/services/hip4";
 import { NoData } from "../../../perpetuals/shared/checkup/NoData";
 import { Dash } from "../../shared/cells";
 import { ClosesCell } from "../../shared/MarketCell";
+import { MarketLink } from "../../shared/MarketLink";
 import { categoryText, closesText, untilText } from "../../shared/labels";
 import { ageText, NO_CLOSE_DATE, priceText, priceWhy } from "../labels";
 import { lastPrice } from "../model";
@@ -14,9 +15,9 @@ export const kindLine = (row: Hip4DeployerMarket): string => `${categoryText(row
 export function TitleCell({ row }: { row: Hip4DeployerMarket }) {
   return (
     <span className="flex min-w-0 flex-col">
-      <span className="truncate leading-[18px]" title={row.title}>
+      <MarketLink market={row} className="truncate leading-[18px]" title={row.title}>
         {row.title}
-      </span>
+      </MarketLink>
       {/* An image has rows of one line: it keeps the title alone. */}
       <span data-capture-hide className="truncate text-[12px] leading-4 text-text-secondary">
         {kindLine(row)}

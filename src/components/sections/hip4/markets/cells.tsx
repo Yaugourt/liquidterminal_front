@@ -6,6 +6,7 @@ import { NO_CLOSE_DATE, priceText, priceWhy } from "../deployer/labels";
 import { ageOf, priceTip } from "../deployer/panels/cells";
 import { Dash, stack } from "../shared/cells";
 import { DeployerName } from "../shared/DeployerName";
+import { MarketLink } from "../shared/MarketLink";
 import { categoryText, closeKeyText, closesText, collateralText, contractsText, untilText } from "../shared/labels";
 import { WHY } from "./labels";
 import { shownPrice } from "./model";
@@ -21,9 +22,9 @@ export function ListedMarketName({ row, deployer }: { row: Hip4ListedMarket; dep
   return (
     <span className="flex w-full min-w-0 flex-col">
       {/* An image has rows of one line: it keeps the title alone, cut to its column. */}
-      <span data-row-title className="break-words leading-[18px] [[data-capture-frame]_&]:truncate" title={row.title}>
+      <MarketLink market={row} data-row-title className="break-words leading-[18px] [[data-capture-frame]_&]:truncate" title={row.title}>
         {row.title}
-      </span>
+      </MarketLink>
       <span data-capture-hide data-row-sub className="break-words text-[12px] leading-4 text-text-secondary">
         {row.status === "awaiting" && (
           <>
