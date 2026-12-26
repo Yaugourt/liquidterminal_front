@@ -1,0 +1,21 @@
+{
+ "scenario": "SYNTHETIC case: TRADERS_ENABLED=false: 503 before anything is read.",
+ "request": {
+  "method": "GET",
+  "path": "/traders/exposure",
+  "headers": {}
+ },
+ "clockMs": 1797861283417,
+ "response": {
+  "status": 503,
+  "headers": {
+   "etag": "W/\"4d-txdMoxds4KA2PXdbEBoqJ4Bpkvg\"",
+   "content-type": "application/json; charset=utf-8"
+  },
+  "body": {
+   "success": false,
+   "error": "Traders is switched off",
+   "code": "TRADERS_DISABLED"
+  }
+ }
+}

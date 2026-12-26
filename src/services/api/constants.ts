@@ -135,6 +135,13 @@ export const ENDPOINTS = {
 
   // HIP-4 Overview tab (docs/DATA_BUDGET.md FR-181)
   HIP4_OVERVIEW: '/hip4/overview',
+
+  // Traders Overview tab (docs/DATA_BUDGET.md, Traders section)
+  TRADERS_OVERVIEW: '/traders/overview',
+  TRADERS_LEADERBOARD: '/traders/leaderboard',
+  TRADERS_ACTIVITY: '/traders/activity',
+  TRADERS_DISTRIBUTION: '/traders/distribution',
+  TRADERS_EXPOSURE: '/traders/exposure',
 } as const;
 
 // Helper functions pour construire les URLs complètes

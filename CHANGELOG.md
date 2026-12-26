@@ -8,6 +8,22 @@ How to use it: every pull request whose change is visible to a user adds one lin
 
 ## [Unreleased]
 
+### Added
+
+- Traders Exposure: "In profit since entry", one dot for each open position of the top traders in the largest markets, by how far the price moved since they entered.
+- Traders Leaderboard: "Where the result came from" splits the result of the first five accounts between perpetuals and the rest of the account, with its path over the window.
+- Traders Activity, By weekday: each UTC day is a dot with the median of its weekday, in place of one average bar. The averages mixed each day with the day before: a Monday carried half of its Sunday.
+- Traders: the Leaderboard and the most active addresses show a bar of the measure they are ranked by, and the open positions of Exposure open on 20 rows instead of 50.
+- Traders, Overview and Distribution: on a 1024 px screen the small lines of the top panel no longer run into each other; their labels are shorter.
+- Traders, liquidated wallets: says the liquidations are not stored instead of "No liquidation in the window" when our table is empty.
+- Traders Exposure at `/traders/exposure` (preview): what a group of top traders (up to 80 wallets from the 24 hour lists) holds on native perpetual markets, by leverage, margin type and distance to liquidation, every open position paged by 50, the exposure by market and the wallets liquidated in 24 hours, and a Report. Top traders, not the market: no signal. A position Hyperliquid gives no liquidation price for shows a dash, and a distance above 100% reads "> 100%" and is counted apart as indicative.
+- Traders, Report of the Exposure and Distribution tabs: the tables fit a phone. They scrolled sideways or their first column ran into the next one; a phone now shows fewer columns, a computer shows them all.
+- Traders, on a phone: the size, result, concentration and exposure tables of the Screen fit a 360 px screen without scrolling sideways.
+- Traders Overview at `/traders` (preview, not in the menu, not indexed): the counts of addresses that traded, the results and sizes of the listed accounts, concentration, liquidated wallets, the Top 5 of the week and the largest positions of the top traders, with a Report.
+- Traders Leaderboard at `/traders/leaderboard` (preview): the listed accounts of Hyperliquid's ranking file ranked by gains, losses, volume, account value or ROI over a day, a week, a month or all time, or every address the data source ranks, with a search by address, the accounts staying at the top across windows, and a Report.
+- Traders Activity at `/traders/activity` (preview): how many addresses traded in 24 hours, 7 days, 30 days and all time, the 24 hour count hour by hour with its weekday means, the addresses with the most fills over 1 hour to 7 days, and a Report.
+- Traders Distribution at `/traders/distribution` (preview): the listed accounts by size, how few of them hold the value, the volume, the gains and the losses, the results by size and their spread, for each window, and a Report. Listed accounts only, no address and no name.
+
 ### Changed
 
 - New colours and fonts across the whole site: Inter and JetBrains Mono, a lighter text palette, stronger borders, and a white main button.

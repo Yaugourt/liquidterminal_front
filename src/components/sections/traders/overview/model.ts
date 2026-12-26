@@ -1,0 +1,66 @@
+import type { Block, TradersActiveSeries, TradersOverview } from "@/services/traders";
+
+/**
+ * The pure model of the Traders Overview: what the panels and the Report take from the answer, with no React in it. A
+ * figure that was not read is `null`, never 0.
+ */
+
+const blocksOf = (data: TradersOverview): ReadonlyArray<Block<unknown>> => [data.glance, data.activeSeries, data.winners, data.accountSize, data.concentration, data.top5, data.liquidated, data.positions];
+
+const readTimes = (data: TradersOverview) => blocksOf(data).flatMap((block) => (block.data !== null && block.readAt !== null ? [block.readAt] : []));
+
+/** The oldest and the newest read time among the blocks with figures: the page says the whole range, never one time for all. */
+export function readRange(data: TradersOverview): { from: number; to: number } | null {
+  const times = readTimes(data);
+  return times.length === 0 ? null : { from: Math.min(...times), to: Math.max(...times) };
+}
+
+/** The windows of the active traders chart: hours of one sample each. */
+export const SERIES_WINDOWS = [
+  { value: "7d", label: "7d", hours: 168 },
+  { value: "30d", label: "30d", hours: 720 },
+] as const;
+export type SeriesWindow = (typeof SERIES_WINDOWS)[number]["value"];
+
+export interface SeriesPoint {
+  time: number;
+  value: number;
+}
+
+/** What the chart and its figures say about one window: the samples, the change between the first and the last complete hour, the peak and the low. */
+export interface SeriesView {
+  points: SeriesPoint[];
+  /** The complete hours only: the hour in progress is drawn but never compared. */
+  first: SeriesPoint | null;
+  last: SeriesPoint | null;
+  change: number | null;
+  peak: SeriesPoint | null;
+  low: SeriesPoint | null;
+}
+
+export function seriesView(series: TradersActiveSeries, hours: number): SeriesView {
+  const since = series.hourInProgress - hours * 3_600_000;
+  const points = series.points.filter((point) => point.time > since);
+  const complete = points.filter((point) => point.time < series.hourInProgress);
+  const first = complete[0] ?? null;
+  const last = complete[complete.length - 1] ?? null;
+  let peak: SeriesPoint | null = null;
+  let low: SeriesPoint | null = null;
+  for (const point of complete) {
+    if (!peak || point.value > peak.value) peak = point;
+    if (!low || point.value < low.value) low = point;
+  }
+  const change = first && last && first !== last && first.value > 0 ? last.value / first.value - 1 : null;
+  return { points, first, last, change, peak, low };
+}
+
+/** The hourly slots of a window, oldest first, a missing hour a gap (`null`): the line never bridges a hole. */
+export function hourlySlots(view: SeriesView, hourInProgress: number, hours: number): { times: number[]; values: Array<number | null> } {
+  const byTime = new Map(view.points.map((point) => [point.time, point.value]));
+  const times: number[] = [];
+  for (let i = hours - 1; i >= 0; i -= 1) times.push(hourInProgress - i * 3_600_000);
+  return { times, values: times.map((time) => byTime.get(time) ?? null) };
+}
+
+/** The share of `part` in `whole`, or null when the whole is not above zero. */
+export const shareOf = (part: number, whole: number): number | null => (whole > 0 ? part / whole : null);

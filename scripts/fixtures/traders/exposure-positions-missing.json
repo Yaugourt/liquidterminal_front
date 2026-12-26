@@ -1,0 +1,94 @@
+{
+ "scenario": "SYNTHETIC case: the positioning loop has left no positions copy.",
+ "request": {
+  "method": "GET",
+  "path": "/traders/exposure",
+  "headers": {}
+ },
+ "clockMs": 1797861283417,
+ "response": {
+  "status": 200,
+  "headers": {
+   "etag": "W/\"traders-exposure-f48b583bc6e92f3a\"",
+   "cache-control": "no-cache",
+   "content-type": "application/json; charset=utf-8"
+  },
+  "body": {
+   "success": true,
+   "data": {
+    "glance": {
+     "status": "unavailable",
+     "readAt": null,
+     "source": [],
+     "reasons": [
+      "TRADERS_POSITIONS_NO_COPY"
+     ],
+     "data": null
+    },
+    "leverage": {
+     "status": "unavailable",
+     "readAt": null,
+     "source": [],
+     "reasons": [
+      "TRADERS_POSITIONS_NO_COPY"
+     ],
+     "data": null
+    },
+    "margin": {
+     "status": "unavailable",
+     "readAt": null,
+     "source": [],
+     "reasons": [
+      "TRADERS_POSITIONS_NO_COPY"
+     ],
+     "data": null
+    },
+    "distance": {
+     "status": "unavailable",
+     "readAt": null,
+     "source": [],
+     "reasons": [
+      "TRADERS_POSITIONS_NO_COPY"
+     ],
+     "data": null
+    },
+    "positions": {
+     "status": "unavailable",
+     "readAt": null,
+     "source": [],
+     "reasons": [
+      "TRADERS_POSITIONS_NO_COPY"
+     ],
+     "data": null
+    },
+    "markets": {
+     "status": "unavailable",
+     "readAt": null,
+     "source": [],
+     "reasons": [
+      "TRADERS_POSITIONS_NO_COPY"
+     ],
+     "data": null
+    },
+    "liquidated": {
+     "status": "ok",
+     "readAt": 1797621353151,
+     "source": [
+      "liquidterminal"
+     ],
+     "reasons": [],
+     "data": {
+      "hours": 24,
+      "events": 323,
+      "longs": 16,
+      "shorts": 307,
+      "notional": 3272107.3237860003,
+      "largest": 979428.69441,
+      "wallets": 305,
+      "walletsRepeat": 12
+     }
+    }
+   }
+  }
+ }
+}

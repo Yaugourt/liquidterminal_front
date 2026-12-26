@@ -1,0 +1,1 @@
+{"scenario":"The same request again with the ETag of the normal answer.","request":{"method":"GET","path":"/traders/activity","headers":{"If-None-Match":"W/\"traders-activity-c36ee657abfa5981\""}},"clockMs":1797628408337,"response":{"status":304,"headers":{"etag":"W/\"traders-activity-c36ee657abfa5981\"","cache-control":"no-cache"},"body":null}}

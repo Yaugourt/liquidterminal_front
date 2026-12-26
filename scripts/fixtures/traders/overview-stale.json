@@ -1,0 +1,407 @@
+{
+  "scenario": "The same reads, asked 40 minutes later: the file, the cohort and the 7 d and 30 d rankings are past their limits.",
+  "request": {
+    "method": "GET",
+    "path": "/traders/overview",
+    "headers": {}
+  },
+  "clockMs": 1797624145853,
+  "response": {
+    "status": 200,
+    "headers": {
+      "etag": "W/\"traders-overview-4a3cb8647c93d47d\"",
+      "cache-control": "no-cache",
+      "content-type": "application/json; charset=utf-8"
+    },
+    "body": {
+      "success": true,
+      "data": {
+        "asOf": {
+          "fileAt": 1797621348590,
+          "ranking7dAt": 1797621060000
+        },
+        "glance": {
+          "status": "stale",
+          "readAt": 1797621348590,
+          "source": [
+            "hypedexer",
+            "hyperliquid"
+          ],
+          "reasons": [
+            "TRADERS_RANKING_STALE",
+            "TRADERS_FILE_STALE"
+          ],
+          "data": {
+            "traded24h": {
+              "count": 73713,
+              "changePct": -7.677567225680399,
+              "readAt": 1797621351868
+            },
+            "traded7d": {
+              "count": 173592,
+              "rankedAt": 1797621060000
+            },
+            "traded30d": {
+              "count": 417601,
+              "rankedAt": 1797621060000
+            },
+            "tradedAll": {
+              "count": 1908480,
+              "rankedAt": 1797618060000
+            },
+            "listed": {
+              "accounts": 48299,
+              "tradedWeek": 11696,
+              "readAt": 1797621348590
+            },
+            "listedValue": {
+              "median": 119.099138,
+              "mean": 768157.1764711811,
+              "atZero": 4318
+            }
+          }
+        },
+        "activeSeries": {
+          "status": "unavailable",
+          "readAt": null,
+          "source": [],
+          "reasons": [
+            "TRADERS_SERIES_EMPTY"
+          ],
+          "data": null
+        },
+        "winners": {
+          "status": "stale",
+          "readAt": 1797621348590,
+          "source": [
+            "hyperliquid"
+          ],
+          "reasons": [
+            "TRADERS_FILE_STALE"
+          ],
+          "data": {
+            "listed": 48299,
+            "windows": [
+              {
+                "window": "day",
+                "traded": 7321,
+                "inGain": 3523,
+                "inLoss": 3556,
+                "atZero": 242,
+                "gains": 41050310.245820746,
+                "losses": -43695341.920443796,
+                "net": -2645031.67462305,
+                "noVolume": {
+                  "accounts": 8598,
+                  "net": 253831578.8609426
+                }
+              },
+              {
+                "window": "week",
+                "traded": 11696,
+                "inGain": 6673,
+                "inLoss": 4783,
+                "atZero": 240,
+                "gains": 268736240.2624286,
+                "losses": -156081760.01530296,
+                "net": 112654480.24712563,
+                "noVolume": {
+                  "accounts": 19768,
+                  "net": 2068406502.584871
+                }
+              },
+              {
+                "window": "month",
+                "traded": 19453,
+                "inGain": 6640,
+                "inLoss": 11296,
+                "atZero": 1517,
+                "gains": 879493641.1880784,
+                "losses": -808069902.7277725,
+                "net": 71423738.46030593,
+                "noVolume": {
+                  "accounts": 2425,
+                  "net": 2563903.6674429863
+                }
+              },
+              {
+                "window": "allTime",
+                "traded": 46772,
+                "inGain": 19198,
+                "inLoss": 26908,
+                "atZero": 666,
+                "gains": 15751436089.487696,
+                "losses": -6522983594.987917,
+                "net": 9228452494.499779,
+                "noVolume": {
+                  "accounts": 950,
+                  "net": 2609472213.0195613
+                }
+              }
+            ]
+          }
+        },
+        "accountSize": {
+          "status": "stale",
+          "readAt": 1797621348590,
+          "source": [
+            "hyperliquid"
+          ],
+          "reasons": [
+            "TRADERS_FILE_STALE"
+          ],
+          "data": {
+            "listed": 48299,
+            "valueListed": 37101223466.38158,
+            "classes": [
+              {
+                "key": "under1k",
+                "min": 0,
+                "max": 1000,
+                "accounts": 27445,
+                "value": 1646744.7618590281,
+                "tradedWeek": 2109,
+                "atZero": 4318
+              },
+              {
+                "key": "1kTo10k",
+                "min": 1000,
+                "max": 10000,
+                "accounts": 4218,
+                "value": 18166383.672003955,
+                "tradedWeek": 2041,
+                "atZero": 0
+              },
+              {
+                "key": "10kTo100k",
+                "min": 10000,
+                "max": 100000,
+                "accounts": 5263,
+                "value": 205393033.5278038,
+                "tradedWeek": 3292,
+                "atZero": 0
+              },
+              {
+                "key": "100kTo1m",
+                "min": 100000,
+                "max": 1000000,
+                "accounts": 9093,
+                "value": 2783546057.9286685,
+                "tradedWeek": 3474,
+                "atZero": 0
+              },
+              {
+                "key": "1mTo10m",
+                "min": 1000000,
+                "max": 10000000,
+                "accounts": 2004,
+                "value": 6100007433.349182,
+                "tradedWeek": 691,
+                "atZero": 0
+              },
+              {
+                "key": "10mPlus",
+                "min": 10000000,
+                "max": null,
+                "accounts": 276,
+                "value": 27992463813.14299,
+                "tradedWeek": 89,
+                "atZero": 0
+              }
+            ]
+          }
+        },
+        "concentration": {
+          "status": "stale",
+          "readAt": 1797621348590,
+          "source": [
+            "hyperliquid"
+          ],
+          "reasons": [
+            "TRADERS_FILE_STALE"
+          ],
+          "data": {
+            "window": "week",
+            "traded": 11696,
+            "inGain": 6673,
+            "gains": 268736240.2624286,
+            "rows": [
+              {
+                "top": 10,
+                "volumeShare": 0.389656555497299,
+                "gainsShare": 0.15600622549135354,
+                "lossesShare": 0.2661368948418849
+              },
+              {
+                "top": 100,
+                "volumeShare": 0.7150586475332252,
+                "gainsShare": 0.5239826819666114,
+                "lossesShare": 0.6389806685341305
+              },
+              {
+                "top": 1000,
+                "volumeShare": 0.9213117937201829,
+                "gainsShare": 0.883815313107883,
+                "lossesShare": 0.9508646807491555
+              }
+            ]
+          }
+        },
+        "top5": {
+          "status": "stale",
+          "readAt": 1797621350754,
+          "source": [
+            "hypedexer",
+            "hyperliquid"
+          ],
+          "reasons": [
+            "TRADERS_RANKING_STALE",
+            "TRADERS_FILE_STALE"
+          ],
+          "data": {
+            "rankedAt": 1797621060000,
+            "rows": [
+              {
+                "rank": 1,
+                "address": "0x15a4f009bb324a3fb9e36137136b201e3fe0dfdb",
+                "net": 27003588.707703106,
+                "volume": 104230186.87467994,
+                "fills": 2798,
+                "roundTrips": 3,
+                "realized": 27024516.978520107,
+                "fees": 20928.270816999964,
+                "vault": false,
+                "name": null
+              },
+              {
+                "rank": 2,
+                "address": "0xb695651daa495f59dd2725c6fe98322d8b51a92d",
+                "net": 7768939.897673995,
+                "volume": 31916786.408340044,
+                "fills": 15218,
+                "roundTrips": 1,
+                "realized": 7771016.315019995,
+                "fees": 2076.4173460000015,
+                "vault": false,
+                "name": null
+              },
+              {
+                "rank": 3,
+                "address": "0x3ff54fd26855db3758d0b5ae7aed47440c47f705",
+                "net": 5392790.434882993,
+                "volume": 613608680.4547893,
+                "fills": 27483,
+                "roundTrips": 0,
+                "realized": 5388185.3979919925,
+                "fees": -4605.03689099999,
+                "vault": false,
+                "name": null
+              },
+              {
+                "rank": 4,
+                "address": "0xdf954bbe619273a56e0cfa90dad8382195dc7d72",
+                "net": 4878410.138731004,
+                "volume": 61443139.00970095,
+                "fills": 207998,
+                "roundTrips": 101,
+                "realized": 4886850.742184004,
+                "fees": 8440.603453000085,
+                "vault": false,
+                "name": null
+              },
+              {
+                "rank": 5,
+                "address": "0x3dc908374e11623d8eb9f07dfc7a2e5e803a54b0",
+                "net": 3186216.5432260013,
+                "volume": 4342077.135409996,
+                "fills": 1439,
+                "roundTrips": 1,
+                "realized": 3187835.0835440014,
+                "fees": 1618.5403179999994,
+                "vault": false,
+                "name": null
+              }
+            ]
+          }
+        },
+        "liquidated": {
+          "status": "ok",
+          "readAt": 1797621353151,
+          "source": [
+            "liquidterminal"
+          ],
+          "reasons": [],
+          "data": {
+            "hours": 24,
+            "events": 1162,
+            "longs": 556,
+            "shorts": 606,
+            "notional": 13235623.17881199,
+            "largest": 1861582.9285500005,
+            "wallets": 1068,
+            "walletsRepeat": 67
+          }
+        },
+        "positions": {
+          "status": "stale",
+          "readAt": 1797621740853,
+          "source": [
+            "hypedexer",
+            "hyperliquid"
+          ],
+          "reasons": [
+            "TRADERS_COHORT_STALE",
+            "TRADERS_FILE_STALE"
+          ],
+          "data": {
+            "cohortSize": 80,
+            "addressesRead": 80,
+            "positionsOpen": 1049,
+            "rows": [
+              {
+                "address": "0x7fdafde5cfb5465924316eced2d3715494c517d1",
+                "coin": "BTC",
+                "side": "short",
+                "value": 60206686.5517,
+                "vault": false,
+                "name": "BobbyBigSize"
+              },
+              {
+                "address": "0xf517639a8872e756ac98d3c65507d2ebc25cc032",
+                "coin": "ETH",
+                "side": "short",
+                "value": 37299598.80292,
+                "vault": false,
+                "name": "NMTD -Thank you Jeff"
+              },
+              {
+                "address": "0x9e2cbb5d800181c1ef21b25010dc4ea80eeb5508",
+                "coin": "BTC",
+                "side": "long",
+                "value": 28600000,
+                "vault": false,
+                "name": null
+              },
+              {
+                "address": "0xecb63caa47c7c4e77f60f1ce858cf28dc2b82b00",
+                "coin": "ETH",
+                "side": "short",
+                "value": 26606946.61464,
+                "vault": false,
+                "name": null
+              },
+              {
+                "address": "0xf517639a8872e756ac98d3c65507d2ebc25cc032",
+                "coin": "HYPE",
+                "side": "long",
+                "value": 18638627.74452,
+                "vault": false,
+                "name": "NMTD -Thank you Jeff"
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}
