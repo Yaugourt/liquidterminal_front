@@ -3,7 +3,7 @@
 import { useMemo, type ReactNode } from "react";
 import { DataTable, type DataTableColumn } from "@/components/socle/DataTable";
 import { useMeasuredWidth } from "@/components/socle/charts/useMeasuredWidth";
-import { fitColumns, type FitColumn } from "../../../hip3/shared/fitColumns";
+import { fitColumns, type FitColumn } from "../../hip3/shared/fitColumns";
 
 /** A table on paper that keeps the columns its box can hold: a narrow sheet folds them, it never scrolls sideways. */
 export function FitTable<T>({ caption, columns, rows, rowId }: { caption: string; columns: ReadonlyArray<FitColumn<T>>; rows: readonly T[]; rowId: (row: T) => string }) {

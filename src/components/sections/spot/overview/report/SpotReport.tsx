@@ -4,21 +4,20 @@ import { useMemo, type ReactNode } from "react";
 import { PageSection } from "@/components/common";
 import { RankBar } from "@/components/socle/RankBar";
 import { ReportChapter, ReportSheet } from "@/components/socle/ReportSheet";
-import { SOURCES, type SourceId } from "@/components/socle/sources";
 import { formatReadTime, formatUtcDay } from "@/lib/formatters/dateFormatting";
 import { formatCount, formatUsdFigure } from "@/lib/formatters/numberFormatting";
-import type { Block, SpotDayPoint, SpotDeployRow, SpotMover, SpotOverview, SpotQuoteRow, SpotTokenRow } from "@/services/spot";
+import type { SpotDayPoint, SpotDeployRow, SpotMover, SpotOverview, SpotQuoteRow, SpotTokenRow } from "@/services/spot";
 import { NoData } from "../../../perpetuals/shared/checkup/NoData";
-import { createSourceList, readNote, ReportFigure, ReportWaiting } from "../../../perpetuals/shared/report-parts";
+import { createSourceList, ReportFigure, ReportWaiting } from "../../../perpetuals/shared/report-parts";
 import { track, type FitColumn } from "../../../hip3/shared/fitColumns";
 import { changeText, pctText } from "../../../hip3/shared/labels";
 import { Missing } from "../../shared/cells";
 import { capReason, capReasonsByGroup, hypeAmount, pairText, priceText, shareText } from "../../shared/labels";
-import { blockNote } from "../../shared/reasons";
+import { noted, ReportMethod, sourceText } from "../../shared/report-parts";
+import { FitTable, LinesTable, type Line } from "../../shared/report-tables";
 import { deployedCell, paidCell, volumeCell } from "../deployCells";
 import { auctionPrice, bridgedState, capColumnShown, oldestReadAt } from "../model";
 import { buildSpotReport, type SpotChapter } from "./model";
-import { FitTable, LinesTable, type Line } from "./tables";
 
 const share = (value: number | null) => (value === null ? <NoData reason="There is no volume to take a share of" /> : shareText(value));
 const sum = (points: readonly SpotDayPoint[], value: (point: SpotDayPoint) => number) => points.reduce((total, point) => total + value(point), 0);
@@ -73,15 +72,6 @@ const deployColumns = (readAt: number | null): ReadonlyArray<FitColumn<SpotDeplo
   { id: "deployed", header: "Deployed", width: track(88), need: 88, fold: 0, numeric: true, cell: (row) => deployedCell(row, readAt) },
   { id: "volume", header: "Volume, 24h", width: track(88), need: 88, fold: 0, numeric: true, cell: volumeCell },
 ];
-
-/** The sources of a block, by their printed names, with its read time. */
-function sourceText(what: string, block: Block<unknown>): string {
-  const names = block.source.flatMap((id) => (id in SOURCES ? [SOURCES[id as SourceId].label] : []));
-  return `${names.length > 0 ? `${names.join(" and ")}, ` : ""}${what}, through Liquid Terminal${readNote(block.readAt)}.`;
-}
-
-const noted = (text: string, block: Block<unknown>, sources: readonly number[]) =>
-  [text, blockNote(block) ? `${blockNote(block)}.` : "", `Source${sources.length > 1 ? "s" : ""} ${sources.join(" and ")}.`].filter(Boolean).join(" ");
 
 /**
  * The Report of the Spot Overview: the same page written on paper, from the answer the screen already holds (no second
@@ -252,14 +242,7 @@ export function SpotReport({ data, onRetry }: { data: SpotOverview; onRetry: () 
             </ReportChapter>
           </div>
         ))}
-        <section aria-label="Method" className="mt-10 grid grid-cols-[56px_minmax(0,1fr)] gap-x-10 border-t-2 border-text-primary pt-5 max-[900px]:grid-cols-1">
-          <h3 className="col-start-2 mb-1 text-[15px] font-semibold leading-6 max-[900px]:col-start-1">Method</h3>
-          <div className="col-start-2 max-w-[72ch] space-y-3 text-[14px] leading-[22px] text-text-secondary max-[900px]:col-start-1">
-            {model.method.map((paragraph) => (
-              <p key={paragraph}>{paragraph}</p>
-            ))}
-          </div>
-        </section>
+        <ReportMethod paragraphs={model.method} />
       </ReportSheet>
     </PageSection>
   );

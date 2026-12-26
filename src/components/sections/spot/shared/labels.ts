@@ -1,5 +1,6 @@
-import { formatMarketPrice, formatPct } from "@/lib/formatters/numberFormatting";
-import { pctText } from "../../hip3/shared/labels";
+import { formatUtcClock } from "@/lib/formatters/dateFormatting";
+import { formatMarketPrice, formatPct, formatUsdFigure } from "@/lib/formatters/numberFormatting";
+import { changeText, pctText } from "../../hip3/shared/labels";
 import { SPOT_CAP_REASONS, SPOT_NEW_TOKEN_DAYS, type SpotCapReason, type SpotMarketCap, type SpotQuoteRow, type SpotTokenRef } from "@/services/spot";
 
 /** The quote token Hyperliquid numbers 0, USDC: a pair quoted in it is written by its base alone. */
@@ -13,6 +14,21 @@ export const hypeAmount = (value: number): string => value.toLocaleString("en-US
 
 /** A share of the volume with one decimal. A share that is not the whole never reads 100%. */
 export const shareText = (share: number): string => (share < 1 && share >= 0.9995 ? ">99.9%" : pctText(share));
+
+/** A dollar volume. One under a dollar reads `<$1`: only a real zero reads `$0`. */
+export const volumeText = (usd: number): string => (usd > 0 && usd < 1 ? "<$1" : formatUsdFigure(usd));
+
+/** A move of a price over 24 hours, signed. One that rounds to zero is written flat, with no sign. */
+export const moveText = (fraction: number): string => (isFlat(fraction) ? "0.0%" : changeText(fraction));
+/** The colour of that move: none for a flat one. */
+export const moveClass = (fraction: number): string => (isFlat(fraction) ? "" : fraction > 0 ? "text-up" : "text-down");
+const isFlat = (fraction: number) => Math.abs(fraction) < 0.0005;
+
+/** A spread or a cost in basis points, two decimals, no unit (the column says "bp"). One too small to write reads `<0.01`. */
+export const bookBpText = (bp: number): string => (bp > 0 && bp < 0.005 ? "<0.01" : bp.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+
+/** The span of several reads, to the minute: `01:22 UTC`, or `01:22 to 01:23 UTC`. */
+export const readSpanText = (from: number, to: number): string => (formatUtcClock(from) === formatUtcClock(to) ? `${formatUtcClock(from)} UTC` : `${formatUtcClock(from)} to ${formatUtcClock(to)} UTC`);
 
 /** A price with the decimals of the market tables, and four significant digits under 0.001 so a tiny price never reads 0. */
 export const priceText = (price: number): string => (price !== 0 && Math.abs(price) < 0.001 ? price.toLocaleString("en-US", { maximumSignificantDigits: 4 }) : formatMarketPrice(price));
