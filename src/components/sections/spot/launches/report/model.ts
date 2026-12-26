@@ -35,7 +35,7 @@ function headline(data: SpotLaunches): string {
   const price = a ? auctionPrice(a) : null;
   if (a && price && price.value !== null) {
     if (price.state === "sold") return `The open slot of the deploy auction was sold for ${hypeAmount(price.value)} HYPE`;
-    const since = a.lastSale && readAt !== null ? `, and no token has been sold for ${agoText(readAt, a.lastSale.at)}` : "";
+    const since = a.lastSale && readAt !== null ? `, and no token had been sold for ${agoText(readAt, a.lastSale.at)}` : "";
     return `The deploy auction stood at ${hypeAmount(price.value)} HYPE${since}`;
   }
   const month = data.paid.data?.windows.find((window) => window.window === "30d");
@@ -78,7 +78,7 @@ export function buildSpotLaunchesReport(data: SpotLaunches): LaunchesReportModel
         ? `The price falls in a straight line from the start price to the floor of ${hypeAmount(auction.floorHype)} HYPE over a slot of ${slotHours(auction.endAt - auction.startAt)} hours. ${
             auction.startHype > auction.floorHype ? "The open slot started above the floor." : "The open slot started at the floor, so its price does not move."
           } The next slot starts at twice the price of the sale when this one sold, else at the floor.`
-        : "The open slot does not last 31 hours, so the rule of the slots is not applied.",
+        : "The open slot does not last what the rule of the slots speaks of, so the rule is not applied.",
     });
   }
 
@@ -147,11 +147,18 @@ export function buildSpotLaunchesReport(data: SpotLaunches): LaunchesReportModel
   }
 
   if (unpaired) {
+    const longest = unpaired.rows.find((row) => row.soldAt === unpaired.oldestWithoutPairAt);
     chapters.push({
       id: "unpaired",
       part: "What became of the tokens",
       subject: "Sold, no pair yet",
-      title: `${formatCount(unpaired.withoutPair)} of the ${formatCount(unpaired.sold)} tokens sold in the last 30 days ${plural(unpaired.withoutPair, "has", "have")} no pair yet.`,
+      // The count is the chapter before's: this one says who has waited.
+      title:
+        longest && data.unpaired.readAt !== null
+          ? `${longest.token.name} has waited the longest for a pair: it was sold ${agoText(data.unpaired.readAt, longest.soldAt)} before the read.`
+          : unpaired.rows.length > 0
+            ? "Every token sold in the last 30 days has a pair."
+            : "No token was sold in the last 30 days.",
       text: "Sold means bought at the auction: nothing in the data says a deploy is still going on.",
     });
   }

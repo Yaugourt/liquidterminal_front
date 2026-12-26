@@ -70,7 +70,10 @@ export const RefusedPanel = memo(function RefusedPanel({ read }: { read: SpotLau
         (rows.length === 0 ? (
           <p className="text-[13px] leading-5 text-text-secondary">{data.attempts === 0 ? "No purchase of a slot among these actions" : "No attempt was refused"}</p>
         ) : (
-          <DataTable caption="Refused purchases by cause" columns={columns} rows={rows} rowId={(row) => row.cause} rowHeight={32} />
+          // Centred in what the panel beside leaves, so a longer neighbour does not leave one hole under the table.
+          <div className="flex flex-1 flex-col justify-center">
+            <DataTable caption="Refused purchases by cause" columns={columns} rows={rows} rowId={(row) => row.cause} rowHeight={32} />
+          </div>
         ))}
     </Panel>
   );

@@ -85,7 +85,10 @@ export const OutcomesPanel = memo(function OutcomesPanel({ read }: { read: SpotL
         (data.tokens === 0 ? (
           <p className="text-[13px] leading-5 text-text-secondary">No token sold in this window</p>
         ) : (
-          <DataTable caption="What became of the tokens sold" columns={columns} rows={rows} rowId={(row) => row.id} rowHeight={32} />
+          // Centred in what the panel beside leaves, so a longer neighbour does not leave one hole under the table.
+          <div className="flex flex-1 flex-col justify-center">
+            <DataTable caption="What became of the tokens sold" columns={columns} rows={rows} rowId={(row) => row.id} rowHeight={32} />
+          </div>
         ))}
     </Panel>
   );

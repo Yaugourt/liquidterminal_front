@@ -21,6 +21,9 @@ import type { SpotLaunchesRead } from "../read";
 const pick = (answer: SpotLaunches) => answer.auction;
 const EXPECTED = ["hyperliquid"] as const;
 
+/** A time of the ribbon's lines: the panel says its times are UTC, so the narrow cells do not repeat it. */
+const lineTime = (ms: number) => stampText(ms).replace(" UTC", "");
+
 const notListedYet = <NoData reason="The sale is not in the list of sales yet" />;
 
 function cells(a: SpotLaunchAuction, readAt: number | null) {
@@ -46,8 +49,8 @@ function cells(a: SpotLaunchAuction, readAt: number | null) {
       value={readAt === null ? <NoData reason="The time of the read is not known" /> : ended ? "Ended" : spanText(a.endAt - readAt)}
       split={readAt === null || ended ? undefined : splitOf(readAt - a.startAt, a.endAt - a.startAt)}
       lines={[
-        { label: "Started", value: stampText(a.startAt) },
-        { label: ended ? "Ended" : "Ends", value: stampText(a.endAt) },
+        { label: "Started", value: lineTime(a.startAt) },
+        { label: ended ? "Ended" : "Ends", value: lineTime(a.endAt) },
       ]}
     />,
     <RibbonCell
@@ -58,7 +61,7 @@ function cells(a: SpotLaunchAuction, readAt: number | null) {
         sold
           ? [
               { label: "Token", value: a.slotSale ? <SaleToken token={a.slotSale.token} reason={a.slotSale.tokenReason} /> : notListedYet },
-              { label: "At", value: a.slotSale ? stampText(a.slotSale.at) : notListedYet },
+              { label: "At", value: a.slotSale ? lineTime(a.slotSale.at) : notListedYet },
             ]
           : [{ label: "Sale", value: "none at the read" }]
       }
@@ -67,7 +70,7 @@ function cells(a: SpotLaunchAuction, readAt: number | null) {
       key="next"
       label="Next slot, expected"
       value={rule ? hypeAmount(a.next.startHype) : <NoData reason="The open slot does not last 31 hours: the rule of the slots cannot be applied" />}
-      lines={[{ label: "Starts", value: stampText(a.next.startAt) }, ...(rule ? [{ label: "Rule", value: sold ? "2 x paid" : "floor" }] : [])]}
+      lines={[{ label: "Starts", value: lineTime(a.next.startAt) }, ...(rule ? [{ label: "Rule", value: sold ? "2 x paid" : "floor" }] : [])]}
     />,
     <RibbonCell
       key="newest"
@@ -76,8 +79,15 @@ function cells(a: SpotLaunchAuction, readAt: number | null) {
       lines={
         newest
           ? [
-              { label: "Token", value: <TokenLink token={newest.token} /> },
-              { label: "Sold", value: newest.deployedAt === null ? <NoData reason="The details of this token are not read" /> : stampText(newest.deployedAt) },
+              {
+                label: "Token",
+                value: (
+                  <span className="block max-w-[92px] truncate" title={newest.token.name}>
+                    <TokenLink token={newest.token} />
+                  </span>
+                ),
+              },
+              { label: "Sold", value: newest.deployedAt === null ? <NoData reason="The details of this token are not read" /> : lineTime(newest.deployedAt) },
               ...(!sold && a.lastSale && readAt !== null ? [{ label: "No sale for", value: agoText(readAt, a.lastSale.at) }] : []),
             ]
           : []
@@ -99,20 +109,18 @@ export const AuctionPanel = memo(function AuctionPanel({ read }: { read: SpotLau
   const block = read.data?.auction ?? null;
   const data = block?.data ?? null;
   const note = block ? blockNote(block) : null;
-  const price = data ? auctionPrice(data) : null;
-  const claim =
-    data && price && price.value !== null && holdsRule(data) ? `${price.claim} ${hypeAmount(price.value)} HYPE; the next slot is expected to start at ${hypeAmount(data.next.startHype)} HYPE.` : undefined;
   const items = [...(data ? fallNote(data) : []), ...(note ? [note] : [])].map((label) => ({ label }));
 
   return (
     <Panel
       id="spot-launches-auction"
       title="Deploy auction"
-      suffix="HYPE"
+      suffix="HYPE, times in UTC"
       flush
       skeleton="kpis"
       skeletonSize={5}
-      capture={{ filename: "spot-deploy-auction-launches", claim }}
+      // No claim: two rows of five cells are all an image has room for.
+      capture={{ filename: "spot-deploy-auction-launches" }}
       legend={items.length > 0 ? <Legend items={items} className="!whitespace-normal" /> : undefined}
       door={hip3AuctionsDoor()}
       {...state}

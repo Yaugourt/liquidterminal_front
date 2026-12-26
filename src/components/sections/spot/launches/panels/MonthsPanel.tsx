@@ -11,6 +11,7 @@ import { formatCount } from "@/lib/formatters/numberFormatting";
 import type { SpotCurrency, SpotLaunches, SpotMonths } from "@/services/spot";
 import { Bars } from "../../../hip4/shared/Bars";
 import { useBlockPanel } from "../../../perpetuals/shared/useBlockPanel";
+import { FillHeight } from "../../shared/FillHeight";
 import { dayText, shareText } from "../../shared/labels";
 import { Swatch } from "../../shared/marks";
 import { blockNote } from "../../shared/reasons";
@@ -19,7 +20,10 @@ import type { SpotLaunchesRead } from "../read";
 
 const pick = (answer: SpotLaunches) => answer.months;
 const EXPECTED = ["liquidterminal"] as const;
-const HEIGHT = 220;
+/** The least height of the chart; it takes what the panel beside it leaves. */
+const HEIGHT = 190;
+/** The chart of a Capture image. */
+const CHART_IMAGE = 180;
 const ERAS: Array<{ value: SpotCurrency; label: string }> = [
   { value: "HYPE", label: "HYPE" },
   { value: "USDC", label: "USDC" },
@@ -36,8 +40,8 @@ function HypeFigures({ months }: { months: NonNullable<SpotMonths["hype"]> }) {
   return (
     <Figures>
       <Figure label="Slots ended" value={formatCount(ended)} sub={months.length > 0 ? `since ${monthText(months[0].month)}` : ""} />
-      <Figure label="No sale" size="sm" value={formatCount(none)} sub={ended > 0 ? `${shareText(none / ended)} of the slots ended` : ""} />
-      {emptiest && <Figure label="Emptiest month" size="sm" word value={monthText(emptiest.month)} sub={`${formatCount(emptiest.noSale)} of ${formatCount(emptiest.ended)} slots with no sale`} />}
+      <Figure label="No sale" size="sm" value={formatCount(none)} sub={ended > 0 ? `${shareText(none / ended)} of them` : ""} />
+      {emptiest && <Figure label="Emptiest month" size="sm" word value={monthText(emptiest.month)} sub={`${formatCount(emptiest.noSale)} of ${formatCount(emptiest.ended)} unsold`} />}
     </Figures>
   );
 }
@@ -54,12 +58,15 @@ function UsdcFigures({ months, until }: { months: SpotMonths["usdc"]; until: num
 
 /** Each month: in HYPE the slots that ended, sold at the floor, above it or with no sale; in USDC the sales. */
 export const MonthsPanel = memo(function MonthsPanel({ read }: { read: SpotLaunchesRead }) {
-  const [currency, setCurrency] = useState<SpotCurrency>("HYPE");
+  const [picked, setCurrency] = useState<SpotCurrency>("HYPE");
   const state = useBlockPanel(read, pick, { expected: EXPECTED });
   const block = read.data?.months ?? null;
   const data = block?.data ?? null;
   const hype = data?.hype ?? null;
   const usdc = data?.usdc ?? [];
+  // With no computed slot the HYPE era has no month to draw: the USDC era is what there is.
+  const counted = !data || hype !== null;
+  const currency: SpotCurrency = counted ? picked : "USDC";
   const note = block ? blockNote(block) : null;
   const until = read.data?.sales.data?.splitAt ?? null;
   const claim =
@@ -67,9 +74,9 @@ export const MonthsPanel = memo(function MonthsPanel({ read }: { read: SpotLaunc
       ? hype && `${formatCount(total(hype, (month) => month.atFloor + month.aboveFloor))} of ${formatCount(total(hype, (month) => month.ended))} slots of the spot deploy auction that ended were sold.`
       : data && `${formatCount(total(usdc, (month) => month.sales))} sales in USDC at the spot deploy auction in ${formatCount(usdc.length)} months.`;
 
-  const drawing = () => {
+  const drawing = (height: number) => {
     if (currency === "HYPE") {
-      if (!hype) return <p className="text-[13px] leading-5 text-text-secondary">The months of the HYPE era are not counted: the slots are not computed.</p>;
+      if (!hype) return null;
       return (
         <Bars
           bars={hype.map((month) => ({
@@ -99,7 +106,7 @@ export const MonthsPanel = memo(function MonthsPanel({ read }: { read: SpotLaunc
           )}
           from="end"
           whole
-          height={HEIGHT}
+          height={height}
         />
       );
     }
@@ -121,7 +128,7 @@ export const MonthsPanel = memo(function MonthsPanel({ read }: { read: SpotLaunc
         )}
         from="end"
         whole
-        height={HEIGHT}
+        height={height}
       />
     );
   };
@@ -131,11 +138,16 @@ export const MonthsPanel = memo(function MonthsPanel({ read }: { read: SpotLaunc
       id="spot-launches-months"
       title="Sales per month"
       suffix={currency}
-      control={<PanelSegment<SpotCurrency> label="Unit paid" options={ERAS} value={currency} onChange={setCurrency} />}
+      control={counted ? <PanelSegment<SpotCurrency> label="Unit paid" options={ERAS} value={currency} onChange={setCurrency} /> : undefined}
+      controlWraps
       capture={{ filename: "spot-launches-per-month", claim: claim ?? undefined }}
       figures={data && (currency === "HYPE" ? hype && <HypeFigures months={hype} /> : <UsdcFigures months={usdc} until={until} />)}
       legend={
-        <Legend className="!whitespace-normal" items={[...(currency === "HYPE" ? [{ label: "Month the slot started" }] : [{ label: "Month of the sale" }]), ...(note ? [{ label: note }] : [])]}>
+        <Legend className="!whitespace-normal" items={[
+            ...(currency === "HYPE" ? [{ label: "Month the slot started" }] : [{ label: "Month of the sale" }]),
+            ...(counted ? [] : [{ label: "The months in HYPE are not counted: the slots are not computed" }]),
+            ...(note ? [{ label: note }] : []),
+          ]}>
           {currency === "HYPE" ? (
             <>
               <Swatch className="bg-series-1" label="Sold at the floor" />
@@ -151,7 +163,11 @@ export const MonthsPanel = memo(function MonthsPanel({ read }: { read: SpotLaunc
       reserveHeight={HEIGHT}
       {...state}
     >
-      {data && <div className="flex flex-1 flex-col justify-end">{drawing()}</div>}
+      {data && (
+        <FillHeight min={HEIGHT} image={CHART_IMAGE}>
+          {drawing}
+        </FillHeight>
+      )}
     </Panel>
   );
 });

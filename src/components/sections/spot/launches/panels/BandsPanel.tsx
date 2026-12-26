@@ -57,7 +57,7 @@ function BandFigures({ era, unit }: { era: SpotBands["hype"]; unit: SpotCurrency
         label={commonIsLowest ? (unit === "HYPE" ? "Above the floor" : "Paid something") : lowest.name}
         size="sm"
         value={formatCount(second)}
-        sub={`${share(second)} of the sales paid in ${unit}`}
+        sub={`${share(second)} of ${unit} sales`}
       />
     </Figures>
   );
@@ -90,6 +90,7 @@ export const BandsPanel = memo(function BandsPanel({ read }: { read: SpotLaunche
       title="Price paid by band"
       suffix={currency}
       control={<PanelSegment<SpotCurrency> label="Unit paid" options={ERAS} value={currency} onChange={setCurrency} />}
+      controlWraps
       capture={{ filename: "spot-launch-bands", claim }}
       figures={era && <BandFigures era={era} unit={currency} />}
       legend={<Legend className="!whitespace-normal" items={[{ label: currency === "HYPE" ? "The floor is its own band" : "A free sale is its own band" }, { label: "A band holds its lower bound, not its upper one" }, ...(note ? [{ label: note }] : [])]} />}
@@ -109,7 +110,7 @@ export const BandsPanel = memo(function BandsPanel({ read }: { read: SpotLaunche
             ))}
           </ul>
         ) : (
-          <div ref={boxRef} className="min-w-0">
+          <div ref={boxRef} className="flex min-w-0 flex-1 flex-col justify-center">
             <DataTable caption={`Sales by price band, ${currency}`} columns={fitColumns(columns, boxWidth)} rows={rows} rowId={(row) => row.name} rowHeight={32} />
           </div>
         ))}

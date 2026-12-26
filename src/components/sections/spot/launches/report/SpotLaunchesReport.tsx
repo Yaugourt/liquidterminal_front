@@ -21,7 +21,11 @@ import { PaidChart } from "../panels/PaidChart";
 import { refusedDays } from "../panels/RefusedPanel";
 import { buildSpotLaunchesReport, figureSales, reportSales, type LaunchChapter } from "./model";
 
-const BLOCKS = ["auction", "slots", "paid", "months", "bands", "outcomes", "refused", "unpaired", "sales"] as const;
+/**
+ * The blocks that date the sheet. The deploy actions are not one of them: they are a copy refreshed by other readers, so
+ * their chapter says its own days and its source its own time.
+ */
+const DATING = ["auction", "slots", "paid", "months", "bands", "outcomes", "unpaired", "sales"] as const;
 const DAY_MS = 86_400_000;
 
 const SLOT_COLUMNS: ReadonlyArray<FitColumn<SpotSlot & { open: boolean }>> = [
@@ -89,7 +93,7 @@ interface CauseLine {
 const CAUSE_COLUMNS: ReadonlyArray<FitColumn<CauseLine>> = [
   { id: "cause", header: "Cause", width: track(180, true), need: 180, fold: 0, cell: (row) => <span className="truncate">{row.cause}</span> },
   { id: "attempts", header: "Attempts", width: track(64), need: 64, fold: 0, numeric: true, cell: (row) => formatCount(row.attempts) },
-  { id: "share", header: "Share", width: track(52), need: 52, fold: 1, numeric: true, cell: (row) => (row.share === null ? "" : shareText(row.share)) },
+  { id: "share", header: "Share", width: track(52), need: 52, fold: 1, numeric: true, cell: (row) => (row.share === null ? <NoData reason="A sold slot is not a refusal" /> : shareText(row.share)) },
 ];
 
 const SALE_COLUMNS: ReadonlyArray<FitColumn<SpotSale>> = [
@@ -103,7 +107,7 @@ const OFF_COLUMNS: ReadonlyArray<FitColumn<SpotSale>> = [
   { id: "token", header: "Token", width: track(92, true), need: 92, fold: 0, cell: (row) => <SaleToken token={row.token} reason={row.tokenReason} /> },
   { id: "time", header: "Sold", width: track(84), need: 84, fold: 1, numeric: true, cell: (row) => dayText(row.at) },
   { id: "paid", header: "Paid", width: track(60), need: 60, fold: 0, numeric: true, cell: (row) => hypeAmount(row.paid) },
-  { id: "rule", header: "Rule", width: track(60), need: 60, fold: 0, numeric: true, cell: (row) => (row.slot ? hypeAmount(row.slot.ruleHype) : "") },
+  { id: "rule", header: "Rule", width: track(60), need: 60, fold: 0, numeric: true, cell: (row) => (row.slot ? hypeAmount(row.slot.ruleHype) : <NoData reason="The slots are not computed" />) },
 ];
 
 function auctionLines(data: SpotLaunches): Line[] {
@@ -115,13 +119,13 @@ function auctionLines(data: SpotLaunches): Line[] {
   const readAt = data.auction.readAt;
   const notRead = (reason: string) => <NoData reason={reason} />;
   return [
-    { id: "price", label: price.state === "sold" ? "Sold for, HYPE" : "Price at the read, HYPE", value: price.value === null ? notRead("The price of the slot is not read") : hypeAmount(price.value) },
+    { id: "price", label: price.state === "sold" ? "Sold for" : "Price at the read", value: price.value === null ? notRead("The price of the slot is not read") : hypeAmount(price.value) },
     { id: "opened", label: "Slot started", value: stampText(a.startAt) },
-    { id: "start", label: "Start price, HYPE", value: hypeAmount(a.startHype) },
-    { id: "floor", label: "Floor, HYPE", value: hypeAmount(a.floorHype) },
+    { id: "start", label: "Start price", value: hypeAmount(a.startHype) },
+    { id: "floor", label: "Floor", value: hypeAmount(a.floorHype) },
     { id: "ends", label: "Slot ends", value: stampText(a.endAt) },
-    { id: "slot", label: "This slot", value: a.soldHype === null ? "Open, no sale at the read" : a.slotSale ? <span>Sold, {refToken(a.slotSale)}</span> : "Sold" },
-    ...(rule ? [{ id: "next", label: "Next start, expected, HYPE", value: hypeAmount(a.next.startHype) }] : []),
+    { id: "slot", label: "This slot", value: a.soldHype === null ? "Open, no sale" : a.slotSale ? <span>Sold, {refToken(a.slotSale)}</span> : "Sold" },
+    ...(rule ? [{ id: "next", label: "Next start, expected", value: hypeAmount(a.next.startHype) }] : []),
     ...(newest
       ? [
           { id: "newest", label: "Newest token", value: <TokenLink token={newest.token} /> },
@@ -139,7 +143,7 @@ function auctionLines(data: SpotLaunches): Line[] {
  */
 export function SpotLaunchesReport({ data, onRetry }: { data: SpotLaunches; onRetry: () => void }) {
   const model = useMemo(() => buildSpotLaunchesReport(data), [data]);
-  const readAt = oldestRead(data, BLOCKS);
+  const readAt = oldestRead(data, DATING);
   if (model.chapters.length === 0 || readAt === null) return <ReportWaiting failed={false} onRetry={onRetry} loadingText="Nothing to report yet" />;
 
   const sources = createSourceList();
@@ -176,7 +180,7 @@ export function SpotLaunchesReport({ data, onRetry }: { data: SpotLaunches; onRe
           label: label(),
           caption: "The deploy auction at the read",
           note: noted("The next start is expected, not announced.", data.auction, [cite(data.auction, "the state of the deploy auction")]),
-          figure: <LinesTable caption="The deploy auction" head="Deploy auction" rows={auctionLines(data)} />,
+          figure: <LinesTable caption="The deploy auction" head="Prices in HYPE" rows={auctionLines(data)} />,
         };
       case "slots": {
         const s = data.slots.data;
@@ -249,7 +253,7 @@ export function SpotLaunchesReport({ data, onRetry }: { data: SpotLaunches; onRe
         if (!r) return null;
         const list: CauseLine[] = [
           ...r.causes.map((cause) => ({ id: cause.cause, cause: CAUSE_TEXT[cause.cause].name, attempts: cause.attempts, share: cause.attempts / r.refused })),
-          { id: "all", cause: "All refused", attempts: r.refused, share: null },
+          { id: "all", cause: "All refused", attempts: r.refused, share: r.refused > 0 ? 1 : null },
           { id: "sold", cause: "Sold", attempts: r.attempts - r.refused, share: null },
         ];
         return {

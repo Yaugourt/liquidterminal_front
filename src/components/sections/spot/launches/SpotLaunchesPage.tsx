@@ -87,7 +87,17 @@ function SpotLaunchesBody() {
   /** A panel, or the line that stands for it when its block is not read. */
   const part = (name: string, block: Block<unknown> | undefined, panel: ReactNode, plural = false) => {
     const line = lineOf(block);
-    return { line, node: line ? <MissingLine name={name} plural={plural} block={block} onRetry={retry} /> : panel };
+    if (!line) return { line, node: panel };
+    // A slot that no longer lasts what the rule says is not a read that failed: asking again changes nothing.
+    const changed = block?.reasons.includes("SPOT_SLOT_RULE_CHANGED") ?? false;
+    return {
+      line,
+      node: changed ? (
+        <StatusLine title={`${name} ${plural ? "are" : "is"} not computed`}>The open slot does not last what the rule of the slots speaks of.</StatusLine>
+      ) : (
+        <MissingLine name={name} plural={plural} block={block} onRetry={retry} />
+      ),
+    };
   };
   const parts = {
     auction: part("The deploy auction", data?.auction, <AuctionPanel read={read} />),

@@ -159,9 +159,12 @@ export const SALE_SORTS: Readonly<Record<SaleSort, SortChoice<SpotSale>>> = {
   volume: { label: "Volume", value: (row) => row.volume24h, dir: "desc", words: { desc: "Most first", asc: "Least first" } },
 };
 
-/** The sorts of an era: the USDC sales have no slot. Only the keys present are offered. */
-export function saleSorts(currency: SpotCurrency): typeof SALE_SORTS {
-  if (currency === "HYPE") return SALE_SORTS;
+/** True when the slots are computed: with a slot that no longer lasts what the rule says, no sale carries one. */
+export const slotsComputed = (rows: readonly SpotSale[]): boolean => rows.some((row) => row.slot !== null);
+
+/** The sorts offered: a sale in USDC has no slot, and neither has any sale while the slots are not computed. */
+export function saleSorts(currency: SpotCurrency, computed: boolean): typeof SALE_SORTS {
+  if (currency === "HYPE" && computed) return SALE_SORTS;
   const { time, paid, token, volume } = SALE_SORTS;
   return { time, paid, token, volume } as typeof SALE_SORTS;
 }

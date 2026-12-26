@@ -21,7 +21,7 @@ import { ListInstead } from "../../shared/ListInstead";
 import { blockNote } from "../../shared/reasons";
 import { sortBy } from "../../shared/sort";
 import { afterValue, deployerCell, OffRuleTag, offRuleText, PaidCell, SaleToken, saleName, startValue, volumeValue } from "../cells";
-import { filterSales, minuteText, NO_SALE_FILTERS, offRuleSales, paidText, SALE_SORTS } from "../model";
+import { filterSales, minuteText, NO_SALE_FILTERS, offRuleSales, paidText, SALE_SORTS, slotsComputed } from "../model";
 import type { SpotLaunchesRead } from "../read";
 import type { SalesList } from "../useSalesList";
 import { SalesTools } from "./SalesTools";
@@ -36,16 +36,16 @@ const ERAS: Array<{ value: SpotCurrency; label: string }> = [
   { value: "USDC", label: "USDC" },
 ];
 
-/** The columns of the list; the widest give way first. A USDC sale has no slot. */
-export function salesColumns(currency: SpotCurrency): FitColumn<SpotSale>[] {
+/** The columns of the list; the widest give way first. A USDC sale has no slot. A Capture image is too narrow for the deployer and the volume. */
+export function salesColumns(currency: SpotCurrency, computed: boolean): FitColumn<SpotSale>[] {
   const list: Array<FitColumn<SpotSale> | false> = [
     { id: "token", header: "Token", width: track(150, true), need: 150, fold: 0, cell: (row) => <SaleToken token={row.token} reason={row.tokenReason} number /> },
-    { id: "paid", header: `Paid, ${currency}`, width: track(168), need: 168, fold: 0, numeric: true, cell: (row) => <PaidCell sale={row} /> },
-    { id: "time", header: "Sold, UTC", width: track(124), need: 124, fold: 0, numeric: true, cell: (row) => minuteText(row.at) },
-    currency === "HYPE" && { id: "start", header: "Slot start, computed", width: track(124), need: 124, fold: 3, numeric: true, cell: startValue },
-    currency === "HYPE" && { id: "after", header: "Sold after, computed", width: track(124), need: 124, fold: 4, numeric: true, cell: afterValue },
-    { id: "deployer", header: "Deployer", width: "minmax(216px,auto)", need: 216, fold: 2, cell: deployerCell },
-    { id: "volume", header: "Volume, 24h", width: track(100), need: 100, fold: 1, numeric: true, cell: volumeValue },
+    { id: "paid", header: `Paid, ${currency}`, width: track(150), need: 150, fold: 0, numeric: true, cell: (row) => <PaidCell sale={row} /> },
+    { id: "time", header: "Sold, UTC", width: track(144), need: 144, fold: 0, numeric: true, cell: (row) => minuteText(row.at) },
+    currency === "HYPE" && computed && { id: "start", header: "Slot start, computed", width: track(124), need: 124, fold: 3, numeric: true, cell: startValue },
+    currency === "HYPE" && computed && { id: "after", header: "Sold after, computed", width: track(124), need: 124, fold: 4, numeric: true, cell: afterValue },
+    { id: "deployer", header: "Deployer", width: "minmax(216px,auto)", need: 216, fold: 2, captureHide: true, cell: deployerCell },
+    { id: "volume", header: "Volume, 24h", width: track(100), need: 100, fold: 1, numeric: true, captureHide: true, cell: volumeValue },
   ];
   return list.filter((column): column is FitColumn<SpotSale> => column !== false);
 }
@@ -86,8 +86,9 @@ export const SalesPanel = memo(function SalesPanel({ read, list }: { read: SpotL
   const listed = useMemo(() => sortBy(filterSales(all, filters), SALE_SORTS[order.by].value, order.dir), [all, filters, order]);
   const shown = useMemo(() => listed.slice(0, pages * page), [listed, pages, page]);
   const deployers = useMemo(() => new Set(all.map((row) => row.deployer)).size, [all]);
+  const computed = useMemo(() => slotsComputed(all), [all]);
   const [boxRef, boxWidth] = useMeasuredWidth<HTMLDivElement>();
-  const table = useMemo(() => fitColumns(salesColumns(currency), boxWidth), [currency, boxWidth]);
+  const table = useMemo(() => fitColumns(salesColumns(currency, computed), boxWidth), [currency, computed, boxWidth]);
   const note = block ? blockNote(block) : null;
   const splitAt = data?.splitAt ?? null;
   const latest = all[0];
@@ -100,17 +101,18 @@ export const SalesPanel = memo(function SalesPanel({ read, list }: { read: SpotL
       title="Sales"
       suffix={splitAt === null ? currency : `${currency}, every sale ${currency === "HYPE" ? "since" : "until"} ${dayText(splitAt)}`}
       control={<PanelSegment<SpotCurrency> label="Unit paid" options={ERAS} value={currency} onChange={list.setCurrency} />}
+      controlWraps
       capture={shown.length > 0 ? { filename: "spot-launch-sales", claim } : false}
       figures={
         data && (
           <Figures>
             <Figure label="Sales" value={formatCount(all.length)} sub={`paid in ${currency}`} />
             <Figure label="Deployers" size="sm" value={formatCount(deployers)} sub="distinct addresses" />
-            {currency === "HYPE" ? (
-              <Figure label="Off the rule" size="sm" value={formatCount(offRuleSales(all).length)} sub={`of ${formatCount(all.length)} sales`} />
-            ) : (
+            {currency === "USDC" ? (
               <Figure label="Free" size="sm" value={formatCount(all.filter((row) => row.paid === 0).length)} sub="sales at 0" />
-            )}
+            ) : computed ? (
+              <Figure label="Off the rule" size="sm" value={formatCount(offRuleSales(all).length)} sub={`of ${formatCount(all.length)} sales`} />
+            ) : null}
           </Figures>
         )
       }
@@ -118,8 +120,10 @@ export const SalesPanel = memo(function SalesPanel({ read, list }: { read: SpotL
         <Legend
           className="!whitespace-normal"
           items={[
-            ...(drawn("start") || drawn("after") ? [{ label: "Slot start and Sold after are computed by the rule of the slots, not read" }] : []),
-            ...(drawn("volume") ? [{ label: "Volume: every pair of the token, in the 24 hours before the read" }] : []),
+            ...(drawn("start") || drawn("after")
+              ? [{ label: `${drawn("after") ? (drawn("start") ? "Slot start and Sold after are" : "Sold after is") : "Slot start is"} computed by the rule of the slots, not read` }]
+              : []),
+            ...(drawn("volume") ? [{ label: "Volume: every pair of the token, in the 24 hours before the read", captureHide: true }] : []),
             ...(note ? [{ label: note }] : []),
           ]}
         />

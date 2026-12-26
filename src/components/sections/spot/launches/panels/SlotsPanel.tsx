@@ -5,6 +5,7 @@ import { Figure, Figures } from "@/components/socle/Figure";
 import { Legend } from "@/components/socle/Legend";
 import { Panel } from "@/components/socle/Panel";
 import { TipFigure, TipLine, TipTitle } from "@/components/socle/RowTip";
+import { formatUtcDay } from "@/lib/formatters/dateFormatting";
 import { formatCount } from "@/lib/formatters/numberFormatting";
 import { cn } from "@/lib/utils";
 import type { SpotLaunchAuction, SpotLaunches, SpotSlot, SpotSlots } from "@/services/spot";
@@ -13,6 +14,7 @@ import { NoData } from "../../../perpetuals/shared/checkup/NoData";
 import { useBlockPanel } from "../../../perpetuals/shared/useBlockPanel";
 import { slotHours } from "../../shared/auction";
 import { hypeAmount } from "../../shared/labels";
+import { FillHeight } from "../../shared/FillHeight";
 import { blockNote } from "../../shared/reasons";
 import { saleName } from "../cells";
 import { endedSlots, stampText } from "../model";
@@ -22,6 +24,8 @@ import { SlotsChart } from "./SlotsChart";
 const pick = (answer: SpotLaunches) => answer.slots;
 const EXPECTED = ["hyperliquid", "liquidterminal"] as const;
 const HEIGHT = 260;
+/** The chart of a Capture image, under its claim and figures. */
+const CHART_IMAGE = 190;
 
 /** The key of one line of the chart. */
 function Stroke({ label, className, dashed = false, dot = false }: { label: string; className: string; dashed?: boolean; dot?: boolean }) {
@@ -103,14 +107,14 @@ export const SlotsPanel = memo(function SlotsPanel({ read }: { read: SpotLaunche
         data &&
         counted && (
           <Figures>
-            <Figure label="Sold" value={formatCount(counted.sold)} sub={`of the last ${formatCount(counted.ended)} slots that ended`} />
+            <Figure label="Sold" value={formatCount(counted.sold)} sub={`of the last ${formatCount(counted.ended)} that ended`} />
             <Figure
               label="Slots with no sale in a row"
               size="sm"
               value={formatCount(data.slotsWithoutSale)}
-              sub={open?.sale ? "the open one is sold" : lastSale ? `since ${stampText(lastSale.at)}, the open one included` : "the open one included"}
+              sub={open?.sale ? "the open one is sold" : lastSale ? `since ${formatUtcDay(lastSale.at)}, the open one included` : "the open one included"}
             />
-            <Figure label="Median wait, computed" size="sm" value={data.medianSoldAfterMs === null ? <NoData reason="No sale to time" /> : spanText(data.medianSoldAfterMs)} sub="into the slot, all HYPE sales" />
+            <Figure label="Median wait, computed" size="sm" value={data.medianSoldAfterMs === null ? <NoData reason="No sale to time" /> : spanText(data.medianSoldAfterMs)} sub="into the slot, HYPE sales" />
           </Figures>
         )
       }
@@ -126,7 +130,11 @@ export const SlotsPanel = memo(function SlotsPanel({ read }: { read: SpotLaunche
       reserveHeight={HEIGHT}
       {...state}
     >
-      {data && <SlotsChart rows={data.rows} next={next} floorHype={data.floorHype} now={now} label={label} tip={(index: number) => slotTip(data, next, index)} height={HEIGHT} />}
+      {data && (
+        <FillHeight min={HEIGHT} image={CHART_IMAGE}>
+          {(height) => <SlotsChart rows={data.rows} next={next} floorHype={data.floorHype} now={now} label={label} tip={(index: number) => slotTip(data, next, index)} height={height} />}
+        </FillHeight>
+      )}
     </Panel>
   );
 });

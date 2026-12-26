@@ -12,6 +12,7 @@ import { spanText } from "../../../hip4/settled/labels";
 import { NoData } from "../../../perpetuals/shared/checkup/NoData";
 import { useBlockPanel } from "../../../perpetuals/shared/useBlockPanel";
 import { dayText, hypeAmount } from "../../shared/labels";
+import { FillHeight } from "../../shared/FillHeight";
 import { blockNote, unreadText } from "../../shared/reasons";
 import { saleName } from "../cells";
 import { minuteText, paidText, spanDays, totalText, windowSales, windowStart } from "../model";
@@ -21,6 +22,8 @@ import { PaidChart } from "./PaidChart";
 const pick = (answer: SpotLaunches) => answer.paid;
 const EXPECTED = ["liquidterminal"] as const;
 const HEIGHT = 260;
+/** The chart of a Capture image, under its claim and figures. */
+const CHART_IMAGE = 190;
 const DAY_MS = 86_400_000;
 
 type Window = "30d" | "90d" | "all";
@@ -133,15 +136,19 @@ export const PaidPanel = memo(function PaidPanel({ read }: { read: SpotLaunchesR
             No sale in this window
           </p>
         ) : (
-          <PaidChart
-            sales={points}
-            from={from}
-            to={to}
-            floor={currency === "HYPE" ? data.floorHype : null}
-            label={`The price paid by ${formatCount(points.length)} sales of the deploy auction in ${currency}`}
-            tip={tip}
-            height={HEIGHT}
-          />
+          <FillHeight min={HEIGHT} image={CHART_IMAGE}>
+            {(height) => (
+              <PaidChart
+                sales={points}
+                from={from}
+                to={to}
+                floor={currency === "HYPE" ? data.floorHype : null}
+                label={`The price paid by ${formatCount(points.length)} sales of the deploy auction in ${currency}`}
+                tip={tip}
+                height={height}
+              />
+            )}
+          </FillHeight>
         ))}
     </Panel>
   );
