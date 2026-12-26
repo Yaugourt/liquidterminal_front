@@ -80,6 +80,19 @@ export const HOLDER_COLUMNS: readonly FoldColumn<Holder>[] = [
   { id: "share", header: "Of max supply", width: "minmax(110px,auto)", numeric: true, cell: (row) => shareText(row.shareOfMax) || <NoData reason="Maximum supply not read" /> },
 ];
 
+/** The same columns with a bar of the balance, for the full width of the Screen. */
+export const holderBarColumns = (max: number): FoldColumn<Holder>[] => {
+  const [address, ...figures] = HOLDER_COLUMNS;
+  const bar: FoldColumn<Holder> = {
+    id: "bar",
+    header: "",
+    width: "minmax(0,1fr)",
+    desktopOnly: true,
+    cell: (row) => <span aria-hidden className="block h-1.5 w-full min-w-[80px]">{row.hype / max >= 0.015 && <i style={{ width: `${((row.hype / max) * 100).toFixed(1)}%` }} className={cn("block h-full rounded-[1px]", INK.blue.bg)} />}</span>,
+  };
+  return [{ ...address, width: "auto" }, bar, ...figures];
+};
+
 /** The supply against what the listed addresses hold: the gap is shown and not explained. */
 export interface GapRow {
   label: string;
