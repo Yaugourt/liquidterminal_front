@@ -38,7 +38,9 @@ export function buildSpotTokensReport(data: SpotTokensAnswer): SpotTokensReportM
       subject: "Spot tokens at a glance",
       title: `Hyperliquid spot lists ${formatCount(glance.tokens.total)} tokens; ${formatCount(glance.tokens.withPair)} are in a pair and ${formatCount(glance.base.traded)} traded in 24 hours.`,
       text: [
-        glance.deployers ? `${unread > 0 ? "At least " : ""}${formatCount(glance.deployers.addresses)} addresses deployed them, ${formatCount(glance.deployers.oneToken)} of them one token each.` : "",
+        glance.deployers
+          ? `${unread > 0 ? "At least " : ""}${formatCount(glance.deployers.addresses)} addresses deployed ${formatCount(glance.deployers.tokens)} of them; ${formatCount(glance.deployers.oneToken)} of those addresses deployed one token.`
+          : "",
         glance.bridged ? `${unread > 0 ? "At least " : ""}${formatCount(glance.bridged.tokens)} are bridged assets.` : "",
       ]
         .filter(Boolean)
@@ -112,7 +114,7 @@ export function buildSpotTokensReport(data: SpotTokensAnswer): SpotTokensReportM
       "The volume of a token is that of all the pairs it is the base of, in dollars, over 24 hours. The price is the mid price of its USDC pair. The market cap is the circulating supply times that price.",
       ...(basis
         ? [
-            `A market cap is given only when a list of the holders was read and none of these holds: the token has no supply limit, is bridged, is under ${formatCount(basis.rules.newTokenDays)} days old, has no price against USDC, has a system reserve counted in its supply, or one holder has more than ${shareText(basis.rules.oneHolderShare)} of the balances held. Holder lists are read from $${formatCount(basis.rules.holderListMinVolumeUsd)} of 24 hour volume.`,
+            `A market cap is given only when a list of the holders was read and none of these holds: the token has no supply limit, is bridged, is under ${formatCount(basis.rules.newTokenDays)} days old, has no price against USDC, has a system reserve counted in its supply, or one holder has more than ${formatCount(basis.rules.oneHolderShare * 100)}% of the balances held. Holder lists are read from $${formatCount(basis.rules.holderListMinVolumeUsd)} of 24 hour volume.`,
           ]
         : []),
       "A token deployed by the deployer of a known bridge is a bridged asset. A figure that is not read is shown as a dash with its reason, never as 0.",

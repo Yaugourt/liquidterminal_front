@@ -3,7 +3,7 @@ import type { SpotTokensAnswer, SpotTokensRow } from "@/services/spot";
 import { spanText } from "../../hip4/settled/labels";
 import { NoData } from "../../perpetuals/shared/checkup/NoData";
 import { AddressLink, Missing } from "../shared/cells";
-import { amountText, LIST_NOT_AVAILABLE, shareText } from "../shared/labels";
+import { amountText, BASIS_LABEL, LIST_NOT_AVAILABLE, shareText } from "../shared/labels";
 import { WRAPS } from "./cells";
 import { bridgedRows } from "./model";
 
@@ -41,7 +41,7 @@ export function largestHolderValue({ token }: BridgedRow, floor: number | null) 
     );
   }
   const over = floor !== null && (token.volume24h ?? 0) >= floor;
-  return <span className={cn(WRAPS, "text-text-tertiary")}>{over ? LIST_NOT_AVAILABLE : "Holders not read"}</span>;
+  return <span className={cn(WRAPS, "text-text-tertiary")}>{over ? LIST_NOT_AVAILABLE : BASIS_LABEL.holders_unread}</span>;
 }
 
 export const holderShareValue = ({ token }: BridgedRow) => (token.holderShare === null ? <NoData reason={NO_LIST} /> : shareText(token.holderShare));

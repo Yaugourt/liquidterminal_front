@@ -87,6 +87,8 @@ export const TokensPanel = memo(function TokensPanel({ read, list }: { read: Spo
   const more = Math.min(page, listed.length - shown.length);
   const note = block ? blockNote(block) : null;
   const first = listed[0];
+  // A note speaks only of what is drawn: a phone card has no supply, a narrow table may fold it.
+  const drawn = (id: string) => (phone ? id !== "supply" : table.some((column) => column.id === id));
   const claim = first ? `${first.name} leads ${formatCount(listed.length)} of ${formatCount(all.length)} spot tokens, sorted by ${TOKEN_SORTS[order.by].label.toLowerCase()}.` : undefined;
 
   return (
@@ -99,9 +101,9 @@ export const TokensPanel = memo(function TokensPanel({ read, list }: { read: Spo
         <Legend
           className="!whitespace-normal"
           items={[
-            { label: "Price: the mid of the USDC pair; grey without a trade in 24h" },
+            ...(drawn("price") ? [{ label: "Price: the mid of the USDC pair; grey without a trade in 24h" }] : []),
             { label: "Market cap: circulating supply x price" },
-            { label: "A bridged token's supply, in grey, is that of the asset it mirrors" },
+            ...(drawn("supply") ? [{ label: "A bridged token's supply, in grey, is that of the asset it mirrors" }] : []),
             ...(floor !== null ? [{ label: `Holder lists are read from ${formatUsdAxis(floor)} of 24h volume` }] : []),
             ...(note ? [{ label: note }] : []),
           ]}
