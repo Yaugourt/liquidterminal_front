@@ -49,7 +49,12 @@ export interface CandleFacts {
   low: SpotCandle;
   volume: number;
   last: number;
+  /** The start of the first period with a trade. */
+  firstAt: number;
 }
+
+/** Whether a pair's first trade falls more than a day into its window: the figures then cover less than the window's name says. */
+export const startsLate = (firstAt: number, windowMs: number, to: number): boolean => firstAt - (to - windowMs) > DAY_MS;
 
 export function candleFacts(rows: readonly SpotCandle[]): CandleFacts | null {
   const traded = rows.filter((candle) => candle.n > 0);
@@ -64,7 +69,7 @@ export function candleFacts(rows: readonly SpotCandle[]): CandleFacts | null {
   }
   const first = traded[0].o;
   const last = traded[traded.length - 1].c;
-  return { change: first > 0 ? last / first - 1 : null, high, low, volume, last };
+  return { change: first > 0 ? last / first - 1 : null, high, low, volume, last, firstAt: traded[0].t };
 }
 
 /** A holder's part of the balances held. One that is not the whole is never written `100.0%`. */

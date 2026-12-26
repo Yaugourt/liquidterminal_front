@@ -3,8 +3,8 @@
 import type { ReactNode } from "react";
 import { PageSection } from "@/components/common";
 import { ReportChapter, ReportSheet } from "@/components/socle/ReportSheet";
-import { formatReadTime } from "@/lib/formatters/dateFormatting";
-import { formatCount, formatUsdFigure } from "@/lib/formatters/numberFormatting";
+import { formatReadTime, formatUtcDay } from "@/lib/formatters/dateFormatting";
+import { formatCount, formatUsdFigure, truncateAddress } from "@/lib/formatters/numberFormatting";
 import type { TokenHolderRow } from "@/services/market/spot/types";
 import { useSpotCandles, useSpotHolders, type Block, type SpotTokenPage, type SpotTokenPair } from "@/services/spot";
 import { track, type FitColumn } from "../../../hip3/shared/fitColumns";
@@ -19,7 +19,7 @@ import { noted, ReportMethod, sourceText } from "../../shared/report-parts";
 import { FitTable, LinesTable, type Line } from "../../shared/report-tables";
 import { TokenLink } from "../../shared/TokenLink";
 import { CandleChart } from "../CandleChart";
-import { HOLDERS_SHOWN, holderShare, roleOf, shownPair } from "../model";
+import { candleFacts, HOLDERS_SHOWN, holderShare, roleOf, shownPair, startsLate } from "../model";
 import { originFacts } from "../origin";
 import { gapReason, gapText, perpStatus } from "../perp";
 import { isSystemAddress } from "../panels/HoldersPanel";
@@ -63,6 +63,16 @@ const holderColumns = (total: number, system: (address: string) => boolean): Rea
   { id: "balance", header: "Balance", width: track(72), need: 72, fold: 1, numeric: true, cell: (row) => amountText(row.amount) },
 ];
 
+/** The token id in full; on a phone its ends only, so the labels beside it keep their column. */
+const TokenId = ({ id }: { id: string }) => (
+  <>
+    <span className="max-[760px]:hidden">{id}</span>
+    <span className="min-[761px]:hidden" title={id}>
+      {truncateAddress(id)}
+    </span>
+  </>
+);
+
 interface ReportBodyProps {
   page: SpotTokenPage;
   index: number;
@@ -98,8 +108,10 @@ function ReportBody({ page, index, shown }: ReportBodyProps) {
   let figureOne: ReactNode;
   if (pair && candles.answer && candleBlock && candleRows.some((candle) => candle.n > 0)) {
     const n = sources.cite("candles", sourceText(`the daily candles of ${pair.name}`, candleBlock));
+    const first = candleFacts(candleRows);
+    const firstDay = first && candleBlock.readAt !== null && startsLate(first.firstAt, candles.answer.windowMs, candleBlock.readAt) ? ` The first trade of the window is on ${formatUtcDay(first.firstAt)}.` : "";
     figureOne = (
-      <ReportFigure label="Figure 1" caption={`${pair.name}, one candle a day over ${formatCount(Math.round(candles.answer.windowMs / 86_400_000))} days`} note={noted(`Prices in ${pair.quote.name}, volume in ${name}.`, candleBlock, [n])}>
+      <ReportFigure label="Figure 1" caption={`${pair.name}, one candle a day over ${formatCount(Math.round(candles.answer.windowMs / 86_400_000))} days`} note={noted(`Prices in ${pair.quote.name}, volume in ${name}.${firstDay}`, candleBlock, [n])}>
         <div className="flex h-[260px] flex-col">
           <CandleChart rows={candleRows} interval="1d" windowMs={candles.answer.windowMs} to={candleBlock.readAt ?? candleRows[candleRows.length - 1].t} unit={name} label={`Daily candles of ${pair.name}`} />
         </div>
@@ -115,7 +127,7 @@ function ReportBody({ page, index, shown }: ReportBodyProps) {
         const amount = (value: number | null) => (value === null ? <NoData reason="The details of this token are not read" /> : amountText(value));
         const lines: Line[] = [
           { id: "index", label: "Token number", value: `#${index}` },
-          ...(head ? [{ id: "tokenId", label: "Token id", value: <span className="break-all">{head.tokenId}</span> }] : []),
+          ...(head ? [{ id: "tokenId", label: "Token id", value: <TokenId id={head.tokenId} /> }] : []),
           ...(head?.fullName ? [{ id: "full", label: "Full name", value: head.fullName }] : []),
           ...(head && role === "base"
             ? [

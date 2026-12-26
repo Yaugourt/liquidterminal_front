@@ -8,6 +8,13 @@ type Perp = NonNullable<SpotTokenPerp["perp"]>;
 
 export const gapText = (gap: number): string => formatPct(gap, { decimals: 2, signed: true });
 
+/** The difference in a sentence: `0.08% under the HYPE perpetual`, and `level with` it when it rounds to nothing. */
+export function gapPhrase(gap: number, coin: string): string {
+  const size = formatPct(Math.abs(gap), { decimals: 2 });
+  if (size === formatPct(0, { decimals: 2 })) return `level with the ${coin} perpetual`;
+  return `${size} ${gap > 0 ? "over" : "under"} the ${coin} perpetual`;
+}
+
 /** Why no difference is given. Past the limit it never says the two are the same asset. */
 export function gapReason(perp: Perp, maxGap: number): { short: string; long: string } {
   const limit = formatPct(maxGap, { decimals: 0 });

@@ -14,7 +14,7 @@ import { StatusLine } from "../../../perpetuals/shared/checkup/StatusLine";
 import { moveClass, moveText, priceText, amountText } from "../../shared/labels";
 import { blockNote } from "../../shared/reasons";
 import { CandleChart, CHART_MIN_HEIGHT } from "../CandleChart";
-import { candleFacts } from "../model";
+import { candleFacts, startsLate } from "../model";
 import { useOnScreen } from "../useOnScreen";
 
 const OPTIONS: ReadonlyArray<{ value: SpotCandleInterval; label: string }> = [
@@ -38,6 +38,9 @@ export function PricePanel({ index, pair }: { index: number; pair: SpotTokenPair
   const facts = candleFacts(rows);
   const days = read.answer ? Math.round(read.answer.windowMs / DAY_MS) : null;
   const window = days === null ? null : `${formatCount(days)} days`;
+  // A pair younger than the window, or without a trade at its start, is dated from its first trade.
+  const late = facts !== null && read.answer !== null && block?.readAt != null && startsLate(facts.firstAt, read.answer.windowMs, block.readAt);
+  const since = late ? `since ${formatUtcDay(facts.firstAt)}` : null;
   const unit = pair.base.name;
 
   let state: PanelState;
@@ -57,7 +60,7 @@ export function PricePanel({ index, pair }: { index: number; pair: SpotTokenPair
   }
 
   const when = (at: number) => (interval === "1h" ? formatReadTime(at, "stamp") : formatUtcDay(at));
-  const claim = facts && facts.change !== null && window ? `${pair.name} ${facts.change >= 0 ? "rose" : "fell"} ${moveText(Math.abs(facts.change))} over ${window}.` : undefined;
+  const claim = facts && facts.change !== null && window ? `${pair.name} ${facts.change >= 0 ? "rose" : "fell"} ${moveText(Math.abs(facts.change))} ${since ?? `over ${window}`}.` : undefined;
   const note = block ? blockNote(block) : null;
 
   return (
@@ -73,7 +76,7 @@ export function PricePanel({ index, pair }: { index: number; pair: SpotTokenPair
           facts && (
             <Figures>
               <Figure
-                label={window ? `Change, ${window}` : "Change"}
+                label={since ? `Change ${since}` : window ? `Change, ${window}` : "Change"}
                 value={facts.change === null ? "–" : <span className={moveClass(facts.change)}>{moveText(facts.change)}</span>}
                 sub="first open to last close"
               />

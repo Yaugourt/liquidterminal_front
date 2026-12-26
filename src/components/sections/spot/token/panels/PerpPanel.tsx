@@ -12,7 +12,7 @@ import { useBlockPanel } from "../../../perpetuals/shared/useBlockPanel";
 import { priceText } from "../../shared/labels";
 import { blockNote } from "../../shared/reasons";
 import { FactList, type Fact } from "../FactList";
-import { gapReason, gapText, perpStatus, spotPairName } from "../perp";
+import { gapPhrase, gapReason, gapText, perpStatus, spotPairName } from "../perp";
 
 const pick = (page: SpotTokenPage) => page.perp;
 const EXPECTED = ["hyperliquid"] as const;
@@ -46,7 +46,7 @@ export function PerpPanel({ read }: { read: ReadState<SpotTokenPage> }) {
     <Panel
       id="spot-token-perp"
       title="Spot and perpetual"
-      capture={{ filename: "spot-token-perpetual", claim: perp?.gap != null ? `Spot ${spotName ?? ""} is ${gapText(perp.gap)} from the ${perp.coin} perpetual.` : undefined }}
+      capture={{ filename: "spot-token-perpetual", claim: perp?.gap != null ? `Spot ${spotName ?? ""} is ${gapPhrase(perp.gap, perp.coin)}.` : undefined }}
       figures={
         perp && (
           <Figures>

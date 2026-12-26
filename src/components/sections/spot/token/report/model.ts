@@ -4,7 +4,7 @@ import type { ChapterText } from "../../../perpetuals/shared/report-parts";
 import { amountText, capReason, dayText, isUsdc, moveText, priceText, shareText, volumeText } from "../../shared/labels";
 import { holderShare, roleOf } from "../model";
 import { originAge } from "../origin";
-import { gapReason, gapText, perpStatus } from "../perp";
+import { gapPhrase, gapReason, perpStatus } from "../perp";
 
 /** The words of the Report of one token, from the answers the screen reads. Every figure is one a panel shows. */
 
@@ -100,7 +100,7 @@ export function buildSpotTokenReport(page: SpotTokenPage, pair: SpotTokenPair | 
     chapters.push({
       id: "perp",
       subject: "Spot and perpetual",
-      title: perp.gap === null ? `No difference is given between spot ${name} and the ${perp.coin} perpetual` : `Spot ${name} is ${gapText(perp.gap)} from the ${perp.coin} perpetual`,
+      title: perp.gap === null ? `No difference is given between spot ${name} and the ${perp.coin} perpetual` : `Spot ${name} is ${gapPhrase(perp.gap, perp.coin)}`,
       text: `The perpetual is matched ${perp.match === "unit" ? "as the asset this Unit token mirrors" : "by its name"}. ${perpStatus(perp)}.${reason ? ` ${reason.long}.` : " The difference is that of the two mid prices."}`,
     });
   }
