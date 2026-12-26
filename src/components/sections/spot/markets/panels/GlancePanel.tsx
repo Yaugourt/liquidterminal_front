@@ -3,12 +3,11 @@
 import { Legend } from "@/components/socle/Legend";
 import { Panel } from "@/components/socle/Panel";
 import { Ribbon, RibbonCell } from "@/components/socle/Ribbon";
-import { formatUtcClock } from "@/lib/formatters/dateFormatting";
 import { formatCount, formatUsdAxis, formatUsdFigure } from "@/lib/formatters/numberFormatting";
 import type { Block, SpotMarkets, SpotMarketsBooks, SpotMarketsGlance } from "@/services/spot";
 import { NoData } from "../../../perpetuals/shared/checkup/NoData";
 import { useBlockPanel } from "../../../perpetuals/shared/useBlockPanel";
-import { pairText, shareText } from "../../shared/labels";
+import { pairText, readSpanText, shareText } from "../../shared/labels";
 import { splitOf } from "../../shared/marks";
 import { blockNote, unreadText } from "../../shared/reasons";
 import type { SpotMarketsRead } from "../read";
@@ -97,11 +96,12 @@ export function GlancePanel({ read }: { read: SpotMarketsRead }) {
 
   const claim = glance ? `Hyperliquid spot lists ${formatCount(glance.pairs.total)} pairs; ${formatCount(glance.pairs.traded)} traded ${formatUsdFigure(glance.volume24h)} in 24 hours.` : undefined;
   const from = books?.summary.readFrom ?? null;
+  const to = books?.summary.readTo ?? null;
   const note = data ? (data.books.data ? blockNote(data.books) : unreadText("The order books", data.books.reasons)) : null;
   const legend = [
     ...(glance ? [{ label: "Volumes and shares are of the last 24 hours" }] : []),
     ...(books ? [{ label: "Last cell: a share of the volume of the books read" }] : []),
-    ...(from !== null ? [{ label: `Books read from ${formatUtcClock(from)} UTC`, captureHide: true }] : []),
+    ...(from !== null && to !== null ? [{ label: `Books read ${readSpanText(from, to)}`, captureHide: true }] : []),
     ...(data && !glance ? [{ label: "The pair and volume figures are not read" }] : []),
     ...(note ? [{ label: note }] : []),
   ];
