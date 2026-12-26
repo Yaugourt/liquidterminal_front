@@ -38,7 +38,7 @@ export function DistributionGlancePanel({ read }: { read: DistributionRead }) {
         <RibbonCell
           label="Median listed account"
           value={usdText(g.median)}
-          lines={[{ label: "Mean", value: usdText(g.mean) }, ...(ratio !== null ? [{ label: "Mean / median", value: `${countText(Math.round(ratio))}x` }] : [])]}
+          lines={[{ label: "Mean", value: usdText(g.mean) }, ...(ratio !== null ? [{ label: "Ratio", value: `${countText(Math.round(ratio))}x` }] : [])]}
         />
         <RibbonCell label="Listed accounts at $0" value={countText(g.atZero)} lines={[{ label: "Of listed", value: pctText(g.listed > 0 ? g.atZero / g.listed : null) }]} />
         <RibbonCell
