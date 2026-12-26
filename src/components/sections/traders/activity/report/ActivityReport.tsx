@@ -1,13 +1,13 @@
 "use client";
 
 import type { DataTableColumn } from "@/components/socle/DataTable";
-import { RankBar } from "@/components/socle/RankBar";
 import { ReportChapter, ReportSheet, type ReportFinding } from "@/components/socle/ReportSheet";
 import { formatUtcDay } from "@/lib/formatters/dateFormatting";
 import type { TradersActivity } from "@/services/traders";
 import { ReportFigure, ReportTable } from "../../../perpetuals/shared/report-parts";
 import { changePercentText, countText, pctText, stampText } from "../../shared/labels";
-import { WEEKDAYS } from "../model";
+import { dayCounts, WEEKDAYS, weekdayHabits } from "../model";
+import { WeekdayDots } from "../panels/WeekdayDots";
 
 interface CountRow {
   id: string;
@@ -24,7 +24,7 @@ const COUNT_COLUMNS: DataTableColumn<CountRow>[] = [
 export function ActivityReport({ data, readAt }: { data: TradersActivity; readAt: number }) {
   const g = data.glance.data;
   const s = data.series.data;
-  const w = data.weekday.data;
+  const days = s ? dayCounts(s) : [];
   const notRead = (what: string) => <p className="text-text-secondary">{`${what} could not be read for this Report.`}</p>;
   const counts: CountRow[] = g
     ? [
@@ -34,7 +34,7 @@ export function ActivityReport({ data, readAt }: { data: TradersActivity; readAt
         ...(g.tradedAll ? [{ id: "all", label: "Since the source starts", count: g.tradedAll.count }] : []),
       ]
     : [];
-  const sorted = w ? [...w.days].sort((a, b) => b.mean - a.mean) : [];
+  const sorted = weekdayHabits(days).sort((a, b) => b.median - a.median);
   const findings: ReportFinding[] = [
     ...(g?.traded24h ? [{ id: "traded", text: `${countText(g.traded24h.count)} addresses traded in the last 24 hours.` }] : []),
     ...(s?.change ? [{ id: "change", text: `The hourly 24 hour count moved ${changePercentText(s.change.pct)} from ${stampText(s.change.from.time)} to ${stampText(s.change.to.time)}.` }] : []),
@@ -88,24 +88,17 @@ export function ActivityReport({ data, readAt }: { data: TradersActivity; readAt
         subject="Hourly samples"
         title="By weekday"
         figure={
-          w &&
-          w.days.length > 1 && (
-            <ReportFigure label="Figure 1" caption="Mean of the 24 hour count, by weekday" note="Mean over the complete UTC days kept; the label of each row gives how many.">
-              <RankBar
-                caption="Mean of the 24 hour count per weekday, complete UTC days"
-                head={["Weekday", "", "Mean, 24h count"]}
-                rows={[...w.days]
-                  .sort((a, b) => a.weekday - b.weekday)
-                  .map((day) => ({ id: String(day.weekday), label: `${WEEKDAYS[day.weekday]}, ${day.days} days`, segments: [{ value: day.mean, tone: "native" as const }], value: countText(Math.round(day.mean)) }))}
-              />
+          sorted.length > 1 && (
+            <ReportFigure label="Figure 1" caption="Addresses that traded in each UTC day, by weekday" note="One dot a day; the tick is the weekday's median and blue the last seven days counted. The scale is fitted, not from zero.">
+              <WeekdayDots days={days} />
             </ReportFigure>
           )
         }
       >
-        {w && sorted.length > 0 ? (
-          <p>{`Over ${countText(w.daysComplete)} complete UTC days, the mean count is highest on ${WEEKDAYS[sorted[0].weekday]} (${countText(Math.round(sorted[0].mean))}) and lowest on ${WEEKDAYS[sorted[sorted.length - 1].weekday]} (${countText(Math.round(sorted[sorted.length - 1].mean))}).`}</p>
+        {sorted.length > 1 ? (
+          <p>{`Over ${countText(days.length)} UTC days, the median day is highest on ${WEEKDAYS[sorted[0].weekday]} (${countText(Math.round(sorted[0].median))}) and lowest on ${WEEKDAYS[sorted[sorted.length - 1].weekday]} (${countText(Math.round(sorted[sorted.length - 1].median))}). Each day is the count at its last hour, which covers that day alone.`}</p>
         ) : (
-          notRead("The weekday means")
+          notRead("The days")
         )}
       </ReportChapter>
     </ReportSheet>

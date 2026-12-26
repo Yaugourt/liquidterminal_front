@@ -20,7 +20,7 @@ export const ACTIVITY_FAQ: readonly FaqEntry[] = [
   },
   {
     q: "How is the weekday view made?",
-    a: "For each complete UTC day kept (all 24 hours sampled), the mean of its hourly samples; then the mean per weekday, with the number of days behind it. It describes the samples kept and predicts nothing.",
+    a: "Each sample counts the 24 hours before it, so the last sample of a UTC day covers that day and no other: that is the dot. The tick is the median of the weekday, so one exceptional day does not move it. A day without its last sample is left out. It describes the samples kept and predicts nothing.",
   },
   {
     q: "Is the most active list every active address?",

@@ -5,9 +5,10 @@ import { ReportChapter, ReportSheet, type ReportFinding } from "@/components/soc
 import type { TradersExposure } from "@/services/traders";
 import { useIsPhone } from "../../../perpetuals/shared/checkup/PhoneFold";
 import { ReportFigure } from "../../../perpetuals/shared/report-parts";
-import { countText, pctText, usdText } from "../../shared/labels";
-import { DISTANCE_TEXT, LEVERAGE_TEXT } from "../model";
+import { countText, pctText, signedUsdText, usdText } from "../../shared/labels";
+import { bookResult, DISTANCE_TEXT, LEVERAGE_TEXT } from "../model";
 import { BucketTable } from "../panels/BucketTable";
+import { EntryDots, useEntryLanes } from "../panels/EntryDots";
 
 /** Markets drawn in the Report; the screen has them all. */
 const REPORT_MARKETS = 10;
@@ -24,6 +25,9 @@ export function ExposureReport({ data, readAt }: { data: TradersExposure; readAt
   const dist = data.distance.data;
   const markets = data.markets.data;
   const liq = data.liquidated.data;
+  const held = data.positions.data;
+  const drawing = useEntryLanes(markets, held);
+  const book = held && held.rows.length > 0 ? bookResult(held.rows) : null;
   const notRead = (what: string) => <p className="text-text-secondary">{`${what} could not be read for this Report.`}</p>;
   const positions = g ? g.longPositions + g.shortPositions : 0;
   const value = g ? g.longValue + g.shortValue : 0;
@@ -54,8 +58,33 @@ export function ExposureReport({ data, readAt }: { data: TradersExposure; readAt
         )}
       </ReportChapter>
       <ReportChapter
-        id="leverage"
+        id="entries"
         n={2}
+        subject="Open positions"
+        title="In profit since entry"
+        figure={
+          drawing &&
+          held &&
+          drawing.lanes.length > 0 && (
+            <ReportFigure
+              label="Figure 1"
+              caption={`Open positions by the price move since their entry, ${countText(drawing.markets)} largest markets`}
+              note={`One dot a position, its area the value; green is long, red is short; right of Entry the price moved in its favour, before leverage and funding. The tick is the average of the side.${drawing.past > 0 ? ` An open dot at the edge is a position past ${pctText(drawing.reach)} (${countText(drawing.past)} here).` : ""}`}
+            >
+              <EntryDots drawing={drawing} positions={held} />
+            </ReportFigure>
+          )
+        }
+      >
+        {book ? (
+          <p>{`${countText(book.winning)} of ${countText(book.read)} positions are in profit, ${pctText(book.winningShare)} of the value. Together they stand at ${signedUsdText(book.total)} unrealized${book.largest ? `; the largest single result is ${signedUsdText(book.largest.unrealizedPnl)}, on one ${book.largest.coin} ${book.largest.side}` : ""}.`}</p>
+        ) : (
+          notRead("The entries")
+        )}
+      </ReportChapter>
+      <ReportChapter
+        id="leverage"
+        n={3}
         subject="Open positions"
         title="Leverage and margin"
         figure={
@@ -77,7 +106,7 @@ export function ExposureReport({ data, readAt }: { data: TradersExposure; readAt
       </ReportChapter>
       <ReportChapter
         id="distance"
-        n={3}
+        n={4}
         subject="Open positions"
         title="Distance to liquidation"
         figure={
@@ -99,12 +128,12 @@ export function ExposureReport({ data, readAt }: { data: TradersExposure; readAt
       </ReportChapter>
       <ReportChapter
         id="markets"
-        n={4}
+        n={5}
         subject="Native markets"
         title="Exposure by market"
         figure={
           markets && (
-            <ReportFigure label="Figure 1" caption={`The ${countText(Math.min(REPORT_MARKETS, markets.rows.length))} largest markets, long and short value`} note="Green is long, red is short, on one scale.">
+            <ReportFigure label="Figure 2" caption={`The ${countText(Math.min(REPORT_MARKETS, markets.rows.length))} largest markets, long and short value`} note="Green is long, red is short, on one scale.">
               <RankBar
                 caption="Largest markets by value held"
                 head={["Market", "", "Value"]}
@@ -128,7 +157,7 @@ export function ExposureReport({ data, readAt }: { data: TradersExposure; readAt
           notRead("The markets")
         )}
       </ReportChapter>
-      <ReportChapter id="liquidated" n={5} subject="All wallets" title="Liquidated wallets">
+      <ReportChapter id="liquidated" n={6} subject="All wallets" title="Liquidated wallets">
         {liq ? (
           <p>{`${countText(liq.wallets)} wallets were liquidated in ${liq.hours} hours (${countText(liq.walletsRepeat)} more than once): ${countText(liq.events)} events, ${countText(liq.longs)} of longs and ${countText(liq.shorts)} of shorts, ${usdText(liq.notional)} in all, the largest ${usdText(liq.largest)}. Counted from our liquidation table, at its own read time.`}</p>
         ) : (

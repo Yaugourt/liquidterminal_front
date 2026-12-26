@@ -27,6 +27,10 @@ export const LEADERBOARD_FAQ: readonly FaqEntry[] = [
     a: "Listed accounts with no volume in the window. Their result comes from a position held or from funding, not from trading in the window, so they are never ranked with the others: the switch shows them apart.",
   },
   {
+    q: "Where does the split between perps and the rest come from?",
+    a: "From Hyperliquid's own portfolio history of each account, read by your browser for the first five accounts of the table. It gives the result of the whole account and the result of its perpetuals; the rest is the difference. An account can rank high with no gain on perpetuals at all, for example when the spot it holds went up. It is read after the ranking file, so its result can differ from the table's.",
+  },
+  {
     q: "Is the day window the last 24 hours?",
     a: "Hyperliquid's file does not say whether its day is the last 24 hours or the calendar day, and the page does not decide for it. The data source does not rank a day window at all.",
   },
