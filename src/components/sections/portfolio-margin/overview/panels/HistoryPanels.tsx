@@ -127,6 +127,7 @@ export function RatesPanel({ lent }: { lent: readonly PmReserveRow[] }) {
       <p className="mb-1 mt-4 text-[12px] leading-4 text-text-secondary">Rates per year</p>
       <MultiLineChart
         series={rates}
+        keepGutter
         marks={dayMarks(points)}
         height={170}
         formatValue={(value) => pctText(value).replace(".0%", "%")}

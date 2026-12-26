@@ -30,23 +30,28 @@ interface MultiLineChartProps {
   describe: (index: number) => string;
   label: string;
   height?: number;
+  /** Keeps the right gutter without a level to name, so the days line up with the chart above. */
+  keepGutter?: boolean;
 }
 
 const TOP = 12;
 const BOTTOM = 24;
 /** The gutter on the right where the reference lines are named, outside the plot so no line runs under a label. */
 const GUTTER = 72;
+/** The width of one character of the axis, and the gap between its values and the plot, in px. */
+const CHAR = 7.3;
+const AXIS_GAP = 8;
 /** The least room between two day labels of the time axis, in px. */
 const MARK_GAP = 64;
 
 /**
  * Several lines in time on one scale that starts at zero, drawn at the real pixel size of the box: grid lines with their
- * values, the reference levels dotted across the plot and named in a gutter on the right, the time axis from the marks
+ * values in a gutter on the left, the reference levels dotted across the plot and named in a gutter on the right, the time axis from the marks
  * given. A hole breaks a line, a lone value is a dot. The tip follows the pointer; the arrow keys, Home and End move a
  * cursor when the chart has the focus. Built here because the kit's `LineChart` draws a single series (to move into the
  * kit once a second page needs it).
  */
-export function MultiLineChart({ series, references = [], marks, formatValue, tip, describe, label, height = 240 }: MultiLineChartProps) {
+export function MultiLineChart({ series, references = [], marks, formatValue, tip, describe, label, height = 240, keepGutter = false }: MultiLineChartProps) {
   const [boxRef, width] = useMeasuredWidth<HTMLDivElement>();
   const [cursor, setCursor] = useState<number | null>(null);
   const [anchor, setAnchor] = useState<TipAnchor | null>(null);
@@ -61,13 +66,16 @@ export function MultiLineChart({ series, references = [], marks, formatValue, ti
   const rough = niceTicks(0, highest > 0 ? highest : 1, 4);
   const tickStep = rough.length > 1 ? rough[1] - rough[0] : highest || 1;
   const topTick = Math.max(tickStep, Math.ceil(highest / tickStep - 1e-9) * tickStep);
-  const high = topTick * 1.15;
-  const plotWidth = Math.max(0, width - (references.length > 0 ? GUTTER : 0));
+  const high = topTick * 1.05;
+  const ticks = niceTicks(low, high, 4);
+  // Every chart of the page keeps room for four characters at least, so two charts one above the other share their days.
+  const left = Math.ceil(Math.max(4, ...ticks.map((tick) => formatValue(tick).length)) * CHAR) + AXIS_GAP;
+  const plotWidth = Math.max(0, width - left - (references.length > 0 || keepGutter ? GUTTER : 0));
+  const right = left + plotWidth;
   const plot = height - TOP - BOTTOM;
   const step = count > 1 ? plotWidth / (count - 1) : 0;
-  const x = (index: number) => (count > 1 ? index * step : plotWidth / 2);
+  const x = (index: number) => left + (count > 1 ? index * step : plotWidth / 2);
   const y = (value: number) => TOP + plot * (1 - (value - low) / (high - low));
-  const ticks = niceTicks(low, high, 4).filter((tick) => y(tick) - TOP > 14 && y(tick) < height - BOTTOM - 2);
 
   // A mark closer than this to the one before is dropped, so the day labels never run into each other on a narrow box.
   const shownMarks: Array<{ index: number; label: string }> = [];
@@ -104,7 +112,7 @@ export function MultiLineChart({ series, references = [], marks, formatValue, ti
     if (index === null) return setAnchor(null);
     setAnchor({ key: String(index), x: rect.left + x(index), y: clientY ?? rect.top + TOP - 8 });
   };
-  const slotAt = (clientX: number, rect: DOMRect) => (count > 1 && step > 0 ? Math.min(count - 1, Math.max(0, Math.round((clientX - rect.left) / step))) : 0);
+  const slotAt = (clientX: number, rect: DOMRect) => (count > 1 && step > 0 ? Math.min(count - 1, Math.max(0, Math.round((clientX - rect.left - left) / step))) : 0);
   const onPointer = (event: PointerEvent<HTMLDivElement>) => {
     const rect = event.currentTarget.getBoundingClientRect();
     const index = slotAt(event.clientX, rect);
@@ -138,12 +146,12 @@ export function MultiLineChart({ series, references = [], marks, formatValue, ti
       {width > 0 && (
         <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} aria-hidden className="block overflow-visible">
           {ticks.map((tick) => (
-            <line key={tick} x1={0} x2={plotWidth} y1={y(tick)} y2={y(tick)} className="stroke-border-subtle" strokeWidth={1} />
+            <line key={tick} x1={left} x2={right} y1={y(tick)} y2={y(tick)} className="stroke-border-subtle" strokeWidth={1} />
           ))}
           {placed.map((reference) => (
             <g key={reference.label}>
-              <line x1={0} x2={plotWidth} y1={y(reference.value)} y2={y(reference.value)} className="stroke-text-secondary" strokeWidth={1} strokeDasharray="2 3" />
-              <text x={plotWidth + 8} y={reference.at + 4} className="mono fill-text-secondary text-[12px]">
+              <line x1={left} x2={right} y1={y(reference.value)} y2={y(reference.value)} className="stroke-text-secondary" strokeWidth={1} strokeDasharray="2 3" />
+              <text x={right + 8} y={reference.at + 4} className="mono fill-text-secondary text-[12px]">
                 {reference.label}
               </text>
             </g>
@@ -159,7 +167,7 @@ export function MultiLineChart({ series, references = [], marks, formatValue, ti
             </g>
           ))}
           {ticks.map((tick) => (
-            <text key={`t${tick}`} x={0} y={y(tick) - 6} className="mono fill-text-secondary text-[12px] [paint-order:stroke] [stroke-linejoin:round] [stroke-width:5px] stroke-surface">
+            <text key={`t${tick}`} x={left - AXIS_GAP} y={y(tick) + 4} textAnchor="end" className="mono fill-text-secondary text-[12px]">
               {formatValue(tick)}
             </text>
           ))}
@@ -167,7 +175,7 @@ export function MultiLineChart({ series, references = [], marks, formatValue, ti
           {shownMarks.map((mark) => (
             <g key={mark.index}>
               <line x1={x(mark.index)} x2={x(mark.index)} y1={height - BOTTOM} y2={height - BOTTOM + 4} className="stroke-border-strong" strokeWidth={1} />
-              <text x={Math.min(Math.max(x(mark.index), 22), plotWidth - 22)} y={height - 6} textAnchor="middle" className="mono fill-text-secondary text-[12px]">
+              <text x={Math.min(Math.max(x(mark.index), left + 22), right - 22)} y={height - 6} textAnchor="middle" className="mono fill-text-secondary text-[12px]">
                 {mark.label}
               </text>
             </g>
