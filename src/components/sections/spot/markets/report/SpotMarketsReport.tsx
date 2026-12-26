@@ -8,6 +8,7 @@ import { formatUtcDay } from "@/lib/formatters/dateFormatting";
 import { formatCount, formatUsdAxis } from "@/lib/formatters/numberFormatting";
 import type { Block, SpotBookRow, SpotBracketRow, SpotMarkets, SpotMarketsBooks, SpotMarketsDayPoint, SpotPairRow } from "@/services/spot";
 import { NoData } from "../../../perpetuals/shared/checkup/NoData";
+import { useIsPhone } from "../../../perpetuals/shared/checkup/PhoneFold";
 import { createSourceList, ReportFigure, ReportWaiting } from "../../../perpetuals/shared/report-parts";
 import { track, type FitColumn } from "../../../hip3/shared/fitColumns";
 import { costCell, depthCell, spreadCell } from "../../shared/book-cells";
@@ -66,6 +67,7 @@ const QUOTE_COLUMNS: ReadonlyArray<FitColumn<QuoteTotal>> = [
  * method and the numbered sources with their read times. A block that was not read leaves its chapter unwritten.
  */
 export function SpotMarketsReport({ data, onRetry }: { data: SpotMarkets; onRetry: () => void }) {
+  const phone = useIsPhone();
   const model = useMemo(() => buildSpotMarketsReport(data), [data]);
   const readAt = oldestReadAt(data);
   if (model.chapters.length === 0 || readAt === null) return <ReportWaiting failed={false} onRetry={onRetry} loadingText="Nothing to report yet" />;
@@ -145,12 +147,14 @@ export function SpotMarketsReport({ data, onRetry }: { data: SpotMarkets; onRetr
         const b = data.books.data;
         if (!b) return null;
         const { readFrom, readTo } = b.summary;
+        // The depth is folded on a phone: its note goes with it.
+        const least = phone ? "" : ` Depth marked min: the ${formatCount(b.rules.levels)} levels read stop inside the band.`;
         const when = readFrom !== null && readTo !== null ? `Books read ${readSpanText(readFrom, readTo)}. ` : "";
         return {
           label: label(),
           caption: `Spread, depth and cost of the ${formatCount(b.rows.length)} largest pairs`,
           note: noted(
-            `${when}Cost: the worse of a buy and a sell of $${formatCount(b.rules.orderUsd)}. Depth marked min: the ${formatCount(b.rules.levels)} levels read stop inside the band.`,
+            `${when}Cost: the worse of a buy and a sell of $${formatCount(b.rules.orderUsd)}.${least}`,
             data.books,
             [cite("books", "the order books of the largest spot pairs")]
           ),
