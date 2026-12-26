@@ -61,6 +61,12 @@ export function depositorColumns({ of, readAt }: { of: string; readAt: number })
   ];
 }
 
+/** The same columns with a bar of the value, for the full width of the Screen. */
+export function depositorBarColumns({ max, ...rest }: { of: string; readAt: number; max: number }): FoldColumn<Depositor>[] {
+  const [depositor, ...figures] = depositorColumns(rest);
+  return [{ ...depositor, width: "auto" }, { id: "bar", header: "", width: "minmax(0,1fr)", desktopOnly: true, cell: (row) => <RowBar value={row.valueUsd} max={max} className="min-w-[48px]" /> }, ...figures];
+}
+
 type Withdrawer = LedgerWindow["withdrawers"]["top"][number];
 /** @param bars Room for a bar column (the wide panel of a vault); without it the count of withdrawals takes the place. */
 export function withdrawerColumns({ max, bars }: { max: number; bars: boolean }): FoldColumn<Withdrawer>[] {

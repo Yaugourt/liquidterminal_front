@@ -19,6 +19,7 @@ How to use it: every pull request whose change is visible to a user adds one lin
 
 ### Added
 
+- Vaults: the depositors show a bar of their value.
 - Vaults, four new pages (still a preview, not linked from the menu): Overview at `/vaults/overview`, HLP at `/vaults/hlp`, User vaults at `/vaults/user-vaults` and the page of one vault at `/vaults/vault?address=<address>`. They give value, net flow, gain and return as separate figures with their window, the positions, the depositors listed, the withdrawals, and every open user vault in one table you can search, sort and filter. Each page also reads as a Report. The current vaults pages do not change.
 - Perpetuals, the page of one market at `/perpetuals/<market>` (still a preview, not linked from the tabs yet): price, funding and open interest hour by hour, what it costs to trade it, its liquidations, the large trades and TWAP orders, the top traders of a native market and the changes seen on it, with a switch to another market and the same page as a Report.
 - HIP-3, Overview tab at `/hip3` (still a preview, not linked from the menu): how much of Hyperliquid's perpetual volume and open interest the HIP-3 DEXs carry, the daily volume and open interest by DEX over 7, 30 or 90 days, the active DEXs, the gap between mark and oracle price, the deploy auction and its price at the time of the read, the halted DEXs and the latest registered markets, as a Screen and as a Report. A figure the service could not read shows an en dash with its reason, never 0.
