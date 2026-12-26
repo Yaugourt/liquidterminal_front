@@ -48,7 +48,7 @@ export function ActivityPanel({ read }: { read: BuilderCodesRead }) {
           value={usdText(a.builderFees)}
           lines={[
             { label: "Change", value: change(a.builderFeesChange) },
-            { label: "Previous 24h", value: a.builderFeesPrevious === null ? <NoData reason={reasonText(a.builderFeesChange.reason)} /> : usdText(a.builderFeesPrevious) },
+            { label: "Prior 24h", value: a.builderFeesPrevious === null ? <NoData reason={reasonText(a.builderFeesChange.reason)} /> : usdText(a.builderFeesPrevious) },
           ]}
         />
         <RibbonCell label="Volume, buyer side" value={usdText(a.volume)} lines={[{ label: "Change", value: change(a.volumeChange) }]} />
@@ -56,7 +56,7 @@ export function ActivityPanel({ read }: { read: BuilderCodesRead }) {
         <RibbonCell
           label="Share of Hyperliquid volume"
           value={a.shareOfHyperliquidVolume.value === null ? <NoData reason={reasonText(a.shareOfHyperliquidVolume.reason)} /> : pctText(a.shareOfHyperliquidVolume.value)}
-          lines={a.shareOfHyperliquidVolume.value === null ? [{ label: "Perimeter", value: <span className="text-text-secondary">unconfirmed</span> }] : []}
+          lines={a.shareOfHyperliquidVolume.value === null ? [{ label: "Base", value: <span className="text-text-secondary">unverified</span> }] : []}
         />
         <RibbonCell label="Active builders" value={a.activeBuilders === null ? <NoData reason="The data source did not give this count" /> : fullCountText(a.activeBuilders)} />
         <RibbonCell label="Unique users" value={fullCountText(a.uniqueUsers)} />
