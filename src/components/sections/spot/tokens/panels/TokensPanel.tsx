@@ -89,6 +89,7 @@ export const TokensPanel = memo(function TokensPanel({ read, list }: { read: Spo
   const first = listed[0];
   // A note speaks only of what is drawn: a phone card has no supply, a narrow table may fold it.
   const drawn = (id: string) => (phone ? id !== "supply" : table.some((column) => column.id === id));
+  const markDrawn = shown.some((row) => marked(row, !phone));
   const claim = first ? `${first.name} leads ${formatCount(listed.length)} of ${formatCount(all.length)} spot tokens, sorted by ${TOKEN_SORTS[order.by].label.toLowerCase()}.` : undefined;
 
   return (
@@ -108,10 +109,12 @@ export const TokensPanel = memo(function TokensPanel({ read, list }: { read: Spo
             ...(note ? [{ label: note }] : []),
           ]}
         >
-          <span className="flex items-center gap-1.5">
-            <BridgeMark />
-            Bridged asset
-          </span>
+          {markDrawn && (
+            <span className="flex items-center gap-1.5">
+              <BridgeMark />
+              Bridged asset
+            </span>
+          )}
         </Legend>
       }
       door={spotDoor("Markets")}

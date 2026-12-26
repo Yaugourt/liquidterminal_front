@@ -18,8 +18,13 @@ export const shareText = (share: number): string => (share < 1 && share >= 0.999
 /** A dollar volume. One under a dollar reads `<$1`: only a real zero reads `$0`. */
 export const volumeText = (usd: number): string => (usd > 0 && usd < 1 ? "<$1" : formatUsdFigure(usd));
 
-/** An amount of a token, compact, as the dollar figures of the section are written, without the sign: `21.0M`, `8.1K`. */
-export const amountText = (amount: number): string => (amount > 0 && amount < 1 ? "<1" : formatUsdFigure(amount).slice(1));
+/** An amount of a token, compact, as the dollar figures of the section are written, without the sign: `21.0M`, `8.1K`, `1.00T`. */
+export function amountText(amount: number): string {
+  if (amount > 0 && amount < 1) return "<1";
+  // Supplies go past what the dollar figures are written for. From 999.995 billion the two decimals read 1,000.00.
+  if (amount >= 999.995e9) return `${formatUsdFigure(amount / 1e3).slice(1, -1)}T`;
+  return formatUsdFigure(amount).slice(1);
+}
 
 /** A UTC day with its year: `29 Nov 2024`. */
 export const dayText = (at: number): string => `${formatUtcDay(at)} ${new Date(at).getUTCFullYear()}`;
