@@ -39,7 +39,7 @@ export function GlancePanel({ read }: { read: TradersRead }) {
       legend={
         <Legend
           items={[
-            { label: "Traded: addresses with a fill in the window" },
+            { label: "Traded: addresses with a fill in the rolling window" },
             { label: "Listed: rows of Hyperliquid's ranking file, a floor" },
             { label: "All time: since the data source starts" },
             { label: "An address is not a person" },
@@ -57,18 +57,17 @@ export function GlancePanel({ read }: { read: TradersRead }) {
             g.traded24h
               ? [
                   ...(g.traded24h.changePct !== null ? [{ label: "Change", value: <span title="The change the data source gives with the count; it does not publish its base">{changePercentText(g.traded24h.changePct)}</span> }] : []),
-                  { label: "Window", value: "rolling 24h" },
                   { label: "Read", value: clockText(g.traded24h.readAt) },
                 ]
               : []
           }
         />
-        <RibbonCell label="Traded, 7d" value={g.traded7d ? countText(g.traded7d.count) : missing} lines={g.traded7d?.rankedAt ? [{ label: "Ranking of", value: clockText(g.traded7d.rankedAt) }] : []} />
-        <RibbonCell label="Traded, 30d" value={g.traded30d ? countText(g.traded30d.count) : missing} lines={g.traded30d?.rankedAt ? [{ label: "Ranking of", value: clockText(g.traded30d.rankedAt) }] : []} />
+        <RibbonCell label="Traded, 7d" value={g.traded7d ? countText(g.traded7d.count) : missing} lines={g.traded7d?.rankedAt ? [{ label: "As of", value: clockText(g.traded7d.rankedAt) }] : []} />
+        <RibbonCell label="Traded, 30d" value={g.traded30d ? countText(g.traded30d.count) : missing} lines={g.traded30d?.rankedAt ? [{ label: "As of", value: clockText(g.traded30d.rankedAt) }] : []} />
         <RibbonCell
           label="Traded, all time"
           value={g.tradedAll ? countText(g.tradedAll.count) : missing}
-          lines={g.tradedAll?.rankedAt ? [{ label: "Ranking of", value: clockText(g.tradedAll.rankedAt) }] : []}
+          lines={g.tradedAll?.rankedAt ? [{ label: "As of", value: clockText(g.tradedAll.rankedAt) }] : []}
         />
         <RibbonCell
           label="Listed accounts"
@@ -76,9 +75,9 @@ export function GlancePanel({ read }: { read: TradersRead }) {
           lines={
             g.listed
               ? [
-                  { label: "That traded, 7d", value: countText(g.listed.tradedWeek) },
-                  { label: "Of listed", value: pctText(g.listed.accounts > 0 ? g.listed.tradedWeek / g.listed.accounts : null) },
-                  { label: "File read", value: clockText(g.listed.readAt) },
+                  { label: "Traded 7d", value: countText(g.listed.tradedWeek) },
+                  { label: "Share", value: pctText(g.listed.accounts > 0 ? g.listed.tradedWeek / g.listed.accounts : null) },
+                  { label: "Read", value: clockText(g.listed.readAt) },
                 ]
               : []
           }
@@ -89,8 +88,8 @@ export function GlancePanel({ read }: { read: TradersRead }) {
           lines={
             g.listedValue
               ? [
-                  { label: "Mean, listed", value: usdText(g.listedValue.mean) },
-                  { label: "Listed at $0", value: countText(g.listedValue.atZero) },
+                  { label: "Mean", value: usdText(g.listedValue.mean) },
+                  { label: "At $0", value: countText(g.listedValue.atZero) },
                 ]
               : []
           }
