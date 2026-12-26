@@ -114,7 +114,7 @@ Figures from recorded answers: series read 7 December, positions 21 December (40
 
 ### Backend proposals (not coded)
 
-1. `/traders/activity`: a `days` block, one value per UTC day (at most 400), and `weekday` computed from it. The front would stop asking about 24 times more points than it draws. No upstream cost.
+1. `/traders/activity`: a `days` block, one value per UTC day (at most 400). The `weekday` averages are already computed from those values. The front would stop asking about 24 times more points than it draws. No upstream cost.
 2. A stored hourly count of addresses that traded in that hour (`/analytics/fills/stats?hours=1`): 24 x 3 = 72 credits a day if it is billed as one row. Opens the hour of the day chart after about four weeks. The answer must first be checked: it may not count unique addresses over the whole exchange.
 3. A shared `portfolio` copy for the top 5 of the four windows, hourly, at most 5 reads a minute: up to 20 x 24 = 480 reads, 9,600 weight a day, 100 in the worst minute. Only useful if many visitors open the panel: the provider's relay has to be tested for this type first.
 
