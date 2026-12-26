@@ -9,7 +9,8 @@ import { pctText } from "../../../hip3/shared/labels";
 import { builderLabel } from "../../shared/BuilderCell";
 import { countText, fullCountText, reasonText, usdText, WINDOW_TEXT } from "../../shared/labels";
 import { BuilderCodesSheet, type ReportPage } from "../../shared/ReportPages";
-import { nameLines, sumShares, type NameLine } from "../model";
+import { builderReach, nameLines, sumShares, type NameLine } from "../model";
+import { ReachChart } from "../ReachChart";
 
 const LISTED = 25;
 const TIERS = [1, 3, 10, 25, 100] as const;
@@ -89,6 +90,21 @@ export function BuilderCodesBuildersReport({ data, onRetry }: { data: BuilderCod
       caption,
       note: `Sources ${rankSource()} and ${statsSource()}.`,
       figure: <ReportTable caption={caption} columns={tierColumns} rows={tiers} rowId={(row) => row.id} />,
+    });
+  }
+
+  const reach = builderReach(rows);
+  if (reach) {
+    const caption = `Users and volume of the builders listed, ${window}`;
+    chapters.push({
+      id: "reach",
+      subject: "Users and volume",
+      title: `The ${fullCountText(reach.small.count)} builders with the fewest users carry ${pctText(reach.small.volume)} of the volume listed`,
+      text: `None of them has more than ${fullCountText(reach.small.upTo)} users.${reach.small.fees === null ? "" : ` They earn ${pctText(reach.small.fees)} of the builder fees listed.`} The median builder carries ${usdText(reach.medianPerUser)} for each user, the highest ${usdText(reach.top.perUser)}.`,
+      caption,
+      note: `One dot per builder, its area the builder fees. Each step of a scale is ten times the last; a slanted line is one volume per user. Source ${rankSource()}.`,
+      drawn: true,
+      figure: <ReachChart reach={reach} height={phone ? 320 : 380} names={phone ? 3 : 6} />,
     });
   }
 
