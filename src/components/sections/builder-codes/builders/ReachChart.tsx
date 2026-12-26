@@ -183,7 +183,7 @@ export function ReachChart({ reach, height, names }: { reach: BuilderReach; heig
         </svg>
       )}
       <span aria-live="polite" className="sr-only">
-        {active ? `${builderLabel(active.row)}: ${fullCountText(active.row.users)} users, ${usdText(active.row.volume)} of volume, ${usdText(active.row.perUser)} a user` : ""}
+        {active ? `${builderLabel(active.row)}: ${fullCountText(active.row.users)} ${active.row.users === 1 ? "user" : "users"}, ${usdText(active.row.volume)} of volume, ${usdText(active.row.perUser)} a user` : ""}
       </span>
       <RowTipCard anchor={anchor}>
         {active && (
