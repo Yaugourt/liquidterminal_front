@@ -152,8 +152,8 @@ export function buildSpotReport(data: SpotOverview): SpotReportModel {
       ...(bridged && bridged.withoutDetails > 0
         ? [
             bridged.withoutDetails === 1
-              ? "Hyperliquid gives no details at all for 1 token. It has no pair, so it does not weigh on the volume of the bridged assets."
-              : `Hyperliquid gives no details at all for ${formatCount(bridged.withoutDetails)} tokens. None of them has a pair, so none weighs on the volume of the bridged assets.`,
+              ? "For 1 token Hyperliquid gives no details and no past sale names it beyond doubt. It has no pair, so it does not weigh on the volume of the bridged assets."
+              : `For ${formatCount(bridged.withoutDetails)} tokens Hyperliquid gives no details and no past sale names them beyond doubt. None of them has a pair, so none weighs on the volume of the bridged assets.`,
           ]
         : []),
       "A figure that is not read is shown as a dash with its reason, never as 0.",
