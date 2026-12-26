@@ -39,11 +39,11 @@ const BASIS_COLUMNS: ReadonlyArray<FitColumn<SpotBasisRow>> = [
 ];
 
 const holderColumns = (floor: number | null, asOf: number): ReadonlyArray<FitColumn<BridgedRow>> => [
-  { id: "token", header: "Token", width: track(96, true), need: 96, fold: 0, cell: (row) => <TokenCell row={row.token} mark={false} /> },
-  { id: "holder", header: "Largest holder", width: track(100), need: 100, fold: 3, cell: (row) => largestHolderValue(row, floor) },
+  { id: "token", header: "Token", width: track(112, true), need: 112, fold: 0, cell: (row) => <TokenCell row={row.token} mark={false} /> },
+  { id: "holder", header: "Largest holder", width: track(116), need: 116, fold: 2, cell: (row) => largestHolderValue(row, floor) },
   { id: "share", header: "Its share", width: track(56), need: 56, fold: 0, numeric: true, cell: holderShareValue },
   { id: "outside", header: "Held outside it", width: track(96), need: 96, fold: 1, numeric: true, cell: heldOutsideValue },
-  { id: "age", header: "List age", width: track(64), need: 64, fold: 2, numeric: true, cell: (row) => listAgeValue(row, asOf) },
+  { id: "age", header: "List age", width: track(64), need: 64, fold: 3, numeric: true, cell: (row) => listAgeValue(row, asOf) },
 ];
 
 const BRIDGED_VOLUME_COLUMNS: ReadonlyArray<FitColumn<BridgedRow>> = [

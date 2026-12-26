@@ -41,7 +41,7 @@ export function BridgeMark() {
  */
 export function AddressLink({ address, name, className }: { address: string; name?: string; className?: string }) {
   return (
-    <Link href={walletHref(address)} title={`${address}, open in the wallet tracker`} className={cn("focus-ring rounded-[2px] text-text-secondary underline-offset-2 hover:text-text-primary hover:underline", name === undefined && "mono", className)}>
+    <Link href={walletHref(address)} title={`${name === undefined ? "" : `${name}, `}${address}, open in the wallet tracker`} className={cn("focus-ring rounded-[2px] text-text-secondary underline-offset-2 hover:text-text-primary hover:underline", name === undefined ? "mono whitespace-nowrap" : "min-w-0 max-w-full truncate", className)}>
       {name ?? truncateAddress(address)}
     </Link>
   );

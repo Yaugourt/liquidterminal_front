@@ -67,7 +67,7 @@ function glanceCells(g: SpotTokensGlance, basis: SpotTokensBasis | null, reasons
         g.bridged
           ? [
               { label: "Base of a pair", value: formatCount(g.bridged.baseTokens) },
-              { label: "Known bridge deployers", value: formatCount(g.bridged.knownDeployers) },
+              { label: "Bridge deployers", value: formatCount(g.bridged.knownDeployers) },
             ]
           : []
       }

@@ -1,8 +1,10 @@
+import { cn } from "@/lib/utils";
 import type { SpotTokensAnswer, SpotTokensRow } from "@/services/spot";
 import { spanText } from "../../hip4/settled/labels";
 import { NoData } from "../../perpetuals/shared/checkup/NoData";
 import { AddressLink, Missing } from "../shared/cells";
 import { amountText, LIST_NOT_AVAILABLE, shareText } from "../shared/labels";
+import { WRAPS } from "./cells";
 import { bridgedRows } from "./model";
 
 /** What the bridged assets panel and the Report write of a bridged token: its bridge, and who holds it. */
@@ -39,7 +41,7 @@ export function largestHolderValue({ token }: BridgedRow, floor: number | null) 
     );
   }
   const over = floor !== null && (token.volume24h ?? 0) >= floor;
-  return <span className="min-w-0 whitespace-normal text-[13px] leading-4 text-text-tertiary">{over ? LIST_NOT_AVAILABLE : "Holders not read"}</span>;
+  return <span className={cn(WRAPS, "text-text-tertiary")}>{over ? LIST_NOT_AVAILABLE : "Holders not read"}</span>;
 }
 
 export const holderShareValue = ({ token }: BridgedRow) => (token.holderShare === null ? <NoData reason={NO_LIST} /> : shareText(token.holderShare));

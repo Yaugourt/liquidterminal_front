@@ -67,7 +67,8 @@ function SpotTokensBody() {
       requestAnimationFrame(() => {
         const panel = document.getElementById(LIST_ID);
         panel?.scrollIntoView({ block: "start", inline: "nearest" });
-        panel?.querySelector<HTMLElement>('select[aria-label="Supply basis"], [aria-haspopup="dialog"]')?.focus({ preventScroll: true });
+        // On a phone the filter is in a sheet: its button takes the focus.
+        panel?.querySelector<HTMLElement>('select[aria-label="Supply basis"], [data-list-tools] [aria-haspopup="dialog"]')?.focus({ preventScroll: true });
       });
     },
     [showBasis]

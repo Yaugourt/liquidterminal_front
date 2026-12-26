@@ -1,4 +1,5 @@
 import { formatCount, formatUsdFigure } from "@/lib/formatters/numberFormatting";
+import { cn } from "@/lib/utils";
 import type { SpotTokensRow } from "@/services/spot";
 import { NoData } from "../../perpetuals/shared/checkup/NoData";
 import { AddressLink, BridgeMark, Missing } from "../shared/cells";
@@ -84,6 +85,9 @@ const capReasonText = (row: SpotTokensRow) => capReason({ usd: row.marketCap, re
 /** The cell of the market cap column: the figure, else a dash (the supply basis beside it says why). */
 export const capValue = (row: SpotTokensRow) => (row.marketCap === null ? <NoData reason={capReasonText(row)} /> : formatUsdFigure(row.marketCap));
 
+/** A cell of two lines on screen is one line in a Capture image, whose rows are lower. */
+export const WRAPS = "min-w-0 whitespace-normal text-[13px] leading-4 [[data-capture-frame]_&]:whitespace-nowrap";
+
 const NOT_BASE = "No pair has this token as its base: it has no supply basis";
 
 /**
@@ -105,15 +109,15 @@ export function basisValue(row: SpotTokensRow, floor: number | null, capColumn: 
   if (words === null) return <NoData reason={NOT_BASE} />;
   if (row.marketCap === null) {
     return (
-      <span title={capReasonText(row)} className="min-w-0 whitespace-normal text-[13px] leading-4 text-text-secondary">
+      <span title={capReasonText(row)} className={cn(WRAPS, "text-text-secondary")}>
         {words}
       </span>
     );
   }
   return (
-    <span title="Market cap: circulating supply x price" className="min-w-0 whitespace-normal text-[13px] leading-4">
+    <span title="Market cap: circulating supply x price" className={WRAPS}>
       {words}
-      {!capColumn && <span className="mono block text-text-primary">{`${formatUsdFigure(row.marketCap)} cap`}</span>}
+      {!capColumn && <span className="mono block text-text-primary [[data-capture-frame]_&]:ml-2 [[data-capture-frame]_&]:inline">{`${formatUsdFigure(row.marketCap)} cap`}</span>}
     </span>
   );
 }

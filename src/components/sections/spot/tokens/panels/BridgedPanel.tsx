@@ -30,7 +30,7 @@ const PAGE = 10;
 function columns(floor: number | null, asOf: number, withLists: boolean): ReadonlyArray<FitColumn<BridgedRow>> {
   const list: Array<FitColumn<BridgedRow> | false> = [
     { id: "token", header: "Token", width: track(164, true), need: 164, fold: 0, cell: (row) => <TokenCell row={row.token} mark={false} /> },
-    { id: "bridge", header: "Bridge", width: track(64, true), need: 64, fold: 2, cell: bridgeValue },
+    { id: "bridge", header: "Bridge", width: "minmax(64px,0.6fr)", need: 64, fold: 2, cell: bridgeValue },
     { id: "volume", header: "Volume, 24h", width: track(96, true), need: 96, fold: 0, numeric: true, cell: (row) => volumeValue(row.token) },
     withLists && { id: "holder", header: "Largest holder", width: "minmax(132px,1.4fr)", need: 132, fold: 0, cell: (row) => largestHolderValue(row, floor) },
     withLists && { id: "share", header: "Its share", width: track(64), need: 64, fold: 0, numeric: true, cell: holderShareValue },
@@ -60,7 +60,6 @@ export const BridgedPanel = memo(function BridgedPanel({ read }: { read: SpotTok
   const legend = [
     ...(bridged ? [{ label: `A bridged asset is a token of ${bridged.deployers.map((deployer) => deployer.name).join(" or ")}` }] : []),
     ...(withLists ? [{ label: "Largest holder: its share of all the balances held" }] : []),
-    ...(data && data.tokens.data === null ? [{ label: "The list of tokens is not read" }] : []),
     ...(note ? [{ label: note }] : []),
   ];
 
@@ -92,8 +91,9 @@ export const BridgedPanel = memo(function BridgedPanel({ read }: { read: SpotTok
       emptyLabel="No bridged asset listed"
       {...state}
     >
-      {rows.length > 0 &&
-        (phone ? (
+      {rows.length === 0 ? (
+        <p className="text-[13px] leading-5 text-text-secondary">{data?.tokens.data ? "No bridged asset listed" : "The list of tokens is not read"}</p>
+      ) : phone ? (
           <PhoneCards
             rows={rows}
             rowId={(row) => String(row.token.index)}
@@ -117,11 +117,11 @@ export const BridgedPanel = memo(function BridgedPanel({ read }: { read: SpotTok
               />
             )}
           />
-        ) : (
-          <div ref={boxRef} className="min-w-0">
-            <DataTable caption="The bridged assets and their largest holders" columns={table} rows={rows} rowId={(row) => String(row.token.index)} rowHeight={38} pageSize={PAGE} captureRows={10} emptyLabel="No bridged asset listed" />
-          </div>
-        ))}
+      ) : (
+        <div ref={boxRef} className="min-w-0">
+          <DataTable caption="The bridged assets and their largest holders" columns={table} rows={rows} rowId={(row) => String(row.token.index)} rowHeight={38} pageSize={PAGE} captureRows={10} emptyLabel="No bridged asset listed" />
+        </div>
+      )}
     </Panel>
   );
 });

@@ -24,7 +24,7 @@ const EXPECTED = ["hyperliquid"] as const;
 
 function columns(max: number): ReadonlyArray<FitColumn<SpotDeployerRow>> {
   return [
-    { id: "deployer", header: "Deployer", width: track(96, true), need: 96, fold: 0, cell: deployerLink },
+    { id: "deployer", header: "Deployer", width: "minmax(116px,1fr)", need: 116, fold: 0, cell: deployerLink },
     {
       id: "tokens",
       header: "Tokens",
@@ -58,13 +58,15 @@ export const DeployersPanel = memo(function DeployersPanel({ read }: { read: Spo
   const max = Math.max(0, ...rows.map((row) => row.tokens));
   const [boxRef, boxWidth] = useMeasuredWidth<HTMLDivElement>();
   const table = useMemo(() => fitColumns(columns(max), boxWidth), [max, boxWidth]);
-  const withoutDetails = data?.glance.data?.deployers?.withoutDetails ?? 0;
+  // Those the shares are not of: no details, details not read, or details that name no deployer.
+  const glance = data?.glance.data ?? null;
+  const uncounted = glance?.deployers ? glance.tokens.total - glance.deployers.tokens : 0;
   const note = block ? blockNote(block) : null;
   const first = rows[0];
   const claim = first && deployers && deployers.topShare !== null ? `Ten addresses deployed ${shareText(deployers.topShare)} of the Hyperliquid spot tokens that have a known deployer.` : undefined;
   const legend = [
     ...(rows.length > 0 ? [{ label: "Deployer: the address in the details of the token" }] : []),
-    ...(withoutDetails > 0 ? [{ label: `Not counted: ${formatCount(withoutDetails)} ${withoutDetails === 1 ? "token" : "tokens"} without a deployer in the details` }] : []),
+    ...(uncounted > 0 ? [{ label: `Not counted: ${formatCount(uncounted)} ${uncounted === 1 ? "token" : "tokens"} without a known deployer` }] : []),
     ...(note ? [{ label: note }] : []),
   ];
 
@@ -102,7 +104,7 @@ export const DeployersPanel = memo(function DeployersPanel({ read }: { read: Spo
         />
       ) : (
         <div ref={boxRef} className="min-w-0">
-          <DataTable caption="The addresses that deployed the most spot tokens" columns={table} rows={rows} rowId={(row) => row.address} rowHeight={32} captureRows={10} emptyLabel="No deployer read" />
+          <DataTable caption="The addresses that deployed the most spot tokens" columns={table} rows={rows} rowId={(row) => row.address} rowHeight={30} captureRows={10} emptyLabel="No deployer read" />
         </div>
       )}
     </Panel>

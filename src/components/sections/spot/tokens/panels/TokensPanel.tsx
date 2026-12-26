@@ -36,12 +36,12 @@ const marked = (row: SpotTokensRow, basisDrawn: boolean) => row.bridged === true
 
 function columns(floor: number | null, capColumn: boolean): ReadonlyArray<FitColumn<SpotTokensRow>> {
   const list: Array<FitColumn<SpotTokensRow> | false> = [
-    { id: "token", header: "Token", width: track(164, true), need: 164, fold: 0, cell: (row) => <TokenCell row={row} mark={marked(row, true)} /> },
+    { id: "token", header: "Token", width: track(148, true), need: 148, fold: 0, cell: (row) => <TokenCell row={row} mark={marked(row, true)} /> },
     { id: "volume", header: "Volume, 24h", width: track(104, true), need: 104, fold: 0, numeric: true, cell: volumeValue },
     { id: "price", header: "Price", width: track(96), need: 96, fold: 1, numeric: true, cell: priceValue },
     { id: "supply", header: "Circulating supply", width: track(112), need: 112, fold: 2, numeric: true, cell: supplyValue },
     capColumn && { id: "cap", header: "Market cap", width: track(88), need: 88, fold: 0, numeric: true, cell: capValue },
-    { id: "basis", header: "Supply basis", width: "minmax(148px,1.4fr)", need: 148, fold: 0, cell: (row) => basisValue(row, floor, capColumn) },
+    { id: "basis", header: "Supply basis", width: "minmax(164px,1.4fr)", need: 164, fold: 0, cell: (row) => basisValue(row, floor, capColumn) },
     { id: "pairs", header: "Pairs", width: track(40), need: 40, fold: 3, numeric: true, cell: (row) => formatCount(row.pairs) },
     { id: "deployer", header: "Deployer", width: track(104), need: 104, fold: 4, cell: deployerValue },
     { id: "deployed", header: "Deployed", width: track(88), need: 88, fold: 5, numeric: true, captureHide: true, cell: deployedValue },
@@ -120,8 +120,10 @@ export const TokensPanel = memo(function TokensPanel({ read, list }: { read: Spo
     >
       {block?.data && (
         <>
-          <TokenTools rows={all} list={list} phone={phone} />
-          {listed.length === 0 ? (
+          {all.length > 0 && <TokenTools rows={all} list={list} phone={phone} />}
+          {all.length === 0 ? (
+            <p className="text-[13px] leading-5 text-text-secondary">No token listed</p>
+          ) : listed.length === 0 ? (
             <ListInstead
               text={unpaired > 0 ? "No token in a pair matches." : "No token matches."}
               action={
@@ -145,7 +147,7 @@ export const TokensPanel = memo(function TokensPanel({ read, list }: { read: Spo
               <DataTable caption="The spot tokens" columns={table} rows={shown} rowId={(row) => String(row.index)} rowHeight={38} rowTip={tokenTip} captureRows={10} emptyLabel="No token matches" />
             </div>
           )}
-          <ListFoot shown={shown.length} total={listed.length} noun={["token", "tokens"]} hidden={unpaired > 0 ? `${formatCount(unpaired)} without a pair hidden` : undefined} more={more} onMore={list.showMore} />
+          {all.length > 0 && <ListFoot shown={shown.length} total={listed.length} noun={["token", "tokens"]} hidden={unpaired > 0 ? `${formatCount(unpaired)} without a pair hidden` : undefined} more={more} onMore={list.showMore} />}
         </>
       )}
     </Panel>
