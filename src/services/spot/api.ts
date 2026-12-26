@@ -1,8 +1,9 @@
 import { get } from "@/services/api/axios-config";
 import { ENDPOINTS } from "@/services/api/constants";
-import { withErrorHandling } from "@/services/api/error-handler";
+import { failureOf, withErrorHandling } from "@/services/api/error-handler";
 import type { SpotMarkets } from "./markets-types";
-import { parseSpotMarkets, parseSpotOverview, parseSpotTokens } from "./parse";
+import { parseSpotCandles, parseSpotMarkets, parseSpotOverview, parseSpotToken, parseSpotTokens } from "./parse";
+import { SPOT_TOKEN_CODE, type SpotCandleInterval, type SpotCandlesRead, type SpotTokenRead } from "./token-types";
 import type { SpotTokensAnswer } from "./tokens-types";
 import type { SpotOverview } from "./types";
 
@@ -47,4 +48,47 @@ export const fetchSpotTokens = async (signal?: AbortSignal): Promise<SpotTokensA
     const response = await get<Envelope>(ENDPOINTS.SPOT_TOKENS, undefined, { signal, retryOnError: false });
     return parseSpotTokens(response.data);
   }, "fetching the spot tokens");
+};
+
+/**
+ * The page of one token, by its index: who it is, its pairs with their books and latest trades, the pairs it is the quote
+ * of, its supply, its origin and its perpetual, from the copies the backend keeps. Read like the tabs (ETag, no transport
+ * retry). A number with no listed token (404 `SPOT_TOKEN_UNKNOWN`) and a text that is no number (400) come back as
+ * `{ known: false }`; any other failure is thrown.
+ * @param index The token's index in Hyperliquid's list.
+ * @param signal Cancels the request.
+ */
+export const fetchSpotToken = async (index: number, signal?: AbortSignal): Promise<SpotTokenRead> => {
+  return withErrorHandling(async (): Promise<SpotTokenRead> => {
+    try {
+      const response = await get<Envelope>(`${ENDPOINTS.SPOT_TOKEN}/${index}`, undefined, { signal, retryOnError: false });
+      return { known: true, page: parseSpotToken(response.data) };
+    } catch (error) {
+      const { status, code } = failureOf(error);
+      if (status === 404 && code === SPOT_TOKEN_CODE.unknown) return { known: false, why: "unknown" };
+      if (status === 400) return { known: false, why: "bad" };
+      throw error;
+    }
+  }, "fetching a spot token");
+};
+
+/**
+ * The candles of one pair of a token: hours over 14 days or days over 90, in the quote token. The first ask of a pair
+ * starts the read in the backend and answers `SPOT_CANDLES_NOT_READ`: the caller asks again. A pair the token no longer
+ * has (404) comes back as `{ known: false }`.
+ * @param index The token's index.
+ * @param pair The coin of one of its pairs: `@107`, `PURR/USDC`.
+ * @param interval `1h` or `1d`.
+ * @param signal Cancels the request.
+ */
+export const fetchSpotCandles = async (index: number, pair: string, interval: SpotCandleInterval, signal?: AbortSignal): Promise<SpotCandlesRead> => {
+  return withErrorHandling(async (): Promise<SpotCandlesRead> => {
+    try {
+      const response = await get<Envelope>(`${ENDPOINTS.SPOT_TOKEN}/${index}/candles`, { pair, interval }, { signal, retryOnError: false });
+      return { known: true, answer: parseSpotCandles(response.data) };
+    } catch (error) {
+      if (failureOf(error).status === 404) return { known: false };
+      throw error;
+    }
+  }, "fetching the candles of a spot pair");
 };

@@ -1,8 +1,11 @@
 export * from "./types";
 export * from "./markets-types";
 export * from "./tokens-types";
-export { CONTRACT_MISMATCH, parseSpotMarkets, parseSpotOverview, parseSpotTokens } from "./parse";
-export { fetchSpotMarkets, fetchSpotOverview, fetchSpotTokens } from "./api";
+export * from "./token-types";
+export { CONTRACT_MISMATCH, parseSpotCandles, parseSpotMarkets, parseSpotOverview, parseSpotToken, parseSpotTokens } from "./parse";
+export { fetchSpotCandles, fetchSpotMarkets, fetchSpotOverview, fetchSpotToken, fetchSpotTokens } from "./api";
 export { SPOT_MARKETS_POLL_MS, useSpotMarkets } from "./hooks/useSpotMarkets";
 export { SPOT_OVERVIEW_POLL_MS, useSpotOverview } from "./hooks/useSpotOverview";
 export { SPOT_TOKENS_POLL_MS, useSpotTokens } from "./hooks/useSpotTokens";
+export { SPOT_CANDLES_FIRST_MS, SPOT_CANDLES_POLL_MS, useSpotCandles } from "./hooks/useSpotCandles";
+export { SPOT_TOKEN_POLL_MS, useSpotToken } from "./hooks/useSpotToken";

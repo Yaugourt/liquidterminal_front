@@ -1,5 +1,6 @@
 import type * as z from "@/lib/zod-mini";
 import { SPOT_MARKETS_BLOCK_SCHEMAS, spotMarketsEnvelopeSchema, type SpotMarkets } from "./markets-types";
+import { SPOT_TOKEN_BLOCK_SCHEMAS, spotCandlesBlockSchema, spotTokenCandlesEnvelopeSchema, spotTokenPageEnvelopeSchema, type SpotTokenCandles, type SpotTokenPage } from "./token-types";
 import { SPOT_TOKENS_BLOCK_SCHEMAS, spotTokensEnvelopeSchema, type SpotTokensAnswer } from "./tokens-types";
 import { SPOT_OVERVIEW_BLOCK_SCHEMAS, spotOverviewEnvelopeSchema, type Block, type SpotOverview } from "./types";
 
@@ -68,4 +69,27 @@ export function parseSpotTokens(raw: unknown): SpotTokensAnswer {
     deployers: read(s.deployers, "deployers"),
     basis: read(s.basis, "basis"),
   };
+}
+
+/** Reads the `data` of a `GET /spot/token/:index` answer, block by block, as `parseSpotOverview` does. */
+export function parseSpotToken(raw: unknown): SpotTokenPage {
+  const envelope = spotTokenPageEnvelopeSchema.parse(raw);
+  const read = blockReader(raw);
+  const s = SPOT_TOKEN_BLOCK_SCHEMAS;
+  return {
+    ...envelope,
+    head: read(s.head, "head"),
+    pairs: read(s.pairs, "pairs"),
+    quoteOf: read(s.quoteOf, "quoteOf"),
+    trades: read(s.trades, "trades"),
+    supply: read(s.supply, "supply"),
+    origin: read(s.origin, "origin"),
+    perp: read(s.perp, "perp"),
+  };
+}
+
+/** Reads the `data` of a `GET /spot/token/:index/candles` answer: the pair asked for, and one block of candles. */
+export function parseSpotCandles(raw: unknown): SpotTokenCandles {
+  const envelope = spotTokenCandlesEnvelopeSchema.parse(raw);
+  return { ...envelope, candles: blockReader(raw)(spotCandlesBlockSchema, "candles") };
 }
