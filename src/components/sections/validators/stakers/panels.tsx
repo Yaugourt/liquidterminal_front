@@ -1,0 +1,172 @@
+"use client";
+
+import { useState } from "react";
+import { Panel } from "@/components/socle/Panel";
+import { PanelSearch } from "@/components/socle/PanelSearch";
+import { PanelSegment } from "@/components/socle/PanelSegment";
+import type { AllStakers, Backing, Scope, StakerRow, StakersGlance, Tier } from "@/services/validators";
+import { Address, Fig, Figs, PartsStrip, ReadNotes, underBar, SET_DOOR, Tile, Tiles, Val } from "../shared/bits";
+import { FoldTable } from "../shared/FoldTable";
+import { countText, hypeText, newcomerText, pctText, scopeLine, scopeText, stampText } from "../shared/format";
+import { BarRows } from "../shared/HeadFigures";
+import { Key } from "../shared/ink";
+import type { PanelOf } from "../shared/panel";
+import { backingColumns, hasAll, NOT_COUNTED_NOTE, stakerColumns, TIER_LABEL, tierColumns, tierRows, topBars } from "./columns";
+
+const NOTHING = "These addresses delegate nothing";
+
+export function GlancePanel({ block, state }: PanelOf<StakersGlance>) {
+  const d = block?.data ?? null;
+  const top = (n: number) => d?.top.find((row) => row.top === n)?.share;
+  return (
+    <Panel
+      id="stakers-glance"
+      title="The largest stakers"
+      suffix={d ? scopeText(d.scope) : undefined}
+      {...state}
+      flush
+      skeleton="kpis"
+      skeletonSize={3}
+      reserveHeight={160}
+      legend={
+        d && (
+          <>
+            <Key>{scopeLine(d.scope)}</Key>
+            <Key>{newcomerText(d.scope)}</Key>
+            <ReadNotes block={block} />
+          </>
+        )
+      }
+    >
+      {d && (
+        <Tiles columns={3}>
+          <Tile label="Delegated by them, HYPE" value={hypeText(d.delegatedHype)} bar={d.shareOfActive !== null && <PartsStrip parts={[{ value: d.shareOfActive, ink: "blue" }, { value: Math.max(0, 1 - d.shareOfActive), ink: "grey" }]} />} lines={[{ label: "Of active stake", value: <Val text={pctText(d.shareOfActive)} reason="The active stake is not read" /> }, { label: "In staking, not delegated", value: hypeText(d.undelegatedHype) }]} />
+          <Tile label="Largest address, HYPE" value={<Val text={hypeText(d.largest?.hype)} reason={NOTHING} />} note={d.largest && <Address address={d.largest.address} />} lines={d.largest ? [{ label: `Of the ${countText(d.scope.read)}`, value: <Val text={pctText(d.largest.share)} reason={NOTHING} /> }, { label: "Validators", value: countText(d.largest.validators) }] : undefined} />
+          <Tile label={`Ten largest, of the ${countText(d.scope.read)}`} value={<Val text={pctText(top(10))} reason={NOTHING} />} lines={[{ label: "Five largest", value: <Val text={pctText(top(5))} reason={NOTHING} /> }, { label: "Twenty largest", value: <Val text={pctText(top(20))} reason={NOTHING} /> }]} />
+        </Tiles>
+      )}
+    </Panel>
+  );
+}
+
+type TierFilter = "all" | "diamond" | "platinum" | "other";
+export function ListPanel({ block, state }: PanelOf<{ scope: Scope; rows: StakerRow[] }>) {
+  const [text, setText] = useState("");
+  const [tier, setTier] = useState<TierFilter>("all");
+  const d = block?.data ?? null;
+  const query = text.trim().toLowerCase();
+  const inTier = (row: StakerRow, one: TierFilter) => one === "all" || (one === "other" ? row.tier !== "diamond" && row.tier !== "platinum" : row.tier === one);
+  const count = (one: TierFilter) => (d?.rows ?? []).filter((row) => inTier(row, one)).length;
+  const rows = (d?.rows ?? []).filter((row) => inTier(row, tier) && (query === "" || row.address.includes(query)));
+  const options = (["all", "diamond", "platinum", "other"] as const).filter((one) => one === "all" || count(one) > 0);
+  return (
+    <Panel
+      id="stakers-list"
+      title="One by one"
+      suffix={d ? `${countText(rows.length)}${rows.length < d.rows.length ? ` of ${countText(d.rows.length)}` : ""}` : undefined}
+      {...state}
+      skeletonSize={10}
+      legend={
+        d && (
+          <>
+            <Key ink="blue">{`Share of what the ${countText(d.scope.read)} delegate`}</Key>
+            <Key>Ranked by what they delegate now. This page reads no label for them</Key>
+            <ReadNotes block={block} />
+          </>
+        )
+      }
+    >
+      {d && (
+        <>
+          <div data-capture-hide className="mb-3 flex flex-wrap items-center gap-2">
+            <PanelSearch value={text} onChange={setText} placeholder="Address" className="max-[760px]:w-full" />
+            <PanelSegment label="Staking tier" options={options.map((one) => ({ value: one, label: one === "all" ? "All" : one === "other" ? `Lower ${countText(count(one))}` : `${TIER_LABEL[one]} ${countText(count(one))}` }))} value={tier} onChange={setTier} />
+          </div>
+          {rows.length > 0 ? <FoldTable caption="The addresses read, by what they delegate" columns={stakerColumns(d.scope.read, true)} rows={rows} rowId={(row) => row.address} under={(row) => underBar(row.share)} pageSize={10} /> : <p className="py-6 text-[13px] leading-5 text-text-secondary">{`None of the ${scopeText(d.scope)} matches. Other stakers are not listed here.`}</p>}
+        </>
+      )}
+    </Panel>
+  );
+}
+
+export function BackingPanel({ block, state }: PanelOf<Backing>) {
+  const d = block?.data ?? null;
+  return (
+    <Panel
+      id="stakers-backing"
+      title="Who backs the validators"
+      suffix={d ? `from ${scopeText(d.scope)}` : undefined}
+      {...state}
+      skeletonSize={10}
+      door={SET_DOOR}
+      figures={d && <Figs><Fig label="Active validators with more than half of their stake from these addresses" value={`${countText(d.overHalf)} of ${countText(d.active)}`} /></Figs>}
+      legend={
+        d && (
+          <>
+            <Key ink="blue">Share of the stake of the validator</Key>
+            <Key>Other addresses delegate to them too: they are not read one by one</Key>
+            <ReadNotes block={block} />
+          </>
+        )
+      }
+    >
+      {d && <FoldTable caption="What the addresses read delegate to each active validator" columns={backingColumns(true)} rows={d.rows} rowId={(row) => row.validator.address} pageSize={10} under={(row) => underBar(row.shareOfItsStake)} />}
+    </Panel>
+  );
+}
+
+export function TiersPanel({ block, state, read, under }: PanelOf<{ rows: Tier[] }> & { read: number | null; /** The addresses under every tier, when the list of all stakers is read. */ under: AllStakers["underLowestTier"] | null }) {
+  const rows = block?.data?.rows ?? null;
+  const all = rows !== null && hasAll(rows);
+  return (
+    <Panel
+      id="stakers-tiers"
+      title="Staking tiers"
+      suffix="trading fee discount"
+      {...state}
+      skeletonSize={6}
+      legend={
+        rows && (
+          <>
+            <Key>Thresholds and discounts of Hyperliquid’s documentation, strictly above</Key>
+            {rows.some((row) => row.known === null) && <Key>{NOT_COUNTED_NOTE}</Key>}
+            <ReadNotes block={block} />
+          </>
+        )
+      }
+    >
+      {rows && <FoldTable caption="The staking tiers" columns={tierColumns(read, all)} rows={tierRows(rows, under)} rowId={(row) => row.key} />}
+    </Panel>
+  );
+}
+
+export function AllPanel({ block, state }: PanelOf<AllStakers>) {
+  const d = block?.data ?? null;
+  return (
+    <Panel
+      id="stakers-all"
+      title="Every staker"
+      {...state}
+      reserveHeight={280}
+      figures={
+        d && (
+          <Figs>
+            <Fig label="Addresses that delegate" value={countText(d.stakers)} sub={`${hypeText(d.hype)} HYPE`} />
+            <Fig label="Mean" value={hypeText(d.meanHype)} sub="HYPE an address" />
+            <Fig label="Median" value={hypeText(d.medianHype)} sub="HYPE an address" />
+          </Figs>
+        )
+      }
+      legend={
+        d && (
+          <>
+            <Key>{`From a public explorer’s list, written ${stampText(d.writtenAt)}${d.gapWithRegister === null ? "" : `; its total is ${pctText(Math.abs(d.gapWithRegister))} ${d.gapWithRegister < 0 ? "under" : "over"} the register`}`}</Key>
+            <ReadNotes block={block} />
+          </>
+        )
+      }
+    >
+      {d && <BarRows rows={topBars(d.top)} max={1} heads={{ label: "Addresses", value: "Of all the stake" }} />}
+    </Panel>
+  );
+}
