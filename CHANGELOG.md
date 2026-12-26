@@ -19,6 +19,7 @@ How to use it: every pull request whose change is visible to a user adds one lin
 
 ### Added
 
+- Stablecoins: the spot balances are a line, so their changes can be seen, and the largest credits show a bar of their amount.
 - Stablecoins, a section of its own (still a preview, not linked from the menu): how many dollars sit on Hyperliquid and how that is established, where the USDC reserve is held, the order books of USDT0 and USDE against USDC with their closes hour by hour, the USDC credited to HyperCore over the last 24 hours, the payments of the USDC reserve yield with the next expected day, and a page for each of the three stablecoins, as a Screen and as a Report.
 - Stablecoins Overview, on a phone: the headers of the "What each is used for" table no longer touch.
 - Perpetuals, the page of one market at `/perpetuals/<market>` (still a preview, not linked from the tabs yet): price, funding and open interest hour by hour, what it costs to trade it, its liquidations, the large trades and TWAP orders, the top traders of a native market and the changes seen on it, with a switch to another market and the same page as a Report.

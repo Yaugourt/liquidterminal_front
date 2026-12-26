@@ -13,7 +13,7 @@ import { Key } from "../shared/ink";
 import { reasonText } from "../shared/labels";
 import type { PanelOf } from "../shared/panel";
 import { SeriesChart } from "../shared/SeriesChart";
-import { creditColumns, receiverRows } from "./columns";
+import { creditBarColumns, receiverRows } from "./columns";
 
 export function FlowsGlancePanel({ block, state }: PanelOf<FlowsGlance>) {
   const d = block?.data ?? null;
@@ -138,7 +138,7 @@ export function LargestPanel({ block, state }: PanelOf<LargestCredits>) {
       }
       door={SUPPLY_DOOR}
     >
-      {rows.length > 0 && <FoldTable key={picked} caption="The largest credits" columns={creditColumns} rows={rows} rowId={(row) => `${row.at}-${row.address}-${row.usd}`} pageSize={10} />}
+      {rows.length > 0 && <FoldTable key={picked} caption="The largest credits" columns={creditBarColumns(Math.max(1, ...rows.map((row) => row.usd)))} rows={rows} rowId={(row) => `${row.at}-${row.address}-${row.usd}`} pageSize={10} />}
     </Panel>
   );
 }

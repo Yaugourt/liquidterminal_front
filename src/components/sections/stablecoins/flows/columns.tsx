@@ -1,7 +1,7 @@
 "use client";
 
 import type { CreditHour, CreditRow, FlowsGlance } from "@/services/stable";
-import { Address, Val } from "../shared/bits";
+import { Address, RowBar, Val } from "../shared/bits";
 import type { FoldColumn } from "../shared/FoldTable";
 import { clockText, countText, dayText, exactText, shareText, usdText } from "../shared/format";
 
@@ -21,6 +21,12 @@ export const creditColumns: readonly FoldColumn<CreditRow>[] = [
   { id: "usd", header: "USDC", width: "auto", numeric: true, phone: true, cell: (row) => exactText(row.usd) },
   { id: "share", header: "Of the window", width: "auto", numeric: true, cell: (row) => <Val text={shareText(row.shareOfWindow)} reason="Nothing credited" /> },
 ];
+
+/** The same columns with a bar of the amount, for the full width of the Screen. */
+export const creditBarColumns = (max: number): FoldColumn<CreditRow>[] => {
+  const [at, to, ...figures] = creditColumns;
+  return [at, { ...to, width: "auto" }, { id: "bar", header: "", width: "minmax(0,1fr)", desktopOnly: true, cell: (row) => <RowBar value={row.usd} max={max} className="min-w-[80px]" /> }, ...figures];
+};
 
 export const hourColumns = (total: number): readonly FoldColumn<CreditHour>[] => [
   { id: "at", header: "Hour, UTC", width: "minmax(0,1fr)", cell: (row) => `${dayText(row.at)} ${clockText(row.at)}` },
