@@ -575,8 +575,8 @@ How to read the tables:
 
 | ID | Widget | Source | Cadence | Backend | Worst | Hidden |
 |---|---|---|---|---|---|---|
-| FR-10 | Landing CommandHouse, dashboard LiveStrip / SignalRow stats | `/home/globalstats` | 5 s (`src/services/dashboard/hooks/useDashboardStats.ts:11`) | users/volume poller 5 s (15 s under weight pressure), stake 10 s (30 s), vault TVL 10 s (30 s) + 15 s copy, bridged USDC 300 s shared key (BK-R-04) | 60 s (vault TVL); 315 s (bridged USDC, a daily series) | P |
-| FR-11 | LiveStrip perp stats | `/market/perp/globalstats` | 10 s (`usePerpGlobalStats.ts:23`) | poller 10 s (BK-P-02) | 20 s | P |
+| FR-10 | Landing, dashboard LiveStrip / SignalRow stats | `/home/globalstats` | 5 s (`src/services/dashboard/hooks/useDashboardStats.ts:11`); landing 60 s (`src/components/landing/LandingData.tsx`) | users/volume poller 5 s (15 s under weight pressure), stake 10 s (30 s), vault TVL 10 s (30 s) + 15 s copy, bridged USDC 300 s shared key (BK-R-04) | 60 s (vault TVL); 315 s (bridged USDC, a daily series) | P |
+| FR-11 | LiveStrip perp stats, landing | `/market/perp/globalstats` | 10 s (`usePerpGlobalStats.ts:23`); landing 60 s | poller 10 s (BK-P-02) | 20 s | P |
 | FR-12 | LiveStrip 7d revenue | `/market/revenue/history?window=7d` | 60 s (`src/services/market/revenue/hooks/useRevenueBreakdown.ts:20`) | breakdown 300 s (`back:src/services/revenue/revenue.service.ts:42`, BK-R-14) | 6 min | P |
 | FR-13 | LiveStrip 24h liquidations | `/liquidations/data` | 10 s (`src/services/explorer/liquidation/hooks/useLiquidationsData.ts:39`) | 10 s (`back:src/services/liquidations/liquidations.service.ts:46`, BK-R-22) | 20 s | P |
 | FR-14 | BigPrintsCard (prints ≥ $10k, last 5 min) | HL WS `trades` on the 12 most-traded perps (`src/app/(app)/dashboard/page.tsx:21`; `src/services/dashboard/live/useLiveMarketFeed.ts:9`, `:11`, `:103`); seeded once from `/indexer/fills/` per coin, waves of 4 coins 1.1 s apart, start floored to 10 s (`src/services/dashboard/live/api.ts:73`, `:81-82`) | push, rendered every 1 s (`useLiveMarketFeed.ts:14`) | seed: 10 s (`back:src/services/indexer/indexer-fills.service.ts:16`) | ≤ 1 s | ON |
@@ -608,7 +608,7 @@ Also on the page: FR-02, FR-18, FR-19, FR-20, FR-22.
 
 | ID | Widget | Source | Cadence | Backend | Worst | Hidden |
 |---|---|---|---|---|---|---|
-| FR-31 | FeesRevenuePanel | `/market/revenue/history` | 60 s (`useRevenueBreakdown.ts:20`) | 300 s (BK-R-14) | 6 min | P |
+| FR-31 | FeesRevenuePanel, landing section tiles (`window=30d`) | `/market/revenue/history` | 60 s (`useRevenueBreakdown.ts:20`) | 300 s (BK-R-14) | 6 min | P |
 | FR-32 | StablecoinsCard (also `/market`, `/market/spot`) | `/market/stablecoins/history` | 60 s (`src/services/market/stablecoins/hooks/useSpotStablecoins.ts:25`); flagged stale past 30 min (`:17`) | poller 60 s (BK-P-15 `back:src/clients/hypurrscan/spotUSDC.client.ts:18`); Hypurrscan rewrites the file ~every 10 min (CODEMAP) | 120 s (+ upstream) | P |
 | FR-33 | VaultsModule | `/market/vaults` | 30 s (`useVaults.ts:40`) | 30 s + 15 s copy (BK-R-12) | 75 s | P |
 | FR-34 | ValidatorsModule | `/staking/validators` | 10 s (`useValidators.ts:8`) | poller 10 s (BK-P-04) | 20 s | P |
@@ -1155,3 +1155,4 @@ Q-01..Q-10 are about production or upstream facts the code cannot answer; Q-11..
 | 2026-12-23 | doc copy | `feat/spot-overview` | The Spot Overview reads (front `feat(spot): the Overview contract, its fetch function and hook`): new FR-228 (`/spot/overview`, **60 s** while mounted, a 304 when unchanged, no read on a switch or for the Report). No new request on any existing page. |
 | 2026-12-25 | doc copy | `feat/hip4-markets-page` | The HIP-4 Markets tab reads (front `feat(hip4): the Markets contract, its fetch function and hook`): new FR-229 (`/hip4/markets`, **60 s** while mounted, a 304 when unchanged, one read per change of the list's query). Front row only; the back rows it points to (BK-R-121, BK-L-61) are in this file too. No limit, TTL or poller of the back changes. |
 | 2026-12-25 | doc copy | `feat/hip4-markets-page` | The HIP-4 Markets tab reads (front `feat(hip4): the Markets contract, its fetch function and hook`): new FR-229 (`/hip4/markets`, **60 s** while mounted, a 304 when unchanged, one read per change of the list's query). Front row only; the back rows it points to (BK-R-121, BK-L-61) are in the back copy of this file. No limit, TTL or poller of the back changes. |
+| 2026-12-26 | `feat/landing-pass` | n/a | New landing (front `feat(landing): the page of the rebuilt product`): it polls `/home/globalstats` and `/market/perp/globalstats` every 60 s instead of 5 s and 10 s, reads `/market/revenue/history?window=30d` every 60 s (backend copy of 300 s, shared by every visitor), and drops the HYPE price WebSocket and the mood read (FR-10, FR-11, FR-31). |

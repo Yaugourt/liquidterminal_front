@@ -38,7 +38,7 @@
 Format: route · key components · data sources · gotchas. Components live in `src/components/<domain>/`, services in `src/services/<domain>/` (api.ts + types.ts + hooks/).
 
 ### Dashboard & landing
-- `/` — static editorial landing (`LandingViewport`), no backend.
+- `/` — landing (`Landing`, server component): dotted photographs (`DottedPhoto`, on the shared dot engine), section tiles read from the menu registry (`landing/sections.ts`: count, order, links), live figures (`LandingData`) · backend `/market/perp/globalstats` (native perps only), `/home/globalstats`, `/market/revenue/history?window=30d` · the product picture shows only once Vaults is public in the registry.
 - `/dashboard` — LiveStrip (KpiRibbon) + overview; the panels now live in three sub-tabs, so the root page is no longer the monolith it was.
 - `/dashboard/market` — MoversCard, AuctionsPanel, LiquidationsPanel, TwapPanel, BuildersConcentrationCard, Hip3MarketsPanel, Hip4OutcomesCard, TraderPnlCard, MarketVolumeCard, NetworkGrowthSection · backend `/home/globalstats`, liquidations WS, `/market/auction/perp` (Hypurrscan's past perp auctions, one shared backend copy) · LiquidationsPanel reads only the local DB: `/liquidations/data` (24h stats + the 30 min buckets its cumulative chart sums) and `/liquidations/historical/top` (standouts ≥ $100K) — no HypeDexer page · heaviest page of the app.
 - `/dashboard/capital` — FeesRevenuePanel, StablecoinsCard, Vaults/ValidatorsModule · backend revenue breakdown + `/market/vaults` + `/staking/*` + `/market/stablecoins/history` (StablecoinsCard).
