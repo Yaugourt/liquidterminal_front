@@ -13,7 +13,8 @@ import { CardValue, PhoneCard } from "../../../perpetuals/shared/checkup/PhoneCa
 import { useIsPhone } from "../../../perpetuals/shared/checkup/PhoneFold";
 import { useBlockPanel } from "../../../perpetuals/shared/useBlockPanel";
 import { fitColumns, track, type FitColumn } from "../../../hip3/shared/fitColumns";
-import { listButton, ListInstead } from "../../shared/ListInstead";
+import { ListFoot } from "../../shared/ListFoot";
+import { ListInstead } from "../../shared/ListInstead";
 import { BridgeMark } from "../../shared/cells";
 import { spotDoor } from "../../shared/doors";
 import { pairText, shareText, volumeText } from "../../shared/labels";
@@ -153,15 +154,14 @@ export function PairsPanel({ read }: { read: SpotMarketsRead }) {
               <DataTable caption="The spot pairs" columns={table} rows={shown} rowId={(row) => row.coin} rowHeight={32} rowTip={pairTip} captureRows={10} emptyLabel="No pair matches" />
             </div>
           )}
-          <p data-pairs-count data-capture-hide className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-[12px] leading-4 text-text-secondary">
-            <span aria-live="polite">{`Showing ${formatCount(shown.length)} of ${formatCount(listed.length)} ${listed.length === 1 ? "pair" : "pairs"}`}</span>
-            {hidden > 0 && <span>{`${formatCount(hidden)} idle ${hidden === 1 ? "pair" : "pairs"} hidden`}</span>}
-            {more > 0 && (
-              <button type="button" className={listButton} onClick={() => setPages((current) => current + 1)}>
-                {`Show ${formatCount(more)} more`}
-              </button>
-            )}
-          </p>
+          <ListFoot
+            shown={shown.length}
+            total={listed.length}
+            noun={["pair", "pairs"]}
+            hidden={hidden > 0 ? `${formatCount(hidden)} idle ${hidden === 1 ? "pair" : "pairs"} hidden` : undefined}
+            more={more}
+            onMore={() => setPages((current) => current + 1)}
+          />
         </>
       )}
     </Panel>

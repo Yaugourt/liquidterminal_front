@@ -17,12 +17,12 @@ import { useIsPhone } from "../../../perpetuals/shared/checkup/PhoneFold";
 import { useBlockPanel } from "../../../perpetuals/shared/useBlockPanel";
 import { fitColumns, track, type FitColumn } from "../../../hip3/shared/fitColumns";
 import { pctText } from "../../../hip3/shared/labels";
+import { capColumnShown } from "../../shared/cap-column";
 import { Missing } from "../../shared/cells";
 import { spotDoor } from "../../shared/doors";
 import { capReason, shareText } from "../../shared/labels";
 import { blockNote } from "../../shared/reasons";
 import { TokenName } from "../../shared/TokenName";
-import { capColumnShown } from "../model";
 import type { SpotRead } from "../read";
 
 const pick = (answer: SpotOverview) => answer.tokens;
@@ -53,7 +53,7 @@ export function TokensPanel({ read }: { read: SpotRead }) {
   const data = block?.data ?? null;
   const rows = useMemo(() => data?.rows ?? [], [data]);
   const [boxRef, boxWidth] = useMeasuredWidth<HTMLDivElement>();
-  const withCap = capColumnShown(rows);
+  const withCap = capColumnShown(rows.map((row) => row.marketCap.usd));
   const max = Math.max(0, ...rows.map((row) => row.volume24h));
   const note = block ? blockNote(block) : null;
 

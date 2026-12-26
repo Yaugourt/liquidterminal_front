@@ -20,7 +20,8 @@ import { BridgeMark } from "../../shared/cells";
 import { bookBpText, pairText, readSpanText, volumeText } from "../../shared/labels";
 import { blockNote } from "../../shared/reasons";
 import { PairName } from "../cells";
-import { BOOK_SORTS, sortBooks, type BookSort, type SortDir } from "../model";
+import type { SortDir } from "../../shared/sort";
+import { BOOK_SORTS, sortBooks, type BookSort } from "../model";
 import type { SpotMarketsRead } from "../read";
 
 const pick = (answer: SpotMarkets) => answer.books;

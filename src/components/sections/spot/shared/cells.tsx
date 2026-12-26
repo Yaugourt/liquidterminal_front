@@ -35,8 +35,8 @@ export function BridgeMark() {
   );
 }
 
-/** A deployer: the shortened address, which is itself the door to the wallet's page (a Capture image keeps the text). */
-export function DeployerAddress({ address, className }: { address: string; className?: string }) {
+/** A deployer or a holder: the shortened address, itself the door to the wallet's page (a Capture image keeps the text). */
+export function AddressLink({ address, className }: { address: string; className?: string }) {
   return (
     <Link href={walletHref(address)} title={`${address}, open in the wallet tracker`} className={cn("mono focus-ring rounded-[2px] text-text-secondary underline-offset-2 hover:text-text-primary hover:underline", className)}>
       {truncateAddress(address)}

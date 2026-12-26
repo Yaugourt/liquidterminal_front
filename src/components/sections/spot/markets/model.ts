@@ -2,6 +2,7 @@ import { formatUsdAxis } from "@/lib/formatters/numberFormatting";
 import { SPOT_MARKETS_BLOCK_SCHEMAS, type SpotBookRow, type SpotBracketRow, type SpotMarkets, type SpotMarketsDayPoint, type SpotMarketsDays, type SpotPairRow, type SpotTokenRef } from "@/services/spot";
 import { pairText } from "../shared/labels";
 import { newestRead, oldestRead } from "../shared/read-times";
+import { sortBy, type SortChoice, type SortDir } from "../shared/sort";
 
 /** The blocks of the answer, by name. */
 const BLOCKS = Object.keys(SPOT_MARKETS_BLOCK_SCHEMAS) as Array<keyof typeof SPOT_MARKETS_BLOCK_SCHEMAS>;
@@ -86,24 +87,11 @@ export const bracketLabel = ({ minUsd, maxUsd }: SpotBracketRow): string =>
 export type BookSort = "volume" | "spread" | "cost";
 
 /** Each sort: its word, its column, the way it starts and the words of the two ways. */
-export const BOOK_SORTS: Readonly<Record<BookSort, { label: string; value: (row: SpotBookRow) => number | null; dir: SortDir; words: Record<SortDir, string> }>> = {
+export const BOOK_SORTS: Readonly<Record<BookSort, SortChoice<SpotBookRow>>> = {
   volume: { label: "Volume", value: (row) => row.volume24h, dir: "desc", words: { desc: "Most first", asc: "Least first" } },
   spread: { label: "Spread", value: (row) => row.spreadBp, dir: "asc", words: { asc: "Tightest first", desc: "Widest first" } },
   cost: { label: "Cost", value: (row) => row.costBp, dir: "asc", words: { asc: "Cheapest first", desc: "Dearest first" } },
 };
-
-export type SortDir = "asc" | "desc";
-
-/** Rows by one value; a row without it stays at the end whatever the way, and equal ones keep the order given (most traded first). */
-function sortBy<T>(rows: readonly T[], value: (row: T) => number | string | null, dir: SortDir): T[] {
-  const sign = dir === "asc" ? 1 : -1;
-  return [...rows].sort((a, b) => {
-    const x = value(a);
-    const y = value(b);
-    if (x === null || y === null) return x === y ? 0 : x === null ? 1 : -1;
-    return (typeof x === "string" ? x.localeCompare(String(y)) : x - Number(y)) * sign;
-  });
-}
 
 export const sortBooks = (rows: readonly SpotBookRow[], by: BookSort, dir: SortDir): SpotBookRow[] => sortBy(rows, BOOK_SORTS[by].value, dir);
 
@@ -111,7 +99,7 @@ export const sortBooks = (rows: readonly SpotBookRow[], by: BookSort, dir: SortD
 
 export type PairSort = "volume" | "change" | "name";
 
-export const PAIR_SORTS: Readonly<Record<PairSort, { label: string; value: (row: SpotPairRow) => number | string | null; dir: SortDir; words: Record<SortDir, string> }>> = {
+export const PAIR_SORTS: Readonly<Record<PairSort, SortChoice<SpotPairRow>>> = {
   volume: { label: "Volume", value: (row) => row.volume24h, dir: "desc", words: { desc: "Most first", asc: "Least first" } },
   change: { label: "24h change", value: (row) => row.change24h, dir: "desc", words: { desc: "Rises first", asc: "Falls first" } },
   name: { label: "Pair", value: (row) => pairText(row), dir: "asc", words: { asc: "A to Z", desc: "Z to A" } },

@@ -1,4 +1,4 @@
-import { SPOT_OVERVIEW_BLOCK_SCHEMAS, type SpotAuction, type SpotBridged, type SpotDayPoint, type SpotDays, type SpotDeployRow, type SpotOverview, type SpotQuoteRow, type SpotTokenRow } from "@/services/spot";
+import { SPOT_OVERVIEW_BLOCK_SCHEMAS, type SpotAuction, type SpotBridged, type SpotDayPoint, type SpotDays, type SpotDeployRow, type SpotOverview, type SpotQuoteRow } from "@/services/spot";
 import { newestRead, oldestRead } from "../shared/read-times";
 
 /** The blocks of the answer, by name. */
@@ -52,12 +52,6 @@ export function dayFacts(data: SpotDays, days: number): DayFacts {
 
 /** True when the days can be drawn: at least one day of at least one pair. */
 export const daysDrawable = (data: SpotDays): boolean => data.pairsRead > 0 && data.points.length > 0;
-
-/**
- * The market cap column is drawn while at least half of the rows have a verified cap; under that it is folded and one
- * line under the table says why, token by token.
- */
-export const capColumnShown = (rows: readonly SpotTokenRow[]): boolean => rows.length > 0 && rows.filter((row) => row.marketCap.usd !== null).length * 2 >= rows.length;
 
 /** The volume of every quote asset after the first, the largest one. */
 export const quoteTotals = (rows: readonly SpotQuoteRow[]) => ({ others: rows.slice(1).reduce((total, row) => total + row.volume24h, 0) });
