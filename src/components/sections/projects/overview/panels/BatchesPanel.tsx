@@ -59,7 +59,7 @@ export function BatchesPanel({ read }: { read: ProjectsRead }) {
       reserveHeight={300}
       {...state}
     >
-      <DataTable caption="Projects added to the directory, by creation day" columns={columns} rows={data?.rows ?? []} rowId={(row) => row.day} rowHeight={28} emptyLabel="No project is listed" />
+      <DataTable caption="Projects added to the directory, by creation day" columns={columns} rows={data?.rows ?? []} rowId={(row) => row.day} rowHeight={38} emptyLabel="No project is listed" />
     </Panel>
   );
 }
