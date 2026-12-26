@@ -24,24 +24,24 @@ const share = (row: SpotBracketRow) => (row.share === null ? <NoData reason="The
 
 function columns(max: number): ReadonlyArray<FitColumn<SpotBracketRow>> {
   return [
-    { id: "bracket", header: "A pair's volume", width: track(100, true), need: 100, fold: 0, cell: (row) => bracketLabel(row) },
-    { id: "pairs", header: "Pairs", width: track(40), need: 40, fold: 0, numeric: true, cell: (row) => formatCount(row.pairs) },
+    { id: "bracket", header: "A pair's volume", width: track(94, true), need: 94, fold: 0, cell: (row) => bracketLabel(row) },
+    { id: "pairs", header: "Pairs", width: track(36), need: 36, fold: 0, numeric: true, cell: (row) => formatCount(row.pairs) },
     {
       id: "volume",
       header: "Volume",
-      width: track(100, true),
-      need: 100,
+      width: track(96, true),
+      need: 96,
       fold: 0,
       numeric: true,
       cell: (row) => (
         <span className="flex min-w-0 flex-1 items-center gap-2">
           {/* No bar under a hundredth of the longest one: a pixel says nothing. */}
           <span className="min-w-0 flex-1">{max > 0 && row.volume24h >= max / 100 && <BarCell segments={[{ value: row.volume24h, tone: "hip3" }]} max={max} />}</span>
-          <span className="mono w-[56px] shrink-0 text-right">{volumeText(row.volume24h)}</span>
+          <span className="mono w-[52px] shrink-0 text-right">{volumeText(row.volume24h)}</span>
         </span>
       ),
     },
-    { id: "share", header: "Share", width: track(48), need: 48, fold: 1, numeric: true, cell: share },
+    { id: "share", header: "Share", width: track(44), need: 44, fold: 1, numeric: true, cell: share },
   ];
 }
 

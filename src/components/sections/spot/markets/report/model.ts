@@ -35,7 +35,7 @@ export function buildSpotMarketsReport(data: SpotMarkets): SpotMarketsReportMode
       subject: "Spot pairs at a glance",
       title: `Hyperliquid spot lists ${formatCount(glance.pairs.total)} pairs; ${formatCount(glance.pairs.traded)} traded ${formatUsdFigure(glance.volume24h)} in 24 hours and ${formatCount(glance.pairs.idle)} had no trade.`,
       text: [
-        glance.largestPair ? `${glance.largestPair.name} is the largest pair, with ${formatUsdFigure(glance.largestPair.volume24h)}.` : "",
+        glance.largestPair ? `${pairText(glance.largestPair)} is the largest pair, with ${formatUsdFigure(glance.largestPair.volume24h)}.` : "",
         `${formatCount(glance.pairs.withPrice)} pairs have a price and ${formatCount(glance.pairs.withoutPrice)} have none.`,
       ]
         .filter(Boolean)

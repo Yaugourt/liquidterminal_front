@@ -8,7 +8,7 @@ import { formatCount, formatUsdAxis, formatUsdFigure } from "@/lib/formatters/nu
 import type { Block, SpotMarkets, SpotMarketsBooks, SpotMarketsGlance } from "@/services/spot";
 import { NoData } from "../../../perpetuals/shared/checkup/NoData";
 import { useBlockPanel } from "../../../perpetuals/shared/useBlockPanel";
-import { shareText } from "../../shared/labels";
+import { pairText, shareText } from "../../shared/labels";
 import { splitOf } from "../../shared/marks";
 import { blockNote, unreadText } from "../../shared/reasons";
 import type { SpotMarketsRead } from "../read";
@@ -38,7 +38,7 @@ function glanceCells(g: SpotMarketsGlance) {
       lines={
         g.largestPair
           ? [
-              { label: g.largestPair.name, value: formatUsdFigure(g.largestPair.volume24h) },
+              { label: pairText(g.largestPair), value: formatUsdFigure(g.largestPair.volume24h) },
               { label: "Other pairs", value: formatUsdFigure(g.volume24h - g.largestPair.volume24h) },
             ]
           : []

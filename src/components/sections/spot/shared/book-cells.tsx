@@ -43,7 +43,7 @@ export function depthCell(book: BookFigures, rules: BookRules) {
     return (
       <span className="inline-flex flex-wrap items-baseline gap-x-1.5" title={noDepthText(rules)}>
         <span>{formatUsdFigure(book.depthUsd)}</span>
-        <span className="whitespace-nowrap font-sans text-[12px] font-normal leading-4 text-text-secondary">{`none in ${formatCount(rules.bandBp)} bp`}</span>
+        <span className="font-sans text-[12px] font-normal leading-4 text-text-secondary">{`none in ${formatCount(rules.bandBp)} bp`}</span>
       </span>
     );
   }

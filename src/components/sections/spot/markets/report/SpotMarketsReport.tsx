@@ -5,7 +5,7 @@ import { PageSection } from "@/components/common";
 import { RankBar } from "@/components/socle/RankBar";
 import { ReportChapter, ReportSheet } from "@/components/socle/ReportSheet";
 import { formatUtcDay } from "@/lib/formatters/dateFormatting";
-import { formatCount } from "@/lib/formatters/numberFormatting";
+import { formatCount, formatUsdAxis } from "@/lib/formatters/numberFormatting";
 import type { Block, SpotBookRow, SpotBracketRow, SpotMarkets, SpotMarketsBooks, SpotMarketsDayPoint, SpotPairRow } from "@/services/spot";
 import { NoData } from "../../../perpetuals/shared/checkup/NoData";
 import { createSourceList, ReportFigure, ReportWaiting } from "../../../perpetuals/shared/report-parts";
@@ -20,19 +20,14 @@ import { buildSpotMarketsReport, FIGURE_PAIRS, REPORT_PAIRS, type SpotMarketsCha
 
 const share = (value: number | null) => (value === null ? <NoData reason="There is no volume to take a share of" /> : shareText(value));
 
-const dayColumns = (coloured: readonly PairSeries[]): ReadonlyArray<FitColumn<SpotMarketsDayPoint>> => [
-  { id: "day", header: "UTC day", width: track(64, true), need: 64, fold: 0, cell: (row) => formatUtcDay(row.at) },
-  ...coloured.map((pair, index) => ({
-    id: `pair${index}`,
-    header: pair.name,
-    width: track(84),
-    need: 84,
-    fold: index + 1,
-    numeric: true,
-    cell: (row: SpotMarketsDayPoint) => volumeText(row.series[pair.index] ?? 0),
-  })),
-  { id: "other", header: "Others", width: track(64), need: 64, fold: 0, numeric: true, cell: (row) => volumeText(otherVolume(row, coloured)) },
-  { id: "total", header: "Total", width: track(64), need: 64, fold: 0, numeric: true, cell: (row) => volumeText(dayTotal(row)) },
+/** The pairs a table of days can name on a narrow sheet: no column folds, so each row adds up to its total. */
+const DAY_PAIRS = 2;
+
+const dayColumns = (named: readonly PairSeries[]): ReadonlyArray<FitColumn<SpotMarketsDayPoint>> => [
+  { id: "day", header: "UTC day", width: track(52, true), need: 52, fold: 0, cell: (row) => formatUtcDay(row.at) },
+  ...named.map((pair, index) => ({ id: `pair${index}`, header: pair.name, width: track(50), need: 50, fold: 0, numeric: true, cell: (row: SpotMarketsDayPoint) => volumeText(row.series[pair.index] ?? 0) })),
+  { id: "other", header: "Others", width: track(50), need: 50, fold: 0, numeric: true, cell: (row) => volumeText(otherVolume(row, named)) },
+  { id: "total", header: "Total", width: track(56), need: 56, fold: 0, numeric: true, cell: (row) => volumeText(dayTotal(row)) },
 ];
 
 const PAIR_COLUMNS: ReadonlyArray<FitColumn<SpotPairRow>> = [
@@ -47,8 +42,8 @@ const bookColumns = (rules: SpotMarketsBooks["rules"]): ReadonlyArray<FitColumn<
   { id: "pair", header: "Pair", width: track(104, true), need: 104, fold: 0, cell: (row) => <PairName pair={row} bridged={row.bridged} /> },
   { id: "volume", header: "Volume", width: track(64), need: 64, fold: 2, numeric: true, cell: (row) => volumeText(row.volume24h) },
   { id: "spread", header: "Spread, bp", width: track(68), need: 68, fold: 0, numeric: true, cell: spreadCell },
-  { id: "depth", header: `Depth ±${formatCount(rules.bandBp)} bp`, width: track(92), need: 92, fold: 1, numeric: true, cell: (row) => depthCell(row, rules) },
-  { id: "cost", header: "Cost, bp", width: track(80), need: 80, fold: 0, numeric: true, cell: (row) => costCell(row, rules) },
+  { id: "depth", header: `Depth ±${formatCount(rules.bandBp)} bp`, width: track(104), need: 104, fold: 1, numeric: true, cell: (row) => depthCell(row, rules) },
+  { id: "cost", header: "Cost, bp", width: track(104), need: 104, fold: 0, numeric: true, cell: (row) => costCell(row, rules) },
 ];
 
 const BRACKET_COLUMNS: ReadonlyArray<FitColumn<SpotBracketRow>> = [
@@ -106,8 +101,8 @@ export function SpotMarketsReport({ data, onRetry }: { data: SpotMarkets; onRetr
           { id: "traded", label: "Traded in 24h", value: formatCount(g.pairs.traded) },
           { id: "idle", label: "No trade in 24h", value: formatCount(g.pairs.idle) },
           { id: "volume", label: "Volume, 24h", value: volumeText(g.volume24h) },
-          ...(g.largestPair ? [{ id: "largest", label: `${g.largestPair.name}, 24h`, value: volumeText(g.largestPair.volume24h) }] : []),
-          { id: "large", label: `Pairs over ${volumeText(g.large.minVolumeUsd)}`, value: formatCount(g.large.pairs) },
+          ...(g.largestPair ? [{ id: "largest", label: `${pairText(g.largestPair)}, 24h`, value: volumeText(g.largestPair.volume24h) }] : []),
+          { id: "large", label: `Pairs over ${formatUsdAxis(g.large.minVolumeUsd)}`, value: formatCount(g.large.pairs) },
           { id: "largeVolume", label: "Their volume", value: volumeText(g.large.volume24h) },
           { id: "priced", label: "Pairs with a price", value: formatCount(g.pairs.withPrice) },
           { id: "unpriced", label: "Pairs with no price", value: formatCount(g.pairs.withoutPrice) },
@@ -118,13 +113,13 @@ export function SpotMarketsReport({ data, onRetry }: { data: SpotMarkets; onRetr
         const d = data.days.data;
         if (!d) return null;
         const week = [...d.points.slice(-7)].reverse();
-        const coloured = colouredPairs(d);
+        const named = colouredPairs(d).slice(0, DAY_PAIRS);
         const held = d.pairsRead === d.pairsTotal ? "All the pairs are held." : `Holds ${formatCount(d.pairsRead)} of ${formatCount(d.pairsTotal)} pairs.`;
         return {
           label: label(),
           caption: `Volume by day, the last ${formatCount(week.length)} full days`,
-          note: noted(`${held} The pairs named are the largest of the last ${formatCount(d.points.length)} days. A day is a UTC day.`, data.days, [cite("days", "the daily candles of the spot pairs")]),
-          figure: <FitTable caption="Volume by day" columns={dayColumns(coloured)} rows={week} rowId={(row) => String(row.at)} />,
+          note: noted(`${held} The pairs named are among the largest of the last ${formatCount(d.points.length)} days. A day is a UTC day.`, data.days, [cite("days", "the daily candles of the spot pairs")]),
+          figure: <FitTable caption="Volume by day" columns={dayColumns(named)} rows={week} rowId={(row) => String(row.at)} />,
         };
       }
       case "brackets": {
