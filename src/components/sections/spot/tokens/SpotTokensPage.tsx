@@ -93,7 +93,7 @@ function SpotTokensBody() {
   const tokensNode = tokensLine ? line("The list of tokens", data?.tokens) : <TokensPanel read={read} list={list} />;
   const bridgedNode = bridgedLine ? line("The bridged assets", data?.bridged, true) : <BridgedPanel read={read} />;
   const deployersNode = deployersLine ? line("The deployers", data?.deployers, true) : <DeployersPanel read={read} />;
-  const basisNode = basisLine ? line("The supply bases", data?.basis, true) : <BasisPanel read={read} onBasis={onBasis} />;
+  const basisNode = basisLine ? line("The supply bases", data?.basis, true) : <BasisPanel read={read} onBasis={tokensLine ? null : onBasis} />;
 
   /** A phone folds a panel under its summary; a line is shown as it is. */
   const folded = (title: string, summaryText: string, node: ReactNode, isLine: boolean) =>

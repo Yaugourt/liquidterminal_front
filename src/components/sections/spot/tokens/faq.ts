@@ -19,7 +19,7 @@ export const SPOT_TOKENS_FAQ: readonly FaqEntry[] = [
   },
   {
     q: "Which holder lists are read?",
-    a: "Holder lists are read for the tokens that trade the most, from a minimum 24 hour volume written under the list of all tokens. A list is renewed every few hours; the bridged assets panel gives the age of each one.",
+    a: "Holder lists are read for the tokens that trade the most. The volume they are read from is written under the list of all tokens; a token over it may not have its list yet. A list is renewed every few hours, and the bridged assets panel gives the age of each one.",
   },
   {
     q: "What is a bridged asset?",

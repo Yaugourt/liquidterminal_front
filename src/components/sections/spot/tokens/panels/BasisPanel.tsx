@@ -31,8 +31,11 @@ const FILL_ROWS =
 
 const shareValue = (row: SpotBasisRow) => (row.share === null ? <NoData reason="There is no volume to take a share of" /> : shareText(row.share));
 
-/** The words of a basis, as the button that lists its tokens. */
-function BasisButton({ row, onBasis }: { row: SpotBasisRow; onBasis: (basis: SpotSupplyBasis) => void }) {
+type OnBasis = ((basis: SpotSupplyBasis) => void) | null;
+
+/** The words of a basis, as the button that lists its tokens; plain words while there is no list to filter. */
+function BasisButton({ row, onBasis }: { row: SpotBasisRow; onBasis: OnBasis }) {
+  if (onBasis === null) return <span className="min-w-0 truncate">{BASIS_LABEL[row.basis]}</span>;
   return (
     <button
       type="button"
@@ -46,7 +49,7 @@ function BasisButton({ row, onBasis }: { row: SpotBasisRow; onBasis: (basis: Spo
   );
 }
 
-function columns(onBasis: (basis: SpotSupplyBasis) => void): ReadonlyArray<FitColumn<SpotBasisRow>> {
+function columns(onBasis: OnBasis): ReadonlyArray<FitColumn<SpotBasisRow>> {
   return [
     { id: "basis", header: "Supply basis", width: track(168, true), need: 168, fold: 0, cell: (row) => <BasisButton row={row} onBasis={onBasis} /> },
     { id: "tokens", header: "Tokens", width: track(48), need: 48, fold: 0, numeric: true, cell: (row) => formatCount(row.tokens) },
@@ -70,8 +73,8 @@ function columns(onBasis: (basis: SpotSupplyBasis) => void): ReadonlyArray<FitCo
   ];
 }
 
-/** The base tokens by what their market cap stands on. A row lists its tokens in the panel of all tokens. */
-export const BasisPanel = memo(function BasisPanel({ read, onBasis }: { read: SpotTokensRead; onBasis: (basis: SpotSupplyBasis) => void }) {
+/** The base tokens by what their market cap stands on. A row lists its tokens in the panel of all tokens, when there is one. */
+export const BasisPanel = memo(function BasisPanel({ read, onBasis }: { read: SpotTokensRead; onBasis: OnBasis }) {
   const phone = useIsPhone();
   const state = useBlockPanel(read, pick, { expected: EXPECTED, isEmpty: (data) => data.rows.length === 0 });
   const block = read.data?.basis ?? null;
@@ -82,7 +85,7 @@ export const BasisPanel = memo(function BasisPanel({ read, onBasis }: { read: Sp
   const without = basis ? shareWithoutCap(basis) : null;
   const note = block ? blockNote(block) : null;
   const claim = without ? `${shareText(without.share)} of the Hyperliquid spot volume is on tokens without a verified market cap.` : undefined;
-  const legend = [...(rows.length > 0 ? [{ label: "Base tokens, each under the first reason that holds. Select one to list its tokens" }] : []), ...(note ? [{ label: note }] : [])];
+  const legend = [...(rows.length > 0 ? [{ label: `Base tokens, each under the first reason that holds${onBasis ? ". Select one to list its tokens" : ""}` }] : []), ...(note ? [{ label: note }] : [])];
 
   return (
     <Panel
