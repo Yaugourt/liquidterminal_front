@@ -57,6 +57,7 @@ How to use it: every pull request whose change is visible to a user adds one lin
 
 - HYPE Supply: the largest holders show a bar of their balance.
 - HYPE, four pages at `/hype/overview`, `/hype/supply`, `/hype/buybacks` and `/hype/revenue` (still a preview, not linked from the menu; the current HYPE pages do not change): price and supply, the walk from the maximum to the circulating supply, holders, what the Assistance Fund buys per day and per hour, the protocol income by origin with its estimated parts hatched, and the reserve yield with its next expected date, each as a Screen and as a Report. A day that was not read is hatched, never drawn as 0, and old figures say when they were read.
+- Vaults, Overview: "Gains or deposits" shows, for each of the largest vaults, whether its own result or the money of depositors moved it over 30 days.
 - Vaults: the depositors show a bar of their value.
 - Vaults, four new pages (still a preview, not linked from the menu): Overview at `/vaults/overview`, HLP at `/vaults/hlp`, User vaults at `/vaults/user-vaults` and the page of one vault at `/vaults/vault?address=<address>`. They give value, net flow, gain and return as separate figures with their window, the positions, the depositors listed, the withdrawals, and every open user vault in one table you can search, sort and filter. Each page also reads as a Report. The current vaults pages do not change.
 - Stablecoins: the spot balances are a line, so their changes can be seen, and the largest credits show a bar of their amount.

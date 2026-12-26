@@ -9,7 +9,10 @@ import { historyRows, WINDOW_COLUMNS } from "../shared/history-rows";
 import { moveColumns } from "../shared/MoveList";
 import { ChapterTable, PAIR_COLUMNS, VaultsReport, vaultsSources, type VaultsChapter } from "../shared/report";
 import { largestColumns, sizeColumns } from "./columns";
+import { ReportFigure } from "../../perpetuals/shared/report-parts";
+import { Key } from "../shared/ink";
 import { setScope } from "./labels";
+import { whyMoved, WhyTable, whyTitle } from "./why";
 
 /** The sentence of HLP over seven days: four figures, each by its name. */
 function hlpTitle(history: ValueHistory): string {
@@ -131,6 +134,33 @@ export function OverviewReport({ data, onRetry }: { data: VaultsOverview; onRetr
           {month.largestGains.length > 0 && <FoldTable caption="Largest gains, 30 days" columns={moveColumns({ head: "Largest gains, 30 days", max: 0, ink: "blue", withReturn: true, bars: false })} rows={month.largestGains} rowId={(row) => row.address} rowHeight={30} />}
           {month.largestLosses.length > 0 && <FoldTable caption="Largest losses, 30 days" columns={moveColumns({ head: "Largest losses, 30 days", max: 0, ink: "blue", withReturn: true, bars: false })} rows={month.largestLosses} rowId={(row) => row.address} rowHeight={30} />}
         </div>
+      ),
+    });
+  }
+  const why = largest.data ? whyMoved(largest.data.rows) : null;
+  if (why) {
+    const caption = "Gain and net flow of the largest user vaults, 30 days";
+    chapters.push({
+      id: "why",
+      subject: "Gains or deposits",
+      title: whyTitle(why),
+      text: `Together they made ${signedUsdText(why.gainUsd)} and had a net flow of ${signedUsdText(why.flowUsd)}. A vault can grow on deposits alone, so its value says nothing of its results.`,
+      figure: (
+        <ReportFigure
+          label={`Table ${++table}`}
+          caption={caption}
+          note={
+            <>
+              <span className="flex flex-wrap gap-x-4">
+                <Key ink="blue">Gain</Key>
+                <Key ink="amber">Net flow</Key>
+              </span>
+              {`Left of the line is negative. ${sources.cite("read", "user vaults read one by one", largest)}`}
+            </>
+          }
+        >
+          <WhyTable why={why} caption={caption} />
+        </ReportFigure>
       ),
     });
   }

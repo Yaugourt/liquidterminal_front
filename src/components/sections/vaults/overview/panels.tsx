@@ -12,6 +12,7 @@ import { MoveLists } from "../shared/MoveList";
 import type { PanelOf } from "../shared/panel";
 import { largestColumns, sizeColumns } from "./columns";
 import { setScope, setText } from "./labels";
+import { whyMoved, WhyTable } from "./why";
 
 const NO_BASE = "No value to compare with";
 
@@ -151,6 +152,46 @@ export function GainRankPanel({ block, state }: PanelOf<VaultGains>) {
       door={USER_VAULTS_DOOR}
     >
       {now && <MoveLists withReturn first={{ head: "Largest gains", rows: now.largestGains }} second={{ head: "Largest losses", rows: now.largestLosses }} />}
+    </Panel>
+  );
+}
+
+/** Gains or deposits: what moved each of the largest vaults over 30 days. Drawn from the rows of the next panel, no request of its own. */
+export function WhyPanel({ block, state }: PanelOf<LargestVaults>) {
+  const why = block?.data ? whyMoved(block.data.rows) : null;
+  return (
+    <Panel
+      id="vaults-why"
+      title="Gains or deposits"
+      suffix="the largest vaults, 30 days"
+      {...state}
+      status={block?.data && !why ? "empty" : state.status}
+      emptyLabel="Too few vaults read one by one"
+      skeletonSize={10}
+      figures={
+        why && (
+          <Figs>
+            <Fig lead label="Lost money, deposits came in" value={plural(why.lostAndFilled, "vault")} sub={`of the ${countText(why.rows.length)} drawn`} />
+            <Fig label="Gained, money left" value={plural(why.gainedAndLeft, "vault")} />
+            <Fig label="Gain, all" value={signedUsdText(why.gainUsd)} sub="deposits left out" />
+            <Fig label="Net flow, all" value={signedUsdText(why.flowUsd)} sub="deposits minus withdrawals" />
+          </Figs>
+        )
+      }
+      legend={
+        why && (
+          <>
+            <Key ink="blue">Gain</Key>
+            <Key ink="amber">Net flow</Key>
+            <Key>Left of the line is negative. Best gain first</Key>
+            {why.left > 0 && <Key>{`${plural(why.left, "vault")} not read one by one, not drawn`}</Key>}
+            <ReadNotes block={block} />
+          </>
+        )
+      }
+      door={USER_VAULTS_DOOR}
+    >
+      {why && <WhyTable why={why} caption="Gain and net flow of the largest user vaults over 30 days" />}
     </Panel>
   );
 }
