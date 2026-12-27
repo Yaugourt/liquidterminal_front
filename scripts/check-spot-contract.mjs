@@ -1,9 +1,9 @@
-// Parses the answers the backend recorded for GET /spot/overview, /spot/markets, /spot/tokens, /spot/token/:index and its
-// candles (scripts/fixtures/spot/*.json, copied
+// Parses the answers the backend recorded for GET /spot/overview, /spot/markets, /spot/tokens, /spot/launches,
+// /spot/token/:index and its candles (scripts/fixtures/spot/*.json, copied
 // from the API repo's recordings: the real builders over Hyperliquid's own answers) with the front's own copy of the
-// contract (src/services/spot/types.ts, markets-types.ts, tokens-types.ts, token-types.ts), so a drift between the two repos fails loudly. It also adds up
+// contract (src/services/spot/types.ts, markets-types.ts, tokens-types.ts, launches-types.ts, token-types.ts), so a drift between the two repos fails loudly. It also adds up
 // the figures of the recorded answers and fails on a reason code the page has no words for.
-// The states other than `markets.json` and `tokens.json` keep the first 5 rows of their long list only (their `reduced`
+// The states other than `markets.json`, `tokens.json` and `launches.json` keep the first 5 rows of their long list only (their `reduced`
 // field says so).
 // No test runner in the repo: run it with `pnpm run check:spot-contract` (Node 22 strips types).
 import { register } from "node:module";
@@ -34,7 +34,8 @@ const types = await load("src/services/spot/types.ts");
 const markets = await load("src/services/spot/markets-types.ts");
 const tokens = await load("src/services/spot/tokens-types.ts");
 const token = await load("src/services/spot/token-types.ts");
-const { parseSpotOverview, parseSpotMarkets, parseSpotTokens, parseSpotToken, parseSpotCandles, CONTRACT_MISMATCH } = await load("src/services/spot/parse.ts");
+const launches = await load("src/services/spot/launches-types.ts");
+const { parseSpotOverview, parseSpotMarkets, parseSpotTokens, parseSpotLaunches, parseSpotToken, parseSpotCandles, CONTRACT_MISMATCH } = await load("src/services/spot/parse.ts");
 const { SPOT_REASON_TEXT } = await load("src/components/sections/spot/shared/reasons.ts");
 
 const fixtureDir = path.resolve("scripts/fixtures/spot");
@@ -58,9 +59,10 @@ const names = readdirSync(fixtureDir).filter((file) => file.endsWith(".json")).m
 const overviewNames = names.filter((name) => name.startsWith("overview"));
 const marketsNames = names.filter((name) => name.startsWith("markets"));
 const tokensNames = names.filter((name) => name.startsWith("tokens"));
+const launchesNames = names.filter((name) => name.startsWith("launches"));
 const candleNames = names.filter((name) => name.startsWith("token-candles-"));
 const tokenNames = names.filter((name) => name.startsWith("token-") && !name.startsWith("token-candles-"));
-check("the normal answers are recorded", () => assert.ok(overviewNames.includes("overview") && marketsNames.includes("markets") && tokensNames.includes("tokens") && tokenNames.includes("token-hype") && candleNames.includes("token-candles-1h")));
+check("the normal answers are recorded", () => assert.ok(overviewNames.includes("overview") && marketsNames.includes("markets") && tokensNames.includes("tokens") && launchesNames.includes("launches") && tokenNames.includes("token-hype") && candleNames.includes("token-candles-1h")));
 
 /** What every route owes the page: each block fits, is kept as sent, and says why it is not whole. */
 function checkBlocks(name, raw, envelope, schemas, parse) {
@@ -293,6 +295,116 @@ for (const name of tokenNames) {
     }
   });
 }
+
+for (const name of launchesNames) {
+  const raw = answer(name);
+  checkBlocks(name, raw, launches.spotLaunchesEnvelopeSchema, launches.SPOT_LAUNCHES_BLOCK_SCHEMAS, parseSpotLaunches);
+  check(`${name}: a sale gives a token or says why, and its volume a figure or why`, () => {
+    const refs = [raw.auction.data?.slotSale, raw.auction.data?.lastSale, ...(raw.slots.data?.rows ?? []).map((row) => row.sale)];
+    for (const ref of refs) if (ref) assert.equal(ref.token === null, ref.tokenReason !== null, "sale reference");
+    for (const row of raw.sales.data?.rows ?? []) {
+      assert.equal(row.token === null, row.tokenReason !== null, `sale ${row.at} token`);
+      assert.equal(row.outcome === null, row.token === null, `sale ${row.at} outcome`);
+      assert.equal(row.volume24h === null, row.volumeReason !== null, `sale ${row.at} volume`);
+      if (row.currency === "USDC") assert.equal(row.slot, null, `sale ${row.at} slot`);
+      if (row.slot) assert.equal(row.slot.startHype === null, row.slot.offRule, `sale ${row.at} start price`);
+    }
+    for (const row of raw.unpaired.data?.rows ?? []) assert.equal(row.maxSupply === null, row.maxSupplyReason !== null, `${row.token.name} supply`);
+  });
+  check(`${name}: the next slot follows the open one by the rule`, () => {
+    const a = raw.auction.data;
+    if (!a) return;
+    assert.equal(a.next.startAt, a.endAt);
+    near(a.next.startHype, a.soldHype === null ? a.floorHype : Math.max(a.floorHype, 2 * a.soldHype), "next start");
+    if (a.soldHype === null) assert.equal(a.slotSale, null);
+  });
+  check(`${name}: the slots follow each other, the open one last, and count the ones without a sale`, () => {
+    const s = raw.slots.data;
+    if (!s) return;
+    s.rows.forEach((row, i) => {
+      assert.equal(row.endAt - row.startAt, s.slotMs, "length");
+      if (i > 0) assert.equal(row.startAt, s.rows[i - 1].endAt, "contiguous");
+      if (row.sale) assert.ok(row.sale.at >= row.startAt && row.sale.at < row.endAt, "a sale is within its slot");
+      assert.equal(row.startHype === null, row.offRule, "start price");
+    });
+    const sold = s.rows.map((row) => row.sale !== null).lastIndexOf(true);
+    assert.equal(s.slotsWithoutSale, sold < 0 ? s.slotsWithoutSale : s.rows.length - 1 - sold, "since the last sale");
+  });
+  check(`${name}: the bands, the outcomes, the refusals and the tokens with no pair add up`, () => {
+    for (const era of ["hype", "usdc"]) {
+      const b = raw.bands.data?.[era];
+      if (b) assert.equal(total(b.bands, (band) => band.sales), b.sales, `${era} bands`);
+    }
+    for (const w of raw.outcomes.data?.windows ?? []) assert.equal(w.trading + w.noTrade + w.noPair, w.tokens, `outcomes ${w.window}`);
+    const r = raw.refused.data;
+    if (r) {
+      assert.equal(total(r.causes, (cause) => cause.attempts), r.refused);
+      assert.ok(r.refused <= r.attempts && r.attempts <= r.actions);
+    }
+    const u = raw.unpaired.data;
+    if (u) {
+      assert.equal(u.rows.length + u.unmatched, u.sold);
+      assert.equal(u.rows.filter((row) => row.pairs.length === 0).length, u.withoutPair);
+      u.rows.forEach((row, i) => i > 0 && assert.ok((u.rows[i - 1].pairs.length > 0) <= (row.pairs.length > 0), "no pair first"));
+    }
+    for (const month of raw.months.data?.hype ?? []) assert.equal(month.atFloor + month.aboveFloor + month.noSale, month.ended, "month");
+  });
+  check(`${name}: the number of the token the site no longer lists is nowhere`, () => assert.ok(!/"index":360[,}]/.test(JSON.stringify(raw))));
+}
+
+const launch = answer("launches");
+const sales = launch.sales.data.rows;
+const inHype = sales.filter((sale) => sale.currency === "HYPE");
+const inUsdc = sales.filter((sale) => sale.currency === "USDC");
+const medianOf = (list) => {
+  const sorted = [...list].sort((a, b) => a - b);
+  const half = Math.floor(sorted.length / 2);
+  return sorted.length === 0 ? null : sorted.length % 2 ? sorted[half] : (sorted[half - 1] + sorted[half]) / 2;
+};
+const lastDays = (days) => inHype.filter((sale) => sale.at > launch.asOf - days * 86_400_000 && sale.at <= launch.asOf);
+const windowsOf = { "30d": lastDays(30), "90d": lastDays(90), hype: inHype, usdc: inUsdc };
+check("launches: every sale, the latest first, and the two eras apart", () => {
+  for (let i = 1; i < sales.length; i += 1) assert.ok(sales[i].at <= sales[i - 1].at, "latest first");
+  for (const sale of inHype) assert.ok(sale.at >= launch.sales.data.splitAt);
+  for (const sale of inUsdc) assert.ok(sale.at < launch.sales.data.splitAt);
+});
+check("launches: the price figures of each window are those of its sales", () => {
+  for (const window of launch.paid.data.windows) {
+    const list = windowsOf[window.window];
+    const hype = window.window !== "usdc";
+    assert.equal(window.sales, list.length, window.window);
+    near(window.totalPaid, total(list, (sale) => sale.paid), `${window.window} total`);
+    near(window.medianPaid, medianOf(list.map((sale) => sale.paid)), `${window.window} median`);
+    assert.equal(window.highest.paid, Math.max(...list.map((sale) => sale.paid)), `${window.window} highest`);
+    assert.equal(window.atFloor, hype ? list.filter((sale) => sale.paid === launch.paid.data.floorHype).length : null);
+    assert.equal(window.aboveFloor, hype ? list.filter((sale) => sale.paid > launch.paid.data.floorHype).length : null);
+    assert.equal(window.free, hype ? null : list.filter((sale) => sale.paid === 0).length);
+  }
+  const a = launch.auction.data;
+  assert.equal(a.sales30d, windowsOf["30d"].length, "sales of 30 days");
+  assert.equal(a.atFloor30d, windowsOf["30d"].filter((sale) => sale.paid === a.floorHype).length, "at the floor");
+  assert.equal(a.lastSale.at, inHype[0].at, "the last sale in HYPE");
+});
+check("launches: the months, the bands, the outcomes and the tokens with no pair are those of the sales", () => {
+  assert.equal(total(launch.months.data.usdc, (month) => month.sales), inUsdc.length);
+  // The open slot has not ended, and a slot with two sales is one slot.
+  const soldSlots = new Set(inHype.map((sale) => sale.slot.startAt).filter((startAt) => startAt < launch.auction.data.startAt));
+  assert.equal(total(launch.months.data.hype, (month) => month.atFloor + month.aboveFloor), soldSlots.size, "slots sold");
+  for (const [era, list] of [["hype", inHype], ["usdc", inUsdc]]) {
+    const b = launch.bands.data[era];
+    assert.equal(b.sales, list.length);
+    b.bands.forEach((band, i) => {
+      const inside = list.filter((sale) => (band.kind !== "range" ? sale.paid <= band.min : (i === 1 ? sale.paid > band.min : sale.paid >= band.min) && (band.max === null || sale.paid < band.max)));
+      assert.equal(band.sales, inside.length, `${era} ${band.min}`);
+    });
+  }
+  for (const w of launch.outcomes.data.windows) {
+    const list = windowsOf[w.window];
+    for (const [key, state] of [["trading", "trading"], ["noTrade", "no_trade"], ["noPair", "no_pair"]]) assert.equal(w[key], list.filter((sale) => sale.outcome === state).length, `${w.window} ${state}`);
+    assert.equal(w.unmatched, list.filter((sale) => sale.token === null).length, `${w.window} unmatched`);
+  }
+  assert.equal(launch.unpaired.data.sold, windowsOf["30d"].length);
+});
 
 for (const name of candleNames) {
   const raw = answer(name);

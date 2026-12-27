@@ -1,4 +1,5 @@
 import type * as z from "@/lib/zod-mini";
+import { SPOT_LAUNCHES_BLOCK_SCHEMAS, spotLaunchesEnvelopeSchema, type SpotLaunches } from "./launches-types";
 import { SPOT_MARKETS_BLOCK_SCHEMAS, spotMarketsEnvelopeSchema, type SpotMarkets } from "./markets-types";
 import { SPOT_TOKEN_BLOCK_SCHEMAS, spotCandlesBlockSchema, spotTokenCandlesEnvelopeSchema, spotTokenPageEnvelopeSchema, type SpotTokenCandles, type SpotTokenPage } from "./token-types";
 import { SPOT_TOKENS_BLOCK_SCHEMAS, spotTokensEnvelopeSchema, type SpotTokensAnswer } from "./tokens-types";
@@ -92,4 +93,23 @@ export function parseSpotToken(raw: unknown): SpotTokenPage {
 export function parseSpotCandles(raw: unknown): SpotTokenCandles {
   const envelope = spotTokenCandlesEnvelopeSchema.parse(raw);
   return { ...envelope, candles: blockReader(raw)(spotCandlesBlockSchema, "candles") };
+}
+
+/** Reads the `data` of a `GET /spot/launches` answer, block by block, as `parseSpotOverview` does. */
+export function parseSpotLaunches(raw: unknown): SpotLaunches {
+  const envelope = spotLaunchesEnvelopeSchema.parse(raw);
+  const read = blockReader(raw);
+  const s = SPOT_LAUNCHES_BLOCK_SCHEMAS;
+  return {
+    ...envelope,
+    auction: read(s.auction, "auction"),
+    slots: read(s.slots, "slots"),
+    paid: read(s.paid, "paid"),
+    months: read(s.months, "months"),
+    bands: read(s.bands, "bands"),
+    outcomes: read(s.outcomes, "outcomes"),
+    refused: read(s.refused, "refused"),
+    unpaired: read(s.unpaired, "unpaired"),
+    sales: read(s.sales, "sales"),
+  };
 }

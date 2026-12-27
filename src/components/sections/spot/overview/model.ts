@@ -1,4 +1,4 @@
-import { SPOT_OVERVIEW_BLOCK_SCHEMAS, type SpotAuction, type SpotBridged, type SpotDayPoint, type SpotDays, type SpotDeployRow, type SpotOverview, type SpotQuoteRow } from "@/services/spot";
+import { SPOT_OVERVIEW_BLOCK_SCHEMAS, type SpotBridged, type SpotDayPoint, type SpotDays, type SpotDeployRow, type SpotOverview, type SpotQuoteRow } from "@/services/spot";
 import { newestRead, oldestRead } from "../shared/read-times";
 
 /** The blocks of the answer, by name. */
@@ -59,17 +59,6 @@ export const quoteTotals = (rows: readonly SpotQuoteRow[]) => ({ others: rows.sl
 /** The most recently deployed token whose time is read; null when none is. */
 export const lastDeploy = (rows: readonly SpotDeployRow[]): SpotDeployRow | null =>
   rows.reduce<SpotDeployRow | null>((latest, row) => (row.deployedAt !== null && (latest === null || row.deployedAt > (latest.deployedAt as number)) ? row : latest), null);
-
-/** What the slot of the auction says about its price: sold, at the floor, still falling, or not read. */
-export function auctionPrice(auction: SpotAuction): { state: "sold" | "floor" | "falling" | "unread"; value: number | null; label: string; sub: string; claim: string } {
-  if (auction.soldHype !== null) return { state: "sold", value: auction.soldHype, label: "Sold for", sub: "slot taken", claim: "The slot of the spot deploy auction was sold for" };
-  if (auction.priceHype === null) return { state: "unread", value: null, label: "Price at the read", sub: "not read", claim: "" };
-  const atFloor = auction.priceHype <= auction.floorHype;
-  return { state: atFloor ? "floor" : "falling", value: auction.priceHype, label: "Price at the read", sub: atFloor ? "at the floor" : "falling", claim: "The spot deploy auction asked, at the read," };
-}
-
-/** The length of a slot in hours, one decimal only when it has one. */
-export const slotHours = (auction: SpotAuction): number => Math.round((auction.endAt - auction.startAt) / 360_000) / 10;
 
 /**
  * How far the bridged figures can be trusted: `whole` when every deployer is read, `floor` while some are not, `unread`

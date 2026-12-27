@@ -16,6 +16,7 @@ import { useIsPhone } from "../../../perpetuals/shared/checkup/PhoneFold";
 import { useBlockPanel } from "../../../perpetuals/shared/useBlockPanel";
 import { shareText } from "../../shared/labels";
 import { blockNote } from "../../shared/reasons";
+import { spotDoor } from "../../shared/doors";
 import { deployerLink, lastLaunchValue } from "../deployers";
 import type { SpotTokensRead } from "../read";
 
@@ -87,6 +88,7 @@ export const DeployersPanel = memo(function DeployersPanel({ read }: { read: Spo
       skeletonSize={10}
       reserveHeight={360}
       emptyLabel="No deployer read"
+      door={spotDoor("Launches")}
       {...state}
     >
       {phone ? (
