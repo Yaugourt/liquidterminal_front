@@ -24,6 +24,17 @@ export function Tag({ children, title }: { children: ReactNode; title?: string }
   );
 }
 
+/** The mark of a bridged asset beside a pair: an icon, so a quarter of a table does not repeat the word. */
+export function BridgeMark() {
+  return (
+    <span role="img" aria-label="Bridged asset" title="Bridged asset: deployed by the deployer of a known bridge" className="inline-flex shrink-0 text-text-tertiary">
+      <svg aria-hidden width={14} height={14} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round">
+        <path d="M2 11c1.5-5 10.5-5 12 0M5 11V8M11 11V8M2 11h12" />
+      </svg>
+    </span>
+  );
+}
+
 /** A deployer: the shortened address, which is itself the door to the wallet's page (a Capture image keeps the text). */
 export function DeployerAddress({ address, className }: { address: string; className?: string }) {
   return (

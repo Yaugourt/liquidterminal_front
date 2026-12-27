@@ -16,6 +16,7 @@ import { changeText, dateText, pctText } from "../../../hip3/shared/labels";
 import { Bars } from "../../../hip4/shared/Bars";
 import { spotDoor } from "../../shared/doors";
 import { FillHeight } from "../../shared/FillHeight";
+import { Swatch } from "../../shared/marks";
 import { blockNote } from "../../shared/reasons";
 import { DAY_RANGES, dayFacts, dayTotal, type DayRange } from "../model";
 import type { SpotRead } from "../read";
@@ -42,13 +43,6 @@ function dayTip(point: SpotDayPoint) {
     </>
   );
 }
-
-const swatch = (className: string, label: string) => (
-  <span className="flex items-center gap-1.5 whitespace-nowrap">
-    <i aria-hidden className={`inline-block h-2.5 w-2.5 shrink-0 rounded-[2px] ${className}`} />
-    {label}
-  </span>
-);
 
 /**
  * The volume of the whole spot market per complete UTC day, HYPE/USDC apart from the other pairs, over 7 or 30 days (the
@@ -89,8 +83,8 @@ export function DaysPanel({ read }: { read: SpotRead }) {
       }
       legend={
         <Legend>
-          {swatch("bg-series-1", "HYPE/USDC")}
-          {swatch("bg-series-5", "Other pairs")}
+          <Swatch className="bg-series-1" label="HYPE/USDC" />
+          <Swatch className="bg-series-5" label="Other pairs" />
           {note && <span>{note}</span>}
         </Legend>
       }

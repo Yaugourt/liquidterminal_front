@@ -145,6 +145,8 @@ export const ENDPOINTS = {
   HIP4_SETTLED: '/hip4/settled',
   // Spot Overview tab (docs/DATA_BUDGET.md FR-228)
   SPOT_OVERVIEW: '/spot/overview',
+  // Spot Markets tab (docs/DATA_BUDGET.md FR-232)
+  SPOT_MARKETS: '/spot/markets',
 } as const;
 
 // Helper functions pour construire les URLs complètes

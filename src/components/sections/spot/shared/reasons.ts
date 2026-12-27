@@ -23,6 +23,10 @@ export const SPOT_REASON_TEXT: Readonly<Record<string, string>> = {
   SPOT_AUCTION_NO_COPY: "The auction is not read yet",
   SPOT_AUCTION_STALE: "The auction read is old, or still shows a slot that has ended",
   SPOT_SALES_NO_COPY: "The list of past sales is not read",
+  SPOT_BOOKS_OFF: "The order books are switched off",
+  SPOT_BOOKS_NO_COPY: "No order book is read yet",
+  SPOT_BOOKS_UNREAD: "Some pairs have no book read yet",
+  SPOT_BOOKS_STALE: "Some books are more than 15 minutes old",
   [CONTRACT_MISMATCH]: "This part of the answer could not be read",
 };
 

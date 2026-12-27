@@ -1,4 +1,5 @@
 import type * as z from "@/lib/zod-mini";
+import { SPOT_MARKETS_BLOCK_SCHEMAS, spotMarketsEnvelopeSchema, type SpotMarkets } from "./markets-types";
 import { SPOT_OVERVIEW_BLOCK_SCHEMAS, spotOverviewEnvelopeSchema, type Block, type SpotOverview } from "./types";
 
 /** Reason given to a block whose data does not fit the contract: the panel reads it as an unavailable block, the others are not touched. */
@@ -35,5 +36,20 @@ export function parseSpotOverview(raw: unknown): SpotOverview {
     bridged: read(s.bridged, "bridged"),
     deploys: read(s.deploys, "deploys"),
     auction: read(s.auction, "auction"),
+  };
+}
+
+/** Reads the `data` of a `GET /spot/markets` answer, block by block, as `parseSpotOverview` does. */
+export function parseSpotMarkets(raw: unknown): SpotMarkets {
+  const envelope = spotMarketsEnvelopeSchema.parse(raw);
+  const read = blockReader(raw);
+  const s = SPOT_MARKETS_BLOCK_SCHEMAS;
+  return {
+    ...envelope,
+    glance: read(s.glance, "glance"),
+    days: read(s.days, "days"),
+    brackets: read(s.brackets, "brackets"),
+    books: read(s.books, "books"),
+    pairs: read(s.pairs, "pairs"),
   };
 }

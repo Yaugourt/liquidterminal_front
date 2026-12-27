@@ -1,21 +1,14 @@
-import { SPOT_OVERVIEW_BLOCK_SCHEMAS, type Block, type SpotAuction, type SpotBridged, type SpotDayPoint, type SpotDays, type SpotDeployRow, type SpotOverview, type SpotQuoteRow, type SpotTokenRow } from "@/services/spot";
+import { SPOT_OVERVIEW_BLOCK_SCHEMAS, type SpotAuction, type SpotBridged, type SpotDayPoint, type SpotDays, type SpotDeployRow, type SpotOverview, type SpotQuoteRow, type SpotTokenRow } from "@/services/spot";
+import { newestRead, oldestRead } from "../shared/read-times";
 
 /** The blocks of the answer, by name. */
 const BLOCKS = Object.keys(SPOT_OVERVIEW_BLOCK_SCHEMAS) as Array<keyof typeof SPOT_OVERVIEW_BLOCK_SCHEMAS>;
 
-const readTimes = (data: SpotOverview): number[] => BLOCKS.flatMap((name) => (data[name] as Block<unknown>).readAt ?? []);
-
 /** The most recent read of the page: the top bar's "updated". Null when no block was read. */
-export const newestReadAt = (data: SpotOverview): number | null => {
-  const times = readTimes(data);
-  return times.length > 0 ? Math.max(...times) : null;
-};
+export const newestReadAt = (data: SpotOverview): number | null => newestRead(data, BLOCKS);
 
 /** The oldest read of the page: what the Report is dated by. Null when no block was read. */
-export const oldestReadAt = (data: SpotOverview): number | null => {
-  const times = readTimes(data);
-  return times.length > 0 ? Math.min(...times) : null;
-};
+export const oldestReadAt = (data: SpotOverview): number | null => oldestRead(data, BLOCKS);
 
 export type DayRange = "7d" | "30d";
 export const DAY_RANGES: ReadonlyArray<{ value: DayRange; label: string; days: number }> = [
