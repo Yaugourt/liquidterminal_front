@@ -156,9 +156,11 @@ export function buildSpotLaunchesReport(data: SpotLaunches): LaunchesReportModel
       title:
         longest && data.unpaired.readAt !== null
           ? `${longest.token.name} has waited the longest for a pair: it was sold ${agoText(data.unpaired.readAt, longest.soldAt)} before the read.`
-          : unpaired.rows.length > 0
-            ? "Every token sold in the last 30 days has a pair."
-            : "No token was sold in the last 30 days.",
+          : unpaired.withoutPair > 0
+            ? `${formatCount(unpaired.withoutPair)} of the ${formatCount(unpaired.sold)} tokens sold in the last 30 days ${plural(unpaired.withoutPair, "has", "have")} no pair.`
+            : unpaired.rows.length > 0
+              ? "Every token sold in the last 30 days has a pair."
+              : "No token was sold in the last 30 days.",
       text: "Sold means bought at the auction: nothing in the data says a deploy is still going on.",
     });
   }
