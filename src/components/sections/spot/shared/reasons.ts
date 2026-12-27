@@ -42,6 +42,15 @@ export const SPOT_REASON_TEXT: Readonly<Record<string, string>> = {
   SPOT_CANDLES_NOT_READ: "The candles of this pair are not read yet",
   SPOT_CANDLES_FAILED: "The candles of this pair could not be read",
   SPOT_CANDLES_STALE: "These candles are older than usual",
+  SPOT_TWAP_OFF: "The TWAP orders are switched off",
+  SPOT_TWAP_NO_COPY: "The list of TWAP orders is not read yet",
+  SPOT_TWAP_STALE: "The list of TWAP orders was read more than 5 minutes ago",
+  SPOT_TWAP_CUT: "The source cut its list of TWAP orders: older ones are missing",
+  SPOT_TWAP_RUNNING_CUT: "The list of running orders is cut: some are missing",
+  SPOT_TWAP_NO_STATUSES: "The orders of the day that ended are not read yet",
+  SPOT_TWAP_UNPRICED: "A pair has no price: its orders are in no dollar figure",
+  SPOT_FILLS_SHORT: "The trades are not listened to for the whole 24 hours yet",
+  SPOT_FILLS_CAPPED: "More large trades came than are kept: the oldest are dropped",
   [CONTRACT_MISMATCH]: "This part of the answer could not be read",
 };
 

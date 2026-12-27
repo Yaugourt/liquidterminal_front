@@ -1,6 +1,7 @@
 import type * as z from "@/lib/zod-mini";
 import { SPOT_LAUNCHES_BLOCK_SCHEMAS, spotLaunchesEnvelopeSchema, type SpotLaunches } from "./launches-types";
 import { SPOT_MARKETS_BLOCK_SCHEMAS, spotMarketsEnvelopeSchema, type SpotMarkets } from "./markets-types";
+import { SPOT_ORDER_FLOW_BLOCK_SCHEMAS, spotOrderFlowEnvelopeSchema, type SpotOrderFlow } from "./order-flow-types";
 import { SPOT_TOKEN_BLOCK_SCHEMAS, spotCandlesBlockSchema, spotTokenCandlesEnvelopeSchema, spotTokenPageEnvelopeSchema, type SpotTokenCandles, type SpotTokenPage } from "./token-types";
 import { SPOT_TOKENS_BLOCK_SCHEMAS, spotTokensEnvelopeSchema, type SpotTokensAnswer } from "./tokens-types";
 import { SPOT_OVERVIEW_BLOCK_SCHEMAS, spotOverviewEnvelopeSchema, type Block, type SpotOverview } from "./types";
@@ -111,5 +112,21 @@ export function parseSpotLaunches(raw: unknown): SpotLaunches {
     refused: read(s.refused, "refused"),
     unpaired: read(s.unpaired, "unpaired"),
     sales: read(s.sales, "sales"),
+  };
+}
+
+/** Reads the `data` of a `GET /spot/order-flow` answer, block by block, as `parseSpotOverview` does. */
+export function parseSpotOrderFlow(raw: unknown): SpotOrderFlow {
+  const envelope = spotOrderFlowEnvelopeSchema.parse(raw);
+  const read = blockReader(raw);
+  const s = SPOT_ORDER_FLOW_BLOCK_SCHEMAS;
+  return {
+    ...envelope,
+    summary: read(s.summary, "summary"),
+    pairs: read(s.pairs, "pairs"),
+    statuses: read(s.statuses, "statuses"),
+    orders: read(s.orders, "orders"),
+    large: read(s.large, "large"),
+    latest: read(s.latest, "latest"),
   };
 }

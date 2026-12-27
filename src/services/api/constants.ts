@@ -153,6 +153,8 @@ export const ENDPOINTS = {
   SPOT_TOKEN: '/spot/token',
   /** Spot Launches tab: the deploy auction, its past sales and what became of the tokens. */
   SPOT_LAUNCHES: '/spot/launches',
+  // Spot Order flow tab (docs/DATA_BUDGET.md FR-237)
+  SPOT_ORDER_FLOW: '/spot/order-flow',
 } as const;
 
 // Helper functions pour construire les URLs complètes

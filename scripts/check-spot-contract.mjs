@@ -1,10 +1,10 @@
 // Parses the answers the backend recorded for GET /spot/overview, /spot/markets, /spot/tokens, /spot/launches,
-// /spot/token/:index and its candles (scripts/fixtures/spot/*.json, copied
+// /spot/token/:index and its candles, and /spot/order-flow (scripts/fixtures/spot/*.json, copied
 // from the API repo's recordings: the real builders over Hyperliquid's own answers) with the front's own copy of the
-// contract (src/services/spot/types.ts, markets-types.ts, tokens-types.ts, launches-types.ts, token-types.ts), so a drift between the two repos fails loudly. It also adds up
+// contract (src/services/spot/types.ts, markets-types.ts, tokens-types.ts, launches-types.ts, token-types.ts, order-flow-types.ts), so a drift between the two repos fails loudly. It also adds up
 // the figures of the recorded answers and fails on a reason code the page has no words for.
 // The states other than `markets.json`, `tokens.json` and `launches.json` keep the first 5 rows of their long list only (their `reduced`
-// field says so).
+// field says so). `order-flow-large-made-up.json` holds made-up large trades, to lay out a full list: never a published figure.
 // No test runner in the repo: run it with `pnpm run check:spot-contract` (Node 22 strips types).
 import { register } from "node:module";
 import { pathToFileURL } from "node:url";
@@ -35,7 +35,8 @@ const markets = await load("src/services/spot/markets-types.ts");
 const tokens = await load("src/services/spot/tokens-types.ts");
 const token = await load("src/services/spot/token-types.ts");
 const launches = await load("src/services/spot/launches-types.ts");
-const { parseSpotOverview, parseSpotMarkets, parseSpotTokens, parseSpotLaunches, parseSpotToken, parseSpotCandles, CONTRACT_MISMATCH } = await load("src/services/spot/parse.ts");
+const orderFlow = await load("src/services/spot/order-flow-types.ts");
+const { parseSpotOverview, parseSpotMarkets, parseSpotTokens, parseSpotLaunches, parseSpotToken, parseSpotCandles, parseSpotOrderFlow, CONTRACT_MISMATCH } = await load("src/services/spot/parse.ts");
 const { SPOT_REASON_TEXT } = await load("src/components/sections/spot/shared/reasons.ts");
 
 const fixtureDir = path.resolve("scripts/fixtures/spot");
@@ -60,9 +61,10 @@ const overviewNames = names.filter((name) => name.startsWith("overview"));
 const marketsNames = names.filter((name) => name.startsWith("markets"));
 const tokensNames = names.filter((name) => name.startsWith("tokens"));
 const launchesNames = names.filter((name) => name.startsWith("launches"));
+const orderFlowNames = names.filter((name) => name.startsWith("order-flow"));
 const candleNames = names.filter((name) => name.startsWith("token-candles-"));
 const tokenNames = names.filter((name) => name.startsWith("token-") && !name.startsWith("token-candles-"));
-check("the normal answers are recorded", () => assert.ok(overviewNames.includes("overview") && marketsNames.includes("markets") && tokensNames.includes("tokens") && launchesNames.includes("launches") && tokenNames.includes("token-hype") && candleNames.includes("token-candles-1h")));
+check("the normal answers are recorded", () => assert.ok(overviewNames.includes("overview") && marketsNames.includes("markets") && tokensNames.includes("tokens") && launchesNames.includes("launches") && tokenNames.includes("token-hype") && candleNames.includes("token-candles-1h") && orderFlowNames.includes("order-flow")));
 
 /** What every route owes the page: each block fits, is kept as sent, and says why it is not whole. */
 function checkBlocks(name, raw, envelope, schemas, parse) {
@@ -421,6 +423,86 @@ for (const name of candleNames) {
       assert.ok(candle.h >= Math.max(candle.o, candle.c) && candle.l <= Math.min(candle.o, candle.c), "extremes");
     });
   });
+}
+
+/** What is left of an order at `t`: its size times the share of its length still to run. */
+const leftShare = (order, t) => Math.max(0, Math.min(1, (order.endsAt - t) / (order.endsAt - order.startedAt)));
+for (const name of orderFlowNames) {
+  const raw = answer(name);
+  checkBlocks(name, raw, orderFlow.spotOrderFlowEnvelopeSchema, orderFlow.SPOT_ORDER_FLOW_BLOCK_SCHEMAS, parseSpotOrderFlow);
+  check(`${name}: a running order has a figure or its reason, and what is left is the estimate of the contract`, () => {
+    const data = raw.orders.data;
+    if (!data) return;
+    for (const row of data.rows) {
+      paired(row, "priceUsd", "priceReason", `order ${row.twapId}`);
+      paired(row, "ofVolume", "ofVolumeReason", `order ${row.twapId}`);
+      assert.equal(row.orderedUsd === null, row.priceUsd === null, `order ${row.twapId} ordered`);
+      assert.equal(row.leftUsd === null, row.priceUsd === null, `order ${row.twapId} left`);
+      near(row.leftSz, row.sz * leftShare(row, data.estimatedAt), `order ${row.twapId} left size`);
+      if (row.priceUsd !== null) near(row.leftUsd, row.leftSz * row.priceUsd, `order ${row.twapId} left dollars`);
+    }
+    for (let i = 1; i < data.rows.length; i += 1) assert.ok((data.rows[i].leftUsd ?? -1) <= (data.rows[i - 1].leftUsd ?? Infinity) + 1e-6, "most left first");
+    assert.equal(new Set(data.rows.map((row) => row.twapId)).size, data.rows.length, "one row per order");
+  });
+  check(`${name}: the summary and the pairs add up the running orders`, () => {
+    const list = raw.orders.data?.rows;
+    const s = raw.summary.data;
+    if (!list) return;
+    const usd = (rows, figure, side) => total(rows.filter((row) => side === null || row.side === side), (row) => row[figure] ?? 0);
+    if (s) {
+      assert.equal(s.orders, list.length);
+      assert.equal(s.buys, list.filter((row) => row.side === "B").length);
+      assert.equal(s.sells, list.filter((row) => row.side === "A").length);
+      assert.equal(s.wallets, new Set(list.map((row) => row.wallet)).size);
+      assert.equal(s.pairs, new Set(list.map((row) => row.pair.coin)).size);
+      assert.equal(s.unpricedOrders, list.filter((row) => row.priceUsd === null).length);
+      for (const [key, figure] of [["orderedUsd", "orderedUsd"], ["leftUsd", "leftUsd"]]) {
+        near(s[key].buy, usd(list, figure, "B"), `${key} buy`);
+        near(s[key].sell, usd(list, figure, "A"), `${key} sell`);
+        near(s[key].total, usd(list, figure, null), `${key} total`);
+      }
+      assert.equal(s.ofVolume.ratio === null, s.ofVolume.reason !== null, "of volume");
+    }
+    for (const row of raw.pairs.data?.rows ?? []) {
+      const own = list.filter((order) => order.pair.coin === row.pair.coin);
+      assert.equal(row.buys + row.sells, own.length, row.pair.name);
+      if (row.priceUsd !== null) {
+        near(row.leftBuyUsd, usd(own, "leftUsd", "B"), `${row.pair.name} left buy`);
+        near(row.leftSellUsd, usd(own, "leftUsd", "A"), `${row.pair.name} left sell`);
+        near(row.orderedBuyUsd + row.orderedSellUsd, usd(own, "orderedUsd", null), `${row.pair.name} ordered`);
+      }
+      paired(row, "ofVolume", "ofVolumeReason", row.pair.name);
+      paired(row, "volume24h", "volumeReason", row.pair.name);
+    }
+  });
+  check(`${name}: the statuses add up, and a running or waiting order reports nothing executed`, () => {
+    const s = raw.statuses.data;
+    if (!s) return;
+    assert.equal(total(s.total.rows, (row) => row.orders), s.total.orders, "orders");
+    assert.equal(total(s.pairs, (pair) => pair.orders), s.total.orders, "orders of the pairs");
+    near(total(s.total.rows, (row) => row.executedUsd ?? 0), s.total.executedUsd, "executed");
+    assert.equal(total(s.total.errorReasons, (row) => row.orders), s.total.rows.find((row) => row.status === "error")?.orders ?? 0, "error reasons");
+    for (const row of [...s.total.rows, ...s.pairs.flatMap((pair) => pair.rows)]) if (row.status === "running" || row.status === "waiting") assert.equal(row.executedUsd, null, row.status);
+    assert.ok(s.window.complete ? Math.abs(s.window.hours - 24) < 0.01 : s.window.hours < 24, "window");
+  });
+  check(`${name}: each large class holds the ones above it, and the latest trades are samples of the pairs`, () => {
+    const large = raw.large.data;
+    if (large) {
+      large.classes.forEach((entry, i) => {
+        assert.equal(entry.takerBuy.trades + entry.takerSell.trades + entry.takerUnknown.trades, entry.trades, `${entry.floorUsd} takers`);
+        near(entry.takerBuy.usd + entry.takerSell.usd + entry.takerUnknown.usd, entry.volumeUsd, `${entry.floorUsd} volume`);
+        assert.ok(entry.newest.length <= large.perClass && entry.newest.length <= entry.trades, `${entry.floorUsd} newest`);
+        for (const trade of entry.newest) assert.ok(trade.valueUsd >= entry.floorUsd, `${entry.floorUsd} floor`);
+        if (i > 0) assert.ok(entry.floorUsd > large.classes[i - 1].floorUsd && entry.trades <= large.classes[i - 1].trades, "nested classes");
+      });
+      if (large.coverage.complete) assert.equal(large.coverage.holes.length, 0, "a whole window has no hole");
+    }
+    for (const row of raw.latest.data?.pairs ?? []) {
+      assert.ok(row.trades.length <= raw.latest.data.perPair, row.pair.name);
+      for (let i = 1; i < row.trades.length; i += 1) assert.ok(row.trades[i].time <= row.trades[i - 1].time, "newest first");
+    }
+  });
+  check(`${name}: the number of the token the site no longer lists is nowhere`, () => assert.ok(!/"index":360[,}]/.test(JSON.stringify(raw))));
 }
 
 console.log(failures.length === 0 ? `\n${names.length} recorded answers fit the contract.` : `\n${failures.length} failed.`);
