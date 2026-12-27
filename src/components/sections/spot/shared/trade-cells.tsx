@@ -5,7 +5,7 @@ import { NoData } from "../../perpetuals/shared/checkup/NoData";
 
 /** The side that took liquidity: a side, not good or bad in itself, or the dash when the feed did not say. */
 export function sideCell(trade: { side: "B" | "A" | null }) {
-  if (trade.side === null) return <NoData reason="The side of this trade is not given" />;
+  if (trade.side === null) return <NoData reason="The side of this trade is not known" />;
   return <span className={trade.side === "B" ? "text-up" : "text-down"}>{trade.side === "B" ? "Buy" : "Sell"}</span>;
 }
 

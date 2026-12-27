@@ -65,7 +65,7 @@ export function TradeCard({ trade, time, values }: { trade: { pair: SpotFlowPair
       head={
         <span className="flex w-full min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
           <PairCell pair={trade.pair} />
-          {trade.side === null ? <NoData reason="The side of this trade is not given" /> : <OrderSide side={trade.side} />}
+          {trade.side === null ? <NoData reason="The side of this trade is not known" /> : <OrderSide side={trade.side} />}
           <span className="mono ml-auto text-[12px] text-text-secondary">{`${time} UTC`}</span>
           <span className="flex basis-full flex-wrap gap-x-3 text-[12px] leading-4 text-text-secondary">
             {party("Buyer", trade.buyer)}
