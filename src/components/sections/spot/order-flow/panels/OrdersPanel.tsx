@@ -25,7 +25,7 @@ import { blockNote } from "../../shared/reasons";
 import { sortBy } from "../../shared/sort";
 import { AmountBar, OrderSide, PairCell, priceReasonText } from "../cells";
 import { holdClock } from "../clock";
-import { ERRORED_SORTS, filterOrders, minuteStamp, NO_ORDER_FILTERS, ofVolumeText, RUNNING_SORTS, secondStamp, SIDE_WORDS, type LiveOrder, type OrderView } from "../model";
+import { ERRORED_SORTS, filterOrders, minuteStamp, NO_ORDER_FILTERS, ofVolumeText, RUNNING_SORTS, secondStamp, SIDE_WORDS, windowWords, type LiveOrder, type OrderView } from "../model";
 import { useLiveOrders, type SpotFlowRead } from "../read";
 import type { OrderList } from "../useOrderList";
 import { OrderTools } from "./OrderTools";
@@ -164,6 +164,9 @@ export const OrdersPanel = memo(function OrdersPanel({ read, list }: { read: Spo
   const erroredTable = useMemo(() => fitColumns(erroredColumns(), boxWidth), [boxWidth]);
   const note = block ? blockNote(block) : null;
   const facts = leaders(running);
+  // The orders in error are those of the window of the statuses: said wherever they are counted, or not at all when it is not read.
+  const statuses = read.data?.statuses.data ?? null;
+  const started = statuses ? ` started in the last ${windowWords(statuses.window)}` : "";
 
   const options: Array<{ value: OrderView; label: string }> = [
     { value: "running", label: data ? `Running ${formatCount(running.length)}` : "Running" },
@@ -175,7 +178,7 @@ export const OrdersPanel = memo(function OrdersPanel({ read, list }: { read: Spo
         ? `The largest running spot TWAP order was ${volumeText(facts.largest.orderedUsd)} on ${pairText(facts.largest.pair)}.`
         : undefined
       : errored
-        ? `${formatCount(errored.total)} spot TWAP orders of the window ended in error.`
+        ? `${formatCount(errored.total)} spot TWAP ${errored.total === 1 ? "order" : "orders"}${started} ended in error.`
         : undefined;
   const clear = { label: "Clear the search and filters", onClick: () => list.setFilters(NO_ORDER_FILTERS) };
   const rowKey = (row: { twapId: number }) => String(row.twapId);
@@ -184,6 +187,7 @@ export const OrdersPanel = memo(function OrdersPanel({ read, list }: { read: Spo
     <Panel
       id="spot-flow-orders"
       title={view === "running" ? "Running TWAP orders" : "TWAP orders in error"}
+      suffix={view === "errored" && !phone && started !== "" ? started.trim() : undefined}
       control={<PanelSegment<OrderView> label="List" options={options} value={view} onChange={list.setView} />}
       controlWraps
       capture={shown > 0 ? { filename: view === "running" ? "spot-twap-running" : "spot-twap-errors", claim } : false}
@@ -208,6 +212,7 @@ export const OrdersPanel = memo(function OrdersPanel({ read, list }: { read: Spo
                 ? [{ label: "Left is estimated from the time elapsed: a running order reports no executed amount" }, ...(data.complete ? [] : [{ label: "The source cut its list: older orders are missing" }])]
                 : errored
                   ? [
+                      ...(phone && started !== "" ? [{ label: `Orders${started}` }] : []),
                       { label: "Executed: what the order had executed when it ended" },
                       ...(erroredRows.length < errored.total ? [{ label: `The newest ${formatCount(errored.perPair)} of each pair are listed` }] : []),
                     ]
@@ -228,7 +233,7 @@ export const OrdersPanel = memo(function OrdersPanel({ read, list }: { read: Spo
           <>
             {all > 0 && <OrderTools rows={view === "running" ? running : erroredRows} list={list} phone={phone} />}
             {all === 0 ? (
-              <p className="py-6 text-center text-[13px] leading-5 text-text-secondary">{view === "running" ? "No spot TWAP order is running" : "No spot TWAP order of the window ended in error"}</p>
+              <p className="py-6 text-center text-[13px] leading-5 text-text-secondary">{view === "running" ? "No spot TWAP order is running" : `No spot TWAP order${started} ended in error`}</p>
             ) : listed === 0 ? (
               <ListInstead text="No order matches." action={clear} />
             ) : (
@@ -278,7 +283,7 @@ export const OrdersPanel = memo(function OrdersPanel({ read, list }: { read: Spo
                   </div>
                 ) : (
                   <div ref={boxRef} className="min-w-0">
-                    <DataTable caption="The spot TWAP orders of the window that ended in error" columns={erroredTable} rows={shownErrored} rowId={rowKey} rowHeight={32} rowTip={erroredTip} captureRows={10} emptyLabel="No order matches" />
+                    <DataTable caption={`The spot TWAP orders${started} that ended in error`} columns={erroredTable} rows={shownErrored} rowId={rowKey} rowHeight={32} rowTip={erroredTip} captureRows={10} emptyLabel="No order matches" />
                   </div>
                 )}
               </Steady>

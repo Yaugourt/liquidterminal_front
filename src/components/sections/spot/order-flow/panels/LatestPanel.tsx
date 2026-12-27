@@ -123,7 +123,7 @@ export const LatestPanel = memo(function LatestPanel({ read, selection, onSelect
           <Legend
             className="!whitespace-normal"
             items={[
-              { label: "Each pair covers its own span, written by its name: samples, never added up" },
+              { label: "Samples: each pair covers its own span, never added up" },
               { label: "Taker: the side that took the liquidity" },
               { label: `Listened since ${formatReadTime(data.since, "stamp")}` },
               ...listeningItems(data.listening, data.holes),

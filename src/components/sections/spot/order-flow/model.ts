@@ -36,7 +36,7 @@ export const SIDE_WORDS: Record<SpotFlowSide, string> = { B: "Buy", A: "Sell" };
 
 /** The statuses of a TWAP order, in the order they are listed. */
 export const STATUS_ORDER: readonly SpotFlowStatusGroup[] = ["running", "waiting", "finished", "stopped", "error", "other"];
-export const STATUS_WORDS: Record<SpotFlowStatusGroup, string> = { running: "Running", waiting: "Waiting to start", finished: "Finished", stopped: "Stopped", error: "Ended in error", other: "Other" };
+export const STATUS_WORDS: Record<SpotFlowStatusGroup, string> = { running: "Running", waiting: "Awaiting trigger", finished: "Finished", stopped: "Stopped", error: "Ended in error", other: "Other" };
 
 /** A ratio of the orders' dollars to a day's volume. It can pass 100% many times over; a small one never reads 0.0%. */
 export function ofVolumeText(ratio: number): string {
