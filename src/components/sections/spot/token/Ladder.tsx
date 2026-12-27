@@ -1,7 +1,8 @@
 import { formatUsdFigure } from "@/lib/formatters/numberFormatting";
 import { cn } from "@/lib/utils";
 import type { L4BookLevel } from "@/services/market/orderbook";
-import { sizeText, fixedPrice, priceDecimals, unitHead } from "./format";
+import { fixedPrice, priceDecimals, sizeText } from "../shared/figures";
+import { unitHead } from "./format";
 
 interface Row {
   price: number;

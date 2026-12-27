@@ -12,7 +12,9 @@ import { useIsPhone } from "../../../perpetuals/shared/checkup/PhoneFold";
 import type { ReadState } from "../../../perpetuals/shared/read";
 import { useBlockPanel } from "../../../perpetuals/shared/useBlockPanel";
 import { blockNote } from "../../shared/reasons";
-import { fixedPrice, pairSuffix, priceDecimals, sizeText, unitHead } from "../format";
+import { listeningItems, sideCell } from "../../shared/trade-cells";
+import { fixedPrice, priceDecimals, sizeText } from "../../shared/figures";
+import { pairSuffix, unitHead } from "../format";
 
 const pick = (page: SpotTokenPage) => page.trades;
 const EXPECTED = ["hyperliquid"] as const;
@@ -21,11 +23,6 @@ const ROW_HEIGHT = 32;
 
 const clock = (at: number) => formatReadTime(at, "clock").replace(" UTC", "");
 const stamp = (at: number) => formatReadTime(at, "stamp");
-
-function sideCell(trade: SpotTokenTrade) {
-  if (trade.side === null) return <NoData reason="The side of this trade is not given" />;
-  return <span className={trade.side === "B" ? "text-up" : "text-down"}>{trade.side === "B" ? "Buy" : "Sell"}</span>;
-}
 
 /**
  * The latest trades of the pair shown, as the live fills gave them since the service started to listen. An empty list
@@ -54,8 +51,6 @@ export function TradesPanel({ read, pair }: { read: ReadState<SpotTokenPage>; pa
     return list;
   }, [rows, phone, unit, pair.quote.name]);
 
-  const notListened = (data?.holes ?? []).map((hole) => ({ label: hole.to === null ? `Not listened since ${stamp(hole.from)}` : `Not listened ${stamp(hole.from)} to ${stamp(hole.to)}` }));
-
   return (
     <Panel
       id="spot-token-trades"
@@ -69,8 +64,7 @@ export function TradesPanel({ read, pair }: { read: ReadState<SpotTokenPage>; pa
             items={[
               { label: "Side of the taker" },
               { label: `Listened since ${stamp(data.since)}` },
-              ...(data.listening ? [] : [{ label: "Not listening now: newer trades are missing" }]),
-              ...notListened,
+              ...listeningItems(data.listening, data.holes),
               ...(note ? [{ label: note }] : []),
             ]}
           />

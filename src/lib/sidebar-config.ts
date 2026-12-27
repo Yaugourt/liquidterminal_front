@@ -163,7 +163,7 @@ export const HL_SECTIONS: NavSection[] = [
       { label: 'Markets', href: '/spot/markets' },
       { label: 'Tokens', href: '/spot/tokens', lights: ['/spot/tokens', '/spot/token'] },
       { label: 'Launches', href: '/spot/launches' },
-      { label: 'Order flow', href: '/spot/order-flow', off: true },
+      { label: 'Order flow', href: '/spot/order-flow' },
     ],
     tabs: [
       { label: 'Spot', href: '/market/spot' },

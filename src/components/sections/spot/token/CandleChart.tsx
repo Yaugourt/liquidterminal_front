@@ -7,7 +7,7 @@ import { formatUtcClock, formatUtcDay } from "@/lib/formatters/dateFormatting";
 import { formatCount } from "@/lib/formatters/numberFormatting";
 import type { SpotCandle, SpotCandleInterval } from "@/services/spot";
 import { priceText } from "../shared/labels";
-import { sizeText } from "./format";
+import { sizeText } from "../shared/figures";
 
 const STEP_MS: Readonly<Record<SpotCandleInterval, number>> = { "1h": 3_600_000, "1d": 86_400_000 };
 /** The width of one character of a 12 px mono label, and the room kept between a label and the plot. */
