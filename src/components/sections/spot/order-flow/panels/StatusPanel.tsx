@@ -79,7 +79,12 @@ export function errorText(reasons: readonly SpotFlowErrorReason[]): string | nul
 /** The orders that ended in the window: finished, stopped or in error (those that report what they executed). */
 const endedOrders = (rows: readonly SpotFlowStatusRow[]) => rows.filter((row) => row.status !== "running" && row.status !== "waiting").reduce((sum, row) => sum + row.orders, 0);
 
-export const statusesClaim = (data: SpotFlowStatuses) => `${formatCount(data.total.orders)} spot TWAP orders were started in ${windowWords(data.window)}; those that ended executed ${volumeText(data.total.executedUsd)}.`;
+export function statusesClaim(data: SpotFlowStatuses, pair: SpotFlowPairStatuses | null = null): string {
+  const orders = pair ? pair.orders : data.total.orders;
+  const executed = pair ? pair.executedUsd : data.total.executedUsd;
+  const started = `${formatCount(orders)} spot TWAP ${orders === 1 ? "order was" : "orders were"} started${pair ? ` on ${pairText(pair.pair)}` : ""} in ${windowWords(data.window)}`;
+  return executed === null ? `${started}.` : `${started}; those that ended executed ${volumeText(executed)}.`;
+}
 
 /**
  * What became of the TWAP orders STARTED in the window (not the orders running now, which may be older): by status, all
@@ -116,21 +121,27 @@ export const StatusPanel = memo(function StatusPanel({ read, rows: shownPairs }:
       id="spot-flow-statuses"
       title="TWAP orders by status"
       suffix={phone ? undefined : `orders started in the last ${span ?? "24 h"}`}
-      control={data && data.pairs.length > 1 ? <PanelSelect label="Pair" options={options} value={chosen ? coin : ""} onChange={setCoin} /> : undefined}
-      controlWraps
-      capture={{ filename: "spot-order-flow-statuses", claim: data ? statusesClaim(data) : undefined }}
+      capture={{ filename: "spot-order-flow-statuses", claim: data ? statusesClaim(data, chosen) : undefined }}
       figures={
         data &&
         data.total.orders > 0 && (
-          <Figures>
-            <Figure label={phone ? `Started in the last ${span ?? "24 h"}` : "Started"} value={formatCount(orders)} sub={`by ${formatCount(wallets)} ${wallets === 1 ? "wallet" : "wallets"}`} />
-            <Figure
-              label="Executed"
-              size="sm"
-              value={executed === null ? <NoData reason="The quote token has no price in dollars" /> : volumeText(executed)}
-              sub={`by the ${formatCount(ended)} that ended`}
-            />
-          </Figures>
+          // The pair is chosen beside its figures: in the head it pushes the window of the orders out of one line.
+          <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+            <Figures>
+              <Figure label={phone ? `Started in the last ${span ?? "24 h"}` : "Started"} value={formatCount(orders)} sub={`by ${formatCount(wallets)} ${wallets === 1 ? "wallet" : "wallets"}`} />
+              <Figure
+                label="Executed"
+                size="sm"
+                value={executed === null ? <NoData reason="The quote token has no price in dollars" /> : volumeText(executed)}
+                sub={`by the ${formatCount(ended)} that ended`}
+              />
+            </Figures>
+            {data.pairs.length > 1 && (
+              <div data-capture-hide>
+                <PanelSelect label="Pair" options={options} value={chosen ? coin : ""} onChange={setCoin} />
+              </div>
+            )}
+          </div>
         )
       }
       legend={

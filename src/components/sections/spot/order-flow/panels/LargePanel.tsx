@@ -106,6 +106,7 @@ export const LargePanel = memo(function LargePanel({ read, floor, onFloor }: { r
             className="!whitespace-normal"
             items={[
               { label: "Each fill counts alone: a market order filled by several makers is several trades" },
+              ...(entry && entry.newest.length < entry.trades ? [{ label: `The newest ${formatCount(entry.newest.length)} are listed` }] : []),
               ...(entry && entry.trades > 0 ? [{ label: "Taker: the side that took the liquidity" }] : []),
               ...listeningItems(data.coverage.listening, data.coverage.holes),
               ...(note ? [{ label: note }] : []),
