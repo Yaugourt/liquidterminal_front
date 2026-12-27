@@ -121,6 +121,8 @@ export const StatusPanel = memo(function StatusPanel({ read, rows: shownPairs }:
       id="spot-flow-statuses"
       title="TWAP orders by status"
       suffix={phone ? undefined : `orders started in the last ${span ?? "24 h"}`}
+      // In the narrowest half row the Capture button takes a second line, so the window is never cut.
+      controlWraps
       capture={{ filename: "spot-order-flow-statuses", claim: data ? statusesClaim(data, chosen) : undefined }}
       figures={
         data &&
