@@ -115,7 +115,7 @@ export const StatusPanel = memo(function StatusPanel({ read, rows: shownPairs }:
     <Panel
       id="spot-flow-statuses"
       title="TWAP orders by status"
-      suffix={span ? `orders started in the last ${span}` : "orders started in the last 24 h"}
+      suffix={phone ? undefined : `orders started in the last ${span ?? "24 h"}`}
       control={data && data.pairs.length > 1 ? <PanelSelect label="Pair" options={options} value={chosen ? coin : ""} onChange={setCoin} /> : undefined}
       controlWraps
       capture={{ filename: "spot-order-flow-statuses", claim: data ? statusesClaim(data) : undefined }}
@@ -123,7 +123,7 @@ export const StatusPanel = memo(function StatusPanel({ read, rows: shownPairs }:
         data &&
         data.total.orders > 0 && (
           <Figures>
-            <Figure label="Started" value={formatCount(orders)} sub={`by ${formatCount(wallets)} ${wallets === 1 ? "wallet" : "wallets"}`} />
+            <Figure label={phone ? `Started in the last ${span ?? "24 h"}` : "Started"} value={formatCount(orders)} sub={`by ${formatCount(wallets)} ${wallets === 1 ? "wallet" : "wallets"}`} />
             <Figure
               label="Executed"
               size="sm"
@@ -174,7 +174,8 @@ export const StatusPanel = memo(function StatusPanel({ read, rows: shownPairs }:
             )}
             {reasons && <p className="text-[12px] leading-4 text-text-secondary">{reasons}</p>}
             {pairs.length > 1 && (
-              <>
+              // Two tables do not fit a Capture image whole: the image is of the statuses.
+              <div data-capture-hide className="flex min-h-0 min-w-0 flex-1 flex-col gap-3">
                 <h3 className="mt-1 text-[13px] font-semibold leading-5">By pair</h3>
                 {phone ? (
                   <PhoneCards
@@ -196,7 +197,7 @@ export const StatusPanel = memo(function StatusPanel({ read, rows: shownPairs }:
                 ) : (
                   <>
                     <div className={FILL_ROWS}>
-                      <DataTable caption={`The TWAP orders started in the last ${span} by pair`} columns={pairColumns} rows={listed} rowId={(row) => row.pair.coin} rowHeight={30} captureRows={5} />
+                      <DataTable caption={`The TWAP orders started in the last ${span} by pair`} columns={pairColumns} rows={listed} rowId={(row) => row.pair.coin} rowHeight={30} />
                     </div>
                     {pairs.length > shownPairs && (
                       <ListFoot shown={listed.length} total={pairs.length} noun={["pair", "pairs"]} more={all ? 0 : pairs.length - listed.length} onMore={() => setAll(true)} />
@@ -208,7 +209,7 @@ export const StatusPanel = memo(function StatusPanel({ read, rows: shownPairs }:
                     )}
                   </>
                 )}
-              </>
+              </div>
             )}
           </div>
         )

@@ -33,6 +33,8 @@ import { useOrderList } from "./useOrderList";
 
 const SPOT = HL_SECTIONS.find((section) => section.id === "spot");
 const BLOCKS = ["summary", "pairs", "statuses", "orders", "large", "latest"] as const;
+/** Under this many pairs with a running order, the panel by pair is too short to stand beside the statuses. */
+const PAIRS_BESIDE = 12;
 /** The smallest size class, the one the large trades open on. */
 const FIRST_FLOOR = 10_000;
 
@@ -97,6 +99,8 @@ function SpotOrderFlowBody() {
   const retry = state.refetch;
   const failed = data === null && state.hasError && !state.isLoading;
   const lineOf = (block: Block<unknown> | undefined) => data !== null && block !== undefined && block.data === null;
+  const pairRows = data?.pairs.data?.rows.length ?? 0;
+  const beside = pairRows >= PAIRS_BESIDE && (data?.statuses.data?.total.orders ?? 0) > 0;
   const orderLine = data ? groupLine("orders", [data.summary, data.pairs, data.statuses, data.orders], retry) : null;
   const tradeLine = data ? groupLine("trades", [data.large, data.latest], retry) : null;
 
@@ -107,7 +111,7 @@ function SpotOrderFlowBody() {
     // The ribbon is added from the running orders: it is there while either of the two is.
     now: part("The running orders", data && data.orders.data ? undefined : data?.summary, <NowPanel read={read} />, true),
     pairs: part("The orders by pair", data?.pairs, <PairsPanel read={read} />, true),
-    statuses: part("The orders by status", data?.statuses, <StatusPanel read={read} rows={Math.max(4, (data?.pairs.data?.rows.length ?? 12) - 8)} />, true),
+    statuses: part("The orders by status", data?.statuses, <StatusPanel read={read} rows={beside ? Math.max(4, pairRows - 8) : 8} />, true),
     orders: part("The list of running orders", data?.orders, <OrdersPanel read={read} list={list} />),
     large: part("The large trades", data?.large, <LargePanel read={read} floor={floor} onFloor={setFloor} />, true),
     latest: part("The latest trades", data?.latest, <LatestPanel read={read} selection={latest} onSelect={selectLatest} />, true),
@@ -141,8 +145,8 @@ function SpotOrderFlowBody() {
               {orderLine ?? (
                 <>
                   {alone(parts.now)}
-                  {/* Side by side from 1,181 px: under it their columns would have to give way. */}
-                  {phone || parts.pairs.line || parts.statuses.line ? (
+                  {/* Side by side from 1,181 px (under it their columns would have to give way), and only when both have rows to fill. */}
+                  {phone || !beside || parts.pairs.line || parts.statuses.line ? (
                     <>
                       {alone(parts.pairs, "TWAP orders by pair", summary.pairs)}
                       {alone(parts.statuses, "TWAP orders by status", summary.statuses)}

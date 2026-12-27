@@ -10,16 +10,14 @@ import { useMeasuredWidth } from "@/components/socle/charts/useMeasuredWidth";
 import { formatCount, formatUsdFigure } from "@/lib/formatters/numberFormatting";
 import type { Block, SpotFlowLarge, SpotFlowLargeClass, SpotFlowLargeTrade, SpotOrderFlow } from "@/services/spot";
 import { fitColumns, track, type FitColumn } from "../../../hip3/shared/fitColumns";
-import { NoData } from "../../../perpetuals/shared/checkup/NoData";
-import { CardValue, PhoneCard, PhoneCards } from "../../../perpetuals/shared/checkup/PhoneCards";
+import { CardValue, PhoneCards } from "../../../perpetuals/shared/checkup/PhoneCards";
 import { useIsPhone } from "../../../perpetuals/shared/checkup/PhoneFold";
 import { useBlockPanel } from "../../../perpetuals/shared/useBlockPanel";
-import { AddressLink } from "../../shared/cells";
 import { isUsdc, pairText, priceText, volumeText } from "../../shared/labels";
 import { blockNote } from "../../shared/reasons";
 import { listeningItems, sideCell } from "../../shared/trade-cells";
-import { PairCell } from "../cells";
-import { coverageWords, largeClass, secondStamp, SIDE_WORDS } from "../model";
+import { PairCell, TradeCard, tradeWallet } from "../cells";
+import { coverageWords, largeClass, secondStamp } from "../model";
 import type { SpotFlowRead } from "../read";
 
 const pick = (answer: SpotOrderFlow): Block<unknown> => answer.large;
@@ -32,8 +30,6 @@ export const floorText = (usd: number): string => formatUsdFigure(usd);
 /** A price in the quote token of its pair, named when it is not USDC. */
 export const tradePrice = (trade: { px: number; pair: SpotFlowLargeTrade["pair"] }): string => (isUsdc(trade.pair.quote) ? priceText(trade.px) : `${priceText(trade.px)} ${trade.pair.quote.name}`);
 
-const wallet = (address: string | null) => (address === null ? <NoData reason="This wallet is not given" /> : <AddressLink address={address} />);
-
 export function largeColumns(): FitColumn<SpotFlowLargeTrade>[] {
   return [
     { id: "time", header: "Time, UTC", width: track(112), need: 112, fold: 0, cell: (row) => <span className="mono">{secondStamp(row.time)}</span> },
@@ -41,8 +37,8 @@ export function largeColumns(): FitColumn<SpotFlowLargeTrade>[] {
     { id: "side", header: "Taker side", width: track(68), need: 68, fold: 1, cell: sideCell },
     { id: "size", header: "Size, $", width: track(68), need: 68, fold: 0, numeric: true, cell: (row) => volumeText(row.valueUsd) },
     { id: "price", header: "Price", width: track(96), need: 96, fold: 2, numeric: true, cell: tradePrice },
-    { id: "buyer", header: "Buyer", width: track(96), need: 96, fold: 4, captureHide: true, cell: (row) => wallet(row.buyer) },
-    { id: "seller", header: "Seller", width: track(96), need: 96, fold: 3, captureHide: true, cell: (row) => wallet(row.seller) },
+    { id: "buyer", header: "Buyer", width: track(96), need: 96, fold: 4, captureHide: true, cell: (row) => tradeWallet(row.buyer) },
+    { id: "seller", header: "Seller", width: track(96), need: 96, fold: 3, captureHide: true, cell: (row) => tradeWallet(row.seller) },
   ];
 }
 
@@ -86,7 +82,7 @@ export const LargePanel = memo(function LargePanel({ read, floor, onFloor }: { r
     <Panel
       id="spot-flow-large"
       title="Large trades"
-      suffix={entry ? `${floorText(entry.floorUsd)} and over, ${data?.coverage.complete ? "last 24 h" : since}` : "last 24 h"}
+      suffix={entry ? (phone ? `${floorText(entry.floorUsd)} and over` : `${floorText(entry.floorUsd)} and over, ${data?.coverage.complete ? "last 24 h" : since}`) : phone ? undefined : "last 24 h"}
       control={entry && options.length > 1 ? <PanelSegment label="Size" options={options} value={String(entry.floorUsd)} onChange={(value) => onFloor(Number(value))} /> : undefined}
       controlWraps
       capture={data && entry && entry.trades > 0 ? { filename: "spot-large-trades", claim: largeClaim(data, entry) } : false}
@@ -130,18 +126,7 @@ export const LargePanel = memo(function LargePanel({ read, floor, onFloor }: { r
               rowId={(row) => String(row.tid)}
               title={`Trades of ${floorText(entry.floorUsd)} or more`}
               description="The newest large trades seen."
-              card={(row) => (
-                <PhoneCard
-                  head={
-                    <>
-                      <PairCell pair={row.pair} />
-                      {row.side === null ? <NoData reason="The side of this trade is not given" /> : <span className={row.side === "B" ? "text-up" : "text-down"}>{SIDE_WORDS[row.side]}</span>}
-                      <span className="mono ml-auto text-[12px] text-text-secondary">{`${secondStamp(row.time)} UTC`}</span>
-                    </>
-                  }
-                  values={[<CardValue key="s" label="Size, $" value={volumeText(row.valueUsd)} />, <CardValue key="b" label="Buyer" value={wallet(row.buyer)} />, <CardValue key="x" label="Seller" value={wallet(row.seller)} />]}
-                />
-              )}
+              card={(row) => <TradeCard trade={row} time={secondStamp(row.time)} values={[<CardValue key="s" label="Size, $" value={volumeText(row.valueUsd)} />, <CardValue key="p" label="Price" value={tradePrice(row)} />]} />}
             />
           ) : (
             <DataTable caption={`The newest trades of ${floorText(entry.floorUsd)} or more`} columns={trades} rows={entry.newest} rowId={(row) => String(row.tid)} rowHeight={32} pageSize={PAGE} captureRows={8} />

@@ -11,17 +11,16 @@ import { cn } from "@/lib/utils";
 import type { Block, SpotFlowLatest, SpotOrderFlow } from "@/services/spot";
 import { fitColumns, track, type FitColumn } from "../../../hip3/shared/fitColumns";
 import { NoData } from "../../../perpetuals/shared/checkup/NoData";
-import { CardValue, PhoneCard } from "../../../perpetuals/shared/checkup/PhoneCards";
+import { CardValue } from "../../../perpetuals/shared/checkup/PhoneCards";
 import { useIsPhone } from "../../../perpetuals/shared/checkup/PhoneFold";
 import { useBlockPanel } from "../../../perpetuals/shared/useBlockPanel";
-import { AddressLink } from "../../shared/cells";
 import { spotDoor } from "../../shared/doors";
 import { sizeText } from "../../shared/figures";
 import { pairText, volumeText } from "../../shared/labels";
 import { ListFoot } from "../../shared/ListFoot";
 import { blockNote } from "../../shared/reasons";
 import { listeningItems, sideCell } from "../../shared/trade-cells";
-import { PairCell } from "../cells";
+import { PairCell, TradeCard, tradeWallet } from "../cells";
 import { latestRows, secondStamp, shortSpan, SIDE_WORDS, spanOf, type LatestRow, type SideFilter } from "../model";
 import type { SpotFlowRead } from "../read";
 import { tradePrice } from "./LargePanel";
@@ -46,7 +45,6 @@ export interface LatestSelection {
 
 export const FIRST_LATEST: LatestSelection = { pair: "", side: "all", pages: 1 };
 
-const wallet = (address: string | null) => (address === null ? <NoData reason="This wallet is not given" /> : <AddressLink address={address} />);
 const sizeCell = (row: LatestRow) => `${sizeText(row.sz)} ${row.pair.base.name}`;
 const valueCell = (row: LatestRow) => (row.valueUsd === null ? <NoData reason="The quote token has no price in dollars" /> : volumeText(row.valueUsd));
 
@@ -58,8 +56,8 @@ export function latestColumns(): FitColumn<LatestRow>[] {
     { id: "value", header: "Size, $", width: track(64), need: 64, fold: 0, numeric: true, cell: valueCell },
     { id: "size", header: "Size", width: track(104), need: 104, fold: 3, numeric: true, cell: sizeCell },
     { id: "price", header: "Price", width: track(96), need: 96, fold: 2, numeric: true, cell: tradePrice },
-    { id: "buyer", header: "Buyer", width: track(96), need: 96, fold: 5, captureHide: true, cell: (row) => wallet(row.buyer) },
-    { id: "seller", header: "Seller", width: track(96), need: 96, fold: 4, captureHide: true, cell: (row) => wallet(row.seller) },
+    { id: "buyer", header: "Buyer", width: track(96), need: 96, fold: 5, captureHide: true, cell: (row) => tradeWallet(row.buyer) },
+    { id: "seller", header: "Seller", width: track(96), need: 96, fold: 4, captureHide: true, cell: (row) => tradeWallet(row.seller) },
   ];
 }
 
@@ -116,7 +114,7 @@ export const LatestPanel = memo(function LatestPanel({ read, selection, onSelect
     <Panel
       id="spot-flow-latest"
       title="Latest trades"
-      suffix={data ? `the ${data.perPair} latest of each of the ${data.pairs.length} pairs with the most 24h volume` : undefined}
+      suffix={data ? (phone ? `${data.perPair} of each of ${data.pairs.length} pairs` : `the ${data.perPair} latest of each of the ${data.pairs.length} pairs with the most 24h volume`) : undefined}
       control={<PanelSegment<SideFilter> label="Side" options={SIDES} value={selection.side} onChange={(side) => onSelect({ side, pages: 1 })} />}
       controlWraps
       capture={shown.length > 0 ? { filename: "spot-latest-trades", claim: chosen ? `The latest trades of ${pairText(chosen.pair)}.` : "The latest trades of the busiest spot pairs." } : false}
@@ -147,16 +145,11 @@ export const LatestPanel = memo(function LatestPanel({ read, selection, onSelect
           ) : phone ? (
             <ul data-trade-cards className="-mx-4">
               {shown.map((row) => (
-                <PhoneCard
+                <TradeCard
                   key={`${row.pair.coin}-${row.tid}`}
-                  head={
-                    <>
-                      <PairCell pair={row.pair} />
-                      {row.side === null ? <NoData reason="The side of this trade is not given" /> : <span className={row.side === "B" ? "text-up" : "text-down"}>{SIDE_WORDS[row.side]}</span>}
-                      <span className="mono ml-auto text-[12px] text-text-secondary">{`${secondStamp(row.time)} UTC`}</span>
-                    </>
-                  }
-                  values={[<CardValue key="v" label="Size, $" value={valueCell(row)} />, <CardValue key="b" label="Buyer" value={wallet(row.buyer)} />, <CardValue key="s" label="Seller" value={wallet(row.seller)} />]}
+                  trade={row}
+                  time={secondStamp(row.time)}
+                  values={[<CardValue key="v" label="Size, $" value={valueCell(row)} />, <CardValue key="s" label={`Size, ${row.pair.base.name}`} value={sizeText(row.sz)} />, <CardValue key="p" label="Price" value={tradePrice(row)} />]}
                 />
               ))}
             </ul>

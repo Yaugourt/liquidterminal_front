@@ -74,7 +74,7 @@ function cells(t: FlowTotals) {
       lines={
         ofVolume.ratio === null
           ? []
-          : [{ label: "Their 24h volume", value: volumeText(ofVolume.volume24h) }, ...(ofVolume.pairsLeftOut > 0 ? [{ label: "Pairs left out", value: formatCount(ofVolume.pairsLeftOut) }] : [])]
+          : [{ label: "24h volume", value: volumeText(ofVolume.volume24h) }, ...(ofVolume.pairsLeftOut > 0 ? [{ label: "Pairs left out", value: formatCount(ofVolume.pairsLeftOut) }] : [])]
       }
     />,
   ];

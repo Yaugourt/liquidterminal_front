@@ -116,7 +116,7 @@ export function SpotOrderFlowReport({ read, onRetry }: { read: SpotFlowRead; onR
     <ReportFigure label="Figure 1" caption="What was left to execute by pair, estimated" note={noted(`The ${formatCount(Math.min(8, lines.length))} pairs with the most left. ${estimated}`, data.orders, [cite(data.orders, ordersSource)])}>
       <RankBar
         caption="What was left to buy and to sell by pair, estimated"
-        head={["Pair", "", "To buy, est.", "To sell, est."]}
+        head={["Pair", "", "To buy", "To sell"]}
         rows={sortBy(lines, pairLeft, "desc")
           .slice(0, 8)
           .map((line) => ({
@@ -179,7 +179,7 @@ export function SpotOrderFlowReport({ read, onRetry }: { read: SpotFlowRead; onR
         const newest = (l.classes[0]?.newest ?? []).slice(0, REPORT_ROWS);
         return {
           label: label(),
-          caption: newest.length > 0 ? `Large trades by size, and the ${formatCount(newest.length)} newest` : "Large trades by size",
+          caption: newest.length > 1 ? `Large trades by size, and the ${formatCount(newest.length)} newest` : newest.length === 1 ? "Large trades by size, and the newest" : "Large trades by size",
           note: noted(`${l.coverage.complete ? "The last 24 hours." : `Trades seen since ${formatReadTime(l.coverage.seenFrom, "stamp")}.`} ${missed(l.coverage.listening, l.coverage.holes)}`.trim(), data.large, [cite(data.large, "the spot fills of the last 24 hours")]),
           figure: (
             <div className="flex flex-col gap-4">
