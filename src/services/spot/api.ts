@@ -3,7 +3,8 @@ import { ENDPOINTS } from "@/services/api/constants";
 import { failureOf, withErrorHandling } from "@/services/api/error-handler";
 import type { SpotLaunches } from "./launches-types";
 import type { SpotMarkets } from "./markets-types";
-import { parseSpotCandles, parseSpotLaunches, parseSpotMarkets, parseSpotOverview, parseSpotToken, parseSpotTokens } from "./parse";
+import type { SpotOrderFlow } from "./order-flow-types";
+import { parseSpotCandles, parseSpotLaunches, parseSpotMarkets, parseSpotOrderFlow, parseSpotOverview, parseSpotToken, parseSpotTokens } from "./parse";
 import { SPOT_TOKEN_CODE, type SpotCandleInterval, type SpotCandlesRead, type SpotTokenRead } from "./token-types";
 import type { SpotTokensAnswer } from "./tokens-types";
 import type { SpotOverview } from "./types";
@@ -61,6 +62,18 @@ export const fetchSpotLaunches = async (signal?: AbortSignal): Promise<SpotLaunc
     const response = await get<Envelope>(ENDPOINTS.SPOT_LAUNCHES, undefined, { signal, retryOnError: false });
     return parseSpotLaunches(response.data);
   }, "fetching the spot launches");
+};
+
+/**
+ * The Order flow tab: the running spot TWAP orders, what became of those of the day, the large trades and the latest
+ * trades of the busiest pairs, from the copies the backend keeps. Read like the other tabs (ETag, no transport retry).
+ * @param signal Cancels the request.
+ */
+export const fetchSpotOrderFlow = async (signal?: AbortSignal): Promise<SpotOrderFlow> => {
+  return withErrorHandling(async () => {
+    const response = await get<Envelope>(ENDPOINTS.SPOT_ORDER_FLOW, undefined, { signal, retryOnError: false });
+    return parseSpotOrderFlow(response.data);
+  }, "fetching the spot order flow");
 };
 
 /**
