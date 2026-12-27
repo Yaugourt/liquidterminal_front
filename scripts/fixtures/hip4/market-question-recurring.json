@@ -1,0 +1,237 @@
+{
+ "scenario": "Reading of 2026-12-08 00:10:22 UTC: a recurring market of the protocol, no template and no deployer.",
+ "request": {
+  "method": "GET",
+  "path": "/hip4/market/question/796",
+  "headers": {}
+ },
+ "clockMs": 1796688622000,
+ "response": {
+  "status": 200,
+  "headers": {
+   "etag": "W/\"hip4-market-ce2f42316f05bf60\"",
+   "cache-control": "no-cache",
+   "content-type": "application/json; charset=utf-8"
+  },
+  "body": {
+   "success": true,
+   "data": {
+    "asOf": {
+     "marketsAt": 1796688622000,
+     "contextsAt": 1796688620000,
+     "templatesAt": 1796688622000
+    },
+    "asked": {
+     "kind": "question",
+     "id": 796
+    },
+    "head": {
+     "status": "ok",
+     "readAt": 1796688620000,
+     "source": [
+      "hyperliquid"
+     ],
+     "reasons": [],
+     "data": {
+      "kind": "question",
+      "id": 796,
+      "title": "BTC price at Dec 8, 6:00 AM UTC",
+      "category": "recurring",
+      "deployer": {
+       "name": "protocol",
+       "address": null,
+       "reason": "HIP4_NOT_A_REGISTRY_ENTRY"
+      },
+      "state": "live",
+      "closesAt": 1796709600000,
+      "closesKey": "expiry",
+      "deadline": null,
+      "namedOutcomes": 3,
+      "contracts24h": 36,
+      "contractsRank": 85,
+      "collateralUsdc": 36,
+      "collateralRank": 89,
+      "marketsOpen": 208
+     }
+    },
+    "outcomes": {
+     "status": "ok",
+     "readAt": 1796688620000,
+     "source": [
+      "hyperliquid"
+     ],
+     "reasons": [],
+     "data": {
+      "rows": [
+       {
+        "outcomeId": 62055,
+        "name": "BTC 46,853–48,766",
+        "fallback": false,
+        "settled": false,
+        "contracts24h": 17,
+        "share": 0.4722222222222222,
+        "sides": [
+         {
+          "coin": "#620550",
+          "name": "Yes",
+          "price": {
+           "value": null,
+           "kind": null,
+           "at": null,
+           "complement": false,
+           "reason": "HIP4_NO_TRADE_SEEN"
+          }
+         },
+         {
+          "coin": "#620551",
+          "name": "No",
+          "price": {
+           "value": null,
+           "kind": null,
+           "at": null,
+           "complement": false,
+           "reason": "HIP4_NO_TRADE_SEEN"
+          }
+         }
+        ]
+       },
+       {
+        "outcomeId": 62056,
+        "name": "BTC ≥ 48,766",
+        "fallback": false,
+        "settled": false,
+        "contracts24h": 10,
+        "share": 0.2777777777777778,
+        "sides": [
+         {
+          "coin": "#620560",
+          "name": "Yes",
+          "price": {
+           "value": null,
+           "kind": null,
+           "at": null,
+           "complement": false,
+           "reason": "HIP4_NO_TRADE_SEEN"
+          }
+         },
+         {
+          "coin": "#620561",
+          "name": "No",
+          "price": {
+           "value": null,
+           "kind": null,
+           "at": null,
+           "complement": false,
+           "reason": "HIP4_NO_TRADE_SEEN"
+          }
+         }
+        ]
+       },
+       {
+        "outcomeId": 62054,
+        "name": "BTC < 46,853",
+        "fallback": false,
+        "settled": false,
+        "contracts24h": 9,
+        "share": 0.25,
+        "sides": [
+         {
+          "coin": "#620540",
+          "name": "Yes",
+          "price": {
+           "value": null,
+           "kind": null,
+           "at": null,
+           "complement": false,
+           "reason": "HIP4_NO_TRADE_SEEN"
+          }
+         },
+         {
+          "coin": "#620541",
+          "name": "No",
+          "price": {
+           "value": null,
+           "kind": null,
+           "at": null,
+           "complement": false,
+           "reason": "HIP4_NO_TRADE_SEEN"
+          }
+         }
+        ]
+       },
+       {
+        "outcomeId": 62053,
+        "name": "Recurring Fallback",
+        "fallback": true,
+        "settled": false,
+        "contracts24h": 0,
+        "share": 0,
+        "sides": [
+         {
+          "coin": "#620530",
+          "name": "Yes",
+          "price": {
+           "value": null,
+           "kind": null,
+           "at": null,
+           "complement": false,
+           "reason": "HIP4_NO_TRADE_SEEN"
+          }
+         },
+         {
+          "coin": "#620531",
+          "name": "No",
+          "price": {
+           "value": null,
+           "kind": null,
+           "at": null,
+           "complement": false,
+           "reason": "HIP4_NO_TRADE_SEEN"
+          }
+         }
+        ]
+       }
+      ],
+      "leadOutcomeId": 62055,
+      "sum": {
+       "value": null,
+       "reason": "HIP4_BOOKS_NOT_BUILT"
+      }
+     }
+    },
+    "rules": {
+     "status": "ok",
+     "readAt": 1796688622000,
+     "source": [
+      "hyperliquid"
+     ],
+     "reasons": [],
+     "data": {
+      "template": null,
+      "text": null,
+      "textReason": "HIP4_NO_TEMPLATE",
+      "raw": "class:priceBucket|underlying:BTC|expiry:20261208-0600|priceThresholds:46853,48766|period:1d",
+      "times": [
+       {
+        "key": "expiry",
+        "label": "Expiry",
+        "at": 1796709600000
+       }
+      ],
+      "feeScale": null,
+      "feeScaleReason": "HIP4_FEE_SCALE_ABSENT"
+     }
+    },
+    "result": {
+     "status": "unavailable",
+     "readAt": null,
+     "source": [],
+     "reasons": [
+      "HIP4_SETTLEMENTS_NO_COPY"
+     ],
+     "data": null
+    }
+   }
+  }
+ }
+}

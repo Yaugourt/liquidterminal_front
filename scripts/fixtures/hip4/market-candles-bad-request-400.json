@@ -1,0 +1,25 @@
+{
+ "scenario": "No outcome parameter.",
+ "request": {
+  "method": "GET",
+  "path": "/hip4/market/question/816/candles",
+  "headers": {}
+ },
+ "clockMs": 1797844984000,
+ "response": {
+  "status": 400,
+  "headers": {
+   "etag": "W/\"80-b/SLTzoSAkfFEQS3zoOqpoq/dks\"",
+   "content-type": "application/json; charset=utf-8"
+  },
+  "body": {
+   "error": "Validation Error",
+   "details": [
+    {
+     "path": "query.outcome",
+     "message": "Invalid input: expected string, received undefined"
+    }
+   ]
+  }
+ }
+}

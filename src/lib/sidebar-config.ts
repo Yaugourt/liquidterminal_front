@@ -53,8 +53,11 @@ export interface SectionTab {
   off?: boolean;
   /** The tab lights for its own address only, not for the addresses below it (HIP-4's `/hip4` sits above the other tabs and the documentation). */
   exact?: boolean;
-  /** The address the tab lights for when it is not the one it links to (Vaults' `/vaults/user-vaults` lights for the page of one vault under `/vaults`). */
-  lights?: string;
+  /**
+   * The address the tab lights for when it is not the one it links to (Vaults' `/vaults/user-vaults` lights for the page of one vault
+   * under `/vaults`). A list when the tab has pages under several addresses (HIP-4's Markets and the page of one market).
+   */
+  lights?: string | readonly string[];
 }
 
 /** What every tab bar shares: a name, a landing page, an icon and its pages. */
@@ -164,7 +167,7 @@ export const HL_SECTIONS: NavSection[] = [
     id: 'hip4', name: 'HIP-4', href: '/market/hip4', v2Href: '/hip4', status: 'preview', IconComponent: Hip4Icon,
     v2Tabs: [
       { label: 'Overview', href: '/hip4', exact: true },
-      { label: 'Markets', href: '/hip4/markets' },
+      { label: 'Markets', href: '/hip4/markets', lights: ['/hip4/markets', '/hip4/question', '/hip4/outcome'] },
       { label: 'Deployers', href: '/hip4/deployers' },
       { label: 'Settled', href: '/hip4/settled' },
       { label: 'Activity', href: '/hip4/activity' },
@@ -270,9 +273,11 @@ const pathIn = (pathname: string, href: string) => pathname === href || pathname
 
 /** How well a tab matches a path: the length of the address it matched, or 0 for no match (the longest match wins). */
 function matchLength(pathname: string, tab: SectionTab): number {
-  const address = tab.lights ?? tab.href;
-  const matches = tab.exact ? pathname === address : pathIn(pathname, address);
-  return matches ? address.length : 0;
+  let length = 0;
+  for (const address of [tab.lights ?? tab.href].flat()) {
+    if (tab.exact ? pathname === address : pathIn(pathname, address)) length = Math.max(length, address.length);
+  }
+  return length;
 }
 
 /** True when the section's rebuilt pages are public: in the menu, indexed, in the sitemap and llms.txt. */

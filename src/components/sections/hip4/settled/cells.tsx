@@ -2,6 +2,7 @@ import type { Hip4SettledRow } from "@/services/hip4";
 import { cn } from "@/lib/utils";
 import { Dash, stack, Words } from "../shared/cells";
 import { DeployerName } from "../shared/DeployerName";
+import { MarketLink } from "../shared/MarketLink";
 import { categoryText, collateralText, contractsText } from "../shared/labels";
 import { closedText, delayWhy, instantText, KIND_TEXT, priceFigure, resultText, rowTitle, spanText, WHY } from "./labels";
 
@@ -41,9 +42,9 @@ export function ResultMarket({ row, wrap = false, closes = null }: { row: Hip4Se
   return (
     <span className="flex min-w-0 flex-col">
       {/* `wrap` is for a phone's card, which has no tip to hold what a cut would hide. */}
-      <span data-row-title className={cn("leading-[18px]", wrap ? "break-words" : "truncate")} title={row.title === null && row.outcomeName === null ? WHY.title : main}>
+      <MarketLink market={row.market} data-row-title className={cn("leading-[18px]", wrap ? "break-words" : "truncate")} title={row.title === null && row.outcomeName === null ? WHY.title : main}>
         {main}
-      </span>
+      </MarketLink>
       {parts.length > 0 && (
         // An image has rows of one line: it keeps the title alone.
         <span data-capture-hide data-row-sub title={wrap ? undefined : tip} className={cn("text-[12px] leading-4 text-text-secondary", wrap ? "break-words" : "truncate")}>

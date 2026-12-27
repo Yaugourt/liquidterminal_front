@@ -19,6 +19,7 @@ import { columnEmpty } from "../../deployers/model";
 import { plural, WHY } from "../../deployers/labels";
 import { deployerLabel } from "../../shared/DeployerName";
 import { hip4Door } from "../../shared/doors";
+import { MarketLink } from "../../shared/MarketLink";
 import { closesText, collateralText, contractsText, titlesAreNumbers, untilText } from "../../shared/labels";
 import { NO_PRICE_LINE } from "../labels";
 import { availableSorts, marketId, nextToClose, noPriceReason, pricedCount, sortMarkets, type MarketSort } from "../model";
@@ -52,8 +53,8 @@ function tableColumns(rows: readonly Hip4DeployerMarket[], readAt: number | null
 
 /**
  * The deployer's open markets, one row per question or isolated outcome, sorted by the switch (no read on a switch). The
- * price column is the last trade seen; when no row has one the column is left out and the legend says why. A market is
- * not a link: it has no page yet.
+ * price column is the last trade seen; when no row has one the column is left out and the legend says why. A title is
+ * the door to its market's page.
  */
 export function OpenMarketsPanel({ read }: { read: Hip4DeployerPageRead }) {
   const phone = useIsPhone();
@@ -132,7 +133,9 @@ export function OpenMarketsPanel({ read }: { read: Hip4DeployerPageRead }) {
           description={`The open markets of ${name}.`}
           card={(row) => (
             <li className="border-t border-border-subtle px-4 py-3 first:border-t-0">
-              <span className="block break-words text-[14px] leading-5">{row.title}</span>
+              <MarketLink market={row} className="block break-words text-[14px] leading-5">
+                {row.title}
+              </MarketLink>
               <span className="block text-[12px] leading-4 text-text-secondary">
                 {kindLine(row)}
               </span>

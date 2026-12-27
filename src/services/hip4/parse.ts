@@ -3,6 +3,7 @@ import { HIP4_ACTIVITY_BLOCK_SCHEMAS, HIP4_ACTIVITY_HISTORY_BLOCK_SCHEMAS, hip4A
 import { HIP4_DEPLOYER_BLOCK_SCHEMAS, hip4DeployerEnvelopeSchema, type Hip4DeployerPage } from "./deployer-types";
 import { HIP4_DEPLOYERS_BLOCK_SCHEMAS, hip4DeployersEnvelopeSchema, type Hip4Deployers } from "./deployers-types";
 import { HIP4_FILLS_BLOCK_SCHEMA, hip4FillsEnvelopeSchema, type Hip4Fills } from "./fills-types";
+import { HIP4_CANDLES_BLOCK_SCHEMA, HIP4_MARKET_BLOCK_SCHEMAS, hip4CandlesEnvelopeSchema, hip4MarketEnvelopeSchema, type Hip4Candles, type Hip4MarketPage } from "./market-types";
 import { HIP4_MARKETS_BLOCK_SCHEMAS, hip4MarketsEnvelopeSchema, type Hip4Markets } from "./markets-types";
 import { HIP4_SETTLED_BLOCK_SCHEMAS, hip4SettledEnvelopeSchema, type Hip4Settled } from "./settled-types";
 import { HIP4_OVERVIEW_BLOCK_SCHEMAS, hip4OverviewEnvelopeSchema, type Block, type Hip4Overview } from "./types";
@@ -132,4 +133,27 @@ export function parseHip4Markets(raw: unknown): Hip4Markets {
     awaiting: read(s.awaiting, "awaiting"),
     table: read(s.table, "table"),
   };
+}
+
+/**
+ * Reads the `data` of a `GET /hip4/market/:kind/:id` answer: the envelope (`asOf`, `asked`) must be right, each block
+ * stands on its own.
+ */
+export function parseHip4Market(raw: unknown): Hip4MarketPage {
+  const envelope = hip4MarketEnvelopeSchema.parse(raw);
+  const read = blockReader(raw);
+  const s = HIP4_MARKET_BLOCK_SCHEMAS;
+  return {
+    ...envelope,
+    head: read(s.head, "head"),
+    outcomes: read(s.outcomes, "outcomes"),
+    rules: read(s.rules, "rules"),
+    result: read(s.result, "result"),
+  };
+}
+
+/** Reads the `data` of a `GET /hip4/market/:kind/:id/candles` answer. */
+export function parseHip4Candles(raw: unknown): Hip4Candles {
+  const envelope = hip4CandlesEnvelopeSchema.parse(raw);
+  return { ...envelope, candles: blockReader(raw)(HIP4_CANDLES_BLOCK_SCHEMA, "candles") };
 }

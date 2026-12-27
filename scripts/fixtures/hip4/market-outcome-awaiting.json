@@ -1,0 +1,141 @@
+{
+ "scenario": "Reading of 2026-12-21 08:45 UTC (list and contexts), templates of 7 Dec, no recorded trade of that day. Closed by its date (18 Dec 21:00) and still listed: awaiting, no price.",
+ "request": {
+  "method": "GET",
+  "path": "/hip4/market/outcome/72108",
+  "headers": {}
+ },
+ "clockMs": 1797842735000,
+ "response": {
+  "status": 200,
+  "headers": {
+   "etag": "W/\"hip4-market-ea0ef418c7ebc9e5\"",
+   "cache-control": "no-cache",
+   "content-type": "application/json; charset=utf-8"
+  },
+  "body": {
+   "success": true,
+   "data": {
+    "asOf": {
+     "marketsAt": 1797842733000,
+     "contextsAt": 1797842735000,
+     "templatesAt": 1797842733000
+    },
+    "asked": {
+     "kind": "outcome",
+     "id": 72108
+    },
+    "head": {
+     "status": "ok",
+     "readAt": 1797842733000,
+     "source": [
+      "hyperliquid"
+     ],
+     "reasons": [],
+     "data": {
+      "kind": "outcome",
+      "id": 72108,
+      "title": "xyz:RBLX above 70 at Dec 18, 9:00 PM UTC?",
+      "category": "price",
+      "deployer": {
+       "name": "skew",
+       "address": "0x08e9c89f46dccee91bdb85c6532eb93a4c335efe",
+       "reason": null
+      },
+      "state": "awaiting",
+      "closesAt": 1797627600000,
+      "closesKey": "time",
+      "deadline": null,
+      "namedOutcomes": null,
+      "contracts24h": 0,
+      "contractsRank": 151,
+      "collateralUsdc": 85,
+      "collateralRank": 115,
+      "marketsOpen": 326
+     }
+    },
+    "outcomes": {
+     "status": "ok",
+     "readAt": 1797842733000,
+     "source": [
+      "hyperliquid"
+     ],
+     "reasons": [],
+     "data": {
+      "rows": [
+       {
+        "outcomeId": 72108,
+        "name": null,
+        "fallback": false,
+        "settled": false,
+        "contracts24h": 0,
+        "share": null,
+        "sides": [
+         {
+          "coin": "#721080",
+          "name": "Yes",
+          "price": {
+           "value": null,
+           "kind": null,
+           "at": null,
+           "complement": false,
+           "reason": "HIP4_MARKET_CLOSED"
+          }
+         },
+         {
+          "coin": "#721081",
+          "name": "No",
+          "price": {
+           "value": null,
+           "kind": null,
+           "at": null,
+           "complement": false,
+           "reason": "HIP4_MARKET_CLOSED"
+          }
+         }
+        ]
+       }
+      ],
+      "leadOutcomeId": 72108,
+      "sum": null
+     }
+    },
+    "rules": {
+     "status": "ok",
+     "readAt": 1797842733000,
+     "source": [
+      "hyperliquid"
+     ],
+     "reasons": [],
+     "data": {
+      "template": {
+       "id": "binaryPrice",
+       "label": "Binary price"
+      },
+      "text": "The market resolves to Yes if the xyz:RBLX price is above 70 at Dec 18, 9:00 PM UTC, and otherwise resolves to No. Settlement is according to the 90-second TWAP of the Hyperliquid xyz:RBLX perp trade price ending at Dec 18, 9:00 PM UTC. If xyz:RBLX is delisted before this market settles, settlement is instead according to the xyz:RBLX settlement price at delisting.",
+      "textReason": null,
+      "raw": "perp:xyz:RBLX|priceDescription:the Hyperliquid xyz:RBLX perp trade|seconds:90|threshold:70|time:20261218-2100",
+      "times": [
+       {
+        "key": "time",
+        "label": "Time",
+        "at": 1797627600000
+       }
+      ],
+      "feeScale": 1,
+      "feeScaleReason": null
+     }
+    },
+    "result": {
+     "status": "unavailable",
+     "readAt": null,
+     "source": [],
+     "reasons": [
+      "HIP4_NO_RESULT"
+     ],
+     "data": null
+    }
+   }
+  }
+ }
+}

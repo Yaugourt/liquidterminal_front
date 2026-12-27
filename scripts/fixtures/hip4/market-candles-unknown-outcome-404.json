@@ -1,0 +1,21 @@
+{
+ "scenario": "An outcome that is not one of the market.",
+ "request": {
+  "method": "GET",
+  "path": "/hip4/market/question/816/candles?outcome=71505",
+  "headers": {}
+ },
+ "clockMs": 1797844984000,
+ "response": {
+  "status": 404,
+  "headers": {
+   "etag": "W/\"58-YcRfY410UquTOOz4XKkI1bW5GXE\"",
+   "content-type": "application/json; charset=utf-8"
+  },
+  "body": {
+   "success": false,
+   "error": "Unknown outcome of this market",
+   "code": "HIP4_OUTCOME_UNKNOWN"
+  }
+ }
+}

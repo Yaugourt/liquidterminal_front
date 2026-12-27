@@ -1,0 +1,43 @@
+{
+ "scenario": "The relay and Hyperliquid both failed and nothing is held.",
+ "request": {
+  "method": "GET",
+  "path": "/hip4/market/outcome/71505/candles?outcome=71505",
+  "headers": {}
+ },
+ "clockMs": 1797844984000,
+ "response": {
+  "status": 200,
+  "headers": {
+   "etag": "W/\"hip4-market-candles-7272cf359717317f\"",
+   "cache-control": "no-cache",
+   "content-type": "application/json; charset=utf-8"
+  },
+  "body": {
+   "success": true,
+   "data": {
+    "market": {
+     "kind": "outcome",
+     "id": 71505
+    },
+    "asked": {
+     "kind": "outcome",
+     "id": 71505
+    },
+    "outcomeId": 71505,
+    "coin": "#715050",
+    "interval": "1h",
+    "windowMs": 1209600000,
+    "candles": {
+     "status": "unavailable",
+     "readAt": null,
+     "source": [],
+     "reasons": [
+      "HIP4_CANDLES_FAILED"
+     ],
+     "data": null
+    }
+   }
+  }
+ }
+}
