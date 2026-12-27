@@ -2,7 +2,8 @@ import { get } from "@/services/api/axios-config";
 import { ENDPOINTS } from "@/services/api/constants";
 import { withErrorHandling } from "@/services/api/error-handler";
 import type { SpotMarkets } from "./markets-types";
-import { parseSpotMarkets, parseSpotOverview } from "./parse";
+import { parseSpotMarkets, parseSpotOverview, parseSpotTokens } from "./parse";
+import type { SpotTokensAnswer } from "./tokens-types";
 import type { SpotOverview } from "./types";
 
 /** The standard envelope of the backend: `{ success: true, data }`. */
@@ -34,4 +35,16 @@ export const fetchSpotMarkets = async (signal?: AbortSignal): Promise<SpotMarket
     const response = await get<Envelope>(ENDPOINTS.SPOT_MARKETS, undefined, { signal, retryOnError: false });
     return parseSpotMarkets(response.data);
   }, "fetching the spot markets");
+};
+
+/**
+ * The figures of the Spot Tokens tab, one block per panel, every token in one answer. Read like the Overview: copies on
+ * the backend, an ETag, no transport retry.
+ * @param signal Cancels the request.
+ */
+export const fetchSpotTokens = async (signal?: AbortSignal): Promise<SpotTokensAnswer> => {
+  return withErrorHandling(async () => {
+    const response = await get<Envelope>(ENDPOINTS.SPOT_TOKENS, undefined, { signal, retryOnError: false });
+    return parseSpotTokens(response.data);
+  }, "fetching the spot tokens");
 };

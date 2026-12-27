@@ -12,11 +12,12 @@ import { createSourceList, ReportFigure, ReportWaiting } from "../../../perpetua
 import { track, type FitColumn } from "../../../hip3/shared/fitColumns";
 import { changeText, pctText } from "../../../hip3/shared/labels";
 import { Missing } from "../../shared/cells";
+import { capColumnShown } from "../../shared/cap-column";
 import { capReason, capReasonsByGroup, hypeAmount, pairText, priceText, shareText } from "../../shared/labels";
 import { noted, ReportMethod, sourceText } from "../../shared/report-parts";
 import { FitTable, LinesTable, type Line } from "../../shared/report-tables";
 import { deployedCell, paidCell, volumeCell } from "../deployCells";
-import { auctionPrice, bridgedState, capColumnShown, oldestReadAt } from "../model";
+import { auctionPrice, bridgedState, oldestReadAt } from "../model";
 import { buildSpotReport, type SpotChapter } from "./model";
 
 const share = (value: number | null) => (value === null ? <NoData reason="There is no volume to take a share of" /> : shareText(value));
@@ -155,7 +156,7 @@ export function SpotReport({ data, onRetry }: { data: SpotOverview; onRetry: () 
       }
       case "tokens": {
         if (!tokens) return null;
-        const withCap = capColumnShown(tokens.rows);
+        const withCap = capColumnShown(tokens.rows.map((row) => row.marketCap.usd));
         const verified = tokens.rows.flatMap((row) => (row.marketCap.usd === null ? [] : [`${row.token.name} ${formatUsdFigure(row.marketCap.usd)}`]));
         const none = capReasonsByGroup(tokens.rows);
         const note = [!withCap && verified.length > 0 ? `Verified market caps: ${verified.join(", ")}.` : "", none.length > 0 ? `No market cap. ${none.join(". ")}.` : ""].filter(Boolean).join(" ");
