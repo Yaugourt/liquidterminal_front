@@ -129,10 +129,9 @@ export function MostTradedPanel({ read }: { read: Hip4Read }) {
             <PhoneCard
               head={
                 <>
-                  <span className="mono shrink-0 text-text-secondary">{rows.indexOf(row) + 1}</span>
-                  <span className="min-w-0 truncate" title={row.title}>
-                    {row.title}
-                  </span>
+                  <span className="mono shrink-0 self-start text-text-secondary">{rows.indexOf(row) + 1}</span>
+                  {/* Whole: a phone has no tip to hold what a cut would hide. */}
+                  <span className="min-w-0 break-words">{row.title}</span>
                 </>
               }
               values={[

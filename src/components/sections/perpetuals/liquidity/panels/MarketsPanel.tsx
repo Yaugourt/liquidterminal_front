@@ -11,6 +11,7 @@ import { TipFigure, TipLine, TipTitle } from "@/components/socle/RowTip";
 import { SocleDialog, dialogStyle } from "@/components/socle/SocleDialog";
 import { formatCount, formatMarketPrice, formatUsdFigure } from "@/lib/formatters/numberFormatting";
 import { formatReadTime } from "@/lib/formatters/dateFormatting";
+import { cn } from "@/lib/utils";
 import type { LiquidityBandBp, PerpsLiquidity } from "@/services/perps";
 import { marketHref, marketText } from "../../shared/labels";
 import { useMinWidth } from "../../shared/useMinWidth";
@@ -95,10 +96,11 @@ function MarketTip({ market }: { market: LiquidityMarket }) {
   );
 }
 
-/** A market as a card on a phone: its name, and three figures. */
+/** A market as a card on a phone: its name, and three figures. A depth given as a range takes a line of its own: it is wider than a third of the card. */
 function MarketCard({ market, band, size }: { market: LiquidityMarket; band: LiquidityBandBp; size: CostSize }) {
-  const figure = (label: string, value: ReactNode) => (
-    <div className="min-w-0">
+  const ranged = depthReading(bandOf(market, band))?.wide === true;
+  const figure = (label: string, value: ReactNode, className?: string) => (
+    <div className={cn("min-w-0", className)}>
       <span className="block text-[12px] leading-4 text-text-secondary">{label}</span>
       <b className="mono block whitespace-nowrap text-[15px] font-medium leading-6">{value}</b>
     </div>
@@ -111,7 +113,7 @@ function MarketCard({ market, band, size }: { market: LiquidityMarket; band: Liq
       </div>
       <div className="mt-1.5 grid grid-cols-3 gap-x-3">
         {figure("Spread · bp", spreadCell(market))}
-        {figure(`Depth ${band} bp`, depthCell(market, band))}
+        {figure(`Depth ${band} bp`, depthCell(market, band), ranged ? "order-last col-span-3 mt-1" : undefined)}
         {figure(`Cost ${costSize(size).label} · bp`, costCell(market, size))}
       </div>
     </li>
