@@ -43,7 +43,7 @@ export function launchesFaq(ruleHolds: boolean): FaqEntry[] {
     },
     {
       q: "What does Sold, no pair yet mean?",
-      a: "The token was bought in the last 30 days and Hyperliquid lists no pair for it when read. It does not say a deploy is in progress: nothing in the data tells whether the deployer will go on.",
+      a: "The token was bought in the last 30 days and Hyperliquid lists no pair for it when read. It does not say the deployer is still at work: nothing in the data tells whether they will go on.",
     },
     {
       q: "Why does a sale show no token?",

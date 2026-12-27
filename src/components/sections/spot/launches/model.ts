@@ -162,7 +162,7 @@ export const SALE_SORTS: Readonly<Record<SaleSort, SortChoice<SpotSale>>> = {
 /** True when the slots are computed: with a slot that no longer lasts what the rule says, no sale carries one. */
 export const slotsComputed = (rows: readonly SpotSale[]): boolean => rows.some((row) => row.slot !== null);
 
-/** The sorts offered: a sale in USDC has no slot, and neither has any sale while the slots are not computed. */
+/** The sorts offered: a sale in USDC has no slot, nor does a sale while the slots are not computed. */
 export function saleSorts(currency: SpotCurrency, computed: boolean): typeof SALE_SORTS {
   if (currency === "HYPE" && computed) return SALE_SORTS;
   const { time, paid, token, volume } = SALE_SORTS;

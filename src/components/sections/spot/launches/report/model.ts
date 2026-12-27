@@ -89,7 +89,7 @@ export function buildSpotLaunchesReport(data: SpotLaunches): LaunchesReportModel
       id: "slots",
       part: "The auction",
       subject: "The latest slots",
-      title: `${formatCount(sold)} of the last ${formatCount(ended)} slots that ended were sold${dry > 0 ? `; ${formatCount(dry)} ${plural(dry, "slot has", "slots have")} had no sale in a row, the open one included` : ""}.`,
+      title: `${formatCount(sold)} of the last ${formatCount(ended)} slots that ended were sold${dry === 0 ? "" : dry === 1 ? "; the open one has had no sale" : `; the ${formatCount(dry)} latest, the open one included, have had no sale`}.`,
       text: `${slots.medianSoldAfterMs === null ? "" : `The median sale in HYPE came ${spanText(slots.medianSoldAfterMs)} into its slot. `}Start prices and the time to each sale are computed by the rule from the list of sales, not read.`,
     });
   }
