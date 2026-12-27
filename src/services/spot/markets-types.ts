@@ -65,7 +65,7 @@ export type SpotCostReason = (typeof SPOT_COST_REASONS)[number];
  * `depthAtLeast`; a 0 says why in `depthReason`. `costBp` is the worse of `buyBp` and `sellBp`, null when a side cannot
  * absorb the order.
  */
-const bookFiguresShape = {
+export const bookFiguresShape = {
   spreadBp: nullableNumber,
   depthUsd: nullableNumber,
   depthAtLeast: z.boolean(),
@@ -109,6 +109,11 @@ export const spotMarketsBooksSchema = z.object({
 });
 export type SpotMarketsBooks = z.infer<typeof spotMarketsBooksSchema>;
 
+/** Why a pair has no price, no change over 24 hours, no volume in dollars. */
+export const SPOT_PAIR_PRICE_REASONS = ["no_context", "no_mid"] as const;
+export const SPOT_PAIR_CHANGE_REASONS = ["no_context", "no_trade", "no_previous_price"] as const;
+export const SPOT_PAIR_VOLUME_REASONS = ["no_context", "unpriced_quote"] as const;
+
 /**
  * One pair of the directory. `price` is the mid of its book, in the quote token; `change24h` the mark price against the
  * mark price 24 hours before, for a traded pair; `fullName` the longer name Hyperliquid gives the base token.
@@ -119,11 +124,11 @@ const pairRowSchema = z.object({
   bridged: z.nullable(z.boolean()),
   traded: z.nullable(z.boolean()),
   price: nullableNumber,
-  priceReason: z.nullable(z.enum(["no_context", "no_mid"])),
+  priceReason: z.nullable(z.enum(SPOT_PAIR_PRICE_REASONS)),
   change24h: nullableNumber,
-  changeReason: z.nullable(z.enum(["no_context", "no_trade", "no_previous_price"])),
+  changeReason: z.nullable(z.enum(SPOT_PAIR_CHANGE_REASONS)),
   volume24h: nullableNumber,
-  volumeReason: z.nullable(z.enum(["no_context", "unpriced_quote"])),
+  volumeReason: z.nullable(z.enum(SPOT_PAIR_VOLUME_REASONS)),
   share: nullableNumber,
 });
 export type SpotPairRow = z.infer<typeof pairRowSchema>;

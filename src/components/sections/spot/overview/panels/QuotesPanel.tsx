@@ -16,6 +16,7 @@ import { priceAgainstUsdc, shareText } from "../../shared/labels";
 import { blockNote } from "../../shared/reasons";
 import { quoteTotals } from "../model";
 import type { SpotRead } from "../read";
+import { TokenLink } from "../../shared/TokenLink";
 
 const pick = (answer: SpotOverview) => answer.quotes;
 const EXPECTED = ["hyperliquid"] as const;
@@ -26,7 +27,7 @@ const tradingText = (row: SpotQuoteRow) => `${formatCount(row.activePairs)} trad
 function QuoteName({ row }: { row: SpotQuoteRow }) {
   return (
     <span className={stack(false)}>
-      <span className="truncate leading-[18px]">{row.token.name}</span>
+      <TokenLink token={row.token} className="truncate leading-[18px]" />
       <span className="truncate text-[12px] leading-4 text-text-secondary">{priceAgainstUsdc(row)}</span>
     </span>
   );
@@ -115,7 +116,7 @@ export function QuotesPanel({ read }: { read: SpotRead }) {
             <PhoneCard
               head={
                 <>
-                  <span className="shrink-0">{row.token.name}</span>
+                  <TokenLink token={row.token} className="shrink-0" />
                   <span className="min-w-0 truncate text-[12px] text-text-secondary">{priceAgainstUsdc(row)}</span>
                 </>
               }

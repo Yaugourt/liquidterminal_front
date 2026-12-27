@@ -6,8 +6,10 @@ import { SPOT_CAP_REASONS, SPOT_NEW_TOKEN_DAYS, type SpotCapReason, type SpotMar
 /** The quote token Hyperliquid numbers 0, USDC: a pair quoted in it is written by its base alone. */
 const USDC_INDEX = 0;
 
+export const isUsdc = (token: SpotTokenRef): boolean => token.index === USDC_INDEX;
+
 /** A pair as a cell writes it: its base, and its quote when it is not USDC (`HYPE`, `HYPE/USDT0`). */
-export const pairText = ({ base, quote }: { base: SpotTokenRef; quote: SpotTokenRef }): string => (quote.index === USDC_INDEX ? base.name : `${base.name}/${quote.name}`);
+export const pairText = ({ base, quote }: { base: SpotTokenRef; quote: SpotTokenRef }): string => (isUsdc(quote) ? base.name : `${base.name}/${quote.name}`);
 
 /** An amount of HYPE, two decimals only when it has some: `500`, `546.28`. */
 export const hypeAmount = (value: number): string => value.toLocaleString("en-US", { minimumFractionDigits: Number.isInteger(value) ? 0 : 2, maximumFractionDigits: 2 });

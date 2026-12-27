@@ -27,6 +27,17 @@ export const SPOT_REASON_TEXT: Readonly<Record<string, string>> = {
   SPOT_BOOKS_NO_COPY: "No order book is read yet",
   SPOT_BOOKS_UNREAD: "Some pairs have no book read yet",
   SPOT_BOOKS_STALE: "Some books are more than 15 minutes old",
+  SPOT_DETAILS_NONE: "Hyperliquid gives no details for this token",
+  SPOT_FILLS_OFF: "The spot trades are switched off",
+  SPOT_FILLS_NO_COPY: "No spot trade is read yet",
+  SPOT_FILLS_DOWN: "The trades have not been listened to for more than 5 minutes",
+  SPOT_FILLS_GAPS: "Some trades of the list's span are missing",
+  SPOT_PERPS_NO_COPY: "The perpetual markets are not read yet",
+  SPOT_PERPS_STALE: "The perpetual market read is more than 3 minutes old",
+  SPOT_CANDLES_OFF: "The spot candles are switched off",
+  SPOT_CANDLES_NOT_READ: "The candles of this pair are not read yet",
+  SPOT_CANDLES_FAILED: "The candles of this pair could not be read",
+  SPOT_CANDLES_STALE: "These candles are older than usual",
   [CONTRACT_MISMATCH]: "This part of the answer could not be read",
 };
 

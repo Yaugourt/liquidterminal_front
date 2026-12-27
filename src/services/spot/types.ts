@@ -108,8 +108,8 @@ export type SpotQuotes = z.infer<typeof quotesSchema>;
 
 /**
  * `bridged`: the tokens deployed by a known bridge deployer. `deployerUnread` counts the tokens not asked yet (0 in normal
- * times): while it is above 0, `tokens` is a floor. `withoutDetails` counts the tokens Hyperliquid gives no details for at
- * all, a permanent state: none of them has a pair, so none weighs on the volume.
+ * times): while it is above 0, `tokens` is a floor. `withoutDetails` counts the tokens Hyperliquid gives no details for and no
+ * past sale names beyond doubt: none of them has a pair, so none weighs on the volume.
  */
 export const bridgedSchema = z.object({ tokens: count, activeTokens: count, volume24h: z.number(), share: nullableNumber, knownDeployers: count, deployerUnread: count, withoutDetails: count });
 export type SpotBridged = z.infer<typeof bridgedSchema>;

@@ -1,6 +1,7 @@
-// Parses the answers the backend recorded for GET /spot/overview, /spot/markets and /spot/tokens (scripts/fixtures/spot/*.json, copied
+// Parses the answers the backend recorded for GET /spot/overview, /spot/markets, /spot/tokens, /spot/token/:index and its
+// candles (scripts/fixtures/spot/*.json, copied
 // from the API repo's recordings: the real builders over Hyperliquid's own answers) with the front's own copy of the
-// contract (src/services/spot/types.ts, markets-types.ts, tokens-types.ts), so a drift between the two repos fails loudly. It also adds up
+// contract (src/services/spot/types.ts, markets-types.ts, tokens-types.ts, token-types.ts), so a drift between the two repos fails loudly. It also adds up
 // the figures of the recorded answers and fails on a reason code the page has no words for.
 // The states other than `markets.json` and `tokens.json` keep the first 5 rows of their long list only (their `reduced`
 // field says so).
@@ -32,7 +33,8 @@ const load = (file) => import(pathToFileURL(path.resolve(file)).href);
 const types = await load("src/services/spot/types.ts");
 const markets = await load("src/services/spot/markets-types.ts");
 const tokens = await load("src/services/spot/tokens-types.ts");
-const { parseSpotOverview, parseSpotMarkets, parseSpotTokens, CONTRACT_MISMATCH } = await load("src/services/spot/parse.ts");
+const token = await load("src/services/spot/token-types.ts");
+const { parseSpotOverview, parseSpotMarkets, parseSpotTokens, parseSpotToken, parseSpotCandles, CONTRACT_MISMATCH } = await load("src/services/spot/parse.ts");
 const { SPOT_REASON_TEXT } = await load("src/components/sections/spot/shared/reasons.ts");
 
 const fixtureDir = path.resolve("scripts/fixtures/spot");
@@ -56,7 +58,9 @@ const names = readdirSync(fixtureDir).filter((file) => file.endsWith(".json")).m
 const overviewNames = names.filter((name) => name.startsWith("overview"));
 const marketsNames = names.filter((name) => name.startsWith("markets"));
 const tokensNames = names.filter((name) => name.startsWith("tokens"));
-check("the normal answers are recorded", () => assert.ok(overviewNames.includes("overview") && marketsNames.includes("markets") && tokensNames.includes("tokens")));
+const candleNames = names.filter((name) => name.startsWith("token-candles-"));
+const tokenNames = names.filter((name) => name.startsWith("token-") && !name.startsWith("token-candles-"));
+check("the normal answers are recorded", () => assert.ok(overviewNames.includes("overview") && marketsNames.includes("markets") && tokensNames.includes("tokens") && tokenNames.includes("token-hype") && candleNames.includes("token-candles-1h")));
 
 /** What every route owes the page: each block fits, is kept as sent, and says why it is not whole. */
 function checkBlocks(name, raw, envelope, schemas, parse) {
@@ -238,6 +242,74 @@ check("tokens: the bridged panel and the deployers add up the rows", () => {
     near(deployer.volume24h, volumeOf(theirs), deployer.address);
   }
 });
+
+/** A figure is null exactly when its reason is not. */
+const paired = (row, figure, reason, label) => assert.equal(row[figure] === null, row[reason] !== null, `${label} ${figure}`);
+for (const name of tokenNames) {
+  const raw = answer(name);
+  checkBlocks(name, raw, token.spotTokenPageEnvelopeSchema, token.SPOT_TOKEN_BLOCK_SCHEMAS, parseSpotToken);
+  check(`${name}: the head, the pairs and the trades agree`, () => {
+    const head = raw.head.data;
+    if (!head) return;
+    paired(head, "price", "priceReason", "head");
+    paired(head, "volume24h", "volumeReason", "head");
+    assert.equal(head.marketCap.usd === null, head.marketCap.reason !== null, "cap");
+    const pairs = raw.pairs.data?.rows;
+    if (pairs) {
+      assert.equal(pairs.length, head.basePairs, "pairs");
+      assert.equal(head.pair, pairs[0]?.coin ?? null, "the most traded pair");
+      for (let i = 1; i < pairs.length; i += 1) assert.ok((pairs[i].volume24h ?? 0) <= (pairs[i - 1].volume24h ?? 0), "most traded first");
+      if (head.volume24h !== null) near(total(pairs, (row) => row.volume24h ?? 0), head.volume24h, "volume of the pairs");
+      for (const pair of pairs) {
+        paired(pair, "price", "priceReason", pair.coin);
+        paired(pair, "change24h", "changeReason", pair.coin);
+        paired(pair, "volume24h", "volumeReason", pair.coin);
+        if (pair.book.reason !== null) assert.ok(pair.book.spreadBp === null && pair.book.depthUsd === null && pair.book.costBp === null, `${pair.coin} without a book`);
+      }
+    }
+    const trades = raw.trades.data;
+    if (trades && pairs) {
+      assert.deepEqual(trades.rows.map((row) => row.coin), pairs.map((row) => row.coin), "one list per pair");
+      for (const row of trades.rows) {
+        assert.ok(row.trades.length <= trades.perPair, row.coin);
+        for (let i = 1; i < row.trades.length; i += 1) assert.ok(row.trades[i].time <= row.trades[i - 1].time, "newest first");
+      }
+    }
+    const quoted = raw.quoteOf.data;
+    if (quoted) assert.ok(quoted.rows.length <= quoted.pairs && quoted.traded <= quoted.pairs && quoted.pairs === head.quotePairs, "quote of");
+  });
+  check(`${name}: supply, origin and perpetual give a reason for what is missing`, () => {
+    const supply = raw.supply.data;
+    if (supply) paired(supply, "circulating", "circulatingReason", "supply");
+    const origin = raw.origin.data;
+    if (origin) {
+      paired(origin, "deployer", "deployerReason", "origin");
+      assert.equal(origin.deployGas === null, origin.deployGasUnit === null, "gas and its unit");
+    }
+    const perp = raw.perp.data?.perp;
+    if (perp) {
+      paired(perp, "gap", "gapReason", "perp");
+      if (perp.gap !== null) assert.ok(Math.abs(perp.gap) <= raw.perp.data.maxGap, "a gap over the limit is not given");
+    }
+  });
+}
+
+for (const name of candleNames) {
+  const raw = answer(name);
+  check(`${name}: envelope and block fit, the parser keeps them`, () => {
+    token.spotTokenCandlesEnvelopeSchema.parse(raw);
+    token.spotCandlesBlockSchema.parse(raw.candles);
+    assert.deepEqual(parseSpotCandles(raw), raw);
+  });
+  check(`${name}: every reason code has words, and the candles are in order and within their extremes`, () => {
+    for (const code of raw.candles.reasons) assert.ok(SPOT_REASON_TEXT[code], code);
+    const rows = raw.candles.data?.rows ?? [];
+    rows.forEach((candle, i) => {
+      if (i > 0) assert.ok(candle.t > rows[i - 1].t, "oldest first");
+      assert.ok(candle.h >= Math.max(candle.o, candle.c) && candle.l <= Math.min(candle.o, candle.c), "extremes");
+    });
+  });
+}
 
 console.log(failures.length === 0 ? `\n${names.length} recorded answers fit the contract.` : `\n${failures.length} failed.`);
 process.exit(failures.length === 0 ? 0 : 1);

@@ -23,6 +23,7 @@ import { PairName } from "../cells";
 import type { SortDir } from "../../shared/sort";
 import { BOOK_SORTS, sortBooks, type BookSort } from "../model";
 import type { SpotMarketsRead } from "../read";
+import { PairLinks } from "../../shared/TokenLink";
 
 const pick = (answer: SpotMarkets) => answer.books;
 const EXPECTED = ["hyperliquid"] as const;
@@ -93,8 +94,8 @@ export function BooksPanel({ read }: { read: SpotMarketsRead }) {
         summary &&
         rules && (
           <Figures>
-            {summary.tightest && <Figure label="Tightest book" word value={pairText(summary.tightest)} sub={`${bookBpText(summary.tightest.spreadBp)} bp spread`} />}
-            {summary.widest && <Figure label="Widest book" size="sm" word value={pairText(summary.widest)} sub={`${bookBpText(summary.widest.spreadBp)} bp spread`} />}
+            {summary.tightest && <Figure label="Tightest book" word value={<PairLinks pair={summary.tightest} />} sub={`${bookBpText(summary.tightest.spreadBp)} bp spread`} />}
+            {summary.widest && <Figure label="Widest book" size="sm" word value={<PairLinks pair={summary.widest} />} sub={`${bookBpText(summary.widest.spreadBp)} bp spread`} />}
             <Figure label={`Cannot absorb $${formatCount(rules.orderUsd)}`} size="sm" value={formatCount(summary.cannotAbsorb)} sub={`of ${formatCount(summary.pairsRead)} books read`} />
           </Figures>
         )

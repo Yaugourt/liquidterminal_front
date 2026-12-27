@@ -53,8 +53,11 @@ export interface SectionTab {
   off?: boolean;
   /** The tab lights for its own address only, not for the addresses below it (HIP-4's `/hip4` sits above the documentation chapters). */
   exact?: boolean;
-  /** The address the tab lights for when it is not the one it links to (Learn's HIP-4 docs link to `/hip4/home` and light for every chapter under `/hip4`). */
-  lights?: string;
+  /**
+   * The addresses the tab lights for when they are not only the one it links to (Learn's HIP-4 docs link to `/hip4/home`
+   * and light for every chapter under `/hip4`; Spot's Tokens lights for the page of one token too).
+   */
+  lights?: string | readonly string[];
 }
 
 /** What every tab bar shares: a name, a landing page, an icon and its pages. */
@@ -158,7 +161,7 @@ export const HL_SECTIONS: NavSection[] = [
     v2Tabs: [
       { label: 'Overview', href: '/spot', exact: true },
       { label: 'Markets', href: '/spot/markets' },
-      { label: 'Tokens', href: '/spot/tokens' },
+      { label: 'Tokens', href: '/spot/tokens', lights: ['/spot/tokens', '/spot/token'] },
       { label: 'Launches', href: '/spot/launches', off: true },
       { label: 'Order flow', href: '/spot/order-flow', off: true },
     ],
@@ -277,9 +280,11 @@ const pathIn = (pathname: string, href: string) => pathname === href || pathname
 
 /** How well a tab matches a path: the length of the address it matched, or 0 for no match (the longest match wins). */
 function matchLength(pathname: string, tab: SectionTab): number {
-  const address = tab.lights ?? tab.href;
-  const matches = tab.exact ? pathname === address : pathIn(pathname, address);
-  return matches ? address.length : 0;
+  let length = 0;
+  for (const address of [tab.lights ?? tab.href].flat()) {
+    if (tab.exact ? pathname === address : pathIn(pathname, address)) length = Math.max(length, address.length);
+  }
+  return length;
 }
 
 /** True when the section's rebuilt pages are public: in the menu, indexed, in the sitemap and llms.txt. */

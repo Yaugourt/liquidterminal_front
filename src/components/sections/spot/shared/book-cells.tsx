@@ -9,7 +9,10 @@ import { bookBpText } from "./labels";
  * shows a book writes it with these, so one pair reads the same everywhere.
  */
 
-export type BookRules = SpotMarketsBooks["rules"];
+/** The rules a book is read with, as the cells say them. */
+export type BookRules = Pick<SpotMarketsBooks["rules"], "levels" | "orderUsd" | "bandBp">;
+/** The levels the books copy reads on a side (`rules.levels` of `/spot/markets`), for a route that does not repeat it. */
+export const SPOT_BOOK_LEVELS = 20;
 /** The book part of a row, whatever the page that holds it. */
 export type BookFigures = Pick<SpotBookRow, "reason" | "spreadBp" | "depthUsd" | "depthAtLeast" | "depthReason" | "costBp" | "costReason">;
 

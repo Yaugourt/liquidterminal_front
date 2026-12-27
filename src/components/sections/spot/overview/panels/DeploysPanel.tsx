@@ -18,6 +18,7 @@ import { blockNote } from "../../shared/reasons";
 import { deployedCell, deployerCell, paidCell, volumeCell } from "../deployCells";
 import { lastDeploy } from "../model";
 import type { SpotRead } from "../read";
+import { TokenLink } from "../../shared/TokenLink";
 
 const pick = (answer: SpotOverview) => answer.deploys;
 const EXPECTED = ["hyperliquid"] as const;
@@ -42,7 +43,7 @@ export function DeploysPanel({ read }: { read: SpotRead }) {
 
   const columns = useMemo(() => {
     const list: Array<FitColumn<SpotDeployRow>> = [
-      { id: "token", header: "Token", width: track(84, true), need: 84, fold: 0, cell: (row) => <span className="truncate" title={row.token.name}>{row.token.name}</span> },
+      { id: "token", header: "Token", width: track(84, true), need: 84, fold: 0, cell: (row) => <TokenLink token={row.token} className="truncate" /> },
       { id: "paid", header: "Paid, HYPE", width: track(80), need: 80, fold: 0, numeric: true, cell: paidCell },
       { id: "deployed", header: "Deployed", width: track(96), need: 96, fold: 0, numeric: true, cell: (row) => deployedCell(row, readAt) },
       { id: "volume", header: "Volume, 24h", width: track(96), need: 96, fold: 1, numeric: true, cell: volumeCell },
@@ -62,7 +63,7 @@ export function DeploysPanel({ read }: { read: SpotRead }) {
       figures={
         rows.length > 0 && (
           <Figures>
-            {last && readAt !== null && last.deployedAt !== null && <Figure label="Last deploy" value={`${spanText(readAt - last.deployedAt)} ago`} sub={last.token.name} />}
+            {last && readAt !== null && last.deployedAt !== null && <Figure label="Last deploy" value={`${spanText(readAt - last.deployedAt)} ago`} sub={<TokenLink token={last.token} />} />}
             {atFloor !== null && readRows.length > 0 && <Figure label="Paid the floor" size="sm" value={`${formatCount(atFloor)} of ${formatCount(readRows.length)}`} sub="tokens with a price read" />}
           </Figures>
         )
@@ -84,7 +85,7 @@ export function DeploysPanel({ read }: { read: SpotRead }) {
             <PhoneCard
               head={
                 <>
-                  <span className="min-w-0 truncate">{row.token.name}</span>
+                  <TokenLink token={row.token} className="min-w-0 truncate" />
                   <span className="ml-auto shrink-0 text-[13px]">{deployerCell(row)}</span>
                 </>
               }
