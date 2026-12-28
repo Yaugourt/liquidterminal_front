@@ -10,6 +10,7 @@ import { NoData } from "../../../perpetuals/shared/checkup/NoData";
 import { useBlockPanel } from "../../../perpetuals/shared/useBlockPanel";
 import { auctionPrice, slotHours } from "../../shared/auction";
 import { hip3AuctionsDoor } from "../../shared/doors";
+import { LineValue } from "../../shared/cells";
 import { hypeAmount } from "../../shared/labels";
 import { splitOf } from "../../shared/marks";
 import { blockNote } from "../../shared/reasons";
@@ -22,7 +23,8 @@ const pick = (answer: SpotLaunches) => answer.auction;
 const EXPECTED = ["hyperliquid"] as const;
 
 /** A time of the ribbon's lines: the panel says its times are UTC, so the narrow cells do not repeat it. */
-const lineTime = (ms: number) => stampText(ms).replace(" UTC", "");
+/** A date and time of a cell line, on two lines on the narrowest phones. */
+const lineTime = (ms: number) => <LineValue className="max-[380px]:w-[52px]">{stampText(ms).replace(" UTC", "")}</LineValue>;
 
 const notListedYet = <NoData reason="The sale is not in the list of sales yet" />;
 
@@ -63,7 +65,7 @@ function cells(a: SpotLaunchAuction, readAt: number | null) {
               { label: "Token", value: a.slotSale ? <SaleToken token={a.slotSale.token} reason={a.slotSale.tokenReason} /> : notListedYet },
               { label: "At", value: a.slotSale ? lineTime(a.slotSale.at) : notListedYet },
             ]
-          : [{ label: "Sale", value: "none at the read" }]
+          : [{ label: "Sale", value: <LineValue className="max-[1300px]:w-[64px]">none at the read</LineValue> }]
       }
     />,
     <RibbonCell

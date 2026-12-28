@@ -11,7 +11,7 @@ import type { ReadState } from "../../../perpetuals/shared/read";
 import { useBlocksPanel } from "../../../perpetuals/shared/useBlocksPanel";
 import { useIsPhone } from "../../../perpetuals/shared/checkup/PhoneFold";
 import { BOOK_REASON_TEXT, costCell, depthCell, SPOT_BOOK_LEVELS } from "../../shared/book-cells";
-import { Missing } from "../../shared/cells";
+import { LineValue, Missing } from "../../shared/cells";
 import { PAIR_CHANGE_REASON, PAIR_PRICE_REASON, TOKEN_VOLUME_REASON } from "../../shared/figure-reasons";
 import { amountText, BASIS_LABEL, bookBpText, capReason, isUsdc, moveClass, moveText, priceText, volumeText } from "../../shared/labels";
 
@@ -75,7 +75,7 @@ function capCell(head: SpotTokenHead) {
       key="cap"
       label="Market cap"
       value={usd === null ? <NoData reason={reason?.long ?? "The market cap is not computed"} /> : formatUsdFigure(usd)}
-      lines={[reason ? { label: "Why none", value: reason.short } : { label: "Basis", value: BASIS_LABEL.verified }]}
+      lines={[{ label: reason ? "Why none" : "Basis", value: <LineValue className="max-[760px]:w-[64px]">{reason ? reason.short : BASIS_LABEL.verified}</LineValue> }]}
     />
   );
 }
