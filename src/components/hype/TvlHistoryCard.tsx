@@ -3,7 +3,7 @@
 import { memo, useId, useMemo, useState } from "react";
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Card } from "@/components/ui/card";
-import { CardHead, ChartError, KpiRibbon, ChartLoading, PeriodSelector, SourceBadge, sourceStatus, chartPalette , rechartsXAxisPadding , rechartsGridDefaults } from "@/components/common";
+import { CardHead, ChartError, KpiRibbon, ChartLoading, PeriodSelector, SourceBadge, sourceStatus, chartPalette , rechartsXAxisPadding , rechartsGridDefaults, rechartsUsdTick } from "@/components/common";
 import { compactUsd } from "@/lib/formatters/numberFormatting";
 import { useTvlHistory } from "@/services/ecosystem/project/hooks";
 
@@ -26,9 +26,6 @@ type Window = (typeof WINDOWS)[number];
 const WINDOW_DAYS: Record<Window, number | null> = { "90D": 90, "1Y": 365, All: null };
 
 const HYPERLIQUID_SLUG = "hyperliquid";
-
-const formatUsdAxis = (value: number): string =>
-  value >= 1e9 ? compactUsd(value, { decimals: 1 }) : compactUsd(value, { decimals: 0, fallback: "$0" });
 
 const formatDay = (ms: number): string =>
   new Date(ms).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
@@ -171,7 +168,7 @@ export const TvlHistoryCard = memo(function TvlHistoryCard() {
                 padding={rechartsXAxisPadding}
               />
               <YAxis
-                tickFormatter={(v) => formatUsdAxis(Number(v))}
+                tickFormatter={(v) => rechartsUsdTick(Number(v))}
                 tick={{ fill: "rgba(255,255,255,0.45)", fontSize: 10 }}
                 axisLine={false}
                 tickLine={false}

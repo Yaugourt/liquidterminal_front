@@ -15,7 +15,7 @@ import {
   YAxis,
 } from "recharts";
 import { Card } from "@/components/ui/card";
-import { CardHead, ChartError, ChartLoading, KpiRibbon, PeriodSelector, SourceBadge, sourceStatus, chartPalette , rechartsXAxisPadding , rechartsGridDefaults } from "@/components/common";
+import { CardHead, ChartError, ChartLoading, KpiRibbon, PeriodSelector, SourceBadge, sourceStatus, chartPalette , rechartsXAxisPadding , rechartsGridDefaults, rechartsUsdTick } from "@/components/common";
 import { compactUsd, formatPct } from "@/lib/formatters/numberFormatting";
 import { movingAverage, useFeeRevenueHistory, type FeeRevenueDay } from "@/services/market/fundamentals";
 import { SeriesLegend } from "./SeriesLegend";
@@ -50,9 +50,6 @@ type View = (typeof VIEWS)[number];
 
 /** 7 days: a full week of venue mix, the shortest span that is not noise. */
 const MARGIN_SMOOTHING = 7;
-
-const formatUsdAxis = (value: number): string =>
-  value >= 1e9 ? compactUsd(value, { decimals: 1 }) : compactUsd(value, { decimals: 0, fallback: "$0" });
 
 // UTC on every label: the buckets are UTC days, so formatting them in the
 // reader's zone shifts every point a day west of Greenwich.
@@ -273,7 +270,7 @@ export const FeesRevenueHistoryCard = memo(function FeesRevenueHistoryCard() {
                 padding={rechartsXAxisPadding}
               />
               <YAxis
-                tickFormatter={(v) => formatUsdAxis(Number(v))}
+                tickFormatter={(v) => rechartsUsdTick(Number(v))}
                 tick={{ fill: "rgba(255,255,255,0.45)", fontSize: 10 }}
                 axisLine={false}
                 tickLine={false}

@@ -19,6 +19,7 @@ import {
   chartPalette,
   type FlowGridColumn,
   rechartsGridDefaults,
+  rechartsUsdTick,
 } from "@/components/common";
 import { compactUsd, formatPct } from "@/lib/formatters/numberFormatting";
 import type { RevenueDay } from "@/services/market/revenue";
@@ -65,12 +66,6 @@ interface RevenueChartProps {
 }
 
 const formatUsdCompact = (v: number): string => (v === 0 ? "—" : compactUsd(v));
-
-/** Tighter compact USD for Y axis labels — `$48M` instead of `$48.00M`.
- * Used only on chart axes where horizontal space is tight; tooltips and KPIs
- * keep `formatUsdCompact` for precision. */
-const formatUsdAxis = (v: number): string =>
-  v >= 1e9 ? compactUsd(v, { decimals: 1 }) : compactUsd(v, { decimals: 0, fallback: "$0" });
 
 const formatTickDate = (ts: number) =>
   new Date(ts).toLocaleDateString("en-US", { month: "short", day: "numeric" });
@@ -349,7 +344,7 @@ const RevenueStackedBars = memo(function RevenueStackedBars({
           minTickGap={48}
         />
         <YAxis
-          tickFormatter={(v) => formatUsdAxis(Number(v))}
+          tickFormatter={(v) => rechartsUsdTick(Number(v))}
           tick={{ fill: "rgba(255,255,255,0.45)", fontSize: 10 }}
           axisLine={false}
           tickLine={false}

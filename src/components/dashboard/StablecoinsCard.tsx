@@ -24,6 +24,7 @@ import {
   sourceStatus,
   ShareTile,
   rechartsGridDefaults,
+  rechartsUsdTick,
 } from "@/components/common";
 import { compactCount, compactUsd, formatPct, fullUsd } from "@/lib/formatters/numberFormatting";
 import type { StablecoinSupplyByCoinPoint } from "@/services/market/stablecoins";
@@ -72,10 +73,6 @@ const SUPPLY_WINDOW_DAYS: Record<Exclude<SupplyWindow, "all">, number> = {
 const fmtUsdFull = (v: number): string => (v === 0 ? "—" : fullUsd(v));
 
 const fmtUsdCompact = (v: number): string => (v === 0 ? "—" : compactUsd(v));
-
-/** Tighter compact USD for Y axis labels — `$4.2B` / `$420M`. */
-const fmtUsdAxis = (v: number): string =>
-  v >= 1e9 ? compactUsd(v, { decimals: 1 }) : compactUsd(v, { decimals: 0, fallback: "$0" });
 
 const fmtCount = (n: number): string => (n <= 0 ? "—" : compactCount(n));
 
@@ -244,7 +241,7 @@ export const StablecoinsCard = memo(function StablecoinsCard() {
               lineColor={chartPalette.accent}
               height={220}
               yAxisWidth={56}
-              formatValue={fmtUsdAxis}
+              formatValue={rechartsUsdTick}
               formatTime={fmtTickDate}
             />
           ) : chartType === "bar" && windowedByCoinChart.length >= 2 ? (
@@ -416,7 +413,7 @@ function StablesStackedBars({
           minTickGap={48}
         />
         <YAxis
-          tickFormatter={(v) => fmtUsdAxis(Number(v))}
+          tickFormatter={(v) => rechartsUsdTick(Number(v))}
           tick={{ fill: "rgba(255,255,255,0.45)", fontSize: 10 }}
           axisLine={false}
           tickLine={false}
