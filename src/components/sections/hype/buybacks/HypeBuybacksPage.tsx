@@ -42,7 +42,7 @@ function Content() {
     {
       variant: "halves",
       panels: [
-        { block: "executions", title: "Executions", summary: week ? `${countText(week.fills)} in 7 days` : wait, node: <ExecutionsPanel block={d?.executions ?? null} state={executions} /> },
+        { block: "executions", title: "Executions", summary: week ? (week.daysRead > 0 ? `${countText(week.fills)} in 7 days` : "The 7 days are not read yet") : wait, node: <ExecutionsPanel block={d?.executions ?? null} state={executions} /> },
         { block: "latest", title: "Latest executions", summary: newest ? `Newest ${usdText(newest.usd)}` : d ? "None in the day in progress" : wait, node: <LatestPanel block={d?.latest ?? null} state={latest} /> },
       ],
     },
