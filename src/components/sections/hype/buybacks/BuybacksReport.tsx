@@ -112,7 +112,8 @@ export function BuybacksReport({ data, onRetry }: { data: HypeBuybacks; onRetry:
     });
   }
   const w = executions.data?.windows.find((window) => window.key === "7d");
-  if (w) {
+  // Without one day read there is nothing to tell of the week: its counts would be zeros nobody counted.
+  if (w && w.daysRead > 0) {
     chapters.push({
       id: "executions",
       subject: "Executions",

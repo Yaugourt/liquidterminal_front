@@ -27,6 +27,8 @@ export function PacePanel({ block, state }: { block: HypeBlock<BuybackPace> | nu
   const month = data?.windows.find((window) => window.key === "30d");
   const hours = data && w ? paceHours(data, w.from) : [];
   const notRead = hours.filter((slot) => slot.hour === null).length;
+  // No closed hour and no running one: 0 of 0 hours says nothing, and the chart has no bar to draw.
+  const none = data != null && !hours.some((slot) => slot.hour !== null);
   const mark = (at: number) => (key === "24h" ? new Date(at).toISOString().slice(11, 16) : dayText(at));
   return (
     <Panel
@@ -34,6 +36,8 @@ export function PacePanel({ block, state }: { block: HypeBlock<BuybackPace> | nu
       title="Buying pace"
       suffix="per UTC hour"
       {...state}
+      status={none ? "empty" : state.status}
+      emptyLabel="No hour of this window is read yet"
       controlWraps
       control={
         <div className="flex flex-wrap gap-2">
@@ -47,7 +51,7 @@ export function PacePanel({ block, state }: { block: HypeBlock<BuybackPace> | nu
           <Figs>
             <Fig lead label="Average an hour" value={<Val text={usdText(w.meanHourUsd)} reason="No closed hour was read" />} sub={plural(w.closedHours, "closed hour")} />
             <Fig label="Busiest hour" value={<Val text={w.busiestHour ? usdText(w.busiestHour.usd) : ""} reason="No closed hour was read" />} sub={w.busiestHour && stampText(w.busiestHour.at)} />
-            <Fig label="Hours with no purchase" value={countText(w.hoursWithoutBuy)} sub={`of ${countText(w.closedHours)}`} />
+            <Fig label="Hours with no purchase" value={<Val text={w.closedHours > 0 ? countText(w.hoursWithoutBuy) : ""} reason="No closed hour was read" />} sub={`of ${countText(w.closedHours)}`} />
           </Figs>
         ) : null
       }
