@@ -200,6 +200,16 @@ export const ENDPOINTS = {
   HIP4_MARKETS: '/hip4/markets',
   // The page of one HIP-4 market, `/hip4/market/<kind>/<id>` (FR-230) and its `/candles` (FR-231)
   HIP4_MARKET: '/hip4/market',
+  // Spot Markets tab (docs/DATA_BUDGET.md FR-232)
+  SPOT_MARKETS: '/spot/markets',
+  // Spot Tokens tab (docs/DATA_BUDGET.md FR-233)
+  SPOT_TOKENS: '/spot/tokens',
+  // The page of one Spot token: `/spot/token/<index>` (docs/DATA_BUDGET.md FR-234), its candles under `/candles` (FR-235)
+  SPOT_TOKEN: '/spot/token',
+  /** Spot Launches tab: the deploy auction, its past sales and what became of the tokens. */
+  SPOT_LAUNCHES: '/spot/launches',
+  // Spot Order flow tab (docs/DATA_BUDGET.md FR-237)
+  SPOT_ORDER_FLOW: '/spot/order-flow',
 } as const;
 
 // Helper functions pour construire les URLs complètes

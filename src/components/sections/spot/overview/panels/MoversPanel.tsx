@@ -18,6 +18,7 @@ import { spotDoor } from "../../shared/doors";
 import { pairText, priceText } from "../../shared/labels";
 import { blockNote } from "../../shared/reasons";
 import type { SpotRead } from "../read";
+import { PairLinks } from "../../shared/TokenLink";
 
 const pick = (answer: SpotOverview) => answer.movers;
 const EXPECTED = ["hyperliquid"] as const;
@@ -63,7 +64,7 @@ export function MoversPanel({ read }: { read: SpotRead }) {
   const least = floor ? formatUsdFigure(floor.minVolumeUsd) : "";
 
   const columns = (head: string): DataTableColumn<SpotMover>[] => [
-    { id: "pair", header: head, width: "minmax(76px,auto)", cell: (row) => <span className="truncate" title={row.name}>{pairText(row)}</span> },
+    { id: "pair", header: head, width: "minmax(76px,auto)", cell: (row) => <PairLinks pair={row} className="truncate" /> },
     { id: "change", header: "Change", width: "minmax(104px,1fr)", numeric: true, cell: (row) => <ChangeCell row={row} max={max} /> },
     { id: "volume", header: "Volume", width: "64px", numeric: true, cell: (row) => formatUsdFigure(row.volume24h) },
   ];
@@ -107,7 +108,7 @@ export function MoversPanel({ read }: { read: SpotRead }) {
           description="The largest rises and falls over 24 hours."
           card={(row) => (
             <PhoneCard
-              head={<span className="min-w-0 truncate">{pairText(row)}</span>}
+              head={<PairLinks pair={row} className="min-w-0 truncate" />}
               values={[
                 <CardValue key="c" label="Change" value={<span className={changeClass(row.change24h)}>{changeText(row.change24h)}</span>} />,
                 <CardValue key="p" label="Price" value={priceText(row.price)} />,

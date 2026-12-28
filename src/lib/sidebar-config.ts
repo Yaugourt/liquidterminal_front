@@ -54,8 +54,8 @@ export interface SectionTab {
   /** The tab lights for its own address only, not for the addresses below it (HIP-4's `/hip4` sits above the other tabs and the documentation). */
   exact?: boolean;
   /**
-   * The address the tab lights for when it is not the one it links to (Vaults' `/vaults/user-vaults` lights for the page of one vault
-   * under `/vaults`). A list when the tab has pages under several addresses (HIP-4's Markets and the page of one market).
+   * The addresses the tab lights for when they are not only the one it links to: Vaults' `/vaults/user-vaults` lights for
+   * the page of one vault under `/vaults`, HIP-4's Markets for the page of one market, Spot's Tokens for the page of one token.
    */
   lights?: string | readonly string[];
 }
@@ -160,10 +160,10 @@ export const HL_SECTIONS: NavSection[] = [
     id: 'spot', name: 'Spot', href: '/market/spot', v2Href: '/spot', status: 'preview', IconComponent: SpotIcon,
     v2Tabs: [
       { label: 'Overview', href: '/spot', exact: true },
-      { label: 'Markets', href: '/spot/markets', off: true },
-      { label: 'Tokens', href: '/spot/tokens', off: true },
-      { label: 'Launches', href: '/spot/launches', off: true },
-      { label: 'Order flow', href: '/spot/order-flow', off: true },
+      { label: 'Markets', href: '/spot/markets' },
+      { label: 'Tokens', href: '/spot/tokens', lights: ['/spot/tokens', '/spot/token'] },
+      { label: 'Launches', href: '/spot/launches' },
+      { label: 'Order flow', href: '/spot/order-flow' },
     ],
     tabs: [
       { label: 'Spot', href: '/market/spot' },

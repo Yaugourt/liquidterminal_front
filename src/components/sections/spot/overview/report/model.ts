@@ -5,7 +5,8 @@ import { changeText, pctText } from "../../../hip3/shared/labels";
 import { spanText } from "../../../hip4/settled/labels";
 import type { ChapterText } from "../../../perpetuals/shared/report-parts";
 import { hypeAmount, pairText, shareText } from "../../shared/labels";
-import { auctionPrice, bridgedState, dayFacts, dayTotal, lastDeploy } from "../model";
+import { auctionPrice } from "../../shared/auction";
+import { bridgedState, dayFacts, dayTotal, lastDeploy } from "../model";
 
 export type SpotChapterId = "glance" | "days" | "movers" | "tokens" | "quotes" | "bridged" | "launches";
 export type SpotChapter = ChapterText<SpotChapterId>;
@@ -150,7 +151,11 @@ export function buildSpotReport(data: SpotOverview): SpotReportModel {
         ? ["For a token Hyperliquid gives no details for, what it paid, when and by whom come from the sale of the deploy auction that bears its name, when one sale and one token have it."]
         : []),
       ...(bridged && bridged.withoutDetails > 0
-        ? [`Hyperliquid gives no details at all for ${formatCount(bridged.withoutDetails)} tokens. None of them has a pair, so none weighs on the volume of the bridged assets.`]
+        ? [
+            bridged.withoutDetails === 1
+              ? "For 1 token Hyperliquid gives no details and no past sale names it beyond doubt. It has no pair, so it does not weigh on the volume of the bridged assets."
+              : `For ${formatCount(bridged.withoutDetails)} tokens Hyperliquid gives no details and no past sale names them beyond doubt. None of them has a pair, so none weighs on the volume of the bridged assets.`,
+          ]
         : []),
       "A figure that is not read is shown as a dash with its reason, never as 0.",
     ],

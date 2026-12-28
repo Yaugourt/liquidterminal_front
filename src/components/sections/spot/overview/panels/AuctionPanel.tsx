@@ -9,12 +9,12 @@ import type { SpotOverview } from "@/services/spot";
 import { NoData } from "../../../perpetuals/shared/checkup/NoData";
 import { useBlockPanel } from "../../../perpetuals/shared/useBlockPanel";
 import { spanText } from "../../../hip4/settled/labels";
+import { auctionPrice, slotHours } from "../../shared/auction";
 import { spotDoor } from "../../shared/doors";
 import { FillHeight } from "../../shared/FillHeight";
 import { hypeAmount } from "../../shared/labels";
 import { LabelLines } from "../../shared/LabelLines";
 import { blockNote } from "../../shared/reasons";
-import { auctionPrice, slotHours } from "../model";
 import type { SpotRead } from "../read";
 import { AuctionChart } from "./AuctionChart";
 
@@ -78,7 +78,7 @@ export function AuctionPanel({ read }: { read: SpotRead }) {
           <div data-capture-hide>
             <LabelLines
               lines={[
-                { label: "Slot length", value: `${slotHours(data)} h` },
+                { label: "Slot length", value: `${slotHours(data.endAt - data.startAt)} h` },
                 { label: "Start price, HYPE", value: hypeAmount(data.startHype) },
                 { label: "Floor, HYPE", value: hypeAmount(data.floorHype) },
               ]}

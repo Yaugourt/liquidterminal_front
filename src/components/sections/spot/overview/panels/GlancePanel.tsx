@@ -9,15 +9,13 @@ import type { Block, SpotFees, SpotGlance, SpotOverview } from "@/services/spot"
 import { NoData } from "../../../perpetuals/shared/checkup/NoData";
 import { useBlockPanel } from "../../../perpetuals/shared/useBlockPanel";
 import { pctText } from "../../../hip3/shared/labels";
+import { splitOf } from "../../shared/marks";
 import { blockNote, unreadText } from "../../shared/reasons";
 import type { SpotRead } from "../read";
 
 /** The panel is that of `glance`; when only the fees are read, it is theirs. */
 const pick = (answer: SpotOverview): Block<unknown> => (answer.glance.data ? answer.glance : answer.fees);
 const EXPECTED = ["hyperliquid"] as const;
-
-/** A part of a whole on the split bar of a cell, against the rest. */
-const split = (part: number, whole: number) => [{ value: part, tone: "hip3" as const }, { value: Math.max(0, whole - part), tone: "muted" as const }];
 
 function glanceCells(g: SpotGlance) {
   const idle = g.pairs.total - g.pairs.active;
@@ -28,7 +26,7 @@ function glanceCells(g: SpotGlance) {
       key="volume"
       label="Volume"
       value={formatUsdFigure(g.volume24h)}
-      split={g.largestPair ? split(g.largestPair.volume24h, g.volume24h) : undefined}
+      split={g.largestPair ? splitOf(g.largestPair.volume24h, g.volume24h) : undefined}
       lines={
         g.largestPair
           ? [
@@ -42,7 +40,7 @@ function glanceCells(g: SpotGlance) {
       key="pairs"
       label="Active pairs"
       value={formatCount(g.pairs.active)}
-      split={split(g.pairs.active, g.pairs.total)}
+      split={splitOf(g.pairs.active, g.pairs.total)}
       lines={[
         { label: "No trade", value: formatCount(idle) },
         { label: "All pairs", value: formatCount(g.pairs.total) },
@@ -52,7 +50,7 @@ function glanceCells(g: SpotGlance) {
       key="tokens"
       label="Tokens"
       value={formatCount(g.tokens.total)}
-      split={split(g.tokens.withPair, g.tokens.total)}
+      split={splitOf(g.tokens.withPair, g.tokens.total)}
       lines={[
         { label: "With a pair", value: formatCount(g.tokens.withPair) },
         { label: "No pair", value: formatCount(noPair) },
@@ -62,7 +60,7 @@ function glanceCells(g: SpotGlance) {
       key="hype"
       label="HYPE share of volume"
       value={g.hype.share === null ? <NoData reason={noShare} /> : pctText(g.hype.share)}
-      split={split(g.hype.volume24h, g.volume24h)}
+      split={splitOf(g.hype.volume24h, g.volume24h)}
       lines={[
         { label: "HYPE", value: formatUsdFigure(g.hype.volume24h) },
         { label: "Others", value: formatUsdFigure(g.volume24h - g.hype.volume24h) },
@@ -72,7 +70,7 @@ function glanceCells(g: SpotGlance) {
       key="top5"
       label="Top 5 tokens' share"
       value={g.top5.share === null ? <NoData reason={noShare} /> : pctText(g.top5.share)}
-      split={split(g.top5.volume24h, g.volume24h)}
+      split={splitOf(g.top5.volume24h, g.volume24h)}
       lines={[
         { label: "Top 5", value: formatUsdFigure(g.top5.volume24h) },
         { label: "Others", value: formatUsdFigure(g.volume24h - g.top5.volume24h) },
@@ -89,7 +87,7 @@ function feesCell(fees: SpotFees | null, reasons: readonly string[]) {
       key="fees"
       label="Spot fees, 24h"
       value={fees ? formatUsdFigure(fees.spotUsd) : <NoData reason={why} />}
-      split={share === null ? undefined : split(share, 1)}
+      split={share === null ? undefined : splitOf(share, 1)}
       lines={[{ label: "Of all fees", value: share === null ? <NoData reason={fees ? "There are no fees to take a share of" : why} /> : pctText(share) }]}
     />
   );
