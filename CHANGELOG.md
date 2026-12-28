@@ -42,10 +42,10 @@ How to use it: every pull request whose change is visible to a user adds one lin
 
 ### Fixed
 
+- Perpetuals Overview and Liquidations tab: when the recording of liquidations is late, the panels say "Feed late" and since when instead of showing a calm period, and with nothing recorded at all they say the liquidations are not read instead of showing zeros.
 - Wallet pages: the net worth and the holdings value every spot token at Hyperliquid's mark price. Only the 100 most traded tokens were counted, the others silently for nothing: by that rule one wallet comes to $17.9M, and Hyperliquid gives it $30.05M. A token without a price shows a dash and is named in the total.
 - Wallet pages: a perp position shows its value at the mark price (it was its size at the entry price), and a dash when it has no liquidation price.
 - Wallet pages: when an account or a part of it cannot be read, the page says so instead of showing $0.00 or "no open position". On a phone, the chart's tabs and periods no longer overlap.
-- Perpetuals Overview and Liquidations tab: when the recording of liquidations is late, the panels say "Feed late" and since when instead of showing a calm period, and with nothing recorded at all they say the liquidations are not read instead of showing zeros.
 
 ### Changed
 
