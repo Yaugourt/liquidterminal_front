@@ -1,10 +1,13 @@
 // Parses the answers the backend recorded for GET /hip4/overview, GET /hip4/deployers, GET /hip4/deployers/:venue,
-// GET /hip4/activity, GET /hip4/activity/history, GET /hip4/fills, GET /hip4/settled and GET /hip4/markets (scripts/fixtures/hip4/*.json,
+// GET /hip4/activity, GET /hip4/activity/history, GET /hip4/fills, GET /hip4/settled, GET /hip4/markets, GET /hip4/market/:kind/:id
+// and its /candles (scripts/fixtures/hip4/*.json,
 // copied from the API repo's recordings: the real router, services and pure code called in process; the inputs are
 // Hyperliquid's own answers, the clock is set to their moment, Redis is a fake) with the front's own copy of the contract
-// (src/services/hip4/types.ts, deployers-types.ts, deployer-types.ts, activity-types.ts, fills-types.ts, settled-types.ts, markets-types.ts), so a drift
+// (src/services/hip4/types.ts, deployers-types.ts, deployer-types.ts, activity-types.ts, fills-types.ts, settled-types.ts, markets-types.ts, market-types.ts), so a drift
 // between the two repos fails loudly.
 // The settled recordings are of 2026-12-21 08:45 UTC, with their table rows cut to 5 (their `reduced` field says so).
+// The market page recordings are of 2026-12-21 (contexts 08:45 UTC) and, for the priced and the recurring question, of
+// 2026-12-08 00:10 UTC; the long candle answers are cut to their last 48 rows (their `reduced` field says so).
 // The markets recordings are of 2026-12-08 00:10 UTC (the last trades: recorded fills of 2026-12-07 replayed), table rows cut to 5 too.
 // The activity and fills recordings are of 2026-12-07: the live feed had run for two minutes (`coveredMs`).
 // The overview recordings and the deployers states are those of 2026-12-07 08:56:47 UTC (4 registry entries);
@@ -44,7 +47,8 @@ const activityTypes = await import(pathToFileURL(path.join(dir, "activity-types.
 const fillsTypes = await import(pathToFileURL(path.join(dir, "fills-types.ts")).href);
 const settledTypes = await import(pathToFileURL(path.join(dir, "settled-types.ts")).href);
 const marketsTypes = await import(pathToFileURL(path.join(dir, "markets-types.ts")).href);
-const { parseHip4Overview, parseHip4Deployers, parseHip4Deployer, parseHip4Activity, parseHip4ActivityHistory, parseHip4Fills, parseHip4Settled, parseHip4Markets, CONTRACT_MISMATCH } = await import(pathToFileURL(path.join(dir, "parse.ts")).href);
+const marketTypes = await import(pathToFileURL(path.join(dir, "market-types.ts")).href);
+const { parseHip4Overview, parseHip4Deployers, parseHip4Deployer, parseHip4Activity, parseHip4ActivityHistory, parseHip4Fills, parseHip4Settled, parseHip4Markets, parseHip4Market, parseHip4Candles, CONTRACT_MISMATCH } = await import(pathToFileURL(path.join(dir, "parse.ts")).href);
 
 const fixtureDir = path.resolve("scripts/fixtures/hip4");
 /** The recording: the request, the clock, and the response the route gave (status, headers, body). */
@@ -683,6 +687,77 @@ check("markets: a block that drifts becomes unavailable, the others stay; a bad 
   assert.deepEqual(parsed.table.reasons, [CONTRACT_MISMATCH]);
   assert.equal(parsed.glance.status, "ok");
   assert.throws(() => parseHip4Markets({ ...raw, asOf: "now" }));
+});
+
+// ---------------------------------------------------------------- GET /hip4/market/:kind/:id and its candles
+
+const market = (name) => recording(name, "market").response.body.data;
+const MARKET_PAGES = ["question-live", "question-priced", "question-recurring", "outcome-live", "outcome-awaiting", "outcome-settled", "settled-copy-missing", "named-as-question", "contexts-missing", "feed-off"];
+const CANDLES = ["normal", "relay", "first", "stale", "unavailable", "awaiting", "settled"];
+
+for (const name of MARKET_PAGES) {
+  const raw = market(name);
+  check(`market ${name}: envelope fits`, () => marketTypes.hip4MarketEnvelopeSchema.parse(raw));
+  blocksFit(`market ${name}`, raw, marketTypes.HIP4_MARKET_BLOCK_SCHEMAS, parseHip4Market);
+}
+for (const name of CANDLES) {
+  const raw = market(`candles-${name}`);
+  check(`market candles ${name}: fits`, () => {
+    marketTypes.hip4CandlesEnvelopeSchema.parse(raw);
+    marketTypes.HIP4_CANDLES_BLOCK_SCHEMA.parse(raw.candles);
+    assert.notDeepEqual(parseHip4Candles(raw).candles.reasons, [CONTRACT_MISMATCH]);
+  });
+}
+check("market: the state rules of the page hold (no price and no sum after the close; a settled market has a result and nothing of the open one)", () => {
+  for (const name of MARKET_PAGES) {
+    const { head, outcomes, rules, result } = market(name);
+    const prices = (outcomes.data?.rows ?? []).flatMap((row) => row.sides.map((side) => side.price));
+    for (const price of prices) assert.ok(price.value === null ? price.reason !== null : price.value > 0 && price.value < 1 && price.at !== null, name);
+    if (outcomes.data?.sum) assert.equal(outcomes.data.sum.value, null, name);
+    if (head.data.state === "awaiting") assert.ok(prices.every((price) => price.value === null && price.reason === "HIP4_MARKET_CLOSED"), name);
+    if (head.data.state === "settled") {
+      assert.ok(outcomes.data === null && rules.data === null && result.data.rows.length > 0 && result.data.gone.length > 0, name);
+    } else assert.ok(outcomes.data !== null && outcomes.data.rows.some((row) => row.outcomeId === outcomes.data.leadOutcomeId), name);
+  }
+});
+check("market: the coins are those of the outcome, side 0 then side 1; the fallback is last", () => {
+  for (const name of MARKET_PAGES) {
+    const rows = market(name).outcomes.data?.rows ?? [];
+    for (const row of rows) assert.deepEqual(row.sides.map((side) => side.coin), [`#${row.outcomeId * 10}`, `#${row.outcomeId * 10 + 1}`], name);
+    assert.ok(rows.every((row, index) => !row.fallback || index === rows.length - 1), name);
+  }
+});
+check("market: a named outcome is answered with its question; candles are hours, oldest first", () => {
+  const named = market("named-as-question");
+  assert.deepEqual([named.asked.kind, named.head.data.kind], ["outcome", "question"]);
+  assert.ok(named.outcomes.data.rows.some((row) => row.outcomeId === named.asked.id));
+  for (const name of CANDLES) {
+    const rows = market(`candles-${name}`).candles.data?.rows ?? [];
+    for (let i = 0; i < rows.length; i++) {
+      const c = rows[i];
+      assert.ok(c.t % 3_600_000 === 0 && c.h >= c.l && (i === 0 || c.t > rows[i - 1].t), `${name} ${i}`);
+    }
+  }
+  assert.ok(market("candles-first").candles.reasons.includes("HIP4_CANDLES_NOT_READ"));
+});
+check("market: not modified, unknown, bad id, no copy, section off", () => {
+  assert.equal(recording("not-modified", "market").response.status, 304);
+  const unknown = recording("unknown-404", "market").response;
+  assert.equal(unknown.status, 404);
+  assert.ok(["HIP4_MARKET_UNKNOWN", "HIP4_OUTCOME_UNKNOWN"].includes(unknown.body.code));
+  assert.equal(recording("bad-id-400", "market").response.status, 400);
+  const missing = recording("copy-missing-503", "market").response;
+  assert.deepEqual([missing.status, missing.body.code], [503, "HIP4_MARKET_UNAVAILABLE"]);
+  const off = recording("section-off", "market").response;
+  assert.deepEqual([off.status, off.body.code], [503, "HIP4_DISABLED"]);
+  assert.equal(recording("candles-unknown-outcome-404", "market").response.status, 404);
+});
+check("market: a block that drifts becomes unavailable, the others stay; a bad envelope throws", () => {
+  const raw = market("question-live");
+  const parsed = parseHip4Market({ ...raw, rules: { ...raw.rules, data: { nonsense: true } } });
+  assert.deepEqual(parsed.rules.reasons, [CONTRACT_MISMATCH]);
+  assert.equal(parsed.outcomes.status, raw.outcomes.status);
+  assert.throws(() => parseHip4Market({ ...raw, asked: null }));
 });
 
 if (failures.length > 0) {

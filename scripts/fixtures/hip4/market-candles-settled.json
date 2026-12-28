@@ -1,0 +1,43 @@
+{
+ "scenario": "A settled outcome with no copy held: no source serves its candles.",
+ "request": {
+  "method": "GET",
+  "path": "/hip4/market/outcome/60723/candles?outcome=60723",
+  "headers": {}
+ },
+ "clockMs": 1797844984000,
+ "response": {
+  "status": 200,
+  "headers": {
+   "etag": "W/\"hip4-market-candles-aa8bd8cdea1574a0\"",
+   "cache-control": "no-cache",
+   "content-type": "application/json; charset=utf-8"
+  },
+  "body": {
+   "success": true,
+   "data": {
+    "market": {
+     "kind": "outcome",
+     "id": 60723
+    },
+    "asked": {
+     "kind": "outcome",
+     "id": 60723
+    },
+    "outcomeId": 60723,
+    "coin": "#607230",
+    "interval": "1h",
+    "windowMs": 1209600000,
+    "candles": {
+     "status": "unavailable",
+     "readAt": null,
+     "source": [],
+     "reasons": [
+      "HIP4_CANDLES_NOT_SERVED_SETTLED"
+     ],
+     "data": null
+    }
+   }
+  }
+ }
+}

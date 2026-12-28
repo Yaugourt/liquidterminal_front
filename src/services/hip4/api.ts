@@ -7,7 +7,8 @@ import type { Hip4DeployerRead } from "./deployer-types";
 import type { Hip4Deployers } from "./deployers-types";
 import { HIP4_MARKET_SORT_DIR, HIP4_MARKETS_DEFAULT_QUERY, type Hip4MarketsQuery, type Hip4MarketsRead } from "./markets-types";
 import { HIP4_FILLS_MAX, type Hip4Fills } from "./fills-types";
-import { parseHip4Activity, parseHip4ActivityHistory, parseHip4Deployer, parseHip4Deployers, parseHip4Fills, parseHip4Markets, parseHip4Overview, parseHip4Settled } from "./parse";
+import { parseHip4Activity, parseHip4ActivityHistory, parseHip4Candles, parseHip4Deployer, parseHip4Deployers, parseHip4Fills, parseHip4Market, parseHip4Markets, parseHip4Overview, parseHip4Settled } from "./parse";
+import { HIP4_MARKET_REASON, type Hip4CandlesRead, type Hip4MarketRead, type Hip4MarketRef } from "./market-types";
 import { HIP4_SETTLED_DEFAULT_QUERY, type Hip4SettledQuery, type Hip4SettledRead } from "./settled-types";
 import type { Hip4Overview } from "./types";
 
@@ -105,9 +106,9 @@ export const fetchHip4ActivityHistory = async (signal?: AbortSignal): Promise<Hi
  * @param min Keeps the lines of at least this amount, USDC; 0 keeps all.
  * @param signal Cancels the request.
  */
-export const fetchHip4Fills = async (min: number, signal?: AbortSignal): Promise<Hip4Fills> => {
+export const fetchHip4Fills = async (min: number, signal?: AbortSignal, market: Hip4MarketRef | null = null): Promise<Hip4Fills> => {
   return withErrorHandling(async () => {
-    const params = min > 0 ? { limit: HIP4_FILLS_MAX, min } : { limit: HIP4_FILLS_MAX };
+    const params = { limit: HIP4_FILLS_MAX, ...(min > 0 ? { min } : {}), ...(market ? { market: `${market.kind}:${market.id}` } : {}) };
     const response = await get<Envelope>(ENDPOINTS.HIP4_FILLS, params, { signal, retryOnError: false });
     return parseHip4Fills(response.data);
   }, "fetching the HIP-4 fills");
@@ -171,4 +172,48 @@ export const fetchHip4Markets = async (query: Hip4MarketsQuery, signal?: AbortSi
       throw error;
     }
   }, "fetching the HIP-4 markets");
+};
+
+/** The address of one market under the route: `/hip4/market/question/816`. */
+const marketPath = ({ kind, id }: Hip4MarketRef): string => `${ENDPOINTS.HIP4_MARKET}/${kind}/${id}`;
+
+/**
+ * The page of one market (head, outcomes, rules, result), read like the tabs: from the copies the backend keeps,
+ * revalidated by the browser with the ETag, with no transport retry. A number no market has (404) and a text that cannot
+ * be one (400) come back as `{ known: false }`; any other failure (503 included) is thrown.
+ * @param market The pair of the address.
+ * @param signal Cancels the request.
+ */
+export const fetchHip4Market = async (market: Hip4MarketRef, signal?: AbortSignal): Promise<Hip4MarketRead> => {
+  return withErrorHandling(async (): Promise<Hip4MarketRead> => {
+    try {
+      const response = await get<Envelope>(marketPath(market), undefined, { signal, retryOnError: false });
+      return { known: true, page: parseHip4Market(response.data) };
+    } catch (error) {
+      const { status, code } = failureOf(error);
+      if (status === 404 && (code === HIP4_MARKET_REASON.marketUnknown || code === HIP4_MARKET_REASON.outcomeUnknown)) return { known: false, why: "unknown" };
+      if (status === 400) return { known: false, why: "not-an-id" };
+      throw error;
+    }
+  }, "fetching a HIP-4 market");
+};
+
+/**
+ * The hourly trade prices of one outcome of a market, over 14 days. The first ask of an outcome starts the read in the
+ * backend and answers `HIP4_CANDLES_NOT_READ`: the caller asks again. An outcome the market does not list (404) comes
+ * back as `{ known: false }`.
+ * @param market The market the outcome belongs to.
+ * @param outcomeId The outcome.
+ * @param signal Cancels the request.
+ */
+export const fetchHip4MarketCandles = async (market: Hip4MarketRef, outcomeId: number, signal?: AbortSignal): Promise<Hip4CandlesRead> => {
+  return withErrorHandling(async (): Promise<Hip4CandlesRead> => {
+    try {
+      const response = await get<Envelope>(`${marketPath(market)}/candles`, { outcome: outcomeId }, { signal, retryOnError: false });
+      return { known: true, answer: parseHip4Candles(response.data) };
+    } catch (error) {
+      if (failureOf(error).status === 404) return { known: false };
+      throw error;
+    }
+  }, "fetching the trade prices of a HIP-4 market");
 };

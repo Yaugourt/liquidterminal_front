@@ -14,6 +14,7 @@ import { NoData } from "../../../perpetuals/shared/checkup/NoData";
 import { DeployerAddress } from "../../deployers/cells";
 import { permissionText, WHY } from "../../deployers/labels";
 import { deployerLabel } from "../../shared/DeployerName";
+import { MarketLink } from "../../shared/MarketLink";
 import { closesText, collateralText, contractsText, untilText } from "../../shared/labels";
 import { NO_CLOSE_DATE, permissionShort } from "../labels";
 import { addressLines, marketId, oldestReadAt, pricedCount, sortMarkets, type AddressLine } from "../model";
@@ -25,7 +26,11 @@ const sourceList = (sources: readonly number[]) => (sources.length < 2 ? sources
 const chapterNote = (text: string, sources: readonly number[]) => `${text} ${`Source${sources.length > 1 ? "s" : ""} ${sourceList(sources)}.`.replaceAll(" ", "\u00a0")}`.trim();
 
 /** A market's title on paper, whole, on as many lines as it takes. */
-const fullTitle = (row: Hip4DeployerMarket) => <span className="block break-words text-[13px] leading-[18px]">{row.title}</span>;
+const fullTitle = (row: Hip4DeployerMarket) => (
+  <MarketLink market={row} className="block break-words text-[13px] leading-[18px]">
+    {row.title}
+  </MarketLink>
+);
 
 /** A figure inside an entry's line of figures. */
 const strong = (text: string) => <b className="mono whitespace-nowrap text-[13px] font-medium text-text-primary">{text}</b>;

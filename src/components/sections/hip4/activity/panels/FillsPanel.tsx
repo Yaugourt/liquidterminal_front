@@ -23,6 +23,7 @@ import { fitColumns, type FitColumn } from "../../../hip3/shared/fitColumns";
 import { priceText } from "../../deployer/labels";
 import { Dash, WHOLE_IN_IMAGE } from "../../shared/cells";
 import { DeployerName } from "../../shared/DeployerName";
+import { MarketLink } from "../../shared/MarketLink";
 import { secondsText, sideText, WHY } from "../labels";
 import { fillId } from "../model";
 
@@ -50,9 +51,9 @@ function MarketOf({ row, wrap = false }: { row: Hip4FillRow; wrap?: boolean }) {
   return (
     <span className="flex min-w-0 flex-col">
       {/* `wrap` is for a phone's card, which has no tip to hold what a cut would hide. */}
-      <span className={cn("leading-[18px]", wrap ? "break-words" : "truncate")} title={row.market === null ? WHY.market.reason : row.market.title}>
+      <MarketLink market={row.market} className={cn("leading-[18px]", wrap ? "break-words" : "truncate")} title={row.market === null ? WHY.market.reason : row.market.title}>
         {marketTitle(row)}
-      </span>
+      </MarketLink>
       <span data-capture-hide className={cn("text-[12px] leading-4 text-text-secondary", wrap ? "break-words" : "truncate")}>
         {row.market === null ? WHY.market.words : row.market.outcomeName}
         {row.deployer !== null && (

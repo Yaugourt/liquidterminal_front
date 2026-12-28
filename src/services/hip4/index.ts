@@ -5,8 +5,9 @@ export * from "./activity-types";
 export * from "./fills-types";
 export * from "./settled-types";
 export * from "./markets-types";
-export { CONTRACT_MISMATCH, parseHip4Activity, parseHip4ActivityHistory, parseHip4Deployer, parseHip4Deployers, parseHip4Fills, parseHip4Markets, parseHip4Overview, parseHip4Settled } from "./parse";
-export { fetchHip4Activity, fetchHip4ActivityHistory, fetchHip4Deployer, fetchHip4Deployers, fetchHip4Fills, fetchHip4Markets, fetchHip4Overview, fetchHip4Settled } from "./api";
+export * from "./market-types";
+export { CONTRACT_MISMATCH, parseHip4Activity, parseHip4ActivityHistory, parseHip4Candles, parseHip4Deployer, parseHip4Deployers, parseHip4Fills, parseHip4Market, parseHip4Markets, parseHip4Overview, parseHip4Settled } from "./parse";
+export { fetchHip4Activity, fetchHip4ActivityHistory, fetchHip4Deployer, fetchHip4Deployers, fetchHip4Fills, fetchHip4Market, fetchHip4MarketCandles, fetchHip4Markets, fetchHip4Overview, fetchHip4Settled } from "./api";
 export { HIP4_ACTIVITY_POLL_MS, useHip4Activity } from "./hooks/useHip4Activity";
 export { HIP4_ACTIVITY_HISTORY_POLL_MS, useHip4ActivityHistory } from "./hooks/useHip4ActivityHistory";
 export { HIP4_DEPLOYER_POLL_MS, useHip4Deployer } from "./hooks/useHip4Deployer";
@@ -15,3 +16,5 @@ export { HIP4_OVERVIEW_POLL_MS, useHip4Overview } from "./hooks/useHip4Overview"
 export { HIP4_FILLS_POLL_MS, useHip4Fills } from "./hooks/useHip4Fills";
 export { HIP4_SETTLED_POLL_MS, useHip4Settled, hip4SettledKey } from "./hooks/useHip4Settled";
 export { HIP4_MARKETS_POLL_MS, useHip4Markets, hip4MarketsKey } from "./hooks/useHip4Markets";
+export { HIP4_MARKET_POLL_MS, useHip4Market } from "./hooks/useHip4Market";
+export { HIP4_CANDLES_POLL_MS, useHip4MarketCandles } from "./hooks/useHip4MarketCandles";

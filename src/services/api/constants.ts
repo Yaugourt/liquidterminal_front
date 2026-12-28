@@ -198,6 +198,8 @@ export const ENDPOINTS = {
   SPOT_OVERVIEW: '/spot/overview',
   // HIP-4 Markets tab: the ribbon, the closing schedule and one page of the list (docs/DATA_BUDGET.md FR-229)
   HIP4_MARKETS: '/hip4/markets',
+  // The page of one HIP-4 market, `/hip4/market/<kind>/<id>` (FR-230) and its `/candles` (FR-231)
+  HIP4_MARKET: '/hip4/market',
 } as const;
 
 // Helper functions pour construire les URLs complètes

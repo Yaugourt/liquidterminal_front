@@ -17,6 +17,7 @@ import { useBlockPanel } from "../../../perpetuals/shared/useBlockPanel";
 import { fitColumns, track, type FitColumn } from "../../../hip3/shared/fitColumns";
 import { pctText } from "../../../hip3/shared/labels";
 import { ClosesCell, MarketCell } from "../../shared/MarketCell";
+import { MarketLink } from "../../shared/MarketLink";
 import { categoryText, closeKeyText, closesText, collateralText, contractsText, REASON, titlesAreNumbers } from "../../shared/labels";
 import { columnEmpty, MEASURES, topFigures, type Measure } from "../model";
 import type { Hip4Read } from "../read";
@@ -130,9 +131,9 @@ export function MostTradedPanel({ read }: { read: Hip4Read }) {
               head={
                 <>
                   <span className="mono shrink-0 text-text-secondary">{rows.indexOf(row) + 1}</span>
-                  <span className="min-w-0 truncate" title={row.title}>
+                  <MarketLink market={row} className="min-w-0 truncate" title={row.title}>
                     {row.title}
-                  </span>
+                  </MarketLink>
                 </>
               }
               values={[

@@ -58,8 +58,8 @@ export function feeScaleText(scale: NonNullable<Hip4DeployerRow["feeScale"]>): s
 
 /** The reasons of the page's no-data marks, one place so a cell and a tip say the same thing. */
 export const REASON = {
-  contracts: "The contracts are not read: the service has no copy of the 24 hour volumes",
-  collateral: "The collateral is not read: the service has no copy of the tokens in circulation",
+  contracts: "The contracts are not read: the 24 hour volumes are missing",
+  collateral: "The collateral is not read: the tokens in circulation are missing",
   closes: "The market's description gives no closing time",
   feeScale: "No open outcome of this deployer carries a fee scale",
   share: "The share is not computed: the contracts are not read",
