@@ -49,6 +49,7 @@ How to use it: every pull request whose change is visible to a user adds one lin
 - Spot, the page of one token, and HIP-4, the page of one market: the notes under the first figures no longer touch the lines between them.
 - Spot, Tokens: on a wide screen "Holder list not available for this token yet" stays on one line instead of touching the lines of the table.
 - Spot: the texts on bridged assets say a bridged token is meant to follow an asset of another chain or market, and that the page does not check that a reserve covers it.
+- HIP-4, the page of one market: beside the rules, when the template that words them was read.
 
 ### Changed
 

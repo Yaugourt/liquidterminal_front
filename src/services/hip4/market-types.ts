@@ -106,6 +106,11 @@ export const marketRulesSchema = z.object({
   /** Third-party text, shown verbatim as plain text; null with `textReason`. */
   text: z.nullable(z.string()),
   textReason: z.nullable(z.string()),
+  /**
+   * When the template registry that worded `text` was read (hourly). It dates the rules only: the block's `readAt` is the
+   * list's. Optional, so an API from before the field still fits.
+   */
+  templatesReadAt: z.optional(z.nullable(time)),
   /** The market's values as written. */
   raw: z.string(),
   times: z.array(z.object({ key: z.string(), label: z.string(), at: time })),
