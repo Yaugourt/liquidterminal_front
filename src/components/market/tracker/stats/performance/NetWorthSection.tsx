@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import {
   useChartFormat,
   ChartPeriod,
@@ -12,6 +12,7 @@ import {
 } from "@/components/common";
 import { formatPct } from "@/lib/formatters/numberFormatting";
 import type { PortfolioHistory } from "@/services/market/tracker/hyperfolio";
+import { ChartFrame } from "./ChartFrame";
 
 const PERIOD_DAYS: Partial<Record<ChartPeriod, number>> = {
   "7d": 7,
@@ -21,6 +22,8 @@ const PERIOD_DAYS: Partial<Record<ChartPeriod, number>> = {
 };
 
 interface NetWorthSectionProps {
+  tabs: ReactNode;
+  source: ReactNode;
   history: PortfolioHistory | null;
   isLoading?: boolean;
 }
@@ -30,7 +33,7 @@ interface NetWorthSectionProps {
  * Hyperfolio daily snapshots. Sibling of `PerformanceSection`, which charts the
  * HyperCore account value only. Only rendered when snapshots exist.
  */
-export function NetWorthSection({ history, isLoading = false }: NetWorthSectionProps) {
+export function NetWorthSection({ tabs, source, history, isLoading = false }: NetWorthSectionProps) {
   const [selectedPeriod, setSelectedPeriod] = useState<ChartPeriod>("30d");
   const { formatValue } = useChartFormat();
 
@@ -69,38 +72,42 @@ export function NetWorthSection({ history, isLoading = false }: NetWorthSectionP
       />
       <div className="pointer-events-none absolute -bottom-20 -left-16 h-56 w-56 rounded-full bg-brand/[0.06] blur-3xl" />
 
-      <div className="absolute top-2 right-3 sm:right-6 z-20">
-        <div className="flex items-center gap-3 flex-wrap justify-end">
-          {history && (
-            <div className="hidden md:inline-flex items-center gap-2 rounded-full border border-border-subtle bg-surface-2/60 px-2 py-0.5 text-[10px] font-semibold mono text-text-tertiary">
-              {(
-                [
-                  ["24h", history.percent24h],
-                  ["7d", history.percent7d],
-                  ["30d", history.percent30d],
-                ] as const
-              ).map(([label, pct]) => (
-                <span key={label} className="inline-flex items-center gap-1">
-                  <span>{label}</span>
-                  <span className={pct === null ? "" : pct >= 0 ? "text-success" : "text-danger"}>{formatPct(pct, { from: "percent", decimals: 2, signed: true })}</span>
-                </span>
-              ))}
-            </div>
-          )}
-          <div
-            className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px] font-semibold tabular-nums ${
-              isPositive ? "border-success/30 bg-success/10 text-success" : "border-danger/30 bg-danger/10 text-danger"
-            }`}
-          >
-            <span className={`h-1 w-1 rounded-full ${isPositive ? "bg-success" : "bg-danger"}`} />
-            {isPositive ? "+" : ""}
-            {pnlPercentage.toFixed(2)}%
-          </div>
-          <PeriodSelector selected={selectedPeriod} onChange={setSelectedPeriod} options={availablePeriods} variant="aurora" />
-        </div>
-      </div>
-
-      <div className="absolute inset-0 p-4 pt-12 z-10">
+      <ChartFrame
+        tabs={tabs}
+        controls={
+          <>
+            {source}
+            {history && (
+              <div className="hidden md:inline-flex items-center gap-2 rounded-full border border-border-subtle bg-surface-2/60 px-2 py-0.5 text-[10px] font-semibold mono text-text-tertiary">
+                {(
+                  [
+                    ["24h", history.percent24h],
+                    ["7d", history.percent7d],
+                    ["30d", history.percent30d],
+                  ] as const
+                ).map(([label, pct]) => (
+                  <span key={label} className="inline-flex items-center gap-1">
+                    <span>{label}</span>
+                    <span className={pct === null ? "" : pct >= 0 ? "text-success" : "text-danger"}>{formatPct(pct, { from: "percent", decimals: 2, signed: true })}</span>
+                  </span>
+                ))}
+              </div>
+            )}
+            {auroraData.length > 0 && (
+              <div
+                className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px] font-semibold tabular-nums ${
+                  isPositive ? "border-success/30 bg-success/10 text-success" : "border-danger/30 bg-danger/10 text-danger"
+                }`}
+              >
+                <span className={`h-1 w-1 rounded-full ${isPositive ? "bg-success" : "bg-danger"}`} />
+                {isPositive ? "+" : ""}
+                {pnlPercentage.toFixed(2)}%
+              </div>
+            )}
+            <PeriodSelector selected={selectedPeriod} onChange={setSelectedPeriod} options={availablePeriods} variant="aurora" />
+          </>
+        }
+      >
         {isLoading ? (
           <ChartLoading />
         ) : auroraData.length === 0 ? (
@@ -113,7 +120,7 @@ export function NetWorthSection({ history, isLoading = false }: NetWorthSectionP
             formatTime={formatTime}
           />
         )}
-      </div>
+      </ChartFrame>
     </>
   );
 }

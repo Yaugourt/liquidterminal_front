@@ -1,6 +1,7 @@
 import { useMemo, useCallback } from 'react';
 import { HoldingDisplay, PerpHoldingDisplay } from "@/components/types/wallet.types";
 import { SpotToken } from "@/services/market/spot/types";
+import { findSpotToken, spotBalancePrice, type SpotMarks } from "@/services/market/spot/spotMarks";
 import { PerpMarketData } from "@/services/market/perp/types";
 import { 
   HyperliquidBalance as SpotBalance,
@@ -13,6 +14,7 @@ interface UseHoldingsConverterProps {
   spotBalances?: SpotBalance[];
   perpPositions?: PerpPositions | null;
   spotMarketTokens?: SpotToken[];
+  spotMarks: SpotMarks | null;
   perpMarketTokens?: PerpMarketData[];
   isMounted: boolean;
 }
@@ -22,6 +24,7 @@ export function useHoldingsConverter({
   spotBalances,
   perpPositions,
   spotMarketTokens,
+  spotMarks,
   perpMarketTokens,
   isMounted
 }: UseHoldingsConverterProps) {
@@ -36,35 +39,18 @@ export function useHoldingsConverter({
     
     if (viewType === "spot" && spotBalances && spotMarketTokens) {
       return spotBalances.map(balance => {
-        const normalizedBalanceCoin = normalizeTokenName(balance.coin);
-        
-        // Rechercher le token dans les données de marché en normalisant les noms
-        const marketToken = spotMarketTokens.find(t => {
-          const normalizedMarketName = normalizeTokenName(t.name);
-          return normalizedMarketName === normalizedBalanceCoin;
-        });
-        
-        // Calculer la valeur totale basée sur le prix du marché si disponible
-        // Stablecoins ont toujours un prix de $1
-        const stablecoins = ['usdc', 'usdt', 'dai', 'busd', 'tusd'];
-        const isStablecoin = stablecoins.includes(normalizedBalanceCoin);
-        const price = isStablecoin ? 1 : (marketToken ? parseFloat(marketToken.price.toString()) : 0);
-        const total = parseFloat(balance.total);
-        const totalValue = price * total;
-        const entryPrice = parseFloat(balance.entryNtl || "0");
-        const pnl = totalValue - (entryPrice * total);
-        
+        const marketToken = findSpotToken(balance.coin, spotMarketTokens);
+        const price = spotBalancePrice(balance, spotMarketTokens, spotMarks);
+
         const holding: HoldingDisplay = {
           id: `${balance.coin}-${balance.token || 'USDC'}`,
           coin: balance.coin,
           token: "USDC",
           total: balance.total,
-          totalValue: totalValue,
-          entryPrice: entryPrice,
+          totalValue: price === null ? null : price * parseFloat(balance.total),
           entryNtl: balance.entryNtl || "0",
-          price: price,
-          pnl: pnl,
-          pnlPercentage: marketToken ? parseFloat(marketToken.change24h.toString()) : 0,
+          price,
+          change24h: marketToken ? Number(marketToken.change24h) : null,
           logo: marketToken?.logo || undefined,
         };
         
@@ -83,27 +69,24 @@ export function useHoldingsConverter({
         const szi = parseFloat(position.position.szi);
         const entryPx = parseFloat(position.position.entryPx);
         const marginUsed = parseFloat(position.position.marginUsed);
-        const liquidationPx = parseFloat(position.position.liquidationPx);
-        const positionValue = Math.abs(szi) * entryPx;
-        
-        // Prix actuel du marché pour calculer le PNL
-        const currentPrice = marketToken ? marketToken.price : entryPx;
-        
+        const liquidationPx = position.position.liquidationPx;
+        // Hyperliquid values the position at its mark: size times entry is the cost, not the value.
+        const positionValue = parseFloat(position.position.positionValue);
+
         const holding: PerpHoldingDisplay = {
           id: `${position.position.coin}-${szi > 0 ? 'long' : 'short'}`,
           coin: position.position.coin,
           type: szi > 0 ? 'Long' : 'Short',
           marginUsed: position.position.marginUsed,
           marginUsedValue: marginUsed,
-          positionValue: positionValue.toString(),
+          positionValue: position.position.positionValue,
           positionValueNum: positionValue,
           entryPrice: position.position.entryPx,
           entryPriceNum: entryPx,
-          liquidation: position.position.liquidationPx,
-          liquidationNum: liquidationPx,
+          liquidation: liquidationPx,
+          liquidationNum: liquidationPx === null ? null : parseFloat(liquidationPx),
           logo: marketToken?.logo || undefined,
-          price: currentPrice,
-          change24h: marketToken ? marketToken.change24h : 0,
+          price: positionValue / Math.abs(szi),
           // Nouvelles propriétés
           leverage: {
             type: position.position.leverage.type,
@@ -118,7 +101,7 @@ export function useHoldingsConverter({
       });
     }
     return [];
-  }, [isMounted, viewType, spotBalances, perpPositions, spotMarketTokens, perpMarketTokens, normalizeTokenName]);
+  }, [isMounted, viewType, spotBalances, perpPositions, spotMarketTokens, spotMarks, perpMarketTokens, normalizeTokenName]);
 
   return { convertedHoldings };
 } 

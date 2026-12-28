@@ -1,13 +1,15 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, type ReactNode } from "react";
 import { useSpotTokens } from "@/services/market/spot/hooks/useSpotMarket";
+import { spotBalancePrice, spotTokenLabel, useSpotMarks } from "@/services/market/spot/spotMarks";
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 import { useNumberFormat } from '@/store/number-format.store';
-import { formatAssetValue } from '@/lib/formatters/numberFormatting';
+import { compactUsd, formatAssetValue } from '@/lib/formatters/numberFormatting';
 import { HyperliquidBalance } from "@/services/market/tracker/types";
 import { ChartLoading, ChartEmpty, chartPalette } from "@/components/common";
 import type { PortfolioHistory } from "@/services/market/tracker/hyperfolio";
+import { ChartFrame } from "./ChartFrame";
 
 /** Which split the donut shows: HyperCore spot tokens, Hyperfolio categories, or DeFi protocols. */
 export type DistributionMode = 'spot' | 'category' | 'protocol';
@@ -38,7 +40,28 @@ interface AssetDistribution {
   [key: string]: string | number;
 }
 
+/** Slices named one by one, one colour each; what comes after them is one slice, so the ring and its total stay whole. */
+const NAMED_SLICES = COLORS.length - 1;
+
+function toSlices(entries: { name: string; value: number }[]): AssetDistribution[] {
+  const total = entries.reduce((sum, e) => sum + e.value, 0);
+  if (total === 0) return [];
+  const sorted = [...entries].sort((a, b) => b.value - a.value);
+  const rest = sorted.slice(NAMED_SLICES);
+  const slices =
+    rest.length > 1
+      ? [...sorted.slice(0, NAMED_SLICES), { name: "Others", value: rest.reduce((sum, e) => sum + e.value, 0) }]
+      : sorted;
+  return slices.map((e, index) => ({
+    ...e,
+    percentage: (e.value / total) * 100,
+    color: COLORS[index % COLORS.length],
+  }));
+}
+
 interface DistributionSectionProps {
+  tabs: ReactNode;
+  controls: ReactNode;
   hideSmallBalances?: boolean;
   spotBalances?: HyperliquidBalance[];
   isLoading?: boolean;
@@ -48,6 +71,8 @@ interface DistributionSectionProps {
 }
 
 export function DistributionSection({
+  tabs,
+  controls,
   hideSmallBalances = false,
   spotBalances = [],
   isLoading: balancesLoading = false,
@@ -55,9 +80,10 @@ export function DistributionSection({
   history = null,
 }: DistributionSectionProps) {
   const { data: spotMarketTokens, isLoading: tokensLoading } = useSpotTokens({ limit: 100 });
+  const { marks, isLoading: marksLoading } = useSpotMarks();
   const { format } = useNumberFormat();
 
-  const isLoading = balancesLoading || tokensLoading;
+  const isLoading = balancesLoading || tokensLoading || marksLoading;
 
   const MIN_VALUE_THRESHOLD = 1;
 
@@ -75,64 +101,19 @@ export function DistributionSection({
               name: id.replace(/[_-]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()),
               value,
             }));
-      const kept = entries.filter((e) => e.value > 0 && (!hideSmallBalances || e.value >= MIN_VALUE_THRESHOLD));
-      const total = kept.reduce((sum, e) => sum + e.value, 0);
-      if (total === 0) return [];
-      return kept
-        .sort((a, b) => b.value - a.value)
-        .slice(0, 10)
-        .map((e, index) => ({
-          name: e.name,
-          value: e.value,
-          percentage: (e.value / total) * 100,
-          color: COLORS[index % COLORS.length],
-        }));
+      return toSlices(entries.filter((e) => e.value > 0 && (!hideSmallBalances || e.value >= MIN_VALUE_THRESHOLD)));
     }
 
-    if (!spotBalances || !spotMarketTokens || spotBalances.length === 0) {
-      return [];
-    }
-
-    const assetValues = spotBalances.map((balance) => {
-      const normalizedCoin = balance.coin.toLowerCase();
-      const stablecoins = ['usdc', 'usdt', 'dai', 'busd', 'tusd'];
-      const isStablecoin = stablecoins.includes(normalizedCoin);
-
-      let price = 0;
-      if (isStablecoin) {
-        price = 1;
-      } else {
-        const marketToken = spotMarketTokens.find(t => t.name.toLowerCase() === normalizedCoin);
-        price = marketToken ? marketToken.price : 0;
-      }
-
-      const value = parseFloat(balance.total) * price;
-
-      return {
-        name: balance.coin.toUpperCase(),
-        value,
-        balance: parseFloat(balance.total)
-      };
-    }).filter(asset => {
-      if (asset.value <= 0) return false;
-      if (hideSmallBalances && asset.value < MIN_VALUE_THRESHOLD) return false;
-      return true;
-    });
-
-    const totalValue = assetValues.reduce((sum, asset) => sum + asset.value, 0);
-    if (totalValue === 0) return [];
-
-    const sortedAssets = assetValues
-      .sort((a, b) => b.value - a.value)
-      .slice(0, 10);
-
-    return sortedAssets.map((asset, index) => ({
-      name: asset.name,
-      value: asset.value,
-      percentage: (asset.value / totalValue) * 100,
-      color: COLORS[index % COLORS.length]
-    }));
-  }, [spotBalances, spotMarketTokens, hideSmallBalances, mode, history]);
+    return toSlices(
+      spotBalances
+        .map((balance) => ({
+          name: spotTokenLabel(balance.coin).toUpperCase(),
+          // A token without a price has no share to draw.
+          value: parseFloat(balance.total) * (spotBalancePrice(balance, spotMarketTokens, marks) ?? 0),
+        }))
+        .filter((e) => e.value > 0 && (!hideSmallBalances || e.value >= MIN_VALUE_THRESHOLD))
+    );
+  }, [spotBalances, spotMarketTokens, marks, hideSmallBalances, mode, history]);
 
   const totalPortfolio = useMemo(
     () => distributionData.reduce((sum, a) => sum + a.value, 0),
@@ -143,17 +124,23 @@ export function DistributionSection({
 
   if (isLoading) {
     return (
-      <div className="absolute inset-0 p-4 pt-12">
+      <ChartFrame tabs={tabs} controls={controls}>
         <ChartLoading />
-      </div>
+      </ChartFrame>
     );
   }
 
   if (distributionData.length === 0) {
     return (
-      <div className="absolute inset-0 p-4 pt-12">
-        <ChartEmpty message={mode === 'spot' ? "No spot assets available" : "No snapshot breakdown available"} />
-      </div>
+      <ChartFrame tabs={tabs} controls={controls}>
+        <ChartEmpty message={
+          mode !== 'spot'
+            ? "No snapshot breakdown available"
+            : spotBalances.some((b) => parseFloat(b.total) > 0)
+              ? "Prices unavailable right now"
+              : "No spot assets available"
+        } />
+      </ChartFrame>
     );
   }
 
@@ -192,7 +179,7 @@ export function DistributionSection({
       <div className="pointer-events-none absolute -top-20 -right-16 h-48 w-48 rounded-full bg-brand/[0.08] blur-3xl" />
       <div className="pointer-events-none absolute -bottom-20 -left-16 h-48 w-48 rounded-full bg-gold/[0.05] blur-3xl" />
 
-      <div className="absolute inset-0 p-4 pt-12 z-10">
+      <ChartFrame tabs={tabs} controls={controls}>
         <div className="flex h-full">
           {/* Donut with centered total */}
           <div className="flex-1 pr-4 relative">
@@ -222,7 +209,7 @@ export function DistributionSection({
                 Total
               </span>
               <span className="text-sm font-semibold text-text-primary tabular-nums mt-0.5">
-                {formatCurrency(totalPortfolio)}
+                {compactUsd(totalPortfolio)}
               </span>
             </div>
           </div>
@@ -230,11 +217,11 @@ export function DistributionSection({
           {/* Asset list */}
           <div className="flex-1 pl-4">
             <div className="h-full flex flex-col justify-center">
-              <div className="grid grid-cols-2 gap-1.5 max-h-full">
+              <div className="grid grid-cols-1 sm:grid-cols-2 sm:gap-1.5 max-h-full">
                 {distributionData.map((asset) => (
                   <div
                     key={asset.name}
-                    className="flex items-center gap-2 rounded-md p-1.5 hover:bg-surface-2 transition-colors"
+                    className="flex items-center gap-2 rounded-md px-1.5 py-0.5 sm:p-1.5 hover:bg-surface-2 transition-colors"
                   >
                     <span
                       className="h-2 w-2 rounded-full flex-shrink-0"
@@ -252,8 +239,8 @@ export function DistributionSection({
                           {asset.percentage.toFixed(1)}%
                         </span>
                       </div>
-                      <div className="text-text-tertiary text-[11px] truncate tabular-nums">
-                        {formatCurrency(asset.value)}
+                      <div className="hidden sm:block text-text-tertiary text-[11px] truncate tabular-nums">
+                        {compactUsd(asset.value)}
                       </div>
                     </div>
                   </div>
@@ -262,7 +249,7 @@ export function DistributionSection({
             </div>
           </div>
         </div>
-      </div>
+      </ChartFrame>
     </>
   );
 }

@@ -107,7 +107,8 @@ interface HyperliquidPerpPosition {
     type: string;
     value: number;
   };
-  liquidationPx: string;
+  /** Null when no price would liquidate the position. */
+  liquidationPx: string | null;
   marginUsed: string;
   maxLeverage: number;
   positionValue: string;

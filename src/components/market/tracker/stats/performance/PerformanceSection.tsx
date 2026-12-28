@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import {
   useChartFormat,
   useChartData,
@@ -12,6 +12,7 @@ import {
   chartColors,
 } from "@/components/common";
 import { PortfolioApiResponse } from "@/services/explorer/address/types";
+import { ChartFrame } from "./ChartFrame";
 
 type ApiPeriod = 'day' | 'week' | 'month' | 'allTime';
 
@@ -25,11 +26,12 @@ const chartPeriodToApiPeriod: Record<ChartPeriod, ApiPeriod> = {
 };
 
 interface PerformanceSectionProps {
+  tabs: ReactNode;
   portfolioData?: PortfolioApiResponse | null;
   isLoading?: boolean;
 }
 
-export function PerformanceSection({ portfolioData, isLoading = false }: PerformanceSectionProps) {
+export function PerformanceSection({ tabs, portfolioData, isLoading = false }: PerformanceSectionProps) {
   const [selectedPeriod, setSelectedPeriod] = useState<ChartPeriod>('24h');
   const { formatValue } = useChartFormat();
 
@@ -52,7 +54,7 @@ export function PerformanceSection({ portfolioData, isLoading = false }: Perform
     getTimestamp: (item) => item.timestamp
   });
 
-  // PnL % over the selected period (drives the line color + header badge)
+  // Change of the account value over the period (line color + header badge)
   const pnlPercentage = useMemo(() => {
     if (rawData.length === 0) return 0;
     const firstValue = rawData[0]?.value ?? 0;
@@ -99,38 +101,41 @@ export function PerformanceSection({ portfolioData, isLoading = false }: Perform
       />
       <div className="pointer-events-none absolute -bottom-20 -left-16 h-56 w-56 rounded-full bg-brand/[0.06] blur-3xl" />
 
-      {/* Header — PnL + aurora period selector */}
-      <div className="absolute top-2 right-3 sm:right-6 z-20">
-        <div className="flex items-center gap-3 flex-wrap justify-end">
-          <div
-            className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px] font-semibold tabular-nums ${
-              isPositive
-                ? "border-success/30 bg-success/10 text-success"
-                : "border-danger/30 bg-danger/10 text-danger"
-            }`}
-          >
-            <span
-              className={`h-1 w-1 rounded-full ${
-                isPositive ? "bg-success" : "bg-danger"
-              }`}
+      <ChartFrame
+        tabs={tabs}
+        controls={
+          <>
+            {rawData.length > 0 && (
+              <div
+                title="Change of the account value over the period, deposits and withdrawals included"
+                className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px] font-semibold tabular-nums ${
+                  isPositive
+                    ? "border-success/30 bg-success/10 text-success"
+                    : "border-danger/30 bg-danger/10 text-danger"
+                }`}
+              >
+                <span
+                  className={`h-1 w-1 rounded-full ${
+                    isPositive ? "bg-success" : "bg-danger"
+                  }`}
+                />
+                {isPositive ? '+' : ''}
+                {pnlPercentage.toFixed(2)}%
+              </div>
+            )}
+            <PeriodSelector
+              selected={selectedPeriod}
+              onChange={setSelectedPeriod}
+              options={availablePeriods}
+              variant="aurora"
             />
-            {isPositive ? '+' : ''}
-            {pnlPercentage.toFixed(2)}%
-          </div>
-          <PeriodSelector
-            selected={selectedPeriod}
-            onChange={setSelectedPeriod}
-            options={availablePeriods}
-            variant="aurora"
-          />
-        </div>
-      </div>
-
-      <div className="absolute inset-0 p-4 pt-12 z-10">
+          </>
+        }
+      >
         {isLoading ? (
           <ChartLoading />
         ) : auroraData.length === 0 ? (
-          <ChartEmpty />
+          <ChartEmpty message={portfolioData ? "No account value over this period" : "Account value unavailable right now"} />
         ) : (
           <AuroraAreaChart
             data={auroraData}
@@ -139,7 +144,7 @@ export function PerformanceSection({ portfolioData, isLoading = false }: Perform
             formatTime={formatTime}
           />
         )}
-      </div>
+      </ChartFrame>
     </>
   );
 }

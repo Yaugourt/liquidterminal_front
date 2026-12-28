@@ -159,8 +159,8 @@ export function PortfolioStats({
             <div className="divide-y divide-border-subtle">
               <StatRow label="Spot" value={fmt(balances.spotBalance)} />
               <StatRow label="Perp" value={fmt(balances.perpBalance)} />
-              <StatRow label="Vault" value={fmt(balances.vaultBalance)} />
-              <StatRow label="Staked" value={fmt(balances.stakedBalance)} />
+              <StatRow label="Vault" value={balances.unread.vault ? "—" : fmt(balances.vaultBalance)} />
+              <StatRow label="Staked" value={balances.unread.staked ? "—" : fmt(balances.stakedBalance)} />
               {/* HyperEVM side — Hyperfolio proxy. Streams in after the HyperCore rows. */}
               {evmRows.map(([label, value]) => (
                 <StatRow
@@ -180,6 +180,11 @@ export function PortfolioStats({
             </div>
             <div className="mt-auto pt-2 border-t border-border-default">
               <StatRow label="Total" value={fmt(balances.totalBalance)} emphasis />
+              {balances.unpriced.length > 0 && (
+                <p className="text-[10px] text-text-tertiary" title={balances.unpriced.join(", ")}>
+                  Without {balances.unpriced.length} token{balances.unpriced.length > 1 ? "s" : ""} not priced
+                </p>
+              )}
             </div>
           </div>
 

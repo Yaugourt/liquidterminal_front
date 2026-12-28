@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { useWalletsBalances } from "@/services/market/tracker/hooks/useWalletsBalances";
 import { useSpotTokens } from "@/services/market/spot/hooks/useSpotMarket";
+import { spotBalancePrice, useSpotMarks } from "@/services/market/spot/spotMarks";
 import { useDelegatorSummary } from "@/services/explorer/validator/hooks/delegator/useDelegatorSummary";
 import { useHypeLivePrice } from "@/services/market/hype/hooks/useHypePrice";
 import { useVaultDeposits } from "@/services/explorer/vault/hooks/useVaultDeposits";
@@ -24,11 +25,12 @@ export function useAddressBalance(address: string, options: UseAddressBalanceOpt
   const evmAddress = options.includeEvm ? address : "";
   // Utiliser les hooks directement dans le composant
   const { spotBalances, perpPositions, isLoading: balancesLoading, error: balancesError, refresh: refreshBalances } = useWalletsBalances(address);
-  const { data: spotMarketTokens, isLoading: tokensLoading, error: tokensError, refetch: refreshTokens } = useSpotTokens({ limit: 100 });
-  const { summary: stakingSummary, isLoading: stakingLoading, error: stakingError, refetch: refreshStaking } = useDelegatorSummary(address);
+  const { data: spotMarketTokens, isLoading: tokensLoading, refetch: refreshTokens } = useSpotTokens({ limit: 100 });
+  const { marks, isLoading: marksLoading } = useSpotMarks();
+  const { summary: stakingSummary, isLoading: stakingLoading, refetch: refreshStaking } = useDelegatorSummary(address);
   const hypePrice = useHypeLivePrice();
   // Vault equity from HL userVaultEquities (keyless); folded into the totals below.
-  const { totalEquity: vaultTotal, isLoading: vaultLoading } = useVaultDeposits(address);
+  const { totalEquity: vaultTotal, isRead: vaultRead, isLoading: vaultLoading } = useVaultDeposits(address);
 
   // HyperEVM side (Hyperfolio). Positions stream in protocol by protocol, so
   // the DeFi figure grows until `defi.status === "complete"`.
@@ -52,7 +54,7 @@ export function useAddressBalance(address: string, options: UseAddressBalanceOpt
 
   // Calculer les statistiques du portefeuille
   const balances = useMemo(() => {
-    if (!spotBalances || !perpPositions || !spotMarketTokens) {
+    if (!perpPositions) {
       return {
         totalBalance: 0,
         spotBalance: 0,
@@ -62,30 +64,21 @@ export function useAddressBalance(address: string, options: UseAddressBalanceOpt
         evmBalance: 0,
         defiBalance: 0,
         nftBalance: 0,
+        unpriced: [] as string[],
+        unread: { spot: true, perps: true, vault: true, staked: true },
       };
     }
 
-    // Calculer la valeur totale des positions spot
-    const spotTotal = spotBalances.reduce((total, balance) => {
-      const normalizedCoin = balance.coin.toLowerCase();
-      
-      // Stablecoins ont toujours un prix de $1
-      const stablecoins = ['usdc', 'usdt', 'dai', 'busd', 'tusd'];
-      const isStablecoin = stablecoins.includes(normalizedCoin);
-      
-      let price = 0;
-      if (isStablecoin) {
-        price = 1;
-      } else {
-        const marketToken = spotMarketTokens.find(t => t.name.toLowerCase() === normalizedCoin);
-        price = marketToken ? marketToken.price : 0;
-      }
-      
-      if (price === 0) return total;
-      
-      const value = parseFloat(balance.total) * price;
-      return total + value;
-    }, 0);
+    // Each token at its price; one without a price is named, not counted as worth nothing.
+    const unpriced: string[] = [];
+    let spotTotal = 0;
+    for (const balance of spotBalances) {
+      const amount = parseFloat(balance.total);
+      if (!(amount > 0)) continue;
+      const price = spotBalancePrice(balance, spotMarketTokens, marks);
+      if (price === null) unpriced.push(balance.coin);
+      else spotTotal += amount * price;
+    }
 
     // Récupérer la valeur du compte en perp directement depuis marginSummary
     const perpTotal = parseFloat(perpPositions.marginSummary.accountValue);
@@ -105,8 +98,17 @@ export function useAddressBalance(address: string, options: UseAddressBalanceOpt
       evmBalance,
       defiBalance,
       nftBalance,
+      /** Tokens held that nobody gave a price for: left out of the totals. */
+      unpriced,
+      /** Parts not read (yet, or the read failed): their 0 is not a balance. */
+      unread: {
+        spot: false,
+        perps: false,
+        vault: !vaultRead,
+        staked: !stakingSummary || (!hypePrice && parseFloat(stakingSummary.delegated) + parseFloat(stakingSummary.undelegated) > 0),
+      },
     };
-  }, [spotBalances, perpPositions, spotMarketTokens, stakingSummary, hypePrice, vaultTotal, evmBalances]);
+  }, [spotBalances, perpPositions, spotMarketTokens, marks, stakingSummary, hypePrice, vaultTotal, vaultRead, evmBalances]);
 
   const refresh = async () => {
     await Promise.all([refreshBalances(), refreshTokens(), refreshStaking()]);
@@ -124,8 +126,9 @@ export function useAddressBalance(address: string, options: UseAddressBalanceOpt
     /** Raw perp clearinghouse state (open positions, margin) — for callers
      *  that need position-level detail without opening a second feed. */
     perpPositions,
-    isLoading: balancesLoading || tokensLoading || stakingLoading || vaultLoading,
-    error: balancesError || tokensError || stakingError,
+    isLoading: balancesLoading || tokensLoading || marksLoading || stakingLoading || vaultLoading,
+    /** The account itself could not be read. A failed part is in `balances.unread`. */
+    error: balancesError,
     /** HyperEVM feeds still loading (kept apart so HyperCore cards render first). */
     evmLoading: options.includeEvm
       ? (evm.isLoading && !evm.composition) || defi.status === "streaming" || (nfts.isLoading && nfts.totalItems === 0)

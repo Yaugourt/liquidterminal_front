@@ -49,6 +49,8 @@ export interface BalanceBucket {
   share: number;
   /** HyperEVM-side bucket (Hyperfolio) — only opened on the tracker. */
   evm?: boolean;
+  /** Not read (yet, or the read failed): `value` is then not a balance. */
+  unread?: boolean;
 }
 
 export interface PeriodPnl {
@@ -256,7 +258,16 @@ export interface CarryProfile {
 export interface AddressDigestModel {
   address: string;
   variant: DigestVariant;
-  netWorth: { total: number; buckets: BalanceBucket[]; hyperCore: number; hyperEvm: number };
+  netWorth: {
+    total: number;
+    buckets: BalanceBucket[];
+    hyperCore: number;
+    hyperEvm: number;
+    /** False until the account was read: the total is then not a figure. */
+    isRead: boolean;
+    /** What the total leaves out ("vault not read", "2 tokens not priced"); null when nothing. */
+    leftOut: string | null;
+  };
   /** HyperEVM feeds (tracker only) — still streaming / failed. */
   evm: { enabled: boolean; loading: boolean; error: Error | null };
   /** Exchange-reported PnL (HL `portfolio`), deposits/withdrawals excluded. */
@@ -652,10 +663,10 @@ export function useAddressDigest(address: string, variant: DigestVariant = "expl
   const netWorth = useMemo(() => {
     const total = balances.totalBalance;
     const core: Omit<BalanceBucket, "share">[] = [
-      { key: "spot", label: "Spot", value: balances.spotBalance },
-      { key: "perps", label: "Perps", value: balances.perpBalance },
-      { key: "vault", label: "Vault", value: balances.vaultBalance },
-      { key: "staked", label: "Staked", value: balances.stakedBalance },
+      { key: "spot", label: "Spot", value: balances.spotBalance, unread: balances.unread.spot },
+      { key: "perps", label: "Perps", value: balances.perpBalance, unread: balances.unread.perps },
+      { key: "vault", label: "Vault", value: balances.vaultBalance, unread: balances.unread.vault },
+      { key: "staked", label: "Staked", value: balances.stakedBalance, unread: balances.unread.staked },
     ];
     const evm: Omit<BalanceBucket, "share">[] = isTracker
       ? [
@@ -665,8 +676,15 @@ export function useAddressDigest(address: string, variant: DigestVariant = "expl
         ]
       : [];
     const hyperEvm = balances.evmBalance + balances.defiBalance + balances.nftBalance;
+    const { unpriced } = balances;
+    const leftOut = [
+      ...core.filter((b) => b.unread).map((b) => `${b.label.toLowerCase()} not read`),
+      ...(unpriced.length > 0 ? [`${unpriced.length} token${unpriced.length > 1 ? "s" : ""} not priced`] : []),
+    ];
     return {
       total,
+      isRead: !balances.unread.spot,
+      leftOut: leftOut.length > 0 ? leftOut.join(" · ") : null,
       hyperCore: total - hyperEvm,
       hyperEvm,
       buckets: [...core, ...evm].map((b) => ({ ...b, share: total > 0 ? b.value / total : 0 })),

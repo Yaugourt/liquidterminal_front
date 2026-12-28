@@ -41,12 +41,16 @@ export function AddressKpiRibbon({ model }: AddressKpiRibbonProps) {
     out.push({
       key: "networth",
       label: "Net worth",
-      value: isLoading ? <Skeleton className="h-5 w-20 rounded" /> : compactUsd(netWorth.total),
+      value: isLoading ? <Skeleton className="h-5 w-20 rounded" /> : netWorth.isRead ? compactUsd(netWorth.total) : "—",
       sub: isLoading
         ? " "
-        : isTracker && evm.enabled && netWorth.hyperEvm > 0
-          ? `core ${compactUsd(netWorth.hyperCore)} · EVM ${compactUsd(netWorth.hyperEvm)}`
-          : dominant || (isTracker ? "HyperCore + HyperEVM" : "HyperCore"),
+        : !netWorth.isRead
+          ? "unavailable right now"
+          : netWorth.leftOut
+            ? netWorth.leftOut
+            : isTracker && evm.enabled && netWorth.hyperEvm > 0
+              ? `core ${compactUsd(netWorth.hyperCore)} · EVM ${compactUsd(netWorth.hyperEvm)}`
+              : dominant || (isTracker ? "HyperCore + HyperEVM" : "HyperCore"),
     });
 
     if (pnl.allTime != null) {
