@@ -103,7 +103,7 @@ export default function PrivacyPage() {
           <li><strong>Account data</strong>: retained for as long as your account is active, plus a limited period after deletion for backups and legal obligations.</li>
           <li><strong>Usage and security logs</strong>: typically retained for up to 12 months.</li>
           <li><strong>User-generated public content</strong>: public read lists and wallet lists are removed when you delete them or with your account. Projects, public goods, and wiki resources stay online after your account is deleted, until you ask us to remove them.</li>
-          <li><strong>Telegram alert data</strong>: kept until you ask us to delete it. You can delete an alert in the bot, and unlink Telegram from your profile, at any time.</li>
+          <li><strong>Telegram data</strong>: your Telegram ID, username, first name, and alerts are kept until you ask us to delete them. You can delete an alert in the bot, and unlink Telegram from your profile, at any time. The record of the alerts sent is temporary and erased automatically.</li>
         </ul>
         <p>You may request deletion at any time (see Section 9).</p>
       </section>
