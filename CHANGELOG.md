@@ -42,7 +42,6 @@ How to use it: every pull request whose change is visible to a user adds one lin
 
 ### Fixed
 
-- Terms and Privacy: they name the site by its real address, liquidterminal.xyz.
 - Perpetuals Overview and Liquidations tab: when the recording of liquidations is late, the panels say "Feed late" and since when instead of showing a calm period, and with nothing recorded at all they say the liquidations are not read instead of showing zeros.
 
 ### Changed
@@ -105,6 +104,7 @@ How to use it: every pull request whose change is visible to a user adds one lin
 ### Fixed
 
 - Page of one perpetual market: when the recording of liquidations is late, the panel and the Report say so and since when, instead of saying that the market had no liquidation.
+- Terms and Privacy: they name the site by its real address, liquidterminal.xyz.
 
 ### Removed
 
