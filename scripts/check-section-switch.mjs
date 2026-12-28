@@ -36,6 +36,10 @@ for (const row of rows) {
   assert.equal(currentHref(row.to.replace(/:[A-Za-z]+/g, `0x${"a".repeat(40)}`), open), row.to.replace(/:[A-Za-z]+/g, `0x${"a".repeat(40)}`), `${row.to} redirects again`);
 }
 
+// The short address of each section answers: a page, or a redirect of next.config.js to its first tab.
+const config = readFileSync("next.config.js", "utf8");
+for (const id of Object.keys(status)) assert.ok(pages.includes(`/${id}`) || config.includes(`source: '/${id}',`), `/${id} leads nowhere`);
+
 // 3. The links of the site and the redirects agree.
 const ADDRESS = "0xdfc24b077bc1425ad1dea75bcb6f8158e10df303";
 const redirected = (address) => {

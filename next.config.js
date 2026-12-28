@@ -51,6 +51,10 @@ const nextConfig = {
             { source: '/wiki/learn/stablecoins-usdh', destination: '/wiki/learn/stablecoins', permanent: true },
             { source: '/wiki/learn/stablecoins-usdh/:sub', destination: '/wiki/learn/stablecoins/:sub', permanent: true },
             { source: '/wiki/learn/stablecoins/usdh', destination: '/wiki/learn/stablecoins', permanent: true },
+            // The other sections answer at their short address; these three have their Overview one step below.
+            { source: '/validators', destination: '/validators/overview', permanent: false },
+            { source: '/vaults', destination: '/vaults/overview', permanent: false },
+            { source: '/stablecoins', destination: '/stablecoins/overview', permanent: false },
             // Pages replaced by a rebuilt section that is public. Temporary (307) so that closing the section again leaves
             // nothing in the browsers.
             ...movedPages
