@@ -100,7 +100,9 @@ export const SignalRow = memo(function SignalRow() {
   const { buyPressure: pressureUsd, totalBuyValue, totalSellValue, isRead: pressureRead } = useHypeBuyPressure();
   const buyPressure = pressureRead ? pressureUsd : null;
   const { totalVolume: twapVol, total: twapTotal, metadata: twapMeta } = useTwapOrders({ limit: 100, status: "active" });
-  const { auctionState } = useAuctionTiming();
+  const { auctionState: auction } = useAuctionTiming();
+  // Without a price the auction has not been read.
+  const auctionState = auction.currentPrice != null ? { ...auction, currentPrice: auction.currentPrice } : null;
   const { stats: builders } = useBuildersGlobalStats("24h");
   const { history: feesHistory } = useMetricHistory("total_fees_24h", 168);
   const { trades: bestTrades } = useBiggestTrades("DESC", 1, 24);
@@ -169,9 +171,9 @@ export const SignalRow = memo(function SignalRow() {
         icon={<Gavel size={12} />}
         label={auctionActive ? "Auction · live" : "Next auction"}
         href="/market/spot/auction"
-        value={auctionState.currentPrice != null ? `${formatNumber(auctionState.currentPrice, format)} HYPE` : EMPTY}
+        value={auctionState ? `${formatNumber(auctionState.currentPrice, format)} HYPE` : EMPTY}
         sub={
-          auctionState.currentPrice != null ? (
+          auctionState ? (
             auctionActive ? (
               <span>≈ {compactUsd(auctionState.currentPriceUSD)} · {auctionState.timeRemaining} left</span>
             ) : (
