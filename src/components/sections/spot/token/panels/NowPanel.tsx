@@ -103,9 +103,10 @@ export function NowPanel({ read, pair }: { read: ReadState<SpotTokenPage>; pair:
       legend={<Legend items={[{ label: "Price: mid of the pair's book" }, { label: "Change: mark against mark" }]} />}
       {...state}
     >
-      {/* An image is narrower than the page: four cells in a row would run into one another, so it takes two by two. */}
+      {/* An image is narrower than the page: four cells in a row would run into one another, so it takes two by two.
+          The rules between the cells stop short of the notes under them. */}
       {cells.length > 0 && (
-        <div className="[[data-capture-frame]_&_[data-ribbon]]:!grid-cols-2 [[data-capture-frame]_&_[data-ribbon]>:nth-child(3)]:!border-l-0 [[data-capture-frame]_&_[data-ribbon]>:nth-child(3)]:!pl-0">
+        <div className="pb-3 [[data-capture-frame]_&_[data-ribbon]]:!grid-cols-2 [[data-capture-frame]_&_[data-ribbon]>:nth-child(3)]:!border-l-0 [[data-capture-frame]_&_[data-ribbon]>:nth-child(3)]:!pl-0">
           <Ribbon count={cells.length}>{cells}</Ribbon>
         </div>
       )}

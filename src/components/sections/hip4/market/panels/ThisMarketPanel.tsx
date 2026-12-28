@@ -150,7 +150,8 @@ export function ThisMarketPanel({ read }: { read: ReadState<Hip4MarketPage> }) {
       reserveHeight={150}
       {...state}
     >
-      {head && (settled ? result && result.rows.length > 0 && settledCells(head, result) : openCells(head, now))}
+      {/* The rules between the cells stop short of the notes under them. */}
+      <div className="pb-3">{head && (settled ? result && result.rows.length > 0 && settledCells(head, result) : openCells(head, now))}</div>
     </Panel>
   );
 }

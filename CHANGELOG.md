@@ -46,6 +46,7 @@ How to use it: every pull request whose change is visible to a user adds one lin
 - Spot, Launches and Order flow on a phone: an open panel no longer writes its title twice.
 - Spot, Order flow: "Largest against volume" names a pair only if it traded $10K or more in 24 hours; a pair that traded a few dollars no longer leads with a ratio of thousands of percent.
 - Spot, on a phone: the small lines under a figure no longer run into each other on a token's page (market cap) or in the deploy auction (slot times, "none at the read").
+- Spot, the page of one token, and HIP-4, the page of one market: the notes under the first figures no longer touch the lines between them.
 
 ### Changed
 
