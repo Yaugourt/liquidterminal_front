@@ -12,6 +12,7 @@ import { formatNumber, compactUsd } from "@/lib/formatters/numberFormatting";
 import { CardHead, HypeMark } from "@/components/common";
 import { StatusBadge } from "@/components/ui/status-badge";
 import type { AuctionState } from "@/services/market/auction";
+import { currentHref } from "@/lib/moved-pages";
 
 /** Unit suffix — the official HYPE mark when the unit is HYPE, plain text otherwise. */
 function PriceUnit({ unit, className }: { unit: string; className?: string }) {
@@ -284,7 +285,7 @@ export const AuctionsPanel = memo(function AuctionsPanel({
 
   // Full auction record (history + Dutch curve) lives on the dedicated page.
   const auctionHref =
-    market === "spot" ? "/market/spot/auction" : "/market/perp/auction";
+    currentHref(market === "spot" ? "/market/spot/auction" : "/market/perp/auction");
 
   return (
     <Card className="overflow-hidden flex flex-col">

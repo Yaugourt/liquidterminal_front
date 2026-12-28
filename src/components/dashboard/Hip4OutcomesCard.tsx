@@ -15,6 +15,7 @@ import {
   hip4QuestionKey,
   isBinaryQuestion,
 } from "@/lib/hip4/market-formatter";
+import { currentHref } from "@/lib/moved-pages";
 
 /**
  * Hip4OutcomesCard — top live HIP-4 markets by volume, the list page's Live
@@ -52,7 +53,7 @@ function OutcomeRow({
 
   return (
     <Link
-      href={hip4QuestionHref(question) ?? "/market/hip4"}
+      href={hip4QuestionHref(question) ?? currentHref("/market/hip4")}
       className="block group px-3.5 py-2.5 border-b border-border-subtle last:border-b-0"
     >
       <div className="text-[12px] font-semibold text-text-primary line-clamp-2 mb-1.5 group-hover:text-brand transition-colors">
@@ -119,7 +120,7 @@ export const Hip4OutcomesCard = memo(function Hip4OutcomesCard() {
           )
         }
         actions={<SourceBadge source="hypedexer" status={sourceStatus(error, isLoading, isStale)} />}
-        href="/market/hip4"
+        href={currentHref("/market/hip4")}
       />
 
       <div className="flex-1">

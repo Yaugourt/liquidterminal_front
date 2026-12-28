@@ -5,6 +5,7 @@ import { useAuctionTiming } from "@/services/market/auction/hooks/useAuctionTimi
 import { usePerpAuctionTiming } from "@/services/market/auction/hooks/usePerpAuctionTiming";
 import { formatNumber } from "@/lib/formatters/numberFormatting";
 import { useNumberFormat } from "@/store/number-format.store";
+import { currentHref } from "@/lib/moved-pages";
 
 interface AuctionStripProps {
   kind: "spot" | "perp";
@@ -13,8 +14,8 @@ interface AuctionStripProps {
 }
 
 const META: Record<AuctionStripProps["kind"], { label: string; href: string }> = {
-  spot: { label: "Spot ticker · HIP-1", href: "/market/spot/auction" },
-  perp: { label: "Perp deploy · HIP-3", href: "/market/perp/auction" },
+  spot: { label: "Spot ticker · HIP-1", href: currentHref("/market/spot/auction") },
+  perp: { label: "Perp deploy · HIP-3", href: currentHref("/market/perp/auction") },
 };
 
 function SpotStripData({ compact }: { compact?: boolean }) {

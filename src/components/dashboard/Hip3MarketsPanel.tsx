@@ -13,6 +13,7 @@ import { usePerpDexMarketData } from "@/services/market/perpDex/hooks";
 import type { PerpDexWithMarketData } from "@/services/market/perpDex/types";
 import { extractPerpDexAssetTicker } from "@/services/market/perpDex/utils";
 import { compactUsd } from "@/lib/formatters/numberFormatting";
+import { currentHref } from "@/lib/moved-pages";
 
 /**
  * Hip3MarketsPanel — Dashboard card for the HIP-3 ecosystem.
@@ -108,7 +109,7 @@ export const Hip3MarketsPanel = memo(function Hip3MarketsPanel() {
       title="Top HIP-3 Markets"
       tag="by 24h vol"
       viewAllLabel="All perp DEXs"
-      href="/market/perpdex"
+      href={currentHref("/market/perpdex")}
       actions={
         <>
           <DataStatus variant="live" connected={wsConnected} />
@@ -143,7 +144,7 @@ export const Hip3MarketsPanel = memo(function Hip3MarketsPanel() {
           topMarkets.map((m) => (
             <ModuleTableRow
               key={m.ticker}
-              href={`/market/perpdex/${m.primaryDexName}`}
+              href={currentHref(`/market/perpdex/${m.primaryDexName}`)}
               cells={[
                 <ModuleAsset
                   key="ticker"
