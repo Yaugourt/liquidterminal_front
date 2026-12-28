@@ -44,6 +44,8 @@ import {
   VaultsIcon,
 } from "@/components/navigation/section-icons";
 import { networkFromPath, type NetworkId } from "@/lib/networks";
+import { currentHref } from "@/lib/moved-pages";
+import sectionStatus from "@/lib/section-status.json";
 
 /** One page of a tab bar. */
 export interface SectionTab {
@@ -106,7 +108,8 @@ export interface NavSection extends TabGroup {
    *   the pages are noindex, and today's pages keep their compact band.
    * - `v2`: the section is rebuilt and public: the menu goes to `v2Href`, the tab bar is `v2Tabs`,
    *   the pages are indexed and listed in the sitemap and llms.txt.
-   * Going public is this one word, `preview` to `v2`.
+   * Going public is one word, `preview` to `v2`, in `section-status.json`: the redirects of `moved-pages.json` and our
+   * own links follow it.
    */
   status: 'legacy' | 'preview' | 'v2';
   /**
@@ -114,9 +117,12 @@ export interface NavSection extends TabGroup {
    * `preview` on; `tabs` stays what today's pages are.
    */
   v2Tabs?: SectionTab[];
-  /** Left out of the menu until a page exists. */
+  /** Left out of the menu until the section is public: it has no page of today. */
   hidden?: boolean;
 }
+
+/** The status of each section, from the file `next.config.js` reads as well. A section missing there does not compile. */
+const STATUS = sectionStatus as Record<SectionId, NavSection['status']>;
 
 /**
  * The 14 sections, in menu order. `tabs` lists the pages each one holds today
@@ -127,7 +133,7 @@ export interface NavSection extends TabGroup {
  */
 export const HL_SECTIONS: NavSection[] = [
   {
-    id: 'perpetuals', name: 'Perpetuals', href: '/market/perp', v2Href: '/perpetuals', status: 'preview', IconComponent: PerpetualsIcon,
+    id: 'perpetuals', name: 'Perpetuals', href: '/market/perp', v2Href: '/perpetuals', status: STATUS.perpetuals, IconComponent: PerpetualsIcon,
     v2Tabs: [
       { label: 'Overview', href: '/perpetuals' },
       { label: 'Markets', href: '/perpetuals/markets' },
@@ -145,7 +151,7 @@ export const HL_SECTIONS: NavSection[] = [
     ],
   },
   {
-    id: 'hip3', name: 'HIP-3', href: '/market/perpdex', v2Href: '/hip3', status: 'preview', IconComponent: Hip3Icon,
+    id: 'hip3', name: 'HIP-3', href: '/market/perpdex', v2Href: '/hip3', status: STATUS.hip3, IconComponent: Hip3Icon,
     v2Tabs: [
       { label: 'Overview', href: '/hip3' },
       { label: 'DEXs', href: '/hip3/dexs' },
@@ -157,7 +163,7 @@ export const HL_SECTIONS: NavSection[] = [
     ],
   },
   {
-    id: 'spot', name: 'Spot', href: '/market/spot', v2Href: '/spot', status: 'preview', IconComponent: SpotIcon,
+    id: 'spot', name: 'Spot', href: '/market/spot', v2Href: '/spot', status: STATUS.spot, IconComponent: SpotIcon,
     v2Tabs: [
       { label: 'Overview', href: '/spot', exact: true },
       { label: 'Markets', href: '/spot/markets' },
@@ -171,7 +177,7 @@ export const HL_SECTIONS: NavSection[] = [
     ],
   },
   {
-    id: 'hip4', name: 'HIP-4', href: '/market/hip4', v2Href: '/hip4', status: 'preview', IconComponent: Hip4Icon,
+    id: 'hip4', name: 'HIP-4', href: '/market/hip4', v2Href: '/hip4', status: STATUS.hip4, IconComponent: Hip4Icon,
     v2Tabs: [
       { label: 'Overview', href: '/hip4', exact: true },
       { label: 'Markets', href: '/hip4/markets', lights: ['/hip4/markets', '/hip4/question', '/hip4/outcome'] },
@@ -182,7 +188,7 @@ export const HL_SECTIONS: NavSection[] = [
     tabs: [{ label: 'Outcomes', href: '/market/hip4' }],
   },
   {
-    id: 'validators', name: 'Validators', href: '/explorer/validator', v2Href: '/validators/overview', status: 'preview', IconComponent: ValidatorsIcon,
+    id: 'validators', name: 'Validators', href: '/explorer/validator', v2Href: '/validators/overview', status: STATUS.validators, IconComponent: ValidatorsIcon,
     v2Tabs: [
       { label: 'Overview', href: '/validators/overview' },
       // Lights the page of one validator too: every other address of the section has a tab of its own, which matches longer.
@@ -193,20 +199,20 @@ export const HL_SECTIONS: NavSection[] = [
     tabs: [{ label: 'Validators', href: '/explorer/validator' }],
   },
   {
-    id: 'portfolio-margin', name: 'Portfolio margin', href: '/market/portfolio-margin', v2Href: '/portfolio-margin', status: 'preview', IconComponent: PortfolioMarginIcon,
+    id: 'portfolio-margin', name: 'Portfolio margin', href: '/market/portfolio-margin', v2Href: '/portfolio-margin', status: STATUS['portfolio-margin'], IconComponent: PortfolioMarginIcon,
     v2Tabs: [{ label: 'Overview', href: '/portfolio-margin', exact: true }],
     tabs: [{ label: 'Portfolio margin', href: '/market/portfolio-margin' }],
   },
   {
-    id: 'priority-fees', name: 'Priority fees', href: '/explorer/priority-fees', v2Href: '/priority-fees', status: 'preview', IconComponent: PriorityFeesIcon,
+    id: 'priority-fees', name: 'Priority fees', href: '/explorer/priority-fees', v2Href: '/priority-fees', status: STATUS['priority-fees'], IconComponent: PriorityFeesIcon,
     tabs: [{ label: 'Priority fees', href: '/explorer/priority-fees' }],
     v2Tabs: [{ label: 'Overview', href: '/priority-fees' }],
   },
   {
-    id: 'hype', name: 'HYPE', href: '/hype', v2Href: '/hype', status: 'preview', tokenIcon: 'HYPE',
+    id: 'hype', name: 'HYPE', href: '/hype', v2Href: '/hype', status: STATUS.hype, tokenIcon: 'HYPE',
     // The Overview answers at /hype/overview while the section is a preview; it takes over /hype at the switch.
     v2Tabs: [
-      { label: 'Overview', href: '/hype/overview' },
+      { label: 'Overview', href: currentHref('/hype/overview'), exact: true },
       { label: 'Supply', href: '/hype/supply' },
       { label: 'Buybacks', href: '/hype/buybacks' },
       { label: 'Revenue', href: '/hype/revenue' },
@@ -221,12 +227,12 @@ export const HL_SECTIONS: NavSection[] = [
     ],
   },
   {
-    id: 'dat', name: 'DAT', href: '/dat', v2Href: '/dat', status: 'preview', hidden: true, IconComponent: DatIcon,
+    id: 'dat', name: 'DAT', href: '/dat', v2Href: '/dat', status: STATUS.dat, hidden: true, IconComponent: DatIcon,
     v2Tabs: [{ label: 'Overview', href: '/dat' }],
     tabs: [],
   },
   {
-    id: 'builder-codes', name: 'Builder codes', href: '/market/builders', v2Href: '/builder-codes', status: 'preview', IconComponent: BuilderCodesIcon,
+    id: 'builder-codes', name: 'Builder codes', href: '/market/builders', v2Href: '/builder-codes', status: STATUS['builder-codes'], IconComponent: BuilderCodesIcon,
     v2Tabs: [
       { label: 'Overview', href: '/builder-codes', exact: true },
       { label: 'Builders', href: '/builder-codes/builders' },
@@ -238,7 +244,7 @@ export const HL_SECTIONS: NavSection[] = [
     ],
   },
   {
-    id: 'vaults', name: 'Vaults', href: '/explorer/vaults', v2Href: '/vaults/overview', status: 'preview', IconComponent: VaultsIcon,
+    id: 'vaults', name: 'Vaults', href: '/explorer/vaults', v2Href: '/vaults/overview', status: STATUS.vaults, IconComponent: VaultsIcon,
     tabs: [{ label: 'Vaults', href: '/explorer/vaults' }],
     v2Tabs: [
       { label: 'Overview', href: '/vaults/overview' },
@@ -248,7 +254,7 @@ export const HL_SECTIONS: NavSection[] = [
     ],
   },
   {
-    id: 'stablecoins', name: 'Stablecoins', href: '/stablecoins', v2Href: '/stablecoins/overview', status: 'preview', hidden: true, IconComponent: StablecoinsIcon,
+    id: 'stablecoins', name: 'Stablecoins', href: '/stablecoins', v2Href: '/stablecoins/overview', status: STATUS.stablecoins, hidden: true, IconComponent: StablecoinsIcon,
     v2Tabs: [
       // Lights the page of one stablecoin too: every other address of the section has a tab of its own, which matches longer.
       { label: 'Overview', href: '/stablecoins/overview', lights: '/stablecoins' },
@@ -260,7 +266,7 @@ export const HL_SECTIONS: NavSection[] = [
     tabs: [],
   },
   {
-    id: 'traders', name: 'Traders', href: '/traders', v2Href: '/traders', status: 'preview', hidden: true, IconComponent: TradersIcon,
+    id: 'traders', name: 'Traders', href: '/traders', v2Href: '/traders', status: STATUS.traders, hidden: true, IconComponent: TradersIcon,
     v2Tabs: [
       { label: 'Overview', href: '/traders', exact: true },
       { label: 'Leaderboard', href: '/traders/leaderboard' },
@@ -271,7 +277,7 @@ export const HL_SECTIONS: NavSection[] = [
     tabs: [],
   },
   {
-    id: 'projects', name: 'Projects', href: '/ecosystem/project', v2Href: '/projects', status: 'preview', IconComponent: ProjectsIcon,
+    id: 'projects', name: 'Projects', href: '/ecosystem/project', v2Href: '/projects', status: STATUS.projects, IconComponent: ProjectsIcon,
     v2Tabs: [
       { label: 'Overview', href: '/projects', exact: true },
       // Lights for the page of one project too (`/projects/[slug]`): the Overview is exact, the longest match wins.
@@ -285,8 +291,8 @@ export const HL_SECTIONS: NavSection[] = [
   },
 ];
 
-/** The sections the menu shows: every one that already has a page. */
-const VISIBLE_SECTIONS: NavSection[] = HL_SECTIONS.filter((section) => !section.hidden);
+/** The sections the menu shows: every one that already has a page, and a `hidden` one from the day it is public. */
+const VISIBLE_SECTIONS: NavSection[] = HL_SECTIONS.filter((section) => !section.hidden || section.status === 'v2');
 
 /**
  * Pages that belong to none of the 14 sections but keep their tab bar until

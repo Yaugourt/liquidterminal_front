@@ -5,7 +5,10 @@ import { useReportReadTime } from "@/components/socle/page-chrome";
 import { PanelRow, PanelStack } from "@/components/socle/PanelRow";
 import { PERPETUALS_PHOTO } from "@/components/socle/photos/perpetuals";
 import { SectionHeader } from "@/components/socle/SectionHeader";
+import { ProjectModal } from "@/components/ecosystem/project/ProjectModal";
+import { useAuthContext } from "@/contexts/auth.context";
 import { formatCount } from "@/lib/formatters/numberFormatting";
+import { canCreateProject } from "@/lib/roleHelpers";
 import { HL_SECTIONS, rebuiltGroup } from "@/lib/sidebar-config";
 import { useProjectsDirectory, type DirectoryData, type DirectoryQuery, type DirectorySort } from "@/services/projects";
 import { PhoneFold } from "../../perpetuals/shared/checkup/PhoneFold";
@@ -27,6 +30,7 @@ const SEARCH_DELAY_MS = 250;
 export function DirectoryPage({ initialQuery }: { initialQuery: DirectoryQuery }) {
   const [query, setQuery] = useState<DirectoryQuery>(initialQuery);
   const [search, setSearch] = useState(initialQuery.q);
+  const { user } = useAuthContext();
   const hook = useProjectsDirectory(query);
   const read = useReadState(hook);
   const list = read.data?.list.data ?? null;
@@ -73,6 +77,12 @@ export function DirectoryPage({ initialQuery }: { initialQuery: DirectoryQuery }
                 <FiltersPanel read={read} category={query.category} data={query.data} onCategory={(category) => update({ category })} onData={(data: DirectoryData) => update({ data })} />
               </PanelRow>
             </PhoneFold>
+            {canCreateProject(user) && (
+              // The list is built at most every 5 minutes: an added row shows at the next build.
+              <div className="flex justify-end">
+                <ProjectModal onSuccess={read.refetch} />
+              </div>
+            )}
             <PanelRow variant="full">
               <ListPanel read={read} search={search} onSearch={setSearch} sort={query.sort} onSort={(sort: DirectorySort) => update({ sort })} onPage={onPage} />
             </PanelRow>

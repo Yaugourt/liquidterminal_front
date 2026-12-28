@@ -6,6 +6,7 @@ import { fetchGlobalAliases } from "@/services/explorer/api";
 import { fetchProjects } from "@/services/ecosystem/project/api";
 import { fetchAllWikiResources } from "@/services/wiki/api";
 import type { SearchResult } from "./types";
+import { currentHref } from "@/lib/moved-pages";
 
 /**
  * Global-search index: every corpus the palette can match against.
@@ -20,7 +21,7 @@ let cachedAt = 0;
 let inflight: Promise<SearchResult[]> | null = null;
 
 /** Curated static destinations, always available even if every API is down. */
-export const PAGE_RESULTS: SearchResult[] = [
+const PAGES: SearchResult[] = [
   { id: "page-market", kind: "page", label: "Market overview", sublabel: "/market/spot", href: "/market/spot" },
   { id: "page-spot", kind: "page", label: "Spot markets", sublabel: "/market/spot", href: "/market/spot" },
   { id: "page-perp", kind: "page", label: "Perpetuals", sublabel: "/market/perp", href: "/market/perp" },
@@ -44,6 +45,9 @@ export const PAGE_RESULTS: SearchResult[] = [
   { id: "page-readlists", kind: "page", label: "Read lists", sublabel: "/wiki/readlists", href: "/wiki/readlists" },
   { id: "page-dashboard", kind: "page", label: "Dashboard", sublabel: "/dashboard", href: "/dashboard" },
 ];
+
+/** The pages the palette offers, at the address they answer at now (`moved-pages.json`). */
+export const PAGE_RESULTS: SearchResult[] = PAGES.map((page) => ({ ...page, sublabel: page.sublabel && currentHref(page.sublabel), href: currentHref(page.href) }));
 
 function truncateAddress(address: string): string {
   return address.length > 12 ? `${address.slice(0, 6)}…${address.slice(-4)}` : address;
@@ -93,7 +97,7 @@ async function loadVaults(): Promise<SearchResult[]> {
       kind: "vault" as const,
       label: v.summary.name,
       sublabel: truncateAddress(v.summary.vaultAddress),
-      href: `/explorer/vaults/${v.summary.vaultAddress}`,
+      href: currentHref(`/explorer/vaults/${v.summary.vaultAddress}`),
     }));
 }
 

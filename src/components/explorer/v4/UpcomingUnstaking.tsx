@@ -10,6 +10,7 @@ import {
 } from "@/components/common";
 import { compactHype, formatNumber, truncateAddress } from "@/lib/formatters/numberFormatting";
 import { useNumberFormat } from "@/store/number-format.store";
+import { currentHref } from "@/lib/moved-pages";
 
 /**
  * UpcomingUnstaking — Top-N biggest pending HYPE unstakings.
@@ -63,7 +64,7 @@ export const UpcomingUnstaking = memo(function UpcomingUnstaking() {
             ? `Top ${TOP_N} of ${formatNumber(total, format, { maximumFractionDigits: 0 })}`
             : `Top ${TOP_N} by size`
         }
-        href="/explorer/validator"
+        href={currentHref("/explorer/validator")}
       />
 
       {isLoading && top.length === 0 ? (

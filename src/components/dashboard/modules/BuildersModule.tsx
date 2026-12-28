@@ -16,6 +16,7 @@ import { useBuildersTop } from "@/services/indexer/builders/hooks/useBuildersTop
 import { BuilderAvatar, resolveBuilderLabel } from "@/components/market/builders";
 import { compactUsd, formatNumber } from "@/lib/formatters/numberFormatting";
 import { useNumberFormat } from "@/store/number-format.store";
+import { currentHref } from "@/lib/moved-pages";
 
 /**
  * BuildersModule — top 5 builders du Dashboard.
@@ -54,7 +55,7 @@ export const BuildersModule = memo(function BuildersModule() {
       title="Top Builders"
       tag={`${compactUsd(current?.totalBuilderFees)} fees 24h`}
       viewAllLabel="All builders"
-      href="/market/builders"
+      href={currentHref("/market/builders")}
       actions={
         <>
           <SourceBadge source="hypedexer" status={combinedSourceStatus(allTf, top)} />
@@ -91,7 +92,7 @@ export const BuildersModule = memo(function BuildersModule() {
           return (
             <ModuleTableRow
               key={b.builder}
-              href={`/market/builders/${encodeURIComponent(b.builder)}`}
+              href={currentHref(`/market/builders/${encodeURIComponent(b.builder)}`)}
               cells={[
                 <ModuleAsset
                   key="builder"

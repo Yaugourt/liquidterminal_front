@@ -11,6 +11,7 @@ import {
 import { useValidators } from "@/services/explorer/validator";
 import { formatStakeValue } from "@/lib/formatters/numberFormatting";
 import { useNumberFormat } from "@/store/number-format.store";
+import { currentHref } from "@/lib/moved-pages";
 
 /** Normalise une valeur en pourcentage : fraction (0-1) → ×100. */
 const asPercent = (value: number): number => (value <= 1 ? value * 100 : value);
@@ -30,7 +31,7 @@ export const ValidatorsModule = memo(function ValidatorsModule() {
       title="Validators"
       tag={`${formatStakeValue(stats.totalHypeStaked, format)} HYPE staked`}
       viewAllLabel="All validators"
-      href="/explorer/validator"
+      href={currentHref("/explorer/validator")}
       actions={
         <DataStatus
           variant="polled"

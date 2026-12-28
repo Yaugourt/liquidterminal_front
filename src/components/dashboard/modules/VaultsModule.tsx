@@ -14,6 +14,7 @@ import {
   compactUsd,
   truncateAddress,
 } from "@/lib/formatters/numberFormatting";
+import { currentHref } from "@/lib/moved-pages";
 
 /** VaultsModule — résumé de /explorer/vaults sur le Dashboard (table "Top Vaults"). */
 export const VaultsModule = memo(function VaultsModule() {
@@ -29,7 +30,7 @@ export const VaultsModule = memo(function VaultsModule() {
       title="Top Vaults"
       tag={`${compactUsd(totalTvl)} TVL`}
       viewAllLabel="All vaults"
-      href="/explorer/vaults"
+      href={currentHref("/explorer/vaults")}
       actions={
         <>
           <DataStatus
@@ -63,7 +64,7 @@ export const VaultsModule = memo(function VaultsModule() {
         {topVaults.map((v) => (
           <ModuleTableRow
             key={v.summary.vaultAddress}
-            href={`/explorer/vaults/${encodeURIComponent(v.summary.vaultAddress)}`}
+            href={currentHref(`/explorer/vaults/${encodeURIComponent(v.summary.vaultAddress)}`)}
             cells={[
               <ModuleAsset
                 key="vault"

@@ -10,6 +10,7 @@ import { useBuildersTop, useBuildersStatsAllTimeframes } from "@/services/indexe
 import { BuilderAvatar, resolveBuilderLabel } from "@/components/market/builders";
 import { AuctionStrip } from "./AuctionStrip";
 import { CardHead, SourceBadge, sourceStatus, combinedSourceStatus, RowFillList, chartPalette, type SourceBadgeStatus } from "@/components/common";
+import { currentHref } from "@/lib/moved-pages";
 
 function LaneShell({
   title,
@@ -177,7 +178,7 @@ export function BuildersLane() {
     <LaneShell
       title="Builders"
       tag="order flow · 7d"
-      href="/market/builders"
+      href={currentHref("/market/builders")}
       hrefLabel="All"
       actions={<SourceBadge source="hypedexer" status={combinedSourceStatus(top, allTf)} />}
       footer={

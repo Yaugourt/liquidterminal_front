@@ -18,6 +18,7 @@ import {
   BookMarked,
 } from "lucide-react";
 import type { Mission, MissionCategory } from "./types";
+import { currentHref } from "@/lib/moved-pages";
 
 export const MISSION_CATEGORY_ORDER: readonly MissionCategory[] = [
   "discover",
@@ -51,7 +52,7 @@ export const MISSIONS: readonly Mission[] = [
     xpReward: 10,
     category: "discover",
     requiresAuth: false,
-    trackedRoutes: ["/market/spot", "/market/perp", "/market/perpdex", "/market/hip4", "/market/builders"],
+    trackedRoutes: ["/market/spot", "/market/perp", "/market/perpdex", "/market/hip4", "/market/builders"].flatMap((route) => [route, currentHref(route)]),
   },
   {
     id: "visit-explorer",

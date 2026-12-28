@@ -18,6 +18,7 @@ import { compactUsd, formatNumber, formatPct } from "@/lib/formatters/numberForm
 import { useNumberFormat } from "@/store/number-format.store";
 import { useHypePriceStore } from "@/services/market/hype/websocket.service";
 import { useVaults } from "@/services/explorer/vault/hooks/useVaults";
+import { currentHref } from "@/lib/moved-pages";
 
 const EMPTY = "—";
 
@@ -202,7 +203,7 @@ export const SignalRow = memo(function SignalRow() {
       <Signal
         icon={<Hammer size={12} />}
         label="Builder fees · 24h"
-        href="/market/builders"
+        href={currentHref("/market/builders")}
         value={buildersFees != null ? compactUsd(buildersFees) : EMPTY}
         sub={builders?.current?.uniqueUsers != null ? <span>{count(builders.current.uniqueUsers)} users routed</span> : undefined}
       />
@@ -217,7 +218,7 @@ export const SignalRow = memo(function SignalRow() {
       <Signal
         icon={<Vault size={12} />}
         label="Vaults TVL"
-        href="/explorer/vaults"
+        href={currentHref("/explorer/vaults")}
         value={statsLoading && !stats ? "…" : compactUsd(stats?.vaultsTvl)}
         sub={
           vaultCount > 0 ? (
@@ -230,7 +231,7 @@ export const SignalRow = memo(function SignalRow() {
       <Signal
         icon={<Coins size={12} />}
         label="HYPE staked"
-        href="/explorer/validator"
+        href={currentHref("/explorer/validator")}
         value={statsLoading && !stats ? "…" : count(stats?.totalHypeStake)}
         sub={stats?.totalHypeStake && hypePx > 0 ? <span>≈ {compactUsd(stats.totalHypeStake * hypePx)} at ${hypePx.toFixed(2)}</span> : undefined}
       />

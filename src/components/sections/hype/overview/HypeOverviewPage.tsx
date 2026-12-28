@@ -5,6 +5,7 @@ import { ViewModeProvider } from "@/components/socle/ViewMode";
 import type { ViewMode } from "@/components/socle/view-mode";
 import { useHypeOverview } from "@/services/hype";
 import { useReadState } from "../../perpetuals/shared/read";
+import { hypeDoor } from "../shared/bits";
 import { countText, dayText, hypeText, plural, priceText, shareText, usdText } from "../shared/format";
 import { HypeShell, type PanelRowEntry } from "../shared/HypeShell";
 import { useHypePanel } from "../shared/panel";
@@ -64,7 +65,7 @@ function Content() {
     },
     { variant: "full", panels: [{ block: "reserveYield", title: "Reserve yield", summary: d?.reserveYield.data ? `Next ${nextPaymentText(d.reserveYield.data, d.reserveYield.readTo)}` : wait, node: <ReservePanel block={d?.reserveYield ?? null} state={reserve} /> }] },
   ];
-  return <HypeShell read={read} href="/hype/overview" subject="The HYPE overview" rows={rows} faq={OVERVIEW_FAQ} report={(data) => <OverviewReport data={data} onRetry={read.refetch} />} />;
+  return <HypeShell read={read} href={hypeDoor("Overview").href} subject="The HYPE overview" rows={rows} faq={OVERVIEW_FAQ} report={(data) => <OverviewReport data={data} onRetry={read.refetch} />} />;
 }
 
 /** The Overview of the HYPE section, Screen and Report from one read. */

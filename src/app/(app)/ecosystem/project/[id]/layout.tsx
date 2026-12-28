@@ -1,8 +1,10 @@
 import { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { generateMetadata as buildMetadata } from "@/lib/seo";
 import { env } from "@/lib/env";
 import { serverFetch } from "@/lib/backendCaller";
 import { JsonLd, breadcrumbSchema } from "@/components/JsonLd";
+import { hasMoved } from "@/lib/moved-pages";
 
 interface ApiProject {
   title?: string;
@@ -23,6 +25,20 @@ async function fetchProjectMeta(id: string): Promise<ApiProject | null> {
         : body;
     const project = record as ApiProject | null;
     return project && typeof project.title === "string" ? project : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The address of a project on the rebuilt pages, which name it by a slug: looked up by title, kept by number. Null when not found. */
+async function rebuiltAddress(id: string, title: string): Promise<string | null> {
+  try {
+    const query = new URLSearchParams({ q: title.trim().slice(0, 80), limit: "100" });
+    const res = await serverFetch(`${env.NEXT_PUBLIC_API}/projects/directory?${query}`, { next: { revalidate: 3600 } });
+    if (!res.ok) return null;
+    const body = (await res.json()) as { data?: { list?: { data?: { rows?: Array<{ id: number; slug: string }> } | null } } };
+    const row = body.data?.list?.data?.rows?.find((entry) => String(entry.id) === id);
+    return row ? `/projects/${row.slug}` : null;
   } catch {
     return null;
   }
@@ -67,6 +83,11 @@ export default async function ProjectDetailLayout({
   const { id } = await params;
   // Same URL as generateMetadata: Next dedupes the fetch within the render.
   const project = /^\d+$/.test(id) ? await fetchProjectMeta(id) : null;
+  // Once the Projects section is public this page only answers for a row the directory does not give (307 otherwise).
+  if (project?.title && hasMoved("/ecosystem/project")) {
+    const address = await rebuiltAddress(id, project.title);
+    if (address) redirect(address);
+  }
   return (
     <>
       <JsonLd

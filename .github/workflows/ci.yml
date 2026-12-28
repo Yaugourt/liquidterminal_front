@@ -50,6 +50,11 @@ jobs:
       - name: Perpetuals contract
         run: pnpm run check:perps-contract
 
+      # Every section open, whatever its status: the new address of each replaced page exists, the
+      # redirects and our own links agree, and no link of ours lands on a redirect.
+      - name: Section switch
+        run: pnpm run check:section-switch
+
       # src/lib/env.ts refuses to load without these two variables. They are
       # placeholders: the API address points at nothing, so the build never
       # reads the production backend and its result does not depend on it.
