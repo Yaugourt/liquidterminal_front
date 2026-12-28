@@ -11,7 +11,7 @@ export default function PrivacyPage() {
   return (
     <LegalPage
       title="Privacy Policy"
-      lastUpdated="May 23, 2026"
+      lastUpdated="December 28, 2026"
       intro="This Privacy Policy explains how Liquid Terminal (“we”, “us”) collects, uses, shares, and protects personal data when you visit liquidterminal.xyz or use our services. We aim to comply with the EU General Data Protection Regulation (GDPR) and equivalent frameworks."
     >
       <section>
@@ -20,12 +20,14 @@ export default function PrivacyPage() {
         <ul>
           <li><strong>Account information</strong>: email address, username, profile data, and authentication data when you sign in via Privy (including the wallet address you connect).</li>
           <li><strong>User-generated content</strong>: readlists, ecosystem project submissions, wallet lists, and any other content you publish on the Service.</li>
+          <li><strong>Telegram alerts</strong>: if you use our Telegram bot or link it to your account, your Telegram ID, username, and first name, the alerts you set up (including the wallet addresses they follow), and a temporary record of the alerts sent, so that none is sent twice.</li>
+          <li><strong>Submission contacts</strong>: the developer email, Discord, and Telegram given with a public good submission. They are not displayed on the site.</li>
           <li><strong>Communications</strong>: messages you send us, including support requests.</li>
         </ul>
 
         <h3>1.2 Information collected automatically</h3>
         <ul>
-          <li><strong>Usage data</strong>: pages visited, features used, timestamps, referrer, and approximate location derived from your IP address. Collected via Vercel Analytics in a privacy-friendly, cookieless mode (no individual tracking identifiers stored on your device).</li>
+          <li><strong>Usage data</strong>: pages visited, features used, timestamps, referrer, and approximate location derived from your IP address. Collected via Vercel Analytics in a privacy-friendly, cookieless mode (no individual tracking identifiers stored on your device). Page loading times are measured by Vercel Speed Insights.</li>
           <li><strong>Technical data</strong>: IP address, browser type, device type, operating system, language preferences, and timezone — used for security, debugging, and content delivery.</li>
           <li><strong>On-chain data</strong>: when you connect a wallet, we associate publicly available on-chain activity (e.g., positions, trades, balances) with your session to display your dashboard. We do not store this on-chain data beyond what is necessary to render it.</li>
         </ul>
@@ -77,7 +79,8 @@ export default function PrivacyPage() {
         <p>We share data only with:</p>
         <ul>
           <li><strong>Service providers (processors)</strong> acting on our behalf, including Privy (authentication), Vercel (hosting and analytics), Cloudflare (CDN and security), and Railway (backend hosting). Each is bound by a data-processing agreement.</li>
-          <li><strong>Third-party data providers</strong> we query on your behalf to render the Service (Hyperliquid, HypurrScan, DefiLlama). These calls may transmit your IP address but no account identifiers.</li>
+          <li><strong>Third-party data providers</strong> we query on your behalf to render the Service (such as Hyperliquid, HypurrScan, DefiLlama, and OpenChain). Your browser calls some of them directly: they may then see your IP address, but no account identifiers.</li>
+          <li><strong>Telegram</strong>: the alerts you set up are delivered through Telegram, under its own privacy policy.</li>
           <li><strong>Public surfaces</strong> — content you publish (public readlists, public ecosystem submissions, public wallet lists) is visible to all users by design.</li>
           <li><strong>Legal recipients</strong> — courts, regulators, or law-enforcement authorities when required by valid legal process.</li>
           <li><strong>Successors</strong> — in the event of a merger, acquisition, or asset sale, subject to confidentiality protections.</li>
@@ -99,7 +102,8 @@ export default function PrivacyPage() {
         <ul>
           <li><strong>Account data</strong>: retained for as long as your account is active, plus a limited period after deletion for backups and legal obligations.</li>
           <li><strong>Usage and security logs</strong>: typically retained for up to 12 months.</li>
-          <li><strong>User-generated public content</strong>: remains visible until you delete it or your account.</li>
+          <li><strong>User-generated public content</strong>: public read lists and wallet lists are removed when you delete them or with your account. Projects, public goods, and wiki resources stay online after your account is deleted, until you ask us to remove them.</li>
+          <li><strong>Telegram data</strong>: your Telegram ID, username, first name, and alerts are kept until you ask us to delete them. You can delete an alert in the bot, and unlink Telegram from your profile, at any time. The record of the alerts sent is temporary and erased automatically.</li>
         </ul>
         <p>You may request deletion at any time (see Section 9).</p>
       </section>

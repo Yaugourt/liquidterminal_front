@@ -105,6 +105,7 @@ How to use it: every pull request whose change is visible to a user adds one lin
 
 - Page of one perpetual market: when the recording of liquidations is late, the panel and the Report say so and since when, instead of saying that the market had no liquidation.
 - Terms and Privacy: they name the site by its real address, liquidterminal.xyz. On the legal pages, the text no longer shows through the top bar.
+- Privacy: it now says what the Telegram alerts keep, that page loading times are measured, which services the browser calls, and what stays online after an account is deleted.
 - HIP-3 page: "HIP-3 docs" opens the page of the Hyperliquid docs again; it answered "not found". Elysium: the credit no longer links to a site that is offline.
 
 ### Removed
