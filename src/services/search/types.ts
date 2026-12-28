@@ -3,6 +3,7 @@ export type SearchResultKind =
   | "page"
   | "spot-token"
   | "perp-market"
+  | "hip3-dex"
   | "validator"
   | "vault"
   | "project"
@@ -16,6 +17,8 @@ export interface SearchResult {
   id: string;
   kind: SearchResultKind;
   label: string;
+  /** Other names it answers to, such as `xyz:TSLA` for TSLA. */
+  aliases?: string[];
   /** Secondary line: address, category, description... */
   sublabel?: string;
   href: string;
