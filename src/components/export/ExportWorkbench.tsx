@@ -396,7 +396,7 @@ export function ExportWorkbench() {
             />
             <SummaryRow
               label="Row cap"
-              value={(dataset?.maxRows ?? catalog?.limits.maxRows ?? 0).toLocaleString("en-US")}
+              value={(dataset?.maxRows ?? catalog?.limits.maxRows)?.toLocaleString("en-US") ?? "—"}
             />
             <SummaryRow label="Est. time" value={estimateExportDuration(preview?.totalCount, dataset?.maxRows ?? 0)} />
             <SummaryRow
