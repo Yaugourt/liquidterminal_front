@@ -4,6 +4,7 @@ import { truncateAddress } from "@/lib/formatters/numberFormatting";
 import { cn } from "@/lib/utils";
 import { NoData } from "../../perpetuals/shared/checkup/NoData";
 import { walletHref } from "../../perpetuals/shared/Wallet";
+import { BRIDGED_WAIT } from "./figures";
 
 /** A cell with no value: the dash, its reason, and the short word that says which case it is ("not read", "no pair"). */
 export function Missing({ word, reason }: { word: string; reason: string }) {
@@ -22,6 +23,14 @@ export function Missing({ word, reason }: { word: string; reason: string }) {
 export function LineValue({ children, className }: { children: ReactNode; className: string }) {
   return <span className={cn("block whitespace-normal text-right", className)}>{children}</span>;
 }
+
+/** A bridged figure the API cannot give yet, in a table of a Report: the dash and why. */
+export const bridgedWaiting = (
+  <span>
+    <NoData reason={BRIDGED_WAIT.reason} />
+    {` ${BRIDGED_WAIT.words}`}
+  </span>
+);
 
 /** A small mark beside a name: "bridged", "new, 41 d". */
 export function Tag({ children, title }: { children: ReactNode; title?: string }) {

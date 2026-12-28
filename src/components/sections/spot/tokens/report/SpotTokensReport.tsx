@@ -10,7 +10,8 @@ import { track, type FitColumn } from "../../../hip3/shared/fitColumns";
 import { NoData } from "../../../perpetuals/shared/checkup/NoData";
 import { useIsPhone } from "../../../perpetuals/shared/checkup/PhoneFold";
 import { createSourceList, ReportFigure, ReportWaiting } from "../../../perpetuals/shared/report-parts";
-import { BRIDGED_WAIT, bridgedReady } from "../../shared/figures";
+import { bridgedWaiting } from "../../shared/cells";
+import { bridgedReady } from "../../shared/figures";
 import { BASIS_LABEL, shareText } from "../../shared/labels";
 import { noted, ReportMethod, sourceText } from "../../shared/report-parts";
 import { FitTable, LinesTable, type Line } from "../../shared/report-tables";
@@ -21,13 +22,6 @@ import { deployerLink, lastLaunchValue } from "../deployers";
 import { listFloor, oldestReadAt, verifiedCaps } from "../model";
 import { buildSpotTokensReport, REPORT_TOKENS, type SpotTokensChapter } from "./model";
 
-/** A bridged figure the API cannot give yet: the dash and why. */
-const waiting = (
-  <>
-    <NoData reason={BRIDGED_WAIT.reason} />
-    {` ${BRIDGED_WAIT.words}`}
-  </>
-);
 const share = (value: number | null) => (value === null ? <NoData reason="There is no volume to take a share of" /> : shareText(value));
 
 const tokenColumns = (floor: number | null): ReadonlyArray<FitColumn<SpotTokensRow>> => [
@@ -119,7 +113,7 @@ export function SpotTokensReport({ data, onRetry }: { data: SpotTokensAnswer; on
                 { id: "over", label: "One holder over half", value: formatCount(g.holderLists.overHalf) },
               ]
             : []),
-          ...(!bridgedReady(data.bridged.data) ? [{ id: "bridged", label: "Bridged tokens", value: waiting }] : g.bridged ? [{ id: "bridged", label: `Bridged tokens${floors}`, value: formatCount(g.bridged.tokens) }] : []),
+          ...(!bridgedReady(data.bridged.data) ? [{ id: "bridged", label: "Bridged tokens", value: bridgedWaiting }] : g.bridged ? [{ id: "bridged", label: `Bridged tokens${floors}`, value: formatCount(g.bridged.tokens) }] : []),
           ...(g.deployers
             ? [
                 { id: "deployers", label: `Deployers${floors}`, value: formatCount(g.deployers.addresses) },
@@ -150,7 +144,7 @@ export function SpotTokensReport({ data, onRetry }: { data: SpotTokensAnswer; on
       }
       case "bridged": {
         if (!bridgedReady(data.bridged.data)) {
-          const rows: Line[] = [{ id: "share", label: "Share of spot volume", value: waiting }, { id: "tokens", label: "Bridged tokens", value: waiting }];
+          const rows: Line[] = [{ id: "share", label: "Share of spot volume", value: bridgedWaiting }, { id: "tokens", label: "Bridged tokens", value: bridgedWaiting }];
           return { label: label(), caption: "The bridged assets", note: noted("", data.bridged, [cite("bridged", "the deployers of the tokens")]), figure: <LinesTable caption="The bridged assets" head="Measure" rows={rows} /> };
         }
         const list = bridgedList(data);
