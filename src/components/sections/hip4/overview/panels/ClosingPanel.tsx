@@ -108,6 +108,7 @@ export function ClosingPanel({ read }: { read: Hip4Read }) {
                 <MarketLink market={row} className="min-w-0 truncate" title={row.title}>
                   {row.title}
                 </MarketLink>
+                <span className="min-w-0 break-words">{row.title}</span>
               }
               values={[<CardValue key="t" label="Closes, UTC" value={<ClosesCell row={row} readAt={readAt} until />} />, <CardValue key="c" label="Contracts, 24h" value={contractsCell(row)} />]}
             />

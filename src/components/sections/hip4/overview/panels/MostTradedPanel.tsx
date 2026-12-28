@@ -134,6 +134,9 @@ export function MostTradedPanel({ read }: { read: Hip4Read }) {
                   <MarketLink market={row} className="min-w-0 truncate" title={row.title}>
                     {row.title}
                   </MarketLink>
+                  <span className="mono shrink-0 self-start text-text-secondary">{rows.indexOf(row) + 1}</span>
+                  {/* Whole: a phone has no tip to hold what a cut would hide. */}
+                  <span className="min-w-0 break-words">{row.title}</span>
                 </>
               }
               values={[

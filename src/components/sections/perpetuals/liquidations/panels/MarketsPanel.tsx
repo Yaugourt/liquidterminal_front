@@ -51,11 +51,11 @@ export function MarketsPanel({ read }: { read: LiquidationsRead }) {
   const max = Math.max(1, ...rows.map((row) => row.usd));
   const columns = useMemo<DataTableColumn<MarketFacts>[]>(
     () => [
-      { id: "market", header: "Market", width: "minmax(80px,1fr)", sortValue: (row) => marketText(row.market), cell: (row) => <MarketName id={row.market} href={marketHref(row.market)} /> },
+      { id: "market", header: "Market", width: "minmax(88px,1fr)", sortValue: (row) => marketText(row.market), cell: (row) => <MarketName id={row.market} href={marketHref(row.market)} /> },
       {
         id: "bar",
         header: "",
-        width: "minmax(24px,1.4fr)",
+        width: "minmax(16px,1.4fr)",
         cell: (row) => (
           <BarCell
             segments={[

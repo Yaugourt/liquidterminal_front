@@ -375,7 +375,7 @@ export function compactHype(
 }
 
 /**
- * Compact integer count — `1.2M` / `4.5K` / `123`.
+ * Compact integer count — `20.00B` / `1.20M` / `4.5K` / `123`.
  *
  * For follower/holder/depositor counts: integers, no prefix, no decimals
  * below 1K. Distinct from `compactHype` (which keeps 2 decimals for small
@@ -391,6 +391,7 @@ export function compactCount(
     { min: 0, div: 1, suffix: '', dp: 0 },
     { min: 1e3, div: 1e3, suffix: 'K', dp: 1 },
     { min: 1e6, div: 1e6, suffix: 'M', dp: 2 },
+    { min: 1e9, div: 1e9, suffix: 'B', dp: 2 },
   ]);
   const sign = n < 0 && Number(value) !== 0 ? '-' : '';
   return `${sign}${value}${suffix}`;
