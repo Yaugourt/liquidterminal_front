@@ -58,7 +58,7 @@ export const BridgedPanel = memo(function BridgedPanel({ read }: { read: SpotTok
   const note = block ? blockNote(block) : null;
   const claim = bridged && bridged.share !== null ? `Bridged assets carry ${shareText(bridged.share)} of the Hyperliquid spot volume in 24 hours.` : undefined;
   const legend = [
-    ...(bridged ? [{ label: `A bridged asset is a token of ${bridged.deployers.map((deployer) => deployer.name).join(" or ")}` }] : []),
+    ...(bridged ? [{ label: `A bridged asset is a token of ${bridged.deployers.map((deployer) => deployer.name).join(" or ")}` }, { label: "Whether a reserve covers it is not checked" }] : []),
     ...(withLists ? [{ label: "Largest holder: its share of all the balances held" }] : []),
     ...(note ? [{ label: note }] : []),
   ];

@@ -60,7 +60,7 @@ export function supplyValue(row: SpotTokensRow) {
     return said ? <NoData reason={reason.long} /> : <Missing word={reason.short} reason={reason.long} />;
   }
   return (
-    <span title={row.bridged ? "The supply of the asset this token mirrors, not what circulates" : "Circulating supply, as Hyperliquid gives it"} className={row.bridged ? "text-text-tertiary" : undefined}>
+    <span title={row.bridged ? "The declared supply of the asset this token is meant to follow, not what circulates" : "Circulating supply, as Hyperliquid gives it"} className={row.bridged ? "text-text-tertiary" : undefined}>
       {amountText(row.supply)}
     </span>
   );

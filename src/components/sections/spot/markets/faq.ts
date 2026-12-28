@@ -35,7 +35,7 @@ export const SPOT_MARKETS_FAQ: readonly FaqEntry[] = [
   },
   {
     q: "What is a bridged asset?",
-    a: "A token deployed by the deployer of a known bridge. It mirrors an asset of another chain or market. A pair on such a token carries the bridge mark.",
+    a: "A token deployed by the deployer of a known bridge. It is meant to follow an asset of another chain or market; this page does not check that a reserve covers it. A pair on such a token carries the bridge mark.",
   },
   {
     q: "How fresh are the figures?",

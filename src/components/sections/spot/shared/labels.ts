@@ -58,7 +58,7 @@ const holderShare = (share: number | null): string => (share === null ? "more th
 const CAP_REASON_TEXT: Readonly<Record<SpotCapReason, { short: string; long: (share: number | null) => string }>> = {
   details_unread: { short: "not read", long: () => "The details of this token are not read" },
   placeholder_supply: { short: "no supply limit", long: () => "The supply is the technical maximum Hyperliquid writes when no limit is set" },
-  bridged: { short: "bridged", long: () => "A bridged asset: its supply is that of the asset it mirrors" },
+  bridged: { short: "bridged", long: () => "A bridged asset: it declares the supply of the asset it is meant to follow" },
   new_token: { short: "new token", long: () => `The token is under ${SPOT_NEW_TOKEN_DAYS} days old` },
   no_price: { short: "no price", long: () => "The token has no price against USDC" },
   holders_unread: { short: "holders not read", long: () => "Holder list not available for this token yet" },
@@ -86,7 +86,7 @@ export const BASIS_LABEL: Readonly<Record<SpotSupplyBasis, string>> = {
 const CAP_GROUP_TEXT: Readonly<Record<SpotCapReason, string>> = {
   details_unread: "Details not read",
   placeholder_supply: "No supply limit, only the technical maximum",
-  bridged: "Bridged, the supply is that of the mirrored asset",
+  bridged: "Bridged, the supply is that of the asset it is meant to follow",
   new_token: `Under ${SPOT_NEW_TOKEN_DAYS} days old`,
   no_price: "No price against USDC",
   holders_unread: "Holder list not available yet",

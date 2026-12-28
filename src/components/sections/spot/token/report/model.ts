@@ -101,7 +101,7 @@ export function buildSpotTokenReport(page: SpotTokenPage, pair: SpotTokenPair | 
       id: "perp",
       subject: "Spot and perpetual",
       title: perp.gap === null ? `No difference is given between spot ${name} and the ${perp.coin} perpetual` : `Spot ${name} is ${gapPhrase(perp.gap, perp.coin)}`,
-      text: `The perpetual is matched ${perp.match === "unit" ? "as the asset this Unit token mirrors" : "by its name"}. ${perpStatus(perp)}.${reason ? ` ${reason.long}.` : " The difference is that of the two mid prices."}`,
+      text: `The perpetual is matched ${perp.match === "unit" ? "as the asset this Unit token is meant to follow" : "by its name"}. ${perpStatus(perp)}.${reason ? ` ${reason.long}.` : " The difference is that of the two mid prices."}`,
     });
   }
 

@@ -22,7 +22,7 @@ type Perp = NonNullable<SpotTokenPerp["perp"]>;
 const mid = (value: number | null, what: string) => (value === null ? <NoData reason={`The ${what} has no mid price`} /> : priceText(value));
 
 /**
- * The token beside the perpetual of the same name, or of the asset a Unit token mirrors. The difference is the plain
+ * The token beside the perpetual of the same name, or of the asset a Unit token is meant to follow. The difference is the plain
  * difference of two mids, given only under the back's limit: past it, the two may not be the same asset.
  */
 export function PerpPanel({ read }: { read: ReadState<SpotTokenPage> }) {
@@ -37,7 +37,7 @@ export function PerpPanel({ read }: { read: ReadState<SpotTokenPage> }) {
 
   const facts: Fact[] = perp
     ? [
-        { label: "Perpetual market", value: `${perp.coin}, ${perp.match === "unit" ? "the asset this Unit token mirrors" : "same name"}` },
+        { label: "Perpetual market", value: `${perp.coin}, ${perp.match === "unit" ? "the asset this Unit token is meant to follow" : "same name"}` },
         { label: "Perpetual", value: perpStatus(perp) },
       ]
     : [];

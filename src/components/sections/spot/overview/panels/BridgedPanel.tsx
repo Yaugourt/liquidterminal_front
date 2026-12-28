@@ -52,6 +52,7 @@ export function BridgedPanel({ read }: { read: SpotRead }) {
           className="!whitespace-normal"
           items={[
             { label: data ? `Bridged: deployed by one of ${formatCount(data.knownDeployers)} known bridge deployers` : "Bridged: deployed by a known bridge deployer" },
+            { label: "Whether a reserve covers them is not checked" },
             ...(note && !floor && known !== "unread" ? [{ label: note }] : []),
           ]}
         />

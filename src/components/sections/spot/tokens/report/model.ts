@@ -87,7 +87,7 @@ export function buildSpotTokensReport(data: SpotTokensAnswer): SpotTokensReportM
       text: [
         list.length > 0 ? `${formatCount(list.length)} bridged ${plural(list.length, "token is", "tokens are")} listed.` : "",
         bridged.holderShare ? `On the ${formatCount(bridged.holderShare.lists)} holder ${plural(bridged.holderShare.lists, "list", "lists")} read, the largest holder has ${holderRange(bridged.holderShare)} of the balances held.` : "",
-        "The page gives no market cap for them: the supply they declare is that of the asset they mirror.",
+        "The page gives no market cap for them: the supply they declare is that of the asset they are meant to follow. It does not check that a reserve covers them.",
       ]
         .filter(Boolean)
         .join(" "),
