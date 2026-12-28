@@ -116,6 +116,27 @@ export function useAddressBalance(address: string, options: UseAddressBalanceOpt
     };
   }, [spotBalances, perpPositions, spotMarketTokens, marks, stakingSummary, hypePrice, vaultTotal, vaultRead, evmBalances]);
 
+  /** What the total does not hold ("vault not read", "2 tokens not priced"); null when nothing is missing. */
+  const leftOut = useMemo(() => {
+    const { unread, hip3Unread, unpriced } = balances;
+    const evmParts = options.includeEvm
+      ? [
+          !evm.composition && evm.error ? "EVM wallet" : null,
+          defi.protocols.length === 0 && (defi.status === "error" || defi.status === "rate-limited") ? "DeFi" : null,
+          nfts.totalItems === 0 && nfts.error ? "NFTs" : null,
+        ].filter((part) => part !== null)
+      : [];
+    const missing = [
+      ...(unread.spot ? ["spot"] : []),
+      ...(unread.perps ? ["perps"] : hip3Unread ? ["HIP-3 DEXs"] : []),
+      ...(unread.vault ? ["vault"] : []),
+      ...(unread.staked ? ["staked"] : []),
+      ...(evmParts.length === 3 ? ["HyperEVM"] : evmParts),
+    ].map((part) => `${part} not read`);
+    if (unpriced.length > 0) missing.push(`${unpriced.length} token${unpriced.length > 1 ? "s" : ""} not priced`);
+    return missing.length > 0 ? missing.join(" · ") : null;
+  }, [balances, options.includeEvm, evm.composition, evm.error, defi.protocols, defi.status, nfts.totalItems, nfts.error]);
+
   const refresh = async () => {
     await Promise.all([refreshBalances(), refreshTokens(), refreshStaking()]);
     if (options.includeEvm) {
@@ -127,6 +148,7 @@ export function useAddressBalance(address: string, options: UseAddressBalanceOpt
 
   return {
     balances,
+    leftOut,
     /** Raw spot balances (HL `spotClearinghouseState`) — for the distribution chart. */
     spotBalances,
     /** Raw perp clearinghouse state (open positions, margin) — for callers

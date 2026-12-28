@@ -46,7 +46,7 @@ How to use it: every pull request whose change is visible to a user adds one lin
 - Wallet pages: the net worth and the holdings value every spot token at Hyperliquid's mark price. Only the 100 most traded tokens were counted, the others silently for nothing: by that rule one wallet comes to $17.9M, and Hyperliquid gives it $30.05M. A token without a price shows a dash and is named in the total.
 - Wallet pages: the net worth and the positions count every HIP-3 DEX, which were not read at all (one wallet holding $56M on a HIP-3 DEX came to $15). On a unified or portfolio margin account, the money behind the perps is no longer counted twice, and the margin and leverage figures use the balances that really back the positions.
 - Wallet pages: a perp position shows its value at the mark price (it was its size at the entry price), and a dash when it has no liquidation price.
-- Wallet pages: when an account or a part of it cannot be read, the page says so instead of showing $0.00 or "no open position". On a phone, the chart's tabs and periods no longer overlap.
+- Wallet pages: when an account or a part of it cannot be read, the page says so instead of showing $0.00 or "no open position". The total names what it leaves out, HyperEVM included. On a phone, the chart's tabs and periods no longer overlap.
 
 ### Changed
 

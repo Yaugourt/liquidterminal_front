@@ -77,7 +77,7 @@ export function PortfolioStats({
   // Use provided address or fall back to active wallet
   const walletAddress = walletAddressProp || activeWallet?.address || "";
 
-  const { balances, isLoading, error, evmLoading, evmError } = useAddressBalance(walletAddress, {
+  const { balances, leftOut, isLoading, error, evmLoading, evmError } = useAddressBalance(walletAddress, {
     includeEvm: true,
   });
 
@@ -158,10 +158,7 @@ export function PortfolioStats({
             </p>
             <div className="divide-y divide-border-subtle">
               <StatRow label="Spot" value={fmt(balances.spotBalance)} />
-              <StatRow
-                label={balances.hip3Unread ? "Perp (HIP-3 DEXs not read)" : "Perp"}
-                value={balances.perpInSpot ? "in Spot" : fmt(balances.perpBalance)}
-              />
+              <StatRow label="Perp" value={balances.perpInSpot ? "in Spot" : fmt(balances.perpBalance)} />
               <StatRow label="Vault" value={balances.unread.vault ? "—" : fmt(balances.vaultBalance)} />
               <StatRow label="Staked" value={balances.unread.staked ? "—" : fmt(balances.stakedBalance)} />
               {/* HyperEVM side — Hyperfolio proxy. Streams in after the HyperCore rows. */}
@@ -183,9 +180,9 @@ export function PortfolioStats({
             </div>
             <div className="mt-auto pt-2 border-t border-border-default">
               <StatRow label="Total" value={fmt(balances.totalBalance)} emphasis />
-              {balances.unpriced.length > 0 && (
-                <p className="text-[10px] text-text-tertiary" title={balances.unpriced.join(", ")}>
-                  Without {balances.unpriced.length} token{balances.unpriced.length > 1 ? "s" : ""} not priced
+              {leftOut && (
+                <p className="text-[12px] text-text-tertiary" title={balances.unpriced.join(", ") || undefined}>
+                  {leftOut}
                 </p>
               )}
             </div>

@@ -657,7 +657,7 @@ export function useAddressDigest(address: string, variant: DigestVariant = "expl
   // Carry rows only need the rate's ballpark: 5 min, not the funding page's 30 s.
   const { rows: predictedFundings } = usePredictedFundings({ refreshInterval: 300_000 });
 
-  const { balances, perpPositions, spotBalances } = balanceFeed;
+  const { balances, leftOut, perpPositions, spotBalances } = balanceFeed;
   const overview = overviewFeed.overview ?? null;
   const perf = perfFeed.performance ?? null;
   const funding = fundingFeed.funding ?? null;
@@ -680,21 +680,15 @@ export function useAddressDigest(address: string, variant: DigestVariant = "expl
         ]
       : [];
     const hyperEvm = balances.evmBalance + balances.defiBalance + balances.nftBalance;
-    const { unpriced } = balances;
-    const leftOut = [
-      ...core.filter((b) => b.unread).map((b) => `${b.label.toLowerCase()} not read`),
-      ...(balances.hip3Unread ? ["HIP-3 DEXs not read"] : []),
-      ...(unpriced.length > 0 ? [`${unpriced.length} token${unpriced.length > 1 ? "s" : ""} not priced`] : []),
-    ];
     return {
       total,
       isRead: !balances.unread.spot,
-      leftOut: leftOut.length > 0 ? leftOut.join(" · ") : null,
+      leftOut,
       hyperCore: total - hyperEvm,
       hyperEvm,
       buckets: [...core, ...evm].map((b) => ({ ...b, share: total > 0 ? b.value / total : 0 })),
     };
-  }, [balances, isTracker]);
+  }, [balances, leftOut, isTracker]);
 
   const pnl = useMemo<PeriodPnl>(() => {
     if (!hasPortfolioHistory(portfolio)) {
