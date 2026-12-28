@@ -23,7 +23,7 @@ const isEmpty = (data: PositioningMembers) => data.rows.length === 0;
 /**
  * The wallets of the cohort: the address (a door to the wallet tracker), which list picked it, its volume and
  * result over the last 24 hours, win rate and trades, and what it holds now: exposure (long over short), net,
- * positions, account value and its three largest positions. The cohort is the first wallets by 24 hour volume, then the
+ * positions and its three largest positions. The cohort is the first wallets by 24 hour volume, then the
  * best results, up to the cap: it is not the market and it changes at every reading. The members block is separate
  * from the book, so a book without its members leaves the rest of the page complete.
  */
@@ -72,7 +72,6 @@ export function CohortPanel({ read }: { read: PositioningRead }) {
         ),
       },
       { id: "net", header: "Net", width: "auto", numeric: true, sortValue: (row) => row.netNotional, cell: (row) => formatUsdFigure(row.netNotional, { signed: true }) },
-      { id: "account", header: "Account", width: "auto", numeric: true, captureHide: true, sortValue: (row) => row.accountValueUsd, cell: (row) => formatUsdFigure(row.accountValueUsd) },
       { id: "top", header: "Largest positions", width: "max-content", captureHide: true, cell: (row) => <TopPositions positions={row.topCoins} total={row.positions} /> },
     ];
     return all.filter((column) => phone || ((xwide || column.id !== "trades") && (wide || (column.id !== "win" && column.id !== "picked"))));

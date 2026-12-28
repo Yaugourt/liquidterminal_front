@@ -52,6 +52,7 @@ How to use it: every pull request whose change is visible to a user adds one lin
 - HIP-4, the page of one market: beside the rules, when the template that words them was read.
 - Live order books: when the feed behind a book cannot be reached, the page says so with a Retry instead of saying there is no book, and the book comes back by itself.
 - Spot, right after a restart of the API: while the deployers of the tokens are being read, the bridged figures and the shares of the deployers show a dash that says so, instead of 0.0 %, "No bridged asset listed" or a top five of 100 %.
+- Perpetuals, Positioning: the "Account" columns are gone (the figure covered the main perps account only and was often 0 or wrong), and "Unrealized" reads "Unrealized, main perps", with a dash when unknown: HIP-3 is not counted.
 
 ### Changed
 
