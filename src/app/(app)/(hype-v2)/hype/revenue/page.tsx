@@ -1,0 +1,23 @@
+import type { Metadata } from "next";
+import { HypeRevenuePage } from "@/components/sections/hype/revenue/HypeRevenuePage";
+import { parseViewMode } from "@/components/socle/view-mode";
+import { HL_SECTIONS, isPublic } from "@/lib/sidebar-config";
+
+const SECTION = HL_SECTIONS.find((section) => section.id === "hype");
+// While the section is `preview` in the registry the page answers a direct visit and tells crawlers to stay out.
+const indexable = SECTION !== undefined && isPublic(SECTION);
+
+export const metadata: Metadata = {
+  title: "HYPE revenue",
+  description: "The income of the Hyperliquid protocol by origin, per day and per quarter, measured and estimated apart, who receives it, and the reserve yield.",
+  robots: indexable ? { index: true, follow: true } : { index: false, follow: false },
+};
+
+/**
+ * The Revenue tab of the HYPE section. It lives in the `(hype-v2)` group so the layout of the legacy pages (`app/(app)/hype`)
+ * does not wrap it. Reads `?view=` on the server: a link to the Report opens on the Report.
+ */
+export default async function HypeRevenueRoute({ searchParams }: { searchParams: Promise<{ view?: string | string[] }> }) {
+  const { view } = await searchParams;
+  return <HypeRevenuePage initialView={parseViewMode(view)} />;
+}

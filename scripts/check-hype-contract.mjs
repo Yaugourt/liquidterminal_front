@@ -1,0 +1,152 @@
+// Parses the answers the backend recorded for the four routes of the HYPE section (scripts/fixtures/hype/*.json, copied from
+// the API repo's tests/fixtures/hype; index.json says what each one is and what was altered) with the front's own copy of
+// the contract (src/services/hype/types.ts), so a drift between the two repos fails loudly.
+// No test runner in the repo: run it with `pnpm run check:hype-contract`.
+import { register } from "node:module";
+import { pathToFileURL } from "node:url";
+import { readFileSync, readdirSync } from "node:fs";
+import path from "node:path";
+import assert from "node:assert/strict";
+
+const root = pathToFileURL(path.resolve("src") + path.sep).href;
+const hooks = `
+  import { existsSync } from "node:fs";
+  import { fileURLToPath } from "node:url";
+  export async function resolve(specifier, context, next) {
+    const base = specifier.startsWith("@/")
+      ? ${JSON.stringify(root)} + specifier.slice(2)
+      : specifier.startsWith(".") && context.parentURL ? new URL(specifier, context.parentURL).href : null;
+    if (base) {
+      for (const ext of [".ts", ".tsx", "/index.ts"]) {
+        if (existsSync(fileURLToPath(base + ext))) return next(base + ext, context);
+      }
+    }
+    return next(specifier, context);
+  }
+  // Compiled rather than stripped: some shared formatters import types without the \`type\` word.
+  import { readFileSync } from "node:fs";
+  import ts from ${JSON.stringify(import.meta.resolve("typescript"))};
+  export async function load(url, context, next) {
+    if (!/\\.tsx?$/.test(url)) return next(url, context);
+    const source = ts.transpileModule(readFileSync(fileURLToPath(url), "utf8"), { fileName: fileURLToPath(url), compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX } }).outputText;
+    return { format: "module", source, shortCircuit: true };
+  }`;
+register("data:text/javascript," + encodeURIComponent(hooks));
+const load = (file) => import(pathToFileURL(path.resolve("src", file)).href);
+
+const types = await load("services/hype/types.ts");
+const parse = await load("services/hype/parse.ts");
+const { buybackSlots, paceHours } = await load("components/sections/hype/buybacks/model.ts");
+const { walkSteps } = await load("components/sections/hype/supply/model.ts");
+const { overviewFundSlots } = await load("components/sections/hype/overview/model.ts");
+const { dailyRows, feesStart } = await load("components/sections/hype/revenue/model.ts");
+const { nextPayment } = await load("components/sections/hype/shared/reserve.ts");
+const { chartCap } = await load("components/sections/hype/shared/scale.ts");
+const { formatUsdFigure } = await load("lib/formatters/numberFormatting.ts");
+
+const dir = path.resolve("scripts/fixtures/hype");
+const body = (file) => JSON.parse(readFileSync(path.join(dir, file), "utf8"));
+const failures = [];
+const check = (label, fn) => {
+  try {
+    fn();
+    console.log(`ok   ${label}`);
+  } catch (error) {
+    failures.push(label);
+    console.log(`FAIL ${label}\n     ${String(error?.message ?? error).split("\n").slice(0, 12).join("\n     ")}`);
+  }
+};
+
+const PAGES = {
+  overview: { schemas: types.HYPE_OVERVIEW_BLOCKS, parse: parse.parseHypeOverview },
+  supply: { schemas: types.HYPE_SUPPLY_BLOCKS, parse: parse.parseHypeSupply },
+  buybacks: { schemas: types.HYPE_BUYBACKS_BLOCKS, parse: parse.parseHypeBuybacks },
+  revenue: { schemas: types.HYPE_REVENUE_BLOCKS, parse: parse.parseHypeRevenue },
+};
+const answers = readdirSync(dir).filter((file) => /^(overview|supply|buybacks|revenue)\./.test(file)).sort();
+check("every page has recorded answers", () => assert.equal(answers.length, 12));
+
+for (const file of answers) {
+  const { schemas, parse: read } = PAGES[file.split(".")[0]];
+  const raw = body(file).data;
+  check(`${file}: the page and every block fit, and nothing is dropped`, () => {
+    assert.deepEqual(Object.keys(raw).sort(), ["page", ...Object.keys(schemas)].sort(), "blocks");
+    for (const [name, schema] of Object.entries(schemas)) {
+      const parsed = schema.safeParse(raw[name]);
+      assert.ok(parsed.success, `${name}: ${JSON.stringify(parsed.error?.issues?.slice(0, 3))}`);
+    }
+    assert.deepEqual(JSON.parse(JSON.stringify(read(raw))), raw);
+  });
+  check(`${file}: the page names its unavailable blocks`, () => {
+    const down = Object.keys(schemas).filter((name) => raw[name].data === null);
+    assert.deepEqual([...raw.page.unavailableBlocks].sort(), down.sort());
+  });
+}
+
+check("a block in an unknown shape becomes unavailable alone, and the page says so", () => {
+  const raw = structuredClone(body("overview.ok.json").data);
+  raw.income.data.windows[0].totalUsd = "a lot";
+  const parsed = parse.parseHypeOverview(raw);
+  assert.deepEqual(parsed.income.reasons, [parse.CONTRACT_MISMATCH]);
+  assert.ok(parsed.page.unavailableBlocks.includes("income"));
+  assert.notEqual(parsed.price.data, null);
+});
+check("the two 503 bodies carry no page: the parser throws", () => {
+  for (const file of ["down.503.json", "off.503.json"]) assert.throws(() => parse.parseHypeOverview(body(file).data), file);
+});
+
+check("buybacks: every day the back gives is drawn, in order, and today is marked in progress", () => {
+  const { days, glance } = body("buybacks.partial.json").data;
+  const slots = buybackSlots(days.data, glance.data.today);
+  assert.equal(slots.filter((slot) => slot.read && !slot.running).length, days.data.days.length);
+  assert.deepEqual(slots.map((slot) => slot.day), [...slots.map((slot) => slot.day)].sort());
+  assert.equal(slots.at(-1).running, true);
+});
+check("buybacks: a missing range is not read, with its reason, never 0", () => {
+  const { days } = structuredClone(body("buybacks.partial.json").data);
+  const [gone] = days.data.days.splice(5, 1);
+  days.data.missing = [{ from: gone.day, to: gone.day, days: 1, reason: "HYPE_DAY_INCOMPLETE" }];
+  const slot = buybackSlots(days.data, null).find((row) => row.day === gone.day);
+  assert.equal(slot.read, null);
+  assert.equal(slot.reason, "Read in part only");
+});
+check("buybacks: the hours not read are the ones the back counts, give or take the closed hour", () => {
+  const { pace } = body("buybacks.partial.json").data;
+  for (const window of pace.data.windows) assert.equal(paceHours(pace.data, window.from).filter((slot) => slot.hour === null).length, window.hoursNotRead, window.key);
+});
+check("overview: the fund's days not read keep their place", () => {
+  const b = body("overview.ok.json").data.fund.data.buybacks;
+  const slots = overviewFundSlots(b);
+  assert.equal(slots.length, b.daysExpected + 1);
+  assert.deepEqual(slots.filter((slot) => slot.read === null).map((slot) => slot.day), b.missingDays);
+});
+check("supply: the walk ends on Hyperliquid's circulating figure", () => {
+  for (const file of ["supply.ok.json", "supply.stale.json"]) {
+    const steps = walkSteps(body(file).data.walk.data);
+    assert.ok(Math.abs(steps.at(-2).left - steps.at(-1).hype) < 1, file);
+  }
+});
+check("revenue: the 30 days drawn are complete and end on the last day; the columns do not stack more than the total", () => {
+  const raw = body("revenue.ok.json").data;
+  const rows = dailyRows(raw.daily.data, "30d", feesStart(raw.windows.data.origins));
+  assert.equal(rows.length, 30);
+  assert.equal(rows.at(-1).day, raw.windows.data.lastDay);
+  for (const row of rows) assert.ok(Math.abs(Object.values(row.byOrigin).reduce((s, v) => s + (v ?? 0), 0) - row.totalUsd) < 0.05, row.day);
+});
+check("reserve yield: a date past with no payment says not received yet, never a negative count", () => {
+  const { data, readAt } = body("revenue.ok.json").data.reserveYield;
+  assert.match(nextPayment(data, readAt).note, /after this reading$/);
+  assert.equal(nextPayment(data, Date.parse("2027-01-05T10:00:00Z")).note, "not received yet");
+});
+check("charts: a day apart from the rest breaks the scale, an even series does not", () => {
+  const usd = body("buybacks.partial.json").data.days.data.days.map((row) => row.usd);
+  assert.equal(chartCap(usd).broken, true);
+  assert.ok(chartCap(usd).cap < Math.max(...usd), formatUsdFigure(chartCap(usd).cap));
+  assert.equal(chartCap([5, 5.2, 4.9, 5.1, 6]).broken, false);
+});
+
+if (failures.length > 0) {
+  console.log(`\n${failures.length} failed`);
+  process.exit(1);
+}
+console.log("\nall checks passed");

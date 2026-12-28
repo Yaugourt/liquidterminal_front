@@ -184,7 +184,14 @@ export const HL_SECTIONS: NavSection[] = [
     tabs: [{ label: 'Priority fees', href: '/explorer/priority-fees' }],
   },
   {
-    id: 'hype', name: 'HYPE', href: '/hype', v2Href: '/hype', status: 'legacy', tokenIcon: 'HYPE',
+    id: 'hype', name: 'HYPE', href: '/hype', v2Href: '/hype', status: 'preview', tokenIcon: 'HYPE',
+    // The Overview answers at /hype/overview while the section is a preview; it takes over /hype at the switch.
+    v2Tabs: [
+      { label: 'Overview', href: '/hype/overview' },
+      { label: 'Supply', href: '/hype/supply' },
+      { label: 'Buybacks', href: '/hype/buybacks' },
+      { label: 'Revenue', href: '/hype/revenue' },
+    ],
     tabs: [
       { label: 'Overview', href: '/hype' },
       { label: 'Financials', href: '/hype/financials' },
