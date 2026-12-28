@@ -43,6 +43,7 @@ How to use it: every pull request whose change is visible to a user adds one lin
 ### Fixed
 
 - Perpetuals Overview and Liquidations tab: when the recording of liquidations is late, the panels say "Feed late" and since when instead of showing a calm period, and with nothing recorded at all they say the liquidations are not read instead of showing zeros.
+- Spot, Launches and Order flow on a phone: an open panel no longer writes its title twice.
 
 ### Changed
 
