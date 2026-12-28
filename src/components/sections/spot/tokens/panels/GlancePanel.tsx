@@ -8,6 +8,7 @@ import { formatCount } from "@/lib/formatters/numberFormatting";
 import type { Block, SpotTokensAnswer, SpotTokensBasis, SpotTokensGlance } from "@/services/spot";
 import { NoData } from "../../../perpetuals/shared/checkup/NoData";
 import { useBlockPanel } from "../../../perpetuals/shared/useBlockPanel";
+import { BRIDGED_WAIT, bridgedReady } from "../../shared/figures";
 import { splitOf } from "../../shared/marks";
 import { blockNote, unreadText } from "../../shared/reasons";
 import { verifiedCaps } from "../model";
@@ -16,7 +17,7 @@ import type { SpotTokensRead } from "../read";
 const pick = (answer: SpotTokensAnswer): Block<unknown> => answer.glance;
 const EXPECTED = ["hyperliquid"] as const;
 
-function glanceCells(g: SpotTokensGlance, basis: SpotTokensBasis | null, reasons: readonly string[]) {
+function glanceCells(g: SpotTokensGlance, basis: SpotTokensBasis | null, reasons: readonly string[], ready: boolean) {
   const unread = <NoData reason={unreadText("The token details", reasons)} />;
   const verified = basis ? verifiedCaps(basis) : null;
   const lists = g.holderLists;
@@ -61,10 +62,12 @@ function glanceCells(g: SpotTokensGlance, basis: SpotTokensBasis | null, reasons
     <RibbonCell
       key="bridged"
       label="Bridged tokens"
-      value={g.bridged ? formatCount(g.bridged.tokens) : unread}
-      split={g.bridged && g.bridged.tokens > 0 ? splitOf(g.bridged.baseTokens, g.bridged.tokens) : undefined}
+      value={!ready ? <NoData reason={BRIDGED_WAIT.reason} /> : g.bridged ? formatCount(g.bridged.tokens) : unread}
+      split={ready && g.bridged && g.bridged.tokens > 0 ? splitOf(g.bridged.baseTokens, g.bridged.tokens) : undefined}
       lines={
-        g.bridged
+        !ready
+          ? [{ label: BRIDGED_WAIT.words, value: "" }]
+          : g.bridged
           ? [
               { label: "Base of a pair", value: formatCount(g.bridged.baseTokens) },
               { label: "Bridge deployers", value: formatCount(g.bridged.knownDeployers) },
@@ -95,7 +98,7 @@ export const GlancePanel = memo(function GlancePanel({ read }: { read: SpotToken
   const data = read.data;
   const glance = data?.glance.data ?? null;
   const basis = data?.basis.data ?? null;
-  const cells = glance && data ? glanceCells(glance, basis, data.glance.reasons) : [];
+  const cells = glance && data ? glanceCells(glance, basis, data.glance.reasons, bridgedReady(data.bridged.data)) : [];
 
   const verified = basis ? verifiedCaps(basis) : null;
   const claim = glance

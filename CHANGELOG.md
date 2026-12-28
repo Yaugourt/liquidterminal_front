@@ -51,6 +51,7 @@ How to use it: every pull request whose change is visible to a user adds one lin
 - Spot: the texts on bridged assets say a bridged token is meant to follow an asset of another chain or market, and that the page does not check that a reserve covers it.
 - HIP-4, the page of one market: beside the rules, when the template that words them was read.
 - Live order books: when the feed behind a book cannot be reached, the page says so with a Retry instead of saying there is no book, and the book comes back by itself.
+- Spot, right after a restart of the API: while the deployers of the tokens are being read, the bridged figures and the shares of the deployers show a dash that says so, instead of 0.0 %, "No bridged asset listed" or a top five of 100 %.
 
 ### Changed
 

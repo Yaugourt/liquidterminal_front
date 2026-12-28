@@ -10,6 +10,7 @@ import { useBlockPanel } from "../../../perpetuals/shared/useBlockPanel";
 import { pctText } from "../../../hip3/shared/labels";
 import { spotDoor } from "../../shared/doors";
 import { LabelLines } from "../../shared/LabelLines";
+import { BRIDGED_WAIT, bridgedReady } from "../../shared/figures";
 import { blockNote } from "../../shared/reasons";
 import { bridgedState } from "../model";
 import type { SpotRead } from "../read";
@@ -27,7 +28,9 @@ export function BridgedPanel({ read }: { read: SpotRead }) {
   const note = block ? blockNote(block) : null;
   const total = read.data?.glance.data?.volume24h ?? null;
   const claim = data && data.share !== null && known !== "unread" ? `${floor ? "At least " : ""}${pctText(data.share)} of the spot volume of 24 hours is on bridged tokens.` : undefined;
-  const unread = <NoData reason="The deployers of the tokens are not read" />;
+  const waiting = data !== null && !bridgedReady(data);
+  const unread = <NoData reason={waiting ? BRIDGED_WAIT.reason : "The deployers of the tokens are not read"} />;
+  const unreadWords = waiting ? BRIDGED_WAIT.words : "not read";
 
   return (
     <Panel
@@ -41,9 +44,9 @@ export function BridgedPanel({ read }: { read: SpotRead }) {
             <Figure
               label="Share of spot volume"
               value={known === "unread" ? unread : data.share === null ? <NoData reason="There is no volume to take a share of" /> : pctText(data.share)}
-              sub={known === "unread" ? "not read" : floor ? `at least, ${formatUsdFigure(data.volume24h)}` : formatUsdFigure(data.volume24h)}
+              sub={known === "unread" ? unreadWords : floor ? `at least, ${formatUsdFigure(data.volume24h)}` : formatUsdFigure(data.volume24h)}
             />
-            <Figure label="Bridged tokens" size="sm" value={known === "unread" ? unread : floor ? `${formatCount(data.tokens)}+` : formatCount(data.tokens)} sub={known === "unread" ? "not read" : `${formatCount(data.activeTokens)} traded in 24h`} />
+            <Figure label="Bridged tokens" size="sm" value={known === "unread" ? unread : floor ? `${formatCount(data.tokens)}+` : formatCount(data.tokens)} sub={known === "unread" ? unreadWords : `${formatCount(data.activeTokens)} traded in 24h`} />
           </Figures>
         )
       }

@@ -111,7 +111,11 @@ export type SpotQuotes = z.infer<typeof quotesSchema>;
  * times): while it is above 0, `tokens` is a floor. `withoutDetails` counts the tokens Hyperliquid gives no details for and no
  * past sale names beyond doubt: none of them has a pair, so none weighs on the volume.
  */
-export const bridgedSchema = z.object({ tokens: count, activeTokens: count, volume24h: z.number(), share: nullableNumber, knownDeployers: count, deployerUnread: count, withoutDetails: count });
+/**
+ * `figuresReady` false (a cold start of the API, while the most traded tokens are not tried): no bridged figure is shown,
+ * the zeros beside it are not measures. Optional, so an API from before the field still fits.
+ */
+export const bridgedSchema = z.object({ figuresReady: z.optional(z.boolean()), tokens: count, activeTokens: count, volume24h: z.number(), share: nullableNumber, knownDeployers: count, deployerUnread: count, withoutDetails: count });
 export type SpotBridged = z.infer<typeof bridgedSchema>;
 
 export const deployRowSchema = z.object({

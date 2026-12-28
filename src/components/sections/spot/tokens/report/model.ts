@@ -1,6 +1,7 @@
 import { formatCount, formatUsdFigure } from "@/lib/formatters/numberFormatting";
 import type { SpotTokensAnswer } from "@/services/spot";
 import type { ChapterText } from "../../../perpetuals/shared/report-parts";
+import { BRIDGED_WAIT, bridgedReady } from "../../shared/figures";
 import { BASIS_LABEL, shareText } from "../../shared/labels";
 import { bridgedList, holderRange } from "../bridged";
 import { shareWithoutCap, verifiedCaps } from "../model";
@@ -29,6 +30,7 @@ export function buildSpotTokensReport(data: SpotTokensAnswer): SpotTokensReportM
   const deployers = data.deployers.data;
   const rows = data.tokens.data?.rows ?? [];
   const without = basis ? shareWithoutCap(basis) : null;
+  const ready = bridgedReady(bridged);
 
   if (glance) {
     const unread = glance.deployers?.unread ?? 0;
@@ -41,7 +43,7 @@ export function buildSpotTokensReport(data: SpotTokensAnswer): SpotTokensReportM
         glance.deployers
           ? `${unread > 0 ? "At least " : ""}${formatCount(glance.deployers.addresses)} addresses deployed ${formatCount(glance.deployers.tokens)} of them; ${formatCount(glance.deployers.oneToken)} of those addresses deployed one token.`
           : "",
-        glance.bridged ? `${unread > 0 ? "At least " : ""}${formatCount(glance.bridged.tokens)} are bridged assets.` : "",
+        ready && glance.bridged ? `${unread > 0 ? "At least " : ""}${formatCount(glance.bridged.tokens)} are bridged assets.` : "",
       ]
         .filter(Boolean)
         .join(" "),
@@ -77,7 +79,15 @@ export function buildSpotTokensReport(data: SpotTokensAnswer): SpotTokensReportM
     });
   }
 
-  if (bridged && bridged.deployers.length > 0 && bridged.share !== null) {
+  if (bridged && !ready) {
+    chapters.push({
+      id: "bridged",
+      part: "Who holds the bridged assets",
+      subject: "Bridged assets",
+      title: "The share of the volume on bridged assets is not known yet.",
+      text: `${BRIDGED_WAIT.reason}: the bridged ones are counted once enough of them are read.`,
+    });
+  } else if (bridged && bridged.deployers.length > 0 && bridged.share !== null) {
     const list = bridgedList(data);
     chapters.push({
       id: "bridged",
@@ -94,7 +104,15 @@ export function buildSpotTokensReport(data: SpotTokensAnswer): SpotTokensReportM
     });
   }
 
-  if (deployers && deployers.rows.length > 0 && deployers.topShare !== null) {
+  if (deployers && deployers.rows.length > 0 && !ready) {
+    chapters.push({
+      id: "deployers",
+      part: "Who deploys",
+      subject: "Deployers",
+      title: "The shares of the deployers are not known yet.",
+      text: `${BRIDGED_WAIT.reason}: the table gives the addresses read so far.`,
+    });
+  } else if (deployers && deployers.rows.length > 0 && deployers.topShare !== null) {
     const top = deployers.rows[0];
     chapters.push({
       id: "deployers",

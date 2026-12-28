@@ -21,6 +21,7 @@ import { auctionPrice } from "../../shared/auction";
 import { bridgedState, oldestReadAt } from "../model";
 import { buildSpotReport, type SpotChapter } from "./model";
 import { PairLinks, TokenLink } from "../../shared/TokenLink";
+import { BRIDGED_WAIT, bridgedReady } from "../../shared/figures";
 
 const share = (value: number | null) => (value === null ? <NoData reason="There is no volume to take a share of" /> : shareText(value));
 const sum = (points: readonly SpotDayPoint[], value: (point: SpotDayPoint) => number) => points.reduce((total, point) => total + value(point), 0);
@@ -178,6 +179,19 @@ export function SpotReport({ data, onRetry }: { data: SpotOverview; onRetry: () 
       case "bridged": {
         const b = data.bridged.data;
         if (!b) return null;
+        if (!bridgedReady(b)) {
+          const dash = (
+            <>
+              <NoData reason={BRIDGED_WAIT.reason} />
+              {` ${BRIDGED_WAIT.words}`}
+            </>
+          );
+          const waiting: Line[] = [
+            { id: "share", label: "Share of spot volume", value: dash },
+            { id: "tokens", label: "Bridged tokens", value: dash },
+          ];
+          return { label: label(), caption: "The bridged assets in short", note: noted("A token is bridged when a known bridge deployer deployed it.", data.bridged, [cite("bridged", "the deployers of the tokens")]), figure: <LinesTable caption="The bridged assets in short" head="Measure" rows={waiting} /> };
+        }
         if (bridgedState(b) === "unread") return null;
         const atLeast = bridgedState(b) === "floor" ? ", at least" : "";
         const rows: Line[] = [

@@ -7,6 +7,7 @@ import type { ChapterText } from "../../../perpetuals/shared/report-parts";
 import { hypeAmount, pairText, shareText } from "../../shared/labels";
 import { auctionPrice } from "../../shared/auction";
 import { bridgedState, dayFacts, dayTotal, lastDeploy } from "../model";
+import { BRIDGED_WAIT, bridgedReady } from "../../shared/figures";
 
 export type SpotChapterId = "glance" | "days" | "movers" | "tokens" | "quotes" | "bridged" | "launches";
 export type SpotChapter = ChapterText<SpotChapterId>;
@@ -97,7 +98,14 @@ export function buildSpotReport(data: SpotOverview): SpotReportModel {
     });
   }
 
-  if (bridged && bridgedState(bridged) !== "unread") {
+  if (bridged && !bridgedReady(bridged)) {
+    chapters.push({
+      id: "bridged",
+      subject: "Bridged assets",
+      title: "The share of the volume on bridged assets is not known yet.",
+      text: `${BRIDGED_WAIT.reason}: the bridged ones are counted once enough of them are read.`,
+    });
+  } else if (bridged && bridgedState(bridged) !== "unread") {
     const floor = bridgedState(bridged) === "floor";
     chapters.push({
       id: "bridged",

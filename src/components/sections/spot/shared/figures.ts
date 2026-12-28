@@ -9,6 +9,12 @@ import { amountText } from "./labels";
  */
 export const VOLUME_FLOOR_USD = 10_000;
 
+/** What stands beside the dash of a bridged figure the API cannot give yet, and in its tip. */
+export const BRIDGED_WAIT = { words: "deployers being read", reason: "The deployers of the tokens are being read" } as const;
+
+/** False only when the API says the bridged figures are not ready: its zeros are then not measures. */
+export const bridgedReady = (data: { figuresReady?: boolean } | null | undefined): boolean => data?.figuresReady !== false;
+
 /**
  * A size of an order, a trade or a balance in the token: whole from 1,000, two decimals from 1, four significant digits
  * under it, so a small size never reads 0.
