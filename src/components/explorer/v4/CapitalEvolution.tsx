@@ -56,7 +56,10 @@ function CapitalDonut({
   topUsd,
   restUsd,
   totalTvl,
+  message,
 }: {
+  /** Shown in place of the donut while there is no vault to draw. */
+  message: string | null;
   topShare: number;
   topCount: number;
   restCount: number;
@@ -68,6 +71,15 @@ function CapitalDonut({
   const circumference = 2 * Math.PI * 30;
   const topLen = (topShare / 100) * circumference;
   const restLen = circumference - topLen;
+
+  if (message) {
+    return (
+      <Card className="overflow-hidden flex flex-col">
+        <CardHead title="Vault concentration" />
+        <div className="grid flex-1 place-items-center min-h-[170px] text-[11px] text-text-tertiary">{message}</div>
+      </Card>
+    );
+  }
 
   return (
     <Card className="overflow-hidden flex flex-col">
@@ -335,7 +347,7 @@ function BridgeTvlChart({
 }
 
 export const CapitalEvolution = memo(function CapitalEvolution() {
-  const { vaults, totalTvl } = useVaults({ limit: 1000, sortBy: "tvl" });
+  const { vaults, totalTvl, isLoading: vaultsLoading, error: vaultsError } = useVaults({ limit: 1000, sortBy: "tvl" });
   const { bridgeData, isLoading: bridgeLoading, error: bridgeError, isStale: bridgeStale } = useHLBridge();
 
   const concentration = useMemo(() => {
@@ -374,6 +386,7 @@ export const CapitalEvolution = memo(function CapitalEvolution() {
   return (
     <div className="grid grid-cols-1 xl:grid-cols-[1fr_2fr] gap-4">
       <CapitalDonut
+        message={vaults.length && totalTvl ? null : vaultsLoading ? "Loading…" : vaultsError ? "Vaults unavailable right now" : "No vault"}
         topShare={concentration.topShare}
         topCount={concentration.topCount}
         restCount={concentration.restCount}

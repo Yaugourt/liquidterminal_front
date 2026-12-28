@@ -97,7 +97,8 @@ export const SignalRow = memo(function SignalRow() {
   const { stats, isLoading: statsLoading } = useDashboardStats();
   const { data: perpMovers } = useTrendingPerpMarkets(1, "change24h", "desc");
   const { data: spotMovers } = useTrendingSpotTokens(1, "change24h", "desc");
-  const { buyPressure, totalBuyValue, totalSellValue } = useHypeBuyPressure();
+  const { buyPressure: pressureUsd, totalBuyValue, totalSellValue, isRead: pressureRead } = useHypeBuyPressure();
+  const buyPressure = pressureRead ? pressureUsd : null;
   const { totalVolume: twapVol, total: twapTotal, metadata: twapMeta } = useTwapOrders({ limit: 100, status: "active" });
   const { auctionState } = useAuctionTiming();
   const { stats: builders } = useBuildersGlobalStats("24h");
@@ -116,7 +117,8 @@ export const SignalRow = memo(function SignalRow() {
   const perpChange = pctDelta(perpMover?.change24h);
   const spotChange = pctDelta(spotMover?.change24h);
   const auctionActive = auctionState?.isActive;
-  const twapCount = twapMeta?.activeOrders ?? twapTotal;
+  // A list that was read and holds nothing is a true zero.
+  const twapCount = twapMeta ? (twapMeta.activeOrders ?? twapTotal) : null;
   const buildersFees = builders?.current?.totalBuilderFees;
   const feesLatest = feesHistory.length ? feesHistory[feesHistory.length - 1].value : undefined;
   const best = bestTrades[0];
@@ -146,7 +148,7 @@ export const SignalRow = memo(function SignalRow() {
         href="/hype"
         value={buyPressure != null ? `${buyPressure >= 0 ? "+" : "-"}${compactUsd(Math.abs(buyPressure))}` : EMPTY}
         valueClass={buyPressure == null ? "text-text-primary" : buyPressure >= 0 ? "text-success" : "text-danger"}
-        sub={<span>Buys {compactUsd(totalBuyValue)} · sells {compactUsd(totalSellValue)}</span>}
+        sub={pressureRead ? <span>Buys {compactUsd(totalBuyValue)} · sells {compactUsd(totalSellValue)}</span> : undefined}
         bar={
           flowTotal > 0 ? (
             <div className="h-1.5 rounded-full overflow-hidden flex bg-surface-2">
@@ -160,16 +162,16 @@ export const SignalRow = memo(function SignalRow() {
         icon={<Timer size={12} />}
         label="Active TWAPs"
         href="/dashboard/market"
-        value={twapCount ? count(twapCount) : EMPTY}
+        value={count(twapCount)}
         sub={twapVol ? <span>{compactUsd(twapVol)} in flight</span> : undefined}
       />
       <Signal
         icon={<Gavel size={12} />}
         label={auctionActive ? "Auction · live" : "Next auction"}
         href="/market/spot/auction"
-        value={auctionState ? `${formatNumber(auctionState.currentPrice, format)} HYPE` : EMPTY}
+        value={auctionState.currentPrice != null ? `${formatNumber(auctionState.currentPrice, format)} HYPE` : EMPTY}
         sub={
-          auctionState ? (
+          auctionState.currentPrice != null ? (
             auctionActive ? (
               <span>≈ {compactUsd(auctionState.currentPriceUSD)} · {auctionState.timeRemaining} left</span>
             ) : (

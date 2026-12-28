@@ -38,7 +38,7 @@ function releaseEta(releaseMs: number): string {
 
 export const UpcomingUnstaking = memo(function UpcomingUnstaking() {
   const { format } = useNumberFormat();
-  const { unstakingQueue, total, isLoading } = useUnstakingQueuePaginated({
+  const { unstakingQueue, total, isLoading, error } = useUnstakingQueuePaginated({
     limit: FETCH_LIMIT,
   });
 
@@ -72,7 +72,7 @@ export const UpcomingUnstaking = memo(function UpcomingUnstaking() {
         </div>
       ) : !hasData ? (
         <div className="px-3.5 py-6 text-center text-[11px] text-text-tertiary">
-          No upcoming unstakings
+          {error ? "Unstaking queue unavailable right now" : "No upcoming unstakings"}
         </div>
       ) : (
         <ModuleTable

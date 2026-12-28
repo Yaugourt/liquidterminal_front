@@ -66,7 +66,13 @@ export function MarketVolumeCard() {
       </Card>
     );
   }
-  if (error || !model) return null;
+  if (!model) {
+    return (
+      <Card className="px-3.5 py-10 text-center text-[12px] text-text-tertiary">
+        {error ? "Market volume unavailable right now" : "No daily volume yet"}
+      </Card>
+    );
+  }
 
   const cells: KpiCell[] = [
     {

@@ -33,7 +33,7 @@ const TAPE_SIZE = 12;
  * Ecosystem tabs. Every socket opened here closes when the tab unmounts.
  */
 export default function DashboardOverview() {
-  const { data: topPerps } = useTrendingPerpMarkets(BOARD_SIZE, "volume", "desc");
+  const { data: topPerps, error: perpsError } = useTrendingPerpMarkets(BOARD_SIZE, "volume", "desc");
   const boardCoins = useMemo(() => topPerps.map((m) => m.name), [topPerps]);
   const tapeCoins = useMemo(() => boardCoins.slice(0, TAPE_SIZE), [boardCoins]);
 
@@ -61,14 +61,14 @@ export default function DashboardOverview() {
           columns until 2xl: below that both cards span the row. */}
       <div className="grid grid-cols-1 2xl:grid-cols-3 gap-4 items-start">
         <div className="2xl:col-span-2 min-w-0">
-          <BigPrintsCard prints={feed.prints} connected={feed.connected} seeded={feed.seeded} coinCount={tapeCoins.length} />
+          <BigPrintsCard prints={feed.prints} connected={feed.connected && tapeCoins.length > 0} seeded={feed.seeded} failed={feed.seedFailed || (!!perpsError && !tapeCoins.length)} coinCount={tapeCoins.length} />
         </div>
         <LiveLiquidationsCard />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
         <div className="lg:col-span-2 min-w-0">
-          <PriceBoard markets={topPerps} mids={feed.mids} connected={feed.connected} />
+          <PriceBoard markets={topPerps} mids={feed.mids} connected={feed.connected && topPerps.length > 0} failed={!!perpsError} />
         </div>
         <ChainHeartbeat pulse={pulse} />
       </div>

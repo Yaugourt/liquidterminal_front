@@ -42,11 +42,14 @@ export const BigPrintsCard = memo(function BigPrintsCard({
   prints,
   connected,
   seeded,
+  failed,
   coinCount,
 }: {
   prints: LivePrint[];
   connected: boolean;
   seeded: boolean;
+  /** The last five minutes, or the list of markets to follow, could not be read. */
+  failed: boolean;
   coinCount: number;
 }) {
   const { format } = useNumberFormat();
@@ -64,6 +67,8 @@ export const BigPrintsCard = memo(function BigPrintsCard({
   }, [prints, threshold]);
 
   const total = buys + sells;
+  // Without the five minutes read, a zero would say that nobody traded: what the socket brought is shown, or nothing.
+  const known = total > 0 || (seeded && !failed);
 
   return (
     <Card className="overflow-hidden flex flex-col">
@@ -109,16 +114,16 @@ export const BigPrintsCard = memo(function BigPrintsCard({
           )}
         </div>
         <div className="mono text-[11px] text-text-secondary">
-          <span className="text-success">Buys {compactUsd(buys)}</span> ·{" "}
-          <span className="text-danger">Sells {compactUsd(sells)}</span> ·{" "}
-          <span className="text-text-tertiary">{seeded ? `${count} prints` : "loading the last 5 min…"}</span>
+          <span className="text-success">Buys {compactUsd(known ? buys : null)}</span> ·{" "}
+          <span className="text-danger">Sells {compactUsd(known ? sells : null)}</span> ·{" "}
+          <span className="text-text-tertiary">{failed ? (total > 0 ? `${count} prints since the page opened` : "last 5 min unavailable right now") : seeded ? `${count} prints` : "loading the last 5 min…"}</span>
         </div>
       </div>
 
       <div className="h-[300px] overflow-y-auto scrollbar-brand">
         {rows.length === 0 ? (
           <div className="h-full grid place-items-center text-[12px] text-text-tertiary text-center px-4">
-            {!seeded ? "Loading the last five minutes…" : connected ? `Waiting for a print of ${compactUsd(threshold, { decimals: 0 })} or more…` : "Connecting to the trade stream…"}
+            {failed && !coinCount ? "Prints unavailable right now" : !seeded ? "Loading the last five minutes…" : connected ? `Waiting for a print of ${compactUsd(threshold, { decimals: 0 })} or more…` : "Connecting to the trade stream…"}
           </div>
         ) : (
           <ModuleTable columns={COLUMNS} density="compact">

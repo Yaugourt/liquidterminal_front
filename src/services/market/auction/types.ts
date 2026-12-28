@@ -33,16 +33,19 @@ export interface AuctionTiming {
 export interface AuctionState {
   isActive: boolean;
   timeRemaining: string;
-  currentPrice: number;
-  currentPriceUSD: number;
+  /** Null until the auction has been read: a price is never made up. */
+  currentPrice: number | null;
+  /** Null while the auction or the HYPE price is unknown. */
+  currentPriceUSD: number | null;
   progressPercentage: number;
   /** Initial Dutch auction price (top of the curve). */
-  startPrice: number;
+  startPrice: number | null;
   /** Floor of the Dutch auction (bottom — usually 500 HYPE). */
   floorPrice: number;
-  lastAuctionPrice: number;
-  lastAuctionName: string;
-  nextAuctionStart: string;
+  /** Last settled auction; null when the past auctions could not be read. */
+  lastAuctionPrice: number | null;
+  lastAuctionName: string | null;
+  nextAuctionStart: string | null;
   /** Average winning bid over the last 7d (HYPE). 0 when no data. */
   avg7dPrice: number;
   /** Number of deploys settled in the last 7d. */

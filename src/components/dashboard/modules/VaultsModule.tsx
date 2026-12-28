@@ -17,7 +17,7 @@ import {
 
 /** VaultsModule — résumé de /explorer/vaults sur le Dashboard (table "Top Vaults"). */
 export const VaultsModule = memo(function VaultsModule() {
-  const { vaults, totalTvl, isLoading, isRefreshing, refetch, dataUpdatedAt } = useVaults({
+  const { vaults, totalTvl, isLoading, isRefreshing, error, refetch, dataUpdatedAt } = useVaults({
     limit: 1000,
     sortBy: "tvl",
   });
@@ -27,7 +27,7 @@ export const VaultsModule = memo(function VaultsModule() {
   return (
     <OverviewModule
       title="Top Vaults"
-      tag={`${compactUsd(totalTvl)} TVL`}
+      tag={dataUpdatedAt ? `${compactUsd(totalTvl)} TVL` : undefined}
       viewAllLabel="All vaults"
       href="/explorer/vaults"
       actions={
@@ -53,10 +53,10 @@ export const VaultsModule = memo(function VaultsModule() {
           { header: "TVL", width: 96 },
         ]}
       >
-        {isLoading && topVaults.length === 0 && (
+        {topVaults.length === 0 && (
           <tr>
             <td colSpan={3} className="px-4 py-2.5 text-[12px] text-text-tertiary">
-              …
+              {isLoading ? "…" : error ? "Vaults unavailable right now" : "No vault"}
             </td>
           </tr>
         )}

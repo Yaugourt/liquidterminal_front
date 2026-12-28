@@ -33,12 +33,12 @@ function RailSkeleton({ rows }: { rows: number }) {
  * these are neighbouring modules rather than one joined view.
  */
 export const WikiRecap = memo(function WikiRecap() {
-  const { readLists, loading: readListsLoading } = usePublicReadLists({
+  const { readLists, loading: readListsLoading, error: readListsError } = usePublicReadLists({
     limit: READLISTS_SHOWN,
     sort: "updatedAt",
     order: "desc",
   });
-  const { categories, isLoading: categoriesLoading } = useEducationalCategories();
+  const { categories, isLoading: categoriesLoading, error: categoriesError } = useEducationalCategories();
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
@@ -55,7 +55,7 @@ export const WikiRecap = memo(function WikiRecap() {
             <RailSkeleton rows={2} />
           ) : readLists.length === 0 ? (
             <p className="px-3.5 py-4 text-[11.5px] text-text-tertiary">
-              No public list yet.
+              {readListsError ? "Read lists unavailable right now." : "No public list yet."}
             </p>
           ) : (
             readLists.slice(0, READLISTS_SHOWN).map((list, index) => (
@@ -89,6 +89,8 @@ export const WikiRecap = memo(function WikiRecap() {
         >
           {categoriesLoading && categories.length === 0 ? (
             <RailSkeleton rows={2} />
+          ) : categoriesError && categories.length === 0 ? (
+            <p className="px-3.5 py-4 text-[11.5px] text-text-tertiary">Topics unavailable right now.</p>
           ) : (
             <div className="px-3.5 py-3 flex flex-wrap gap-2">
               {categories.slice(0, TOPICS_SHOWN).map((category) => (

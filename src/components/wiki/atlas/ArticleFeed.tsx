@@ -69,7 +69,7 @@ export function ArticleFeed({
   const [type, setType] = useState<"all" | ContentType>("all");
   const [page, setPage] = useState(1);
 
-  const { resources, pagination, isLoading } = useWikiLibrary(
+  const { resources, pagination, isLoading, error } = useWikiLibrary(
     {
       categoryIds,
       search: searchQuery || undefined,
@@ -132,7 +132,9 @@ export function ArticleFeed({
       <PillTabs variant="text" tabs={TYPE_TABS} activeTab={type} onTabChange={(v) => setType(v as "all" | ContentType)} />
     </div>
   );
-  const emptyText = searchQuery
+  const emptyText = error
+    ? "Resources unavailable right now"
+    : searchQuery
     ? `No resources match "${searchQuery}"`
     : type !== "all"
       ? `No ${CONTENT_TYPE_META[type].label.toLowerCase()} on this page`

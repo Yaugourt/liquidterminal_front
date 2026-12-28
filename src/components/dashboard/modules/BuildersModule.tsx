@@ -33,7 +33,7 @@ export const BuildersModule = memo(function BuildersModule() {
     // Six rows: the vaults card beside it has two-line rows.
     limit: 6,
   });
-  const { data, isLoading, isRefreshing, refetch, dataUpdatedAt } = top;
+  const { data, isLoading, isRefreshing, error, refetch, dataUpdatedAt } = top;
   const { format } = useNumberFormat();
 
   const current = stats?.["24h"]?.current ?? null;
@@ -76,11 +76,13 @@ export const BuildersModule = memo(function BuildersModule() {
           { header: "Users", className: "hidden sm:table-cell lg:hidden xl:table-cell" },
         ]}
       >
-        {isLoading && topBuilders.length === 0 && (
+        {topBuilders.length === 0 && (
           <tr>
-            <td colSpan={4} className="px-4 py-2.5 text-[12px] text-text-tertiary">
-              …
+            <td colSpan={2} className="px-4 py-2.5 text-[12px] text-text-tertiary">
+              {isLoading ? "…" : error ? "Builders unavailable right now" : "No builder fees over 24h"}
             </td>
+            <td className="hidden sm:table-cell" />
+            <td className="hidden sm:table-cell lg:hidden xl:table-cell" />
           </tr>
         )}
         {topBuilders.map((b) => {

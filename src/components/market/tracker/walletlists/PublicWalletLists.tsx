@@ -20,6 +20,8 @@ export function PublicWalletLists({ searchQuery = "" }: PublicWalletListsProps) 
   const [hasMore, setHasMore] = useState(true);
   const [loading, setLoading] = useState(false);
   const [initialLoading, setInitialLoading] = useState(true);
+  /** The last read failed: an empty screen must not say that no list exists. */
+  const [failed, setFailed] = useState(false);
   const [selectedList, setSelectedList] = useState<WalletList | null>(null);
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
 
@@ -39,6 +41,7 @@ export function PublicWalletLists({ searchQuery = "" }: PublicWalletListsProps) 
 
     try {
       setLoading(true);
+      setFailed(false);
 
       const params: Record<string, unknown> = {
         page: pageNum,
@@ -60,7 +63,9 @@ export function PublicWalletLists({ searchQuery = "" }: PublicWalletListsProps) 
         setPage(pageNum);
       }
     } catch {
-      if (seq === requestSeq.current) toast.error('Failed to load public lists');
+      if (seq !== requestSeq.current) return;
+      setFailed(true);
+      toast.error('Failed to load public lists');
     } finally {
       if (seq === requestSeq.current) {
         setLoading(false);
@@ -102,9 +107,11 @@ export function PublicWalletLists({ searchQuery = "" }: PublicWalletListsProps) 
     return (
       <div className="flex flex-col items-center justify-center py-20 space-y-4">
         <div className="text-center">
-          <h3 className="text-xl font-semibold text-text-primary mb-2">No public lists found</h3>
+          <h3 className="text-xl font-semibold text-text-primary mb-2">{failed ? "Public lists unavailable right now" : "No public lists found"}</h3>
           <p className="text-text-secondary">
-            {searchQuery
+            {failed
+              ? "Reload the page to try again."
+              : searchQuery
               ? `No results for "${searchQuery}"`
               : "Be the first to create and share a public wallet list!"}
           </p>

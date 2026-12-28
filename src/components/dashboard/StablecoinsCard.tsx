@@ -216,9 +216,11 @@ export const StablecoinsCard = memo(function StablecoinsCard() {
             Supply trajectory · {SUPPLY_WINDOW_LABELS[window]}
           </span>
           <div className="flex items-center gap-2">
-            <span className="text-[9.5px] text-text-tertiary/70 mono">
-              {(chartType === "bar" ? windowedByCoinChart : windowedChart).length} pts
-            </span>
+            {hasData && (
+              <span className="text-[9.5px] text-text-tertiary/70 mono">
+                {(chartType === "bar" ? windowedByCoinChart : windowedChart).length} pts
+              </span>
+            )}
             <div className="flex items-center gap-0.5">
               <ChartTypeButton
                 active={chartType === "area"}
@@ -249,7 +251,7 @@ export const StablecoinsCard = memo(function StablecoinsCard() {
             <StablesStackedBars data={windowedByCoinChart} height={220} />
           ) : (
             <div className="h-full flex items-center justify-center text-[11px] text-text-tertiary">
-              {isLoading ? "Loading…" : "No history"}
+              {isLoading ? "Loading…" : error ? "Supply history unavailable right now" : "No history"}
             </div>
           )}
         </div>
@@ -262,7 +264,7 @@ export const StablecoinsCard = memo(function StablecoinsCard() {
         </div>
         {!hasData ? (
           <div className="text-[11px] text-text-tertiary text-center py-2">
-            {isLoading ? "Loading…" : "No stablecoin data"}
+            {isLoading ? "Loading…" : error ? "Stablecoins unavailable right now" : "No stablecoin data"}
           </div>
         ) : (
           <div className="flex flex-col gap-1.5">

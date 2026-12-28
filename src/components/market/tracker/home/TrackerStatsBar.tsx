@@ -13,6 +13,10 @@ import { KpiRibbon, type KpiCell } from "@/components/common";
 const signedUsd = (value: number): string =>
   `${value < 0 ? "" : "+"}${formatLargeNumber(value, { prefix: "$" })}`;
 
+/** Wallets behind each sum of the stats row. */
+const TOP_TRADERS = 50;
+const ACTIVE_USERS = 100;
+
 interface NotableWalletCardProps {
   label: string;
   icon: LucideIcon;
@@ -59,10 +63,10 @@ function NotableWalletCard({
 }
 
 export function TrackerStatsBar() {
-  const { traders, isLoading: tradersLoading } = useTopTraders({ sort: 'pnl_pos', limit: 50 });
+  const { traders, isLoading: tradersLoading } = useTopTraders({ sort: 'pnl_pos', limit: TOP_TRADERS });
   const { traders: volumeTraders, isLoading: volumeLoading } = useTopTraders({ sort: 'volume', limit: 1 });
   const { traders: tradeCountTraders, isLoading: tradeCountLoading } = useTopTraders({ sort: 'trades', limit: 1 });
-  const { users, isLoading: usersLoading } = useActiveUsers({ hours: 24, limit: 100 });
+  const { users, isLoading: usersLoading } = useActiveUsers({ hours: 24, limit: ACTIVE_USERS });
 
   const isLoading = tradersLoading || usersLoading || volumeLoading || tradeCountLoading;
 
@@ -87,9 +91,10 @@ export function TrackerStatsBar() {
   }
 
   const statsCells: KpiCell[] = [
-    { label: "24h Volume", value: formatLargeNumber(totalVolume24h, { prefix: "$" }) },
-    { label: "24h PnL (Top 50)", value: signedUsd(totalPnl24h) },
-    { label: "24h Fills", value: formatLargeNumber(totalFills24h) },
+    // Sums over the ranked wallets, never the whole market; an empty ranking was not read, so it has no sum.
+    { label: `24h Volume (Top ${TOP_TRADERS})`, value: traders.length ? formatLargeNumber(totalVolume24h, { prefix: "$" }) : "—" },
+    { label: `24h PnL (Top ${TOP_TRADERS})`, value: traders.length ? signedUsd(totalPnl24h) : "—" },
+    { label: `24h Fills (Top ${ACTIVE_USERS})`, value: users.length ? formatLargeNumber(totalFills24h) : "—" },
   ];
 
   return (
