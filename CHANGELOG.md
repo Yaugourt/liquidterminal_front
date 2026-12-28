@@ -44,6 +44,7 @@ How to use it: every pull request whose change is visible to a user adds one lin
 
 - Perpetuals Overview and Liquidations tab: when the recording of liquidations is late, the panels say "Feed late" and since when instead of showing a calm period, and with nothing recorded at all they say the liquidations are not read instead of showing zeros.
 - Spot, Launches and Order flow on a phone: an open panel no longer writes its title twice.
+- Spot, Order flow: "Largest against volume" names a pair only if it traded $10K or more in 24 hours; a pair that traded a few dollars no longer leads with a ratio of thousands of percent.
 
 ### Changed
 

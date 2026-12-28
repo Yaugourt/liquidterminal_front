@@ -14,6 +14,7 @@ import type {
   SpotFlowSummary,
   SpotFlowTrade,
 } from "@/services/spot";
+import { VOLUME_FLOOR_USD } from "../shared/figures";
 import { pairText } from "../shared/labels";
 import type { SortChoice } from "../shared/sort";
 
@@ -249,10 +250,13 @@ export function busiestPair(lines: readonly PairLine[]): { pair: SpotFlowPairRef
   return best && all > 0 ? { pair: best.pair, share: (pairLeft(best) ?? 0) / all } : null;
 }
 
-/** The pair whose orders weigh the most against its volume of 24 hours; null when none has the figure. */
+/** Whether a pair traded enough in 24 hours for its orders against that volume to be put forward. */
+export const enoughVolume = (line: PairLine): boolean => (line.volume24h ?? 0) >= VOLUME_FLOOR_USD;
+
+/** The pair whose orders weigh the most against its volume of 24 hours, among those of `VOLUME_FLOOR_USD` or more; null when none has the figure. */
 export function largestOfVolume(lines: readonly PairLine[]): { pair: SpotFlowPairRef; ofVolume: number } | null {
   let best: PairLine | null = null;
-  for (const line of lines) if (line.ofVolume !== null && line.ofVolume > (best?.ofVolume ?? -1)) best = line;
+  for (const line of lines) if (enoughVolume(line) && line.ofVolume !== null && line.ofVolume > (best?.ofVolume ?? -1)) best = line;
   return best && best.ofVolume !== null ? { pair: best.pair, ofVolume: best.ofVolume } : null;
 }
 

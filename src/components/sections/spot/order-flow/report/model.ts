@@ -1,7 +1,8 @@
 import { formatReadTime } from "@/lib/formatters/dateFormatting";
-import { formatCount } from "@/lib/formatters/numberFormatting";
+import { formatCount, formatUsdAxis } from "@/lib/formatters/numberFormatting";
 import type { SpotOrderFlow } from "@/services/spot";
 import type { ChapterText } from "../../../perpetuals/shared/report-parts";
+import { VOLUME_FLOOR_USD } from "../../shared/figures";
 import { pairText, shareText, volumeText } from "../../shared/labels";
 import { busiestPair, coverageWords, largestOfVolume, largeClass, ofVolumeText, windowWords, type FlowTotals, type PairLine } from "../model";
 import { floorText } from "../panels/LargePanel";
@@ -60,12 +61,16 @@ export function buildSpotOrderFlowReport(data: SpotOrderFlow, totals: FlowTotals
   }
 
   const heaviest = largestOfVolume(lines);
-  if (totals && totals.ofVolume.ratio !== null && heaviest) {
+  if (totals && totals.ofVolume.ratio !== null) {
+    const floor = formatUsdAxis(VOLUME_FLOOR_USD);
+    const named = heaviest
+      ? `Among the pairs with ${floor} or more of 24 hour volume, they came to the most on ${pairText(heaviest.pair)}: ${ofVolumeText(heaviest.ofVolume)} of a day of its volume.`
+      : `No pair with a running order traded ${floor} or more in 24 hours, so none is named.`;
     chapters.push({
       id: "volume",
       subject: "Against the volume",
       title: `The dollars ordered came to ${ofVolumeText(totals.ofVolume.ratio)} of the 24 hour volume of their pairs.`,
-      text: `On ${pairText(heaviest.pair)} they came to ${ofVolumeText(heaviest.ofVolume)} of a day of its volume. A figure over 100% means the orders are larger than what the pair traded in 24 hours.`,
+      text: `${named} A figure over 100% means the orders are larger than what the pair traded in 24 hours.`,
     });
   }
 
