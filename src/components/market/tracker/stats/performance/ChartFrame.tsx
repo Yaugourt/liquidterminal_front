@@ -1,3 +1,4 @@
+import { compactUsd } from "@/lib/formatters/numberFormatting";
 import type { ReactNode } from "react";
 
 interface ChartFrameProps {
@@ -20,4 +21,16 @@ export function ChartFrame({ tabs, controls, children }: ChartFrameProps) {
       </div>
     </>
   );
+}
+
+/**
+ * Dollar labels with as many decimals as the scale needs: over a quiet day,
+ * a large account read "$18.7M" on two gridlines in a row.
+ */
+export function usdScale(values: readonly number[]): (value: number) => string {
+  const max = Math.max(...values.map(Math.abs));
+  const unit = max >= 1e9 ? 1e9 : max >= 1e6 ? 1e6 : max >= 1e3 ? 1e3 : 1;
+  const step = (Math.max(...values) - Math.min(...values)) / 5 / unit;
+  const decimals = step > 0 ? Math.min(4, Math.max(1, Math.ceil(-Math.log10(step)))) : 2;
+  return (value) => compactUsd(value, { decimals });
 }

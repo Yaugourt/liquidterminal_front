@@ -2,7 +2,6 @@
 
 import { useMemo, useState, type ReactNode } from "react";
 import {
-  useChartFormat,
   useChartData,
   ChartPeriod,
   PeriodSelector,
@@ -12,7 +11,7 @@ import {
   chartColors,
 } from "@/components/common";
 import { PortfolioApiResponse } from "@/services/explorer/address/types";
-import { ChartFrame } from "./ChartFrame";
+import { ChartFrame, usdScale } from "./ChartFrame";
 
 type ApiPeriod = 'day' | 'week' | 'month' | 'allTime';
 
@@ -33,7 +32,6 @@ interface PerformanceSectionProps {
 
 export function PerformanceSection({ tabs, portfolioData, isLoading = false }: PerformanceSectionProps) {
   const [selectedPeriod, setSelectedPeriod] = useState<ChartPeriod>('24h');
-  const { formatValue } = useChartFormat();
 
   const availablePeriods: ChartPeriod[] = ['24h', '7d', '30d', 'allTime'];
 
@@ -66,22 +64,13 @@ export function PerformanceSection({ tabs, portfolioData, isLoading = false }: P
   const isPositive = pnlPercentage >= 0;
   const lineColor = isPositive ? chartColors.emerald : chartColors.rose;
 
-  const formatOptions = useMemo(
-    () => ({
-      currency: 'USD' as const,
-      showCurrency: true,
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    }),
-    []
-  );
-
   // AuroraAreaChart expects `{ time, value }`. Remap once here so downstream
   // re-renders stay cheap.
   const auroraData = useMemo(
     () => chartData.data.map((d) => ({ time: d.timestamp as number, value: d.value as number })),
     [chartData.data]
   );
+  const formatValue = useMemo(() => usdScale(auroraData.map((d) => d.value)), [auroraData]);
 
   const formatTime = (ms: number) => {
     const date = new Date(ms);
@@ -140,7 +129,7 @@ export function PerformanceSection({ tabs, portfolioData, isLoading = false }: P
           <AuroraAreaChart
             data={auroraData}
             lineColor={lineColor}
-            formatValue={(v) => formatValue(v, formatOptions)}
+            formatValue={formatValue}
             formatTime={formatTime}
           />
         )}

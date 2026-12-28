@@ -29,7 +29,7 @@ import type { FundingCarryRow } from "@/services/market/funding";
 import type {
   HyperliquidBalance,
   HyperliquidPerpAssetPosition,
-  HyperliquidPerpResponse,
+  WalletPerpAccount,
 } from "@/services/market/tracker/types";
 import type { SourceBadgeStatus } from "@/components/common";
 import { classifyWallet, type WalletArchetype } from "./walletArchetype";
@@ -51,6 +51,8 @@ export interface BalanceBucket {
   evm?: boolean;
   /** Not read (yet, or the read failed): `value` is then not a balance. */
   unread?: boolean;
+  /** Unified account: this money is counted in the Spot bucket. */
+  inSpot?: boolean;
 }
 
 export interface PeriodPnl {
@@ -139,6 +141,8 @@ export interface ExposureProfile {
   /** Gross notional / perp account value; null without perps. */
   effectiveLeverage: number | null;
   withdrawable: number | null;
+  /** A HIP-3 DEX was not read: a position may be missing. */
+  hip3Unread: boolean;
 }
 
 export interface TradingProfile {
@@ -383,20 +387,20 @@ function positionRisk(entry: HyperliquidPerpAssetPosition): OpenPositionRisk | n
 
 function exposureProfile(
   positions: OpenPositionRisk[],
-  perp: HyperliquidPerpResponse | null | undefined
+  perp: WalletPerpAccount | null | undefined
 ): ExposureProfile {
   const longNotional = positions.filter((p) => p.side === "long").reduce((s, p) => s + p.notional, 0);
   const shortNotional = positions.filter((p) => p.side === "short").reduce((s, p) => s + p.notional, 0);
   const grossNotional = longNotional + shortNotional;
-  const accountValue = num(perp?.marginSummary.accountValue);
-  const withdrawable = perp?.withdrawable != null ? num(perp.withdrawable) : null;
+  const equity = perp?.equity ?? 0;
   return {
     longNotional,
     shortNotional,
     grossNotional,
     longShare: grossNotional > 0 ? longNotional / grossNotional : null,
-    effectiveLeverage: grossNotional > 0 && accountValue > 0 ? grossNotional / accountValue : null,
-    withdrawable,
+    effectiveLeverage: grossNotional > 0 && equity > 0 ? grossNotional / equity : null,
+    withdrawable: perp?.withdrawable ?? null,
+    hip3Unread: perp?.hip3Unread ?? false,
   };
 }
 
@@ -664,7 +668,7 @@ export function useAddressDigest(address: string, variant: DigestVariant = "expl
     const total = balances.totalBalance;
     const core: Omit<BalanceBucket, "share">[] = [
       { key: "spot", label: "Spot", value: balances.spotBalance, unread: balances.unread.spot },
-      { key: "perps", label: "Perps", value: balances.perpBalance, unread: balances.unread.perps },
+      { key: "perps", label: "Perps", value: balances.perpBalance, unread: balances.unread.perps, inSpot: balances.perpInSpot },
       { key: "vault", label: "Vault", value: balances.vaultBalance, unread: balances.unread.vault },
       { key: "staked", label: "Staked", value: balances.stakedBalance, unread: balances.unread.staked },
     ];
@@ -679,6 +683,7 @@ export function useAddressDigest(address: string, variant: DigestVariant = "expl
     const { unpriced } = balances;
     const leftOut = [
       ...core.filter((b) => b.unread).map((b) => `${b.label.toLowerCase()} not read`),
+      ...(balances.hip3Unread ? ["HIP-3 DEXs not read"] : []),
       ...(unpriced.length > 0 ? [`${unpriced.length} token${unpriced.length > 1 ? "s" : ""} not priced`] : []),
     ];
     return {
@@ -750,12 +755,12 @@ export function useAddressDigest(address: string, variant: DigestVariant = "expl
   );
 
   const risk = useMemo<RiskProfile>(() => {
-    const accountValue = num(perpPositions?.marginSummary.accountValue);
-    const marginUsed = num(perpPositions?.marginSummary.totalMarginUsed);
+    const equity = perpPositions?.equity ?? 0;
+    const marginUsed = perpPositions?.marginUsed ?? 0;
     return {
       positions,
       nearest: positions.find((p) => p.distance != null) ?? null,
-      marginUtilisation: positions.length > 0 && accountValue > 0 ? marginUsed / accountValue : null,
+      marginUtilisation: positions.length > 0 && equity > 0 ? marginUsed / equity : null,
       liquidations: {
         count: liqFeed.liquidations.length,
         totalNotional: liqFeed.totalNotional,

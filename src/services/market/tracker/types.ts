@@ -81,14 +81,12 @@ export interface HyperliquidBalance {
 /**
  * Réponse de l'API Hyperliquid pour les balances de tokens
  */
-export type HyperliquidBalancesResponse = HyperliquidBalance[];
-
-/**
- * Paramètres pour la requête de balances de tokens
- */
-export interface HyperliquidBalancesRequest {
-  type: string;
-  user: string;
+export interface HyperliquidSpotState {
+  balances: HyperliquidBalance[];
+  /** Only on accounts whose spot balances back their perps: token index, amount. */
+  tokenToAvailableAfterMaintenance?: [number, string][];
+  /** Only on portfolio margin accounts. */
+  portfolioMarginRatio?: string;
 }
 
 /**
@@ -138,9 +136,25 @@ export interface HyperliquidPerpResponse {
   withdrawable: string;
 }
 
-export interface HyperliquidPerpRequest {
-  type: string;
-  user: string;
+/** Hyperliquid's account abstraction modes (`userAbstraction`). */
+export type HyperliquidAccountMode = "unifiedAccount" | "portfolioMargin" | "disabled" | "default" | "dexAbstraction";
+
+/** A wallet's perps on Hyperliquid and on every HIP-3 DEX, as one account. Amounts in dollars. */
+export interface WalletPerpAccount {
+  assetPositions: HyperliquidPerpAssetPosition[];
+  mode: HyperliquidAccountMode;
+  /** The money behind the positions is in the spot balances, which already count it. */
+  collateralInSpot: boolean;
+  /** What the perps add to the value of the wallet: 0 when `collateralInSpot`. */
+  accountValue: number;
+  /** The money behind the positions. Null when Hyperliquid gives no such figure. */
+  equity: number | null;
+  marginUsed: number;
+  /** Maintenance margin over the money that covers it, on the DEX or token closest to its limit. */
+  maintenanceRatio: number | null;
+  withdrawable: number | null;
+  /** A HIP-3 DEX could not be read: positions and value may be missing. */
+  hip3Unread: boolean;
 }
 
 /**

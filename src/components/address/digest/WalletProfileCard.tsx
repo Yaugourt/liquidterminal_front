@@ -171,7 +171,7 @@ function BalancesColumn({ model }: { model: AddressDigestModel }) {
             key={b.key}
             label={b.label}
             swatch={BUCKET_FILL[b.key]}
-            value={isLoading ? "…" : b.evm ? evmValue(b) : b.unread ? "—" : compactUsd(b.value)}
+            value={isLoading ? "…" : b.evm ? evmValue(b) : b.unread ? "—" : b.inSpot ? "in Spot" : compactUsd(b.value)}
             sub={!isLoading && b.share > 0 ? formatPct(b.share, { decimals: 0 }) : undefined}
             muted={!isLoading && b.value === 0 && !(b.evm && evm.loading)}
           />
@@ -489,7 +489,11 @@ function RiskColumn({ model, onShowPositions }: { model: AddressDigestModel; onS
         </div>
       ) : (
         <EmptyNote>
-          {exposure.withdrawable != null || isLoading ? "No open perp position." : "Positions unavailable right now."}
+          {!model.netWorth.isRead && !isLoading
+            ? "Positions unavailable right now."
+            : exposure.hip3Unread
+              ? "No open position on Hyperliquid's own perps. HIP-3 DEXs not read."
+              : "No open perp position."}
         </EmptyNote>
       )}
       <div className="space-y-0.5">

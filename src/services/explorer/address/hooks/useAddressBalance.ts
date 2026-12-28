@@ -64,6 +64,8 @@ export function useAddressBalance(address: string, options: UseAddressBalanceOpt
         evmBalance: 0,
         defiBalance: 0,
         nftBalance: 0,
+        perpInSpot: false,
+        hip3Unread: false,
         unpriced: [] as string[],
         unread: { spot: true, perps: true, vault: true, staked: true },
       };
@@ -80,8 +82,8 @@ export function useAddressBalance(address: string, options: UseAddressBalanceOpt
       else spotTotal += amount * price;
     }
 
-    // Récupérer la valeur du compte en perp directement depuis marginSummary
-    const perpTotal = parseFloat(perpPositions.marginSummary.accountValue);
+    // Every DEX, and nothing when the money behind the perps is already in the tokens above.
+    const perpTotal = perpPositions.accountValue;
 
     // Calculer le total staké en $ (delegated + undelegated)
     const stakedTotal = stakingSummary && hypePrice ? 
@@ -98,6 +100,10 @@ export function useAddressBalance(address: string, options: UseAddressBalanceOpt
       evmBalance,
       defiBalance,
       nftBalance,
+      /** Unified or portfolio margin account: the perps' money is counted in `spotBalance`. */
+      perpInSpot: perpPositions.collateralInSpot,
+      /** A HIP-3 DEX was not read: `perpBalance` may be short of it. */
+      hip3Unread: perpPositions.hip3Unread,
       /** Tokens held that nobody gave a price for: left out of the totals. */
       unpriced,
       /** Parts not read (yet, or the read failed): their 0 is not a balance. */

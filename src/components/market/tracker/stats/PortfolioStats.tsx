@@ -11,11 +11,11 @@ import { useAddressBalance } from "@/services/explorer/address";
 import { useNumberFormat } from "@/store/number-format.store";
 import { formatAssetValue, compactUsd } from "@/lib/formatters/numberFormatting";
 import { PortfolioApiResponse } from "@/services/explorer/address/types";
-import { HyperliquidPerpResponse } from "@/services/market/tracker/types";
+import type { WalletPerpAccount } from "@/services/market/tracker/types";
 
 interface PortfolioStatsProps {
   portfolioData?: PortfolioApiResponse | null;
-  perpPositions?: HyperliquidPerpResponse | null;
+  perpPositions?: WalletPerpAccount | null;
   walletAddress?: string;  // Optional for public view
 }
 
@@ -158,7 +158,10 @@ export function PortfolioStats({
             </p>
             <div className="divide-y divide-border-subtle">
               <StatRow label="Spot" value={fmt(balances.spotBalance)} />
-              <StatRow label="Perp" value={fmt(balances.perpBalance)} />
+              <StatRow
+                label={balances.hip3Unread ? "Perp (HIP-3 DEXs not read)" : "Perp"}
+                value={balances.perpInSpot ? "in Spot" : fmt(balances.perpBalance)}
+              />
               <StatRow label="Vault" value={balances.unread.vault ? "—" : fmt(balances.vaultBalance)} />
               <StatRow label="Staked" value={balances.unread.staked ? "—" : fmt(balances.stakedBalance)} />
               {/* HyperEVM side — Hyperfolio proxy. Streams in after the HyperCore rows. */}
@@ -227,11 +230,11 @@ export function PortfolioStats({
                 <span>{longShort.longPct.toFixed(1)}% long</span>
                 <span>{(100 - longShort.longPct).toFixed(1)}% short</span>
               </div>
-              {/* Withdrawable — from HL clearinghouseState.withdrawable (perp response). */}
+              {/* Hyperliquid gives none for an account whose perps draw on its spot balances. */}
               <div className="pt-1.5 border-t border-border-subtle">
                 <StatRow
                   label="Withdrawable"
-                  value={fmt(perpPositions?.withdrawable ? parseFloat(perpPositions.withdrawable) : 0)}
+                  value={perpPositions?.withdrawable != null ? fmt(perpPositions.withdrawable) : "—"}
                 />
               </div>
             </div>

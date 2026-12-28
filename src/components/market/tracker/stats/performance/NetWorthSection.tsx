@@ -2,7 +2,6 @@
 
 import { useMemo, useState, type ReactNode } from "react";
 import {
-  useChartFormat,
   ChartPeriod,
   PeriodSelector,
   ChartLoading,
@@ -12,7 +11,7 @@ import {
 } from "@/components/common";
 import { formatPct } from "@/lib/formatters/numberFormatting";
 import type { PortfolioHistory } from "@/services/market/tracker/hyperfolio";
-import { ChartFrame } from "./ChartFrame";
+import { ChartFrame, usdScale } from "./ChartFrame";
 
 const PERIOD_DAYS: Partial<Record<ChartPeriod, number>> = {
   "7d": 7,
@@ -35,7 +34,6 @@ interface NetWorthSectionProps {
  */
 export function NetWorthSection({ tabs, source, history, isLoading = false }: NetWorthSectionProps) {
   const [selectedPeriod, setSelectedPeriod] = useState<ChartPeriod>("30d");
-  const { formatValue } = useChartFormat();
 
   const availablePeriods: ChartPeriod[] = ["7d", "30d", "90d", "1y", "allTime"];
 
@@ -45,6 +43,7 @@ export function NetWorthSection({ tabs, source, history, isLoading = false }: Ne
     const since = days ? Date.now() - days * 86_400_000 : 0;
     return history.snapshots.filter((s) => s.time >= since).map((s) => ({ time: s.time, value: s.total }));
   }, [history, selectedPeriod]);
+  const formatValue = useMemo(() => usdScale(auroraData.map((d) => d.value)), [auroraData]);
 
   const pnlPercentage = useMemo(() => {
     if (auroraData.length < 2) return 0;
@@ -55,11 +54,6 @@ export function NetWorthSection({ tabs, source, history, isLoading = false }: Ne
 
   const isPositive = pnlPercentage >= 0;
   const lineColor = isPositive ? chartColors.emerald : chartColors.rose;
-
-  const formatOptions = useMemo(
-    () => ({ currency: "USD" as const, showCurrency: true, minimumFractionDigits: 2, maximumFractionDigits: 2 }),
-    []
-  );
 
   const formatTime = (ms: number) => new Date(ms).toLocaleDateString([], { month: "short", day: "numeric" });
 
@@ -116,7 +110,7 @@ export function NetWorthSection({ tabs, source, history, isLoading = false }: Ne
           <AuroraAreaChart
             data={auroraData}
             lineColor={lineColor}
-            formatValue={(v) => formatValue(v, formatOptions)}
+            formatValue={formatValue}
             formatTime={formatTime}
           />
         )}

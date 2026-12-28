@@ -5,14 +5,14 @@ import { findSpotToken, spotBalancePrice, type SpotMarks } from "@/services/mark
 import { PerpMarketData } from "@/services/market/perp/types";
 import { 
   HyperliquidBalance as SpotBalance,
-  HyperliquidPerpResponse as PerpPositions,
+  WalletPerpAccount,
   HyperliquidPerpAssetPosition
 } from "@/services/market/tracker/types";
 
 interface UseHoldingsConverterProps {
   viewType: "spot" | "perp";
   spotBalances?: SpotBalance[];
-  perpPositions?: PerpPositions | null;
+  perpPositions?: WalletPerpAccount | null;
   spotMarketTokens?: SpotToken[];
   spotMarks: SpotMarks | null;
   perpMarketTokens?: PerpMarketData[];
