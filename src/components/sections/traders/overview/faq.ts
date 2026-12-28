@@ -35,6 +35,6 @@ export const TRADERS_FAQ: readonly FaqEntry[] = [
   },
   {
     q: "What does the median listed account mean?",
-    a: "Half of the accounts in Hyperliquid's ranking file are worth less than this value now, half are worth more. It describes the listed accounts only, not all accounts.",
+    a: "Half of the accounts in Hyperliquid's ranking file are worth less than this value now, half are worth more. It describes the listed accounts only, not all accounts. A main account counts once, with its sub-accounts added.",
   },
 ];

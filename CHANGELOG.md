@@ -17,7 +17,7 @@ How to use it: every pull request whose change is visible to a user adds one lin
 - A preview of the rebuilt Portfolio margin page at `/portfolio-margin`: what is borrowed, lent and posted as collateral, every reserve with its caps, rates and utilization over time, and the accounts found with their debt, collateral and hedges. Not in the menu yet.
 - Portfolio margin, Report: the tables fit a phone. The reserve names ran into the next column; a phone now shows fewer columns, a computer shows them all.
 - Traders Exposure: "In profit since entry", one dot for each open position of the top traders in the largest markets, by how far the price moved since they entered.
-- Traders Leaderboard: "Where the result came from" splits the result of the first five accounts between perpetuals and the rest of the account, with its path over the window.
+- Traders Leaderboard: "Where the result came from" splits the result of the first five accounts between perpetuals and the rest of the account, with its path over the window. It shows the result of the address alone beside the one of the table, which adds the sub-accounts of a main account: the two can have opposite signs. The FAQ of the Traders pages says how sub-accounts are counted.
 - Traders Activity, By weekday: each UTC day is a dot with the median of its weekday, in place of one average bar. The averages mixed each day with the day before: a Monday carried half of its Sunday.
 - Traders: the Leaderboard and the most active addresses show a bar of the measure they are ranked by, and the open positions of Exposure open on 20 rows instead of 50.
 - Traders, Overview and Distribution: on a 1024 px screen the small lines of the top panel no longer run into each other; their labels are shorter.
