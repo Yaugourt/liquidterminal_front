@@ -80,7 +80,7 @@ export function BuybacksReport({ data, onRetry }: { data: HypeBuybacks; onRetry:
       });
     }
   }
-  if (pace.data && pace.data.windows.length > 0) {
+  if (pace.data && pace.data.windows.length > 0 && pace.data.windows[0].closedHours > 0) {
     const w = pace.data.windows[0];
     chapters.push({
       id: "pace",
