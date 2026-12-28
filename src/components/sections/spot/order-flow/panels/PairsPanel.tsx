@@ -91,8 +91,8 @@ export const PairsPanel = memo(function PairsPanel({ read }: { read: SpotFlowRea
             items={[
               { label: `One scale for sell and buy, from zero to ${volumeText(max)}` },
               { label: "Estimate: the size left by the time elapsed, at the price of the read" },
-              ...(volumeShown ? [{ label: "Of volume: both sides ordered on the pair, over its 24h volume" }] : []),
-              { label: `Largest against volume: among pairs with ${floorText} of 24h volume or more, under it a few trades make the ratio` },
+              // One line with the floor of the pair put forward: a line more would leave a void under the panel beside this one.
+              { label: volumeShown ? `Of volume: ordered over 24h volume; largest skips thin pairs (<${floorText})` : `Largest against volume skips thin pairs (<${floorText} in 24h)` },
               ...(countShown && !phone ? [{ label: "Buy / sell: the orders of each side" }] : []),
               ...(note ? [{ label: note }] : []),
             ]}

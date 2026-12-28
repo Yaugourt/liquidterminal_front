@@ -19,7 +19,7 @@ export const SPOT_REASON_TEXT: Readonly<Record<string, string>> = {
   SPOT_DETAILS_UNREAD: "The details of some tokens are not read",
   SPOT_HOLDERS_UNREAD: "Some holder lists are not read",
   SPOT_HOLDERS_OFF: "Holder lists are switched off: no market cap is verified",
-  SPOT_DEPLOYERS_UNREAD: "Some deployers are not read yet, so some bridged tokens may not be counted",
+  SPOT_DEPLOYERS_UNREAD: "Some deployers are not read yet: bridged tokens may be missing",
   SPOT_AUCTION_NO_COPY: "The auction is not read yet",
   SPOT_AUCTION_STALE: "The auction read is old, or still shows a slot that has ended",
   SPOT_SALES_NO_COPY: "The list of past sales is not read",
