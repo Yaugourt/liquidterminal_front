@@ -1,5 +1,7 @@
 import { fetchSpotTokens } from "@/services/market/spot/api";
 import { fetchPerpMarkets } from "@/services/market/perp/api";
+import { loadAllPerpMetas, loadPerpDexs } from "@/services/market/perpDex/hooks/usePerpDexMarketData";
+import { hip3AssetHref, hip3Ticker } from "@/lib/hip3/coin";
 import { fetchAllValidators } from "@/services/explorer/validator/validators";
 import { fetchVaults } from "@/services/explorer/vault/api";
 import { fetchGlobalAliases } from "@/services/explorer/api";
@@ -73,6 +75,35 @@ async function loadPerpMarkets(): Promise<SearchResult[]> {
     sublabel: "Perp market",
     href: `/market/perp/${encodeURIComponent(m.name)}`,
   }));
+}
+
+/** The HIP-3 DEXs and their open markets, from the copy the market pages share. */
+async function loadHip3(): Promise<SearchResult[]> {
+  const [dexs, metas] = await Promise.all([loadPerpDexs(), loadAllPerpMetas()]);
+  return dexs.flatMap((dex) => {
+    const markets = metas.dexMetas.get(dex.name)?.filter((market) => !market.isDelisted);
+    // A DEX that never listed a market has nothing to show.
+    if (!markets) return [];
+    const count = markets.length === 0 ? "no open market" : `${markets.length} ${markets.length === 1 ? "market" : "markets"}`;
+    return [
+      {
+        id: `hip3-dex-${dex.name}`,
+        kind: "hip3-dex" as const,
+        label: dex.fullName || dex.name,
+        aliases: [dex.name],
+        sublabel: `${dex.name} · ${count}`,
+        href: currentHref(`/market/perpdex/${encodeURIComponent(dex.name)}`),
+      },
+      ...markets.map((market) => ({
+        id: `hip3-${market.name}`,
+        kind: "perp-market" as const,
+        label: hip3Ticker(market.name),
+        aliases: [market.name],
+        sublabel: `HIP-3 market · ${dex.name}`,
+        href: hip3AssetHref(market.name),
+      })),
+    ];
+  });
 }
 
 async function loadValidators(): Promise<SearchResult[]> {
@@ -154,6 +185,7 @@ export async function loadSearchIndex(): Promise<SearchResult[]> {
     const settled = await Promise.allSettled([
       withTimeout(loadSpotTokens()),
       withTimeout(loadPerpMarkets()),
+      withTimeout(loadHip3()),
       withTimeout(loadValidators()),
       withTimeout(loadVaults()),
       withTimeout(loadAliases()),

@@ -5,13 +5,14 @@ import type { SearchResult, SearchResultKind } from "./types";
  * block) plus scored matching over the loaded index.
  */
 
-/** Group render order in the palette. */
+/** Order of the groups that match equally well; the group with the best match comes first. */
 export const KIND_ORDER: SearchResultKind[] = [
   "address",
   "transaction",
   "block",
   "spot-token",
   "perp-market",
+  "hip3-dex",
   "validator",
   "vault",
   "project",
@@ -25,6 +26,7 @@ export const KIND_LABELS: Record<SearchResultKind, string> = {
   block: "Blocks",
   "spot-token": "Spot tokens",
   "perp-market": "Perp markets",
+  "hip3-dex": "HIP-3 DEXs",
   validator: "Validators",
   vault: "Vaults",
   project: "Projects",
@@ -67,12 +69,16 @@ export function detectPattern(rawQuery: string): SearchResult | null {
   return null;
 }
 
+function nameScore(name: string, q: string): number {
+  if (name === q) return 4;
+  if (name.startsWith(q)) return 3;
+  if (name.includes(` ${q}`) || name.includes(`-${q}`)) return 2;
+  return name.includes(q) ? 1 : 0;
+}
+
 function scoreOf(result: SearchResult, q: string): number {
-  const label = result.label.toLowerCase();
-  if (label === q) return 4;
-  if (label.startsWith(q)) return 3;
-  if (label.includes(` ${q}`) || label.includes(`-${q}`)) return 2;
-  if (label.includes(q)) return 1;
+  const best = [result.label, ...(result.aliases ?? [])].reduce((top, name) => Math.max(top, nameScore(name.toLowerCase(), q)), 0);
+  if (best > 0) return best;
   if (result.sublabel?.toLowerCase().includes(q)) return 0.5;
   return 0;
 }
@@ -83,10 +89,13 @@ export interface SearchGroup {
   results: SearchResult[];
 }
 
-/** Score the index against the query and shape it into capped groups. */
+/** Score the index against the query and shape it into capped groups, the best match first: Enter opens what was typed. */
 export function searchIndex(index: SearchResult[], rawQuery: string): SearchGroup[] {
   const q = rawQuery.trim().toLowerCase();
   if (q.length < 1) return [];
+
+  // The closest label first; a row found by its other texts keeps its place in the index (the busiest markets first).
+  const extraLetters = (result: SearchResult) => (result.label.toLowerCase().includes(q) ? result.label.length : Number.MAX_SAFE_INTEGER);
 
   const scored = new Map<SearchResultKind, Array<{ result: SearchResult; score: number }>>();
   for (const result of index) {
@@ -97,16 +106,17 @@ export function searchIndex(index: SearchResult[], rawQuery: string): SearchGrou
     scored.set(result.kind, bucket);
   }
 
-  const groups: SearchGroup[] = [];
+  const groups: Array<SearchGroup & { best: number }> = [];
   for (const kind of KIND_ORDER) {
     const bucket = scored.get(kind);
     if (!bucket?.length) continue;
-    bucket.sort((a, b) => b.score - a.score || a.result.label.length - b.result.label.length);
+    bucket.sort((a, b) => b.score - a.score || extraLetters(a.result) - extraLetters(b.result));
     groups.push({
       kind,
       label: KIND_LABELS[kind],
       results: bucket.slice(0, MAX_PER_KIND).map((entry) => entry.result),
+      best: bucket[0].score,
     });
   }
-  return groups;
+  return groups.sort((a, b) => b.best - a.best);
 }
