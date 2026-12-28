@@ -9,7 +9,7 @@ import { extractPerpDexAssetTicker } from "@/services/market/perpDex/utils";
 import type { PerpDexWithMarketData } from "@/services/market/perpDex/types";
 
 const HIP3_DOCS_URL =
-  "https://hyperliquid.gitbook.io/hyperliquid-docs/technical-docs/hips/hip-3";
+  "https://hyperliquid.gitbook.io/hyperliquid-docs/hyperliquid-improvement-proposals-hips/hip-3-builder-deployed-perpetuals";
 
 interface AggregatedHip3MarketRow {
   ticker: string;
