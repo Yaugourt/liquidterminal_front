@@ -42,6 +42,7 @@ How to use it: every pull request whose change is visible to a user adds one lin
 
 ### Fixed
 
+- Terms and Privacy: they name the site by its real address, liquidterminal.xyz.
 - Perpetuals Overview and Liquidations tab: when the recording of liquidations is late, the panels say "Feed late" and since when instead of showing a calm period, and with nothing recorded at all they say the liquidations are not read instead of showing zeros.
 
 ### Changed
@@ -107,6 +108,7 @@ How to use it: every pull request whose change is visible to a user adds one lin
 
 ### Removed
 
+- Profile: the referral link, its counter and the "Referral, +200 XP" line. The link did not open any page of the site, and an invitation was never recorded.
 - "Customize sidebar" and its mission: the list of sections is now the same for everyone. The social links moved to the page footer.
 
 ### Fixed
