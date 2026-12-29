@@ -11,17 +11,20 @@ import type { ViewMode } from "@/components/socle/view-mode";
 import { formatCount } from "@/lib/formatters/numberFormatting";
 import { HL_SECTIONS, rebuiltGroup } from "@/lib/sidebar-config";
 import { usePerpsLiquidity, type LiquidityScope } from "@/services/perps";
+import { useStopBook } from "@/services/perps/stop-book";
 import { useMatchedReadState, useReadState } from "../shared/read";
 import { ReportWaiting } from "../shared/report-parts";
 import { marketText } from "../shared/labels";
 import { useTopOnViewSwitch } from "../shared/useTopOnViewSwitch";
-import { LIQUIDITY_FAQ } from "./faq";
+import { LIQUIDITY_FAQ, STOP_BOOK_FAQ } from "./faq";
+import { readBooks } from "./stop-book";
 import { DEFAULT_COST_SIZE, DEFAULT_HISTORY_HOURS, DEFAULT_BAND, defaultHistoryMarket, marketsOf, matchMarket, MIN_PRICED_TO_RANK, newestRead, pricedMarkets, type CostSize, type HistorySelection } from "./model";
 import { DexPanel } from "./panels/DexPanel";
 import { HistoryLine, HistoryPanel, HistoryProbe, historyView, type HistoryRead } from "./panels/HistoryPanel";
 import { DEFAULT_FILTERS, MarketsSection, type MarketFilters } from "./panels/MarketsPanel";
 import { RankPanel } from "./panels/RankPanel";
 import { RibbonPanel } from "./panels/RibbonPanel";
+import { StopBookPanel } from "./panels/StopBookPanel";
 import { PhoneFold, useIsPhone } from "../shared/checkup/PhoneFold";
 import { LiquidityReport } from "./report/LiquidityReport";
 import { StatusLine } from "../shared/checkup/StatusLine";
@@ -80,6 +83,11 @@ function LiquidityBody({ initialMarket }: { initialMarket: string | null }) {
   }, []);
   const reportOnRead = useCallback((readAt: number | null) => setHistoryReadAt(readAt), []);
   const onFilters = useCallback((change: Partial<MarketFilters>) => setFilters((current) => ({ ...current, ...change })), []);
+
+  const stopBook = useReadState(useStopBook());
+  const books = useMemo(() => readBooks(stopBook.data), [stopBook.data]);
+  // A backend without the route: no panel.
+  const stopsThere = stopBook.data?.route !== false;
 
   useReportReadTime(answer ? Math.max(newestRead(answer), historyReadAt ?? 0) : null);
   const section = PERPETUALS ? rebuiltGroup(PERPETUALS) : undefined;
@@ -165,15 +173,25 @@ function LiquidityBody({ initialMarket }: { initialMarket: string | null }) {
               )}
             </>
           )}
+          {stopsThere &&
+            (phone ? (
+              <PhoneFold title="Where the stops wait" summary="Stop orders of BTC, ETH and HYPE by price">
+                <StopBookPanel read={stopBook} />
+              </PhoneFold>
+            ) : (
+              <PanelRow variant="full">
+                <StopBookPanel read={stopBook} />
+              </PanelRow>
+            ))}
           <PanelRow variant="full">
             <MarketsSection read={matched} filters={filters} onFilters={onFilters} />
           </PanelRow>
-          <Faq items={LIQUIDITY_FAQ} />
+          <Faq items={books.length > 0 ? [...LIQUIDITY_FAQ, STOP_BOOK_FAQ] : LIQUIDITY_FAQ} />
         </PanelStack>
       </ScreenOnly>
       <ReportOnly>
         <PanelStack>
-          {answer ? <LiquidityReport data={answer} market={market} onRetry={read.refetch} /> : <ReportWaiting failed={read.hasError && !read.isLoading} onRetry={read.refetch} loadingText="Reading the figures" />}
+          {answer ? <LiquidityReport data={answer} market={market} books={books} onRetry={read.refetch} /> : <ReportWaiting failed={read.hasError && !read.isLoading} onRetry={read.refetch} loadingText="Reading the figures" />}
         </PanelStack>
       </ReportOnly>
     </>

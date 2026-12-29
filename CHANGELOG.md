@@ -10,6 +10,8 @@ How to use it: every pull request whose change is visible to a user adds one lin
 
 ### Added
 
+- HIP-4, Settled: "Does 70% happen 70% of the time?" sets the odds of each settled question one hour before its close against how often it came true. Its data is a paid read, off until the owner turns it on: until then the panel says "Not collected yet".
+- Perpetuals, Liquidity: "Where the stops wait" shows the stop orders of BTC, ETH and HYPE by price level. A paid read too, off until the owner turns it on: until then the panel says "Not collected yet".
 - HLP: "HLP on liquidation days" sets HLP's result of each day against what was liquidated that day, and "HLP followers and value" shows whether many depositors leave or a few large ones. Both say "Not collected yet" until the service collects their data.
 - Portfolio margin: "HYPE funding against the USDC loan" shows day by day whether the funding of a HYPE short pays the USDC loan, fees not counted. It says "Not collected yet" until the service collects its data.
 - Search (Ctrl K): the HIP-3 markets still open and the HIP-3 DEXs can be found, by ticker ("TSLA"), full name ("xyz:TSLA") or DEX.

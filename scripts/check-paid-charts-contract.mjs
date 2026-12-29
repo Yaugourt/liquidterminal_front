@@ -1,6 +1,6 @@
-// Parses the answers of the two charts whose data is a paid read, off by default (GET /vaults/hlp/daily and
-// /portfolio-margin/funding-vs-loan), with the front's own copy of their contracts, and works their figures out a second time
-// from the days. The `*.off.json` files are what the service answers with the switch off. The `*.sample.json` files are
+// Parses the answers of the charts whose data is a paid read, off by default (GET /vaults/hlp/daily,
+// /portfolio-margin/funding-vs-loan, /hip4/calibration and /perps/stop-book), with the front's own copy of their
+// contracts, and works their figures out a second time from the rows. The `*.off.json` files are what the service answers with the switch off. The `*.sample.json` files are
 // SAMPLE DATA: invented figures in the shape of the answer, for this check and local screenshots, never shown as real.
 // No test runner in the repo: run it with `pnpm run check:paid-charts-contract`.
 import { register } from "node:module";
@@ -43,6 +43,11 @@ process.env.NEXT_PUBLIC_PRIVY_AUDIENCE ??= "contract-check";
 const { hlpDailySchema } = await load("services/vaults/hlp-daily.ts");
 const { fundingLoanSchema } = await load("services/portfolio-margin/funding-loan.ts");
 const { changeLines, DAILY_EMPTY, logMarks, resultDots } = await load("components/sections/vaults/hlp/daily.ts");
+
+const { calibrationSchema } = await load("services/hip4/calibration.ts");
+const { stopBookSchema, stopBookOf } = await load("services/perps/stop-book.ts");
+const calibrationWords = await load("components/sections/hip4/settled/calibration.ts");
+const stopWords = await load("components/sections/perpetuals/liquidity/stop-book.ts");
 
 const DAY = 86_400_000;
 const body = (file) => JSON.parse(readFileSync(path.resolve("scripts/fixtures/paid-a", file), "utf8"));
@@ -138,5 +143,70 @@ check("funding against loan: the summary from the closed days, and one row per d
   assert.ok(days.some((row) => row.funding < 0), "the sample has a day the short pays");
 });
 
-console.log(failures.length === 0 ? "\nThe two paid charts read their answers." : `\n${failures.length} failed`);
+const lotC = (file) => JSON.parse(readFileSync(path.resolve("scripts/fixtures/paid-c", file), "utf8"));
+
+check("odds and stops: a sample says it is one, and off gives no figure", () => {
+  for (const file of ["calibration.sample.json", "calibration.few.json", "stop-book.sample.json", "stop-book.few.json"]) assert.match(lotC(file).comment, /^SAMPLE DATA/);
+  const odds = calibrationSchema.parse(lotC("calibration.off.json").data);
+  assert.equal(odds.block.data, null);
+  assert.deepEqual(odds.block.reasons, ["HIP4_CALIBRATION_OFF"]);
+  const stops = stopBookSchema.parse(lotC("stop-book.off.json").data);
+  assert.deepEqual(stops.markets.map((market) => [market.coin, market.block.data, market.block.reasons]), ["BTC", "ETH", "HYPE"].map((coin) => [coin, null, ["PERPS_STOP_BOOK_OFF"]]));
+});
+
+check("odds against results: the bands add up, each mean is in its band, the shares are those of the counts", () => {
+  const { data } = calibrationSchema.parse(lotC("calibration.sample.json").data).block;
+  assert.equal(data.buckets.length, 10);
+  assert.equal(data.buckets.reduce((sum, band) => sum + band.questions, 0), data.questions);
+  for (const [i, band] of data.buckets.entries()) {
+    near(band.from, i / 10, 1e-9, "from");
+    assert.ok(band.cameTrue <= band.questions);
+    if (band.questions > 0) assert.ok(band.meanOdds >= band.from && band.meanOdds <= band.to, "mean in its band");
+  }
+  assert.ok(data.buckets.some((band) => band.questions > 0 && band.questions < data.minPerPoint), "the sample has a band that is not firm");
+  const asked = data.buckets[7];
+  assert.equal(calibrationWords.askedBand(data), asked);
+  assert.equal(calibrationWords.leadBand(data), asked);
+  assert.equal(calibrationWords.bandText(asked), "70 to 80%");
+  assert.equal(calibrationWords.leftOut(data), Object.values(data.left).reduce((a, b) => a + b, 0));
+});
+
+check("odds against results: too few questions, and a backend without the route", () => {
+  const { data } = calibrationSchema.parse(lotC("calibration.few.json").data).block;
+  assert.ok(data.questions < data.minPerPoint);
+  assert.equal(calibrationWords.leadBand(data), null);
+  assert.equal(calibrationWords.calibrationData({ route: false }), null);
+});
+
+check("stops by price level: every stop is in a level, beyond them or without a size", () => {
+  const answer = { ...stopBookSchema.parse(lotC("stop-book.sample.json").data), route: true };
+  for (const coin of ["BTC", "ETH", "HYPE"]) {
+    const { data } = stopBookOf(answer, coin);
+    assert.equal(data.levels.length, 41);
+    data.levels.forEach((level, i) => near(level.offset, (i - 20) / 100, 1e-9, "offset"));
+    let [count, sell, buy] = [data.noSize + data.beyond.sell.count + data.beyond.buy.count, 0, 0];
+    for (const level of data.levels) {
+      count += level.sell.count + level.buy.count;
+      sell += level.sell.usd;
+      buy += level.buy.usd;
+    }
+    assert.equal(count, data.stops);
+    near(stopWords.withinUsd(data, "sell"), sell, 0.01, "sell");
+    near(stopWords.withinUsd(data, "buy"), buy, 0.01, "buy");
+    assert.equal(stopWords.reachText(data), "20%");
+    const top = stopWords.largestLevel(data);
+    assert.ok(data.levels.every((level) => level.sell.usd + level.buy.usd <= top.sell.usd + top.buy.usd));
+    assert.ok(stopWords.drawable(data));
+  }
+  assert.equal(stopWords.readBooks(answer).length, 3);
+});
+
+check("stops by price level: too few to draw, and a backend without the route", () => {
+  const answer = { ...stopBookSchema.parse(lotC("stop-book.few.json").data), route: true };
+  assert.deepEqual(stopWords.readBooks(answer), []);
+  assert.deepEqual(stopWords.readBooks({ route: false }), []);
+  assert.equal(stopBookOf({ route: false }, "BTC").data, null);
+});
+
+console.log(failures.length === 0 ? "\nThe paid charts read their answers." : `\n${failures.length} failed`);
 process.exit(failures.length === 0 ? 0 : 1);

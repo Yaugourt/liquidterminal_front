@@ -115,6 +115,7 @@ export const ENDPOINTS = {
   PERPS_ORDER_FLOW: '/perps/order-flow',
   PERPS_LIQUIDITY: '/perps/liquidity',
   PERPS_LIQUIDITY_HISTORY: '/perps/liquidity/history',
+  PERPS_STOP_BOOK: '/perps/stop-book',
   PERPS_LIQUIDITY_MARKET: '/perps/liquidity/market',
   PERPS_LIQUIDATIONS_MARKET: '/perps/liquidations/market',
   PERPS_POSITIONING_MARKET: '/perps/positioning/market',
@@ -195,6 +196,7 @@ export const ENDPOINTS = {
   HIP4_ACTIVITY_HISTORY: '/hip4/activity/history',
   HIP4_FILLS: '/hip4/fills',
   /** The results of the settled outcomes, their counts and the markets awaiting theirs. */
+  HIP4_CALIBRATION: '/hip4/calibration',
   HIP4_SETTLED: '/hip4/settled',
   // Spot Overview tab (docs/DATA_BUDGET.md FR-228)
   SPOT_OVERVIEW: '/spot/overview',

@@ -31,3 +31,9 @@ export const LIQUIDITY_FAQ: readonly FaqEntry[] = [
     a: "The market's current read from the table below, with its own read time. It is a different reading from the hourly series, so it is not a point of the line.",
   },
 ];
+
+/** Asked only when the panel has figures. */
+export const STOP_BOOK_FAQ: FaqEntry = {
+  q: "What is a stop order, and what do the bars leave out?",
+  a: "A stop order waits until the price reaches its trigger, then sells or buys. The bars add up the stops not yet triggered by the price of their trigger, in bands of 1% around the price at the read, in dollars (size at the trigger price). Take profit orders are left out. A stop that closes a whole position gives no size, so it is counted apart and drawn nowhere. The books are read every 6 hours and can have changed since. The orders come from HypeDexer, a data indexer.",
+};

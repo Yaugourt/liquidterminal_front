@@ -1,0 +1,43 @@
+{
+ "comment": "What the service answers with PERPS_STOP_BOOK_ENABLED off, which is the default.",
+ "data": {
+  "markets": [
+   {
+    "coin": "BTC",
+    "block": {
+     "status": "unavailable",
+     "readAt": null,
+     "source": [],
+     "reasons": [
+      "PERPS_STOP_BOOK_OFF"
+     ],
+     "data": null
+    }
+   },
+   {
+    "coin": "ETH",
+    "block": {
+     "status": "unavailable",
+     "readAt": null,
+     "source": [],
+     "reasons": [
+      "PERPS_STOP_BOOK_OFF"
+     ],
+     "data": null
+    }
+   },
+   {
+    "coin": "HYPE",
+    "block": {
+     "status": "unavailable",
+     "readAt": null,
+     "source": [],
+     "reasons": [
+      "PERPS_STOP_BOOK_OFF"
+     ],
+     "data": null
+    }
+   }
+  ]
+ }
+}
