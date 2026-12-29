@@ -8,6 +8,7 @@ import { Legend } from "@/components/socle/Legend";
 import { Panel } from "@/components/socle/Panel";
 import { WarnIcon } from "@/components/socle/panel-icons";
 import { PanelSegment } from "@/components/socle/PanelSegment";
+import { ChartFill } from "@/components/socle/PanelView";
 import { TipFigure } from "@/components/socle/RowTip";
 import { formatCount, formatMultiple, formatShare, formatUsdFigure } from "@/lib/formatters/numberFormatting";
 import { usePerpsMarketLiquidations, type MarketLiquidationsWindow, type PerpsMarketLiquidations } from "@/services/perps";
@@ -103,23 +104,27 @@ export function LiquidationsPanel({ market }: { market: string }) {
       {...withFeedState(state, empty, answer?.lastEventAt)}
     >
       {facts && (
-        <StackedBars
-          label={`Liquidations of ${marketText(market)} by ${step} over ${words}, longs and shorts stacked`}
-          buckets={facts.bars.map((bar) => ({ t: bar.t, below: bar.longUsd, above: bar.shortUsd, partial: !bar.complete }))}
-          axisLabel={axisMarks(window)}
-          height={176}
-          tip={(bucket) => {
-            const bar = facts.bars.find((candidate) => candidate.t === bucket.t);
-            return (
-              <>
-                <span className="block text-text-secondary">{bucketSpan(bucket.t, facts.stepMs)}</span>
-                <TipFigure label="Longs" value={`${formatUsdFigure(bucket.below)} · ${formatCount(bar?.longCount ?? null)}`} tone="down" />
-                <br />
-                <TipFigure label="Shorts" value={`${formatUsdFigure(bucket.above)} · ${formatCount(bar?.shortCount ?? null)}`} tone="up" />
-              </>
-            );
-          }}
-        />
+        <ChartFill height={176}>
+          {(height) => (
+            <StackedBars
+              label={`Liquidations of ${marketText(market)} by ${step} over ${words}, longs and shorts stacked`}
+              buckets={facts.bars.map((bar) => ({ t: bar.t, below: bar.longUsd, above: bar.shortUsd, partial: !bar.complete }))}
+              axisLabel={axisMarks(window)}
+              height={height}
+              tip={(bucket) => {
+                const bar = facts.bars.find((candidate) => candidate.t === bucket.t);
+                return (
+                  <>
+                    <span className="block text-text-secondary">{bucketSpan(bucket.t, facts.stepMs)}</span>
+                    <TipFigure label="Longs" value={`${formatUsdFigure(bucket.below)} · ${formatCount(bar?.longCount ?? null)}`} tone="down" />
+                    <br />
+                    <TipFigure label="Shorts" value={`${formatUsdFigure(bucket.above)} · ${formatCount(bar?.shortCount ?? null)}`} tone="up" />
+                  </>
+                );
+              }}
+            />
+          )}
+        </ChartFill>
       )}
     </Panel>
   );

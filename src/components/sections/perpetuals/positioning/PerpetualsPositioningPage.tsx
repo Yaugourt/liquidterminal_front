@@ -4,7 +4,9 @@ import { useCallback, useState } from "react";
 import { Faq } from "@/components/socle/Faq";
 import { useReportReadTime } from "@/components/socle/page-chrome";
 import { PERPETUALS_PHOTO } from "@/components/socle/photos/perpetuals";
-import { PanelRow, PanelStack } from "@/components/socle/PanelRow";
+import { PanelBoard, type BoardRow } from "@/components/socle/PanelBoard";
+import { PanelStack } from "@/components/socle/PanelRow";
+import type { PanelView } from "@/components/socle/panel-view";
 import { PhoneFold } from "../shared/checkup/PhoneFold";
 import { SectionHeader } from "@/components/socle/SectionHeader";
 import { ReportOnly, ScreenOnly, ViewModeProvider } from "@/components/socle/ViewMode";
@@ -17,12 +19,14 @@ import { useTopOnViewSwitch } from "../shared/useTopOnViewSwitch";
 import { POSITIONING_FAQ } from "./faq";
 import { PositioningHistoryProvider } from "./history/PositioningHistoryProvider";
 import { DEFAULT_HOURS, newestRead } from "./model";
+import { BookPanel } from "./panels/BookPanel";
 import { CohortPanel } from "./panels/CohortPanel";
 import { Hip3Panel } from "./panels/Hip3Panel";
 import { HistoryPanel } from "./panels/HistoryPanel";
 import { DEFAULT_SELECTION, LeaderboardPanel, type RankingSelection } from "./panels/LeaderboardPanel";
 import { LeanPanel } from "./panels/LeanPanel";
 import { MarketsPanel } from "./panels/MarketsPanel";
+import { MemberLeanPanel } from "./panels/MemberLeanPanel";
 import { RibbonPanel } from "./panels/RibbonPanel";
 import { PositioningReport } from "./report/PositioningReport";
 import { useRankingRead, type PositioningRead } from "./usePositioningPanel";
@@ -58,43 +62,30 @@ function PositioningBody() {
   const section = PERPETUALS ? rebuiltGroup(PERPETUALS) : undefined;
   if (!section) return null;
 
+  const rows: BoardRow[] = [
+    { variant: "full", panels: [{ key: "ribbon", kind: "figures", node: <RibbonPanel read={live} /> }] },
+    // Stretched: Net bias's chart takes the height the coins list gives the row.
+    {
+      variant: "main-side",
+      panels: [
+        { key: "history", kind: "chart", size: "wide", node: <PhoneFold title="Net bias" summary="Long share of the top traders, hourly"><HistoryPanel read={history} hours={hours} onHours={setHours} /></PhoneFold> },
+        { key: "lean", kind: "table", size: "medium", node: <PhoneFold title="Net positions" summary="Coins the cohort is most net long and short"><LeanPanel read={live} /></PhoneFold> },
+      ],
+    },
+    { variant: "full", panels: [{ key: "book", kind: "chart", size: "wide", node: <PhoneFold title="Size of the book" summary="What the top traders hold long and short, hourly"><BookPanel read={history} hours={hours} /></PhoneFold> }] },
+    { variant: "full", panels: [{ key: "markets", kind: "table", node: <PhoneFold title="Long and short" summary="Long and short by coin, cohort only"><MarketsPanel read={live} /></PhoneFold> }] },
+    { variant: "full", panels: [{ key: "cohort", kind: "table", node: <PhoneFold title="Top traders" summary="The wallets of the cohort"><CohortPanel read={live} /></PhoneFold> }] },
+    { variant: "full", panels: [{ key: "member-lean", kind: "chart", size: "wide", node: <PhoneFold title="Lean of each top trader" summary="The long share of each wallet of the cohort"><MemberLeanPanel read={live} /></PhoneFold> }] },
+    { variant: "full", panels: [{ key: "leaderboard", kind: "table", node: <PhoneFold title="Leaderboard" summary="The first 100 traders, all traders ranked"><LeaderboardPanel read={leaderboard} selection={selection} onSelect={select} /></PhoneFold> }] },
+    { variant: "full", panels: [{ key: "hip3", kind: "table", node: <PhoneFold title="HIP-3 leaderboard" summary="The first 50 traders by volume on HIP-3"><Hip3Panel read={hip3} /></PhoneFold> }] },
+  ];
+
   return (
     <PositioningHistoryProvider>
       <SectionHeader section={section} title="Perpetuals" photo={PERPETUALS_PHOTO} activeHref="/perpetuals/positioning" />
       <ScreenOnly>
         <PanelStack>
-          <PanelRow variant="full">
-            <RibbonPanel read={live} />
-          </PanelRow>
-          {/* Stretched: Net bias's chart takes the height the coins list gives the row. */}
-          <PanelRow variant="main-side">
-            <PhoneFold title="Net bias" summary="Long share of the top traders, hourly">
-              <HistoryPanel read={history} hours={hours} onHours={setHours} />
-            </PhoneFold>
-            <PhoneFold title="Net positions" summary="Coins the cohort is most net long and short">
-              <LeanPanel read={live} />
-            </PhoneFold>
-          </PanelRow>
-          <PanelRow variant="full">
-            <PhoneFold title="Long and short" summary="Long and short by coin, cohort only">
-              <MarketsPanel read={live} />
-            </PhoneFold>
-          </PanelRow>
-          <PanelRow variant="full">
-            <PhoneFold title="Top traders" summary="The wallets of the cohort">
-              <CohortPanel read={live} />
-            </PhoneFold>
-          </PanelRow>
-          <PanelRow variant="full">
-            <PhoneFold title="Leaderboard" summary="The first 100 traders, all traders ranked">
-              <LeaderboardPanel read={leaderboard} selection={selection} onSelect={select} />
-            </PhoneFold>
-          </PanelRow>
-          <PanelRow variant="full">
-            <PhoneFold title="HIP-3 leaderboard" summary="The first 50 traders by volume on HIP-3">
-              <Hip3Panel read={hip3} />
-            </PhoneFold>
-          </PanelRow>
+          <PanelBoard rows={rows} />
           <Faq items={POSITIONING_FAQ} />
         </PanelStack>
       </ScreenOnly>
@@ -112,9 +103,9 @@ function PositioningBody() {
 }
 
 /** The page of `/perpetuals/positioning`: the Positioning tab, in a view mode the server read from the address. */
-export function PerpetualsPositioningPage({ initialView }: { initialView: ViewMode }) {
+export function PerpetualsPositioningPage({ initialView, initialShow }: { initialView: ViewMode; initialShow: PanelView }) {
   return (
-    <ViewModeProvider initial={initialView}>
+    <ViewModeProvider initial={initialView} show={initialShow}>
       <PositioningBody />
     </ViewModeProvider>
   );

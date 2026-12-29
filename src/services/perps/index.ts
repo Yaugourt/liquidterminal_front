@@ -17,7 +17,7 @@ export { PERPS_FUNDING_POLL_MS, usePerpsFunding } from "./hooks/usePerpsFunding"
 export { PERPS_FUNDING_HEAT_POLL_MS, usePerpsFundingHeat } from "./hooks/usePerpsFundingHeat";
 export { usePerpsFundingHistory } from "./hooks/usePerpsFundingHistory";
 export { PERPS_OI_POLL_MS, usePerpsOi } from "./hooks/usePerpsOi";
-export { PERPS_OI_HISTORY_POLL_MS, usePerpsOiMarketHistory, usePerpsOiScopeHistory } from "./hooks/usePerpsOiHistory";
+export { PERPS_OI_HISTORY_POLL_MS, usePerpsOiMarketHistory, usePerpsOiScopeHistory, usePerpsOiScopeHistoryOnce } from "./hooks/usePerpsOiHistory";
 export { PERPS_POSITIONING_POLL_MS, usePerpsPositioning } from "./hooks/usePerpsPositioning";
 export { usePerpsPositioningCoin } from "./hooks/usePerpsPositioningCoin";
 export { PERPS_POSITIONING_RANKING_POLL_MS, PERPS_POSITIONING_RANKING_RETRY_MS, usePerpsPositioningHip3Leaderboard, usePerpsPositioningLeaderboard } from "./hooks/usePerpsPositioningLeaderboard";
