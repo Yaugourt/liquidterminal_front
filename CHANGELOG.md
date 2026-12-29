@@ -10,6 +10,8 @@ How to use it: every pull request whose change is visible to a user adds one lin
 
 ### Added
 
+- HIP-4, every page: "All", "Charts" and "Tables" under the title show every panel, the charts only or the tables only. The page fills the space each time, and what you sorted or searched stays.
+- HIP-4, new charts. Overview and Deployers: the markets listed against those that traded. Activity: USDC bought per fill, fees per $10,000 bought, fills against contracts by size, and how much sits in the busiest markets. Markets: the odds of every price ladder side by side, the contracts traded at each strike, and the collateral by closing day. A deployer: its closing calendar, its busiest markets, and contracts per USDC locked. A market: contracts per trade, hour by hour. Settled: the share that ended on Yes.
 - Perpetuals Overview: "All", "Charts" and "Tables" under the title show every panel, the charts only or the tables only. The page fills the space each time, and the choice is kept in the link and from tab to tab.
 - HLP: "HLP on liquidation days" sets HLP's result of each day against what was liquidated that day, and "HLP followers and value" shows whether many depositors leave or a few large ones. The first says how far back the stored liquidations go; the second says "Not collected yet" until the service collects the follower counts.
 - Portfolio margin: "HYPE funding against the USDC loan" shows day by day whether the funding of a HYPE short pays the USDC loan, fees not counted. It says "Not collected yet" until the service collects its data.
