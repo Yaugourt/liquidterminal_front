@@ -52,6 +52,8 @@ export function SidesPanel({ read }: { read: SpotMarketsRead }) {
   const rules = data?.rules ?? null;
   const facts = useMemo(() => (data ? bookSides(data) : null), [data]);
   const rows = facts ? (shown === "all" ? facts.rows : facts.rows.slice(0, ROWS)) : [];
+  // A block read in part is not "ok", so "nothing read" is said here too, whatever the block's own state.
+  const nothing = facts !== null && facts.rows.length === 0;
   const byCoin = new Map(rows.map((row) => [row.coin, row]));
   const summary = data?.summary ?? null;
   const span = summary && summary.readFrom !== null && summary.readTo !== null ? readSpanText(summary.readFrom, summary.readTo) : null;
@@ -77,7 +79,8 @@ export function SidesPanel({ read }: { read: SpotMarketsRead }) {
       controlWraps
       capture={{ filename: "spot-buy-and-sell-cost", claim }}
       figures={
-        facts && (
+        facts &&
+        !nothing && (
           <Figures>
             <Figure label="Dearer to buy" value={formatCount(facts.dearerBuy)} sub={`of ${formatCount(facts.both)} with both sides`} />
             <Figure label="Dearer to sell" size="sm" value={formatCount(facts.dearerSell)} sub={facts.same > 0 ? `${formatCount(facts.same)} ${facts.same === 1 ? "costs" : "cost"} the same` : "of them"} />
@@ -87,6 +90,7 @@ export function SidesPanel({ read }: { read: SpotMarketsRead }) {
       }
       legend={
         facts &&
+        !nothing &&
         rules && (
           <Legend className="!whitespace-normal">
             <Swatch className={TONES.left} label="Cost to sell" />
@@ -104,8 +108,9 @@ export function SidesPanel({ read }: { read: SpotMarketsRead }) {
       reserveHeight={HEAD + ROWS * ROW}
       emptyLabel="No book read"
       {...state}
+      status={nothing ? "empty" : state.status}
     >
-      {rules && (
+      {rules && !nothing && (
         <FillHeight min={height} image={height}>
           {(room) => (
             <FlowBars
@@ -116,7 +121,12 @@ export function SidesPanel({ read }: { read: SpotMarketsRead }) {
               height={room}
               name={(flow) => {
                 const row = byCoin.get(flow.id);
-                return row ? pairText(row) : null;
+                if (!row) return null;
+                return (
+                  <span tabIndex={0} aria-label={`${pairText(row)}: ${sideText(row.sellBp)} to sell, ${sideText(row.buyBp)} to buy`} className="focus-ring rounded-sm">
+                    {pairText(row)}
+                  </span>
+                );
               }}
               end={(flow) => {
                 const row = byCoin.get(flow.id);

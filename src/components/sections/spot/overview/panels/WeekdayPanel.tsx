@@ -79,7 +79,7 @@ export function WeekdayPanel({ read }: { read: SpotRead }) {
   const enough = facts !== null && facts.days >= WEEKDAY_MIN_DAYS;
   const claim =
     facts && enough && facts.weekend !== null && facts.week !== null
-      ? `Over ${formatCount(facts.days)} complete days, the median weekend day traded ${formatUsdFigure(facts.weekend)} on spot and the median day from Monday to Friday ${formatUsdFigure(facts.week)}.`
+      ? `Over ${formatCount(facts.days)} complete days${complete ? "" : `, on the ${formatCount(data?.pairsRead ?? 0)} of ${formatCount(data?.pairsTotal ?? 0)} pairs read`}, the median weekend day traded ${formatUsdFigure(facts.weekend)} on spot and the median day from Monday to Friday ${formatUsdFigure(facts.week)}.`
       : undefined;
 
   return (

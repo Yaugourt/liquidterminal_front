@@ -74,7 +74,7 @@ export const RunOffPanel = memo(function RunOffPanel({ read }: { read: SpotFlowR
   const last = enough ? facts.blocks[facts.blocks.length - 1] : undefined;
   const claim =
     facts && last
-      ? `Running spot TWAP orders had ${volumeText(facts.buy)} left to buy and ${volumeText(facts.sell)} left to sell, the last ending ${formatUtcDay(last.t)} (estimate).`
+      ? `${complete ? "Running" : "The largest running"} spot TWAP orders had ${complete ? "" : "at least "}${volumeText(facts.buy)} left to buy and ${complete ? "" : "at least "}${volumeText(facts.sell)} left to sell, the last ending ${formatUtcDay(last.t)} (estimate).`
       : undefined;
 
   return (

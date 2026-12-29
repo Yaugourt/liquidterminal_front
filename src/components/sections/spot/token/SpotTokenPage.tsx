@@ -16,6 +16,7 @@ import { ReportOnly, ScreenOnly, ViewModeProvider } from "@/components/socle/Vie
 import type { ViewMode } from "@/components/socle/view-mode";
 import { formatCount } from "@/lib/formatters/numberFormatting";
 import { HL_SECTIONS, rebuiltGroup } from "@/lib/sidebar-config";
+import { cn } from "@/lib/utils";
 import { SPOT_TOKEN_CODE, useSpotCandles, useSpotHolders, useSpotToken, type Block, type SpotCandleInterval, type SpotTokenPage as Page } from "@/services/spot";
 import { MissingLine } from "../../hip4/shared/MissingLine";
 import { PhoneFold, useIsPhone } from "../../perpetuals/shared/checkup/PhoneFold";
@@ -59,6 +60,9 @@ function Columns({ left, right }: { left: ReactNode; right: ReactNode }) {
   );
 }
 
+/** `PhoneFold` hides the head of the panel right under it; a panel in a box of ours takes the same treatment. */
+const IN_FOLD = "[&>section]:bg-transparent [&>section>header>h2]:sr-only [&>section>header]:justify-end [&>section>header]:pt-0";
+
 /** The panels of a token the page has read. */
 function TokenPanels({ read, index, choice }: { read: ReadState<Page>; index: number; choice: string | null }) {
   const phone = useIsPhone();
@@ -97,16 +101,16 @@ function TokenPanels({ read, index, choice }: { read: ReadState<Page>; index: nu
   const cell = (key: string, kind: PanelKind, node: ReactNode, size: BoardPanel["size"] = "wide"): BoardPanel => ({ key, kind, size, node });
   /** A row of one panel. */
   const alone = (panel: BoardPanel): BoardRow => ({ panels: [panel] });
-  /** A chart of the hours: watched for the poll, stretched to its row, folded on a phone. */
+  /** A chart of the hours: stretched to its row, folded on a phone, watched for the poll inside its fold (a closed one asks for nothing). */
   const hourChart = (key: string, ref: (node: HTMLDivElement | null) => void, title: string, summary: string, panel: ReactNode) =>
     cell(
       key,
       "chart",
-      <div ref={ref} className="grid min-w-0 grid-cols-1">
-        <PhoneFold title={title} summary={summary}>
+      <PhoneFold title={title} summary={summary}>
+        <div ref={ref} className={cn("grid min-w-0 grid-cols-1", phone && IN_FOLD)}>
           {panel}
-        </PhoneFold>
-      </div>,
+        </div>
+      </PhoneFold>,
       "medium"
     );
 
