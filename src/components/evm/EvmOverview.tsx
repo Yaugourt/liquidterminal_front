@@ -84,7 +84,7 @@ function EvmActivityChart() {
           <ChartSkeleton minHeight="min-h-[220px]" />
         ) : data.length === 0 ? (
           <div className="h-full flex items-center justify-center text-text-tertiary text-sm">
-            No activity data.
+            {error ? "Daily activity unavailable right now" : "No activity data."}
           </div>
         ) : (
           <AuroraAreaChart

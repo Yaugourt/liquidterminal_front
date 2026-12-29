@@ -71,11 +71,7 @@ export function EcoSource({ what, every = "minute" }: { what: string; every?: st
       <Info size={12} className="mt-px shrink-0" />
       <span>
         {what} computed by Liquid Terminal from the Elysium chain, data powered by HypeDexer. Refreshed every {every}.
-        Project directory adapted from{" "}
-        <a href="https://elysiumeco.xyz" target="_blank" rel="noopener" className="text-text-secondary hover:text-brand">
-          Elysium Ecosystem
-        </a>{" "}
-        (
+        Project directory adapted from Elysium Ecosystem (
         <a href="https://x.com/ElysiumEco" target="_blank" rel="noopener" className="text-text-secondary hover:text-brand">
           @ElysiumEco
         </a>

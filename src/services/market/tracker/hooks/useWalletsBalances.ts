@@ -1,81 +1,26 @@
-/**
- * Hook pour récupérer les balances de tous les wallets suivis
- */
-
-import { useDataFetching } from '@/hooks/useDataFetching';
-import { 
-  fetchHyperliquidBalances, 
-  fetchHyperliquidPerpPositions 
-} from '../hyperliquid.service';
-import { HyperliquidBalance, HyperliquidPerpResponse } from '../types';
+import { useDataFetching } from "@/hooks/useDataFetching";
 import { mapTokenBalances } from "@/lib/tokenNameMapper";
+import { readWalletAccount } from "../walletAccount";
+import type { HyperliquidBalance, WalletPerpAccount } from "../types";
 
 interface WalletBalancesData {
   spotBalances: HyperliquidBalance[];
-  perpPositions: HyperliquidPerpResponse | null;
+  perpPositions: WalletPerpAccount | null;
 }
 
-/**
- * Hook pour récupérer les balances de tous les wallets suivis
- * @param address Adresse du wallet pour lequel récupérer les balances
- * @returns Les balances de tous les wallets, l'état de chargement, les erreurs et une fonction de rafraîchissement
- */
+/** Tokens and perps (every DEX) of one wallet; nothing is read without an address. */
 export const useWalletsBalances = (address?: string) => {
-  const { 
-    data,
-    isLoading,
-    error,
-    refetch
-  } = useDataFetching<WalletBalancesData>({
+  const { data, isLoading, error, refetch } = useDataFetching<WalletBalancesData>({
     fetchFn: async () => {
-      // Utiliser l'adresse fournie
-      if (!address || address.trim() === '') {
-        // Warning: No address provided for wallet balances
-        return {
-          spotBalances: [],
-          perpPositions: null
-        };
-      }
-
-
-
-      try {
-        // Fetch both balances in parallel
-        const [spotResponse, perpResponse] = await Promise.all([
-          // Fetch spot balances
-          fetchHyperliquidBalances({
-            type: 'spotClearinghouseState',
-            user: address
-          }).then(response => {
-    
-            return response;
-          }),
-
-          // Fetch perpetual positions
-          fetchHyperliquidPerpPositions({
-            type: 'clearinghouse',
-            user: address
-          }).then(response => {
-    
-            return response;
-          })
-        ]);
-
-        return {
-          spotBalances: spotResponse ? mapTokenBalances(spotResponse) : spotResponse,
-          perpPositions: perpResponse
-        };
-      } catch (err: unknown) {
-        // Silent error handling
-        const errorMessage = err instanceof Error ? err.message : 'Failed to fetch balances';
-        throw new Error(errorMessage);
-      }
+      if (!address?.trim()) return { spotBalances: [], perpPositions: null };
+      const { spotBalances, perps } = await readWalletAccount(address);
+      return { spotBalances: mapTokenBalances(spotBalances), perpPositions: perps };
     },
-    // Every 15s: browser-direct to Hyperliquid (the visitor's own IP budget),
-    // two weight-2 reads per wallet.
+    // Every 15 s, browser-direct to Hyperliquid (the visitor's own IP budget):
+    // weight 4, plus 2 per HIP-3 DEX where the wallet has something.
     refreshInterval: 15000,
     maxRetries: 3,
-    dependencies: [address]
+    dependencies: [address],
   });
 
   return {
@@ -83,6 +28,6 @@ export const useWalletsBalances = (address?: string) => {
     perpPositions: data?.perpPositions || null,
     isLoading,
     error,
-    refresh: refetch
+    refresh: refetch,
   };
-}; 
+};

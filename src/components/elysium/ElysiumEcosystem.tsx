@@ -236,6 +236,9 @@ export const ElysiumEcosystem = memo(function ElysiumEcosystem() {
     { key: "growing", label: "Growing", value: v(`${growing}/${tracked}`), sub: "projects with more users than the week before" },
   ];
 
+  /** While the directory is not read, an empty list says nothing about the projects. */
+  const unread = data ? undefined : error ? "Unavailable right now." : "Loading…";
+
   const tabs = [
     { value: "All", label: `All ${projects.length || ""}`.trim() },
     ...categories.map(([c, n]) => ({ value: c, label: `${c} ${n}` })),
@@ -254,6 +257,7 @@ export const ElysiumEcosystem = memo(function ElysiumEcosystem() {
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 items-start">
         <TopList
           title="Most used"
+          empty={unread}
           meta="users 7d"
           rows={top(projects, "wallets7d")}
           value={(p) => compactCount(p.wallets7d ?? 0)}
@@ -264,7 +268,7 @@ export const ElysiumEcosystem = memo(function ElysiumEcosystem() {
           rows={movers(projects, moveWindow, 1)}
           value={(p) => moverValue(p, moveWindow)}
           sub={(p) => moverSub(p, moveWindow)}
-          empty={`No project with ${MIN_USERS}+ users is growing.`}
+          empty={unread ?? `No project with ${MIN_USERS}+ users is growing.`}
         />
         <TopList
           title="Losing"
@@ -272,9 +276,10 @@ export const ElysiumEcosystem = memo(function ElysiumEcosystem() {
           rows={movers(projects, moveWindow, -1)}
           value={(p) => moverValue(p, moveWindow)}
           sub={(p) => moverSub(p, moveWindow)}
-          empty={`No project with ${MIN_USERS}+ users is declining.`}
+          empty={unread ?? `No project with ${MIN_USERS}+ users is declining.`}
         />
         <TopList
+          empty={unread}
           title="Launchpad volume"
           meta="7 days"
           rows={top(projects, "volume7d")}

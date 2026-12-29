@@ -349,7 +349,7 @@ export function ElysiumTrust() {
             tag="every call the chain owner made, newest first"
           />
           {!t ? (
-            <Empty>Loading…</Empty>
+            <Empty>{error ? "Parameter changes are unavailable right now." : "Loading…"}</Empty>
           ) : t.changes.length === 0 ? (
             <Empty>No change since genesis.</Empty>
           ) : (

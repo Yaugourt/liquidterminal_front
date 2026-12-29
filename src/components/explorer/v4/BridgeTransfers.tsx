@@ -89,7 +89,7 @@ export const BridgeTransfers = memo(function BridgeTransfers() {
         </div>
       ) : rows.length === 0 ? (
         <div className="px-3.5 py-6 text-center text-[11px] text-text-tertiary">
-          No recent bridge transfers
+          {error ? "Bridge transfers unavailable right now" : "No recent bridge transfers"}
         </div>
       ) : (
         <ModuleTable

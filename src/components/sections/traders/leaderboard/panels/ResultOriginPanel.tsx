@@ -7,7 +7,7 @@ import { Panel } from "@/components/socle/Panel";
 import type { PanelStatus } from "@/components/socle/panel-state";
 import { TipFigure, TipLine, TipTitle } from "@/components/socle/RowTip";
 import { truncateAddress } from "@/lib/formatters/numberFormatting";
-import { useAccountPortfolios, type FileWindow, type LeaderboardRow, type ResultOrigin } from "@/services/traders";
+import { useAccountPortfolios, type FileWindow, type LeaderboardRow, type LeaderboardSource, type ResultOrigin } from "@/services/traders";
 import { AddressCell } from "../../shared/AddressCell";
 import { signedUsdText, usdText, WINDOW_SHORT } from "../../shared/labels";
 
@@ -65,8 +65,12 @@ function OriginBars({ origin, max }: { origin: ResultOrigin; max: number }) {
  * Did the first accounts of the table earn it on perpetuals, or on what they hold: the ranking gives one result for the
  * whole account, Hyperliquid's `portfolio` splits it. Read once by the browser when the panel is on screen; a change
  * of window reads nothing, the four windows are in the same answer.
+ *
+ * `portfolio` covers the address alone, while the ranking file adds the sub-accounts of a main account to its row: the
+ * first of a day can be +$4.6M in the table and -$1.0M here. Reading every sub-account (up to 80 seen, weight 20 each)
+ * is out of a visitor's reach, so both results stand side by side and the legend says what each counts.
  */
-export function ResultOriginPanel({ accounts, window, phone }: { accounts: readonly LeaderboardRow[]; window: FileWindow; phone: boolean }) {
+export function ResultOriginPanel({ accounts, source, window, phone }: { accounts: readonly LeaderboardRow[]; source: LeaderboardSource; window: FileWindow; phone: boolean }) {
   const asked = accounts.slice(0, ORIGIN_ACCOUNTS);
   const hook = useAccountPortfolios(asked.map((row) => row.address));
   const byAddress = new Map((hook.data ?? []).map((read) => [read.address, read]));
@@ -85,14 +89,32 @@ export function ResultOriginPanel({ accounts, window, phone }: { accounts: reado
   const columns: DataTableColumn<OriginRow>[] = [
     { id: "address", header: "Address", width: phone ? "104px" : "minmax(120px,1fr)", cell: ({ account }) => <AddressCell address={account.address} name={account.name} vault={phone ? null : account.vault} showName={!phone} /> },
     ...(phone ? [] : [{ id: "path", header: `Path, ${short}`, width: `${PATH_WIDTH}px`, cell: ({ origin }: OriginRow) => <ResultPath path={origin.path} /> }]),
-    { id: "bars", header: "Loss, gain", width: "minmax(80px,2fr)", cell: ({ origin }) => <OriginBars origin={origin} max={max} /> },
+    { id: "bars", header: "Loss, gain", width: phone ? "minmax(56px,2fr)" : "minmax(80px,2fr)", cell: ({ origin }) => <OriginBars origin={origin} max={max} /> },
     ...(phone
       ? []
       : [
           { id: "perps", header: "Perps", width: "80px", numeric: true, cell: ({ origin }: OriginRow) => partText(origin.perps) },
           { id: "outside", header: "Outside perps", width: "96px", numeric: true, cell: ({ origin }: OriginRow) => partText(origin.outside) },
         ]),
-    { id: "total", header: "Result", width: "76px", numeric: true, cell: ({ origin }) => <span className={tone(origin.total)}>{partText(origin.total)}</span> },
+    ...(phone
+      ? [
+          {
+            id: "total",
+            header: "Alone, in table",
+            width: "100px",
+            numeric: true,
+            cell: ({ account, origin }: OriginRow) => (
+              <span className="flex flex-col items-end text-[12px] leading-4">
+                <span className={tone(origin.total)}>{partText(origin.total)}</span>
+                <span className="text-text-secondary">{partText(account.result)}</span>
+              </span>
+            ),
+          },
+        ]
+      : [
+          { id: "total", header: "Address alone", width: "96px", numeric: true, cell: ({ origin }: OriginRow) => <span className={tone(origin.total)}>{partText(origin.total)}</span> },
+          { id: "table", header: "In the table", width: "88px", numeric: true, cell: ({ account }: OriginRow) => <span className={tone(account.result)}>{partText(account.result)}</span> },
+        ]),
   ];
 
   return (
@@ -104,7 +126,7 @@ export function ResultOriginPanel({ accounts, window, phone }: { accounts: reado
       figures={
         rows.length > 0 && (
           <Figures>
-            <Figure label="Mostly outside perps" value={`${outside} of ${rows.length}`} sub="accounts" />
+            <Figure label="Mostly outside perps" value={`${outside} of ${rows.length}`} sub="addresses, alone" />
           </Figures>
         )
       }
@@ -112,10 +134,11 @@ export function ResultOriginPanel({ accounts, window, phone }: { accounts: reado
         <Legend
           items={[
             { label: "Perps", tone: "native" },
-            { label: "Outside perps: result of the account less its perps", tone: "hip3" },
+            { label: "Outside perps: result of the address less its perps", tone: "hip3" },
             { label: "One scale for the bars" },
             ...(phone ? [] : [{ label: "Path: running result, each on its own scale" }]),
-            { label: "Read later than the table: results can differ" },
+            { label: source === "listed" ? "In the table: with the sub-accounts, not split here" : "In the table: realized result minus fees" },
+            { label: "Read later than the table" },
           ]}
         />
       }

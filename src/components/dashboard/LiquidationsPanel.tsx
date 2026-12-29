@@ -246,7 +246,7 @@ function CumulativeChart({ buckets }: { buckets: CumulativeBucket[] }) {
 export const LiquidationsPanel = memo(function LiquidationsPanel() {
   // 24h aggregated stats (totals, long/short split, top coin) and the 30 min
   // buckets the cumulative chart is built from.
-  const { stats, buckets, isLoading: dataLoading } = useLiquidationsData("24h");
+  const { stats, buckets, isRead, isLoading: dataLoading } = useLiquidationsData("24h");
 
   // The day's largest liquidations, for the standouts footer.
   const {
@@ -320,7 +320,7 @@ export const LiquidationsPanel = memo(function LiquidationsPanel() {
         actions={
           <span className="flex items-center gap-1.5 text-[10px] text-text-tertiary mono">
             Top ·
-            {stats.topCoin ? (
+            {isRead && stats.topCoin ? (
               <>
                 <TokenAvatar assetName={stats.topCoin} size="sm" />
                 <span className="text-text-secondary font-semibold">
@@ -342,8 +342,8 @@ export const LiquidationsPanel = memo(function LiquidationsPanel() {
         cells={[
           {
             label: "Liquidated",
-            value: compactUsd(stats.totalVolume),
-            sub: (
+            value: compactUsd(isRead ? stats.totalVolume : null),
+            sub: isRead && (
               <>
                 {stats.liquidationsCount.toLocaleString()} events · avg{" "}
                 {compactUsd(stats.avgSize)}
@@ -352,15 +352,15 @@ export const LiquidationsPanel = memo(function LiquidationsPanel() {
           },
           {
             label: "Long ↗",
-            value: compactUsd(longTotal),
-            tone: "success",
-            sub: `${Math.round(longPct)}% · ${stats.longCount.toLocaleString()} events`,
+            value: compactUsd(isRead ? longTotal : null),
+            tone: isRead ? "success" : undefined,
+            sub: isRead && `${Math.round(longPct)}% · ${stats.longCount.toLocaleString()} events`,
           },
           {
             label: "Short ↘",
-            value: compactUsd(shortTotal),
-            tone: "danger",
-            sub: `${Math.round(shortPct)}% · ${stats.shortCount.toLocaleString()} events`,
+            value: compactUsd(isRead ? shortTotal : null),
+            tone: isRead ? "danger" : undefined,
+            sub: isRead && `${Math.round(shortPct)}% · ${stats.shortCount.toLocaleString()} events`,
           },
         ]}
       />
@@ -385,7 +385,7 @@ export const LiquidationsPanel = memo(function LiquidationsPanel() {
 
         {!hasChart ? (
           <div className="flex-1 grid place-items-center py-5 text-[11px] text-text-tertiary">
-            {dataLoading ? "Loading…" : "No liquidations in the last 24h"}
+            {isRead ? "No liquidations in the last 24h" : dataLoading ? "Loading…" : "Liquidations unavailable right now"}
           </div>
         ) : (
           <>

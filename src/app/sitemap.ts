@@ -6,6 +6,7 @@ import { serverFetch } from '@/lib/backendCaller'
 import { API_URLS } from '@/services/api/constants'
 import { hip4ChapterPath, HIP4_SLUGS } from '@/lib/hip4-chapters'
 import { publicRebuiltPages } from '@/lib/sidebar-config'
+import { currentHref, hasMoved } from '@/lib/moved-pages'
 
 export const revalidate = 3600
 
@@ -200,6 +201,30 @@ async function collectPaginated<T>(
   return items
 }
 
+interface DirectoryBody {
+  data?: { list?: { data?: { rows?: Array<{ slug?: string }>; pages?: number } | null } }
+}
+
+/** The page of every project: by its slug once the Projects section is public, by its number until then. */
+async function projectPaths(api: string, health: Health): Promise<string[]> {
+  if (!hasMoved('/ecosystem/project')) {
+    const projects = await collectPaginated<{ id?: number }>(
+      (page) => `${api}/project?limit=${ENTITY_LIMIT}&page=${page}&sort=title&order=asc`,
+      PROJECT_MAX_PAGES,
+      health
+    )
+    return projects.filter((project) => typeof project.id === 'number').map((project) => `/ecosystem/project/${project.id}`)
+  }
+  const paths: string[] = []
+  for (let page = 1; page <= PROJECT_MAX_PAGES; page++) {
+    const body = await fetchJson<DirectoryBody>(`${api}/projects/directory?limit=${ENTITY_LIMIT}&page=${page}`, health)
+    const list = body?.data?.list?.data
+    paths.push(...(list?.rows ?? []).filter((row) => row.slug).map((row) => `/projects/${row.slug}`))
+    if (!list?.pages || page >= list.pages) break
+  }
+  return paths
+}
+
 /**
  * Entity URLs (spot tokens, perp markets, HIP-3 dexs, vaults, projects).
  * These pages exist and carry per-entity metadata; the sitemap has to
@@ -225,11 +250,7 @@ async function entityRoutes(baseUrl: string, health: Health): Promise<MetadataRo
       3,
       health
     ),
-    collectPaginated<{ id?: number }>(
-      (page) => `${api}/project?limit=${ENTITY_LIMIT}&page=${page}&sort=title&order=asc`,
-      PROJECT_MAX_PAGES,
-      health
-    ),
+    projectPaths(api, health),
     // HIP-3 dex list comes straight from the public Hyperliquid API (tiny list).
     fetchJson<Array<{ name?: string } | null>>(`${API_URLS.HYPERLIQUID_API}/info`, health, {
       method: 'POST',
@@ -266,18 +287,13 @@ async function entityRoutes(baseUrl: string, health: Health): Promise<MetadataRo
     const address = vault.summary?.vaultAddress
     if (!address || vault.summary?.isClosed) continue
     routes.push({
-      url: `${baseUrl}/explorer/vaults/${address}`,
+      url: `${baseUrl}${currentHref(`/explorer/vaults/${address}`)}`,
       changeFrequency: 'daily',
       priority: 0.5,
     })
   }
-  for (const project of projects) {
-    if (typeof project.id !== 'number') continue
-    routes.push({
-      url: `${baseUrl}/ecosystem/project/${project.id}`,
-      changeFrequency: 'weekly',
-      priority: 0.5,
-    })
+  for (const path of projects) {
+    routes.push({ url: `${baseUrl}${path}`, changeFrequency: 'weekly', priority: 0.5 })
   }
   return routes
 }
@@ -300,6 +316,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const all = [...staticRoutes, ...wikiRoutes, ...entities]
   const seen = new Set<string>()
   const routes = all.filter((route) => {
+    // The page of today of a section that is public redirects: a redirecting URL has no place in a sitemap
+    if (hasMoved(route.url.slice(baseUrl.length))) return false
     if (seen.has(route.url)) return false
     seen.add(route.url)
     return true

@@ -3,7 +3,7 @@
 import { memo, useId, useMemo } from "react";
 import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Card } from "@/components/ui/card";
-import { CardHead, ChartError, ChartLoading, KpiRibbon, SourceBadge, sourceStatus, chartPalette , rechartsGridDefaults } from "@/components/common";
+import { CardHead, ChartError, ChartLoading, KpiRibbon, SourceBadge, sourceStatus, chartPalette , rechartsGridDefaults, rechartsUsdTick } from "@/components/common";
 import { compactUsd, formatPct } from "@/lib/formatters/numberFormatting";
 import { toQuarters, useFeeRevenueHistory, type RevenueQuarter } from "@/services/market/fundamentals";
 import { SeriesLegend } from "./SeriesLegend";
@@ -24,9 +24,6 @@ import { SeriesLegend } from "./SeriesLegend";
  * finished one, and that comparison is the most common way this chart gets
  * misread.
  */
-
-const formatUsdAxis = (value: number): string =>
-  value >= 1e9 ? compactUsd(value, { decimals: 1 }) : compactUsd(value, { decimals: 0, fallback: "$0" });
 
 const QuarterTooltip = ({
   active,
@@ -200,7 +197,7 @@ export const QuarterlyRevenueCard = memo(function QuarterlyRevenueCard() {
                 minTickGap={8}
               />
               <YAxis
-                tickFormatter={(v) => formatUsdAxis(Number(v))}
+                tickFormatter={(v) => rechartsUsdTick(Number(v))}
                 tick={{ fill: "rgba(255,255,255,0.45)", fontSize: 10 }}
                 axisLine={false}
                 tickLine={false}

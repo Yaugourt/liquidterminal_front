@@ -5,7 +5,7 @@ import { LegalFooter, LiquidMark } from "@/components/common";
 export default function LegalLayout({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen bg-base text-text-primary font-inter">
-      <header className="relative z-10 sticky top-0 bg-base/80 backdrop-blur-xl">
+      <header className="sticky top-0 z-20 bg-base/80 backdrop-blur-xl">
         <div className="max-w-3xl mx-auto px-6 py-4 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2 text-text-primary hover:text-brand transition-colors">
             <LiquidMark size={24} decorative />

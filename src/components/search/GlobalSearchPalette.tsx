@@ -16,6 +16,7 @@ import {
   Layers,
   Search,
   Shield,
+  Store,
   Vault,
   Wallet,
 } from "lucide-react";
@@ -47,6 +48,7 @@ const KIND_ICONS: Record<SearchResultKind, typeof Search> = {
   block: Blocks,
   "spot-token": CandlestickChart,
   "perp-market": Layers,
+  "hip3-dex": Store,
   validator: Shield,
   vault: Vault,
   project: Boxes,
@@ -181,7 +183,7 @@ export function GlobalSearchPalette() {
         <Command.Input
           value={query}
           onValueChange={setQuery}
-          placeholder="Search tokens, wallets, .hl / .hype names, validators, vaults, projects, wiki…"
+          placeholder="Search tokens, markets, wallets, .hl / .hype names, validators, vaults, projects, wiki…"
           className="h-12 w-full bg-transparent text-[13.5px] text-text-primary placeholder:text-text-tertiary focus:outline-none"
         />
         <kbd className="mono shrink-0 rounded-md border border-border-subtle bg-surface-2 px-1.5 py-0.5 text-[10.5px] text-text-tertiary">
@@ -281,13 +283,13 @@ export function GlobalSearchPalette() {
       </Command.List>
 
       <div className="flex items-center gap-4 border-t border-border-subtle px-4 py-2 text-[10.5px] text-text-tertiary">
-        <span className="flex items-center gap-1.5">
+        <span className="hidden items-center gap-1.5 sm:flex">
           <kbd className="mono rounded border border-border-subtle bg-surface-2 px-1 py-px">↑↓</kbd> navigate
         </span>
-        <span className="flex items-center gap-1.5">
+        <span className="hidden items-center gap-1.5 sm:flex">
           <kbd className="mono rounded border border-border-subtle bg-surface-2 px-1 py-px">↵</kbd> open
         </span>
-        <span className="ml-auto mono">tokens · wallets · validators · vaults · wiki</span>
+        <span className="ml-auto mono">tokens · markets · wallets · validators · vaults · wiki</span>
       </div>
           </Command>
         </Dialog.Content>

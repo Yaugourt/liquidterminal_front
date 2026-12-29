@@ -3,6 +3,7 @@
 import { ProjectsRecap } from "@/components/dashboard/ecosystem/ProjectsRecap";
 import { WikiRecap } from "@/components/dashboard/ecosystem/WikiRecap";
 import { SectionHead } from "@/components/dashboard/SectionHead";
+import { currentHref } from "@/lib/moved-pages";
 
 /**
  * Dashboard · Ecosystem — who is building here and what to read about it.
@@ -19,7 +20,7 @@ export default function DashboardEcosystem() {
           title="Projects"
           subtitle="Live fundamentals on Hyperliquid, via DefiLlama"
           linkLabel="All projects →"
-          linkHref="/ecosystem/project"
+          linkHref={currentHref("/ecosystem/project")}
         />
         <ProjectsRecap />
       </section>
