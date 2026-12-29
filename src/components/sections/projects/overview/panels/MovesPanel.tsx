@@ -10,7 +10,7 @@ import type { ProjectsMoves, ProjectsOverview } from "@/services/projects";
 import { changeText } from "../../../hip3/shared/labels";
 import { useIsPhone } from "../../../perpetuals/shared/checkup/PhoneFold";
 import { useBlockPanel } from "../../../perpetuals/shared/useBlockPanel";
-import { DotKey, DotRows, TickKey, type DotLane } from "../../../traders/shared/DotRows";
+import { DotKey, DotRows, TickKey, type DotLane } from "@/components/socle/charts/DotRows";
 import { dayText, INDEX_LABEL, projectsText, usdText } from "../../shared/labels";
 import { againstHype, BESIDE_HYPE, movesView } from "../model";
 import type { ProjectsRead } from "../read";

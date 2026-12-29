@@ -9,7 +9,7 @@ import type { BuilderCodesRates, BuilderCodesTrends } from "@/services/builder-c
 import { useIsPhone } from "../../../perpetuals/shared/checkup/PhoneFold";
 import { useBlockPanel } from "../../../perpetuals/shared/useBlockPanel";
 import { dateText } from "../../../hip3/shared/labels";
-import { DotKey, DotRows, TickKey, type DotLane } from "../../../traders/shared/DotRows";
+import { DotKey, DotRows, TickKey, type DotLane } from "@/components/socle/charts/DotRows";
 import { builderLabel } from "../../shared/BuilderCell";
 import { usdText } from "../../shared/labels";
 import { bpText, onTenThousand, ratesView } from "../rates";

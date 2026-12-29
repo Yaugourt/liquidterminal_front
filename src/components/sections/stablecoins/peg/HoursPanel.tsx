@@ -6,7 +6,7 @@ import { TipFigure, TipLine, TipTitle } from "@/components/socle/RowTip";
 import { useStablePegHours } from "@/services/stable";
 import { useIsPhone } from "../../perpetuals/shared/checkup/PhoneFold";
 import { useReadState } from "../../perpetuals/shared/read";
-import { DotKey, DotRows, TickKey, type DotLane } from "../../traders/shared/DotRows";
+import { DotKey, DotRows, TickKey, type DotLane } from "@/components/socle/charts/DotRows";
 import { Fig, Figs, ReadNotes } from "../shared/bits";
 import { countText, dayText, plural, pointText, shareText, sizeText, usdText } from "../shared/format";
 import { Key } from "../shared/ink";
