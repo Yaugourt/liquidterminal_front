@@ -17,8 +17,6 @@ export type AvailableAlertTypeId = AlertRuleType;
 export type PlannedAlertTypeId =
   | "funding_direction"
   | "oi_cap"
-  // Built since (the HIP-3 markets are covered by the types above): no entry below, the `/socle` demo still names it.
-  | "hip3_price"
   | "hip3_halt"
   | "large_trade"
   | "twap_started"

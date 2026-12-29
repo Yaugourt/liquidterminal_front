@@ -232,7 +232,6 @@ export function OverviewPanels({ statusOf, onRetry }: OverviewPanelsProps) {
             rowId={(m) => m.id}
             defaultSort={{ column: "volume", direction: "desc" }}
             pageSize={10}
-            // A HIP-3 row gets no bell: the alert engine reads native perpetuals only.
             rowBell={(m) => ({ type: "price_cross", params: { coin: m.id, level: m.price }, label: `Alert on the price of ${m.id}` })}
           />
         </Panel>

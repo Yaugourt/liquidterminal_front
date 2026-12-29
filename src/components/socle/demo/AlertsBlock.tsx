@@ -15,7 +15,8 @@ const chip =
 const BTC_PRICE: AlertPreset = { type: "price_cross", params: { coin: "BTC", level: 58000 }, label: "Alert on the price of BTC", reference: { label: "Price now", value: "$57,214" } };
 const FUNDING: AlertPreset = { type: "funding", label: "Alert on extreme funding on any market" };
 const HIP3_PRICE: AlertPreset = { type: "price_cross", params: { coin: "xyz:NVDA", level: 140 }, label: "Alert on the price of xyz:NVDA" };
-const HIP3_TYPE: AlertPreset = { type: "hip3_price", params: { coin: "xyz:NVDA" }, label: "Alert on the funding of xyz:NVDA" };
+const HIP3_LEVERAGE: AlertPreset = { type: "leverage", params: { coin: "xyz:NVDA" }, label: "Alert on the leverage of xyz:NVDA" };
+const PLANNED: AlertPreset = { type: "oi_cap", params: { coin: "BTC" }, label: "Alert on the open interest cap of BTC" };
 
 const SIGNED_OUT: AlertSource = {
   status: "signed-out",
@@ -95,11 +96,13 @@ function SignedInRow({ state }: { state: DemoState }) {
   const source = useDemoSource(state);
   return (
     <AlertSourceProvider source={source}>
-      <div className="flex items-center gap-3 text-[13px] text-text-secondary">
+      <div className="flex flex-wrap items-center gap-3 text-[13px] text-text-secondary">
         <AlertBell preset={BTC_PRICE} />
         BTC price (demo account)
         <AlertBell preset={FUNDING} />
         Funding, any market
+        <AlertBell preset={HIP3_PRICE} />
+        xyz:NVDA price
       </div>
     </AlertSourceProvider>
   );
@@ -129,9 +132,9 @@ export function AlertsBlock() {
 
       <DemoGroup title="No bell is drawn for these (the cell below is empty on purpose)">
         <div data-demo="alert-undrawn" className="flex min-h-8 items-center gap-3 text-[13px] text-text-secondary">
-          <AlertBell preset={HIP3_PRICE} />
-          <AlertBell preset={HIP3_TYPE} />
-          <span>A HIP-3 market (the engine reads native perpetuals only) and a type the backend cannot create yet.</span>
+          <AlertBell preset={HIP3_LEVERAGE} />
+          <AlertBell preset={PLANNED} />
+          <span>A type that does not cover HIP-3 markets, on one of them, and a type the backend cannot create yet.</span>
         </div>
       </DemoGroup>
 
