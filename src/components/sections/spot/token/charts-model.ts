@@ -19,15 +19,22 @@ export interface HourSlot {
 }
 
 /**
+ * How much later than its read a copy can be served: ten minutes while it is called fresh, six hours at most after that
+ * (`SPOT_CANDLES_SETTINGS` of the back). The back cuts the candles at the window counted from the moment it answers, and
+ * does not give that moment: the hours it may have cut are not known, so they are left out, never shown without a trade.
+ */
+const SERVED_WITHIN_MS = { fresh: 10 * 60_000, older: 6 * HOUR_MS };
+
+/**
  * The complete hours the candles cover, oldest first, a quiet one included: a source gives no candle, or a flat one with
  * no trade, for an hour without any. The hour running at the read is left out. A pair younger than the window, or without
  * a trade for its first day or more, starts at its first trade: nothing says it could be traded before.
  */
-export function hourSlots(rows: readonly SpotCandle[], windowMs: number, readAt: number): HourSlot[] {
+export function hourSlots(rows: readonly SpotCandle[], windowMs: number, readAt: number, fresh: boolean): HourSlot[] {
   const traded = new Map(rows.filter((candle) => candle.n > 0).map((candle) => [candle.t, candle]));
   if (traded.size === 0) return [];
   const first = Math.min(...traded.keys());
-  const opened = readAt - windowMs;
+  const opened = readAt + (fresh ? SERVED_WITHIN_MS.fresh : SERVED_WITHIN_MS.older) - windowMs;
   const from = first - opened > DAY_MS ? first : Math.min(first, Math.ceil(opened / HOUR_MS) * HOUR_MS);
   const end = Math.floor(readAt / HOUR_MS) * HOUR_MS;
   return Array.from({ length: Math.max(0, Math.round((end - from) / HOUR_MS)) }, (_, index) => {

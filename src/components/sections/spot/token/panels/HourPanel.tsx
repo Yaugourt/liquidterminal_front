@@ -59,7 +59,8 @@ export function HourPanel({ pair, read }: { pair: SpotTokenPair; read: SpotCandl
   const rows = block?.data?.rows;
   const readAt = block?.readAt ?? null;
   const windowMs = answer?.windowMs ?? null;
-  const facts = useMemo(() => (rows && windowMs !== null && readAt !== null ? volumeByHour(hourSlots(rows, windowMs, readAt)) : null), [rows, windowMs, readAt]);
+  const fresh = block?.status === "ok";
+  const facts = useMemo(() => (rows && windowMs !== null && readAt !== null ? volumeByHour(hourSlots(rows, windowMs, readAt, fresh)) : null), [rows, windowMs, readAt, fresh]);
   const unit = pair.base.name;
   const note = block ? blockNote(block) : null;
   const drawable = facts !== null && habitDrawable(facts);

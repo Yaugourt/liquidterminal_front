@@ -11,7 +11,7 @@ const served = answer("spot/token-candles-1h.json");
 const { rows } = served.candles.data;
 const { windowMs } = served;
 const readAt = served.candles.readAt;
-const slots = hourSlots(rows, windowMs, readAt);
+const slots = hourSlots(rows, windowMs, readAt, true);
 
 // The complete hours: every hour from the first of the window to the last one over at the read.
 const hourText = (ms) => new Date(ms).toISOString().slice(0, 13);
@@ -54,10 +54,10 @@ assert.equal(sizes.largest.size, Math.max(...traded.map((c) => c.v / c.n)));
 // Edges: nothing, one trade, quiet hours, the hour running, a young pair.
 const now = Date.UTC(2026, 11, 26, 1, 22);
 const candle = (t, v, n) => ({ t, o: 1, h: 1, l: 1, c: 1, v, n });
-assert.deepEqual(hourSlots([], windowMs, now), []);
-assert.deepEqual(hourSlots([candle(now - 5 * HOUR, 0, 0)], windowMs, now), [], "a flat candle with no trade is no trade");
-assert.deepEqual(hourSlots([candle(Date.UTC(2026, 11, 26, 1), 5, 1)], windowMs, now), [], "only the running hour: nothing complete");
-const young = hourSlots([candle(Date.UTC(2026, 11, 25, 22), 10, 2), candle(Date.UTC(2026, 11, 26, 0), 9, 3), candle(Date.UTC(2026, 11, 26, 1), 99, 1)], windowMs, now);
+assert.deepEqual(hourSlots([], windowMs, now, true), []);
+assert.deepEqual(hourSlots([candle(now - 5 * HOUR, 0, 0)], windowMs, now, true), [], "a flat candle with no trade is no trade");
+assert.deepEqual(hourSlots([candle(Date.UTC(2026, 11, 26, 1), 5, 1)], windowMs, now, true), [], "only the running hour: nothing complete");
+const young = hourSlots([candle(Date.UTC(2026, 11, 25, 22), 10, 2), candle(Date.UTC(2026, 11, 26, 0), 9, 3), candle(Date.UTC(2026, 11, 26, 1), 99, 1)], windowMs, now, true);
 assert.deepEqual(young.map((s) => s.candle?.v ?? null), [10, null, 9], "starts at the first trade, ends before the running hour");
 assert.deepEqual(tradeSizes(young).values, [5, null, 3]);
 assert.equal(tradeSizes(young).overall, 19 / 5);
@@ -65,5 +65,18 @@ assert.equal(habitDrawable(volumeByHour(young)), false);
 assert.ok(tradeSizes(young).traded < TRADE_SIZE_MIN_HOURS);
 assert.deepEqual([tradeSizes([]).overall, tradeSizes([]).largest, volumeByHour([]).busiest], [null, null, null]);
 // Traded from the start of the window: the quiet hours before the first trade of the day are kept.
-const old = hourSlots([candle(Math.ceil((now - windowMs) / HOUR) * HOUR + 3 * HOUR, 1, 1)], windowMs, now);
+const old = hourSlots([candle(Math.ceil((now - windowMs) / HOUR) * HOUR + 3 * HOUR, 1, 1)], windowMs, now, true);
 assert.equal(old[0].t, Math.ceil((now - windowMs) / HOUR) * HOUR);
+// The back cuts the candles at the window counted from its answer: the hours cut from an older copy are absent, not quiet.
+const every = Array.from({ length: windowMs / HOUR }, (_, i) => candle(Math.ceil((now - windowMs) / HOUR) * HOUR + i * HOUR, 1, 1));
+for (const [age, fresh] of [[0, true], [9 * 60_000, true], [40 * 60_000, false], [3 * HOUR, false], [6 * HOUR, false]]) {
+  const servedRows = every.filter((c) => c.t >= now + age - windowMs);
+  const held = hourSlots(servedRows, windowMs, now, fresh);
+  assert.ok(held.length > 0 && held.every((slot) => slot.candle !== null), `no false quiet hour in a copy ${age / 60_000} minutes old`);
+}
+// Read ten minutes before the hour and served just after it: the first hour of the window is cut too.
+const edge = Date.UTC(2026, 11, 26, 1, 55);
+const around = Array.from({ length: windowMs / HOUR + 1 }, (_, i) => candle(Math.ceil((edge - windowMs) / HOUR) * HOUR + i * HOUR, 1, 1)).filter((c) => c.t >= edge + 7 * 60_000 - windowMs);
+assert.ok(hourSlots(around, windowMs, edge, true).every((slot) => slot.candle !== null), "the hour that turned between the read and the answer");
+// A real quiet hour inside what was read stays one.
+assert.equal(hourSlots(every.filter((_, i) => i !== 100), windowMs, now, false).filter((slot) => slot.candle === null).length, 1);

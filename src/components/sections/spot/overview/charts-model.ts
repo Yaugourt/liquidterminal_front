@@ -82,9 +82,13 @@ export interface WeekdayFacts {
 
 const weekdayOf = (at: number): number => (new Date(at).getUTCDay() + 6) % 7;
 
-/** The whole spot volume of each complete day, grouped by weekday, Monday first. A weekday with no day has no lane. */
+/**
+ * The whole spot volume of each complete day, grouped by weekday, Monday first. A weekday with no day has no lane. A day
+ * where both parts are zero is a day the source did not fill, not a day without a trade on any pair: it is left out.
+ */
 export function weekdayVolumes(data: SpotDays): WeekdayFacts {
-  const days = data.points.map((point, index): VolumeDay => ({ at: point.at, volume: point.hypeUsdc + point.others, recent: index >= data.points.length - RECENT_DAYS }));
+  const filled = data.points.filter((point) => point.hypeUsdc + point.others > 0);
+  const days = filled.map((point, index): VolumeDay => ({ at: point.at, volume: point.hypeUsdc + point.others, recent: index >= filled.length - RECENT_DAYS }));
   const lanes = [0, 1, 2, 3, 4, 5, 6].flatMap((weekday) => {
     const own = days.filter((day) => weekdayOf(day.at) === weekday);
     const middle = median(own.map((day) => day.volume));

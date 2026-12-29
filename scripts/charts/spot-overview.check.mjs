@@ -57,6 +57,12 @@ assert.deepEqual(shareDays([]), []);
 assert.equal(shareFacts([]).median, null);
 assert.deepEqual(weekdayVolumes({ points: [] }).lanes, []);
 assert.equal(weekdayVolumes({ points: [] }).weekend, null);
+// A day the source left at zero on both parts is not a day: it moves no median and is not counted.
+{
+  const at = (day) => Date.UTC(2026, 11, day);
+  const days = weekdayVolumes({ points: [{ at: at(7), hypeUsdc: 4, others: 2 }, { at: at(14), hypeUsdc: 0, others: 0 }, { at: at(21), hypeUsdc: 0, others: 6 }] });
+  assert.deepEqual([days.days, days.week, days.lanes.length], [2, 6, 1]);
+}
 const monday = Date.UTC(2026, 11, 7);
 const one = [{ at: monday, hypeUsdc: 1, others: 3 }];
 assert.equal(shareFacts(shareDays(one)).median, 0.25);

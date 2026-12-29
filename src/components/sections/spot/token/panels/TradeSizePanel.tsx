@@ -48,7 +48,8 @@ export function TradeSizePanel({ pair, read }: { pair: SpotTokenPair; read: Spot
   const rows = block?.data?.rows;
   const readAt = block?.readAt ?? null;
   const windowMs = answer?.windowMs ?? null;
-  const slots = useMemo(() => (rows && windowMs !== null && readAt !== null ? hourSlots(rows, windowMs, readAt) : null), [rows, windowMs, readAt]);
+  const fresh = block?.status === "ok";
+  const slots = useMemo(() => (rows && windowMs !== null && readAt !== null ? hourSlots(rows, windowMs, readAt, fresh) : null), [rows, windowMs, readAt, fresh]);
   const facts = useMemo(() => (slots ? tradeSizes(slots) : null), [slots]);
   const unit = pair.base.name;
   const note = block ? blockNote(block) : null;
