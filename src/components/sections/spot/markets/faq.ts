@@ -4,7 +4,7 @@ import type { FaqEntry } from "@/components/socle/Faq";
  * The questions of the Spot Markets tab. The answers say how the page reads the market, so they say nothing a panel does
  * not do, and no count of pairs is written in them: those are on the panels.
  */
-export const SPOT_MARKETS_FAQ: readonly FaqEntry[] = [
+const SPOT_MARKETS_FAQ: readonly FaqEntry[] = [
   {
     q: "What does the page list?",
     a: "Every spot pair of Hyperliquid, with its 24 hour volume, price and change. The outcome markets (HIP-4) and the perpetual markets are not here. A pair with no trade in 24 hours is listed when idle pairs are shown.",
@@ -35,10 +35,22 @@ export const SPOT_MARKETS_FAQ: readonly FaqEntry[] = [
   },
   {
     q: "What is a bridged asset?",
-    a: "A token deployed by the deployer of a known bridge. It mirrors an asset of another chain or market. A pair on such a token carries the bridge mark.",
+    a: "A token deployed by the deployer of a known bridge. It is meant to follow an asset of another chain or market; this page does not check that a reserve covers it. A pair on such a token carries the bridge mark.",
   },
   {
     q: "How fresh are the figures?",
     a: "The page asks again every minute. The pair figures are those of the service's last read of Hyperliquid; the daily volumes and the books are renewed less often. Each panel carries the time of its read.",
   },
 ];
+
+const BREADTH_FAQ: FaqEntry = {
+  q: "Is spot trading spread over more pairs than before?",
+  a: "Breadth by day gives, for each complete UTC day held, how many pairs traded at least the floor written on the panel and what share of that day's volume its largest pairs made. Only the pairs listed today are held: a pair delisted since is missing from the past days, which can then count fewer pairs than traded. The volume of a pair on a day is an estimate, the base volume of its daily candle times its close.",
+};
+
+/** The questions of the page; the one about the breadth only when the answer carries it. */
+export function spotMarketsFaq(withBreadth: boolean): FaqEntry[] {
+  if (!withBreadth) return [...SPOT_MARKETS_FAQ];
+  const after = SPOT_MARKETS_FAQ.findIndex((entry) => entry.q === "What does the volume by pair show?") + 1;
+  return [...SPOT_MARKETS_FAQ.slice(0, after), BREADTH_FAQ, ...SPOT_MARKETS_FAQ.slice(after)];
+}

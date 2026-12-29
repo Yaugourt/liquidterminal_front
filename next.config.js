@@ -10,6 +10,15 @@ const movedPages = require('./src/lib/moved-pages.json');
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const sectionStatus = require('./src/lib/section-status.json');
 
+/** The replaced pages whose section is public. */
+const openMoves = movedPages.filter((row) => sectionStatus[row.section] === 'v2');
+
+/** A redirect never lands on another one: a destination that has moved is its new page, and then only for the time being. */
+const toTodaysPage = (redirect) => {
+    const moved = openMoves.find((row) => row.from === redirect.destination);
+    return moved ? { ...redirect, destination: moved.to, permanent: false } : redirect;
+};
+
 /** The chapters of the HIP-4 documentation whose old address, /hip4/<chapter>, is free for a permanent redirect. */
 const HIP4_MOVED_CHAPTERS = 'research|core|fees|reference|info-api|compare|bridge|overview|abi|events|reverts|mechanics|txexamples|storage';
 
@@ -57,10 +66,8 @@ const nextConfig = {
             { source: '/stablecoins', destination: '/stablecoins/overview', permanent: false },
             // Pages replaced by a rebuilt section that is public. Temporary (307) so that closing the section again leaves
             // nothing in the browsers.
-            ...movedPages
-                .filter((row) => sectionStatus[row.section] === 'v2')
-                .map((row) => ({ source: row.from, destination: row.to, permanent: false })),
-        ];
+            ...openMoves.map((row) => ({ source: row.from, destination: row.to, permanent: false })),
+        ].map(toTodaysPage);
     },
     async rewrites() {
         // The rebuilt HYPE Overview is built at /hype/overview and takes over /hype, the address of the section, when it is public.

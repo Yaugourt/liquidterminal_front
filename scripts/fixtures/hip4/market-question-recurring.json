@@ -209,6 +209,7 @@
      "data": {
       "template": null,
       "text": null,
+      "templatesReadAt": null,
       "textReason": "HIP4_NO_TEMPLATE",
       "raw": "class:priceBucket|underlying:BTC|expiry:20261208-0600|priceThresholds:46853,48766|period:1d",
       "times": [

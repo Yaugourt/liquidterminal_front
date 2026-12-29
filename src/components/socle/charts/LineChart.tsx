@@ -25,6 +25,10 @@ export interface LineChartProps {
    * interest): a line that moves a few percent would otherwise be flat. The caller says it is fitted (its legend).
    */
   scale?: "zero" | "fit";
+  /** Slots the chart points out with a dashed line over the plot (a step of the series), and a word above it when given. */
+  events?: ReadonlyArray<{ index: number; label?: string }>;
+  /** Pixels kept free on the left for the labels of the scale, so the line does not run through them (0: it starts at the edge). */
+  gutter?: number;
 }
 
 const TOP = 12;
@@ -38,7 +42,7 @@ const BOTTOM = 24;
  * only the axis. The tip follows the pointer along the slots; the arrow keys, Home and End move a cursor when
  * the chart has the focus.
  */
-export function LineChart({ values, marks, formatValue, tip, describe, label, height = 220, scale = "zero" }: LineChartProps) {
+export function LineChart({ values, marks, formatValue, tip, describe, label, height = 220, scale = "zero", events = [], gutter = 0 }: LineChartProps) {
   const [boxRef, width] = useMeasuredWidth<HTMLDivElement>();
   const [cursor, setCursor] = useState<number | null>(null);
   const [anchor, setAnchor] = useState<TipAnchor | null>(null);
@@ -53,10 +57,12 @@ export function LineChart({ values, marks, formatValue, tip, describe, label, he
   const pad = (high - low) * 0.06;
   low -= pad;
   high += pad;
-  const plot = height - TOP - BOTTOM;
-  const step = count > 1 ? width / (count - 1) : 0;
-  const x = (index: number) => (count > 1 ? index * step : width / 2);
-  const y = (value: number) => TOP + plot * (1 - (value - low) / (high - low));
+  // A word over a dashed line needs its own row above the plot.
+  const top = events.some((event) => event.label) ? TOP + 16 : TOP;
+  const plot = height - top - BOTTOM;
+  const step = count > 1 ? Math.max(0, width - gutter) / (count - 1) : 0;
+  const x = (index: number) => (count > 1 ? gutter + index * step : width / 2);
+  const y = (value: number) => top + plot * (1 - (value - low) / (high - low));
   // Every mark keeps its tick, but a label that would touch the one before is left out (seven days on a phone): a
   // label of the 12 px mono face takes about 7.4 px a character, plus 10 px of air.
   const labelled = new Set<number>();
@@ -72,8 +78,17 @@ export function LineChart({ values, marks, formatValue, tip, describe, label, he
   // A tick whose label reads the same as the one before says nothing (a flat line on a fitted scale gave "44.6%"
   // three times): only the first of such a run is drawn.
   const ticks = niceTicks(low, high, 4)
-    .filter((tick) => y(tick) - TOP > 14 && y(tick) < height - BOTTOM - 2)
+    .filter((tick) => y(tick) - top > 14 && y(tick) < height - BOTTOM - 2)
     .filter((tick, index, all) => index === 0 || formatValue(tick) !== formatValue(all[index - 1]));
+
+  // The words of the events, the latest first: one that would be written over another is left out, its line stays.
+  const words: Array<{ index: number; label: string; x: number; half: number }> = [];
+  for (const event of [...events].sort((a, b) => b.index - a.index)) {
+    if (!event.label) continue;
+    const half = (event.label.length * 7.4) / 2;
+    const at = Math.min(Math.max(x(event.index), half), Math.max(half, width - half));
+    if (words.every((other) => Math.abs(other.x - at) >= other.half + half + 6)) words.push({ index: event.index, label: event.label, x: at, half });
+  }
 
   // One path per run of consecutive values; a lone value is a dot.
   const runs: string[] = [];
@@ -91,10 +106,10 @@ export function LineChart({ values, marks, formatValue, tip, describe, label, he
     setCursor(index);
     if (index === null) return setAnchor(null);
     const value = values[index];
-    setAnchor({ key: String(index), x: rect.left + x(index), y: clientY ?? rect.top + (value === null ? TOP : Math.max(TOP, y(value))) - 8 });
+    setAnchor({ key: String(index), x: rect.left + x(index), y: clientY ?? rect.top + (value === null ? top : Math.max(top, y(value))) - 8 });
   };
 
-  const slotAt = (clientX: number, rect: DOMRect) => (count > 1 && step > 0 ? Math.min(count - 1, Math.max(0, Math.round((clientX - rect.left) / step))) : 0);
+  const slotAt = (clientX: number, rect: DOMRect) => (count > 1 && step > 0 ? Math.min(count - 1, Math.max(0, Math.round((clientX - rect.left - gutter) / step))) : 0);
 
   const onPointer = (event: PointerEvent<HTMLDivElement>) => {
     const rect = event.currentTarget.getBoundingClientRect();
@@ -133,6 +148,14 @@ export function LineChart({ values, marks, formatValue, tip, describe, label, he
             <line key={tick} x1={0} x2={width} y1={y(tick)} y2={y(tick)} className="stroke-border-subtle" strokeWidth={1} />
           ))}
           {low < 0 && high > 0 && <line x1={0} x2={width} y1={y(0)} y2={y(0)} className="stroke-border-strong" strokeWidth={1} strokeDasharray="2 3" />}
+          {events.map((event) => (
+            <line key={`e${event.index}`} data-mark x1={x(event.index)} x2={x(event.index)} y1={top - 4} y2={height - BOTTOM} strokeWidth={1} strokeDasharray="3 3" className="stroke-text-secondary" />
+          ))}
+          {words.map((word) => (
+            <text key={`w${word.index}`} data-mark-label x={word.x} y={top - 8} textAnchor="middle" className="mono fill-text-primary text-[12px]">
+              {word.label}
+            </text>
+          ))}
           {runs.map((d) => (
             <path key={d} d={d} fill="none" strokeWidth={1.5} strokeLinejoin="round" strokeLinecap="round" className="stroke-text-primary" />
           ))}
@@ -146,7 +169,7 @@ export function LineChart({ values, marks, formatValue, tip, describe, label, he
           ))}
           {cursor !== null && (
             <g>
-              <line x1={x(cursor)} x2={x(cursor)} y1={TOP} y2={height - BOTTOM} className="stroke-border-strong" strokeWidth={1} />
+              <line x1={x(cursor)} x2={x(cursor)} y1={top} y2={height - BOTTOM} className="stroke-border-strong" strokeWidth={1} />
               {values[cursor] !== null && <circle cx={x(cursor)} cy={y(values[cursor] as number)} r={3.5} className="fill-text-primary stroke-surface" strokeWidth={1.5} />}
             </g>
           )}

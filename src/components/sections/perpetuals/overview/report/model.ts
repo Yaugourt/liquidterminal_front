@@ -4,8 +4,9 @@ import type { MarketRow, PerpsOverview, PerpsSeries } from "@/services/perps";
 import { categoryLabel, marketText } from "../../shared/labels";
 import type { ChapterText as SharedChapterText } from "../../shared/report-parts";
 import { feedLabel, isFeedLate } from "../../shared/liquidation-feed";
+import { HOURS_DAYS, HOURS_WINDOW, hourMarkets, hoursOfMarket, hourText, nearText } from "../hours";
 
-export type ChapterText = SharedChapterText<"volume" | "oi" | "prices" | "funding" | "categories" | "liquidity" | "liquidations" | "twap" | "caps" | "fees">;
+export type ChapterText = SharedChapterText<"volume" | "oi" | "hours" | "prices" | "funding" | "categories" | "liquidity" | "liquidations" | "twap" | "caps" | "fees">;
 
 export interface ReportModel {
   title: string;
@@ -38,10 +39,9 @@ function biggestHip3(rows: readonly MarketRow[]): MarketRow | undefined {
  * The words of the Report, worked out from the answer of the backend at each read: the finding of each
  * chapter, its prose, and the strongest of them as the title. A block that is not available gives no chapter
  * (the Report never writes a figure it did not read), and the chapters are numbered from 1 by the sheet.
- * `series` only adds the 7 day change line of the price table.
+ * `series` adds the 7 day change line of the price table and the chapter on the hours of activity.
  */
 export function buildReportModel(overview: PerpsOverview, series: PerpsSeries | null): ReportModel {
-  void series;
   const chapters: ChapterText[] = [];
   const ribbon = overview.ribbon.data;
   const moves = overview.moves.data;
@@ -78,6 +78,17 @@ export function buildReportModel(overview: PerpsOverview, series: PerpsSeries | 
       subject: "Open interest",
       title: `Open interest stands at ${usd(oi.total)}, ${usd(oi.hip3)} of it on HIP-3 (${share(oi.shares.hip3)}).`,
       text: (top ? `${text(top.id)} holds ${usd(top.oiUsd)}, ${share(oi.total && top.oiUsd !== null ? top.oiUsd / oi.total : null)} of the total.` : "") + (hip3 ? ` The largest HIP-3 market by open interest is ${text(hip3.id)}, at ${usd(hip3.oiUsd)}.` : ""),
+    });
+  }
+
+  const hoursMarket = hourMarkets(series)[0];
+  const hours = hoursMarket ? hoursOfMarket(series, hoursMarket) : null;
+  if (hours?.busiest && hours.quietest) {
+    chapters.push({
+      id: "hours",
+      subject: "Hours of activity",
+      title: `Over ${HOURS_DAYS} days the hourly volume of ${text(hoursMarket)} had its highest median at ${hourText(hours.busiest.hour)} UTC, ${usd(hours.busiest.median)}, and its lowest at ${hourText(hours.quietest.hour)} UTC, ${usd(hours.quietest.median)}.`,
+      text: `${nearText(hours)} The dollars are an estimate: the base volume of each hourly candle times its closing price. ${count(hours.present)} of ${count(HOURS_WINDOW)} closed hours were read. A median of ${HOURS_DAYS} days describes the week read and predicts nothing.`,
     });
   }
 

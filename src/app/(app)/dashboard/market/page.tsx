@@ -15,6 +15,7 @@ import { TraderPnlCard } from "@/components/dashboard/TraderPnlCard";
 import { MarketVolumeCard } from "@/components/dashboard/MarketVolumeCard";
 import { NetworkGrowthSection } from "@/components/dashboard/NetworkGrowthSection";
 import { SectionHead } from "@/components/dashboard/SectionHead";
+import { currentHref } from "@/lib/moved-pages";
 
 /**
  * Dashboard · Market — the venues and what trades on them.
@@ -32,7 +33,7 @@ export default function DashboardMarket() {
           title="Perpetuals & HIP-3"
           subtitle="Trending perpetuals · HIP-3 markets · auctions & deployers"
           linkLabel="All perpetuals →"
-          linkHref="/market/perp"
+          linkHref={currentHref("/market/perp")}
         />
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <MoversCard market="perp" />
@@ -56,7 +57,7 @@ export default function DashboardMarket() {
           title="Spot Markets"
           subtitle="Trending spot · live listing auction · builder fees concentration"
           linkLabel="All spot →"
-          linkHref="/market/spot"
+          linkHref={currentHref("/market/spot")}
         />
         {/* Same pairing as above: movers + auction at lg, builders on their own row. */}
         <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_264px_minmax(0,1fr)] gap-4">
@@ -74,7 +75,7 @@ export default function DashboardMarket() {
           title="Live Activity"
           subtitle="Liquidations, TWAPs & orderflow pressure"
           linkLabel="All liquidations →"
-          linkHref="/explorer/liquidations"
+          linkHref={currentHref("/explorer/liquidations")}
         />
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <LiquidationsPanel />
@@ -109,7 +110,7 @@ export default function DashboardMarket() {
           title="HIP-4 Outcomes"
           subtitle="Prediction-market positions"
           linkLabel="All outcome markets →"
-          linkHref="/market/hip4"
+          linkHref={currentHref("/market/hip4")}
         />
         <Hip4OutcomesCard />
       </section>

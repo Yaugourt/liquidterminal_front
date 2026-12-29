@@ -42,8 +42,6 @@ export const memberSchema = z.object({
   /** Long minus short. */
   netNotional: z.number(),
   positions: count,
-  /** Equity of the account; null when the state does not say. */
-  accountValueUsd: nullableNumber,
   /** The wallet's three largest positions by notional. */
   topCoins: z.array(z.object({ coin: z.string(), notional: z.number(), side: z.enum(["long", "short"]) })),
   /** What the selection lists said of the wallet over the last 24 h; null when the list did not carry it. */
@@ -228,7 +226,7 @@ export interface PerpsPositioningCoin {
 export type LeaderboardWindow = "7d" | "30d" | "all";
 export type LeaderboardBy = "pnl" | "volume";
 
-/** One address of the traders' ranking over a window. Volume, results and fees are of the window; `unrealizedPnlUsd` and `accountValueUsd` are of the moment the ranking was made. */
+/** One address of the traders' ranking over a window. Volume, results and fees are of the window; `unrealizedPnlUsd` is of the moment the ranking was made. */
 export const leaderboardRowSchema = z.object({
   rank: count,
   address: z.string(),
@@ -247,8 +245,8 @@ export const leaderboardRowSchema = z.object({
   winRate: nullableNumber,
   /** Net result over volume, as a percentage the provider computes. */
   pnlPct: nullableNumber,
+  /** The open result on the main perps DEX only, without HIP-3 nor spot; null when the provider gives nothing to read. */
   unrealizedPnlUsd: nullableNumber,
-  accountValueUsd: nullableNumber,
   /** Whether the address is in the cohort of the last reading; null without the members copy. */
   inCohort: z.nullable(z.boolean()),
 });

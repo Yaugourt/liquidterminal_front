@@ -11,7 +11,7 @@ import type { ReadState } from "../../../perpetuals/shared/read";
 import { useBlocksPanel } from "../../../perpetuals/shared/useBlocksPanel";
 import { useIsPhone } from "../../../perpetuals/shared/checkup/PhoneFold";
 import { BOOK_REASON_TEXT, costCell, depthCell, SPOT_BOOK_LEVELS } from "../../shared/book-cells";
-import { Missing } from "../../shared/cells";
+import { LineValue, Missing } from "../../shared/cells";
 import { PAIR_CHANGE_REASON, PAIR_PRICE_REASON, TOKEN_VOLUME_REASON } from "../../shared/figure-reasons";
 import { amountText, BASIS_LABEL, bookBpText, capReason, isUsdc, moveClass, moveText, priceText, volumeText } from "../../shared/labels";
 
@@ -75,7 +75,7 @@ function capCell(head: SpotTokenHead) {
       key="cap"
       label="Market cap"
       value={usd === null ? <NoData reason={reason?.long ?? "The market cap is not computed"} /> : formatUsdFigure(usd)}
-      lines={[reason ? { label: "Why none", value: reason.short } : { label: "Basis", value: BASIS_LABEL.verified }]}
+      lines={[{ label: reason ? "Why none" : "Basis", value: <LineValue className="max-[760px]:w-[64px]">{reason ? reason.short : BASIS_LABEL.verified}</LineValue> }]}
     />
   );
 }
@@ -103,9 +103,10 @@ export function NowPanel({ read, pair }: { read: ReadState<SpotTokenPage>; pair:
       legend={<Legend items={[{ label: "Price: mid of the pair's book" }, { label: "Change: mark against mark" }]} />}
       {...state}
     >
-      {/* An image is narrower than the page: four cells in a row would run into one another, so it takes two by two. */}
+      {/* An image is narrower than the page: four cells in a row would run into one another, so it takes two by two.
+          The rules between the cells stop short of the notes under them. */}
       {cells.length > 0 && (
-        <div className="[[data-capture-frame]_&_[data-ribbon]]:!grid-cols-2 [[data-capture-frame]_&_[data-ribbon]>:nth-child(3)]:!border-l-0 [[data-capture-frame]_&_[data-ribbon]>:nth-child(3)]:!pl-0">
+        <div className="pb-3 [[data-capture-frame]_&_[data-ribbon]]:!grid-cols-2 [[data-capture-frame]_&_[data-ribbon]>:nth-child(3)]:!border-l-0 [[data-capture-frame]_&_[data-ribbon]>:nth-child(3)]:!pl-0">
           <Ribbon count={cells.length}>{cells}</Ribbon>
         </div>
       )}

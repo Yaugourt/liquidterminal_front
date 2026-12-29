@@ -131,6 +131,7 @@ export function parseHip4Markets(raw: unknown): Hip4Markets {
     glance: read(s.glance, "glance"),
     schedule: read(s.schedule, "schedule"),
     awaiting: read(s.awaiting, "awaiting"),
+    odds: read(s.odds, "odds"),
     table: read(s.table, "table"),
   };
 }

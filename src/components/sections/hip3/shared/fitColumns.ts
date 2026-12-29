@@ -1,7 +1,7 @@
 import type { DataTableColumn } from "@/components/socle/DataTable";
 
 /** The gap between two columns of a `DataTable` (its `gap-x-3`). */
-const COLUMN_GAP = 12;
+export const COLUMN_GAP = 12;
 
 /** A column that knows how much room it needs and when it gives way. */
 export interface FitColumn<T> extends DataTableColumn<T> {

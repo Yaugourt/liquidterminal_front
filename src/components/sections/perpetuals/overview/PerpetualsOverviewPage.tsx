@@ -12,11 +12,14 @@ import { HL_SECTIONS, rebuiltGroup } from "@/lib/sidebar-config";
 import { usePerpsOverview, usePerpsSeries } from "@/services/perps";
 import { ReportWaiting } from "../shared/report-parts";
 import { useTopOnViewSwitch } from "../shared/useTopOnViewSwitch";
+import { marketText } from "../shared/labels";
 import { useReadState } from "../shared/read";
 import { OVERVIEW_FAQ } from "./faq";
+import { hourMarkets, hoursOfMarket, hourText } from "./hours";
 import { CategoriesPanel } from "./panels/CategoriesPanel";
 import { DexPanel } from "./panels/DexPanel";
 import { FundingPanel } from "./panels/FundingPanel";
+import { HoursPanel } from "./panels/HoursPanel";
 import { LargestPanel } from "./panels/LargestPanel";
 import { LiquidationsPanel } from "./panels/LiquidationsPanel";
 import { MovesPanel } from "./panels/MovesPanel";
@@ -41,7 +44,11 @@ function OverviewBody() {
   const read: OverviewRead = useReadState(overview);
   // The top bar says how old the page is: its oldest figure.
   useReportReadTime(newestReadAt(overview.data));
+  const linesRead = useReadState(lines);
   const series = lines.data;
+  // Read with no hourly volume (an older back or copy): no hours panel rather than an empty one.
+  const hoursMarket = hourMarkets(series)[0];
+  const busiest = hoursMarket ? hoursOfMarket(series, hoursMarket)?.busiest : null;
   const section = PERPETUALS ? rebuiltGroup(PERPETUALS) : undefined;
   if (!section) return null;
 
@@ -66,6 +73,13 @@ function OverviewBody() {
               <LargestPanel read={read} series={series} />
             </PhoneFold>
           </PanelRow>
+          {(!series || hoursMarket) && (
+            <PanelRow variant="full">
+              <PhoneFold title="Hours of activity" summary={busiest ? `${marketText(hoursMarket)} had its highest hourly median at ${hourText(busiest.hour)} UTC` : "Dollar volume by UTC hour, one dot a day"}>
+                <HoursPanel read={linesRead} />
+              </PhoneFold>
+            </PanelRow>
+          )}
           <PanelRow variant="thirds">
             <PhoneFold title="By category" summary="Volume of each category over 24 hours">
               <CategoriesPanel read={read} />

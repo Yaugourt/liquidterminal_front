@@ -1,6 +1,9 @@
 import { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { generateMetadata as buildMetadata, decodeEntityParam } from "@/lib/seo";
 import { JsonLd, breadcrumbSchema } from "@/components/JsonLd";
+import { currentHref, hasMoved } from "@/lib/moved-pages";
+import { rebuiltHip4Outcome } from "@/lib/moved-lookups.server";
 
 /**
  * The coin as the page reads it. An outcome coin keeps its `#` (`#120`):
@@ -42,13 +45,18 @@ export default async function Hip4CoinLayout({
 }) {
   const { coin } = await params;
   const name = coinName(coin);
+  // Once HIP-4 is public this page only answers for a coin with no outcome page to send it to (307 otherwise).
+  if (hasMoved("/market/hip4")) {
+    const address = await rebuiltHip4Outcome(name);
+    if (address) redirect(address);
+  }
   return (
     <>
       <JsonLd
         data={breadcrumbSchema([
           { name: "Liquid Terminal", path: "" },
           { name: "Market", path: "/market" },
-          { name: "Prediction markets", path: "/market/hip4" },
+          { name: "Prediction markets", path: currentHref("/market/hip4") },
           { name, path: `/market/hip4/${encodeURIComponent(name)}` },
         ])}
       />

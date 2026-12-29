@@ -17,6 +17,8 @@ import { categoryText, closesText } from "../../shared/labels";
 import { spanText } from "../../settled/labels";
 import { collateralCell, contractsCell } from "../cells";
 import { oldestReadAt, scheduleCategories, shownPrice } from "../model";
+import { pickLadder } from "../odds";
+import { LadderChart } from "../panels/OddsPanel";
 import { CategoryKeys, ScheduleBars } from "../panels/SchedulePanel";
 import { buildHip4MarketsReport, REPORT_ANCHORS, TOP_ROWS, type Hip4MarketsChapterId } from "./model";
 
@@ -149,6 +151,15 @@ export function Hip4MarketsReport({ answer, onRetry }: { answer: Hip4Markets; on
       return (
         <ReportFigure label={tableLabel()} caption="Live markets closing on each UTC day, by category" note={chapterNote("The first day counts from the read.", [listSource()])}>
           <Fitted caption="Live markets closing per UTC day" columns={dayColumns(schedule.days)} rows={schedule.days} rowId={(row) => String(row.at)} />
+        </ReportFigure>
+      );
+    },
+    odds: () => {
+      const ladder = pickLadder(answer.odds.data?.rows ?? [], null, null);
+      if (!ladder) return undefined;
+      return (
+        <ReportFigure label="Figure 2" caption="Odds of ending above each strike" note={chapterNote("The line joins the strikes that agree; an open dot does not agree with the others.", [listSource()])}>
+          <LadderChart ladder={ladder} />
         </ReportFigure>
       );
     },

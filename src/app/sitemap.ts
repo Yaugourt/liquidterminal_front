@@ -225,6 +225,26 @@ async function projectPaths(api: string, health: Health): Promise<string[]> {
   return paths
 }
 
+interface SpotTokensBody {
+  data?: { tokens?: { data?: { rows?: Array<{ index?: number; basePairs?: number }> } | null } }
+}
+
+/** The page of every spot token that trades a pair: by its index once the Spot section is public, by its name until then. */
+async function spotTokenPaths(api: string, health: Health): Promise<string[]> {
+  if (!hasMoved('/market/spot')) {
+    const pairs = await collectPaginated<{ name?: string }>(
+      (page) => `${api}/market/spot?limit=${ENTITY_LIMIT}&page=${page}&sortBy=volume&sortOrder=desc`,
+      5,
+      health
+    )
+    return pairs.filter((pair) => pair.name).map((pair) => `/market/spot/${encodeURIComponent(pair.name!)}`)
+  }
+  const body = await fetchJson<SpotTokensBody>(`${api}/spot/tokens`, health)
+  const rows = body?.data?.tokens?.data?.rows
+  if (!rows) health.complete = false
+  return (rows ?? []).filter((row) => typeof row.index === 'number' && row.basePairs).map((row) => `/spot/token/${row.index}`)
+}
+
 /**
  * Entity URLs (spot tokens, perp markets, HIP-3 dexs, vaults, projects).
  * These pages exist and carry per-entity metadata; the sitemap has to
@@ -235,11 +255,7 @@ async function entityRoutes(baseUrl: string, health: Health): Promise<MetadataRo
   const routes: MetadataRoute.Sitemap = []
 
   const [spotTokens, perpMarkets, vaults, projects, perpDexs] = await Promise.all([
-    collectPaginated<{ name?: string }>(
-      (page) => `${api}/market/spot?limit=${ENTITY_LIMIT}&page=${page}&sortBy=volume&sortOrder=desc`,
-      5,
-      health
-    ),
+    spotTokenPaths(api, health),
     collectPaginated<{ name?: string }>(
       (page) => `${api}/market/perp?limit=${ENTITY_LIMIT}&page=${page}&sortBy=volume&sortOrder=desc`,
       3,
@@ -259,10 +275,9 @@ async function entityRoutes(baseUrl: string, health: Health): Promise<MetadataRo
     }),
   ])
 
-  for (const token of spotTokens) {
-    if (!token.name) continue
+  for (const path of spotTokens) {
     routes.push({
-      url: `${baseUrl}/market/spot/${encodeURIComponent(token.name)}`,
+      url: `${baseUrl}${path}`,
       changeFrequency: 'daily',
       priority: 0.6,
     })
@@ -278,7 +293,7 @@ async function entityRoutes(baseUrl: string, health: Health): Promise<MetadataRo
   for (const dex of perpDexs ?? []) {
     if (!dex?.name) continue
     routes.push({
-      url: `${baseUrl}/market/perpdex/${encodeURIComponent(dex.name)}`,
+      url: `${baseUrl}${currentHref(`/market/perpdex/${encodeURIComponent(dex.name)}`)}`,
       changeFrequency: 'daily',
       priority: 0.6,
     })

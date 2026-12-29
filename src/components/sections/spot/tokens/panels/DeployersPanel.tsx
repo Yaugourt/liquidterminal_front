@@ -19,6 +19,7 @@ import { blockNote } from "../../shared/reasons";
 import { spotDoor } from "../../shared/doors";
 import { deployerLink, lastLaunchValue } from "../deployers";
 import type { SpotTokensRead } from "../read";
+import { BRIDGED_WAIT, bridgedReady } from "../../shared/figures";
 
 const pick = (answer: SpotTokensAnswer) => answer.deployers;
 const EXPECTED = ["hyperliquid"] as const;
@@ -64,9 +65,12 @@ export const DeployersPanel = memo(function DeployersPanel({ read }: { read: Spo
   const uncounted = glance?.deployers ? glance.tokens.total - glance.deployers.tokens : 0;
   const note = block ? blockNote(block) : null;
   const first = rows[0];
-  const claim = first && deployers && deployers.topShare !== null ? `Ten addresses deployed ${shareText(deployers.topShare)} of the Hyperliquid spot tokens that have a known deployer.` : undefined;
+  // On a cold start the addresses listed are those read so far: no share of the deployers is given.
+  const ready = bridgedReady(data?.bridged.data);
+  const claim = ready && first && deployers && deployers.topShare !== null ? `Ten addresses deployed ${shareText(deployers.topShare)} of the Hyperliquid spot tokens that have a known deployer.` : undefined;
   const legend = [
     ...(rows.length > 0 ? [{ label: "Deployer: the address in the token's details, else in its past deploy sale" }] : []),
+    ...(ready ? [] : [{ label: `${BRIDGED_WAIT.reason}: the list is not complete` }]),
     ...(uncounted > 0 ? [{ label: `Not counted: ${formatCount(uncounted)} ${uncounted === 1 ? "token" : "tokens"} without a known deployer` }] : []),
     ...(note ? [{ label: note }] : []),
   ];
@@ -75,12 +79,16 @@ export const DeployersPanel = memo(function DeployersPanel({ read }: { read: Spo
     <Panel
       id="spot-tokens-deployers"
       title="Deployers"
-      suffix={rows.length > 0 ? `top ${formatCount(rows.length)}` : undefined}
+      suffix={!ready ? "read so far" : rows.length > 0 ? `top ${formatCount(rows.length)}` : undefined}
       capture={{ filename: "spot-deployers", claim }}
       figures={
         deployers && (
           <Figures>
-            <Figure label={`Top ${formatCount(rows.length)} share`} value={deployers.topShare === null ? <NoData reason="No token has a known deployer" /> : shareText(deployers.topShare)} sub="of tokens with a deployer" />
+            {ready ? (
+              <Figure label={`Top ${formatCount(rows.length)} share`} value={deployers.topShare === null ? <NoData reason="No token has a known deployer" /> : shareText(deployers.topShare)} sub="of tokens with a deployer" />
+            ) : (
+              <Figure label="Share of the largest deployers" value={<NoData reason={BRIDGED_WAIT.reason} />} sub={BRIDGED_WAIT.words} />
+            )}
           </Figures>
         )
       }
