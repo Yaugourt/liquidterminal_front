@@ -380,16 +380,16 @@ export function NewAlertCard({
                 ))}
               </datalist>
               {candidates.length > 1 && (
-                <div className="flex flex-wrap items-center gap-2 text-[11px] text-text-tertiary">
+                <div className="flex flex-wrap items-center gap-2 text-[12px] text-text-tertiary">
                   Two tokens go by this name:
                   <Segmented value={spotCoin ?? ""} onChange={setPicked} options={candidates.map((c) => [c, spotNameText(c)])} />
                 </div>
               )}
-              {spotCoin !== null && spotNameText(spotCoin) !== coinKey && <p className="text-[11px] text-text-secondary">Alert on {spotNameText(spotCoin)}</p>}
+              {spotCoin !== null && spotNameText(spotCoin) !== coinKey && <p className="text-[12px] text-text-secondary">Alert on {spotNameText(spotCoin)}</p>}
               {coinProblem ? (
-                <p role="alert" className="text-[11px] text-danger">{coinProblem}</p>
+                <p role="alert" className="text-[12px] text-danger">{coinProblem}</p>
               ) : (
-                current !== undefined && <p className="text-[11px] text-text-tertiary">{live !== undefined ? "Now" : "Last read"} {price(current)}</p>
+                current !== undefined && <p className="text-[12px] text-text-tertiary">{live !== undefined ? "Now" : "Last read"} {price(current)}</p>
               )}
             </Field>
           )}
@@ -518,7 +518,7 @@ export function RuleRow({ rule, onChange, onDelete }: { rule: AlertRule; onChang
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="space-y-1.5">
-      <span className="text-[11px] font-semibold uppercase tracking-wide text-text-tertiary">{label}</span>
+      <span className="text-[12px] font-semibold uppercase tracking-wide text-text-tertiary">{label}</span>
       {children}
     </div>
   );
