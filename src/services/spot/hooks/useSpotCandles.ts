@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { usePastLoadingLimit } from "@/hooks/loadingLimit";
 import { useDataFetching } from "@/hooks/useDataFetching";
 import { setVisibleInterval } from "@/lib/visibility";
 import { fetchSpotCandles } from "../api";
@@ -46,6 +47,7 @@ export function useSpotCandles(index: number, pair: string | null, interval: Spo
   const current = isOf(data, pair, interval) ? data : null;
   const answer: SpotTokenCandles | null = current?.known ? current.answer : null;
   const notRead = answer?.candles.reasons.includes(SPOT_TOKEN_CODE.candlesNotRead) ?? false;
+  const isLate = usePastLoadingLimit(notRead);
   const key = `${pair}:${interval}`;
   /** The short asks made for this pair and interval, and when it was last asked. */
   const asked = useRef({ key, tries: 0, at: 0 });
@@ -75,8 +77,8 @@ export function useSpotCandles(index: number, pair: string | null, interval: Spo
     answer,
     /** The backend still reads them and there are tries left, or the first answer is not back. */
     isLoading: pair !== null && current === null && read.error === null,
-    /** True while the backend has not read them and the short asks go on. */
-    notRead: notRead && (asked.current.key !== key || asked.current.tries < SPOT_CANDLES_FIRST_TRIES),
+    /** True while the backend has not read them and the short asks go on, up to the limit of the page (the asks go on after it). */
+    notRead: notRead && !isLate && (asked.current.key !== key || asked.current.tries < SPOT_CANDLES_FIRST_TRIES),
     /** The token no longer has this pair. */
     gone: current !== null && !current.known,
     error: current === null ? read.error : null,
