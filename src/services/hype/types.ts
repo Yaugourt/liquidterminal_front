@@ -387,6 +387,21 @@ export const buybacksBesideIncomeSchema = z.object({
 });
 export type BuybacksBesideIncome = z.infer<typeof buybacksBesideIncomeSchema>;
 
+/** What the fund bought over the HYPE traded on HYPE/USDC, by full UTC day, 90 days at most. Both sides are in HYPE. */
+export const buybacksShareOfVolumeSchema = z.object({
+  pair: z.literal("HYPE/USDC"),
+  from: day,
+  to: day,
+  days: z.array(z.object({ day, boughtHype: num, volumeHype: num, share: num })),
+  /** The buys or the volume of these days are not known: gaps, never zeros. */
+  daysLeftOut: z.array(day),
+  totals: z.object({ days: count, boughtHype: num, volumeHype: num, share: num }),
+  medianShare: num,
+  highest: z.object({ day, share: num }),
+  lowest: z.object({ day, share: num }),
+});
+export type BuybacksShareOfVolume = z.infer<typeof buybacksShareOfVolumeSchema>;
+
 export const buybackExecutionsSchema = z.object({
   windows: z.array(
     z.object({
@@ -412,6 +427,7 @@ export type BuybackLatest = z.infer<typeof buybackLatestSchema>;
 export const HYPE_BUYBACKS_BLOCKS = {
   glance: hypeBlock(buybacksGlanceSchema),
   days: hypeBlock(buybackDaysSchema),
+  shareOfVolume: hypeBlock(buybacksShareOfVolumeSchema),
   pace: hypeBlock(buybackPaceSchema),
   besideIncome: hypeBlock(buybacksBesideIncomeSchema),
   executions: hypeBlock(buybackExecutionsSchema),

@@ -3,16 +3,19 @@
 import { TipFigure, TipLine, TipTitle } from "@/components/socle/RowTip";
 import { BarRows, type HeadFigure } from "../shared/HeadFigures";
 import { LinesChart } from "../shared/LinesChart";
-import { COINS, incomeWindow, PART, priceRange } from "./model";
+import { btcFalls, COINS, incomeWindow, PART, priceRange } from "./model";
+import { FallsChart } from "./panels/FallsChart";
+import { COIN_INK } from "./panels/PricePanel";
 import { PART_COLUMNS } from "./panels/SupplyPartsPanel";
 import { INCOME_ORIGINS, type HypeOverview } from "@/services/hype";
 import { changeText, countText, dayText, dayYearText, hypeText, plural, priceText, shareText, usdText } from "../shared/format";
 import { ORIGIN_INK, ORIGIN_LABEL } from "../shared/labels";
-import { Swatch } from "../shared/ink";
+import { Key, Swatch } from "../shared/ink";
 import { RowName, type FoldColumn } from "../shared/FoldTable";
 import { ChapterTable, HypeReport, hypeSources, PAIR_COLUMNS, type HypeChapter, type PairRow } from "../shared/report";
 import { nextPaymentText } from "../shared/reserve";
 import { NoData } from "../../perpetuals/shared/checkup/NoData";
+import { ReportFigure } from "../../perpetuals/shared/report-parts";
 
 const pairs = (n: number, caption: string, note: React.ReactNode, rows: readonly PairRow[]) => <ChapterTable n={n} caption={caption} note={note} columns={PAIR_COLUMNS} rows={rows} rowId={(row) => row.label} />;
 
@@ -49,6 +52,25 @@ export function OverviewReport({ data, onRetry }: { data: HypeOverview; onRetry:
         </>
       ),
       figure: pairs(n(), "Price and market", "HYPE/USDC spot. Changes over 90 days are between daily closes.", rows),
+    });
+  }
+  const falls = price.data ? btcFalls(price.data, "52w") : null;
+  const span = falls ? `${dayYearText(falls.pairs[0].day)} to ${dayYearText(falls.pairs[falls.pairs.length - 1].day)}` : "";
+  if (falls) {
+    const { days, more, rose, btc, hype } = falls.falls;
+    chapters.push({
+      id: "falls",
+      subject: "When BTC falls",
+      title: `HYPE fell more than BTC on ${shareText(more / days)} of the days BTC fell`,
+      text: <>From {span}, BTC closed lower than the day before on {plural(days, "day")}. HYPE lost more on {countText(more)} of them and rose on {countText(rose)}. On the median of those days BTC changed by {changeText(btc)} and HYPE by {changeText(hype)}.{falls.big.days > 0 && <> When BTC lost 3% or more, on {plural(falls.big.days, "day")}, HYPE lost more on {countText(falls.big.more)}.</>} These are past days, not a forecast. {sources.cite("price", "Daily closes", price)}</>,
+      figure: pairs(n(), "HYPE on the days BTC fell", `Close to close, UTC days, ${span}.`, [
+        { label: "Days BTC fell", value: countText(days) },
+        { label: "HYPE fell more", value: countText(more) },
+        { label: "HYPE rose", value: countText(rose) },
+        { label: "BTC, median of those days", value: changeText(btc) },
+        { label: "HYPE, median of those days", value: changeText(hype) },
+        ...(falls.big.days > 0 ? [{ label: "BTC down 3% or more, HYPE fell more", value: `${countText(falls.big.more)} of ${countText(falls.big.days)}` }] : []),
+      ]),
     });
   }
   if (supplyParts.data) {
@@ -182,6 +204,23 @@ export function OverviewReport({ data, onRetry }: { data: HypeOverview; onRetry:
         />
       ),
     });
+  }
+  const chapter = chapters.find((one) => one.id === "falls");
+  if (falls && chapter) {
+    const held = falls.scale.held > 0 ? ` Open dots: ${plural(falls.scale.held, "day")} past the scale, held on the edge.` : "";
+    chapter.figure = (
+      <div className="grid gap-7">
+        <ReportFigure label={`Figure ${figures.length + 1}`} caption={`Daily change of HYPE against BTC, ${span}`} note={`One dot per UTC day, close to close.${held} Past days, not a forecast.`}>
+          <FallsChart view={falls} height={300} />
+          <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] leading-5 text-text-secondary">
+            <Key ink={COIN_INK.hype}>BTC fell, HYPE fell more</Key>
+            <Key ink={COIN_INK.btc}>BTC fell, HYPE did not fall more</Key>
+            <Key ink="dim">BTC did not fall</Key>
+          </div>
+        </ReportFigure>
+        {chapter.figure}
+      </div>
+    );
   }
   return (
     <HypeReport figures={figures} page={data.page} tab="Overview" chapters={chapters} sources={sources} onRetry={onRetry} deck="Price, supply, income and buybacks of HYPE, from the same readings as the Screen."

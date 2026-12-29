@@ -20,6 +20,8 @@ How to use it: every pull request whose change is visible to a user adds one lin
 - Search (Ctrl K): the HIP-3 markets still open and the HIP-3 DEXs can be found, by ticker ("TSLA"), full name ("xyz:TSLA") or DEX.
 - Priority fees: "Burn when BTC moves" sets the HYPE burned each day against how far BTC moved that day.
 - Priority fees: the payers show a longer bar, the first payer gives its share, and the median label no longer sits on the bars.
+- Priority fees: "Gossip auction prices" shows what each gossip auction of the last 24 hours cost, slot by slot, also for those the data source keeps no price for: the next auction starts at 10 times it.
+- Priority fees: "Fills and addresses that pay" gives, day by day, the share of all fills that paid for priority and how many addresses paid.
 - Priority fees at `/priority-fees` (preview): HYPE burned by order priority over 24 hours or 7 days, the burn day by day, the addresses that paid most, the last fills that paid with their rate, the gossip auctions running now and the nodes that won them, with a Report.
 - Portfolio margin: each borrower shows how much of its collateral it has borrowed, with a mark at its limit.
 - Portfolio margin: "If HYPE falls" shows how much of the debt found would pass its liquidation line as the price of HYPE drops, up to 50%. It is an estimate, and the panel says what part of all the debt it covers. Where one large account crosses close to a round fall, it gives a range instead of one figure.
@@ -95,6 +97,10 @@ How to use it: every pull request whose change is visible to a user adds one lin
 
 ### Added
 
+- HYPE Revenue: "Income in HYPE" shows how much HYPE a day of protocol income buys at the close of that day, since November 2024.
+- HYPE Buybacks: "Hour of the day" shows at which UTC hour the Assistance Fund buys, with the median of each hour and whether the busiest one holds.
+- HYPE Overview: "HYPE when BTC falls" sets the daily change of HYPE against that of BTC, and counts how often HYPE fell more. Past days, not a forecast.
+- HYPE Buybacks: "Share of the HYPE volume" shows the part of the HYPE/USDC spot volume the Assistance Fund bought each day.
 - HYPE Supply: the largest holders show a bar of their balance.
 - HYPE, four pages at `/hype/overview`, `/hype/supply`, `/hype/buybacks` and `/hype/revenue` (still a preview, not linked from the menu; the current HYPE pages do not change): price and supply, the walk from the maximum to the circulating supply, holders, what the Assistance Fund buys per day and per hour, the protocol income by origin with its estimated parts hatched, and the reserve yield with its next expected date, each as a Screen and as a Report. A day that was not read is hatched, never drawn as 0, and old figures say when they were read.
 - Vaults, Overview: "Do deposits follow results?" sets the net flow of 30 days against the return, one dot per vault read; its second view shows, for each of the ten largest, whether its own result or the money of depositors moved it.
@@ -109,6 +115,7 @@ How to use it: every pull request whose change is visible to a user adds one lin
 - Validators Flows: the pending withdrawals show a bar of their amount.
 - Validators, rebuilt as a section of its own at `/validators/overview` (still a preview, not linked from the menu; today's validator page is unchanged): how much HYPE is staked and what it pays net of commission, every validator with its share, commission, reward rate, uptime and own stake, what the 100 largest stakers delegate, undelegate and move, what is waiting to leave staking and when, how the stake is spread over every staker, and a page for each validator, as a Screen and as a Report. Histories start with the first daily reading kept and say since when.
 - Validators, on a phone: addresses and tier labels no longer run into the amounts in the Flows, Stakers and validator pages.
+- DAT: "Price and stated cost" sets the daily close of HYPE against the cost each company publishes, from the day it is stated for.
 - DAT, a page of its own at `/dat` (still a preview, not linked from the menu): the public companies that declare HYPE holdings, what each one states with the day, the document and the sentence, what changed between two statements, the cost when the company publishes it, and an estimate of the value and of the share of the supply, as a Screen and as a Report. A figure the document rounds is marked "about", and the sum of the statements says what it mixes.
 - DAT, Report: on a phone, the date of a published cost sits under the company's ticker. The company's name ran into the date.
 - DAT, on a phone: the "latest" label no longer runs into the amount.
