@@ -9,12 +9,15 @@ import { RankBar } from "@/components/socle/RankBar";
 import { ReportChapter, ReportSheet } from "@/components/socle/ReportSheet";
 import { formatCount, formatUsdFigure, truncateAddress } from "@/lib/formatters/numberFormatting";
 import type { Hip3ByDexRow, Hip3HaltedRow, Hip3Overview } from "@/services/hip3";
+import type { NewMarketVolume } from "@/services/hip3/new-market-volume";
+import type { OffHours } from "@/services/hip3/off-hours";
 import { NoData } from "../../../perpetuals/shared/checkup/NoData";
 import { marketText } from "../../../perpetuals/shared/labels";
 import { createSourceList, readNote, ReportFigure, ReportTable, ReportWaiting } from "../../../perpetuals/shared/report-parts";
 import { bpText, changeText, dateText, instantText, pctText, signedBpText, spanText } from "../../shared/labels";
 import { CollateralValue } from "../../shared/CollateralValue";
 import { activeRows, auctionReadMs, dexTitle, haltedHas, recordedSince, windowWords } from "../model";
+import { paidChapters } from "../paid/chapters";
 import { buildHip3Report, reportReadAt, type Hip3Chapter } from "./model";
 
 const hype = (value: number) => (Number.isInteger(value) ? formatCount(value) : value.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
@@ -34,7 +37,7 @@ const share = (value: number | null) => (value === null ? <NoData reason="There 
  * read). The title is the strongest finding, the contents list the findings, each chapter has its table, then the
  * method and the numbered sources with their read times. A block that was not read leaves its chapter unwritten.
  */
-export function Hip3Report({ data, onRetry }: { data: Hip3Overview; onRetry: () => void }) {
+export function Hip3Report({ data, offHours, newMarket, onRetry }: { data: Hip3Overview; offHours: OffHours | null; newMarket: NewMarketVolume | null; onRetry: () => void }) {
   const model = useMemo(() => buildHip3Report(data), [data]);
   const readAt = reportReadAt(data);
   if (model.chapters.length === 0 || readAt === null) return <ReportWaiting failed={false} onRetry={onRetry} loadingText="No HIP-3 figure to report" />;
@@ -198,7 +201,8 @@ export function Hip3Report({ data, onRetry }: { data: Hip3Overview; onRetry: () 
   };
 
   // The chapters are drawn first, so the source numbers they cite are known before the list is printed.
-  const drawn = model.chapters.map((chapter) => ({ chapter, figure: draw(chapter) })).filter((entry) => entry.figure !== null);
+  const drawn: { chapter: { id: string; subject: string; title: string; text: string }; figure: ReturnType<typeof draw> }[] = model.chapters.map((chapter) => ({ chapter, figure: draw(chapter) })).filter((entry) => entry.figure !== null);
+  drawn.push(...paidChapters(offHours, newMarket, sources.cite, () => label("table")));
   const titleFigure =
     rows.length > 0 ? (
       <ReportFigure label="Figure 1" caption="The active DEXs by 24 hour volume" note={`Live markets only. Source ${liveSource()}.${g && g.fees.usd !== null ? ` Fees are the totals of HypeDexer (source ${feesSource()}).` : ""}`}>

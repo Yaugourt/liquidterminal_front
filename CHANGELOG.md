@@ -10,6 +10,7 @@ How to use it: every pull request whose change is visible to a user adds one lin
 
 ### Added
 
+- HIP-3: "Stocks while New York is closed" shows day by day how much of the volume of the largest stock markets is traded outside New York's session, and "Volume after listing" shows whether a new market keeps its volume. Spot: "Spot against perp" shows whether HYPE, UBTC, UETH and USOL are cheaper spot than perp, hour by hour. All three say "Not collected yet" until the owner turns their data on.
 - HLP: "HLP on liquidation days" sets HLP's result of each day against what was liquidated that day, and "HLP followers and value" shows whether many depositors leave or a few large ones. Both say "Not collected yet" until the service collects their data.
 - Portfolio margin: "HYPE funding against the USDC loan" shows day by day whether the funding of a HYPE short pays the USDC loan, fees not counted. It says "Not collected yet" until the service collects its data.
 - Search (Ctrl K): the HIP-3 markets still open and the HIP-3 DEXs can be found, by ticker ("TSLA"), full name ("xyz:TSLA") or DEX.

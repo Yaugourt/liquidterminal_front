@@ -11,6 +11,7 @@ import type { ViewMode } from "@/components/socle/view-mode";
 import { formatCount, formatUsdFigure } from "@/lib/formatters/numberFormatting";
 import { HL_SECTIONS, rebuiltGroup } from "@/lib/sidebar-config";
 import { useSpotOverview, type Block, type SpotOverview } from "@/services/spot";
+import { usePerpGap } from "@/services/spot/perp-gap";
 import { MissingLine } from "../../hip4/shared/MissingLine";
 import { PhoneFold, useIsPhone } from "../../perpetuals/shared/checkup/PhoneFold";
 import { StatusLine } from "../../perpetuals/shared/checkup/StatusLine";
@@ -19,9 +20,11 @@ import { ReportWaiting } from "../../perpetuals/shared/report-parts";
 import { useTopOnViewSwitch } from "../../perpetuals/shared/useTopOnViewSwitch";
 import { hypeAmount, pairText, shareText } from "../shared/labels";
 import { SPOT_REASON_TEXT } from "../shared/reasons";
-import { SPOT_FAQ } from "./faq";
+import { PERP_GAP_FAQ, SPOT_FAQ } from "./faq";
 import { auctionPrice } from "../shared/auction";
 import { bridgedState, dayTotal, daysDrawable, newestReadAt } from "./model";
+import { bpFigure, gapHours, gapSummary, PERP_GAP_EMPTY } from "./paid/model";
+import { PerpGapPanel } from "./paid/PerpGapPanel";
 import { AuctionPanel } from "./panels/AuctionPanel";
 import { BridgedPanel } from "./panels/BridgedPanel";
 import { DaysPanel } from "./panels/DaysPanel";
@@ -68,6 +71,8 @@ function SpotBody() {
   const read = useReadState(hook);
   const data = read.data;
   const summary = summaries(data);
+  // Spot against perp is a paid read with its own route; a back without it answers `block: null`.
+  const perpGap = useReadState(usePerpGap());
 
   useReportReadTime(data ? newestReadAt(data) : null);
   const section = SPOT ? rebuiltGroup(SPOT) : undefined;
@@ -122,6 +127,13 @@ function SpotBody() {
   /** A panel alone on its row. A line already spans the page, so it is not wrapped. */
   const alone = (node: ReactNode, isLine: boolean) => (isLine ? node : <PanelRow variant="full">{node}</PanelRow>);
 
+  const gapBlock = perpGap.data?.block;
+  const hasGap = gapBlock !== null;
+  const btc = gapBlock?.data?.pairs.find((pair) => pair.id === "BTC") ?? gapBlock?.data?.pairs[0];
+  const gap = btc ? gapSummary(gapHours(btc)) : null;
+  const gapNode = hasGap ? <PerpGapPanel read={perpGap} /> : null;
+  const gapWords = gap && btc ? `${btc.token} ${bpFigure(gap.latest.bp)} against the perp` : (gapBlock && PERP_GAP_EMPTY[gapBlock.reasons[0]]) || "Is spot cheaper than the perp?";
+
   return (
     <>
       <SectionHeader section={section} title="Spot" photo={PERPETUALS_PHOTO} activeHref="/spot" />
@@ -143,6 +155,7 @@ function SpotBody() {
                   {folded("Bridged assets", summary.bridged, bridgedNode, bridgedLine)}
                   {folded("Latest deploys", summary.deploys, deploysNode, deploysLine)}
                   {folded("Deploy auction", summary.auction, auctionNode, auctionLine)}
+                  {hasGap && folded("Spot against perp", gapWords, gapNode, false)}
                 </>
               ) : (
                 <>
@@ -184,15 +197,16 @@ function SpotBody() {
                       {auctionNode}
                     </PanelRow>
                   )}
+                  {hasGap && <PanelRow variant="full">{gapNode}</PanelRow>}
                 </>
               )}
             </>
           )}
-          <Faq items={SPOT_FAQ} />
+          <Faq items={gap ? [...SPOT_FAQ, PERP_GAP_FAQ] : SPOT_FAQ} />
         </PanelStack>
       </ScreenOnly>
       <ReportOnly>
-        <PanelStack>{data ? <SpotReport data={data} onRetry={retry} /> : <ReportWaiting failed={read.hasError && !read.isLoading} onRetry={retry} loadingText="Reading the figures" />}</PanelStack>
+        <PanelStack>{data ? <SpotReport data={data} perpGap={perpGap.data} onRetry={retry} /> : <ReportWaiting failed={read.hasError && !read.isLoading} onRetry={retry} loadingText="Reading the figures" />}</PanelStack>
       </ReportOnly>
     </>
   );

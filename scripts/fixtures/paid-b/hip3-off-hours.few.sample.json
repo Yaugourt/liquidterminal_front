@@ -1,0 +1,58 @@
+{
+ "comment": "SAMPLE DATA: invented figures in the shape of the answer, for the contract check and local screenshots. Never shown as real, never shipped to a visitor. Too few days to say anything.",
+ "success": true,
+ "data": {
+  "block": {
+   "status": "ok",
+   "readAt": 1798524600000,
+   "source": [
+    "hypedexer"
+   ],
+   "reasons": [],
+   "data": {
+    "days": [
+     {
+      "day": "2026-12-25",
+      "kind": "holiday",
+      "volumeUsd": 181679118.89,
+      "closedUsd": 181679118.89,
+      "markets": 10
+     },
+     {
+      "day": "2026-12-26",
+      "kind": "weekend",
+      "volumeUsd": 126527711.64,
+      "closedUsd": 126527711.64,
+      "markets": 9
+     },
+     {
+      "day": "2026-12-27",
+      "kind": "weekend",
+      "volumeUsd": 96873988.77,
+      "closedUsd": 96873988.77,
+      "markets": 9
+     },
+     {
+      "day": "2026-12-28",
+      "kind": "trading",
+      "volumeUsd": 540412727.86,
+      "closedUsd": 185450548.37,
+      "markets": 10
+     }
+    ],
+    "markets": [
+     "xyz:XYZ100",
+     "xyz:NVDA",
+     "xyz:TSLA",
+     "flx:TSLA",
+     "xyz:GOOGL",
+     "xyz:AAPL",
+     "xyz:MSFT",
+     "xyz:AMZN",
+     "xyz:META",
+     "xyz:PLTR"
+    ]
+   }
+  }
+ }
+}

@@ -1,0 +1,73 @@
+{
+ "comment": "SAMPLE DATA: invented figures in the shape of the answer, for the contract check and local screenshots. Never shown as real, never shipped to a visitor. Too few hours to say anything.",
+ "success": true,
+ "data": {
+  "block": {
+   "status": "ok",
+   "readAt": 1798527600000,
+   "source": [
+    "hypedexer",
+    "hyperliquid"
+   ],
+   "reasons": [],
+   "data": {
+    "pairs": [
+     {
+      "id": "BTC",
+      "token": "UBTC",
+      "t0": 1798495200000,
+      "spot": [
+       95959.83,
+       96049.85,
+       96101.88,
+       96075.03,
+       95500.56,
+       95975.08,
+       96151.45,
+       95946.86,
+       95998.72
+      ],
+      "perp": [
+       96003.6,
+       96082.3,
+       96129.7,
+       96100.9,
+       95520.9,
+       95988.8,
+       96197.0,
+       95999.5,
+       96057.3
+      ]
+     },
+     {
+      "id": "HYPE",
+      "token": "HYPE",
+      "t0": 1798495200000,
+      "spot": [
+       38.3484,
+       38.5945,
+       38.7938,
+       38.7145,
+       38.8922,
+       38.9942,
+       39.0559,
+       38.9785,
+       38.8395
+      ],
+      "perp": [
+       38.3483,
+       38.5925,
+       38.774,
+       38.6955,
+       38.8712,
+       38.9836,
+       39.038,
+       38.9638,
+       38.8071
+      ]
+     }
+    ]
+   }
+  }
+ }
+}
