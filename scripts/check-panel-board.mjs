@@ -23,7 +23,7 @@ register(
 );
 const load = (file) => import(pathToFileURL(path.resolve("src/components/socle", file)).href);
 const { layOut, placeRows, placeView } = await load("panel-board-layout.ts");
-const { parsePanelView, withPanelView } = await load("panel-view.ts");
+const { kindShown, parsePanelView, withPanelView } = await load("panel-view.ts");
 
 const panel = (key, kind, size) => ({ key, kind, size });
 const keys = (panels, view) => layOut(panels, view).map((row) => row.panels.map((p) => p.key).join(" "));
@@ -65,6 +65,11 @@ assert.deepEqual(seats(placeRows([{ variant: "main-side", panels: named("a") }, 
   "a 1 0 1160", "b 2 0 574", "c 2 586 574", "d 3 0 574", "e 3 586 574", "f 4 0 1160",
 ]);
 assert.deepEqual(seats(placeView([panel("s", "chart", "small"), panel("m", "chart", "medium"), panel("t", "table")], "charts")), ["s 1 0 459", "m 1 471 689"]);
+
+// What a read waits for: its kind in the view. The Report needs all of it, whatever choice its address still holds.
+const shown = (mode) => ["both", "charts", "tables"].map((view) => ["chart", "table"].map((kind) => kindShown(kind, view, mode)));
+assert.deepEqual(shown("screen"), [[true, true], [true, false], [false, true]]);
+assert.deepEqual(shown("report"), [[true, true], [true, true], [true, true]]);
 
 // The address.
 assert.equal(parsePanelView("charts"), "charts");
