@@ -1,13 +1,13 @@
 "use client";
 
-import { TipFigure, TipLine, TipTitle } from "@/components/socle/RowTip";
 import type { StableFlows } from "@/services/stable";
-import { clockText, countText, dayText, HOUR_MS, plural, shareText, spanText, usdText } from "../shared/format";
+import { clockText, countText, dayText, plural, shareText, spanText, usdText } from "../shared/format";
 import { BarRows, type HeadFigure } from "../shared/HeadFigures";
+import { Key } from "../shared/ink";
 import { reasonText } from "../shared/labels";
 import { ChapterTable, StableReport, stableSources, type StableChapter } from "../shared/report";
-import { SeriesChart } from "../shared/SeriesChart";
-import { creditColumns, hourColumns, RECEIVER_COLUMNS, receiverRows } from "./columns";
+import { creditColumns, HOUR_COLUMNS, netHours, RECEIVER_COLUMNS, receiverRows } from "./columns";
+import { HourFlow, NetKey } from "./HourFlow";
 
 export function FlowsReport({ data, onRetry }: { data: StableFlows; onRetry: () => void }) {
   const sources = stableSources();
@@ -15,6 +15,20 @@ export function FlowsReport({ data, onRetry }: { data: StableFlows; onRetry: () 
   const { glance, hours, largest } = data;
   let n = 0;
 
+  if (glance.data && hours.data && hours.data.rows.length > 0) {
+    const d = glance.data;
+    const rows = hours.data.rows;
+    const { mostIn, mostOut, out } = netHours(rows);
+    const top = [...rows].sort((a, b) => Math.abs(b.netUsd) - Math.abs(a.netUsd)).slice(0, 6);
+    const marks = [mostIn && `the largest net in was ${usdText(mostIn.netUsd)}, ${dayText(mostIn.at)} ${clockText(mostIn.at)}`, mostOut && `the largest net out ${usdText(-mostOut.netUsd)}, ${dayText(mostOut.at)} ${clockText(mostOut.at)}`].filter(Boolean).join("; ");
+    chapters.push({
+      id: "hours",
+      subject: "Entering or leaving",
+      title: `${usdText(Math.abs(d.netUsd))} more USDC ${d.netUsd >= 0 ? "entered HyperCore than left it" : "left HyperCore than entered it"} over the HyperEVM route in ${d.window.hours} hours.`,
+      text: `${spanText(d.window.from, d.window.to)}: ${usdText(d.usd)} in, ${usdText(d.out.usd)} out in ${plural(d.out.sends, "send")}. More left than came in during ${countText(out)} of the ${countText(rows.length)} hours${marks ? `; ${marks}` : ""}. ${reasonText(d.notRead.netFlow)}.`,
+      figure: <ChapterTable n={++n} caption="The hours with the largest net" note={sources.cite("ledger", "ledger of the USDC system address", hours)} columns={HOUR_COLUMNS} rows={top} rowId={(row) => String(row.at)} />,
+    });
+  }
   if (glance.data) {
     const d = glance.data;
     const linked = d.toLinkedContract;
@@ -22,21 +36,8 @@ export function FlowsReport({ data, onRetry }: { data: StableFlows; onRetry: () 
       id: "credited",
       subject: "Credited to HyperCore",
       title: `${usdText(d.usd)} of USDC was credited to HyperCore in ${d.window.hours} hours, ${shareText(linked.shareOfWindow)} of it to the linked contract.`,
-      text: `${spanText(d.window.from, d.window.to)}: ${plural(d.credits, "credit")} to ${plural(d.receivingAccounts, "account")}. The ledger does not say which user stands behind the credits of the linked contract. Withdrawals and the net flow are not read: ${reasonText(d.notRead.withdrawals).toLowerCase().replace("usdc", "USDC").replace("hyperevm", "HyperEVM")}.`,
+      text: `${spanText(d.window.from, d.window.to)}: ${plural(d.credits, "credit")} to ${plural(d.receivingAccounts, "account")}. The ledger does not say which user stands behind the credits of the linked contract.`,
       figure: <ChapterTable n={++n} caption="Who was credited" note={sources.cite("ledger", "ledger of the USDC system address", glance)} columns={RECEIVER_COLUMNS} rows={receiverRows(d)} rowId={(row) => row.id} />,
-    });
-  }
-  if (hours.data && hours.data.rows.length > 0) {
-    const rows = hours.data.rows;
-    const busiest = rows.reduce((best, row) => (row.usd > best.usd ? row : best));
-    const total = rows.reduce((sum, row) => sum + row.usd, 0);
-    const top = [...rows].sort((a, b) => b.usd - a.usd).slice(0, 6);
-    chapters.push({
-      id: "hours",
-      subject: "By hour",
-      title: `The busiest hour, ${dayText(busiest.at)} ${clockText(busiest.at)} UTC, took ${usdText(busiest.usd)}, ${total > 0 ? shareText(busiest.usd / total) : "0%"} of the window.`,
-      text: `${countText(rows.length)} full hours are read, none missing. The table gives the ${top.length} largest; the Screen draws them all.`,
-      figure: <ChapterTable n={++n} caption="The hours that took the most" note={sources.cite("ledger", "ledger of the USDC system address", hours)} columns={hourColumns(total)} rows={top} rowId={(row) => String(row.at)} />,
     });
   }
   if (largest.data && largest.data.total > 0) {
@@ -50,6 +51,24 @@ export function FlowsReport({ data, onRetry }: { data: StableFlows; onRetry: () 
     });
   }
   const figures: HeadFigure[] = [];
+  if (hours.data && hours.data.rows.length > 0) {
+    figures.push({
+      id: "hours",
+      caption: "USDC in and out over the HyperEVM route, hour by hour",
+      note: `One slot a UTC hour, in above zero, out under it. ${sources.cite("ledger", "ledger of the USDC system address", hours)}`,
+      drawing: (
+        <>
+          <div className="mb-2 flex flex-wrap gap-x-4 gap-y-1 text-[12px] leading-4 text-text-secondary">
+            <Key ink="blue">In, to accounts</Key>
+            <Key ink="amber">In, to the linked contract</Key>
+            <Key ink="violet">Out</Key>
+            <NetKey />
+          </div>
+          <HourFlow rows={hours.data.rows} height={220} />
+        </>
+      ),
+    });
+  }
   if (glance.data) {
     const d = glance.data;
     const linked = d.toLinkedContract;
@@ -70,41 +89,14 @@ export function FlowsReport({ data, onRetry }: { data: StableFlows; onRetry: () 
       ),
     });
   }
-  if (hours.data && hours.data.rows.length > 0) {
-    const rows = hours.data.rows;
-    const top = rows.reduce((best, row, index) => (row.usd > rows[best].usd ? index : best), 0);
-    figures.push({
-      id: "hours",
-      caption: "USDC credited to HyperCore, hour by hour",
-      note: `One bar a UTC hour, the busiest marked. ${sources.cite("ledger", "ledger of the USDC system address", hours)}`,
-      drawing: (
-        <SeriesChart
-          from={rows[0].at}
-          step={HOUR_MS}
-          values={rows.map((row) => row.usd)}
-          kind="bars"
-          ink="blue"
-          height={200}
-          label="USDC credited to HyperCore, hour by hour"
-          mark={{ index: top, text: usdText(rows[top].usd) }}
-          tip={(index) => (
-            <>
-              <TipTitle>{`${dayText(rows[index].at)} ${clockText(rows[index].at)} UTC, 1 hour`}</TipTitle>
-              <TipLine><TipFigure label="Credited" value={usdText(rows[index].usd)} /></TipLine>
-            </>
-          )}
-        />
-      ),
-    });
-  }
   return (
     <StableReport
       page={data.page}
       tab="Flows"
       chapters={chapters}
       sources={sources}
-      deck="The USDC that moved from HyperEVM to HyperCore over the last full day, hour by hour, and who received it. One side only."
-      method={["The credits are the USDC the system address sent to HyperCore accounts. The legacy Arbitrum bridge and the moves between HyperCore accounts are not in them.", "Mints and burns over a whole day cannot be read: the public node serves recent blocks only."]}
+      deck="The USDC that crossed between HyperEVM and HyperCore over the last 24 full hours, in and out, hour by hour, and who was credited."
+      method={["In is the USDC the system address credited to HyperCore accounts. Out is the USDC accounts sent to that address, the documented way to HyperEVM; what becomes of it there is not read. The legacy Arbitrum bridge and the moves between HyperCore accounts are in neither.", "Mints and burns over a whole day cannot be read: the public node serves recent blocks only."]}
       figures={figures}
       onRetry={onRetry}
     />

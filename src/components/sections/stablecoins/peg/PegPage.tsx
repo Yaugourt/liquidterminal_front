@@ -11,6 +11,7 @@ import { panelOf } from "../shared/panel";
 import { DeviationPanel } from "../shared/panels/DeviationPanel";
 import { StableShell, type PanelRowEntry } from "../shared/StableShell";
 import { PEG_FAQ } from "./faq";
+import { HOURS_TITLE, HoursPanel } from "./HoursPanel";
 import { BookPanel, PairsPanel, PegGlancePanel, TradingPanel } from "./panels";
 import { PegReport } from "./PegReport";
 
@@ -30,6 +31,7 @@ function Content() {
     { variant: "full", panels: [{ block: "deviation", title: "Deviation from $1", summary: first && worst ? `${first.symbol}: largest ${gapText(worst.gapBp)}` : WAIT, node: <DeviationPanel {...panelOf(read, d?.deviation)} id="peg-deviation" range={range} onRange={setRange} /> }] },
     { variant: "full", panels: [{ block: "books", key: "book", title: "Order book", summary: d ? `${plural(books.length, "book")}, dollar by dollar` : WAIT, node: <BookPanel {...panelOf(read, d?.books)} /> }] },
     { variant: "full", panels: [{ block: "trading", title: "Trading behind the price", summary: d?.trading.data ? d.trading.data.rows.map((row) => `${row.symbol} ${usdText(row.volume14dUsd)}`).join(", ") : WAIT, node: <TradingPanel {...panelOf(read, d?.trading)} /> }] },
+    { variant: "full", panels: [{ block: "deviation", key: "hours", title: HOURS_TITLE, summary: "By hour of the UTC day, over 90 days", node: <HoursPanel /> }] },
   ];
   return <StableShell read={read} notReady={hook.notReady} isOff={hook.isOff} href={PAGE.peg} subject="The pairs" rows={rows} faq={PEG_FAQ} report={(data) => <PegReport data={data} onRetry={read.refetch} />} />;
 }

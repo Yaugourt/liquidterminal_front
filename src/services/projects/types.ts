@@ -81,12 +81,35 @@ export const byValueSchema = z.object({
 });
 export type ProjectsByValue = z.infer<typeof byValueSchema>;
 
+/** A project over the window: its TVL on Hyperliquid at both ends and the change between them, a fraction. */
+export const moveRowSchema = z.object({ projectId: count, title: z.string(), logo: z.nullable(z.string()), fromUsd: z.number(), toUsd: z.number(), change: z.number() });
+export type ProjectsMoveRow = z.infer<typeof moveRowSchema>;
+
+/** `moves`: the change of each linked row's TVL on Hyperliquid over 30 days (the index's figure) beside HYPE's own (Hyperliquid's daily closes). Read once a day. */
+export const movesSchema = z.object({
+  origin: z.literal("third-party-index"),
+  /** Both ends are 00:00 UTC. */
+  from: count,
+  to: count,
+  days: count,
+  hype: z.object({ fromUsd: z.number(), toUsd: z.number(), change: z.number() }),
+  /** The largest rise first. */
+  rows: z.array(moveRowSchema),
+  floorUsd: z.number(),
+  /** Under the floor at the start of the window, without a point on one of the two days, and not read: no row. */
+  underFloor: count,
+  withoutPoint: count,
+  notRead: count,
+});
+export type ProjectsMoves = z.infer<typeof movesSchema>;
+
 /** The blocks of the answer, with their schema: the contract check walks it. */
 export const PROJECTS_OVERVIEW_BLOCK_SCHEMAS = {
   glance: blockSchema(glanceSchema),
   byCategory: blockSchema(byCategorySchema),
   batches: blockSchema(batchesSchema),
   byValue: blockSchema(byValueSchema),
+  moves: blockSchema(movesSchema),
 } as const;
 
 /** The part of the answer that must be right for it to be read at all. */
@@ -99,6 +122,7 @@ export interface ProjectsOverview {
   byCategory: Block<ProjectsByCategory>;
   batches: Block<ProjectsBatches>;
   byValue: Block<ProjectsByValue>;
+  moves: Block<ProjectsMoves>;
 }
 
 /** The reasons a block can carry that the page words. */
@@ -106,5 +130,8 @@ export const PROJECTS_REASON = {
   directoryUnavailable: "PROJECTS_DIRECTORY_UNAVAILABLE",
   indexUnavailable: "PROJECTS_INDEX_UNAVAILABLE",
   indexStale: "PROJECTS_INDEX_STALE",
+  movesNoCopy: "PROJECTS_MOVES_NO_COPY",
+  movesPartial: "PROJECTS_MOVES_PARTIAL",
+  movesStale: "PROJECTS_MOVES_STALE",
   publicGoodsUnavailable: "PROJECTS_PUBLIC_GOODS_UNAVAILABLE",
 } as const;

@@ -44,7 +44,7 @@ export function ReachPanel({ read, window }: { read: ReadState<BuilderCodesBuild
       legend={
         <Legend
           items={[
-            { label: "Up: volume, buyer side" },
+            { label: "Up: volume" },
             { label: "Area: builder fees" },
             { label: "Slanted lines: equal volume per user" },
             { label: "Each step of a scale is ten times the last" },

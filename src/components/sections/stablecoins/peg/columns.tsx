@@ -5,6 +5,7 @@ import { Tag, Val } from "../shared/bits";
 import { RowName, type FoldColumn } from "../shared/FoldTable";
 import { costText, countText, depthText, gapText, priceText, REQUIREMENT, shareText, sizeText, usdText } from "../shared/format";
 import { reasonText } from "../shared/labels";
+import { hourText, type TradingHour } from "./hours";
 
 export type Side = "sell" | "buy";
 
@@ -60,4 +61,12 @@ export const tradingColumns: readonly FoldColumn<PegTrading>[] = [
   { id: "t14", header: "14 day trades", width: "auto", numeric: true, cell: (row) => countText(row.trades14d) },
   { id: "median", header: "Median trades an hour", width: "auto", numeric: true, cell: (row) => <Val text={countText(row.medianTradesAnHour)} reason="No hour with a trade" /> },
   { id: "hours", header: "Hours with a trade", width: "auto", numeric: true, cell: (row) => countText(row.hoursTraded14d) },
+];
+
+/** The hours of the UTC day in the Report. `usd`: the volume of the whole window, for the shares. */
+export const hoursColumns = (usd: number): readonly FoldColumn<TradingHour>[] => [
+  { id: "hour", header: "Hour, UTC", width: "minmax(0,1fr)", cell: (row) => hourText(row.hour) },
+  { id: "median", header: "Median", width: "auto", numeric: true, phone: true, cell: (row) => usdText(row.medianUsd) },
+  { id: "half", header: "Half of the days between", width: "auto", numeric: true, cell: (row) => `${usdText(row.lowUsd)} and ${usdText(row.highUsd)}` },
+  { id: "share", header: "Of the volume", width: "auto", numeric: true, phone: true, cell: (row) => <Val text={shareText(usd > 0 ? row.usd / usd : null)} reason="No trade in the window" /> },
 ];
