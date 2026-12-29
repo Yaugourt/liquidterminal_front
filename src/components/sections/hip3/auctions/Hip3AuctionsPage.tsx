@@ -139,7 +139,7 @@ function Hip3AuctionsBody() {
   const byDexPanel = panel("by-dex", "table", "Registrations by DEX", summary?.byDex ?? "Registered markets by DEX", byDexNode, byDexLine, "medium");
   const causesPanel = panel("causes", "table", "Failed attempts", summary?.causes ?? "Failed attempts by cause", causesNode, causesLine, "medium");
   const attemptsRows: BoardRow[] = lineOf(months)
-    ? [{ panels: [panel("attempts", "chart", "Attempts by month", "", <BlockLine name="The attempts by month" block={months} onRetry={retry} />, true, "wide")] }]
+    ? [{ panels: [panel("attempts", "chart", "Attempts by month", "", <BlockLine name="The monthly attempts" block={months} onRetry={retry} />, true, "wide")] }]
     : attempts
       ? [{ panels: [panel("attempts", "chart", "Attempts by month", `${formatCount(attempts.totalFailed)} of ${formatCount(attempts.totalRegistered + attempts.totalFailed)} failed`, <AttemptsPanel read={read} />, false, "wide")] }]
       : [];

@@ -144,7 +144,7 @@ function Hip3DexsBody() {
   const monthsLine = lineOf(months);
   const added = months?.data ? marketsAdded(months.data, order, months.readAt) : null;
   const addedRows = monthsLine
-    ? [{ panels: [{ key: "added", kind: "chart" as const, size: "wide" as const, node: <BlockLine name="The markets added by month" block={months} onRetry={retry} /> }] }]
+    ? [{ panels: [{ key: "added", kind: "chart" as const, size: "wide" as const, node: <BlockLine name="The monthly registrations" block={months} onRetry={retry} /> }] }]
     : added
       ? [{ panels: [{ key: "added", kind: "chart" as const, size: "wide" as const, node: folded("Markets added", `${formatCount(added.total)} registered, by month`, <MarketsAddedPanel read={read} order={order} palette={palette} />, false) }] }]
       : [];
