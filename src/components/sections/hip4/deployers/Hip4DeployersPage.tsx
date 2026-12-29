@@ -4,7 +4,9 @@ import type { ReactNode } from "react";
 import { Faq } from "@/components/socle/Faq";
 import { useReportReadTime } from "@/components/socle/page-chrome";
 import { PERPETUALS_PHOTO } from "@/components/socle/photos/perpetuals";
-import { PanelRow, PanelStack } from "@/components/socle/PanelRow";
+import { PanelBoard, type BoardRow } from "@/components/socle/PanelBoard";
+import type { PanelView } from "@/components/socle/panel-view";
+import { PanelStack } from "@/components/socle/PanelRow";
 import { SectionHeader } from "@/components/socle/SectionHeader";
 import { ReportOnly, ScreenOnly, ViewModeProvider } from "@/components/socle/ViewMode";
 import type { ViewMode } from "@/components/socle/view-mode";
@@ -17,14 +19,17 @@ import { StatusLine } from "../../perpetuals/shared/checkup/StatusLine";
 import { useReadState } from "../../perpetuals/shared/read";
 import { ReportWaiting } from "../../perpetuals/shared/report-parts";
 import { useTopOnViewSwitch } from "../../perpetuals/shared/useTopOnViewSwitch";
+import { listedByDeployer } from "./charts-model";
 import { HIP4_DEPLOYERS_FAQ } from "./faq";
 import { plural } from "./labels";
+import { deployerLabel } from "../shared/DeployerName";
 import { MissingLine } from "../shared/MissingLine";
 import { largestDeployer, newestReadAt, shareOf } from "./model";
 import { DelegationsPanel } from "./panels/DelegationsPanel";
 import { DeployersPanel } from "./panels/DeployersPanel";
 import { FeeScalesPanel } from "./panels/FeeScalesPanel";
 import { GlancePanel } from "./panels/GlancePanel";
+import { ListedPanel } from "./panels/ListedPanel";
 import { SharePanel } from "./panels/SharePanel";
 import { Hip4DeployersReport } from "./report/Hip4DeployersReport";
 
@@ -38,7 +43,10 @@ function summaries(data: Hip4Deployers | null) {
   const share = largest && shares ? shareOf(shares.contracts24h, largest.row.deployer) : null;
   const g = data?.glance.data ?? null;
   const fees = data?.fees.data ?? null;
+  const listed = data?.shares.data ? listedByDeployer(data.shares.data) : null;
+  const lead = listed?.verdict === "ok" ? listed.rows[0] : null;
   return {
+    listed: lead && lead.contractsShare !== null ? `${deployerLabel(lead.id)}: ${pctText(lead.marketsShare)} of markets, ${pctText(lead.contractsShare)} of contracts` : "Open markets against contracts traded",
     table: g ? `${plural(g.registry.entries, "deployer", "deployers")} and Protocol` : "The deployers of the registry",
     share: share !== null ? `The largest deployer: ${pctText(share)} of contracts` : "By markets, contracts and collateral",
     delegations: g?.delegatedAddresses ? `${plural(g.delegatedAddresses.distinct, "delegated address", "delegated addresses")}` : "Who may act for each deployer",
@@ -88,19 +96,29 @@ function DeployersBody() {
   );
   const feesNode = feesLine ? <MissingLine name="The fee scales" plural block={data?.fees} onRetry={retry} /> : <FeeScalesPanel read={read} />;
 
+  // The chart reads the same block as the share table: unread, it is one line too.
+  const listedNode = shareLine ? <MissingLine name="The listed and traded shares" plural block={data?.shares} onRetry={retry} /> : <ListedPanel read={read} />;
+
   // Two short lists of the same deployers: side by side from 1280 px, unless one is a line or the phone folds them.
   const paired = !phone && !shareLine && !feesLine;
 
   /** A phone folds a panel under its summary; a line is shown as it is. */
-  const panel = (title: string, summaryText: string, node: ReactNode, isLine: boolean) => {
-    if (isLine) return node;
-    if (!phone) return <PanelRow variant="full">{node}</PanelRow>;
-    return (
+  const folded = (title: string, summaryText: string, node: ReactNode, isLine: boolean) =>
+    isLine ? node : (
       <PhoneFold title={title} summary={summaryText}>
         {node}
       </PhoneFold>
     );
-  };
+
+  const share = { key: "share", kind: "table", node: folded("Share of the section", summary.share, shareNode, shareLine) } as const;
+  const scales = { key: "fees", kind: "table", node: folded("Fee scales", summary.fees, feesNode, feesLine) } as const;
+  const rows: BoardRow[] = [
+    { panels: [{ key: "glance", kind: "figures", node: glanceNode }] },
+    { panels: [{ key: "table", kind: "table", node: folded("All deployers", summary.table, tableNode, tableLine) }] },
+    ...(paired ? [{ className: "min-[1280px]:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]", panels: [share, scales] }] : [{ panels: [share] }, { panels: [scales] }]),
+    { panels: [{ key: "listed", kind: "chart", size: "wide", node: folded("Listed against traded", summary.listed, listedNode, shareLine) }] },
+    { panels: [{ key: "delegations", kind: "table", node: folded("Delegations", summary.delegations, delegationsNode, delegationsLine) }] },
+  ];
 
   return (
     <>
@@ -112,22 +130,7 @@ function DeployersBody() {
               The figures did not come back. They are asked again by themselves.
             </StatusLine>
           ) : (
-            <>
-              {glanceLine ? glanceNode : <PanelRow variant="full">{glanceNode}</PanelRow>}
-              {panel("All deployers", summary.table, tableNode, tableLine)}
-              {paired ? (
-                <PanelRow className="min-[1280px]:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
-                  {shareNode}
-                  {feesNode}
-                </PanelRow>
-              ) : (
-                <>
-                  {panel("Share of the section", summary.share, shareNode, shareLine)}
-                  {panel("Fee scales", summary.fees, feesNode, feesLine)}
-                </>
-              )}
-              {panel("Delegations", summary.delegations, delegationsNode, delegationsLine)}
-            </>
+            <PanelBoard rows={rows} />
           )}
           <Faq items={HIP4_DEPLOYERS_FAQ} />
         </PanelStack>
@@ -139,10 +142,10 @@ function DeployersBody() {
   );
 }
 
-/** The page of `/hip4/deployers`: the Deployers tab of the HIP-4 section, in a view mode the server read from the address. */
-export function Hip4DeployersPage({ initialView }: { initialView: ViewMode }) {
+/** The page of `/hip4/deployers`: the Deployers tab of the HIP-4 section, in the view the server read from the address. */
+export function Hip4DeployersPage({ initialView, initialShow }: { initialView: ViewMode; initialShow: PanelView }) {
   return (
-    <ViewModeProvider initial={initialView}>
+    <ViewModeProvider initial={initialView} show={initialShow}>
       <DeployersBody />
     </ViewModeProvider>
   );
