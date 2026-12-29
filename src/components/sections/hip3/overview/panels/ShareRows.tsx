@@ -1,7 +1,6 @@
 "use client";
 
-import { Fragment } from "react";
-import { PanelRow } from "@/components/socle/PanelRow";
+import type { BoardRow } from "@/components/socle/PanelBoard";
 import type { Hip3Share } from "@/services/hip3";
 import { PhoneFold } from "../../../perpetuals/shared/checkup/PhoneFold";
 import { StatusLine } from "../../../perpetuals/shared/checkup/StatusLine";
@@ -24,10 +23,11 @@ function summaries(data: Hip3Share | null) {
 }
 
 /**
- * The two panels of `/hip3/share`, side by side (folded on a phone). A back without the route or without a block draws
- * nothing for it; a block that cannot be read is one line, and one line only when neither can be.
+ * The rows of the two panels of `/hip3/share`: side by side when both can be drawn, one a row otherwise (folded on a
+ * phone). A back without the route or without a block draws nothing for it; a block that cannot be read is one line, and
+ * one line only when neither can be.
  */
-export function ShareRows({ read, phone }: { read: ReadState<Hip3Share>; phone: boolean }) {
+export function shareRows(read: ReadState<Hip3Share>, phone: boolean): BoardRow[] {
   const data = read.data;
   const served = (block: "share" | "mix") => !data || !notServed(data[block]);
   const wordsOf = (block: "share" | "mix") => (data ? shareWords(data[block], block) : null);
@@ -44,29 +44,17 @@ export function ShareRows({ read, phone }: { read: ReadState<Hip3Share>; phone: 
     served("mix") && !(shareLine && mixLine) && { key: "mix", title: "Perp volume by category", summary: summary.mix, words: mixLine, panel: <MixPanel read={read} /> },
   ].flatMap((entry) => (entry ? [entry] : []));
 
-  if (!phone && panels.length === 2 && panels.every((entry) => entry.words === null)) {
-    return (
-      <PanelRow variant="halves" className="items-start">
-        {panels[0].panel}
-        {panels[1].panel}
-      </PanelRow>
-    );
-  }
-  return (
-    <>
-      {panels.map((entry) => (
-        <Fragment key={entry.key}>
-          {entry.words ? (
-            line(entry.words)
-          ) : phone ? (
-            <PhoneFold title={entry.title} summary={entry.summary}>
-              {entry.panel}
-            </PhoneFold>
-          ) : (
-            <PanelRow variant="full">{entry.panel}</PanelRow>
-          )}
-        </Fragment>
-      ))}
-    </>
-  );
+  const boardPanels = panels.map((entry) => ({
+    key: entry.key,
+    kind: "chart" as const,
+    node: entry.words ? (
+      line(entry.words)
+    ) : (
+      <PhoneFold title={entry.title} summary={entry.summary}>
+        {entry.panel}
+      </PhoneFold>
+    ),
+  }));
+  if (!phone && panels.length === 2 && panels.every((entry) => entry.words === null)) return [{ variant: "halves", align: "start", panels: boardPanels }];
+  return boardPanels.map((panel) => ({ panels: [panel] }));
 }
