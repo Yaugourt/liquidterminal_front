@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Hip4OverviewPage } from "@/components/sections/hip4/overview/Hip4OverviewPage";
+import { parsePanelView } from "@/components/socle/panel-view";
 import { parseViewMode } from "@/components/socle/view-mode";
 import { HL_SECTIONS, isPublic } from "@/lib/sidebar-config";
 
@@ -14,10 +15,10 @@ export const metadata: Metadata = {
 };
 
 /**
- * The Overview tab of the HIP-4 section, at `/hip4`. A server component that reads `?view=` and hands it to the page, so a
+ * The Overview tab of the HIP-4 section, at `/hip4`. A server component that reads `?view=` and `?show=` and hands them to the page, so a
  * link to the Report opens on the Report with no Screen paint first. The documentation is at `/hip4/docs`.
  */
-export default async function Hip4OverviewRoute({ searchParams }: { searchParams: Promise<{ view?: string | string[] }> }) {
-  const { view } = await searchParams;
-  return <Hip4OverviewPage initialView={parseViewMode(view)} />;
+export default async function Hip4OverviewRoute({ searchParams }: { searchParams: Promise<{ view?: string | string[]; show?: string | string[] }> }) {
+  const { view, show } = await searchParams;
+  return <Hip4OverviewPage initialView={parseViewMode(view)} initialShow={parsePanelView(show)} />;
 }
