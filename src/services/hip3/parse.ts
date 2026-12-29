@@ -15,9 +15,9 @@ import {
   type Hip3DexRegistrations,
   type Hip3DexTraders,
 } from "./dex-types";
-import { HIP3_AUCTIONS_BLOCK_SCHEMAS, hip3AuctionsEnvelopeSchema, type Hip3Auctions } from "./auctions-types";
+import { HIP3_AUCTIONS_BLOCK_SCHEMAS, HIP3_AUCTIONS_OPTIONAL_BLOCK_SCHEMAS, hip3AuctionsEnvelopeSchema, type Hip3Auctions } from "./auctions-types";
 import { HIP3_SHARE_BLOCK_SCHEMAS, hip3ShareEnvelopeSchema, type Hip3Share } from "./share-types";
-import { HIP3_DEXS_BLOCK_SCHEMAS, hip3DexsEnvelopeSchema, type Hip3Dexs } from "./dexs-types";
+import { HIP3_DEXS_BLOCK_SCHEMAS, HIP3_DEXS_OPTIONAL_BLOCK_SCHEMAS, hip3DexsEnvelopeSchema, type Hip3Dexs } from "./dexs-types";
 import { HIP3_HISTORY_BLOCK_SCHEMA, HIP3_OVERVIEW_BLOCK_SCHEMAS, hip3HistoryEnvelopeSchema, hip3OverviewEnvelopeSchema, type Block, type Hip3History, type Hip3Overview } from "./types";
 
 /** Reason given to a block whose data does not fit the contract: the panel reads it as an unavailable block, the others are not touched. */
@@ -32,6 +32,13 @@ function blockReader(raw: unknown) {
     const parsed = schema.safeParse(blocks[key]);
     return parsed.success ? parsed.data : mismatch<T>();
   };
+}
+
+/** The same for blocks an older back does not send: a block that is absent stays absent, never an unavailable one. */
+function optionalBlockReader(raw: unknown) {
+  const read = blockReader(raw);
+  return <K extends string, T>(schema: z.ZodMiniType<Block<T>>, key: K): Partial<Record<K, Block<T>>> =>
+    (raw as Record<string, unknown> | null)?.[key] === undefined ? {} : ({ [key]: read(schema, key) } as Record<K, Block<T>>);
 }
 
 /**
@@ -76,6 +83,7 @@ export function parseHip3History(raw: unknown): Hip3History {
 export function parseHip3Dexs(raw: unknown): Hip3Dexs {
   const envelope = hip3DexsEnvelopeSchema.parse(raw);
   const read = blockReader(raw);
+  const optional = optionalBlockReader(raw);
   const s = HIP3_DEXS_BLOCK_SCHEMAS;
   return {
     ...envelope,
@@ -84,6 +92,8 @@ export function parseHip3Dexs(raw: unknown): Hip3Dexs {
     growth: read(s.growth, "growth"),
     addresses: read(s.addresses, "addresses"),
     stake: read(s.stake, "stake"),
+    ...optional(HIP3_DEXS_OPTIONAL_BLOCK_SCHEMAS.liveMarkets, "liveMarkets"),
+    ...optional(HIP3_DEXS_OPTIONAL_BLOCK_SCHEMAS.registrationsByMonth, "registrationsByMonth"),
   };
 }
 
@@ -143,12 +153,13 @@ export function parseHip3DexRegistrations(raw: unknown): Hip3DexRegistrations {
 
 /**
  * Reads the `data` of a `GET /hip3/auctions` answer. The envelope (`updatedAt`, `query`) must be right or this throws;
- * each of the five blocks is checked on its own, and a block that does not fit the contract becomes an unavailable one
+ * each block is checked on its own, and a block that does not fit the contract becomes an unavailable one
  * (reason `CONTRACT_MISMATCH`) instead of failing the whole tab.
  */
 export function parseHip3Auctions(raw: unknown): Hip3Auctions {
   const envelope = hip3AuctionsEnvelopeSchema.parse(raw);
   const read = blockReader(raw);
+  const optional = optionalBlockReader(raw);
   const s = HIP3_AUCTIONS_BLOCK_SCHEMAS;
   return {
     ...envelope,
@@ -157,5 +168,6 @@ export function parseHip3Auctions(raw: unknown): Hip3Auctions {
     history: read(s.history, "history"),
     byDex: read(s.byDex, "byDex"),
     causes: read(s.causes, "causes"),
+    ...optional(HIP3_AUCTIONS_OPTIONAL_BLOCK_SCHEMAS.registrationsByMonth, "registrationsByMonth"),
   };
 }
