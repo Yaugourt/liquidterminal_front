@@ -226,7 +226,11 @@ export type AlertRuleType =
   | 'listing'
   | 'leverage'
   | 'liq_cascade'
-  | 'reserve_yield';
+  | 'reserve_yield'
+  | 'spot_price_cross'
+  | 'spot_price_move'
+  | 'hip3_listing'
+  | 'funding_flip';
 
 export interface AlertRule {
   id: string;

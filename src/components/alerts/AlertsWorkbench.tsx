@@ -6,7 +6,11 @@ import { usePrivy, useSignedOut } from "@/services/auth/privy";
 import { toast } from "sonner";
 import {
   Activity,
+  ArrowUpDown,
   Banknote,
+  Building2,
+  CandlestickChart,
+  Coins,
   BellRing,
   Flame,
   Gauge,
@@ -24,8 +28,12 @@ import { Switch } from "@/components/ui/switch";
 import { CardHead } from "@/components/common";
 import { TelegramLinkCard } from "@/components/profile/TelegramLinkCard";
 import { alertErrorText } from "@/components/socle/alerts/alert-source";
-import { availableAlertTypes, describeAlertRule } from "@/components/socle/alerts/registry";
+import { alertTypeLabel, availableAlertTypes, describeAlertRule, isHip3Market } from "@/components/socle/alerts/registry";
+import { useDataFetching } from "@/hooks/useDataFetching";
+import { spotCandidates, spotNameText } from "@/components/socle/alerts/spot-names";
 import { usePerpMarkets } from "@/services/market/perp/hooks/usePerpMarket";
+import { fetchPerpsMarkets } from "@/services/perps";
+import { fetchSpotTokens } from "@/services/spot";
 import {
   getAlertRules,
   createAlertRule,
@@ -43,6 +51,8 @@ interface TypeDef {
   hint: string;
   icon: typeof Target;
   coin: "required" | "optional" | "none";
+  spot: boolean;
+  hip3: boolean;
 }
 
 const ICONS: Record<AlertRuleType, typeof Target> = {
@@ -54,16 +64,45 @@ const ICONS: Record<AlertRuleType, typeof Target> = {
   listing: Rocket,
   leverage: Activity,
   reserve_yield: Banknote,
+  spot_price_cross: Coins,
+  spot_price_move: CandlestickChart,
+  hip3_listing: Building2,
+  funding_flip: ArrowUpDown,
 };
 
 // The catalogue is the registry of alert types, shared with the alert bells: a type the backend cannot create yet is not listed.
-const TYPES: TypeDef[] = availableAlertTypes().map((t) => ({ type: t.id, label: t.label, hint: t.hint, icon: ICONS[t.id], coin: t.coin }));
+const TYPES: TypeDef[] = availableAlertTypes().map((t) => ({ type: t.id, label: t.label, hint: t.hint, icon: ICONS[t.id], coin: t.coin, spot: t.spot === true, hip3: t.hip3 === true }));
 const TYPE_BY_ID = Object.fromEntries(TYPES.map((t) => [t.type, t])) as Record<AlertRuleType, TypeDef>;
 
 const CASCADE_PRESETS = [250_000, 1_000_000, 5_000_000, 10_000_000];
 const usd = (v: number) =>
   v >= 1e6 ? `$${(v / 1e6).toFixed(v % 1e6 ? 1 : 0)}M` : v >= 1e3 ? `$${(v / 1e3).toFixed(0)}K` : `$${v}`;
 const price = (v: number) => `$${v.toLocaleString("en-US", { maximumSignificantDigits: 6 })}`;
+
+/**
+ * A list of market names for the builder: read once, the first time a type needs
+ * it, never polled. When it cannot be read the visitor's typed name is taken.
+ */
+function useListOnce<T>(wanted: boolean, read: () => Promise<T>): T | null {
+  const [asked, setAsked] = useState(false);
+  if (wanted && !asked) setAsked(true);
+  const { data } = useDataFetching<T | null>({
+    fetchFn: () => (asked ? read() : Promise.resolve(null)),
+    refreshInterval: 0,
+    dependencies: [asked],
+    maxRetries: 1,
+  });
+  return data;
+}
+
+/**
+ * The spot tokens a spot alert can watch, under their names on Hyperliquid, with
+ * their price. `/spot/tokens` gives a price only to a token with a USDC pair.
+ */
+const readSpotPrices = async () => {
+  const { tokens } = await fetchSpotTokens();
+  return new Map((tokens.data?.rows ?? []).flatMap((t) => (t.price === null ? [] : [[t.name.toUpperCase(), t.price] as const])));
+};
 
 /**
  * Alert builder and list for the generic market alerts. Wallet alerts live
@@ -188,12 +227,14 @@ export function NewAlertCard({
   onCreated: (rule: AlertRule) => void;
 }) {
   const [type, setType] = useState<AlertRuleType>("price_cross");
+  const [coin, setCoin] = useState("BTC");
   // `/alerts?type=reserve_yield` opens the builder on that type (links from other pages).
   useEffect(() => {
     const wanted = new URLSearchParams(globalThis.location.search).get("type");
-    if (wanted && wanted in TYPE_BY_ID) setType(wanted as AlertRuleType);
+    if (!wanted || !(wanted in TYPE_BY_ID)) return;
+    setType(wanted as AlertRuleType);
+    if (TYPE_BY_ID[wanted as AlertRuleType].spot) setCoin("HYPE");
   }, []);
-  const [coin, setCoin] = useState("BTC");
   const [level, setLevel] = useState("");
   const [direction, setDirection] = useState<"above" | "below">("above");
   const [pct, setPct] = useState("5");
@@ -202,17 +243,41 @@ export function NewAlertCard({
   const [apr, setApr] = useState("100");
   const [minUsd, setMinUsd] = useState(1_000_000);
   const [saving, setSaving] = useState(false);
+  // The token chosen when a typed name means two of them.
+  const [picked, setPicked] = useState<string | null>(null);
 
   const def = TYPE_BY_ID[type];
   const coinKey = coin.trim().toUpperCase();
-  const current = coinKey ? prices.get(coinKey) : undefined;
+  const spotPrices = useListOnce(def.spot, readSpotPrices);
+  const allPerps = useListOnce(def.hip3, fetchPerpsMarkets);
+  // Native perp prices refresh with the page; a spot or HIP-3 price is the one read with its list.
+  const live = def.spot || isHip3Market(coinKey) ? undefined : prices.get(coinKey);
+  const candidates = def.spot ? spotCandidates(coinKey, spotPrices && spotPrices.size > 0 ? new Set(spotPrices.keys()) : null) : [];
+  const spotCoin = candidates.length === 1 ? candidates[0] : picked !== null && candidates.includes(picked) ? picked : null;
+  const read = def.spot
+    ? spotPrices?.get(spotCoin ?? "")
+    : isHip3Market(coinKey)
+      ? (allPerps?.rows.find((row) => row.id.toUpperCase() === coinKey)?.markPx ?? undefined)
+      : undefined;
+  const current = live ?? read;
+  const names = def.spot ? [...(spotPrices?.keys() ?? [])] : def.hip3 && allPerps ? allPerps.rows.map((row) => row.id) : coins;
+  const coinProblem =
+    def.coin === "none" || !coinKey
+      ? null
+      : isHip3Market(coinKey) && (def.spot || type === "leverage")
+        ? "This alert does not cover HIP-3 markets"
+        : def.spot && candidates.length === 0
+          ? "No spot token of this name has a USDC pair"
+          : null;
 
   const params = (): Record<string, unknown> => {
-    const c = coinKey || null;
+    const c = (def.spot ? spotCoin : coinKey) || null;
     switch (type) {
       case "price_cross":
+      case "spot_price_cross":
         return { coin: c, level: Number(level), direction };
       case "price_move":
+      case "spot_price_move":
         return { coin: c, pct: Number(pct), window, direction: moveDir };
       case "funding":
         return { coin: c, aprPct: Number(apr) };
@@ -225,7 +290,10 @@ export function NewAlertCard({
       case "liq_cascade":
         return { coin: c, minUsd };
       case "reserve_yield":
+      case "hip3_listing":
         return {};
+      case "funding_flip":
+        return { coin: c };
     }
   };
 
@@ -243,17 +311,28 @@ export function NewAlertCard({
   };
 
   const pickType = (t: AlertRuleType) => {
+    const next = TYPE_BY_ID[t];
     setType(t);
-    if (TYPE_BY_ID[t].coin === "optional" && coin === "BTC") setCoin("");
-    if (TYPE_BY_ID[t].coin === "required" && !coin) setCoin("BTC");
+    // A spot token and a perp are different markets even under one name: the typed name and level do not carry over.
+    if (next.spot !== def.spot) {
+      setCoin(next.spot ? "HYPE" : next.coin === "required" ? "BTC" : "");
+      setLevel("");
+    } else if (!next.spot) {
+      if (next.coin === "optional" && coin === "BTC") setCoin("");
+      if (next.coin === "required" && !coin) setCoin("BTC");
+    }
     if (t === "oi_surge") setPct("25");
-    if (t === "price_move") setPct("5");
+    if (t === "price_move" || t === "spot_price_move") setPct("5");
   };
 
+  const isLevel = type === "price_cross" || type === "spot_price_cross";
+  const isMove = type === "price_move" || type === "spot_price_move";
   const invalid =
     (def.coin === "required" && !coinKey) ||
-    (type === "price_cross" && !(Number(level) > 0)) ||
-    ((type === "price_move" || type === "oi_surge") && !(Number(pct) > 0)) ||
+    coinProblem !== null ||
+    (def.spot && spotCoin === null) ||
+    (isLevel && !(Number(level) > 0)) ||
+    ((isMove || type === "oi_surge") && !(Number(pct) > 0)) ||
     (type === "funding" && !(Number(apr) > 0));
 
   return (
@@ -283,25 +362,39 @@ export function NewAlertCard({
 
         <div className="space-y-3">
           {def.coin !== "none" && (
-            <Field label={def.coin === "required" ? "Coin" : "Coin (empty = any coin)"}>
+            <Field label={def.spot ? "Spot token (USDC pair)" : def.coin === "optional" ? "Coin (empty = any native perp)" : def.hip3 ? "Coin (HIP-3 as dex:COIN)" : "Coin"}>
               <Input
                 id="alert-coin"
                 list="alert-coins"
                 value={coin}
-                onChange={(e) => setCoin(e.target.value)}
-                placeholder={def.coin === "required" ? "BTC" : "Any coin"}
+                onChange={(e) => {
+                  setCoin(e.target.value);
+                  setPicked(null);
+                }}
+                placeholder={def.spot ? "HYPE" : def.coin === "required" ? "BTC" : "Any coin"}
                 className="h-9 font-mono uppercase text-text-primary"
               />
               <datalist id="alert-coins">
-                {coins.map((c) => (
-                  <option key={c} value={c} />
+                {names.map((c) => (
+                  <option key={c} value={c} label={def.spot ? spotNameText(c) : undefined} />
                 ))}
               </datalist>
-              {current !== undefined && <p className="text-[11px] text-text-tertiary">Now {price(current)}</p>}
+              {candidates.length > 1 && (
+                <div className="flex flex-wrap items-center gap-2 text-[12px] text-text-tertiary">
+                  Two tokens go by this name:
+                  <Segmented value={spotCoin ?? ""} onChange={setPicked} options={candidates.map((c) => [c, spotNameText(c)])} />
+                </div>
+              )}
+              {spotCoin !== null && spotNameText(spotCoin) !== coinKey && <p className="text-[12px] text-text-secondary">Alert on {spotNameText(spotCoin)}</p>}
+              {coinProblem ? (
+                <p role="alert" className="text-[12px] text-danger">{coinProblem}</p>
+              ) : (
+                current !== undefined && <p className="text-[12px] text-text-tertiary">{live !== undefined ? "Now" : "Last read"} {price(current)}</p>
+              )}
             </Field>
           )}
 
-          {type === "price_cross" && (
+          {isLevel && (
             <div className="grid grid-cols-[auto_1fr] items-end gap-2">
               <Segmented value={direction} onChange={setDirection} options={[["above", "Above"], ["below", "Below"]]} />
               <Input
@@ -315,7 +408,7 @@ export function NewAlertCard({
             </div>
           )}
 
-          {type === "price_move" && (
+          {isMove && (
             <div className="flex flex-wrap items-center gap-2">
               <Segmented value={moveDir} onChange={setMoveDir} options={[["both", "Up or down"], ["up", "Up"], ["down", "Down"]]} />
               <PctInput id="alert-move-pct" value={pct} onChange={setPct} />
@@ -372,7 +465,8 @@ export function NewAlertCard({
 
 export function RuleRow({ rule, onChange, onDelete }: { rule: AlertRule; onChange: (r: AlertRule) => void; onDelete: () => void }) {
   const [busy, setBusy] = useState(false);
-  const def = TYPE_BY_ID[rule.type];
+  // A rule of a type this version of the site does not know has no entry.
+  const def: TypeDef | undefined = TYPE_BY_ID[rule.type];
   const Icon = def?.icon ?? BellRing;
 
   const toggle = async (isActive: boolean) => {
@@ -404,7 +498,7 @@ export function RuleRow({ rule, onChange, onDelete }: { rule: AlertRule; onChang
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-medium text-text-primary">{rule.name}</p>
         <p className="truncate text-xs text-text-tertiary">
-          {def?.label ?? rule.type} · {describeAlertRule(rule)}
+          {def?.label ?? alertTypeLabel(rule.type)} · {describeAlertRule(rule)}
         </p>
       </div>
       <button
@@ -424,7 +518,7 @@ export function RuleRow({ rule, onChange, onDelete }: { rule: AlertRule; onChang
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="space-y-1.5">
-      <span className="text-[11px] font-semibold uppercase tracking-wide text-text-tertiary">{label}</span>
+      <span className="text-[12px] font-semibold uppercase tracking-wide text-text-tertiary">{label}</span>
       {children}
     </div>
   );
