@@ -54,8 +54,8 @@ export function BridgedPanel({ read }: { read: SpotRead }) {
         <Legend
           className="!whitespace-normal"
           items={[
-            { label: data ? `Bridged: deployed by one of ${formatCount(data.knownDeployers)} known bridge deployers` : "Bridged: deployed by a known bridge deployer" },
-            { label: "Whether a reserve covers them is not checked" },
+            // One short note: it must hold on one line beside the tokens at 1440 px, or a void opens under them.
+            { label: data ? `By one of ${formatCount(data.knownDeployers)} known bridge deployers; reserve not checked` : "By a known bridge deployer; reserve not checked" },
             ...(note && !floor && known !== "unread" ? [{ label: note }] : []),
           ]}
         />
