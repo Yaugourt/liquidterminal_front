@@ -3,7 +3,9 @@
 import { Faq } from "@/components/socle/Faq";
 import { useReportReadTime } from "@/components/socle/page-chrome";
 import { PERPETUALS_PHOTO } from "@/components/socle/photos/perpetuals";
-import { PanelRow, PanelStack } from "@/components/socle/PanelRow";
+import { PanelBoard, type BoardRow } from "@/components/socle/PanelBoard";
+import type { PanelView } from "@/components/socle/panel-view";
+import { PanelStack } from "@/components/socle/PanelRow";
 import { PhoneFold } from "../shared/checkup/PhoneFold";
 import { SectionHeader } from "@/components/socle/SectionHeader";
 import { ReportOnly, ScreenOnly, ViewModeProvider } from "@/components/socle/ViewMode";
@@ -17,9 +19,11 @@ import { LiquidationsControls } from "./LiquidationsControls";
 import { newestRead } from "./model";
 import { BusiestPanel } from "./panels/BusiestPanel";
 import { CascadesPanel } from "./panels/CascadesPanel";
+import { CountPanel } from "./panels/CountPanel";
 import { LargestPanel } from "./panels/LargestPanel";
 import { MarketsPanel } from "./panels/MarketsPanel";
 import { RibbonPanel } from "./panels/RibbonPanel";
+import { SizeMirrorPanel } from "./panels/SizeMirrorPanel";
 import { SizesPanel } from "./panels/SizesPanel";
 import { TimelinePanel } from "./panels/TimelinePanel";
 import { LiquidationsReport } from "./report/LiquidationsReport";
@@ -44,40 +48,40 @@ function LiquidationsBody({ initial }: { initial: LiquidationsParams }) {
   const section = PERPETUALS ? rebuiltGroup(PERPETUALS) : undefined;
   if (!section) return null;
 
+  const rows: BoardRow[] = [
+    { variant: "full", panels: [{ key: "ribbon", kind: "figures", node: <RibbonPanel read={read} params={params} onChange={setParams} /> }] },
+    {
+      variant: "main-side",
+      panels: [
+        { key: "timeline", kind: "chart", size: "wide", node: <PhoneFold title="Timeline" summary="Longs and shorts liquidated over time"><TimelinePanel read={read} /></PhoneFold> },
+        { key: "busiest", kind: "table", size: "medium", node: <PhoneFold title="Busiest periods" summary="The busiest periods against the median"><BusiestPanel read={read} /></PhoneFold> },
+      ],
+    },
+    {
+      variant: "halves",
+      panels: [
+        { key: "count", kind: "chart", node: <PhoneFold title="Number of liquidations" summary="Events over time, longs and shorts"><CountPanel read={read} /></PhoneFold> },
+        { key: "size-shares", kind: "chart", node: <PhoneFold title="Events against dollars" summary="Share of events and of dollars by size"><SizeMirrorPanel read={read} /></PhoneFold> },
+      ],
+    },
+    {
+      align: "start",
+      variant: "halves",
+      panels: [
+        { key: "markets", kind: "table", node: <PhoneFold title="By market" summary="Liquidated amount of each market"><MarketsPanel read={read} /></PhoneFold> },
+        { key: "sizes", kind: "table", node: <PhoneFold title="By size" summary="Events and dollars by size of event"><SizesPanel read={read} /></PhoneFold> },
+      ],
+    },
+    { variant: "full", panels: [{ key: "largest", kind: "table", node: <PhoneFold title="Largest liquidations" summary="The largest single liquidations"><LargestPanel read={read} /></PhoneFold> }] },
+    { variant: "full", panels: [{ key: "cascades", kind: "table", node: <PhoneFold title="Busiest minutes" summary="The minutes that liquidated the most"><CascadesPanel read={read} /></PhoneFold> }] },
+  ];
+
   return (
     <>
       <SectionHeader section={section} title="Perpetuals" photo={PERPETUALS_PHOTO} activeHref="/perpetuals/liquidations" />
       <ScreenOnly>
         <PanelStack>
-          <PanelRow variant="full">
-            <RibbonPanel read={read} params={params} onChange={setParams} />
-          </PanelRow>
-          <PanelRow variant="main-side">
-            <PhoneFold title="Timeline" summary="Longs and shorts liquidated over time">
-              <TimelinePanel read={read} />
-            </PhoneFold>
-            <PhoneFold title="Busiest periods" summary="The busiest periods against the median">
-              <BusiestPanel read={read} />
-            </PhoneFold>
-          </PanelRow>
-          <PanelRow align="start" variant="halves">
-            <PhoneFold title="By market" summary="Liquidated amount of each market">
-              <MarketsPanel read={read} />
-            </PhoneFold>
-            <PhoneFold title="By size" summary="Events and dollars by size of event">
-              <SizesPanel read={read} />
-            </PhoneFold>
-          </PanelRow>
-          <PanelRow variant="full">
-            <PhoneFold title="Largest liquidations" summary="The largest single liquidations">
-              <LargestPanel read={read} />
-            </PhoneFold>
-          </PanelRow>
-          <PanelRow variant="full">
-            <PhoneFold title="Busiest minutes" summary="The minutes that liquidated the most">
-              <CascadesPanel read={read} />
-            </PhoneFold>
-          </PanelRow>
+          <PanelBoard rows={rows} />
           <Faq items={LIQUIDATIONS_FAQ} />
         </PanelStack>
       </ScreenOnly>
@@ -101,10 +105,10 @@ function LiquidationsBody({ initial }: { initial: LiquidationsParams }) {
   );
 }
 
-/** The page of `/perpetuals/liquidations`: the Liquidations tab, in a view mode, a period and a scope the server read from the address. */
-export function PerpetualsLiquidationsPage({ initialView, initialParams }: { initialView: ViewMode; initialParams: LiquidationsParams }) {
+/** The page of `/perpetuals/liquidations`: the Liquidations tab, in the view, the period and the scope the server read from the address. */
+export function PerpetualsLiquidationsPage({ initialView, initialShow, initialParams }: { initialView: ViewMode; initialShow: PanelView; initialParams: LiquidationsParams }) {
   return (
-    <ViewModeProvider initial={initialView}>
+    <ViewModeProvider initial={initialView} show={initialShow}>
       <LiquidationsBody initial={initialParams} />
     </ViewModeProvider>
   );
