@@ -15,6 +15,9 @@ import { pctText } from "../../../hip3/shared/labels";
 import { categoryText, collateralText, contractsText, deployerNote, feeScaleText, REASON } from "../../shared/labels";
 import { ClosesCell, MarketTitle } from "../../shared/MarketCell";
 import { oldestReadAt } from "../model";
+import type { Hip4OddsData } from "@/services/hip4/odds-moves";
+import type { Block } from "@/services/perps/types";
+import { oddsChapter } from "./OddsChapter";
 import { buildHip4Report, type Hip4Chapter } from "./model";
 
 /** Under this width of its box a table of the Report puts the secondary value under the main one. */
@@ -161,8 +164,10 @@ function CountBars({ caption, head, rows, total }: { caption: string; head: stri
  * and the numbered sources with their read times. A block that was not read leaves its chapter unwritten. Every table has
  * the columns of its chapter only, so none scrolls: a narrow table puts the secondary value under the main one.
  */
-export function Hip4Report({ data, onRetry }: { data: Hip4Overview; onRetry: () => void }) {
-  const model = useMemo(() => buildHip4Report(data), [data]);
+export function Hip4Report({ data, odds, onRetry }: { data: Hip4Overview; odds: Block<Hip4OddsData> | null; onRetry: () => void }) {
+  const moved = oddsChapter(odds);
+  const withOdds = moved !== null;
+  const model = useMemo(() => buildHip4Report(data, withOdds), [data, withOdds]);
   const readAt = oldestReadAt(data);
   if (model.chapters.length === 0 || readAt === null) return <ReportWaiting failed={false} onRetry={onRetry} loadingText="No market to report" />;
 
@@ -257,7 +262,11 @@ export function Hip4Report({ data, onRetry }: { data: Hip4Overview; onRetry: () 
     ) : undefined;
 
   // The chapters are drawn first, so the source numbers they cite are known before the list is printed.
-  const drawn = model.chapters.map((chapter) => ({ chapter, figure: draw(chapter) })).filter((entry) => entry.figure !== null);
+  const drawn: Array<{ chapter: Pick<Hip4Chapter, "subject" | "title" | "text"> & { id: string }; figure: ReturnType<typeof draw> }> = model.chapters.map((chapter) => ({ chapter, figure: draw(chapter) })).filter((entry) => entry.figure !== null);
+  if (moved) {
+    const note = chapterNote("Odds in percent, change in points.", [sources.cite("odds", moved.source)]);
+    drawn.push({ chapter: { id: "odds", subject: moved.subject, title: moved.title, text: moved.text }, figure: { label: label(), caption: moved.caption, note, figure: moved.figure } });
+  }
 
   return (
     <PageSection className="space-y-0">

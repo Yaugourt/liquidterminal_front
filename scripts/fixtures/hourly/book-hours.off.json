@@ -1,0 +1,1 @@
+{"comment":"SAMPLE DATA: what the service answers with SPOT_BOOK_HOURLY_ENABLED=false.","data":{"block":{"status":"unavailable","readAt":null,"source":[],"reasons":["SPOT_BOOK_HOURLY_OFF"],"data":null}}}

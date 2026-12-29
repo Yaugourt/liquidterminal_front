@@ -42,3 +42,11 @@ export const SPOT_MARKETS_FAQ: readonly FaqEntry[] = [
     a: "The page asks again every minute. The pair figures are those of the service's last read of Hyperliquid; the daily volumes and the books are renewed less often. Each panel carries the time of its read.",
   },
 ];
+
+const HOURS_QUESTION: FaqEntry = {
+  q: "When is an order cheapest?",
+  a: "The service keeps one reading of the largest books each hour. The panel gives, for each UTC hour, the median over the recorded days of what one order of the size named would have paid over the mid price. A cheapest hour is named only when it stands out from the differences between days. It says what was, not what an order will cost tomorrow.",
+};
+
+/** The entry on the hours is listed only once a pair has a curve. */
+export const spotMarketsFaq = (withHours: boolean): readonly FaqEntry[] => (withHours ? [...SPOT_MARKETS_FAQ, HOURS_QUESTION] : SPOT_MARKETS_FAQ);

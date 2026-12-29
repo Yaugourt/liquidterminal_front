@@ -11,6 +11,7 @@ import type { ViewMode } from "@/components/socle/view-mode";
 import { formatCount, formatUsdFigure } from "@/lib/formatters/numberFormatting";
 import { HL_SECTIONS, rebuiltGroup } from "@/lib/sidebar-config";
 import { useSpotMarkets, type Block, type SpotMarkets } from "@/services/spot";
+import { SPOT_BOOK_HOURS_REASON, useSpotBookHours } from "@/services/spot/book-hours";
 import { MissingLine } from "../../hip4/shared/MissingLine";
 import { PhoneFold, useIsPhone } from "../../perpetuals/shared/checkup/PhoneFold";
 import { StatusLine } from "../../perpetuals/shared/checkup/StatusLine";
@@ -19,12 +20,14 @@ import { ReportWaiting } from "../../perpetuals/shared/report-parts";
 import { useTopOnViewSwitch } from "../../perpetuals/shared/useTopOnViewSwitch";
 import { pairText } from "../shared/labels";
 import { SPOT_REASON_TEXT } from "../shared/reasons";
-import { SPOT_MARKETS_FAQ } from "./faq";
+import { spotMarketsFaq } from "./faq";
+import { hoursSummary } from "./hours-model";
 import { dayTotal, daysDrawable, newestReadAt } from "./model";
 import { BooksPanel } from "./panels/BooksPanel";
 import { BracketsPanel } from "./panels/BracketsPanel";
 import { DaysPanel } from "./panels/DaysPanel";
 import { GlancePanel } from "./panels/GlancePanel";
+import { HoursPanel } from "./panels/HoursPanel";
 import { PairsPanel } from "./panels/PairsPanel";
 import { SpotMarketsReport } from "./report/SpotMarketsReport";
 
@@ -46,7 +49,8 @@ function summaries(data: SpotMarkets | null) {
 
 /**
  * The Markets tab of Spot. One read (`/spot/markets`, every 60 s while mounted, a 304 when nothing changed) feeds every
- * panel, the filters and the Report, so no switch, sort, search or Screen / Report toggle reads again. A block the back
+ * panel, the filters and the Report, so no switch, sort, search or Screen / Report toggle reads again. The cost by hour of
+ * the day has its own read, every 10 minutes, and is not drawn with a back that has no such route. A block the back
  * could not read is one line, never an empty box, and a failure of the whole read is one line with a Retry. On a phone the
  * ribbon comes first and every other panel is folded.
  */
@@ -55,6 +59,9 @@ function SpotMarketsBody() {
   const phone = useIsPhone();
   const hook = useSpotMarkets();
   const read = useReadState(hook);
+  const hoursRead = useReadState(useSpotBookHours());
+  const hoursBlock = hoursRead.data?.block;
+  const hasHours = hoursBlock !== null;
   const data = read.data;
   const summary = summaries(data);
 
@@ -91,6 +98,8 @@ function SpotMarketsBody() {
   );
   const bracketsNode = bracketsLine ? line("The pairs by volume", data?.brackets, true) : <BracketsPanel read={read} />;
   const booksNode = booksLine ? offOr("Book cost is not read", data?.books, "SPOT_BOOKS_OFF", line("Book cost", data?.books)) : <BooksPanel read={read} />;
+  const hoursNode = <HoursPanel read={hoursRead} />;
+  const hoursText = hoursSummary(hoursBlock?.data ?? null, hoursBlock?.reasons[0] === SPOT_BOOK_HOURS_REASON.OFF);
   const pairsNode = pairsLine ? line("The list of pairs", data?.pairs) : <PairsPanel read={read} />;
 
   /** A phone folds a panel under its summary; a line is shown as it is. */
@@ -120,6 +129,7 @@ function SpotMarketsBody() {
                   {folded("Volume by pair", summary.days, daysNode, daysLine)}
                   {folded("Pairs by volume", summary.brackets, bracketsNode, bracketsLine)}
                   {folded("Book cost", summary.books, booksNode, booksLine)}
+                  {hasHours && folded("Cheapest hour to trade", hoursText, hoursNode, false)}
                   {folded("All pairs", summary.pairs, pairsNode, pairsLine)}
                 </>
               ) : (
@@ -136,16 +146,17 @@ function SpotMarketsBody() {
                     </PanelRow>
                   )}
                   {alone(booksNode, booksLine)}
+                  {hasHours && alone(hoursNode, false)}
                   {alone(pairsNode, pairsLine)}
                 </>
               )}
             </>
           )}
-          <Faq items={SPOT_MARKETS_FAQ} />
+          <Faq items={spotMarketsFaq(hoursBlock?.data?.pairs.some((pair) => pair.hours.length > 0) ?? false)} />
         </PanelStack>
       </ScreenOnly>
       <ReportOnly>
-        <PanelStack>{data ? <SpotMarketsReport data={data} onRetry={retry} /> : <ReportWaiting failed={read.hasError && !read.isLoading} onRetry={retry} loadingText="Reading the figures" />}</PanelStack>
+        <PanelStack>{data ? <SpotMarketsReport data={data} hours={hoursBlock ?? null} onRetry={retry} /> : <ReportWaiting failed={read.hasError && !read.isLoading} onRetry={retry} loadingText="Reading the figures" />}</PanelStack>
       </ReportOnly>
     </>
   );

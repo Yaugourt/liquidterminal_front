@@ -1,0 +1,1 @@
+{"comment":"SAMPLE DATA: a record of ten hours.","data":{"block":{"status":"ok","readAt":1798546200000,"source":["hyperliquid","liquidterminal"],"reasons":[],"data":{"since":1798509600000,"windows":{"24h":{"ready":false,"from":1798459200000,"to":1798545600000,"compared":0,"lines":[]},"7d":{"ready":false,"from":1797940800000,"to":1798545600000,"compared":0,"lines":[]}}}}}}
