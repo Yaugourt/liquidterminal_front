@@ -197,20 +197,6 @@ export const seoConfig = {
     image: "/og/market.png",
   },
   
-  api: {
-    title: "Liquid API - Hyperliquid Data API",
-    description: "Access Hyperliquid data via REST API. Free tier available. Real-time market data, blockchain info, and ecosystem metrics for developers.",
-    keywords: ["crypto API", "blockchain API", "Hyperliquid API", "market data API", "REST API"],
-    path: "/products/api",
-  },
-  
-  rpc: {
-    title: "Liquid RPC - Hyperliquid RPC Node Service",
-    description: "Fast and reliable RPC nodes for Hyperliquid. Connect your dApps and tools with low latency and high availability. Free and paid tiers.",
-    keywords: ["RPC node", "blockchain node", "Hyperliquid RPC", "crypto infrastructure", "web3 node"],
-    path: "/products/rpc",
-  },
-  
   publicLists: {
     title: "Public Wallet Lists - Community Curated Lists",
     description: "Browse and copy public wallet lists shared by the Hyperliquid community. Discover interesting addresses and follow top traders.",
