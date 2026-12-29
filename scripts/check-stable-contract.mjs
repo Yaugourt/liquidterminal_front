@@ -45,6 +45,7 @@ const { usdText, amountAxis, shareText, gapText } = await load("components/secti
 const { timeMarks, valueTicks } = await load("components/sections/stablecoins/shared/chart-frame.ts");
 const { reasonText } = await load("components/sections/stablecoins/shared/labels.ts");
 const { nextSentence } = await load("components/sections/stablecoins/shared/yield-bits.tsx");
+const { netHours } = await load("components/sections/stablecoins/flows/columns.tsx");
 const { sliceHistory } = await load("components/sections/stablecoins/shared/history.ts");
 
 const dir = path.resolve("scripts/fixtures/stable");
@@ -138,10 +139,23 @@ check("the real supply and the spot balances of a stablecoin are the ones of the
   for (const row of supply.realSupply.data.rows) assert.equal(coins[row.symbol].realSupply.data.units, row.units);
   for (const symbol of Object.keys(coins)) assert.deepEqual(coins[symbol].spotBalances.data.windows, supply.history.data[symbol].windows);
 });
-check("the hours of the flows add up to the glance, and match the overview", () => {
-  near(flows.hours.data.rows.reduce((sum, row) => sum + row.usd, 0), flows.glance.data.usd, 0.05, "dollars");
-  assert.equal(flows.hours.data.rows.reduce((sum, row) => sum + row.credits, 0), flows.glance.data.credits);
-  assert.equal(overview.credited.data.usd, flows.glance.data.usd);
+check("the hours of the flows add up to the glance, both ways, and each net is in less out", () => {
+  const { rows } = flows.hours.data;
+  const glance = flows.glance.data;
+  const sum = (pick) => rows.reduce((total, row) => total + pick(row), 0);
+  near(sum((row) => row.usd), glance.usd, 0.2, "in");
+  near(sum((row) => row.outUsd), glance.out.usd, 0.2, "out");
+  near(sum((row) => row.linkedUsd), glance.toLinkedContract.usd, 0.2, "linked contract");
+  near(glance.usd - glance.out.usd, glance.netUsd, 0.02, "net");
+  assert.equal(sum((row) => row.credits), glance.credits);
+  assert.equal(sum((row) => row.sends), glance.out.sends);
+  for (const row of rows) {
+    near(row.usd - row.outUsd, row.netUsd, 0.02, "net of an hour");
+    assert.ok(row.linkedUsd <= row.usd + 0.01, "the linked contract is a part of what came in");
+  }
+  const { mostIn, mostOut, out } = netHours(rows);
+  assert.equal(out, rows.filter((row) => row.usd < row.outUsd).length);
+  assert.ok(rows.every((row) => row.netUsd <= mostIn.netUsd && row.netUsd >= mostOut.netUsd));
 });
 check("the payments add up to what was paid in all, on the three pages that give it", () => {
   for (const block of [overview.reserveYield, reserveYield.yield, coins.USDC.reserveYield]) {

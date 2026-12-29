@@ -60,6 +60,7 @@ export function parseBuilderCodesTrends(raw: unknown): BuilderCodesTrends {
     pairs: read(s.pairs, "pairs"),
     active: read(s.active, "active"),
     concentration: read(s.concentration, "concentration"),
+    rates: read(s.rates, "rates"),
     weeks: read(s.weeks, "weeks"),
     recent: read(s.recent, "recent"),
   };

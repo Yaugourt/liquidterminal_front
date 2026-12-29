@@ -276,6 +276,22 @@ export type BuilderCodesActive = z.infer<typeof activeSchema>;
 export const dailyConcentrationSchema = z.object({ days: z.array(day), top1: series, top5: series, top10: series });
 export type BuilderCodesDailyConcentration = z.infer<typeof dailyConcentrationSchema>;
 
+/** What each app charges, one value a day: builder fees over the volume of the same fills, in basis points. The last 30 days whatever the range. */
+export const rateSeriesSchema = z.object({
+  address: z.string(),
+  name: builderNameSchema,
+  fees: z.number(),
+  volume: z.number(),
+  /** `fees` over `volume`, the average weighted by volume. */
+  averageBp: z.number(),
+  medianBp: z.number(),
+  /** Aligned to `days`; null for a day not read, or without volume. */
+  bp: series,
+});
+export type BuilderCodesRateSeries = z.infer<typeof rateSeriesSchema>;
+export const ratesSchema = z.object({ days: z.array(day), builders: z.array(rateSeriesSchema), limitsBp: z.object({ perps: z.number(), spot: z.number() }) });
+export type BuilderCodesRates = z.infer<typeof ratesSchema>;
+
 export const weekSchema = z.object({
   start: day,
   end: day,
@@ -300,6 +316,7 @@ export const BUILDER_CODES_TRENDS_BLOCK_SCHEMAS = {
   pairs: blockSchema(pairsSchema),
   active: blockSchema(activeSchema),
   concentration: blockSchema(dailyConcentrationSchema),
+  rates: blockSchema(ratesSchema),
   weeks: blockSchema(weeksSchema),
   recent: blockSchema(recentSchema),
 } as const;
@@ -313,6 +330,7 @@ export interface BuilderCodesTrends {
   pairs: Block<BuilderCodesPairs>;
   active: Block<BuilderCodesActive>;
   concentration: Block<BuilderCodesDailyConcentration>;
+  rates: Block<BuilderCodesRates>;
   weeks: Block<BuilderCodesWeeks>;
   recent: Block<BuilderCodesRecent>;
 }

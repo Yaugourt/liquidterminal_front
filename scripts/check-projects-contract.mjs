@@ -29,6 +29,8 @@ const dir = path.resolve("src/services/projects");
 const types = await import(pathToFileURL(path.join(dir, "types.ts")).href);
 const { parseProjectsOverview, CONTRACT_MISMATCH } = await import(pathToFileURL(path.join(dir, "parse.ts")).href);
 
+const { againstHype, movesView } = await import(pathToFileURL(path.resolve("src/components/sections/projects/overview/model.ts")).href);
+
 const fixtureDir = path.resolve("scripts/fixtures/projects");
 const recording = (name) => JSON.parse(readFileSync(path.join(fixtureDir, `overview-${name}.json`), "utf8"));
 const answer = (name) => recording(name).response.body.data;
@@ -68,8 +70,8 @@ for (const name of ["normal", "index-missing", "stale", "empty"]) {
 }
 
 const normal = answer("normal");
-check("normal: every block is ok and dated", () => {
-  for (const block of blockNames) {
+check("normal: every block is ok and dated, but the daily reading of the histories, which the recording is older than", () => {
+  for (const block of blockNames.filter((name) => name !== "moves")) {
     assert.equal(normal[block].status, "ok", block);
     assert.ok(Number.isInteger(normal[block].readAt), block);
   }
@@ -96,6 +98,28 @@ check("normal: the index list is sorted by TVL on Hyperliquid, above the floor, 
   }
   assert.equal(v.linked, normal.glance.data.linkedToIndex);
   assert.ok(v.withTvl + v.underFloor <= v.linked && v.withFees <= v.linked);
+});
+
+check("moves: no copy yet is said, with no figure (no recording of the 30 day histories exists)", () => {
+  assert.equal(normal.moves.status, "unavailable");
+  assert.deepEqual(normal.moves.reasons, [types.PROJECTS_REASON.movesNoCopy]);
+  assert.equal(normal.moves.data, null);
+});
+// SYNTHETIC: made-up figures, for the arithmetic and the scale of the panel only.
+check("moves: the scale holds zero, HYPE and every dot up to 50 % either way, and the counts are against HYPE (synthetic figures)", () => {
+  const row = (projectId, fromUsd, toUsd) => ({ projectId, title: `Project ${projectId}`, logo: null, fromUsd, toUsd, change: toUsd / fromUsd - 1 });
+  const data = { origin: "third-party-index", from: 0, to: 1, days: 30, hype: { fromUsd: 50, toUsd: 55, change: 0.1 }, rows: [row(1, 1e6, 5e6), row(2, 1e6, 1.23e6), row(3, 9e6, 9.9e6), row(4, 4e6, 4.02e6), row(5, 2e6, 1.5e6)], floorUsd: 1e5, underFloor: 1, withoutPoint: 0, notRead: 2 };
+  types.movesSchema.parse(data);
+  const view = movesView(data);
+  assert.deepEqual(view.domain.map((value) => Math.round(value * 100)), [-30, 50]);
+  // The third row gained 10 % like HYPE, with a rounding tail: it moved with it, it did not gain more.
+  assert.deepEqual([view.past, view.beside, view.above, view.under], [1, 1, 2, 1]);
+  assert.deepEqual(movesView(data, 2).rows.map((one) => one.projectId), [1, 3]);
+  // Counted in HYPE: what a holder of HYPE alone would read as zero.
+  assert.ok(Math.abs(againstHype(0.1, 0.1)) < 1e-12);
+  assert.ok(Math.abs(againstHype(data.rows[4].change, 0.1) - (1.5e6 / 55 / (2e6 / 50) - 1)) < 1e-12);
+  const flat = movesView({ ...data, hype: { fromUsd: 50, toUsd: 50, change: 0 }, rows: [row(1, 1e6, 1e6)] });
+  assert.ok(flat.domain[1] > flat.domain[0]);
 });
 
 const empty = answer("empty");

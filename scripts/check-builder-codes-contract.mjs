@@ -242,7 +242,7 @@ check("builder: nothing read 503, bad address 400, section off 503", () => {
 const { parseBuilderCodesTrends } = await import(pathToFileURL(path.join(dir, "parse.ts")).href);
 const trends = (name) => JSON.parse(readFileSync(path.join(fixtureDir, `trends-${name}.json`), "utf8"));
 const trendsBlocks = Object.keys(types.BUILDER_CODES_TRENDS_BLOCK_SCHEMAS);
-const dailyBlocks = ["coverage", "fees", "pairs", "active", "concentration", "weeks"];
+const dailyBlocks = ["coverage", "fees", "pairs", "active", "concentration", "rates", "weeks"];
 for (const name of ["normal", "partial-days", "empty", "stale", "history-missing", "stats-missing"]) {
   const raw = trends(name).response.body.data;
   check(`trends ${name}: envelope and blocks fit, parse keeps every block as the back sent it`, () => {
@@ -295,6 +295,34 @@ check("trends normal: the concentration is a share, the largest 1 under 5 under 
   c.days.forEach((_, i) => {
     assert.ok(c.top1[i] > 0 && c.top1[i] <= c.top5[i] && c.top5[i] <= c.top10[i] && c.top10[i] <= 1, `day ${i}`);
   });
+});
+const { ratesView } = await import(pathToFileURL(path.resolve("src/components/sections/builder-codes/trends/rates.ts")).href);
+const ratesOf = (raw) => raw.rates.data;
+check("trends normal: a rate is the fees over the volume; the fees of each builder are the ones of the fees block, the median and the average are its days'", () => {
+  const r = ratesOf(tn);
+  const f = tn.fees.data;
+  assert.deepEqual(r.days, f.days);
+  assert.deepEqual(r.builders.map((b) => b.address), f.builders.map((b) => b.address));
+  assert.deepEqual(r.limitsBp, { perps: 10, spot: 100 });
+  r.builders.forEach((b, n) => {
+    assert.equal(b.bp.length, r.days.length);
+    assert.ok(Math.abs(b.fees - f.builders[n].total) < 1e-3, b.address);
+    assert.ok(Math.abs((b.fees / b.volume) * 1e4 - b.averageBp) < 1e-3, b.address);
+    // Another way to the volume: the fees of each day over its rate must add up to it.
+    const volume = b.bp.reduce((sum, bp, i) => sum + (bp ? (f.builders[n].fees[i] / bp) * 1e4 : 0), 0);
+    assert.ok(Math.abs(volume / b.volume - 1) < 1e-4, `${b.address} volume`);
+    const read = b.bp.filter((v) => v !== null);
+    const [under, over] = [read.filter((v) => v < b.medianBp).length, read.filter((v) => v > b.medianBp).length];
+    assert.ok(under <= read.length / 2 && over <= read.length / 2, `${b.address} median`);
+    assert.ok(read.every((v) => v > 0 && v <= r.limitsBp.spot), `${b.address} within the limit`);
+  });
+  const view = ratesView(r);
+  assert.ok(view.top > r.limitsBp.perps && r.builders.flatMap((b) => b.bp).filter((v) => v > view.top).length === view.past);
+  assert.ok(view.rows.every((row) => row.medianBp >= view.lowest.medianBp && row.medianBp <= view.highest.medianBp && row.low <= row.medianBp && row.high >= row.medianBp));
+});
+check("trends partial days: a day not read has no rate", () => {
+  const raw = trends("partial-days").response.body.data;
+  for (const day of raw.coverage.data.missingDays) for (const b of ratesOf(raw).builders) assert.equal(b.bp[ratesOf(raw).days.indexOf(day)], null, day);
 });
 check("trends normal: 13 weeks, newest first; figures only on complete weeks; a change only between two complete weeks", () => {
   const rows = tn.weeks.data.rows;

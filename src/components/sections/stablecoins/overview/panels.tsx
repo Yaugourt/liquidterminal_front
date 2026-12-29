@@ -169,7 +169,7 @@ export function CreditedPanel({ block, state }: PanelOf<Credited>) {
       {d && (
         <p className="text-[13px] leading-5 text-text-secondary">
           <span className="block text-text-primary">{spanText(d.window.from, d.window.to)}</span>
-          USDC, from HyperEVM. Withdrawals and the net flow are not read.
+          USDC, from HyperEVM: the way in only. What was sent out and the net are on the Flows tab.
         </p>
       )}
     </Panel>
