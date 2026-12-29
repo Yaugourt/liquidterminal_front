@@ -15,6 +15,7 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "visual-check": "node scripts/visual-check.mjs",
+    "check:alert-names": "node scripts/check-alert-names.mjs",
     "check:perps-contract": "node scripts/check-perps-contract.mjs",
     "check:hip3-contract": "node scripts/check-hip3-contract.mjs",
     "check:hip4-contract": "node scripts/check-hip4-contract.mjs",

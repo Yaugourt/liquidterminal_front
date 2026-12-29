@@ -19,6 +19,7 @@ import {
   type AlertPreset,
   type AvailableAlertType,
 } from "./registry";
+import { spotNameText } from "./spot-names";
 import { SocleDialog, dialogStyle } from "../SocleDialog";
 import { alertErrorText, useAlertSource, type AlertSource } from "./alert-source";
 
@@ -157,7 +158,7 @@ function AlertForm({ lead, existing, preset, type, source, count, onDone, onCanc
     <form onSubmit={submit} noValidate className="contents">
       <div className={cn("grid gap-4", side)}>
         {lead}
-        {coin ? <LockedRow label={type.spot ? "Token" : "Market"} value={coinText(coin)} why="Set by this panel" /> : type.coin === "optional" ? <LockedRow label="Market" value="All markets" why="Set by this panel" /> : null}
+        {coin ? <LockedRow label={type.spot ? "Token" : "Market"} value={type.spot ? spotNameText(coin) : coinText(coin)} why="Set by this panel" /> : type.coin === "optional" ? <LockedRow label="Market" value="All markets" why="Set by this panel" /> : null}
         {existing}
         {type.fields.map((def) => (
           <FieldInput

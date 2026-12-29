@@ -30,9 +30,10 @@ import { TelegramLinkCard } from "@/components/profile/TelegramLinkCard";
 import { alertErrorText } from "@/components/socle/alerts/alert-source";
 import { alertTypeLabel, availableAlertTypes, describeAlertRule, isHip3Market } from "@/components/socle/alerts/registry";
 import { useDataFetching } from "@/hooks/useDataFetching";
+import { spotCandidates, spotNameText } from "@/components/socle/alerts/spot-names";
 import { usePerpMarkets } from "@/services/market/perp/hooks/usePerpMarket";
-import { fetchSpotTokens } from "@/services/market/spot/api";
 import { fetchPerpsMarkets } from "@/services/perps";
+import { fetchSpotTokens } from "@/services/spot";
 import {
   getAlertRules,
   createAlertRule,
@@ -94,10 +95,13 @@ function useListOnce<T>(wanted: boolean, read: () => Promise<T>): T | null {
   return data;
 }
 
-/** The spot tokens that have a USDC pair, the only ones a spot alert can watch, with their price. */
+/**
+ * The spot tokens a spot alert can watch, under their names on Hyperliquid, with
+ * their price. `/spot/tokens` gives a price only to a token with a USDC pair.
+ */
 const readSpotPrices = async () => {
-  const { data } = await fetchSpotTokens({ limit: 1000 });
-  return new Map(data.filter((t) => (t.quote ?? "USDC") === "USDC").map((t) => [t.name.trim().toUpperCase(), t.price]));
+  const { tokens } = await fetchSpotTokens();
+  return new Map((tokens.data?.rows ?? []).flatMap((t) => (t.price === null ? [] : [[t.name.toUpperCase(), t.price] as const])));
 };
 
 /**
@@ -239,6 +243,8 @@ export function NewAlertCard({
   const [apr, setApr] = useState("100");
   const [minUsd, setMinUsd] = useState(1_000_000);
   const [saving, setSaving] = useState(false);
+  // The token chosen when a typed name means two of them.
+  const [picked, setPicked] = useState<string | null>(null);
 
   const def = TYPE_BY_ID[type];
   const coinKey = coin.trim().toUpperCase();
@@ -246,8 +252,10 @@ export function NewAlertCard({
   const allPerps = useListOnce(def.hip3, fetchPerpsMarkets);
   // Native perp prices refresh with the page; a spot or HIP-3 price is the one read with its list.
   const live = def.spot || isHip3Market(coinKey) ? undefined : prices.get(coinKey);
+  const candidates = def.spot ? spotCandidates(coinKey, spotPrices && spotPrices.size > 0 ? new Set(spotPrices.keys()) : null) : [];
+  const spotCoin = candidates.length === 1 ? candidates[0] : picked !== null && candidates.includes(picked) ? picked : null;
   const read = def.spot
-    ? spotPrices?.get(coinKey)
+    ? spotPrices?.get(spotCoin ?? "")
     : isHip3Market(coinKey)
       ? (allPerps?.rows.find((row) => row.id.toUpperCase() === coinKey)?.markPx ?? undefined)
       : undefined;
@@ -256,14 +264,14 @@ export function NewAlertCard({
   const coinProblem =
     def.coin === "none" || !coinKey
       ? null
-      : isHip3Market(coinKey) && !def.hip3
+      : isHip3Market(coinKey) && (def.spot || type === "leverage")
         ? "This alert does not cover HIP-3 markets"
-        : def.spot && spotPrices && !spotPrices.has(coinKey)
+        : def.spot && candidates.length === 0
           ? "No spot token of this name has a USDC pair"
           : null;
 
   const params = (): Record<string, unknown> => {
-    const c = coinKey || null;
+    const c = (def.spot ? spotCoin : coinKey) || null;
     switch (type) {
       case "price_cross":
       case "spot_price_cross":
@@ -322,6 +330,7 @@ export function NewAlertCard({
   const invalid =
     (def.coin === "required" && !coinKey) ||
     coinProblem !== null ||
+    (def.spot && spotCoin === null) ||
     (isLevel && !(Number(level) > 0)) ||
     ((isMove || type === "oi_surge") && !(Number(pct) > 0)) ||
     (type === "funding" && !(Number(apr) > 0));
@@ -358,15 +367,25 @@ export function NewAlertCard({
                 id="alert-coin"
                 list="alert-coins"
                 value={coin}
-                onChange={(e) => setCoin(e.target.value)}
+                onChange={(e) => {
+                  setCoin(e.target.value);
+                  setPicked(null);
+                }}
                 placeholder={def.spot ? "HYPE" : def.coin === "required" ? "BTC" : "Any coin"}
                 className="h-9 font-mono uppercase text-text-primary"
               />
               <datalist id="alert-coins">
                 {names.map((c) => (
-                  <option key={c} value={c} />
+                  <option key={c} value={c} label={def.spot ? spotNameText(c) : undefined} />
                 ))}
               </datalist>
+              {candidates.length > 1 && (
+                <div className="flex flex-wrap items-center gap-2 text-[11px] text-text-tertiary">
+                  Two tokens go by this name:
+                  <Segmented value={spotCoin ?? ""} onChange={setPicked} options={candidates.map((c) => [c, spotNameText(c)])} />
+                </div>
+              )}
+              {spotCoin !== null && spotNameText(spotCoin) !== coinKey && <p className="text-[11px] text-text-secondary">Alert on {spotNameText(spotCoin)}</p>}
               {coinProblem ? (
                 <p role="alert" className="text-[11px] text-danger">{coinProblem}</p>
               ) : (

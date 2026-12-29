@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { AlertBell } from "@/components/socle/AlertBell";
+import { spotNameText } from "@/components/socle/alerts/spot-names";
 import { Figure, Figures } from "@/components/socle/Figure";
 import { Legend } from "@/components/socle/Legend";
 import { Panel } from "@/components/socle/Panel";
@@ -75,7 +76,7 @@ export function PricePanel({ index, pair }: { index: number; pair: SpotTokenPair
         // A spot alert watches the USDC pair: no bell while another pair is shown.
         bell={
           isUsdcPair(pair) ? (
-            <AlertBell preset={{ type: "spot_price_cross", params: { coin: unit }, label: `Alert on the spot price of ${unit}`, reference: pair.price === null ? undefined : { label: `${pair.name} price`, value: priceText(pair.price) } }} />
+            <AlertBell preset={{ type: "spot_price_cross", params: { coin: unit }, label: `Alert on the spot price of ${spotNameText(unit)}`, reference: pair.price === null ? undefined : { label: `${pair.name} price`, value: priceText(pair.price) } }} />
           ) : undefined
         }
         capture={{ filename: "spot-token-price", claim }}

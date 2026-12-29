@@ -1,5 +1,6 @@
 import type { AlertRule, AlertRuleType } from "@/services/market/tracker/walletlist.service";
 import { splitMarketId } from "../DexTag";
+import { spotNameText } from "./spot-names";
 
 /**
  * The one registry of alert types: what each one is about, which fields it
@@ -65,7 +66,7 @@ export interface AvailableAlertType {
   coin: AlertCoinRule;
   /** The coin is a spot token, watched on its USDC pair; without it, a perp market. */
   spot?: boolean;
-  /** Fires on a HIP-3 market (`dex:COIN`) too, when the rule names one. */
+  /** Its bell is offered on a HIP-3 market (`dex:COIN`) too. */
   hip3?: boolean;
   fields: readonly AlertField[];
 }
@@ -122,9 +123,9 @@ const levelFields: readonly AlertField[] = [
 ];
 
 /**
- * Every type, available first. A HIP-3 market fires only for the types marked
- * `hip3`, and only when the rule names it: a rule on any market stays on the
- * native perpetuals (see `alertSupport`).
+ * Every type, available first. The bell is drawn on a HIP-3 market only for the
+ * types marked `hip3`; there, a rule fires only when it names the market: a rule
+ * on any market stays on the native perpetuals.
  */
 export const ALERT_TYPES: readonly AlertType[] = [
   {
@@ -184,7 +185,7 @@ export const ALERT_TYPES: readonly AlertType[] = [
   { id: "spot_price_cross", available: true, label: "Spot price level", hint: "A spot token crosses a price you set, on its USDC pair.", coin: "required", spot: true, fields: levelFields },
   { id: "spot_price_move", available: true, label: "Spot price move", hint: "A spot token makes a big % move in 1h or 24h, on its USDC pair.", coin: "required", spot: true, fields: moveFields },
   { id: "hip3_listing", available: true, label: "New HIP-3 markets", hint: "A new HIP-3 market goes live.", coin: "none", fields: [] },
-  { id: "funding_flip", available: true, label: "Funding changes sign", hint: "Funding turns positive or negative, and holds.", coin: "required", hip3: true, fields: [] },
+  { id: "funding_flip", available: true, label: "Funding changes sign", hint: "Funding turns positive or negative and holds for 30 minutes.", coin: "required", hip3: true, fields: [] },
   {
     id: "funding_direction",
     available: false,
@@ -268,7 +269,7 @@ export function coinText(coin: string): string {
  * The type definition behind a preset when a bell may be drawn for it, else
  * null. A bell is drawn only for what the backend can create: an available
  * type, the market the type asks for, and a HIP-3 market only for the types
- * that fire on one.
+ * marked `hip3`.
  */
 export function alertSupport(preset: AlertPreset): AvailableAlertType | null {
   const type = BY_ID.get(preset.type);
@@ -338,7 +339,8 @@ export function alertTypeLabel(id: string): string {
 /** One-line reading of a rule's settings, for a list of alerts. */
 export function describeAlertRule(rule: AlertRule): string {
   const p = rule.params;
-  const coin = typeof p.coin === "string" ? coinText(p.coin) : null;
+  const spot = rule.type === "spot_price_cross" || rule.type === "spot_price_move";
+  const coin = typeof p.coin === "string" ? (spot ? spotNameText(p.coin.toUpperCase()) : coinText(p.coin)) : null;
   const where = coin ?? "Any coin";
   const move = `${p.direction === "up" ? "up" : p.direction === "down" ? "down" : "up or down"} ${p.pct}% in ${p.window}`;
   switch (rule.type) {
