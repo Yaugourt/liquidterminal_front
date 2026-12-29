@@ -2,9 +2,10 @@
 
 import { createContext, useContext, useSyncExternalStore, type ReactNode } from "react";
 import { useMeasuredHeight } from "./charts/useMeasuredHeight";
-import { kindInView, parsePanelView, SHOW_PARAM, type PanelView } from "./panel-view";
+import { kindShown, parsePanelView, SHOW_PARAM, type PanelView } from "./panel-view";
 import type { PanelSize } from "./panel-board-layout";
 import { KeptMounted } from "./KeptMounted";
+import { useViewMode } from "./useViewMode";
 import { readAddress, subscribeToAddress, writeAddress } from "./view-address";
 
 /** The choice the server rendered, for the first client render to agree with it. Null: the page has no three views. */
@@ -38,10 +39,11 @@ export function setPanelView(view: PanelView): void {
 
 /**
  * For the `enabled` of a read the page makes itself (`useDataFetching`): false while no panel of this kind is on screen.
+ * Always true in Report, which tells the charts and the tables whatever `?show=` the address keeps.
  * Call it in a component UNDER the `ViewModeProvider`: above it, and on a page without the three views, it is always true.
  */
 export function usePanelShows(kind: "chart" | "table"): boolean {
-  return kindInView(kind, usePanelView());
+  return kindShown(kind, usePanelView(), useViewMode());
 }
 
 /** The chart of a `mixed` panel: put away in Tables (see `KeptMounted`). */
