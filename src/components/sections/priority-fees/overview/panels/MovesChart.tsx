@@ -23,7 +23,7 @@ interface Dot {
 
 const STEPS = [1, 2, 5];
 /** The 1, 2, 5 marks of a log scale, from the one under the values to the one above them. */
-function logTicks(values: readonly number[]): number[] {
+export function logTicks(values: readonly number[]): number[] {
   const low = Math.min(...values);
   const high = Math.max(...values);
   const all: number[] = [];

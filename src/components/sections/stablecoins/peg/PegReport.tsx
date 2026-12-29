@@ -1,12 +1,14 @@
 "use client";
 
-import type { DepthSides, StablePeg } from "@/services/stable";
-import { costText, countText, depthText, gapWords, plural, REQUIREMENT, shareText, sizeText, usdText } from "../shared/format";
+import { useMemo } from "react";
+import { useStablePegHours, type DepthSides, type StablePeg } from "@/services/stable";
+import { costText, countText, dayText, depthText, gapWords, plural, REQUIREMENT, shareText, sizeText, usdText } from "../shared/format";
 import { ChapterTable, StableReport, stableSources, type StableChapter } from "../shared/report";
 import { DEVIATION_COLUMNS, deviationRows } from "../shared/deviation-rows";
 import { SYMBOL_INK } from "../supply/panels";
 import { BarRows, type HeadFigure } from "../shared/HeadFigures";
-import { costReportColumns, pairReportColumns, tradingColumns, verdict } from "./columns";
+import { costReportColumns, hoursColumns, pairReportColumns, tradingColumns, verdict } from "./columns";
+import { hourText, tradingHours } from "./hours";
 
 /** The side of a book that holds less, inside a band. */
 const smallerSide = ({ bid, ask }: DepthSides) => (ask.usd < bid.usd ? ask : bid);
@@ -14,6 +16,8 @@ const inkOf = (symbol: string) => (symbol === "USDT0" || symbol === "USDE" ? SYM
 
 export function PegReport({ data, onRetry }: { data: StablePeg; onRetry: () => void }) {
   const sources = stableSources();
+  const history = useStablePegHours().data?.deviation ?? null;
+  const hours = useMemo(() => tradingHours(history?.data?.rows.find((row) => row.symbol === "USDT0")), [history]);
   const chapters: StableChapter[] = [];
   const { glance, books, deviation, trading } = data;
   const pairs = books.data?.rows.filter((row) => !row.thin) ?? [];
@@ -56,6 +60,16 @@ export function PegReport({ data, onRetry }: { data: StablePeg; onRetry: () => v
       title: `${rows.map((row) => `${row.symbol} traded ${usdText(row.volume14dUsd)}`).join(" and ")} over 14 days.`,
       text: rows.map((row) => `${row.symbol}: ${row.volume24hUsd === null ? "the last 24 hours are not read" : `${usdText(row.volume24hUsd)} over 24 hours${row.volumeShareOfRealSupply === null ? "" : `, ${shareText(row.volumeShareOfRealSupply)} of its real supply`}`}`).join(". ") + ".",
       figure: <ChapterTable n={++n} caption="The trading of each pair" note={sources.cite("trading", "candles and volumes of the pairs", trading)} columns={tradingColumns} rows={rows} rowId={(row) => row.symbol} />,
+    });
+  }
+  if (history && hours) {
+    const { busiest, quietest } = hours;
+    chapters.push({
+      id: "hours",
+      subject: "When USDT0 trades",
+      title: `USDT0 trades most at ${hourText(busiest.hour)} UTC: a median of ${usdText(busiest.medianUsd)} in that hour, against ${usdText(quietest.medianUsd)} at ${hourText(quietest.hour)}.`,
+      text: `The dollars traded against USDC in each hour, ${dayText(hours.from)} to ${dayText(hours.to)}, set side by side by hour of the UTC day. ${plural(hours.withoutTrade, "hour")} of ${countText(hours.slots)} had no trade and ${hours.withoutTrade === 1 ? "counts" : "count"} as $0. Volume is not depth: a busy hour does not say what an order costs.`,
+      figure: <ChapterTable n={++n} caption="USDT0 traded against USDC, by hour of the UTC day" note={`The days differ a lot around each median. ${sources.cite("hours", "hourly candles of 90 days", history)}`} columns={hoursColumns(hours.usd)} rows={hours.hours} rowId={(row) => String(row.hour)} />,
     });
   }
   const figures: HeadFigure[] = [];

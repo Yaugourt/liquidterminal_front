@@ -19,6 +19,14 @@ export const BUILDER_CODES_TRENDS_FAQ: readonly FaqEntry[] = [
     a: "The figures of the previous week that the data source returns are not verified yet. Until they are, the page gives the 7 day total and no change.",
   },
   {
+    q: "What does the fee rate say?",
+    a: "The builder fees of a day divided by the volume of the same fills, from Hyperliquid's daily files. 1 basis point is $1 on a $10,000 trade. An app that charges everyone the same rate sits on one point; one that spreads has several rates, or several kinds of market. The exchange's own trading fee is not in it.",
+  },
+  {
+    q: "Why does an app pass 10 basis points?",
+    a: "Hyperliquid's documentation allows a builder at most 10 basis points on perpetuals and 100 on spot. The files are read as one figure per builder and day, with perpetuals, spot and outcome markets together, so a day above 10 is not made of perpetuals alone. Buying on spot carries no builder fee, which pulls the figure down.",
+  },
+  {
     q: "What is a builder-user pair?",
     a: "One user who traded through one builder on one day. The page adds them over builders, so a user who used two builders counts twice. It is a measure of activity, not a count of users.",
   },
@@ -40,6 +48,6 @@ export const BUILDER_CODES_TRENDS_FAQ: readonly FaqEntry[] = [
   },
   {
     q: "Why is volume not on this page?",
-    a: "The files and the data source do not count volume the same way, so a daily volume would not match the volume of the other pages. The page shows builder fees, pairs and builder counts.",
+    a: "The files and the data source do not count volume the same way, so a daily volume would not match the volume of the other pages. It is used once, under the fee rates, where the fees and the volume come from the same fills.",
   },
 ];

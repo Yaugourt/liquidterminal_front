@@ -1,5 +1,5 @@
 import { formatCount, formatPct, formatUsdFigure } from "@/lib/formatters/numberFormatting";
-import type { Block, PmAccountRow, PmOverview, PmReserveRow, PmTokenAmount } from "@/services/portfolio-margin";
+import type { Block, PmAccountRow, PmHistoryPoint, PmOverview, PmReserveRow, PmStress, PmTokenAmount } from "@/services/portfolio-margin";
 
 /**
  * The pure model of the Portfolio margin page: what the panels and the Report take from the answer, with no React in it.
@@ -7,7 +7,7 @@ import type { Block, PmAccountRow, PmOverview, PmReserveRow, PmTokenAmount } fro
  * there are: every list comes from the read.
  */
 
-/** The blocks the page draws (the liquidations block is never read: the back does not store them yet). */
+/** The blocks the page draws (the liquidations block is never read: the back does not store them yet; `stress` is built from the last two). */
 const blocksOf = (data: PmOverview): ReadonlyArray<Block<unknown>> => [data.glance, data.reserves, data.accounts];
 
 const readTimes = (data: PmOverview) => blocksOf(data).flatMap((block) => (block.data !== null && block.readAt !== null ? [block.readAt] : []));
@@ -123,6 +123,92 @@ export function inRange<T extends { t: number }>(points: readonly T[], range: Ra
   if (span === null || points.length === 0) return [...points];
   const last = points[points.length - 1].t;
   return points.filter((point) => point.t >= last - span);
+}
+
+/** The debt past its line once the price has lost `fall`, and how many accounts hold it. */
+export function pastAt(stress: PmStress, fall: number): { usd: number; accounts: number; last: PmStress["crossings"][number] | null } {
+  const past = stress.crossings.filter((entry) => entry.fall <= fall + 1e-9);
+  return { usd: past.reduce((total, entry) => total + entry.debtUsd, 0), accounts: past.length, last: past.length > 0 ? past[past.length - 1] : null };
+}
+
+/** One account with this share of the debt found, or more, is a large step: it moves the total by itself. */
+const LARGE_STEP = 0.05;
+/** The estimate does not say on which side of a round fall an account stands when its step is this close. */
+const NEAR_STEP = 0.02;
+
+export interface PastRange {
+  low: ReturnType<typeof pastAt>;
+  high: ReturnType<typeof pastAt>;
+  /** False when a large step lies within `NEAR_STEP`: the page then writes both ends, never one figure. */
+  exact: boolean;
+}
+
+/** The debt past its line at a round fall, with the two ends when one large account crosses close to it. No fall is always exact: it is the reading. */
+export function pastNear(stress: PmStress, fall: number): PastRange {
+  const large = stress.crossings.some((entry) => entry.debtUsd >= stress.debtUsd * LARGE_STEP && entry.fall > fall - NEAR_STEP + 1e-9 && entry.fall <= fall + NEAR_STEP + 1e-9);
+  if (fall === 0 || !large) return { low: pastAt(stress, fall), high: pastAt(stress, fall), exact: true };
+  return { low: pastAt(stress, Math.max(0, fall - NEAR_STEP)), high: pastAt(stress, Math.min(stress.maxFall, fall + NEAR_STEP)), exact: false };
+}
+
+/** `$50.2M`, or `$7.8M to $49.2M` next to a large step. */
+export const pastText = ({ low, high, exact }: PastRange) => (exact ? usdText(high.usd) : `${usdText(low.usd)} to ${usdText(high.usd)}`);
+export const pastCountText = ({ low, high, exact }: PastRange) => (exact ? formatCount(high.accounts) : `${formatCount(low.accounts)} to ${formatCount(high.accounts)}`);
+
+/** The account that moves the total most, `null` when none holds a large share of the debt found. */
+export function largestStep(stress: PmStress): PmStress["crossings"][number] | null {
+  const [first] = [...stress.crossings].sort((a, b) => b.debtUsd - a.debtUsd);
+  return first && first.debtUsd >= stress.debtUsd * LARGE_STEP ? first : null;
+}
+
+/** A step in words, to the whole percent: the estimate says no more. */
+export const stepText = (step: PmStress["crossings"][number]) => `${usdText(step.debtUsd)} at about ${fallText(Math.round(step.fall * 100) / 100)}`;
+
+/** A fall as the page writes it: `-20%`, `-18.4%`; `0%` when the price has not moved. */
+export const fallText = (fall: number) => (fall === 0 ? "0%" : `-${(fall * 100).toFixed(1).replace(".0", "")}%`);
+
+/** A day the price of the token fell by `FALL_DAY` or more counts as a day of fall. */
+export const FALL_DAY = 0.05;
+const DAY_MS = 86_400_000;
+const SAMPLE_MS = 4 * 3_600_000;
+
+export interface FallDay {
+  /** The samples the day is measured between: the last one of the day before, and its own last one. */
+  from: number;
+  to: number;
+  /** Start of the UTC day. */
+  day: number;
+  /** Change of the price and of the units supplied, as fractions. */
+  price: number;
+  supplied: number;
+}
+
+/**
+ * The UTC days the price fell by `FALL_DAY` or more, from the last sample of one day to the last of the next. A day still
+ * running, or next to a day with no sample or no price, is left out: it is not compared with anything else.
+ */
+export function fallDays(points: readonly PmHistoryPoint[]): FallDay[] {
+  const closes: Array<{ day: number; index: number }> = [];
+  points.forEach((point, index) => {
+    const day = Math.floor(point.t / DAY_MS);
+    if (closes[closes.length - 1]?.day === day) closes[closes.length - 1].index = index;
+    else closes.push({ day, index });
+  });
+  return closes.flatMap(({ day, index }, i) => {
+    const before = closes[i - 1];
+    if (!before || before.day !== day - 1 || points[index].t + SAMPLE_MS < (day + 1) * DAY_MS) return [];
+    const [a, b] = [points[before.index], points[index]];
+    if (a.oraclePx === null || b.oraclePx === null || a.oraclePx <= 0 || a.supplied <= 0) return [];
+    const price = b.oraclePx / a.oraclePx - 1;
+    return price <= -FALL_DAY ? [{ from: before.index, to: index, day: day * DAY_MS, price, supplied: b.supplied / a.supplied - 1 }] : [];
+  });
+}
+
+/** The first and the last sample with a price, and what the price and the units supplied did between them. */
+export function pricedSpan(points: readonly PmHistoryPoint[]) {
+  const priced = points.filter((point): point is PmHistoryPoint & { oraclePx: number } => point.oraclePx !== null && point.oraclePx > 0);
+  if (priced.length < 2) return null;
+  const [first, last] = [priced[0], priced[priced.length - 1]];
+  return { first, last, price: last.oraclePx / first.oraclePx - 1, supplied: first.supplied > 0 ? last.supplied / first.supplied - 1 : null };
 }
 
 /** A token amount on the axis of a chart, whole marks only: `800M`, `25M`, `4K`, `500`. */

@@ -88,6 +88,7 @@ export function parseTradersExposure(raw: unknown): TradersExposure {
     distance: read(s.distance, "distance"),
     positions: read(s.positions, "positions"),
     markets: read(s.markets, "markets"),
+    funding: read(s.funding, "funding"),
     liquidated: read(s.liquidated, "liquidated"),
   };
 }

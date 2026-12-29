@@ -10,6 +10,8 @@ How to use it: every pull request whose change is visible to a user adds one lin
 
 ### Added
 
+- HLP: "HLP on liquidation days" sets HLP's result of each day against what was liquidated that day, and "HLP followers and value" shows whether many depositors leave or a few large ones. The first says how far back the stored liquidations go; the second says "Not collected yet" until the service collects the follower counts.
+- Portfolio margin: "HYPE funding against the USDC loan" shows day by day whether the funding of a HYPE short pays the USDC loan, fees not counted. It says "Not collected yet" until the service collects its data.
 - HIP-4 Markets: "Odds by strike" shows where the quotes put BTC, HYPE and other prices at a closing time: the odds of ending above each level, the price at even odds and the range that holds four chances in five.
 - Perpetuals Open interest: "Positions or price" splits the change of open interest over 1 hour, 24 hours or 7 days between the positions opened or closed and the move of the price, for all markets and for the ten largest changes.
 - Perpetuals Overview: "Hours of activity" shows at what time of the day a market trades the most, one dot a day for each UTC hour over 7 days, in estimated dollars.
@@ -20,8 +22,14 @@ How to use it: every pull request whose change is visible to a user adds one lin
 - Search (Ctrl K): the HIP-3 markets still open and the HIP-3 DEXs can be found, by ticker ("TSLA"), full name ("xyz:TSLA") or DEX.
 - Priority fees: "Burn when BTC moves" sets the HYPE burned each day against how far BTC moved that day.
 - Priority fees: the payers show a longer bar, the first payer gives its share, and the median label no longer sits on the bars.
+- Priority fees: "Gossip auction prices" shows what each gossip auction of the last 24 hours cost, slot by slot, also for those the data source keeps no price for: the next auction starts at 10 times it.
+- Priority fees: "Fills and addresses that pay" gives, day by day, the share of all fills that paid for priority and how many addresses paid.
 - Priority fees at `/priority-fees` (preview): HYPE burned by order priority over 24 hours or 7 days, the burn day by day, the addresses that paid most, the last fills that paid with their rate, the gossip auctions running now and the nodes that won them, with a Report.
 - Portfolio margin: each borrower shows how much of its collateral it has borrowed, with a mark at its limit.
+- Portfolio margin: "If HYPE falls" shows how much of the debt found would pass its liquidation line as the price of HYPE drops, up to 50%. It is an estimate, and the panel says what part of all the debt it covers. Where one large account crosses close to a round fall, it gives a range instead of one figure.
+- Traders Exposure: "Paid or paying to hold" shows, by market, what the open positions of the top traders would pay or receive in funding in one hour at the current rate. It is not the funding they paid.
+- Vaults, Overview: "Which vaults paid for their risk?", one dot per vault read, sets the return of 30 days against the deepest fall on the way.
+- Portfolio margin: "HYPE supplied and its price" shows the HYPE posted as collateral, in units, under its price, with the days the price fell 5% or more shaded.
 - A preview of the rebuilt Portfolio margin page at `/portfolio-margin`: what is borrowed, lent and posted as collateral, every reserve with its caps, rates and utilization over time, and the accounts found with their debt, collateral and hedges. Not in the menu yet.
 - Portfolio margin, Report: the tables fit a phone. The reserve names ran into the next column; a phone now shows fewer columns, a computer shows them all.
 - Traders Exposure: "In profit since entry", one dot for each open position of the top traders in the largest markets, by how far the price moved since they entered.
@@ -42,9 +50,14 @@ How to use it: every pull request whose change is visible to a user adds one lin
 - Builder codes, Overview and the page of one builder: on a 1024 px screen the small lines of the top panel no longer run into each other; their labels are shorter.
 - Builder codes at `/builder-codes` (preview): builder fees, volume and users over 1 hour to 30 days, the top builders, the fee split and concentration, a Builders tab ranking every builder, and a page for each builder with its markets and largest users, with a Report on the Overview. Codes that belong to other trading tools show their address only.
 - Builder codes, Trends tab at `/builder-codes/trends`: builder fees by day for the largest builders, builder-user pairs, active builders, the concentration of each day and the last 13 weeks, with the days that were not read shown as hatched gaps, and the recent 24 hour, 7 day and 30 day fees apart.
+- Builder codes, Trends: "What does each app charge me?" gives the fee rate of the 12 largest builders, one dot a day over 30 days with the median, in basis points of the volume traded through them.
+- Builder codes, page of one builder: "Is this app growing, or was it one good week?" draws its fees and users day by day over five weeks, with its best seven days in a row standing out and the same comparison for all the builders followed. Days whose file is still to come are hatched, and an address that is not followed says so.
+- Builder codes, on a phone: the message of a panel that could not load no longer runs over its title.
+- Builder codes: volume was labelled "buyer side" on every page of the section. It counts every fill that carries a builder code, buys and sells; the labels, the FAQ and the Reports now say so. No figure changed.
 - Builder codes, Report view on the Builders tab (the ranking, how much the largest builders hold, where names come from) and on the page of one builder (its activity, markets and largest users). The Report button opened an empty page there.
 - Builder codes, Reports of the four pages: the tables fit a phone. They scrolled sideways or their first column ran into the next one; a phone now shows fewer columns, a computer shows them all.
 - Projects section, four pages: an Overview of the ecosystem directory, the Directory itself (search, one category at a time, sort, pages), a page for each project with the figures a third-party index gives it on Hyperliquid, and Public goods (approved entries, the submission form, your own submissions with the moderator's answer).
+- Projects, Overview: "Did deposits move, or only HYPE's price?" sets the 30 day change of each project's value on Hyperliquid, from a third-party index, beside the change of HYPE over the same 30 days.
 - Projects, Report of the Overview: the tables fit a phone. They scrolled sideways or their first column ran into the next one; a phone now shows fewer columns, a computer shows them all.
 - Projects Directory, on a phone: the "Data attached" filter fits the screen; its last choice was cut off.
 
@@ -89,17 +102,25 @@ How to use it: every pull request whose change is visible to a user adds one lin
 
 ### Added
 
+- HYPE Revenue: "Income in HYPE" shows how much HYPE a day of protocol income buys at the close of that day, since November 2024.
+- HYPE Buybacks: "Hour of the day" shows at which UTC hour the Assistance Fund buys, with the median of each hour and whether the busiest one holds.
+- HYPE Overview: "HYPE when BTC falls" sets the daily change of HYPE against that of BTC, and counts how often HYPE fell more. Past days, not a forecast.
+- HYPE Buybacks: "Share of the HYPE volume" shows the part of the HYPE/USDC spot volume the Assistance Fund bought each day.
 - HYPE Supply: the largest holders show a bar of their balance.
 - HYPE, four pages at `/hype/overview`, `/hype/supply`, `/hype/buybacks` and `/hype/revenue` (still a preview, not linked from the menu; the current HYPE pages do not change): price and supply, the walk from the maximum to the circulating supply, holders, what the Assistance Fund buys per day and per hour, the protocol income by origin with its estimated parts hatched, and the reserve yield with its next expected date, each as a Screen and as a Report. A day that was not read is hatched, never drawn as 0, and old figures say when they were read.
-- Vaults, Overview: "Gains or deposits" shows, for each of the largest vaults, whether its own result or the money of depositors moved it over 30 days.
+- Vaults, Overview: "Do deposits follow results?" sets the net flow of 30 days against the return, one dot per vault read; its second view shows, for each of the ten largest, whether its own result or the money of depositors moved it.
 - Vaults: the depositors show a bar of their value.
+- Vaults, User vaults: "What became of the vaults" shows, for the vaults opened each quarter, how many are closed, open with less than $1K or open with $1K or more.
 - Vaults, four new pages (still a preview, not linked from the menu): Overview at `/vaults/overview`, HLP at `/vaults/hlp`, User vaults at `/vaults/user-vaults` and the page of one vault at `/vaults/vault?address=<address>`. They give value, net flow, gain and return as separate figures with their window, the positions, the depositors listed, the withdrawals, and every open user vault in one table you can search, sort and filter. Each page also reads as a Report. The current vaults pages do not change.
 - Stablecoins: the spot balances are a line, so their changes can be seen, and the largest credits show a bar of their amount.
 - Stablecoins, a section of its own (still a preview, not linked from the menu): how many dollars sit on Hyperliquid and how that is established, where the USDC reserve is held, the order books of USDT0 and USDE against USDC with their closes hour by hour, the USDC credited to HyperCore over the last 24 hours, the payments of the USDC reserve yield with the next expected day, and a page for each of the three stablecoins, as a Screen and as a Report.
+- Stablecoins, Flows: "Is USDC entering or leaving HyperCore?" draws each of the last 24 hours in both directions from one zero, with the net of the hour. It covers the HyperEVM route only, and keeps the linked contract apart from the other accounts.
+- Stablecoins, Peg: "When does USDT0 trade most?" sets the 90 days of hourly volume side by side by hour of the UTC day, one dot a day with the median. An hour without a trade counts as $0, and the panel says that volume is not depth.
 - Stablecoins Overview, on a phone: the headers of the "What each is used for" table no longer touch.
 - Validators Flows: the pending withdrawals show a bar of their amount.
 - Validators, rebuilt as a section of its own at `/validators/overview` (still a preview, not linked from the menu; today's validator page is unchanged): how much HYPE is staked and what it pays net of commission, every validator with its share, commission, reward rate, uptime and own stake, what the 100 largest stakers delegate, undelegate and move, what is waiting to leave staking and when, how the stake is spread over every staker, and a page for each validator, as a Screen and as a Report. Histories start with the first daily reading kept and say since when.
 - Validators, on a phone: addresses and tier labels no longer run into the amounts in the Flows, Stakers and validator pages.
+- DAT: "Price and stated cost" sets the daily close of HYPE against the cost each company publishes, from the day it is stated for.
 - DAT, a page of its own at `/dat` (still a preview, not linked from the menu): the public companies that declare HYPE holdings, what each one states with the day, the document and the sentence, what changed between two statements, the cost when the company publishes it, and an estimate of the value and of the share of the supply, as a Screen and as a Report. A figure the document rounds is marked "about", and the sum of the statements says what it mixes.
 - DAT, Report: on a phone, the date of a published cost sits under the company's ticker. The company's name ran into the date.
 - DAT, on a phone: the "latest" label no longer runs into the amount.

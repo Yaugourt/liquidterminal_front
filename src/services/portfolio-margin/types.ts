@@ -98,6 +98,27 @@ export type PmAccountStats = z.infer<typeof accountStatsSchema>;
 export const accountsSchema = z.object({ stats: accountStatsSchema, borrowers: z.array(accountRowSchema), suppliers: z.array(accountRowSchema), pageSize: count });
 export type PmAccounts = z.infer<typeof accountsSchema>;
 
+/**
+ * How far the price of HYPE must fall before each borrower found passes its liquidation line. An estimate the back makes
+ * from the documentation's formula: only this price moves, everything else stays as read.
+ */
+export const stressSchema = z.object({
+  /** The token whose price falls, and its oracle price at the read (a fall of 0). */
+  token: z.string(),
+  oraclePx: z.number(),
+  /** An account is past its line when its estimated ratio is above this. */
+  line: z.number(),
+  /** The deepest fall followed, a fraction of the price. */
+  maxFall: z.number(),
+  /** The borrowers covered, their debt, and that debt over everything borrowed. */
+  borrowers: count,
+  debtUsd: z.number(),
+  coverage: nullableNumber,
+  /** The borrowers that pass within `maxFall`, the first to pass first; a `fall` of 0 is already past. */
+  crossings: z.array(z.object({ address: z.string(), debtUsd: z.number(), fall: z.number() })),
+});
+export type PmStress = z.infer<typeof stressSchema>;
+
 export const asOfSchema = z.object({ reservesAt: z.nullable(count), accountsAt: z.nullable(count), ratiosAt: z.nullable(count), capsReadAt: count });
 export type PmAsOf = z.infer<typeof asOfSchema>;
 
@@ -105,6 +126,7 @@ export const PM_OVERVIEW_BLOCK_SCHEMAS = {
   glance: blockSchema(glanceSchema),
   reserves: blockSchema(reservesSchema),
   accounts: blockSchema(accountsSchema),
+  stress: blockSchema(stressSchema),
 } as const;
 
 /** The block of the answer the back does not fill yet: always `unavailable`, never read by the page. */
@@ -117,6 +139,7 @@ export interface PmOverview {
   glance: Block<PmGlance>;
   reserves: Block<PmReserves>;
   accounts: Block<PmAccounts>;
+  stress: Block<PmStress>;
 }
 
 export const PM_VIEWS = ["borrowers", "suppliers"] as const;

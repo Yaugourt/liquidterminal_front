@@ -29,6 +29,7 @@ import { fitColumns, track, type FitColumn } from "../../hip3/shared/fitColumns"
 import { changeText, pctText } from "../../hip3/shared/labels";
 import { BuilderCell } from "../shared/BuilderCell";
 import { countText, fullCountText, reasonText, usdText, WINDOW_TEXT } from "../shared/labels";
+import { HistoryPanel } from "./HistoryPanel";
 import { BuilderCodesBuilderReport } from "./report/BuilderCodesBuilderReport";
 
 const SECTION = HL_SECTIONS.find((section) => section.id === "builder-codes");
@@ -61,7 +62,7 @@ function ProfilePanel({ read, window, onWindow }: { read: BuilderRead; window: B
       skeletonSize={6}
       capture={{ filename: "builder-codes-builder", claim }}
       emptyLabel={`No fill went through this address in the last ${WINDOW_TEXT[window]}`}
-      legend={<Legend items={[{ label: "Volume is buyer side" }, { label: "Total fees: builder and protocol fees on its fills" }, { label: "Shares: part of all builders, read the same minute" }, ...(window === "7d" ? [{ label: "No change over 7 days: the previous week is not verified" }] : [])]} />}
+      legend={<Legend items={[{ label: "Volume: buys and sells" }, { label: "Total fees: builder and protocol fees on its fills" }, { label: "Shares: part of all builders, read the same minute" }, ...(window === "7d" ? [{ label: "No change over 7 days: the previous week is not verified" }] : [])]} />}
       {...state}
     >
       {p && (
@@ -75,7 +76,7 @@ function ProfilePanel({ read, window, onWindow }: { read: BuilderRead; window: B
               { label: "Total fees", value: usdText(p.totalFees) },
             ]}
           />
-          <RibbonCell label="Volume, buyer side" value={usdText(p.volume)} lines={[{ label: "Change", value: reasoned(p.volumeChange, changeText) }]} />
+          <RibbonCell label="Volume" value={usdText(p.volume)} lines={[{ label: "Change", value: reasoned(p.volumeChange, changeText) }]} />
           <RibbonCell label="Fills" value={countText(p.fills)} />
           <RibbonCell label="Users" value={fullCountText(p.users)} lines={[{ label: "Change", value: reasoned(p.usersChange, changeText) }]} />
           <RibbonCell label="Markets" value={fullCountText(p.markets)} />
@@ -85,6 +86,9 @@ function ProfilePanel({ read, window, onWindow }: { read: BuilderRead; window: B
     </Panel>
   );
 }
+
+// On a phone a list with no row is not drawn at all: it has no height, and the message of a failed read would run over the
+// title. Without it the panel keeps the height it reserves.
 
 /** The builder's markets as the data source lists them, each with its part of the builder's own fees. */
 function MarketsPanel({ read, window }: { read: BuilderRead; window: BuilderCodesWindow }) {
@@ -98,7 +102,7 @@ function MarketsPanel({ read, window }: { read: BuilderRead; window: BuilderCode
       { id: "coin", header: "Market", width: track(120, true), need: 120, fold: 0, cell: (row) => <span className="mono">{row.coin}</span> },
       { id: "fees", header: "Builder fees", width: track(96), need: 96, fold: 0, numeric: true, cell: (row) => usdText(row.builderFees) },
       { id: "share", header: "Share", width: track(64), need: 64, fold: 0, numeric: true, cell: (row) => reasoned(row.shareOfBuilderFees, pctText) },
-      { id: "volume", header: "Volume, buyer side", width: track(120), need: 120, fold: 1, numeric: true, cell: (row) => usdText(row.volume) },
+      { id: "volume", header: "Volume", width: track(120), need: 120, fold: 1, numeric: true, cell: (row) => usdText(row.volume) },
       { id: "fills", header: "Fills", width: track(72), need: 72, fold: 3, numeric: true, cell: (row) => countText(row.fills) },
       { id: "users", header: "Users", width: track(72), need: 72, fold: 2, numeric: true, cell: (row) => fullCountText(row.users) },
     ];
@@ -114,7 +118,7 @@ function MarketsPanel({ read, window }: { read: BuilderRead; window: BuilderCode
       skeletonSize={8}
       {...state}
     >
-      {phone ? (
+      {phone && rows.length === 0 ? null : phone ? (
         <PhoneCards rows={rows} rowId={(row) => row.coin} title="Markets" description="The markets of this builder." card={(row) => <PhoneCard head={<span className="mono">{row.coin}</span>} values={[<CardValue key="f" label="Builder fees" value={usdText(row.builderFees)} />, <CardValue key="s" label="Share" value={reasoned(row.shareOfBuilderFees, pctText)} />, <CardValue key="v" label="Volume" value={usdText(row.volume)} />]} />} />
       ) : (
         <div ref={boxRef} className="min-w-0">
@@ -136,7 +140,7 @@ function UsersPanel({ read }: { read: BuilderRead }) {
     const list: FitColumn<BuilderCodesUserRow>[] = [
       { id: "wallet", header: "Wallet", width: track(150, true), need: 150, fold: 0, cell: (row) => <BuilderCell row={{ address: row.address, name: { text: null, source: null, withheld: false } }} page={false} /> },
       { id: "fees", header: "Builder fees", width: track(96), need: 96, fold: 0, numeric: true, cell: (row) => usdText(row.builderFees) },
-      { id: "volume", header: "Volume, buyer side", width: track(120), need: 120, fold: 1, numeric: true, cell: (row) => usdText(row.volume) },
+      { id: "volume", header: "Volume", width: track(120), need: 120, fold: 1, numeric: true, cell: (row) => usdText(row.volume) },
       { id: "fills", header: "Fills", width: track(72), need: 72, fold: 2, numeric: true, cell: (row) => countText(row.fills) },
       { id: "markets", header: "Markets", width: track(68), need: 68, fold: 3, numeric: true, cell: (row) => fullCountText(row.markets) },
     ];
@@ -144,7 +148,7 @@ function UsersPanel({ read }: { read: BuilderRead }) {
   }, [phone, boxWidth]);
   return (
     <Panel id="builder-codes-builder-users" title="Largest users" suffix={data ? `top ${fullCountText(data.limit)} by builder fees` : "by builder fees"} legend={<Legend items={[{ label: "Ranked by the data source" }]} />} emptyLabel="No user" skeletonSize={10} {...state}>
-      {phone ? (
+      {phone && rows.length === 0 ? null : phone ? (
         <PhoneCards rows={rows} rowId={(row) => row.address} title="Largest users" description="The largest users of this builder by builder fees." card={(row) => <PhoneCard head={<span className="mono">{truncateAddress(row.address)}</span>} values={[<CardValue key="f" label="Builder fees" value={usdText(row.builderFees)} />, <CardValue key="v" label="Volume" value={usdText(row.volume)} />, <CardValue key="m" label="Markets" value={fullCountText(row.markets)} />]} />} />
       ) : (
         <div ref={boxRef} className="min-w-0">
@@ -204,6 +208,8 @@ function BuilderBody({ address, initialWindow }: { address: string; initialWindo
               <PanelRow variant="full">
                 <ProfilePanel read={read} window={window} onWindow={go} />
               </PanelRow>
+              {/* The five weeks do not depend on the window: a switch of window keeps them on screen. */}
+              <HistoryPanel read={base} />
               <PanelRow variant="halves" className="items-start">
                 <MarketsPanel read={read} window={window} />
                 <UsersPanel read={read} />

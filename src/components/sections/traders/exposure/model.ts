@@ -1,5 +1,5 @@
-import { formatMarketPrice } from "@/lib/formatters/numberFormatting";
-import type { ExposureMarkets, ExposurePositionRow } from "@/services/traders";
+import { compactUsd, formatMarketPrice, signedCompactUsd } from "@/lib/formatters/numberFormatting";
+import type { ExposureFunding, ExposureMarkets, ExposurePositionRow } from "@/services/traders";
 
 /** The words of the leverage buckets the API cuts at (whole leverage steps). */
 export const LEVERAGE_TEXT: Record<string, string> = { "1to3": "1x to 3x", "4to5": "4x to 5x", "6to10": "6x to 10x", "11to20": "11x to 20x", "21plus": "21x and above" };
@@ -98,4 +98,35 @@ export function bookResult(positions: readonly ExposurePositionRow[]) {
     total: read.reduce((sum, row) => sum + row.unrealizedPnl, 0),
     largest,
   };
+}
+
+/** Markets the funding drawing names; the others are one line. */
+const FUNDING_MARKETS = 10;
+
+export interface FundingLine {
+  label: string;
+  markets: number;
+  /** Hourly rate; `null` for the line that sums several markets. */
+  rate: number | null;
+  received: number;
+  paid: number;
+  net: number;
+}
+
+/** The markets where most dollars move, the order of the answer, then the sum of the others: the lines add up to the totals. */
+export function fundingLines(data: ExposureFunding, most = FUNDING_MARKETS): FundingLine[] {
+  // One market left alone keeps its own name.
+  const named = data.rows.length <= most + 1 ? data.rows.length : most;
+  const lines = data.rows.slice(0, named).map(({ coin, rate, received, paid, net }): FundingLine => ({ label: coin, markets: 1, rate, received, paid, net }));
+  const rest = data.rows.slice(named);
+  const sum = (key: "received" | "paid" | "net") => rest.reduce((total, row) => total + row[key], 0);
+  return rest.length === 0 ? lines : [...lines, { label: `${rest.length} other markets`, markets: rest.length, rate: null, received: sum("received"), paid: sum("paid"), net: sum("net") }];
+}
+
+/** Dollars an hour: whole dollars from $10 to $1K, two decimals under, compact above. Under half a cent is said so, not rounded to zero. */
+export function hourText(usd: number, signed = false): string {
+  const decimals = Math.abs(usd) >= 10 && Math.abs(usd) < 999.5 ? 0 : 2;
+  if (usd === 0) return "$0";
+  if (Math.abs(usd) < 0.005) return "<$0.01";
+  return signed ? signedCompactUsd(usd, { decimals, fallback: "" }) : compactUsd(usd, { decimals, fallback: "" });
 }

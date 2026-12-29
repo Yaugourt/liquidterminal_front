@@ -161,4 +161,6 @@ export const TRADERS_REASON = {
   activeListNotRead: "TRADERS_ACTIVE_LIST_NOT_READ",
   positionsNoCopy: "TRADERS_POSITIONS_NO_COPY",
   positionsStale: "TRADERS_POSITIONS_STALE",
+  ratesNoCopy: "TRADERS_RATES_NO_COPY",
+  ratesStale: "TRADERS_RATES_STALE",
 } as const;

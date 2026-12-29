@@ -3,13 +3,14 @@
 import { INCOME_ORIGINS, type HypeRevenue } from "@/services/hype";
 import { NoData } from "../../perpetuals/shared/checkup/NoData";
 import type { FoldColumn } from "../shared/FoldTable";
-import { dayText, dayYearText, hypeText, plural, shareText, usdText } from "../shared/format";
+import { countText, dayText, dayYearText, hypeText, plural, priceText, shareText, usdText } from "../shared/format";
 import { BarRows, type HeadFigure } from "../shared/HeadFigures";
 import { ORIGIN_INK, ORIGIN_LABEL } from "../shared/labels";
 import { ChapterTable, HypeReport, hypeSources, type HypeChapter } from "../shared/report";
 import { nextPayment, nextPaymentText } from "../shared/reserve";
 import { PAYMENT_COLUMNS, paymentRows, RECIPIENT_COLUMNS, statementColumns, statementRows } from "./columns";
-import { feesStart, knownQuarters, quarterText, type Quarter } from "./model";
+import { feesStart, heldTop, incomeHypeQuarters, incomeHypeSummary, incomeInHype, knownQuarters, quarterText, type IncomeHypeQuarter, type Quarter } from "./model";
+import { IncomeHypeChart } from "./panels/IncomeHypeChart";
 
 const QUARTER_COLUMNS: readonly FoldColumn<Quarter>[] = [
   { id: "quarter", header: "Quarter", width: "minmax(0,1fr)", cell: (row) => (row.whole ? quarterText(row.quarter) : `${quarterText(row.quarter)}, ${dayText(row.from)} to ${dayText(row.to)}`) },
@@ -17,6 +18,14 @@ const QUARTER_COLUMNS: readonly FoldColumn<Quarter>[] = [
   { id: "ex", header: "Without reserve", width: "auto", numeric: true, cell: (row) => usdText(row.totalExcludingReserveUsd) },
   { id: "estimated", header: "Estimated", width: "auto", numeric: true, cell: (row) => usdText(row.estimatedUsd) },
   { id: "perps", header: "Perps", width: "auto", numeric: true, cell: (row) => (row.byOrigin.perp === null || row.totalUsd <= 0 ? <NoData reason="Not read" /> : shareText(row.byOrigin.perp / row.totalUsd)) },
+];
+
+const HYPE_COLUMNS: readonly FoldColumn<IncomeHypeQuarter>[] = [
+  { id: "quarter", header: "Quarter", width: "minmax(0,1fr)", cell: (row) => quarterText(row.quarter) },
+  { id: "hype", header: "Median day, HYPE", width: "auto", numeric: true, phone: true, cell: (row) => hypeText(row.medianHype) },
+  { id: "usd", header: "Median income", width: "auto", numeric: true, cell: (row) => usdText(row.medianUsd) },
+  { id: "close", header: "Median close", width: "auto", numeric: true, cell: (row) => priceText(row.medianCloseUsd) },
+  { id: "days", header: "Days", width: "auto", numeric: true, cell: (row) => countText(row.days) },
 ];
 
 export function RevenueReport({ data, onRetry }: { data: HypeRevenue; onRetry: () => void }) {
@@ -59,6 +68,17 @@ export function RevenueReport({ data, onRetry }: { data: HypeRevenue; onRetry: (
       });
     }
   }
+  const inHype = daily.data ? incomeInHype(daily.data) : [];
+  const s = incomeHypeSummary(inHype, inHype);
+  if (s) {
+    chapters.push({
+      id: "in-hype",
+      subject: "Income in HYPE",
+      title: `A median day of income buys ${hypeText(s.last.median)} HYPE`,
+      text: <>That is the median of the 30 days to {dayYearText(s.last.to)}, each day&apos;s income divided by the close of HYPE that day.{s.yearBefore && <> A year before it was {hypeText(s.yearBefore.median)} HYPE.</>} The highest day was {dayYearText(s.highest.day)} with {hypeText(s.highest.hype)} HYPE, the lowest {dayYearText(s.lowest.day)} with {hypeText(s.lowest.hype)}. The figure moves with the income and with the price: when HYPE costs more, the same income buys less.{s.estimatedShare !== null && <> {shareText(s.estimatedShare)} of the income counted here is estimated.</>} {sources.cite("in-hype", "Income per day and closes of HYPE", daily)}</>,
+      figure: <ChapterTable n={n()} caption="The median day of each quarter" note="Without the reserve payments. Days with a full income and a close only." columns={HYPE_COLUMNS} rows={[...incomeHypeQuarters(inHype)].reverse()} rowId={(row) => row.quarter} />,
+    });
+  }
   if (recipients.data) {
     const r = recipients.data;
     const fund = r.rows.find((row) => row.key === "assistanceFund");
@@ -93,6 +113,15 @@ export function RevenueReport({ data, onRetry }: { data: HypeRevenue; onRetry: (
         drawing: <BarRows heads={{ label: "Origin", value: "Dollars", more: "Share" }} rows={read.map(({ origin, usd }) => ({ id: origin, label: ORIGIN_LABEL[origin], parts: [{ value: usd, ...ORIGIN_INK[origin] }], value: usdText(usd), more: month.totalUsd > 0 ? shareText(usd / month.totalUsd) : "" }))} />,
       });
     }
+  }
+  if (s) {
+    const held = heldTop(inHype.flatMap((row) => row.hype ?? []));
+    figures.push({
+      id: "in-hype",
+      caption: "HYPE that a day of income buys",
+      note: `Blue: median of 30 days. Grey: each UTC day.${held ? ` ${plural(held.held, "day")} above the scale: open marks on the top edge.` : ""} Without the reserve payments. ${sources.cite("in-hype", "Income per day and closes of HYPE", daily)}`,
+      drawing: <IncomeHypeChart rows={inHype} cap={held?.cap} height={180} />,
+    });
   }
   return (
     <HypeReport figures={figures} page={data.page} tab="Revenue" chapters={chapters} sources={sources} onRetry={onRetry} deck="What the Hyperliquid protocol takes in, by origin, from the same readings as the Screen."

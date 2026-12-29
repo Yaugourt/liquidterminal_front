@@ -1,5 +1,5 @@
 {
-  "scenario": "The users could not be read.",
+  "scenario": "The users could not be read. The history is the one of an address whose daily files are not followed.",
   "request": {
     "method": "GET",
     "path": "/builder-codes/builders/0x5af1b5f44207784dcb850bbb4143c5dcd1885f71?window=30d",
@@ -9,7 +9,7 @@
   "response": {
     "status": 200,
     "headers": {
-      "etag": "W/\"builder-codes-builder-0x5af1b5f44207784dcb850bbb4143c5dcd1885f71:30d-65149489a06d47f5\"",
+      "etag": "W/\"builder-codes-builder-0x5af1b5f44207784dcb850bbb4143c5dcd1885f71:30d-ef1ba8abbcecbb1c\"",
       "cache-control": "no-cache",
       "content-type": "application/json; charset=utf-8"
     },
@@ -216,6 +216,15 @@
           "source": [],
           "reasons": [
             "BUILDER_CODES_RANKING_NOT_READ"
+          ],
+          "data": null
+        },
+        "history": {
+          "status": "unavailable",
+          "readAt": null,
+          "source": [],
+          "reasons": [
+            "BUILDER_CODES_NOT_TRACKED"
           ],
           "data": null
         }

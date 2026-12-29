@@ -9,6 +9,8 @@ import type { DatOverview } from "@/services/dat";
 import { createSourceList, ReportFigure } from "../perpetuals/shared/report-parts";
 import { latestRows, statementRows, type StatementRow } from "./bits";
 import { Quote, REPORT_CHANGE_COLUMNS, REPORT_COST_COLUMNS, REPORT_LATEST_COLUMNS, REPORT_MARKET_COLUMNS } from "./columns";
+import { againstText, costGaps, CostLines } from "./CostPanel";
+import { closeOverCost, costChart } from "./costs";
 import { FoldTable, type FoldColumn } from "./FoldTable";
 import { amountText, costEachText, dayText, daySpanText, priceText, shareText, supplyText, usdText } from "./format";
 import { mixText } from "./panels";
@@ -106,6 +108,22 @@ export function DatReport({ data }: { data: DatOverview }) {
       title: latestCosts.length > 0 ? `${latestCosts.length} of ${sum.companies} companies publish a cost with their latest figure: ${latestCosts.join(" and ")}.` : "No company publishes a cost with its latest figure.",
       text: "The cost is the one the company gives in the same document, for the whole amount. It is never recalculated here.",
       figure: table("Statements that come with a cost", REPORT_COST_COLUMNS, costs, documents()),
+    });
+  }
+  const chart = costChart(data);
+  if (chart && data.closes?.readAt) {
+    const [first, last] = [chart.days[0], chart.days[chart.days.length - 1]];
+    const cite = `Source ${sources.cite("closes", `Hyperliquid, daily candles of HYPE/USDC, read ${formatReadTime(data.closes.readAt, "stamp")}.`)}.`;
+    chapters.push({
+      id: "price",
+      subject: "Price against cost",
+      title: `The close of ${dayText(last)} is ${chart.lines.map((line) => `${againstText(closeOverCost(chart, line))} the cost of ${line.company.ticker}`).join(" and ")}.`,
+      text: `HYPE closed at ${priceText(chart.closes[chart.closes.length - 1])} on ${dayText(last)}. ${chart.lines.map((line) => { const { asOf, perHypeUsd } = line.stated[line.stated.length - 1]; return `${line.company.ticker} states ${costEachText(perHypeUsd)} as of ${dayText(asOf)}`; }).join("; ")}. These costs are dated: what a company bought or sold since is not in them. ${costGaps(chart).map((text) => `${text}.`).join(" ")}`,
+      figure: (
+        <ReportFigure label="Figure 2" caption={`Close of HYPE and stated costs, ${daySpanText(first, last)}`} note={`Dark line: the close. A dot is the day a cost is stated for; the line holds it until the next one. The scale does not start at zero. ${cite} ${documents()}`}>
+          <CostLines chart={chart} height={260} />
+        </ReportFigure>
+      ),
     });
   }
   chapters.push({

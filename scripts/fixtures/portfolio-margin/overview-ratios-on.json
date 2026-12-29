@@ -9,7 +9,7 @@
   "response": {
     "status": 200,
     "headers": {
-      "etag": "W/\"pm-overview-a3e9c4d9e0b84e6f\"",
+      "etag": "W/\"pm-overview-6d3d020a2e004183\"",
       "cache-control": "no-cache",
       "content-type": "application/json; charset=utf-8"
     },
@@ -1471,6 +1471,115 @@
               }
             ],
             "pageSize": 20
+          }
+        },
+        "stress": {
+          "status": "ok",
+          "readAt": 1797621317022,
+          "source": [
+            "hyperliquid"
+          ],
+          "reasons": [],
+          "data": {
+            "token": "HYPE",
+            "oraclePx": 65.346,
+            "line": 0.95,
+            "maxFall": 0.5,
+            "borrowers": 54,
+            "debtUsd": 129020453.9475093,
+            "coverage": 0.3488819865505967,
+            "crossings": [
+              {
+                "address": "0xb1ec7febea4f841d525785955b7fe0e812d6e86a",
+                "debtUsd": 5340311.68326247,
+                "fall": 0.124
+              },
+              {
+                "address": "0x57f2819c959abbcf22623d5ec1d3164b213e9711",
+                "debtUsd": 863111.95212648,
+                "fall": 0.155
+              },
+              {
+                "address": "0xe639710e64d7094f7f82ab495915559c2f612953",
+                "debtUsd": 480973.9061406,
+                "fall": 0.159
+              },
+              {
+                "address": "0xe6e0e0dd371e4f9bd5218ab4bc0634d59705ae71",
+                "debtUsd": 531150.79867999,
+                "fall": 0.163
+              },
+              {
+                "address": "0x18478dfe4e5103a9213db5c4eab9b4a17abbff84",
+                "debtUsd": 558312.05933584,
+                "fall": 0.169
+              },
+              {
+                "address": "0xf02d16a272a842f8bac1d9a9e773aba1933454c6",
+                "debtUsd": 21371019.36523063,
+                "fall": 0.182
+              },
+              {
+                "address": "0x0871deb34bfd2052b1c10dc4f6c0912a2a47e927",
+                "debtUsd": 4653304.16028161,
+                "fall": 0.198
+              },
+              {
+                "address": "0xf02d028ffeddc120a3ec59602a6617303ca55eb3",
+                "debtUsd": 15365758.27298915,
+                "fall": 0.201
+              },
+              {
+                "address": "0xf0394ffbe760c225dbc37695e870ee3db6eaee0b",
+                "debtUsd": 554705.47607085,
+                "fall": 0.225
+              },
+              {
+                "address": "0x3ec180379ab1f489a7ec6e332d04dbffaf6d15ca",
+                "debtUsd": 492926.75617375,
+                "fall": 0.243
+              },
+              {
+                "address": "0x6da3738e1fc7325765facb5eae488e2e16b10512",
+                "debtUsd": 380694.65140628,
+                "fall": 0.336
+              },
+              {
+                "address": "0xeccd60dae7afe7650a4c6b610c30957348e185af",
+                "debtUsd": 563627.65779838,
+                "fall": 0.346
+              },
+              {
+                "address": "0x98e073b579fd483eac8f10d5bd0b32c8c3bbd7e0",
+                "debtUsd": 371930.31329014,
+                "fall": 0.361
+              },
+              {
+                "address": "0xa8cde6a19789e4d7964ce0e3da14aa29291d7275",
+                "debtUsd": 7134102.59793785,
+                "fall": 0.373
+              },
+              {
+                "address": "0x087a485d58b78a183f73d8b2402f481ade0ca762",
+                "debtUsd": 1215127.82815093,
+                "fall": 0.381
+              },
+              {
+                "address": "0x57df61a52b6e80a4f728f06f3d55df1243a485bc",
+                "debtUsd": 524801.6959085,
+                "fall": 0.389
+              },
+              {
+                "address": "0x563bf0731cf71ad7cea05b9c48a802d8c53e7dc4",
+                "debtUsd": 1090996.89228903,
+                "fall": 0.424
+              },
+              {
+                "address": "0x4fe53e953f1ff4454d144cb6f4fee3f2ca9363fe",
+                "debtUsd": 1922109.89652658,
+                "fall": 0.493
+              }
+            ]
           }
         },
         "liquidations": {
