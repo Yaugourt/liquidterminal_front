@@ -80,5 +80,7 @@ export function useAlertSource(): AlertSource {
 /** The message of a failed alert call: the backend's own words when it gave some. */
 export function alertErrorText(error: unknown): string {
   const data = (error as { response?: { data?: { error?: string; message?: string } } })?.response?.data;
+  // An API that does not have a type yet answers with the list of the types it knows: not a sentence for a visitor.
+  if (data?.error?.includes('expected one of "price_cross"')) return "This kind of alert is not available yet.";
   return data?.error || data?.message || "Something went wrong. Try again.";
 }

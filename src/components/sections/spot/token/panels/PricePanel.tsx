@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { AlertBell } from "@/components/socle/AlertBell";
 import { Figure, Figures } from "@/components/socle/Figure";
 import { Legend } from "@/components/socle/Legend";
 import { Panel } from "@/components/socle/Panel";
@@ -14,7 +15,7 @@ import { StatusLine } from "../../../perpetuals/shared/checkup/StatusLine";
 import { moveClass, moveText, priceText, amountText } from "../../shared/labels";
 import { blockNote } from "../../shared/reasons";
 import { CandleChart, CHART_MIN_HEIGHT } from "../CandleChart";
-import { candleFacts, startsLate } from "../model";
+import { candleFacts, isUsdcPair, startsLate } from "../model";
 import { useOnScreen } from "../useOnScreen";
 
 const OPTIONS: ReadonlyArray<{ value: SpotCandleInterval; label: string }> = [
@@ -71,6 +72,12 @@ export function PricePanel({ index, pair }: { index: number; pair: SpotTokenPair
         // A phone has room for the switch only: the pair is named by the strip above.
         suffix={phone ? undefined : `${pair.name}, ${interval === "1h" ? "1 hour" : "1 day"} candles`}
         control={<PanelSegment label="Candle interval" options={OPTIONS} value={interval} onChange={setIntervalChosen} />}
+        // A spot alert watches the USDC pair: no bell while another pair is shown.
+        bell={
+          isUsdcPair(pair) ? (
+            <AlertBell preset={{ type: "spot_price_cross", params: { coin: unit }, label: `Alert on the spot price of ${unit}`, reference: pair.price === null ? undefined : { label: `${pair.name} price`, value: priceText(pair.price) } }} />
+          ) : undefined
+        }
         capture={{ filename: "spot-token-price", claim }}
         figures={
           facts && (

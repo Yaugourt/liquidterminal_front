@@ -10,6 +10,7 @@ How to use it: every pull request whose change is visible to a user adds one lin
 
 ### Added
 
+- Alerts: spot token prices (level and move, on the USDC pair), HIP-3 markets (price, funding, open interest, new markets) and a funding change of sign, sent to Telegram.
 - HIP-4 Markets: "Odds by strike" shows where the quotes put BTC, HYPE and other prices at a closing time: the odds of ending above each level, the price at even odds and the range that holds four chances in five.
 - Perpetuals Open interest: "Positions or price" splits the change of open interest over 1 hour, 24 hours or 7 days between the positions opened or closed and the move of the price, for all markets and for the ten largest changes.
 - Perpetuals Overview: "Hours of activity" shows at what time of the day a market trades the most, one dot a day for each UTC hour over 7 days, in estimated dollars.

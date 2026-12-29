@@ -32,7 +32,7 @@ function claim(rows: readonly MarketRow[], total: number): string {
   return lead ? `${marketText(lead.id)} leads this view by 24-hour volume, among ${formatCount(rows.length)} of ${formatCount(total)} markets.` : "No market matches the filters.";
 }
 
-/** The alert on the price of a market: the bell is drawn for the markets the backend can alert on (native ones today), nothing for the others. */
+/** The alert on the price of a market, native or HIP-3: `alertSupport` decides whether its bell is drawn. */
 function priceAlert(row: MarketRow) {
   return {
     type: "price_cross" as const,

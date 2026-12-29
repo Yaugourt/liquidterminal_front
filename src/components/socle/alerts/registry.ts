@@ -1,4 +1,5 @@
 import type { AlertRule, AlertRuleType } from "@/services/market/tracker/walletlist.service";
+import { splitMarketId } from "../DexTag";
 
 /**
  * The one registry of alert types: what each one is about, which fields it
@@ -15,8 +16,8 @@ export type AvailableAlertTypeId = AlertRuleType;
 export type PlannedAlertTypeId =
   | "funding_direction"
   | "oi_cap"
+  // Built since (the HIP-3 markets are covered by the types above): no entry below, the `/socle` demo still names it.
   | "hip3_price"
-  | "funding_flip"
   | "hip3_halt"
   | "large_trade"
   | "twap_started"
@@ -62,6 +63,10 @@ export interface AvailableAlertType {
   /** One line that says what it does. */
   hint: string;
   coin: AlertCoinRule;
+  /** The coin is a spot token, watched on its USDC pair; without it, a perp market. */
+  spot?: boolean;
+  /** Fires on a HIP-3 market (`dex:COIN`) too, when the rule names one. */
+  hip3?: boolean;
   fields: readonly AlertField[];
 }
 
@@ -86,10 +91,40 @@ const direction = (above: string, below: string): AlertChoiceField => ({
   defaultValue: "above",
 });
 
+const moveFields: readonly AlertField[] = [
+  {
+    kind: "choice",
+    key: "direction",
+    label: "Direction",
+    options: [
+      { value: "both", label: "up or down" },
+      { value: "up", label: "up" },
+      { value: "down", label: "down" },
+    ],
+    defaultValue: "both",
+  },
+  { kind: "number", key: "pct", label: "Move of at least", unit: "%", min: 0, aboveMin: true, max: 1000, defaultValue: 5 },
+  {
+    kind: "choice",
+    key: "window",
+    label: "Within",
+    options: [
+      { value: "1h", label: "1 hour" },
+      { value: "24h", label: "24 hours" },
+    ],
+    defaultValue: "1h",
+  },
+];
+
+const levelFields: readonly AlertField[] = [
+  direction("rises above", "falls below"),
+  { kind: "number", key: "level", label: "Level", unit: "USD", min: 0, aboveMin: true, max: 1e12 },
+];
+
 /**
- * Every type, available first. The engine reads native perpetuals only
- * (`metaAndAssetCtxs` without a `dex`): a HIP-3 market is accepted by the API
- * but never fires, so the bell is not drawn on one (see `alertSupport`).
+ * Every type, available first. A HIP-3 market fires only for the types marked
+ * `hip3`, and only when the rule names it: a rule on any market stays on the
+ * native perpetuals (see `alertSupport`).
  */
 export const ALERT_TYPES: readonly AlertType[] = [
   {
@@ -98,10 +133,8 @@ export const ALERT_TYPES: readonly AlertType[] = [
     label: "Price level",
     hint: "A perp crosses a price you set.",
     coin: "required",
-    fields: [
-      direction("rises above", "falls below"),
-      { kind: "number", key: "level", label: "Level", unit: "USD", min: 0, aboveMin: true, max: 1e12 },
-    ],
+    hip3: true,
+    fields: levelFields,
   },
   {
     id: "price_move",
@@ -109,30 +142,8 @@ export const ALERT_TYPES: readonly AlertType[] = [
     label: "Price move",
     hint: "A big % move in 1h or 24h, on one coin or any.",
     coin: "optional",
-    fields: [
-      {
-        kind: "choice",
-        key: "direction",
-        label: "Direction",
-        options: [
-          { value: "both", label: "up or down" },
-          { value: "up", label: "up" },
-          { value: "down", label: "down" },
-        ],
-        defaultValue: "both",
-      },
-      { kind: "number", key: "pct", label: "Move of at least", unit: "%", min: 0, aboveMin: true, max: 1000, defaultValue: 5 },
-      {
-        kind: "choice",
-        key: "window",
-        label: "Within",
-        options: [
-          { value: "1h", label: "1 hour" },
-          { value: "24h", label: "24 hours" },
-        ],
-        defaultValue: "1h",
-      },
-    ],
+    hip3: true,
+    fields: moveFields,
   },
   {
     id: "liq_cascade",
@@ -148,6 +159,7 @@ export const ALERT_TYPES: readonly AlertType[] = [
     label: "Extreme funding",
     hint: "Funding past an annualized rate, either side.",
     coin: "optional",
+    hip3: true,
     fields: [{ kind: "number", key: "aprPct", label: "When the funding passes, either side", unit: "% a year", min: 0, aboveMin: true, max: 100_000, defaultValue: 100 }],
   },
   {
@@ -156,6 +168,7 @@ export const ALERT_TYPES: readonly AlertType[] = [
     label: "Open interest surge",
     hint: "Fresh leverage piling in over the last hour.",
     coin: "optional",
+    hip3: true,
     fields: [{ kind: "number", key: "pct", label: "Open interest up by at least, in 1 hour", unit: "%", min: 0, aboveMin: true, max: 10_000, defaultValue: 25 }],
   },
   { id: "listing", available: true, label: "New listings", hint: "A new perp market goes live.", coin: "none", fields: [] },
@@ -168,6 +181,10 @@ export const ALERT_TYPES: readonly AlertType[] = [
     coin: "none",
     fields: [],
   },
+  { id: "spot_price_cross", available: true, label: "Spot price level", hint: "A spot token crosses a price you set, on its USDC pair.", coin: "required", spot: true, fields: levelFields },
+  { id: "spot_price_move", available: true, label: "Spot price move", hint: "A spot token makes a big % move in 1h or 24h, on its USDC pair.", coin: "required", spot: true, fields: moveFields },
+  { id: "hip3_listing", available: true, label: "New HIP-3 markets", hint: "A new HIP-3 market goes live.", coin: "none", fields: [] },
+  { id: "funding_flip", available: true, label: "Funding changes sign", hint: "Funding turns positive or negative, and holds.", coin: "required", hip3: true, fields: [] },
   {
     id: "funding_direction",
     available: false,
@@ -179,18 +196,6 @@ export const ALERT_TYPES: readonly AlertType[] = [
     available: false,
     label: "Open interest cap",
     needs: "A new schema and matcher fed by the `oi_cap_reached` / `oi_cap_cleared` events of the back design (section 2.4 of PERPS-OVERVIEW-BACK-DESIGN), checked every 5 minutes.",
-  },
-  {
-    id: "hip3_price",
-    available: false,
-    label: "HIP-3 market price, funding, open interest",
-    needs: "Feed `MarketSnapshotTracker.update` with the HIP-3 rows of `perps:universe` (no extra upstream call): the engine reads native perpetuals only, so a rule on `xyz:NVDA` is accepted by the API and never fires. No 24 h move until `prevDayPx` exists for HIP-3.",
-  },
-  {
-    id: "funding_flip",
-    available: false,
-    label: "Funding changes sign",
-    needs: "A new type: compare each tick's funding with the previous tick's (to keep in the tracker).",
   },
   {
     id: "hip3_halt",
@@ -251,13 +256,19 @@ export function presetCoin(preset: Pick<AlertPreset, "params">): string | null {
 }
 
 /** A HIP-3 market is written `dex:COIN`. */
-const isHip3 = (coin: string) => coin.includes(":");
+export const isHip3Market = (coin: string) => coin.includes(":");
+
+/** A rule's coin as it is read: a HIP-3 market is its name then its DEX ("TSLA xyz"), like in the tables. The API stores it upper case. */
+export function coinText(coin: string): string {
+  const { name, dex } = splitMarketId(coin);
+  return dex ? `${name.toUpperCase()} ${dex.toLowerCase()}` : name;
+}
 
 /**
  * The type definition behind a preset when a bell may be drawn for it, else
  * null. A bell is drawn only for what the backend can create: an available
- * type, a market the engine reads (native perpetuals, not HIP-3) and the
- * market the type asks for.
+ * type, the market the type asks for, and a HIP-3 market only for the types
+ * that fire on one.
  */
 export function alertSupport(preset: AlertPreset): AvailableAlertType | null {
   const type = BY_ID.get(preset.type);
@@ -265,7 +276,7 @@ export function alertSupport(preset: AlertPreset): AvailableAlertType | null {
   const coin = presetCoin(preset);
   if (type.coin === "required" && !coin) return null;
   if (type.coin === "none" && coin) return null;
-  if (coin && isHip3(coin)) return null;
+  if (coin && isHip3Market(coin) && !type.hip3) return null;
   return type;
 }
 
@@ -316,15 +327,25 @@ export function toRuleParams(type: AvailableAlertType, values: Record<string, st
 const usd = (v: number) => (v >= 1e6 ? `$${(v / 1e6).toFixed(v % 1e6 ? 1 : 0)}M` : v >= 1e3 ? `$${(v / 1e3).toFixed(0)}K` : `$${v}`);
 const price = (v: number) => `$${v.toLocaleString("en-US", { maximumSignificantDigits: 6 })}`;
 
+/** The name of a rule's type, readable even for a type this version of the site does not know. */
+export function alertTypeLabel(id: string): string {
+  const type = BY_ID.get(id as AlertTypeId);
+  if (type) return type.label;
+  const words = id.replace(/_/g, " ").trim();
+  return words ? words[0].toUpperCase() + words.slice(1) : "Alert";
+}
+
 /** One-line reading of a rule's settings, for a list of alerts. */
 export function describeAlertRule(rule: AlertRule): string {
   const p = rule.params;
-  const where = (p.coin as string | null) ?? "Any coin";
+  const coin = typeof p.coin === "string" ? coinText(p.coin) : null;
+  const where = coin ?? "Any coin";
+  const move = `${p.direction === "up" ? "up" : p.direction === "down" ? "down" : "up or down"} ${p.pct}% in ${p.window}`;
   switch (rule.type) {
     case "price_cross":
       return `${where} crosses ${p.direction} ${price(p.level as number)}`;
     case "price_move":
-      return `${where} ${p.direction === "up" ? "up" : p.direction === "down" ? "down" : "up or down"} ${p.pct}% in ${p.window}`;
+      return `${where} ${move}`;
     case "funding":
       return `${where} funding beyond ${p.aprPct}% APR`;
     case "oi_surge":
@@ -334,8 +355,19 @@ export function describeAlertRule(rule: AlertRule): string {
     case "leverage":
       return `${where} max leverage changes`;
     case "liq_cascade":
-      return `${(p.coin as string | null) ?? "All markets"}: ${usd(p.minUsd as number)}+ liquidated within 60s`;
+      return `${coin ?? "All markets"}: ${usd(p.minUsd as number)}+ liquidated within 60s`;
     case "reserve_yield":
       return "Each USDC reserve yield payment, and its transfer to the Assistance Fund";
+    case "spot_price_cross":
+      return `${where} spot crosses ${p.direction} ${price(p.level as number)}`;
+    case "spot_price_move":
+      return `${where} spot ${move}`;
+    case "hip3_listing":
+      return "Every new HIP-3 market";
+    case "funding_flip":
+      return `${where} funding changes sign`;
+    default:
+      // A type the API has and this version of the site does not.
+      return coin ? `${coin}: ${alertTypeLabel(rule.type)}` : alertTypeLabel(rule.type);
   }
 }
