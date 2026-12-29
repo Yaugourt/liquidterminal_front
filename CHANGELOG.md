@@ -16,6 +16,7 @@ How to use it: every pull request whose change is visible to a user adds one lin
 - Spot, Markets: "Breadth by day" shows, for each of the last 60 days, how many pairs traded $10K or more and the share of the five largest.
 - Spot, Launches: "Trading by price paid" shows, for each price band of the deploy auction, how many of the tokens sold traded in the last 24 hours.
 - HIP-3, Overview: the share of HIP-3 in all perp volume and open interest day by day, and perp volume by category over the last five weeks, on screen and in the Report.
+- HIP-4 Activity: the Users view of the history shows distinct users and fills per user one under the other, to see whether fills rise with more addresses or with more fills by each. The Report says it too.
 - Search (Ctrl K): the HIP-3 markets still open and the HIP-3 DEXs can be found, by ticker ("TSLA"), full name ("xyz:TSLA") or DEX.
 - Priority fees: "Burn when BTC moves" sets the HYPE burned each day against how far BTC moved that day.
 - Priority fees: the payers show a longer bar, the first payer gives its share, and the median label no longer sits on the bars.

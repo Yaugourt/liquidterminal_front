@@ -102,6 +102,71 @@ export function latestStep(steps: readonly Hip4ActivityStep[], slots: readonly D
 export const dayBefore = (at: number): number => at - DAY_MS;
 
 /* ------------------------------------------------------------------ */
+/* Users and fills per user                                            */
+/* ------------------------------------------------------------------ */
+
+/**
+ * The fills of a day over its distinct users: a mean over the addresses with at least one fill. A fill is one user's side
+ * of a trade, so both sides are in it. Null without a user: there is no ratio, and never a 0.
+ */
+export const fillsPerUser = ({ fills, users }: { fills: number; users: number }): number | null => (users > 0 ? fills / users : null);
+
+/** The two series of the split, one value per slot; a day with no reading is a hole in both. */
+export function splitSeries(slots: readonly DaySlot[]): { users: Array<number | null>; perUser: Array<number | null> } {
+  return {
+    users: slots.map(({ point }) => (point ? point.users : null)),
+    perUser: slots.map(({ point }) => (point ? fillsPerUser(point) : null)),
+  };
+}
+
+export interface Extremes {
+  lowest: DayValue;
+  highest: DayValue;
+}
+
+const extremes = (values: readonly DayValue[]): Extremes | null =>
+  values.length === 0
+    ? null
+    : { lowest: values.reduce((best, day) => (day.value < best.value ? day : best)), highest: values.reduce((best, day) => (day.value > best.value ? day : best)) };
+
+export interface SplitFacts {
+  first: number;
+  last: { at: number; users: number; perUser: number | null };
+  /** Days the series holds in the slots. */
+  days: number;
+  users: Extremes;
+  /** Null when no day has a user. */
+  perUser: Extremes | null;
+  /** Days the series holds with no user: they have no ratio. */
+  withoutUsers: number;
+}
+
+export function splitFacts(slots: readonly DaySlot[]): SplitFacts | null {
+  const points = slots.flatMap(({ point }) => (point ? [point] : []));
+  const users = extremes(points.map((point) => ({ at: point.at, value: point.users })));
+  if (users === null) return null;
+  const ratios = points.flatMap((point) => {
+    const value = fillsPerUser(point);
+    return value === null ? [] : [{ at: point.at, value }];
+  });
+  const last = points[points.length - 1];
+  return {
+    first: points[0].at,
+    last: { at: last.at, users: last.users, perUser: fillsPerUser(last) },
+    days: points.length,
+    users,
+    perUser: extremes(ratios),
+    withoutUsers: points.length - ratios.length,
+  };
+}
+
+/** The slots that carry a date under a time axis: `most` at most, evenly spaced and counted back from the last one. */
+export function axisSlots(count: number, most: number): number[] {
+  const every = Math.max(1, Math.ceil(count / Math.max(1, most)));
+  return Array.from({ length: Math.ceil(count / every) }, (_, index) => count - 1 - index * every).reverse();
+}
+
+/* ------------------------------------------------------------------ */
 /* Hours of the day                                                    */
 /* ------------------------------------------------------------------ */
 

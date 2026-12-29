@@ -13,9 +13,10 @@ import type { Hip4ActivityDays, Hip4ActivityHistory, Hip4ActivityStep } from "@/
 import { useBlockPanel } from "../../../perpetuals/shared/useBlockPanel";
 import { hip4Door } from "../../shared/doors";
 import { Bars, type Mark } from "../../shared/Bars";
-import { dayWithYear, measureWords, MEASURES } from "../labels";
-import { daySlots, historyFacts, latestStep, measureOf, rangeSlots, type DaySlot, type Measure, type Range } from "../model";
+import { dayWithYear, measureWords, MEASURES, perUserText } from "../labels";
+import { daySlots, fillsPerUser, historyFacts, latestStep, measureOf, rangeSlots, splitFacts, type DaySlot, type Measure, type Range, type SplitFacts } from "../model";
 import type { Hip4HistoryRead } from "../read";
+import { UsersSplit } from "./UsersSplit";
 
 const pick = (answer: Hip4ActivityHistory) => answer.days;
 const EXPECTED = ["hypedexer"] as const;
@@ -28,11 +29,13 @@ const RANGES: ReadonlyArray<{ value: Range; label: string }> = [
 ];
 
 /**
- * The latest step inside the days shown, on one line: the two days side by side, in fills and in buy notional. The cause
- * of a step is not read, and the line says so.
+ * The latest step inside the days shown, on one line: the two days side by side, in fills and in buy notional, or in
+ * users and fills per user in the Users view. The cause of a step is not read, and the line says so.
  */
-function StepLine({ step }: { step: Hip4ActivityStep }) {
+function StepLine({ step, withUsers }: { step: Hip4ActivityStep; withUsers: boolean }) {
   const day = formatUtcDay(step.at);
+  const before = fillsPerUser(step.before);
+  const on = fillsPerUser(step.on);
   return (
     <p data-step-line className="mb-3 flex gap-2 text-[12px] leading-[18px] text-text-secondary">
       <span className="mt-[3px] shrink-0 text-warning">
@@ -44,10 +47,30 @@ function StepLine({ step }: { step: Hip4ActivityStep }) {
         <b className="mono font-medium text-text-primary">{MEASURES[0].text(step.before.fills)}</b>
         {" the day before, "}
         <b className="mono font-medium text-text-primary">{MEASURES[0].text(step.on.fills)}</b>
-        {" that day · buy notional "}
-        <b className="mono font-medium text-text-primary">{formatUsdFigure(step.before.buyNotionalUsdc)}</b>
-        {", then "}
-        <b className="mono font-medium text-text-primary">{formatUsdFigure(step.on.buyNotionalUsdc)}</b>
+        {" that day · "}
+        {withUsers ? (
+          <>
+            {"users "}
+            <b className="mono font-medium text-text-primary">{formatCount(step.before.users)}</b>
+            {", then "}
+            <b className="mono font-medium text-text-primary">{formatCount(step.on.users)}</b>
+            {before !== null && on !== null && (
+              <>
+                {" · fills per user "}
+                <b className="mono font-medium text-text-primary">{perUserText(before)}</b>
+                {", then "}
+                <b className="mono font-medium text-text-primary">{perUserText(on)}</b>
+              </>
+            )}
+          </>
+        ) : (
+          <>
+            {"buy notional "}
+            <b className="mono font-medium text-text-primary">{formatUsdFigure(step.before.buyNotionalUsdc)}</b>
+            {", then "}
+            <b className="mono font-medium text-text-primary">{formatUsdFigure(step.on.buyNotionalUsdc)}</b>
+          </>
+        )}
         {" · cause not read"}
       </span>
     </p>
@@ -77,9 +100,23 @@ function dayTip({ at, point }: DaySlot) {
   );
 }
 
+/** The figures of the Users view: the last day of both series, then how far each one moved over the days shown. */
+function SplitFigures({ split }: { split: SplitFacts }) {
+  const { last, users, perUser } = split;
+  return (
+    <Figures>
+      <Figure label="Users, last full day" value={formatCount(last.users)} sub={`${formatUtcDay(last.at)}, UTC day`} />
+      {last.perUser !== null && <Figure label="Fills per user, last full day" value={perUserText(last.perUser)} sub="average" />}
+      <Figure label="Users, lowest to highest" size="sm" value={`${formatCount(users.lowest.value)} to ${formatCount(users.highest.value)}`} sub="days shown" />
+      {perUser && <Figure label="Fills per user, lowest to highest" size="sm" value={`${perUserText(perUser.lowest.value)} to ${perUserText(perUser.highest.value)}`} sub="days shown" />}
+    </Figures>
+  );
+}
+
 /**
- * One measure per complete UTC day over 30 days, 90 days or the whole series (a switch reads nothing). A day the fills
- * step up is marked with a dashed line, and the latest one shown is put in words above the chart.
+ * One measure per complete UTC day over 30 days, 90 days or the whole series (a switch reads nothing). The Users view
+ * draws distinct users and fills per user one under the other: more users, or more fills each, is how the fills rise. A
+ * day the fills step up is marked with a dashed line, and the latest one shown is put in words above the chart.
  */
 export function HistoryPanel({ read }: { read: Hip4HistoryRead }) {
   const [measure, setMeasure] = useState<Measure>("fills");
@@ -94,6 +131,12 @@ export function HistoryPanel({ read }: { read: Hip4HistoryRead }) {
   const marks: Mark[] = slots.flatMap((slot, index) => ((data?.steps ?? []).some((entry) => entry.at === slot.at) ? [{ index, text: formatUtcDay(slot.at) }] : []));
   const rangeText = range === "all" ? `all ${formatCount(slots.length)} days` : `${formatCount(slots.length)} days`;
   const holes = slots.filter((slot) => slot.point === null).length;
+  const split = measure === "users" ? splitFacts(slots) : null;
+  const claim = split
+    ? `HIP-4 on ${formatUtcDay(split.last.at)}: ${formatCount(split.last.users)} distinct users${split.last.perUser === null ? "" : `, ${perUserText(split.last.perUser)} fills per user on average`}.`
+    : facts
+      ? `${words.head} on HIP-4: ${words.text(facts.last.value)} on ${formatUtcDay(facts.last.at)}, ${words.text(facts.average)} a day over ${formatCount(facts.days)} days.`
+      : undefined;
 
   return (
     <Panel
@@ -107,27 +150,27 @@ export function HistoryPanel({ read }: { read: Hip4HistoryRead }) {
           <PanelSegment label="Range of the history" options={RANGES} value={range} onChange={setRange} />
         </span>
       }
-      capture={{ filename: "hip4-activity-history", claim: facts ? `${words.head} on HIP-4: ${words.text(facts.last.value)} on ${formatUtcDay(facts.last.at)}, ${words.text(facts.average)} a day over ${formatCount(facts.days)} days.` : undefined }}
+      capture={{ filename: "hip4-activity-history", claim }}
       figures={
-        facts && (
-          <Figures>
-            <Figure label={`${words.head}, last full day`} value={words.text(facts.last.value)} sub={`${formatUtcDay(facts.last.at)}, UTC day`} />
-            {facts.total === null ? (
-              <Figure label="Average a day" size="sm" value={words.text(facts.average)} sub={`over ${formatCount(facts.days)} days`} />
-            ) : (
-              <Figure label={`${formatCount(facts.days)}-day total`} size="sm" value={words.text(facts.total)} sub="complete days" />
-            )}
-            <Figure label="Peak day" size="sm" value={words.text(facts.peak.value)} sub={`${formatUtcDay(facts.peak.at)}, UTC day`} />
-            {facts.total === null && <Figure label="Lowest day" size="sm" value={words.text(facts.lowest.value)} sub={`${formatUtcDay(facts.lowest.at)}, UTC day`} />}
-          </Figures>
+        split ? (
+          <SplitFigures split={split} />
+        ) : (
+          facts && (
+            <Figures>
+              <Figure label={`${words.head}, last full day`} value={words.text(facts.last.value)} sub={`${formatUtcDay(facts.last.at)}, UTC day`} />
+              {facts.total !== null && <Figure label={`${formatCount(facts.days)}-day total`} size="sm" value={words.text(facts.total)} sub="complete days" />}
+              <Figure label="Peak day" size="sm" value={words.text(facts.peak.value)} sub={`${formatUtcDay(facts.peak.at)}, UTC day`} />
+            </Figures>
+          )
         )
       }
       legend={
         <Legend
           items={[
-            { label: words.head, tone: "hip3" },
+            ...(measure === "users" ? [{ label: "Fills = users × fills per user" }, { label: "Each chart has its own scale, from zero" }] : [{ label: words.head, tone: "hip3" as const }]),
             ...(marks.length > 0 ? [{ label: "Dashed line: a day the fills step up" }] : []),
-            ...(holes > 0 ? [{ label: "Hatched: a day with no reading" }] : []),
+            ...(holes > 0 ? [{ label: measure === "users" ? "Gap in a line: a day with no reading" : "Hatched: a day with no reading" }] : []),
+            ...(split && split.withoutUsers > 0 ? [{ label: "A day with no user has no fills per user" }] : []),
             { label: "Complete UTC days only" },
           ]}
         />
@@ -138,16 +181,20 @@ export function HistoryPanel({ read }: { read: Hip4HistoryRead }) {
       reserveHeight={260}
       {...state}
     >
-      {step && <StepLine step={step} />}
-      <Bars
-        label={`${words.head} per UTC day over ${rangeText}`}
-        from="end"
-        bars={slots.map((slot) => ({ key: String(slot.at), value: slot.point ? measureOf(slot.point, measure) : null }))}
-        axisText={words.axis}
-        slotText={(index) => formatUtcDay(slots[index]?.at ?? 0)}
-        marks={marks}
-        tip={(index) => (slots[index] ? dayTip(slots[index]) : null)}
-      />
+      {step && <StepLine step={step} withUsers={measure === "users"} />}
+      {measure === "users" ? (
+        <UsersSplit slots={slots} steps={data?.steps ?? []} rangeText={rangeText} />
+      ) : (
+        <Bars
+          label={`${words.head} per UTC day over ${rangeText}`}
+          from="end"
+          bars={slots.map((slot) => ({ key: String(slot.at), value: slot.point ? measureOf(slot.point, measure) : null }))}
+          axisText={words.axis}
+          slotText={(index) => formatUtcDay(slots[index]?.at ?? 0)}
+          marks={marks}
+          tip={(index) => (slots[index] ? dayTip(slots[index]) : null)}
+        />
+      )}
     </Panel>
   );
 }
