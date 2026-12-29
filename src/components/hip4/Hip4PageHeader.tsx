@@ -18,7 +18,7 @@ export function Hip4ChapterHubHeader({
     <header className={cn("mb-6 space-y-2", className)}>
       <h1 className="font-inter text-lg font-semibold text-text-primary sm:text-xl">{title}</h1>
       {subtitle ? (
-        <div className="max-w-prose space-y-2 text-xs leading-relaxed text-text-secondary">
+        <div className="max-w-prose space-y-2 text-[12px]/[1.4] leading-relaxed text-text-secondary">
           {typeof subtitle === "string" ? <p>{subtitle}</p> : subtitle}
         </div>
       ) : null}
@@ -55,14 +55,14 @@ export function Hip4PageHeader({
           <h1 className="font-inter text-lg font-semibold text-text-primary sm:text-xl">
             HIP-4 research
           </h1>
-          <span className="rounded-md border border-brand/30 bg-brand/10 px-2 py-0.5 text-[11px] font-medium text-brand">
+          <span className="rounded-md border border-brand/30 bg-brand/10 px-2 py-0.5 text-[12px] font-medium text-brand">
             HyperCore L1 · community doc
           </span>
         </div>
-        <div className="max-w-prose space-y-2 text-xs leading-relaxed text-text-secondary">
+        <div className="max-w-prose space-y-2 text-[12px]/[1.4] leading-relaxed text-text-secondary">
           <p>
             Official HIP-4 flow is native HyperCore: market creation, CLOB trading, and{" "}
-            <code className="font-mono text-[11px] text-brand">VoteGlobalAction</code>{" "}
+            <code className="font-mono text-[12px] text-brand">VoteGlobalAction</code>{" "}
             settlement.
           </p>
           <p>
@@ -82,11 +82,11 @@ export function Hip4PageHeader({
           <h1 className="font-inter text-lg font-semibold text-text-primary sm:text-xl">
             HIP-4 Contest Contract
           </h1>
-          <span className="rounded-md border border-success/30 bg-success/10 px-2 py-0.5 text-[11px] font-medium text-success">
+          <span className="rounded-md border border-success/30 bg-success/10 px-2 py-0.5 text-[12px] font-medium text-success">
             HyperEVM Mainnet
           </span>
         </div>
-        <div className="flex flex-col gap-1 font-mono text-xs text-brand">
+        <div className="flex flex-col gap-1 font-mono text-[12px]/[1.4] text-brand">
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-text-secondary">V1</span>
             <span>{HIP4_CONFIG.contracts.v1.address}</span>
@@ -103,10 +103,10 @@ export function Hip4PageHeader({
             key={s.label}
             className="rounded-lg border border-border-subtle bg-surface/50 p-3"
           >
-            <div className="flex items-center justify-between text-[10px] font-medium uppercase tracking-wide text-text-secondary">
+            <div className="flex flex-wrap items-center justify-between gap-x-2 text-[12px] font-medium uppercase tracking-wide text-text-secondary">
               <span>{s.label}</span>
               {s.dynamic ? (
-                <span className="rounded bg-surface-2 px-1 text-[9px] text-text-tertiary">
+                <span className="rounded bg-surface-2 px-1 text-[12px] text-text-tertiary">
                   snapshot
                 </span>
               ) : null}
@@ -120,11 +120,11 @@ export function Hip4PageHeader({
             >
               {s.value}
             </div>
-            <div className="mt-0.5 text-[10px] text-text-secondary leading-snug">{s.sub}</div>
+            <div className="mt-0.5 text-[12px] text-text-secondary leading-snug">{s.sub}</div>
           </div>
         ))}
       </div>
-      <p className="text-[10px] text-text-tertiary">
+      <p className="text-[12px] text-text-tertiary">
         Dynamic stats (Balance, Active contests) are snapshots as of{" "}
         <span className="font-mono">{STATS_SNAPSHOT_DATE}</span>. Refresh via on-chain RPC scan on
         the V1/V2 contracts page for live values.
@@ -147,8 +147,8 @@ export function Hip4SectionCardLink({
       href={href}
       className="block rounded-lg border border-border-subtle bg-white/[0.02] p-3 transition-colors hover:border-border-default focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
     >
-      <div className="text-xs font-bold text-brand">{title}</div>
-      <div className="mt-1 text-[11px] text-text-secondary">{description}</div>
+      <div className="text-[12px]/[1.4] font-bold text-brand">{title}</div>
+      <div className="mt-1 text-[12px] text-text-secondary">{description}</div>
     </Link>
   );
 }

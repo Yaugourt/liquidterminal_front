@@ -13,7 +13,7 @@ export function Hip4Breadcrumbs({ className }: { className?: string }) {
   return (
     <nav
       aria-label="Breadcrumb"
-      className={cn("mb-5 flex flex-wrap items-center gap-1 text-[11px] text-text-tertiary", className)}
+      className={cn("mb-5 flex flex-wrap items-center gap-1 text-[12px] text-text-tertiary", className)}
     >
       <Link href="/wiki" className="text-text-secondary hover:text-brand">
         Wiki

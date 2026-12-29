@@ -122,7 +122,7 @@ export function Hip4ReferenceChapter() {
               Trading fees (L1)
             </Link>{" "}
             — proof chain: <Hip4GoldHighlight>SetOutcomeFeeScale</Hip4GoldHighlight>, spot rails,
-            normalized fills vs <code className="font-mono text-[11px]">userSpotCrossRate</code>.
+            normalized fills vs <code className="font-mono text-[12px]">userSpotCrossRate</code>.
           </li>
           <li>
             Official layout reference:{" "}
@@ -142,7 +142,7 @@ export function Hip4ReferenceChapter() {
       <Hip4GlassPanel>
         <Hip4SectionTitle>Base URLs</Hip4SectionTitle>
         <Hip4SubsectionTitle>Mainnet</Hip4SubsectionTitle>
-        <ul className="space-y-3 text-xs">
+        <ul className="space-y-3 text-[12px]/[1.4]">
           <li>
             <span className="block text-text-tertiary">REST</span>
             <code className="mt-0.5 block font-mono text-brand">{HIP4_TESTNET_INFO_URL}</code>
@@ -156,16 +156,16 @@ export function Hip4ReferenceChapter() {
 
       <Hip4GlassPanel>
         <Hip4SectionTitle>Coin IDs</Hip4SectionTitle>
-        <Hip4DocLead className="text-xs">
-          <Hip4GoldHighlight>Critical</Hip4GoldHighlight> for <code className="font-mono text-[11px]">candleSnapshot</code>{" "}
+        <Hip4DocLead className="text-[12px]/[1.4]">
+          <Hip4GoldHighlight>Critical</Hip4GoldHighlight> for <code className="font-mono text-[12px]">candleSnapshot</code>{" "}
           and book subscriptions:
         </Hip4DocLead>
-        <p className="text-xs leading-relaxed text-text-secondary">{HIP4_COIN_ID_NOTE}</p>
+        <p className="text-[12px]/[1.4] leading-relaxed text-text-secondary">{HIP4_COIN_ID_NOTE}</p>
       </Hip4GlassPanel>
 
       <section className="space-y-3">
         <Hip4SectionTitle className="!mb-0">WebSocket channels (summary)</Hip4SectionTitle>
-        <Hip4DocLead className="text-xs">
+        <Hip4DocLead className="text-[12px]/[1.4]">
           Channels we used for live HIP-4 book and mark research. Detail and subscribe examples on{" "}
           <Link href="/hip4/docs/info-api#hip4-ws-block" className="text-brand hover:underline">
             Info endpoint
@@ -182,10 +182,10 @@ export function Hip4ReferenceChapter() {
 
       <section className="space-y-3">
         <Hip4SectionTitle className="!mb-0">L1 action types</Hip4SectionTitle>
-        <Hip4DocLead className="text-xs">
-          High-level <code className="font-mono text-[11px]">type</code> strings seen in explorer /
+        <Hip4DocLead className="text-[12px]/[1.4]">
+          High-level <code className="font-mono text-[12px]">type</code> strings seen in explorer /
           research. Full JSON payloads:{" "}
-          <code className="font-mono text-[11px] text-text-tertiary">HIP4-research-complete.md</code>.
+          <code className="font-mono text-[12px] text-text-tertiary">HIP4-research-complete.md</code>.
         </Hip4DocLead>
         <TypedDataTable<Hip4L1ActionRow>
           data={HIP4_L1_ACTIONS}
@@ -193,7 +193,7 @@ export function Hip4ReferenceChapter() {
           getRowKey={(r) => r.type}
           density="compact"
         />
-        <p className="text-xs text-text-tertiary">
+        <p className="text-[12px]/[1.4] text-text-tertiary">
           Examples for <Hip4GoldHighlight>registerTokensAndStandaloneOutcome</Hip4GoldHighlight> and{" "}
           <Hip4GoldHighlight>VoteGlobalAction</Hip4GoldHighlight> in the markdown file above.
         </p>
@@ -201,7 +201,7 @@ export function Hip4ReferenceChapter() {
 
       <section id="system-wallets" className="scroll-mt-28 space-y-3">
         <Hip4SectionTitle className="!mb-0">System wallets</Hip4SectionTitle>
-        <Hip4DocLead className="text-xs">
+        <Hip4DocLead className="text-[12px]/[1.4]">
           Eight linked Core addresses traced as one cluster; two roles mapped (HIP-4 operator + oracle),
           six unmapped. Testnet only — mainnet distribution unknown. None overlap the HyperEVM
           parimutuel deployer — see{" "}
@@ -220,7 +220,7 @@ export function Hip4ReferenceChapter() {
 
       <section className="space-y-3">
         <Hip4SectionTitle className="!mb-0">S3</Hip4SectionTitle>
-        <Hip4DocLead className="text-xs">
+        <Hip4DocLead className="text-[12px]/[1.4]">
           Datasets and paths referenced in research (fills, EVM blocks). Requester pays where noted.
         </Hip4DocLead>
         <TypedDataTable<Hip4S3DatasetRow>

@@ -19,7 +19,7 @@ export function Hip4ResearchChapter() {
       />
       <Hip4GlassPanel>
         <Hip4SectionTitle>Sources</Hip4SectionTitle>
-        <Hip4DocList className="text-xs">
+        <Hip4DocList className="text-[12px]/[1.4]">
           <li>
             <strong className="text-text-primary">Structured API blocks: </strong>
             <Link href="/hip4/docs/info-api" className="text-brand hover:underline">

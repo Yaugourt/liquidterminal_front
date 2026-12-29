@@ -67,11 +67,11 @@ export function Hip4HomeChapter() {
           </li>
           <li>
             <strong className="text-text-primary">Trading fees (L1)</strong> — spot-like fees,{" "}
-            <code className="font-mono text-[11px]">SetOutcomeFeeScale</code>, fill normalization.
+            <code className="font-mono text-[12px]">SetOutcomeFeeScale</code>, fill normalization.
           </li>
           <li>
             <strong className="text-gold">Info endpoint</strong> — full{" "}
-            <code className="font-mono text-[11px]">POST /info</code> + WS blocks (GitBook-style).
+            <code className="font-mono text-[12px]">POST /info</code> + WS blocks (GitBook-style).
           </li>
           <li>
             <strong className="text-text-primary">API & data</strong> — one-page tables (URLs, wallets,
@@ -118,9 +118,9 @@ export function Hip4HomeChapter() {
 
       <Hip4GlassPanel>
         <Hip4SectionTitle>L1 ↔ HyperEVM</Hip4SectionTitle>
-        <Hip4DocLead className="mb-4 text-xs">
+        <Hip4DocLead className="mb-4 text-[12px]/[1.4]">
           How HyperCore and the embedded EVM relate:{" "}
-          <code className="font-mono text-[11px] text-brand">EvmRawTx</code>, bridge
+          <code className="font-mono text-[12px] text-brand">EvmRawTx</code>, bridge
           mechanics, precompiles.
         </Hip4DocLead>
         <Hip4SectionCardLink
@@ -132,7 +132,7 @@ export function Hip4HomeChapter() {
 
       <Hip4GlassPanel>
         <Hip4SectionTitle>Third-party EVM (unconfirmed)</Hip4SectionTitle>
-        <Hip4DocLead className="mb-3 text-xs">
+        <Hip4DocLead className="mb-3 text-[12px]/[1.4]">
           <strong className="text-text-primary">V1</strong> from bytecode · <strong className="text-text-primary">V2</strong>{" "}
           aligned with Solidity in repo. Not the official L1 settlement path.
         </Hip4DocLead>
@@ -186,7 +186,7 @@ export function Hip4HomeChapter() {
         </div>
       </Hip4GlassPanel>
 
-      <p className="text-center text-[11px] text-text-tertiary">
+      <p className="text-center text-[12px] text-text-tertiary">
         Full narrative:{" "}
         <Link href="/hip4/docs/research" className="text-brand underline hover:text-gold">
           Research timeline

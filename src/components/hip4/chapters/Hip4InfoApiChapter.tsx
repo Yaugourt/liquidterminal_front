@@ -47,7 +47,7 @@ export function Hip4InfoApiChapter() {
 
           <Hip4GlassPanel id="hip4-info-intro" className="border-gold/20 bg-gold/[0.04]">
             <Hip4SubsectionTitle>Official reference</Hip4SubsectionTitle>
-            <Hip4DocList className="mb-0 text-xs">
+            <Hip4DocList className="mb-0 text-[12px]/[1.4]">
               <li>
                 Layout model:{" "}
                 <Link
@@ -62,14 +62,14 @@ export function Hip4InfoApiChapter() {
               </li>
               <li>
                 Our fields documented here:{" "}
-                <code className="font-mono text-[11px] text-brand">outcomeMeta</code>,{" "}
-                <code className="font-mono text-[11px] text-brand">candleSnapshot</code>,
+                <code className="font-mono text-[12px] text-brand">outcomeMeta</code>,{" "}
+                <code className="font-mono text-[12px] text-brand">candleSnapshot</code>,
                 plus WS subscribe/push examples.
               </li>
               <li>
                 Base URL for this chapter:{" "}
                 <Hip4GoldHighlight>
-                  <code className="font-mono text-[11px]">{HIP4_TESTNET_INFO_URL}</code>
+                  <code className="font-mono text-[12px]">{HIP4_TESTNET_INFO_URL}</code>
                 </Hip4GoldHighlight>
               </li>
             </Hip4DocList>
@@ -77,8 +77,8 @@ export function Hip4InfoApiChapter() {
 
           <div id="hip4-rest-block" className="space-y-4">
             <Hip4SectionTitle>REST — POST /info</Hip4SectionTitle>
-            <Hip4DocLead className="text-xs">
-              Each card below is one <code className="font-mono text-[11px]">type</code> in the JSON
+            <Hip4DocLead className="text-[12px]/[1.4]">
+              Each card below is one <code className="font-mono text-[12px]">type</code> in the JSON
               body (GitBook-style: headers, body table, collapsible example, response tabs). Use the
               right-hand <strong className="text-text-primary">On this page</strong> menu (desktop) or the
               inline chips above to jump.
@@ -92,8 +92,8 @@ export function Hip4InfoApiChapter() {
 
           <section id="outcome-types" className="scroll-mt-28 space-y-3">
             <Hip4SectionTitle className="!mb-0">Outcome types</Hip4SectionTitle>
-            <Hip4DocLead className="text-xs">
-              How <code className="font-mono text-[11px]">outcomeMeta</code> rows map to market
+            <Hip4DocLead className="text-[12px]/[1.4]">
+              How <code className="font-mono text-[12px]">outcomeMeta</code> rows map to market
               shapes we observed on testnet.
             </Hip4DocLead>
             <Hip4CompareTable
@@ -102,7 +102,7 @@ export function Hip4InfoApiChapter() {
                 cells.map((c, ci) => <span key={`${ri}-${ci}`}>{c}</span>)
               )}
             />
-            <p className="text-xs text-text-secondary">
+            <p className="text-[12px]/[1.4] text-text-secondary">
               Multi-outcome <Hip4GoldHighlight>questions</Hip4GoldHighlight> group several outcomes;
               each outcome still trades as its own YES/NO pair on the CLOB.
             </p>
@@ -110,10 +110,10 @@ export function Hip4InfoApiChapter() {
 
           <Hip4GlassPanel id="coin-mapping" className="border-gold/15">
             <Hip4SectionTitle>Coin ID mapping</Hip4SectionTitle>
-            <Hip4DocLead className="text-xs">
+            <Hip4DocLead className="text-[12px]/[1.4]">
               Outcome tokens use <Hip4GoldHighlight>#-prefixed</Hip4GoldHighlight> names on the book.
             </Hip4DocLead>
-            <ul className="mt-3 list-disc space-y-2 pl-5 font-mono text-[11px] text-text-secondary marker:text-gold/70">
+            <ul className="mt-3 list-disc space-y-2 pl-5 font-mono text-[12px] text-text-secondary marker:text-gold/70">
               <li>
                 Outcome <Hip4GoldHighlight>2243</Hip4GoldHighlight> → YES{" "}
                 <Hip4GoldHighlight>#22430</Hip4GoldHighlight>, NO{" "}
@@ -125,14 +125,14 @@ export function Hip4InfoApiChapter() {
                 <code className="text-brand">&quot;#&quot; + (outcomeId × 10 + 1)</code>
               </li>
             </ul>
-            <p className="mt-4 border-t border-border-subtle pt-3 text-xs font-medium text-gold">
+            <p className="mt-4 border-t border-border-subtle pt-3 text-[12px]/[1.4] font-medium text-gold">
               Always pass the full # coin string to candleSnapshot — not the bare outcome id.
             </p>
           </Hip4GlassPanel>
 
           <div id="hip4-ws-block" className="space-y-4">
             <Hip4SectionTitle>WebSocket</Hip4SectionTitle>
-            <Hip4DocLead className="text-xs">
+            <Hip4DocLead className="text-[12px]/[1.4]">
               Example subscribe frames and push payloads from our HIP-4 research.{" "}
               <Hip4GoldHighlight>markPx</Hip4GoldHighlight> on YES legs reads like implied
               probability.

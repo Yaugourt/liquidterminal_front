@@ -49,7 +49,7 @@ function ScanSection({ result }: { result: Hip4ScanDeploymentResult | null }) {
       subtitle={result.address}
       headerAction={
         // Wrapping text, not a nowrap badge: RPC errors can be long.
-        result.error ? <span className="min-w-0 break-words text-[11px] text-danger">RPC: {result.error}</span> : undefined
+        result.error ? <span className="min-w-0 break-words text-[12px] text-danger">RPC: {result.error}</span> : undefined
       }
       data={visible}
       columns={SCAN_COLUMNS}
@@ -79,8 +79,8 @@ function SectionBanner({
           : "border-border-default bg-surface/50",
       ].join(" ")}
     >
-      <div className="text-xs font-bold uppercase tracking-wider text-text-primary">{title}</div>
-      <p className="mt-1 text-[11px] text-text-secondary leading-relaxed">{subtitle}</p>
+      <div className="text-[12px]/[1.4] font-bold uppercase tracking-wider text-text-primary">{title}</div>
+      <p className="mt-1 text-[12px] text-text-secondary leading-relaxed">{subtitle}</p>
     </div>
   );
 }
@@ -101,7 +101,7 @@ export function Hip4MarketsChapter() {
       <section className="space-y-3">
         <div>
           <Hip4SectionTitle className="!mb-1">Sample assets</Hip4SectionTitle>
-          <p className="text-xs text-text-secondary">
+          <p className="text-[12px]/[1.4] text-text-secondary">
             Illustrative mids / indices — not live API data.
           </p>
         </div>
@@ -135,7 +135,7 @@ export function Hip4MarketsChapter() {
           )}
           Refresh on-chain scan
         </Button>
-        {error ? <span className="text-xs text-danger">{error}</span> : null}
+        {error ? <span className="text-[12px]/[1.4] text-danger">{error}</span> : null}
       </div>
 
       <section className="space-y-3">
@@ -151,7 +151,7 @@ export function Hip4MarketsChapter() {
             <ScanSection result={v2} />
           </div>
         )}
-        <p className="text-[11px] text-text-secondary">{footnote}</p>
+        <p className="text-[12px] text-text-secondary">{footnote}</p>
       </section>
     </Hip4ChapterShell>
   );

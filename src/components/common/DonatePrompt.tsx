@@ -94,19 +94,19 @@ export function DonatePrompt() {
           Keep Liquid Terminal free
         </h2>
       </div>
-      <p className="mt-2 text-xs leading-relaxed text-text-secondary">
+      <p className="mt-2 text-[12px]/[1.4] leading-relaxed text-text-secondary">
         No ads, no paywall, open source. If the terminal saves you time, a tip in HYPE or USDC keeps the servers and
         the data running.
       </p>
 
       <div className="mt-3 rounded-lg border border-border-subtle bg-surface-2 p-2.5">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-[10px] font-semibold uppercase tracking-wide text-text-tertiary">{donation.chainLabel}</span>
+          <span className="text-[12px] font-semibold uppercase tracking-wide text-text-tertiary">{donation.chainLabel}</span>
           <button
             type="button"
             onClick={copy}
             className={cn(
-              "inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px]",
+              "inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[12px]",
               copied ? "text-success" : "text-brand hover:bg-brand/10"
             )}
           >
@@ -114,11 +114,11 @@ export function DonatePrompt() {
             {copied ? "Copied" : "Copy"}
           </button>
         </div>
-        <p className="mono mt-1 select-all break-all text-[11px] text-text-primary">{donation.address}</p>
-        <p className="mt-1 text-[10px] text-text-tertiary">Same address on HyperCore: send from your Hyperliquid account.</p>
+        <p className="mono mt-1 select-all break-all text-[12px] text-text-primary">{donation.address}</p>
+        <p className="mt-1 text-[12px] text-text-tertiary">Same address on HyperCore: send from your Hyperliquid account.</p>
       </div>
 
-      <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+      <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px]/[1.4]">
         <Link href={FUNDING_HREF} onClick={hide} className="font-medium text-brand hover:underline">
           Sponsor the terminal
         </Link>
@@ -153,7 +153,7 @@ export function DonateButton() {
       className="focus-ring inline-flex h-9 items-center gap-2 rounded-control border border-border-strong px-3 text-[13px] font-medium text-text-secondary hover:text-text-primary"
     >
       <Heart className="h-3.5 w-3.5 text-down" />
-      <span className="hidden sm:inline">Donate</span>
+      <span className="hidden min-[961px]:inline">Donate</span>
     </button>
   );
 }

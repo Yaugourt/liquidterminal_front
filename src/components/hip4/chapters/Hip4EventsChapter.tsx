@@ -41,9 +41,9 @@ export function Hip4EventsChapter() {
       <Hip4PageHeader />
 
       <Hip4GlassPanel>
-        <p className="mb-4 text-xs text-text-secondary leading-relaxed">
+        <p className="mb-4 text-[12px]/[1.4] text-text-secondary leading-relaxed">
           <strong className="text-brand">V1</strong> on{" "}
-          <code className="text-[11px]">{HIP4_CONFIG.contracts.v1.address}</code>.{" "}
+          <code className="text-[12px]">{HIP4_CONFIG.contracts.v1.address}</code>.{" "}
           <strong className="text-success">V2</strong> renames{" "}
           <code>DepositReceived</code> → <code>Deposit</code> (new topic0) and adds{" "}
           <code>FeesWithdrawn</code>. <code>Claimed</code> signature types align; layout may differ.
@@ -55,11 +55,11 @@ export function Hip4EventsChapter() {
           <Hip4SectionTitle className="!mb-0">V1 — DepositReceived</Hip4SectionTitle>
           <Badge className="bg-success/15 text-success">topic0 on-chain</Badge>
         </div>
-        <p className="font-mono text-[11px] text-brand">
+        <p className="font-mono text-[12px] text-brand">
           DepositReceived(uint256 indexed contestId, uint256 indexed sideId, address depositor, uint256
           amount)
         </p>
-        <p className="font-mono text-[11px] text-text-secondary break-all">
+        <p className="font-mono text-[12px] text-text-secondary break-all">
           topic0: 0xb3e6929bbc654f9c87cd601fc5a62d03406b85acbbb509c57e54ecf298eb8c41
         </p>
         <ParamTable
@@ -77,7 +77,7 @@ export function Hip4EventsChapter() {
           <Hip4SectionTitle className="!mb-0">V2 — Deposit</Hip4SectionTitle>
           <Badge variant="outline">new topic0</Badge>
         </div>
-        <p className="mb-3 text-xs text-text-secondary">
+        <p className="mb-3 text-[12px]/[1.4] text-text-secondary">
           Includes <code>deadline</code> in signature; see shipped ABI JSON for exact topic0.
         </p>
       </Hip4GlassPanel>

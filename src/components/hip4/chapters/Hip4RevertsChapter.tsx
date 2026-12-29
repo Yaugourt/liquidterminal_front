@@ -8,14 +8,14 @@ import { Hip4PageHeader } from "@/components/hip4/Hip4PageHeader";
 function TagGroup({ title, tags }: { title: string; tags: string[] }) {
   return (
     <div className="mb-6">
-      <Hip4SectionTitle className="!normal-case !text-[11px] !tracking-normal !text-text-tertiary">
+      <Hip4SectionTitle className="!normal-case !text-[12px] !tracking-normal !text-text-tertiary">
         {title}
       </Hip4SectionTitle>
       <div className="flex flex-wrap gap-2">
         {tags.map((t) => (
           <span
             key={t}
-            className="rounded-md border border-border-subtle bg-surface/20 px-2 py-1 text-[11px] text-text-primary"
+            className="rounded-md border border-border-subtle bg-surface/20 px-2 py-1 text-[12px] text-text-primary"
           >
             {t}
           </span>
@@ -31,9 +31,9 @@ export function Hip4RevertsChapter() {
       <Hip4PageHeader />
 
       <Hip4GlassPanel>
-        <p className="mb-6 text-xs text-text-secondary">
+        <p className="mb-6 text-[12px]/[1.4] text-text-secondary">
           <strong>V1</strong> strings from bytecode on the V1 address.{" "}
-          <strong>V2</strong> from <code className="text-[11px]">HIP4Contest.sol</code> (wording may
+          <strong>V2</strong> from <code className="text-[12px]">HIP4Contest.sol</code> (wording may
           differ, e.g. “Invalid proof”).
         </p>
 

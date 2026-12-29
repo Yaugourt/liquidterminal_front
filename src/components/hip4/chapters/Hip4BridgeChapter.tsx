@@ -35,7 +35,7 @@ export function Hip4BridgeChapter() {
       <div className="grid gap-4 lg:grid-cols-2">
         <Hip4GlassPanel className="min-w-0">
           <Hip4SectionTitle>Bridge 0x2222…2222</Hip4SectionTitle>
-          <ul className="space-y-2 text-xs text-text-secondary">
+          <ul className="space-y-2 text-[12px]/[1.4] text-text-secondary">
             <li>
               <span className="text-text-secondary">Address:</span>{" "}
               <code className="break-all text-brand">0x2222222222222222222222222222222222222222</code>
@@ -52,7 +52,7 @@ fallback() external { revert(); }`}
 
         <section className="min-w-0 space-y-3">
           <Hip4SectionTitle className="!mb-0">Asset index mapping</Hip4SectionTitle>
-          <p className="text-xs text-text-secondary">
+          <p className="text-[12px]/[1.4] text-text-secondary">
             Formula:{" "}
             <code className="text-brand">
               asset_idx = 100_000_000 + int(str(outcomeId) + str(sideId))

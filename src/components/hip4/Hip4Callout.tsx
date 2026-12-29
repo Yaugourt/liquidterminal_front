@@ -33,7 +33,7 @@ export function Hip4Callout({
   return (
     <div
       className={cn(
-        "flex gap-3 rounded-lg border p-4 text-xs leading-relaxed text-text-secondary",
+        "flex gap-3 rounded-lg border p-4 text-[12px]/[1.4] leading-relaxed text-text-secondary",
         v.wrap,
         className
       )}

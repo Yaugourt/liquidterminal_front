@@ -39,14 +39,14 @@ export function Hip4ApiRestEndpointDoc({ spec }: { spec: Hip4RestEndpointSpec })
       <h2 className="font-inter text-base font-semibold text-text-primary sm:text-lg">{spec.title}</h2>
 
       <div className="mt-4 flex flex-wrap items-center gap-2 border-b border-border-subtle pb-4">
-        <span className="rounded-md bg-success/20 px-2 py-1 text-[11px] font-bold uppercase tracking-wide text-success">
+        <span className="rounded-md bg-success/20 px-2 py-1 text-[12px] font-bold uppercase tracking-wide text-success">
           {spec.method}
         </span>
-        <code className="break-all font-mono text-xs text-brand sm:text-sm">{spec.url}</code>
+        <code className="break-all font-mono text-[12px]/[1.4] text-brand sm:text-sm">{spec.url}</code>
       </div>
 
       {spec.intro ? (
-        <p className="mt-3 text-xs leading-relaxed text-text-secondary">{spec.intro}</p>
+        <p className="mt-3 text-[12px]/[1.4] leading-relaxed text-text-secondary">{spec.intro}</p>
       ) : null}
 
       <div className="mt-6 space-y-4">
@@ -69,7 +69,7 @@ export function Hip4ApiRestEndpointDoc({ spec }: { spec: Hip4RestEndpointSpec })
       </div>
 
       <details className="group mt-4 rounded-lg border border-border-subtle bg-surface-2/30">
-        <summary className="flex cursor-pointer list-none items-center gap-2 px-3 py-2.5 text-xs font-semibold text-text-secondary hover:text-text-primary [&::-webkit-details-marker]:hidden">
+        <summary className="flex cursor-pointer list-none items-center gap-2 px-3 py-2.5 text-[12px]/[1.4] font-semibold text-text-secondary hover:text-text-primary [&::-webkit-details-marker]:hidden">
           <ChevronDown className="h-4 w-4 shrink-0 text-text-tertiary transition-transform group-open:rotate-180" />
           Example request
         </summary>
@@ -78,7 +78,7 @@ export function Hip4ApiRestEndpointDoc({ spec }: { spec: Hip4RestEndpointSpec })
         </div>
       </details>
 
-      <h3 className="mt-6 text-xs font-bold uppercase tracking-wider text-text-secondary">
+      <h3 className="mt-6 text-[12px]/[1.4] font-bold uppercase tracking-wider text-text-secondary">
         Response
       </h3>
       <Tabs defaultValue={defaultTab} className="mt-2">
@@ -91,7 +91,7 @@ export function Hip4ApiRestEndpointDoc({ spec }: { spec: Hip4RestEndpointSpec })
             <TabsTrigger
               key={t.id}
               value={t.id}
-              className="max-w-full rounded-md px-2 py-1.5 text-left text-[10px] leading-tight text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 data-[state=active]:bg-gold/20 data-[state=active]:text-gold data-[state=active]:shadow-none sm:px-3 sm:text-xs"
+              className="max-w-full rounded-md px-2 py-1.5 text-left text-[12px] leading-tight text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 data-[state=active]:bg-gold/20 data-[state=active]:text-gold data-[state=active]:shadow-none sm:px-3 sm:text-[12px]/[1.4]"
             >
               {t.label}
             </TabsTrigger>
@@ -114,25 +114,25 @@ export function Hip4ApiWsEndpointDoc({ spec }: { spec: Hip4WsExampleSpec }) {
     <section id={spec.id} className="scroll-mt-28">
       <h2 className="font-inter text-base font-semibold text-text-primary sm:text-lg">{spec.title}</h2>
       <div className="mt-4 flex flex-wrap items-center gap-2 border-b border-border-subtle pb-4">
-        <span className="rounded-md bg-gold/15 px-2 py-1 text-[11px] font-bold uppercase tracking-wide text-gold">
+        <span className="rounded-md bg-gold/15 px-2 py-1 text-[12px] font-bold uppercase tracking-wide text-gold">
           WebSocket
         </span>
-        <code className="break-all font-mono text-xs text-brand sm:text-sm">{spec.url}</code>
+        <code className="break-all font-mono text-[12px]/[1.4] text-brand sm:text-sm">{spec.url}</code>
       </div>
       {spec.intro ? (
-        <p className="mt-3 text-xs leading-relaxed text-text-secondary">{spec.intro}</p>
+        <p className="mt-3 text-[12px]/[1.4] leading-relaxed text-text-secondary">{spec.intro}</p>
       ) : null}
 
-      <h3 className="mt-6 text-xs font-bold uppercase tracking-wider text-text-secondary">
+      <h3 className="mt-6 text-[12px]/[1.4] font-bold uppercase tracking-wider text-text-secondary">
         Subscribe (example)
       </h3>
-      <p className="mt-1 text-[11px] text-text-tertiary">
+      <p className="mt-1 text-[12px] text-text-tertiary">
         Shape follows Hyperliquid WS patterns; verify against the latest official WS docs if your
         client fails to bind.
       </p>
       <Hip4CodeBlock className="mt-2">{spec.subscriptionExample}</Hip4CodeBlock>
 
-      <h3 className="mt-6 text-xs font-bold uppercase tracking-wider text-text-secondary">
+      <h3 className="mt-6 text-[12px]/[1.4] font-bold uppercase tracking-wider text-text-secondary">
         Response
       </h3>
       <Tabs defaultValue={defaultTab} className="mt-2">
@@ -141,7 +141,7 @@ export function Hip4ApiWsEndpointDoc({ spec }: { spec: Hip4WsExampleSpec }) {
             <TabsTrigger
               key={t.id}
               value={t.id}
-              className="max-w-full rounded-md px-2 py-1.5 text-left text-[10px] leading-tight text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 data-[state=active]:bg-gold/20 data-[state=active]:text-gold data-[state=active]:shadow-none sm:px-3 sm:text-xs"
+              className="max-w-full rounded-md px-2 py-1.5 text-left text-[12px] leading-tight text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 data-[state=active]:bg-gold/20 data-[state=active]:text-gold data-[state=active]:shadow-none sm:px-3 sm:text-[12px]/[1.4]"
             >
               {t.label}
             </TabsTrigger>

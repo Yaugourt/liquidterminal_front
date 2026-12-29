@@ -43,6 +43,9 @@ How to use it: every pull request whose change is visible to a user adds one lin
 
 ### Fixed
 
+- Perpetuals, HIP-3, Spot and HIP-4: when one read fails, the message and its Retry button have their own place. They sat on the buttons or on the source line of the panel.
+- HIP-4 on a phone: no text under 12 px, the contract addresses of the docs fit their card, and the diagrams of the docs line up again. The donation card has no text under 12 px either.
+- On a tablet held upright, the Connect button is no longer cut at the right of the top bar.
 - Dashboard and HYPE charts: the dollar scale names the real value of each line. Lines at $1.35M and $1.8M were labelled $1M and $2M.
 - Dashboard, Explorer, Wallet tracker, HyperEVM, Elysium, Yields, Export and Learn: when a figure cannot be read, the page shows a dash and says it is unavailable, instead of "$0.00", "0 markets", "No recent deploys" or a loader that never ends. A real zero still shows as zero.
 - Spot and perp deploy auctions: while the auction cannot be read, the price is a dash. The site showed 500 HYPE, and "MONEY, 526 HYPE" as the last sale when the past auctions were missing.
