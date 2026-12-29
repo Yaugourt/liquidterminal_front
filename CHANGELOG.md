@@ -10,6 +10,7 @@ How to use it: every pull request whose change is visible to a user adds one lin
 
 ### Added
 
+- Perpetuals Open interest: "Positions or price" splits the change of open interest over 1 hour, 24 hours or 7 days between the positions opened or closed and the move of the price, for all markets and for the ten largest changes.
 - Search (Ctrl K): the HIP-3 markets still open and the HIP-3 DEXs can be found, by ticker ("TSLA"), full name ("xyz:TSLA") or DEX.
 - Priority fees: "Burn when BTC moves" sets the HYPE burned each day against how far BTC moved that day.
 - Priority fees: the payers show a longer bar, the first payer gives its share, and the median label no longer sits on the bars.

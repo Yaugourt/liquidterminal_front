@@ -249,6 +249,34 @@ check("the 365 markets of the list carry a change for 40 of them only, the other
   assert.equal(rows.filter((row) => row.chg24h === 0).length, 0);
   assert.equal(parseOi(oiRaw).ribbon.data.all.change24h.markets, 40);
 });
+// The `split` block of the fixtures is derived: units at both ends and the price then from the recorded history
+// answers, the price now from their last closed hour.
+check("the split adds up to the change in dollars, recomputed from the recorded histories", () => {
+  const answer = parseOi(oiRaw);
+  const rows = answer.markets.data.rows;
+  const files = { BTC: "oi-history-BTC-168h-response-2026-12-08.json", "xyz:SP500": "oi-history-xyz-SP500-720h-response-2026-12-08.json" };
+  for (const span of ["1h", "24h", "7d"]) {
+    const split = answer.split.data[span];
+    assert.equal(split.compared + split.leftOut, rows.length);
+    assert.equal(split.rows.length, split.compared);
+    for (const row of split.rows) {
+      const series = fixture(files[row.id]).series.data;
+      const then = series.oiUsd[series.times.indexOf(answer.windows[span].fromHourMs)];
+      const now = rows.find((market) => market.id === row.id).oiUsd;
+      assert.ok(Math.abs(row.positionsUsd + row.priceUsd - (now - then)) < 0.01, `${span} ${row.id}`);
+      assert.ok(Math.abs(row.deltaUsd - (now - then)) < 0.01, `${span} ${row.id}`);
+    }
+    const sizes = split.rows.map((row) => Math.abs(row.deltaUsd));
+    assert.deepEqual(sizes, [...sizes].sort((a, b) => b - a), `${span} order`);
+  }
+});
+check("an answer without the split block has no split, the others stay", () => {
+  const { split, ...old } = oiRaw;
+  assert.ok(split);
+  const parsed = parseOi(old);
+  assert.equal(parsed.split, undefined);
+  assert.equal(parsed.movers.status, oiRaw.movers.status);
+});
 check("the empty-table answer keeps the live figures and has no change", () => {
   const parsed = parseOi(oiEmpty);
   assert.equal(parsed.ribbon.status, "partial");
@@ -257,6 +285,8 @@ check("the empty-table answer keeps the live figures and has no change", () => {
   assert.equal(parsed.ribbon.data.all.change24h.markets, 0);
   assert.equal(parsed.movers.status, "unavailable");
   assert.equal(parsed.movers.data, null);
+  assert.equal(parsed.split.status, "unavailable");
+  assert.equal(parsed.split.data, null);
   assert.equal(parsed.markets.data.rows.length, 365);
   assert.equal(parsed.markets.data.rows.filter((row) => row.chg1h !== null || row.chg24h !== null || row.chg7d !== null).length, 0);
   for (const name of ["byDex", "byCategory", "concentration", "atCap"]) assert.equal(parsed[name].status, "ok", name);
