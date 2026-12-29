@@ -151,16 +151,13 @@ export const HL_SECTIONS: NavSection[] = [
     ],
   },
   {
-    id: 'hip3', name: 'HIP-3', href: '/market/perpdex', v2Href: '/hip3', status: STATUS.hip3, IconComponent: Hip3Icon,
+    id: 'hip3', name: 'HIP-3', href: '/hip3', v2Href: '/hip3', status: STATUS.hip3, IconComponent: Hip3Icon,
     v2Tabs: [
       { label: 'Overview', href: '/hip3' },
       { label: 'DEXs', href: '/hip3/dexs' },
       { label: 'Auctions', href: '/hip3/auctions' },
     ],
-    tabs: [
-      { label: 'Perp DEXs', href: '/market/perpdex' },
-      { label: 'Auctions', href: '/market/perp/auction' },
-    ],
+    tabs: [],
   },
   {
     id: 'spot', name: 'Spot', href: '/market/spot', v2Href: '/spot', status: STATUS.spot, IconComponent: SpotIcon,

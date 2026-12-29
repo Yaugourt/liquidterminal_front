@@ -403,8 +403,7 @@ export function compactCount(
 
 /**
  * Funding-rate display — signed percentage with 4 decimals (`+0.0125%` / `-0.0030%`).
- * Single source of truth: replaces the identical local copies in
- * PerpDexTable, PerpDexMarketsTable and the perpdex/[dex] detail page.
+ * Single source of truth: no local copy.
  */
 export function formatFunding(funding: number | null | undefined): string {
   if (funding == null || !Number.isFinite(funding)) return '-';

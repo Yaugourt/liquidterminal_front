@@ -13,7 +13,7 @@ import { extractPerpDexAssetTicker } from '../utils';
 /**
  * `perpDexs` and `allPerpMetas` only change when a dex or an asset is deployed
  * or reconfigured — the live numbers come from the socket. Every consumer of
- * this hook (3 on /dashboard/market, 5 on /market/perpdex) used to download
+ * this hook (3 on /dashboard/market) used to download
  * both every minute (~105 KB, sent uncompressed by Hyperliquid); they now share
  * one download per META_TTL_MS, across pages too.
  */
@@ -222,25 +222,6 @@ export function usePerpDexMarketData() {
     globalStats,
     isLoading: dexsLoading || metasLoading,
     error: dexsError || metasError,
-    wsConnected,
-    lastUpdate
-  };
-}
-
-/**
- * Hook for a single DEX with market data
- */
-export function usePerpDexWithMarketData(dexName: string) {
-  const { dexs, isLoading, error, wsConnected, lastUpdate } = usePerpDexMarketData();
-
-  const dex = useMemo(() => {
-    return dexs.find(d => d.name.toLowerCase() === dexName.toLowerCase()) || null;
-  }, [dexs, dexName]);
-
-  return {
-    dex,
-    isLoading,
-    error,
     wsConnected,
     lastUpdate
   };

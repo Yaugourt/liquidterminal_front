@@ -25,7 +25,6 @@ import {
 import { useHip3AssetView } from "@/services/market/hip3";
 import { useHip3Snapshot } from "@/services/indexer/hip3";
 import { usePageTitle } from "@/store/use-page-title";
-import { currentHref } from "@/lib/moved-pages";
 
 // lightweight-charts needs the DOM — same treatment as the spot/perp pages.
 const TradingViewChart = dynamic(
@@ -70,7 +69,7 @@ export default function Hip3AssetPage() {
           description={`${coin} is not listed on Hyperliquid. It may have been delisted, or the venue id may be wrong.`}
           action={
             <Button asChild>
-              <Link href={currentHref(`/market/perpdex/${dexId}`)}>Back to venue</Link>
+              <Link href={`/hip3/dexs/${dexId}`}>Back to venue</Link>
             </Button>
           }
         />

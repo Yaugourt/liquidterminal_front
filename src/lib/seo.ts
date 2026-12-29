@@ -159,14 +159,6 @@ export const seoConfig = {
     image: "/og/wiki.png",
   },
 
-  perpdex: {
-    title: "Hyperliquid Perp DEXs - HIP-3 Builder Markets",
-    description: "All builder-deployed perp DEXs on Hyperliquid (HIP-3): venues, markets, open interest, volume, fees and deploy auctions.",
-    keywords: ["Hyperliquid perp DEX", "HIP-3", "builder DEX", "perpetuals", "deploy auction"],
-    path: "/market/perpdex",
-    image: "/og/market.png",
-  },
-
   hype: {
     title: "HYPE Token - Supply, Staking, Burn & Buybacks",
     description: "HYPE tokenomics live: circulating supply and scarcity, staking, Assistance Fund buybacks, burn and the protocol revenue flywheel.",
@@ -228,14 +220,6 @@ export const seoConfig = {
     path: "/market/spot/auction",
     image: "/og/market.png",
   },
-  perpAuction: {
-    title: "Hyperliquid Perp Deploy Auctions - HIP-3 Auction Tracker",
-    description: "Track Hyperliquid perp deploy auctions (HIP-3): live auction state, price in HYPE, countdown and every past builder DEX deployment.",
-    keywords: ["Hyperliquid auction", "perp deploy auction", "HIP-3", "perp auctions", "DEX auctions"],
-    path: "/market/perp/auction",
-    image: "/og/market.png",
-  },
-
   marketPortfolioMargin: {
     title: "Hyperliquid Portfolio Margin - Borrow, Lend & Borrower Health",
     description:
