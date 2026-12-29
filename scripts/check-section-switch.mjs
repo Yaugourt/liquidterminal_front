@@ -2,6 +2,7 @@
 // - each new address is a page of the app and is not itself an old address (no chain of redirects);
 // - `currentHref` and the redirects of next.config.js send an old address to the same place, or both leave it alone;
 // - the rows of a section work when it is the only one open;
+// - with the real status file, a section that is not `v2` still has its old pages;
 // - the two addresses that need a lookup (src/lib/moved-lookups.ts) pick the right page or none;
 // - our own links to an old page go through `currentHref`, so no click of ours lands on a redirect.
 // No test runner in the repo: run it with `node scripts/check-section-switch.mjs` (Node 22 strips types).
@@ -37,6 +38,15 @@ for (const row of rows) {
   const target = row.to.split("?")[0].replace(/:[A-Za-z]+/g, "[]");
   assert.ok(pages.includes(target), `${row.from}: ${row.to} is not a page`);
   assert.equal(currentHref(row.to.replace(/:[A-Za-z]+/g, `0x${"a".repeat(40)}`), open), row.to.replace(/:[A-Za-z]+/g, `0x${"a".repeat(40)}`), `${row.to} redirects again`);
+}
+
+// The old pages of a section stay until its status is `v2`: its redirects are off before that, so its old addresses, still
+// linked and indexed, would answer 404. A pull request that removes them too early fails here.
+const REGEXED = /:[A-Za-z]+(?:\((?:[^()]|\([^()]*\))+\))?/g;
+for (const row of rows) {
+  if (status[row.section] === "v2") continue;
+  const old = row.from.replace(REGEXED, "[]");
+  assert.ok(pages.includes(old), `${row.from}: its page is gone while "${row.section}" is "${status[row.section]}". Remove it only once the section is "v2" in src/lib/section-status.json`);
 }
 
 // The short address of each section answers: a page, or a redirect of next.config.js to its first tab.
