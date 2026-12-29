@@ -89,12 +89,12 @@ export const AuctionCard = memo(function AuctionCard({ marketType }: AuctionCard
                 <p className="text-xs text-text-tertiary font-medium mb-1">Current Price</p>
                 <div className="flex items-baseline gap-2">
                   <span className="text-lg font-bold text-text-primary tracking-tight tabular-nums">
-                    {formatNumber(auctionState.currentPrice, format, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    {auctionState.currentPrice === null ? "—" : formatNumber(auctionState.currentPrice, format, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     <HypeMark size="xs" className="text-xs font-medium text-text-secondary ml-1" />
                   </span>
                 </div>
                 <p className="text-label text-text-tertiary mt-0.5">
-                  ≈ {formatNumber(auctionState.currentPriceUSD, format, { minimumFractionDigits: 2, currency: '$', showCurrency: true })}
+                  ≈ {auctionState.currentPriceUSD === null ? "—" : formatNumber(auctionState.currentPriceUSD, format, { minimumFractionDigits: 2, currency: '$', showCurrency: true })}
                 </p>
               </div>
 
@@ -105,7 +105,7 @@ export const AuctionCard = memo(function AuctionCard({ marketType }: AuctionCard
                 <div className="flex items-center justify-end gap-2 text-text-primary">
                   <Clock className="w-4 h-4 text-gold" />
                   <span className="text-lg font-medium tracking-tight tabular-nums">
-                    {auctionState.isActive ? auctionState.timeRemaining : auctionState.nextAuctionStart}
+                    {auctionState.isActive ? auctionState.timeRemaining : auctionState.nextAuctionStart ?? "—"}
                   </span>
                 </div>
               </div>
@@ -135,9 +135,15 @@ export const AuctionCard = memo(function AuctionCard({ marketType }: AuctionCard
               <div className="flex items-center justify-between text-xs">
                 <span className="text-text-tertiary">Last Auction</span>
                 <div className="flex items-center gap-2">
-                  <span className="text-gold font-medium">{auctionState.lastAuctionName}</span>
-                  <span className="text-text-secondary">•</span>
-                  <span className="text-text-primary font-medium">{formatNumber(auctionState.lastAuctionPrice, format)} HYPE</span>
+                  {auctionState.lastAuctionPrice === null ? (
+                    <span className="text-text-primary font-medium">—</span>
+                  ) : (
+                    <>
+                      <span className="text-gold font-medium">{auctionState.lastAuctionName}</span>
+                      <span className="text-text-secondary">•</span>
+                      <span className="text-text-primary font-medium">{formatNumber(auctionState.lastAuctionPrice, format)} HYPE</span>
+                    </>
+                  )}
                 </div>
               </div>
             </div>

@@ -18,7 +18,7 @@ const asPercent = (value: number): number => (value <= 1 ? value * 100 : value);
 
 /** ValidatorsModule — résumé de /explorer/validator sur le Dashboard (table "Validators"). */
 export const ValidatorsModule = memo(function ValidatorsModule() {
-  const { validators, stats, isLoading, isRefreshing, refetch, dataUpdatedAt } = useValidators();
+  const { validators, stats, isLoading, isRefreshing, error, refetch, dataUpdatedAt } = useValidators();
   const { format } = useNumberFormat();
 
   const topValidators = useMemo(
@@ -29,7 +29,7 @@ export const ValidatorsModule = memo(function ValidatorsModule() {
   return (
     <OverviewModule
       title="Validators"
-      tag={`${formatStakeValue(stats.totalHypeStaked, format)} HYPE staked`}
+      tag={dataUpdatedAt ? `${formatStakeValue(stats.totalHypeStaked, format)} HYPE staked` : undefined}
       viewAllLabel="All validators"
       href={currentHref("/explorer/validator")}
       actions={
@@ -52,11 +52,13 @@ export const ValidatorsModule = memo(function ValidatorsModule() {
           { header: "Uptime", width: 64 },
         ]}
       >
-        {isLoading && topValidators.length === 0 && (
+        {topValidators.length === 0 && (
           <tr>
-            <td colSpan={5} className="px-4 py-2.5 text-[12px] text-text-tertiary">
-              …
+            <td colSpan={3} className="px-4 py-2.5 text-[12px] text-text-tertiary">
+              {isLoading ? "…" : error ? "Validators unavailable right now" : "No validator"}
             </td>
+            <td className="hidden sm:table-cell lg:hidden xl:table-cell" />
+            <td className="hidden sm:table-cell lg:hidden xl:table-cell" />
           </tr>
         )}
         {topValidators.map((v) => (

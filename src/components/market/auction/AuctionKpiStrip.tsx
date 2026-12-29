@@ -54,7 +54,7 @@ export function AuctionKpiStrip({ history }: AuctionKpiStripProps) {
           <span className="text-success">live</span> · ends in {auctionState.timeRemaining}
         </>
       ) : (
-        <>next start gas · in {auctionState.nextAuctionStart}</>
+        auctionState.nextAuctionStart ? <>next start gas · in {auctionState.nextAuctionStart}</> : "unavailable right now"
       ),
     },
     {

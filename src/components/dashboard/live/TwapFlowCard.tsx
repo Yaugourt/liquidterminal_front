@@ -100,17 +100,20 @@ export function TwapRow({ t, now }: { t: LiveTwap; now: number }) {
  */
 export const TwapFlowCard = memo(function TwapFlowCard({ board, isLoading }: { board: TwapBoard; isLoading: boolean }) {
   const { totals, started24h, byCoin, active, executed24hUsd, stalled } = board;
+  // Nothing read yet, or the read failed: no figure, a zero would say that no TWAP is running.
+  const read = board.updatedAt !== null;
+  const shown = (text: string) => (read ? text : isLoading ? "…" : "—");
   const cells: KpiCell[] = [
-    { key: "active", label: "Running now", value: isLoading && !active.length ? "…" : String(totals.count), sub: `${started24h.count} started in 24h${stalled > 0 ? ` · ${stalled} stalled` : ""}` },
+    { key: "active", label: "Running now", value: shown(String(totals.count)), sub: read ? `${started24h.count} started in 24h${stalled > 0 ? ` · ${stalled} stalled` : ""}` : undefined },
     { key: "done", label: "Executed, 24h", value: executed24hUsd > 0 ? compactUsd(executed24hUsd) : "—", sub: "ended + running so far" },
-    { key: "buy", label: "Left to buy", value: compactUsd(totals.buyLeftUsd), tone: "success", sub: "estimated" },
-    { key: "sell", label: "Left to sell", value: compactUsd(totals.sellLeftUsd), tone: "danger", sub: "estimated" },
+    { key: "buy", label: "Left to buy", value: shown(compactUsd(totals.buyLeftUsd)), tone: read ? "success" : undefined, sub: "estimated" },
+    { key: "sell", label: "Left to sell", value: shown(compactUsd(totals.sellLeftUsd)), tone: read ? "danger" : undefined, sub: "estimated" },
     {
       key: "net",
       label: "Net TWAP flow",
-      value: signedUsd(totals.netUsd),
-      tone: totals.netUsd >= 0 ? "success" : "danger",
-      sub: totals.netUsd >= 0 ? "more buying left" : "more selling left",
+      value: shown(signedUsd(totals.netUsd)),
+      tone: !read || totals.netUsd === 0 ? undefined : totals.netUsd > 0 ? "success" : "danger",
+      sub: !read || totals.netUsd === 0 ? undefined : totals.netUsd > 0 ? "more buying left" : "more selling left",
     },
   ];
   const maxCoin = Math.max(1, ...byCoin.slice(0, 7).map((c) => c.buyLeftUsd + c.sellLeftUsd));
@@ -135,7 +138,7 @@ export const TwapFlowCard = memo(function TwapFlowCard({ board, isLoading }: { b
         <div className="px-3.5 py-2.5 md:border-r border-border-subtle">
           <div className="text-[10px] uppercase tracking-[0.06em] text-text-tertiary font-semibold mb-1.5">Most TWAP flow · left to execute</div>
           {byCoin.length === 0 ? (
-            <div className="py-8 text-center text-[12px] text-text-tertiary">{isLoading ? "Loading TWAPs…" : "No TWAP running"}</div>
+            <div className="py-8 text-center text-[12px] text-text-tertiary">{read ? "No TWAP running" : isLoading ? "Loading TWAPs…" : "TWAPs unavailable right now"}</div>
           ) : (
             <div className="space-y-1.5">
               {byCoin.slice(0, 7).map((c) => (

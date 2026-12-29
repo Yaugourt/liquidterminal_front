@@ -76,7 +76,7 @@ export function TraderPnlCard() {
         </div>
       ) : error || coins.length === 0 ? (
         <div className="px-3.5 py-6 text-center text-xs text-text-tertiary">
-          No trader PnL data available.
+          {error ? "Trader PnL unavailable right now" : "No trader PnL data available."}
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 sm:divide-x divide-border-subtle">

@@ -39,7 +39,7 @@ export const TokenDeploys = memo(function TokenDeploys() {
         </div>
       ) : rows.length === 0 ? (
         <div className="px-3.5 py-6 text-center text-[11px] text-text-tertiary">
-          No recent deploys
+          {error ? "Deploys unavailable right now" : "No recent deploys"}
         </div>
       ) : (
         <ModuleTable

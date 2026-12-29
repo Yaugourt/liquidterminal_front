@@ -3,7 +3,7 @@
 import { memo, useId, useMemo } from "react";
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Card } from "@/components/ui/card";
-import { CardHead, ChartError, KpiRibbon, ChartLoading, chartPalette , rechartsXAxisPadding , rechartsGridDefaults } from "@/components/common";
+import { CardHead, ChartError, KpiRibbon, ChartLoading, chartPalette , rechartsXAxisPadding , rechartsGridDefaults, rechartsUsdTick } from "@/components/common";
 import { compactUsd } from "@/lib/formatters/numberFormatting";
 import { toHourlyFeeFlow } from "@/services/market/fees/derive";
 import { useFeesHistory } from "@/services/market/fees/hooks/useFeesHistory";
@@ -22,8 +22,6 @@ import { SeriesLegend } from "./SeriesLegend";
  * reports it. There is no third book in the number: HIP-1, HIP-3 and priority
  * fees are settled elsewhere and show up in the revenue breakdown instead.
  */
-
-const formatUsdAxis = (value: number): string => compactUsd(value, { decimals: 0, fallback: "$0" });
 
 // Everything here is stamped UTC, including the labels: an hourly chart read in
 // a local zone would put the session cycle in the wrong place.
@@ -186,7 +184,7 @@ export const FeeRunRateCard = memo(function FeeRunRateCard() {
                 padding={rechartsXAxisPadding}
               />
               <YAxis
-                tickFormatter={(v) => formatUsdAxis(Number(v))}
+                tickFormatter={(v) => rechartsUsdTick(Number(v))}
                 tick={{ fill: "rgba(255,255,255,0.45)", fontSize: 10 }}
                 axisLine={false}
                 tickLine={false}

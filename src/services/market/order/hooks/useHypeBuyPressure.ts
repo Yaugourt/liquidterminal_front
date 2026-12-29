@@ -8,6 +8,8 @@ export interface HypeBuyPressureResult {
   buyPressure: number;
   totalBuyValue: number;
   totalSellValue: number;
+  /** False until a TWAP list has been read: the values above are then zeros that mean nothing. */
+  isRead: boolean;
   isLoading: boolean;
   error: Error | null;
 }
@@ -37,7 +39,7 @@ const calculateRealTimeProgression = (order: EnrichedTwapOrder, now: number): Re
  * Buy pressure = Total HYPE buy orders value - Total HYPE sell orders value
  */
 export function useHypeBuyPressure(): HypeBuyPressureResult {
-  const { orders, isLoading, error } = useTwapOrders({
+  const { orders, metadata, isLoading, error } = useTwapOrders({
     limit: 10000, // Increased limit to ensure we get ALL active orders
     status: "active" // Only active orders
   });
@@ -108,6 +110,7 @@ export function useHypeBuyPressure(): HypeBuyPressureResult {
 
   return {
     ...aggregated,
+    isRead: metadata !== undefined,
     isLoading,
     error
   };

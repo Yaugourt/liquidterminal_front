@@ -35,7 +35,7 @@ function short(addr: string): string {
  * the transaction, the coin its market, the address the liquidated wallet.
  */
 export const LiveLiquidationsCard = memo(function LiveLiquidationsCard() {
-  const { rows, connected } = useLiveLiquidations(12);
+  const { rows, connected, seedState } = useLiveLiquidations(12);
   const [now, setNow] = useState(() => Date.now());
 
   // Ages tick on their own; the list itself only changes on a push.
@@ -54,7 +54,9 @@ export const LiveLiquidationsCard = memo(function LiveLiquidationsCard() {
       />
       <div className="h-[364px] overflow-y-auto scrollbar-brand">
         {rows.length === 0 ? (
-          <div className="h-full grid place-items-center text-[12px] text-text-tertiary">Loading liquidations…</div>
+          <div className="h-full grid place-items-center text-[12px] text-text-tertiary">
+            {seedState === "loading" ? "Loading liquidations…" : connected ? "Waiting for the next liquidation…" : seedState === "failed" ? "Liquidations unavailable right now" : "No recent liquidation"}
+          </div>
         ) : (
           <ModuleTable columns={COLUMNS} density="compact">
             {rows.map((l) => (

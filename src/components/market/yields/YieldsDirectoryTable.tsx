@@ -268,7 +268,7 @@ export function YieldsDirectoryTable({ directory }: YieldsDirectoryTableProps) {
         activeTab={query.category ?? "all"}
         onTabChange={(v) => updateQuery({ category: v as YieldCategory | "all" })}
       />
-      <TableStat className="ml-auto" label="Opportunities" value={fmt(total)} />
+      <TableStat className="ml-auto" label="Opportunities" value={error && !total ? "—" : fmt(total)} />
       <div className="flex w-full flex-wrap items-center gap-2">
         <Select value={query.protocol ?? "all"} onValueChange={selectProtocol}>
           <SelectTrigger className="h-8 w-[160px] text-xs">

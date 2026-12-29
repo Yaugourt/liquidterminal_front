@@ -99,11 +99,11 @@ export const NetworkPulse = memo(function NetworkPulse() {
   const traders24h = useActiveTraders24h();
   const fills = fills24h.data;
   const traders = traders24h.data;
-  const { vaults, totalTvl: vaultsTvl } = useVaults({
+  const { vaults, totalTvl: vaultsTvl, dataUpdatedAt: vaultsReadAt } = useVaults({
     limit: 1000,
     sortBy: "tvl",
   });
-  const { stats: validatorStats } = useValidators();
+  const { stats: validatorStats, dataUpdatedAt: validatorsReadAt } = useValidators();
   const builders = useBuildersGlobalStats("24h");
   const builderStats = builders.stats;
   const { bridgeData, isLoading: bridgeLoading, error: bridgeError, isStale: bridgeStale } = useHLBridge();
@@ -153,13 +153,14 @@ export const NetworkPulse = memo(function NetworkPulse() {
     },
     {
       label: "HYPE staked",
-      value: compactHype(validatorStats?.totalHypeStaked),
+      // The hooks answer zeros until a first read: a dash is the honest figure then.
+      value: compactHype(validatorsReadAt ? validatorStats?.totalHypeStaked : null),
       sub: validatorStats?.active ? `${validatorStats.active} validators` : "—",
       tone: "gold",
     },
     {
       label: "Vaults TVL",
-      value: compactUsd(vaultsTvl),
+      value: compactUsd(vaultsReadAt ? vaultsTvl : null),
       sub: activeVaults > 0 ? `${activeVaults} active vaults` : "—",
     },
     {

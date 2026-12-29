@@ -79,7 +79,7 @@ export function ActiveUsersPreview() {
   return (
     <TypedDataTable<ActiveUser>
       title="Active Users"
-      tag={`${compactCount(metadata?.totalCount || users.length)} users`}
+      tag={users.length ? `${compactCount(metadata?.totalCount || users.length)} users` : undefined}
       headerAction={
         <Select value={hours.toString()} onValueChange={(val) => setHours(Number(val))}>
           <SelectTrigger className="h-7 w-[110px] text-xs">

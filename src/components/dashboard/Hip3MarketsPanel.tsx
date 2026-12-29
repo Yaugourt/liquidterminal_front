@@ -96,7 +96,7 @@ function fmtAssetPrice(p: number): string {
 }
 
 export const Hip3MarketsPanel = memo(function Hip3MarketsPanel() {
-  const { dexs, isLoading, wsConnected } = usePerpDexMarketData();
+  const { dexs, isLoading, error, wsConnected } = usePerpDexMarketData();
 
   const topMarkets = useMemo(
     () => aggregateMarkets(dexs).slice(0, TOP_MARKETS),
@@ -136,7 +136,7 @@ export const Hip3MarketsPanel = memo(function Hip3MarketsPanel() {
         ) : topMarkets.length === 0 ? (
           <tr>
             <td colSpan={4} className="px-4 py-6 text-center text-[11px] text-text-tertiary">
-              No HIP-3 markets
+              {error ? "HIP-3 markets unavailable right now" : "No HIP-3 markets"}
             </td>
           </tr>
         ) : (

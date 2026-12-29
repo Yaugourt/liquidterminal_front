@@ -27,7 +27,7 @@ export default function PublicGoodsPage() {
   const { user, login } = useAuthContext();
 
   // Fetch projects from API
-  const { publicGoods, isLoading, isRefreshing, refetch, dataUpdatedAt } = usePublicGoods({
+  const { publicGoods, error, isLoading, isRefreshing, refetch, dataUpdatedAt } = usePublicGoods({
     status: activeTab as 'all' | 'pending' | 'approved' | 'rejected',
     limit: 50
   });
@@ -127,8 +127,10 @@ export default function PublicGoodsPage() {
           />
         )}
         emptyState={{
-          title: "No projects found",
-          description: searchQuery.trim()
+          title: error ? "Projects unavailable right now" : "No projects found",
+          description: error
+            ? "The list could not be read. It will be tried again."
+            : searchQuery.trim()
             ? "Try adjusting your search criteria"
             : activeTab === 'all'
               ? "No projects have been submitted yet"

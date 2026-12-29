@@ -1,3 +1,5 @@
+import { compactUsd } from "@/lib/formatters/numberFormatting";
+
 // ── Color palette ──────────────────────────────────────────────────────
 // SSOT for chart colors. This is the ONLY file in src/components allowed
 // to contain hex literals (enforced by ESLint override).
@@ -124,6 +126,15 @@ export const rechartsXAxisPadding = { left: 20, right: 20 } as const;
  *  - wide     → dual-axis or full magnitudes
  */
 export const rechartsYAxisWidth = { compact: 40, standard: 52, wide: 60 } as const;
+
+/**
+ * Dollar label of a Recharts Y axis: `$1.35M`, `$1.8M`, `$450K`, `$0`.
+ * Recharts puts its ticks on multiples of 5% of a power of ten, so two
+ * decimals name them exactly; the trailing zeros are dropped. Whole units
+ * wrote `$1M` and `$2M` on the gridlines of 1.35M and 1.8M.
+ */
+export const rechartsUsdTick = (value: number): string =>
+  compactUsd(value, { decimals: 2, fallback: "$0" }).replace(/\.00(?=[KMB]?$)|(\.\d)0(?=[KMB]?$)/, "$1");
 
 export const rechartsTooltipContainer =
   "bg-surface border border-border-default rounded-lg px-3 py-2 shadow-md" as const;

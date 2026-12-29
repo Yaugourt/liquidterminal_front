@@ -34,7 +34,7 @@ export const PopularArticlesModule = memo(function PopularArticlesModule({
   /** Scroll the list inside the height of its grid row (see RowFillList). */
   fillRow?: boolean;
 }) {
-  const { resources, isLoading, isRefreshing, refetch, dataUpdatedAt } =
+  const { resources, isLoading, isRefreshing, error, refetch, dataUpdatedAt } =
     usePopularWikiResources(limit);
 
   const rows = resources.map((resource, index) => (
@@ -91,7 +91,7 @@ export const PopularArticlesModule = memo(function PopularArticlesModule({
         </div>
       ) : resources.length === 0 ? (
         <p className="px-3.5 py-4 text-[11.5px] text-text-tertiary">
-          No saved resource yet.
+          {error ? "Saved articles unavailable right now." : "No saved resource yet."}
         </p>
       ) : fillRow ? (
         <RowFillList mobileHeight="h-[360px]">{rows}</RowFillList>
