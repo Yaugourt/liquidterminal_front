@@ -6,11 +6,13 @@ import { ReportChapter, ReportSheet } from "@/components/socle/ReportSheet";
 import { formatCount, formatUsdExact, truncateAddress } from "@/lib/formatters/numberFormatting";
 import { formatUtcDay } from "@/lib/formatters/dateFormatting";
 import type { PmAccountRow, PmOverview, PmReserveRow, PmStress } from "@/services/portfolio-margin";
+import { useFundingLoan } from "@/services/portfolio-margin/funding-loan";
 import { NoData } from "../../../perpetuals/shared/checkup/NoData";
 import { useIsPhone } from "../../../perpetuals/shared/checkup/PhoneFold";
 import { createSourceList, readNote, ReportFigure, ReportTable } from "../../../perpetuals/shared/report-parts";
 import { BlockLine } from "../../../hip3/shared/BlockLine";
 import { debtRoom, fallText, nearLimit, oldestReadAt, pastCountText, pastNear, pastText, pctText, ratioText, REASON, reservesByRole, stepText, usdText } from "../model";
+import { FundingLoanChapter, fundingLoanSource } from "./FundingLoanChapter";
 
 const lentOnly = (row: PmReserveRow, value: number | null) => (row.role === "collateral" ? <NoData reason={REASON.collateralNotBorrowed} /> : value === null ? <NoData reason={REASON.noPrice} /> : pctText(value));
 
@@ -43,11 +45,12 @@ const stressColumns = (stress: PmStress): DataTableColumn<number>[] => [
 ];
 
 /**
- * The Report of the Portfolio margin page: the same figures on paper, in four chapters (what is borrowed against what is
- * lent, the reserves, the accounts found, a fall of HYPE) and the method. A chapter whose block is not read is one line, never a blank.
+ * The Report of the Portfolio margin page: the same figures on paper, in chapters (what is borrowed against what is lent,
+ * the reserves, the accounts found, a fall of HYPE, the funding of a HYPE short against the USDC loan) and the method. A chapter whose block is not read is one line, never a blank.
  */
 export function PmReport({ data, onRetry }: { data: PmOverview; onRetry: () => void }) {
   const phone = useIsPhone();
+  const loan = useFundingLoan().data;
   const g = data.glance.data;
   const reserves = data.reserves.data;
   const accounts = data.accounts.data;
@@ -57,6 +60,8 @@ export function PmReport({ data, onRetry }: { data: PmOverview; onRetry: () => v
   const reservesSource = sources.cite("reserves", `Hyperliquid, the portfolio margin reserves${readNote(data.reserves.readAt)}.`);
   const capsSource = reserves ? sources.cite("caps", `Hyperliquid's documentation, the page "Portfolio margin", read ${formatUtcDay(reserves.capsSource.readAt)}.`) : null;
   const accountsSource = accounts ? sources.cite("accounts", `Hyperliquid, each account the scan found${readNote(data.accounts.readAt)}.`) : null;
+  const loanText = fundingLoanSource(loan);
+  const loanSource = loanText ? sources.cite("funding-loan", loanText) : null;
   const lent = reserves ? reservesByRole(reserves.rows).lent : [];
   const usdc = lent[0];
 
@@ -79,6 +84,7 @@ export function PmReport({ data, onRetry }: { data: PmOverview; onRetry: () => v
           ...(reserves ? [{ id: "report-reserves", text: "Every reserve, its rates and its caps" }] : []),
           ...(accounts ? [{ id: "report-accounts", text: "The accounts found" }] : []),
           ...(stress ? [{ id: "report-stress", text: stressTitle(stress) }] : []),
+          ...(loanSource ? [{ id: "report-funding-loan", text: "HYPE funding against the USDC loan" }] : []),
         ]}
         sources={sources.list()}
       >
@@ -148,6 +154,7 @@ export function PmReport({ data, onRetry }: { data: PmOverview; onRetry: () => v
             {largest.length > 0 && <p>{`The total rises in steps, one account at a time. The largest ${largest.length === 1 ? "step is" : "steps are"} ${largest.map(stepText).join(" and ")}. Within 2 points of an account with 5% of this debt or more, the table gives a range: the estimate cannot say on which side of the line that account stands.`}</p>}
           </ReportChapter>
         )}
+        {loan && loanSource && <FundingLoanChapter loan={loan} source={loanSource} n={stress ? 5 : 4} table={stress ? 4 : 3} />}
         <section aria-label="Method" className="mt-10 grid grid-cols-[56px_minmax(0,1fr)] gap-x-10 border-t-2 border-text-primary pt-5 max-[900px]:grid-cols-1">
           <h3 className="col-start-2 mb-1 text-[15px] font-semibold leading-6 max-[900px]:col-start-1">Method</h3>
           <div className="col-start-2 max-w-[72ch] space-y-3 text-[14px] leading-[22px] text-text-secondary max-[900px]:col-start-1">

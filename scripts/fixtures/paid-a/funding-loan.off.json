@@ -1,0 +1,16 @@
+{
+ "comment": "What the service answers with PM_FUNDING_VS_LOAN_ENABLED off, which is the default.",
+ "data": {
+  "coin": "HYPE",
+  "token": "USDC",
+  "block": {
+   "status": "unavailable",
+   "readAt": null,
+   "source": [],
+   "reasons": [
+    "PM_FUNDING_LOAN_OFF"
+   ],
+   "data": null
+  }
+ }
+}

@@ -21,6 +21,7 @@ import { useTopOnViewSwitch } from "../../perpetuals/shared/useTopOnViewSwitch";
 import { PM_FAQ } from "./faq";
 import { oldestReadAt, pastNear, pastText, pctText, reservesByRole, usdText } from "./model";
 import { AccountsPanel } from "./panels/AccountsPanel";
+import { FundingLoanPanel } from "./panels/FundingLoanPanel";
 import { GlancePanel } from "./panels/GlancePanel";
 import { AmountsPanel, RatesPanel, SupplyAndPricePanel } from "./panels/HistoryPanels";
 import { ReservesPanel } from "./panels/ReservesPanel";
@@ -118,6 +119,7 @@ function PmBody() {
                   {folded("Reserves", summary.reserves, reservesNode, reservesLine)}
                   {folded("Rates and utilization", summary.rates, ratesNode, false)}
                   {folded("Amounts and caps", summary.amounts, amountsNode, false)}
+                  {folded("HYPE funding against the USDC loan", "Day by day, per year", <FundingLoanPanel />, false)}
                   {folded(`${falling?.name ?? "HYPE"} supplied and its price`, summary.supplyPrice, supplyPriceNode, false)}
                   {folded(`If ${data?.stress.data?.token ?? "HYPE"} falls`, summary.stress, stressNode, stressLine)}
                   {folded("Accounts found", summary.accounts, accountsNode, accountsLine)}
@@ -136,6 +138,7 @@ function PmBody() {
                       {alone(amountsNode, false)}
                     </>
                   )}
+                  {alone(<FundingLoanPanel />, false)}
                   {supplyPriceNode && stressNode && !stressLine && paired ? (
                     <PanelRow variant="halves">
                       {supplyPriceNode}

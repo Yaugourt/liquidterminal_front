@@ -1,6 +1,7 @@
 "use client";
 
 import type { VaultsHlp } from "@/services/vaults";
+import type { HlpDaily } from "@/services/vaults/hlp-daily";
 import { Return, Signed } from "../shared/bits";
 import { depositorColumns, listText, positionColumns, withdrawerColumns } from "../shared/columns";
 import { FoldTable } from "../shared/FoldTable";
@@ -12,9 +13,10 @@ import { reasonText } from "../shared/labels";
 import { ledgerRows, LEDGER_COLUMNS } from "../shared/ledger-rows";
 import { ChapterTable, PAIR_COLUMNS, VaultsReport, vaultsSources, type VaultsChapter } from "../shared/report";
 import { partColumns } from "./columns";
+import { dailyChapters } from "./daily-report";
 import { accountNames } from "./labels";
 
-export function HlpReport({ data, onRetry }: { data: VaultsHlp; onRetry: () => void }) {
+export function HlpReport({ data, daily, onRetry }: { data: VaultsHlp; daily: HlpDaily | null; onRetry: () => void }) {
   const sources = vaultsSources();
   const chapters: VaultsChapter[] = [];
   const { glance, history, composition, positions, flows, depositors } = data;
@@ -56,6 +58,7 @@ export function HlpReport({ data, onRetry }: { data: VaultsHlp; onRetry: () => v
       figure: <ChapterTable n={++table} caption="HLP over four windows" note={`Return time weighted over the points of Hyperliquid, not annualised. ${sources.cite("history", "series of HLP", history)}`} columns={WINDOW_COLUMNS} rows={historyRows(history.data)} rowId={(row) => row.window} />,
     });
   }
+  chapters.push(...dailyChapters(daily, sources, () => ++table));
   if (composition.data) {
     const d = composition.data;
     const own = d.rows.find((row) => row.kind === "own");
