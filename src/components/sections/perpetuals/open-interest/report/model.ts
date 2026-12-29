@@ -1,5 +1,5 @@
 import { formatCount, formatPct, formatRatio, formatShare, formatUsdAxis, formatUsdFigure } from "@/lib/formatters/numberFormatting";
-import type { OiHistoryHours, OiScope, PerpsOi, PerpsOiHistory } from "@/services/perps";
+import type { OiHistoryHours, OiScope, OiSplitWindow, PerpsOi, PerpsOiHistory } from "@/services/perps";
 import { marketText } from "../../shared/labels";
 import type { ChapterText as SharedChapterText } from "../../shared/report-parts";
 import {
@@ -27,7 +27,7 @@ import {
   type RibbonFigures,
 } from "../model";
 
-export type OiChapterId = "total" | "concentration" | "largest" | "history" | "movers" | "where" | "caps";
+export type OiChapterId = "total" | "concentration" | "largest" | "history" | "split" | "movers" | "where" | "caps";
 export type ChapterText = SharedChapterText<OiChapterId>;
 
 /** Markets listed in the Report's table of the largest markets. */
@@ -53,6 +53,8 @@ export interface OiReportFacts {
   caps: CapFigures | null;
   pressure: PressureFacts[] | null;
   movers: MoverFigures | null;
+  /** The 24 hour split; null without it or with no market to compare. */
+  split: OiSplitWindow | null;
   history: ReportHistory | null;
 }
 
@@ -68,6 +70,7 @@ export function reportFacts(answer: PerpsOi, history: PerpsOiHistory | null): Oi
   const series = history?.series.data ?? null;
   const scope = history?.scope ?? "all";
   const figures = series ? historyFigures(series, "oi") : null;
+  const day = answer.split?.data?.["24h"] ?? null;
   return {
     ribbon: answer.ribbon.data ? ribbonFigures(answer.ribbon.data) : null,
     concentration: answer.concentration.data ? concentrationFigures(answer.concentration.data) : null,
@@ -76,6 +79,7 @@ export function reportFacts(answer: PerpsOi, history: PerpsOiHistory | null): Oi
     caps: answer.atCap.data ? capFigures(answer.atCap.data) : null,
     pressure: answer.atCap.data ? pressureRows(answer.atCap.data.pressure) : null,
     movers: answer.movers.data ? moverFigures(answer.movers.data) : null,
+    split: day && day.compared > 0 ? day : null,
     // A series with no figure in the window says nothing: its chapter is not written.
     history: history && series && figures && figures.last !== null ? { scope, hours: history.hours, figures, coverage: marketCoverage(series.markets, series.oiUsd, ribbonCount(answer.ribbon.data, scope)), readAt: history.series.readAt } : null,
   };
@@ -85,6 +89,7 @@ const usd = (value: number | null) => formatUsdFigure(value);
 const count = (value: number | null) => formatCount(value);
 const share = (value: number | null, decimals = 0) => formatShare(value, 1, { decimals });
 const signed = (value: number | null) => formatPct(value, { signed: true, decimals: 1 });
+const signedUsd = (value: number) => formatUsdFigure(value, { signed: true });
 
 /** How many markets a history series sums, for a sentence: `40 of 365 markets`, or `all 365 markets` when it sums every one. */
 export function historyMarketsWords(history: ReportHistory): string {
@@ -97,7 +102,7 @@ export function historyMarketsWords(history: ReportHistory): string {
 /** The chapters of the Report, in the order of the screen: how much, where, what moves, what risk. A chapter whose block was not read is not written. */
 export function buildOiReport(answer: PerpsOi, facts: OiReportFacts): OiReportModel {
   const chapters: ChapterText[] = [];
-  const { ribbon, concentration, dex, category, caps, movers, history } = facts;
+  const { ribbon, concentration, dex, category, caps, movers, split, history } = facts;
 
   if (ribbon && ribbon.all.oiUsd !== null) {
     const { all, native, hip3 } = ribbon;
@@ -148,13 +153,23 @@ export function buildOiReport(answer: PerpsOi, facts: OiReportFacts): OiReportMo
     });
   }
 
+  if (split) {
+    chapters.push({
+      id: "split",
+      subject: "Positions or price",
+      part: history ? undefined : "What moves",
+      title: `Over 24 hours the open interest of ${count(split.compared)} markets moved ${signedUsd(split.positionsUsd + split.priceUsd)}: ${signedUsd(split.positionsUsd)} from positions and ${signedUsd(split.priceUsd)} from price.`,
+      text: `Positions is the change in open units at the mark price now; price is the units open 24 hours ago times the change of the mark price. The two add up to the change in dollars. ${split.leftOut > 0 ? `${count(split.leftOut)} markets without units and a price at both ends are left out.` : ""}`.trim(),
+    });
+  }
+
   if (movers && (movers.up.length > 0 || movers.down.length > 0)) {
     const up = movers.up[0];
     const down = movers.down[0];
     chapters.push({
       id: "movers",
       subject: "Moves",
-      part: history ? undefined : "What moves",
+      part: history || split ? undefined : "What moves",
       title: `Over 24 hours open interest rose most on ${up ? `${marketText(up.id)}, ${signed(up.change)}` : "no market"} and fell most on ${down ? `${marketText(down.id)}, ${signed(down.change)}` : "no market"}.`,
       text: `${count(movers.eligible)} markets with at least ${formatUsdAxis(movers.floorUsd)} of open interest at both ends were compared. Only markets the hourly table has a row for can be in the list.`,
     });

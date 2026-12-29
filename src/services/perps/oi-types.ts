@@ -275,6 +275,35 @@ export type OiMarketRow = z.infer<typeof oiMarketRowSchema>;
 export const oiMarketsSchema = z.object({ rows: z.array(oiMarketRowSchema) });
 export type OiMarkets = z.infer<typeof oiMarketsSchema>;
 
+/** One market's change of open interest in dollars over a window: `positionsUsd + priceUsd = deltaUsd`. */
+const splitRowSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  dex: z.nullable(z.string()),
+  /** `(U1 - U0) x P1`: units opened or closed since the sample, at the price now. */
+  positionsUsd: z.number(),
+  /** `U0 x (P1 - P0)`: the units of the sample, repriced. */
+  priceUsd: z.number(),
+  deltaUsd: z.number(),
+});
+export type OiSplitRow = z.infer<typeof splitRowSchema>;
+
+const splitWindowSchema = z.object({
+  /** Markets with units and a price at both ends, and the markets of the list left out for the lack of one. */
+  compared: count,
+  leftOut: count,
+  /** Sums over every compared market, not only the rows. */
+  positionsUsd: z.number(),
+  priceUsd: z.number(),
+  /** The largest changes first, by absolute dollar change. */
+  rows: z.array(splitRowSchema),
+});
+export type OiSplitWindow = z.infer<typeof splitWindowSchema>;
+
+/** I9: open interest moved by positions or by price. A window the hourly table has no sample for is null. */
+export const oiSplitSchema = z.object({ "1h": z.nullable(splitWindowSchema), "24h": z.nullable(splitWindowSchema), "7d": z.nullable(splitWindowSchema) });
+export type OiSplit = z.infer<typeof oiSplitSchema>;
+
 /** The schema of each block of the answer, by name. */
 export const OI_BLOCK_SCHEMAS = {
   ribbon: blockSchema(oiRibbonSchema),
@@ -285,6 +314,7 @@ export const OI_BLOCK_SCHEMAS = {
   atCap: blockSchema(oiAtCapSchema),
   limits: blockSchema(oiLimitsSchema),
   markets: blockSchema(oiMarketsSchema),
+  split: blockSchema(oiSplitSchema),
 } as const;
 
 /** The envelope of the answer, outside its blocks. */
@@ -313,6 +343,8 @@ export interface PerpsOi {
   atCap: Block<OiAtCap>;
   limits: Block<OiLimits>;
   markets: Block<OiMarkets>;
+  /** Absent from a backend that does not send it yet. */
+  split?: Block<OiSplit>;
 }
 
 /** The hours of each window of a history, as the switch names them. */
