@@ -1,5 +1,5 @@
-// The two charts of the HIP-3 Overview (turnover by day, the DEXs after the largest), recomputed from the recorded
-// history another way.
+// The charts of the HIP-3 Overview (turnover by day, the DEXs after the largest, open interest by category), recomputed
+// from the recorded answers another way.
 import assert from "node:assert/strict";
 import { load, answer } from "./load.mjs";
 
@@ -79,3 +79,43 @@ assert.equal(afterLargest(made(["2026-01-01"], [dex("a", [10])]), palette), null
 assert.equal(afterLargest(made(["2026-01-01"], [dex("a", [4]), dex("b", [3]), dex("c", [3])]), palette), null, "no DEX holds half");
 const half = afterLargest(made(["2026-01-01"], [dex("a", [5]), dex("b", [5])]), palette);
 assert.deepEqual([half.leader.share, half.totalUsd, half.points], [0.5, 5, 1], "exactly half is dominant enough");
+
+/* ------------------------------------------------------------------ */
+/* Open interest by category                                           */
+/* ------------------------------------------------------------------ */
+
+// No recorded /hip3/share carries the open interest by category yet: hip3-share-open-interest-SYNTHETIC.json is the full
+// synthetic fixture with invented category weights over the open interest of its own share block.
+const { oiMix } = await load("src/components/sections/hip3/overview/charts-model.ts");
+const { parseHip3Share } = await load("src/services/hip3/parse.ts");
+
+const withOi = answer("hip3/hip3-share-open-interest-SYNTHETIC.json");
+const parsed = parseHip3Share(withOi);
+assert.equal(parsed.mix.status, withOi.mix.status, "the block with the new fields is read");
+const mix = oiMix(parsed.mix.data);
+const share = withOi.share.data;
+let gapDays = 0;
+mix.days.forEach((day, i) => {
+  // The share block of the same answer is the other way to the same figures: all perps, and the HIP-3 part of them.
+  const at = share.days.indexOf(day);
+  const total = share.openInterest.totalUsd[at];
+  if (total === null) {
+    gapDays += 1;
+    assert.equal(mix.gap[i], share.openInterest.gap[at], `${day}: a gap keeps its reason`);
+    for (const category of mix.categories) assert.equal(category.share[i], null, `${day} ${category.key}`);
+    return;
+  }
+  const outside = mix.categories.filter((category) => category.key !== "crypto").reduce((sum, category) => sum + category.share[i], 0);
+  close(outside, share.openInterest.hip3Usd[at] / total, `${day}: outside crypto is HIP-3 in this fixture`);
+  close(mix.categories.reduce((sum, category) => sum + category.share[i], 0), 1, `${day}: the shares make a whole`);
+});
+assert.equal(gapDays, 2);
+assert.equal(mix.categories.at(-1).key, "crypto", "crypto on top, as on the volume panel");
+assert.equal(mix.categories.at(-2).key, "other");
+assert.equal(mix.days[mix.last], mix.days.at(-1));
+assert.equal(mix.last - mix.before, 28);
+
+// An older back sends neither field: no panel. A day with no figure at all is no point.
+assert.equal(oiMix(parseHip3Share(answer("hip3/hip3-share-full-SYNTHETIC.json")).mix.data), null);
+const empty = oiMix({ days: ["2026-01-01"], categories: [{ key: "crypto", volumeUsd: [null], oiUsd: [null] }], totalUsd: [null], gap: ["not_sampled"], openInterest: { totalUsd: [null], gap: ["not_sampled"] }, categoriesReadAt: 0 });
+assert.deepEqual([empty.last, empty.before, empty.categories[0].share], [null, null, [null]]);

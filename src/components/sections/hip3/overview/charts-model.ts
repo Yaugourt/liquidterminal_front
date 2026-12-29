@@ -1,7 +1,8 @@
-import type { Hip3HistoryData } from "@/services/hip3";
+import type { Hip3HistoryData, Hip3ShareGap, Hip3ShareMixData } from "@/services/hip3";
 import type { DexStack } from "../shared/DexStackedBars";
 import type { DexPalette } from "../shared/palette";
 import { medianOf, turnoverOf } from "../shared/turnover";
+import { compareIndex, lastIndex, shareOf } from "./shareMath";
 
 /**
  * The pure model of the two charts the Overview draws beside its history: the turnover of HIP-3 as a whole, and the days
@@ -121,4 +122,39 @@ export function afterLargest(data: Hip3HistoryData, palette: DexPalette): AfterL
     last: present.at(-1) ?? null,
     missingDays: data.coverage.missingDays,
   };
+}
+
+/* ------------------------------------------------------------------ */
+/* Open interest by category                                           */
+/* ------------------------------------------------------------------ */
+
+export interface OiCategory {
+  key: string;
+  oiUsd: ReadonlyArray<number | null>;
+  /** The share of each day, null on a day that cannot be compared. */
+  share: Array<number | null>;
+}
+
+export interface OiMix {
+  days: readonly string[];
+  /** Bottom of the stack first, in the order of the volume by category: outside crypto, then `other`, crypto on top. */
+  categories: OiCategory[];
+  totalUsd: ReadonlyArray<number | null>;
+  gap: ReadonlyArray<Hip3ShareGap | null>;
+  /** The last day that can be compared and the day it is compared with (indexes in `days`). */
+  last: number | null;
+  before: number | null;
+}
+
+/** The open interest of each day by category. Null when the back does not send it. */
+export function oiMix(data: Hip3ShareMixData): OiMix | null {
+  const { openInterest } = data;
+  if (!openInterest) return null;
+  const rank = (key: string) => (key === "crypto" ? 2 : key === "other" ? 1 : 0);
+  const categories = [...data.categories]
+    .sort((a, b) => rank(a.key) - rank(b.key))
+    .flatMap((category) => (category.oiUsd ? [{ key: category.key, oiUsd: category.oiUsd, share: category.oiUsd.map((value, i) => shareOf(value, openInterest.totalUsd[i])) }] : []));
+  if (categories.length === 0) return null;
+  const last = lastIndex(openInterest.totalUsd);
+  return { days: data.days, categories, totalUsd: openInterest.totalUsd, gap: openInterest.gap, last, before: last === null ? null : compareIndex(openInterest.totalUsd, last) };
 }
