@@ -53,6 +53,7 @@ How to use it: every pull request whose change is visible to a user adds one lin
 - Builder codes, Trends: "What does each app charge me?" gives the fee rate of the 12 largest builders, one dot a day over 30 days with the median, in basis points of the volume traded through them.
 - Builder codes, page of one builder: "Is this app growing, or was it one good week?" draws its fees and users day by day over five weeks, with its best seven days in a row standing out and the same comparison for all the builders followed. Days whose file is still to come are hatched, and an address that is not followed says so.
 - Builder codes, on a phone: the message of a panel that could not load no longer runs over its title.
+- Builder codes, Trends: "Recent windows" keeps its height while it loads or when it has no figure, so its message no longer runs over the title.
 - Builder codes: volume was labelled "buyer side" on every page of the section. It counts every fill that carries a builder code, buys and sells; the labels, the FAQ and the Reports now say so. No figure changed.
 - Builder codes, Report view on the Builders tab (the ranking, how much the largest builders hold, where names come from) and on the page of one builder (its activity, markets and largest users). The Report button opened an empty page there.
 - Builder codes, Reports of the four pages: the tables fit a phone. They scrolled sideways or their first column ran into the next one; a phone now shows fewer columns, a computer shows them all.
