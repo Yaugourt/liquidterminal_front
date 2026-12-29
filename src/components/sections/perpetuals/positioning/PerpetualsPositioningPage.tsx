@@ -10,7 +10,7 @@ import type { PanelView } from "@/components/socle/panel-view";
 import { usePanelShows } from "@/components/socle/PanelView";
 import { PhoneFold } from "../shared/checkup/PhoneFold";
 import { SectionHeader } from "@/components/socle/SectionHeader";
-import { ReportOnly, ScreenOnly, useViewMode, ViewModeProvider } from "@/components/socle/ViewMode";
+import { ReportOnly, ScreenOnly, ViewModeProvider } from "@/components/socle/ViewMode";
 import type { ViewMode } from "@/components/socle/view-mode";
 import { HL_SECTIONS, rebuiltGroup } from "@/lib/sidebar-config";
 import { usePerpsPositioning, usePerpsPositioningHip3Leaderboard, usePerpsPositioningLeaderboard, type PerpsPositioning, type PerpsPositioningHip3Leaderboard, type PerpsPositioningLeaderboard, type PositioningHours } from "@/services/perps";
@@ -51,8 +51,7 @@ function PositioningBody() {
   const history: PositioningRead = useMatchedReadState(hook, (answer: PerpsPositioning) => answer.hours === hours);
 
   // The two rankings are tables, and chapters of the Report: Charts does not ask for them.
-  const tablesShown = usePanelShows("table");
-  const rankingsShown = useViewMode() === "report" || tablesShown;
+  const rankingsShown = usePanelShows("table");
   const [selection, setSelection] = useState<RankingSelection>(DEFAULT_SELECTION);
   const select = useCallback((change: Partial<RankingSelection>) => setSelection((current) => ({ ...current, ...change })), []);
   const leaderboardHook = usePerpsPositioningLeaderboard(selection.window, selection.by, rankingsShown);
