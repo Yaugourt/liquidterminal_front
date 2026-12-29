@@ -112,16 +112,18 @@ function SpotLaunchesBody() {
   };
 
   type Part = (typeof parts)[keyof typeof parts];
-  /** A panel alone on its row, folded on a phone under its summary. A line already spans the page, so it is left as it is. */
+  /**
+   * A panel alone on its row, or folded on a phone under its summary. The fold holds the panel itself, not a row around
+   * it, so that it can hide the panel's own title. A line already spans the page, so it is left as it is.
+   */
   const alone = ({ line, node }: Part, title?: string, summaryText?: string) => {
     if (line) return node;
-    const row = <PanelRow variant="full">{node}</PanelRow>;
-    return title !== undefined && summaryText !== undefined ? (
+    return phone && title !== undefined && summaryText !== undefined ? (
       <PhoneFold title={title} summary={summaryText}>
-        {row}
+        {node}
       </PhoneFold>
     ) : (
-      row
+      <PanelRow variant="full">{node}</PanelRow>
     );
   };
   /** Two panels side by side; one under the other on a phone, or when one of them is a line. */

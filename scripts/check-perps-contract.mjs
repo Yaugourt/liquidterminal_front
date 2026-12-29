@@ -334,20 +334,22 @@ check("the first days after the deploy: the cohort is partial (warming), has no 
   assert.equal(parsed.coins.data.rows.length, 177);
   assert.equal(parsed.members.data.rows.length, 80);
 });
-check("every member carries what it holds: exposure by side, positions, account value and its three largest positions", () => {
+check("every member carries what it holds: exposure by side, positions and its three largest positions", () => {
   const parsed = parsePositioning(fixture("positioning-168h-response-2026-12-08.json"));
   for (const row of parsed.members.data.rows) {
     assert.ok(Math.abs(row.longNotional + row.shortNotional - row.grossNotional) < 1, `${row.address}: long + short is its gross`);
     assert.ok(Math.abs(row.longNotional - row.shortNotional - row.netNotional) < 1, `${row.address}: long - short is its net`);
     assert.ok(Number.isInteger(row.positions) && row.positions >= 0);
-    assert.ok(row.accountValueUsd === null || typeof row.accountValueUsd === "number");
     assert.ok(row.topCoins.length <= 3 && row.topCoins.every((p) => typeof p.coin === "string" && (p.side === "long" || p.side === "short") && p.notional >= 0));
   }
 });
-check("a member whose account value is absent stays null, and a member that drifts turns the members block into unavailable", () => {
+check("an answer with or without the account value of the older API parses, and a member that drifts turns the members block into unavailable", () => {
+  // The recording is from before the field was removed: it carries it, and the front drops it.
+  assert.ok("accountValueUsd" in posRaw.members.data.rows[0]);
+  assert.ok(!("accountValueUsd" in parsePositioning(posRaw).members.data.rows[0]));
   const raw = JSON.parse(JSON.stringify(posRaw));
-  raw.members.data.rows[0].accountValueUsd = null;
-  assert.equal(parsePositioning(raw).members.data.rows[0].accountValueUsd, null);
+  for (const row of raw.members.data.rows) delete row.accountValueUsd;
+  assert.equal(parsePositioning(raw).members.data.rows.length, raw.members.data.rows.length);
   const drifted = JSON.parse(JSON.stringify(posRaw));
   delete drifted.members.data.rows[0].positions;
   const parsed = parsePositioning(drifted);

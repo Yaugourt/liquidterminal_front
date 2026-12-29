@@ -168,7 +168,10 @@ export const useL4BookStore = create<L4BookStore>((set, get) => {
             case 'l4book_unavailable':
               if (message.data.coin.toLowerCase() !== coin.toLowerCase()) return;
               resetBook();
-              set({ status: 'unavailable', bids: [], asks: [], totals: null });
+              // Not reaching the feed is not the coin having no book: said as
+              // an error, which the snapshot sent when the feed is back clears.
+              if (message.data.reason === 'unreachable') set({ status: 'error', error: 'The live order book is not reached', bids: [], asks: [], totals: null });
+              else set({ status: 'unavailable', error: null, bids: [], asks: [], totals: null });
               break;
 
             case 'error':

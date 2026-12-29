@@ -1,5 +1,6 @@
 import { formatUsdAxis } from "@/lib/formatters/numberFormatting";
 import { SPOT_MARKETS_BLOCK_SCHEMAS, type SpotBookRow, type SpotBracketRow, type SpotMarkets, type SpotMarketsDayPoint, type SpotMarketsDays, type SpotPairRow, type SpotTokenRef } from "@/services/spot";
+import { VOLUME_FLOOR_USD } from "../shared/figures";
 import { pairText } from "../shared/labels";
 import { newestRead, oldestRead } from "../shared/read-times";
 import { sortBy, type SortChoice, type SortDir } from "../shared/sort";
@@ -122,7 +123,7 @@ export interface PairFilters {
 export const NO_PAIR_FILTERS: PairFilters = { q: "", quote: null, min: 0, idle: false, bridged: false };
 
 /** The floors of the volume filter. */
-export const VOLUME_FLOORS = [10_000, 100_000, 1_000_000] as const;
+export const VOLUME_FLOORS = [VOLUME_FLOOR_USD, 100_000, 1_000_000] as const;
 
 /**
  * Whether a pair matches the search: its name (`HYPE/USDC`), the name Hyperliquid gives it (`@107`) or the full name of

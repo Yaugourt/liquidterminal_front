@@ -53,6 +53,16 @@ How to use it: every pull request whose change is visible to a user adds one lin
 - Wallet pages: the net worth and the positions count every HIP-3 DEX, which were not read at all (one wallet holding $56M on a HIP-3 DEX came to $15). On a unified or portfolio margin account, the money behind the perps is no longer counted twice, and the margin and leverage figures use the balances that really back the positions.
 - Wallet pages: a perp position shows its value at the mark price (it was its size at the entry price), and a dash when it has no liquidation price.
 - Wallet pages: when an account or a part of it cannot be read, the page says so instead of showing $0.00 or "no open position". The total names what it leaves out, HyperEVM included. On a phone, the chart's tabs and periods no longer overlap.
+- Spot, Launches and Order flow on a phone: an open panel no longer writes its title twice.
+- Spot, Order flow: "Largest against volume" names a pair only if it traded $10K or more in 24 hours; a pair that traded a few dollars no longer leads with a ratio of thousands of percent.
+- Spot, on a phone: the small lines under a figure no longer run into each other on a token's page (market cap) or in the deploy auction (slot times, "none at the read").
+- Spot, the page of one token, and HIP-4, the page of one market: the notes under the first figures no longer touch the lines between them.
+- Spot, Tokens: on a wide screen "Holder list not available for this token yet" stays on one line instead of touching the lines of the table.
+- Spot: the texts on bridged assets say a bridged token is meant to follow an asset of another chain or market, and that the page does not check that a reserve covers it.
+- HIP-4, the page of one market: beside the rules, when the template that words them was read.
+- Live order books: when the feed behind a book cannot be reached, the page says so with a Retry instead of saying there is no book, and the book comes back by itself.
+- Spot, right after a restart of the API: while the deployers of the tokens are being read, the bridged figures and the shares of the deployers show a dash that says so, instead of 0.0 %, "No bridged asset listed" or a top five of 100 %.
+- Perpetuals, Positioning: the "Account" columns are gone (the figure covered the main perps account only and was often 0 or wrong), and "Unrealized" reads "Unrealized, main perps", with a dash when unknown: HIP-3 is not counted.
 
 ### Changed
 

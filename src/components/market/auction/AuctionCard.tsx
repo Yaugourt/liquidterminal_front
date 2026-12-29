@@ -7,6 +7,7 @@ import { formatNumber } from "@/lib/formatters/numberFormatting";
 import { Card } from "@/components/ui/card";
 import { LoadingState } from "@/components/ui/loading-state";
 import { HypeMark } from "@/components/common";
+import { currentHref } from "@/lib/moved-pages";
 
 interface AuctionCardProps {
   marketType: "spot" | "perp";
@@ -55,7 +56,7 @@ export const AuctionCard = memo(function AuctionCard({ marketType }: AuctionCard
 
         <div className="ml-auto flex items-center gap-2">
           <Link
-            href={`/market/${marketType}/auction`}
+            href={currentHref(`/market/${marketType}/auction`)}
             className="shrink-0 flex items-center gap-1 text-[11px] font-medium text-brand hover:text-brand-hover transition-colors"
           >
             View all

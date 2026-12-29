@@ -4,6 +4,8 @@ import type {
   Hip4QuestionWithOutcomesRow,
 } from "@/services/indexer/hip4";
 import { formatHip4Number } from "./market-names";
+import { hasMoved } from "@/lib/moved-pages";
+import { hip4OutcomePath } from "@/lib/moved-lookups";
 
 const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 
@@ -74,9 +76,12 @@ export function hip4QuestionKey(q: Hip4QuestionWithOutcomesRow): string {
 /**
  * The detail page a question links to: its tradeable primary coin
  * (`#<10*outcome+side>`, set by the live-market builder and the merge), or the
- * raw outcome coin for legacy callers. Null without any outcome.
+ * raw outcome coin for legacy callers. Null without any outcome. Once HIP-4 is public, the outcome page of that coin:
+ * the old address would only redirect there.
  */
 export function hip4QuestionHref(q: Hip4QuestionWithOutcomesRow): string | null {
+  const rebuilt = q.primary_coin && hasMoved("/market/hip4") ? hip4OutcomePath(q.primary_coin) : null;
+  if (rebuilt) return rebuilt;
   const coin = q.primary_coin ?? (q.outcomes[0] != null ? `#${q.outcomes[0].outcome_id}` : null);
   return coin ? `/market/hip4/${encodeURIComponent(coin)}` : null;
 }
