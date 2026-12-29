@@ -62,6 +62,7 @@ export const useVaultDeposits = (address: string): UseVaultDepositsResult & { en
 
   return {
     deposits: deposits || [],
+    isRead: deposits != null,
     enrichedDeposits,
     totalEquity,
     isLoading: isLoading || vaultsLoading,

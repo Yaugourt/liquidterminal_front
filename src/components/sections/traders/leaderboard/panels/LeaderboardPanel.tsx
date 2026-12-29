@@ -177,7 +177,7 @@ export function LeaderboardPanel({ read, query, onQuery, step, phone }: { read: 
           items={[
             query.source === "listed" ? { label: "Result: PnL of the window in Hyperliquid's ranking file" } : { label: "Net: realized result minus fees; Trades: fills" },
             query.source === "listed" ? { label: glance ? `ROI: accounts from ${usdText(glance.roiFloor.value)} with ${usdText(glance.roiFloor.volume)} of volume` : "ROI: above a floor of value and volume" } : { label: "Net / volume: not a return; win rate from 10 round trips" },
-            { label: "Account: value in the ranking file at its read time" },
+            { label: "Account: value in the ranking file, sub-accounts included" },
             ...(named ? [{ label: "Names: set by the holder, Hyperliquid ranking file" }] : []),
             ...(query.source === "ranked" ? [{ label: "Search: listed accounts only" }] : []),
             ...(block && vaultsMissing(block.reasons) ? [{ label: "Vault marks not read" }] : []),

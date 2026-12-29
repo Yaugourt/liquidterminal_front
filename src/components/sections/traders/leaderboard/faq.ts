@@ -11,6 +11,10 @@ export const LEADERBOARD_FAQ: readonly FaqEntry[] = [
     a: "An address has one account value on the page: the one in Hyperliquid's ranking file, with the time the file was read in the column head. An address the file does not list shows a dash with that reason.",
   },
   {
+    q: "Are sub-accounts counted?",
+    a: "Yes, for the listed accounts. Hyperliquid's file has one row for a main account, with the value, the result and the volume of its sub-accounts added, and does not list a sub-account on its own. The page of an address shows that address alone, so it can show less. \"All addresses\" ranks each address apart, sub-accounts included.",
+  },
+  {
     q: "Why is ROI empty for some accounts?",
     a: "ROI is shown only for an account worth at least $10K with at least $100K of volume in the window. Under that floor a small account with one lucky trade would fill the top with thousands of percent. The cell says which floor the account is under.",
   },
@@ -28,7 +32,7 @@ export const LEADERBOARD_FAQ: readonly FaqEntry[] = [
   },
   {
     q: "Where does the split between perps and the rest come from?",
-    a: "From Hyperliquid's own portfolio history of each account, read by your browser for the first five accounts of the table. It gives the result of the whole account and the result of its perpetuals; the rest is the difference. An account can rank high with no gain on perpetuals at all, for example when the spot it holds went up. It is read after the ranking file, so its result can differ from the table's.",
+    a: "From Hyperliquid's own portfolio history of each account, read by your browser for the first five accounts of the table. It gives the result of the whole account and the result of its perpetuals; the rest is the difference. An account can rank high with no gain on perpetuals at all, for example when the spot it holds went up. It covers the address alone: when an account earned through its sub-accounts, the table and this split can even have opposite signs, so the panel shows both results. It is also read after the ranking file.",
   },
   {
     q: "Is the day window the last 24 hours?",

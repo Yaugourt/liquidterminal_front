@@ -29,7 +29,7 @@ import type { FundingCarryRow } from "@/services/market/funding";
 import type {
   HyperliquidBalance,
   HyperliquidPerpAssetPosition,
-  HyperliquidPerpResponse,
+  WalletPerpAccount,
 } from "@/services/market/tracker/types";
 import type { SourceBadgeStatus } from "@/components/common";
 import { classifyWallet, type WalletArchetype } from "./walletArchetype";
@@ -49,6 +49,10 @@ export interface BalanceBucket {
   share: number;
   /** HyperEVM-side bucket (Hyperfolio) — only opened on the tracker. */
   evm?: boolean;
+  /** Not read (yet, or the read failed): `value` is then not a balance. */
+  unread?: boolean;
+  /** Unified account: this money is counted in the Spot bucket. */
+  inSpot?: boolean;
 }
 
 export interface PeriodPnl {
@@ -137,6 +141,8 @@ export interface ExposureProfile {
   /** Gross notional / perp account value; null without perps. */
   effectiveLeverage: number | null;
   withdrawable: number | null;
+  /** A HIP-3 DEX was not read: a position may be missing. */
+  hip3Unread: boolean;
 }
 
 export interface TradingProfile {
@@ -256,7 +262,16 @@ export interface CarryProfile {
 export interface AddressDigestModel {
   address: string;
   variant: DigestVariant;
-  netWorth: { total: number; buckets: BalanceBucket[]; hyperCore: number; hyperEvm: number };
+  netWorth: {
+    total: number;
+    buckets: BalanceBucket[];
+    hyperCore: number;
+    hyperEvm: number;
+    /** False until the account was read: the total is then not a figure. */
+    isRead: boolean;
+    /** What the total leaves out ("vault not read", "2 tokens not priced"); null when nothing. */
+    leftOut: string | null;
+  };
   /** HyperEVM feeds (tracker only) — still streaming / failed. */
   evm: { enabled: boolean; loading: boolean; error: Error | null };
   /** Exchange-reported PnL (HL `portfolio`), deposits/withdrawals excluded. */
@@ -372,20 +387,20 @@ function positionRisk(entry: HyperliquidPerpAssetPosition): OpenPositionRisk | n
 
 function exposureProfile(
   positions: OpenPositionRisk[],
-  perp: HyperliquidPerpResponse | null | undefined
+  perp: WalletPerpAccount | null | undefined
 ): ExposureProfile {
   const longNotional = positions.filter((p) => p.side === "long").reduce((s, p) => s + p.notional, 0);
   const shortNotional = positions.filter((p) => p.side === "short").reduce((s, p) => s + p.notional, 0);
   const grossNotional = longNotional + shortNotional;
-  const accountValue = num(perp?.marginSummary.accountValue);
-  const withdrawable = perp?.withdrawable != null ? num(perp.withdrawable) : null;
+  const equity = perp?.equity ?? 0;
   return {
     longNotional,
     shortNotional,
     grossNotional,
     longShare: grossNotional > 0 ? longNotional / grossNotional : null,
-    effectiveLeverage: grossNotional > 0 && accountValue > 0 ? grossNotional / accountValue : null,
-    withdrawable,
+    effectiveLeverage: grossNotional > 0 && equity > 0 ? grossNotional / equity : null,
+    withdrawable: perp?.withdrawable ?? null,
+    hip3Unread: perp?.hip3Unread ?? false,
   };
 }
 
@@ -642,7 +657,7 @@ export function useAddressDigest(address: string, variant: DigestVariant = "expl
   // Carry rows only need the rate's ballpark: 5 min, not the funding page's 30 s.
   const { rows: predictedFundings } = usePredictedFundings({ refreshInterval: 300_000 });
 
-  const { balances, perpPositions, spotBalances } = balanceFeed;
+  const { balances, leftOut, perpPositions, spotBalances } = balanceFeed;
   const overview = overviewFeed.overview ?? null;
   const perf = perfFeed.performance ?? null;
   const funding = fundingFeed.funding ?? null;
@@ -652,10 +667,10 @@ export function useAddressDigest(address: string, variant: DigestVariant = "expl
   const netWorth = useMemo(() => {
     const total = balances.totalBalance;
     const core: Omit<BalanceBucket, "share">[] = [
-      { key: "spot", label: "Spot", value: balances.spotBalance },
-      { key: "perps", label: "Perps", value: balances.perpBalance },
-      { key: "vault", label: "Vault", value: balances.vaultBalance },
-      { key: "staked", label: "Staked", value: balances.stakedBalance },
+      { key: "spot", label: "Spot", value: balances.spotBalance, unread: balances.unread.spot },
+      { key: "perps", label: "Perps", value: balances.perpBalance, unread: balances.unread.perps, inSpot: balances.perpInSpot },
+      { key: "vault", label: "Vault", value: balances.vaultBalance, unread: balances.unread.vault },
+      { key: "staked", label: "Staked", value: balances.stakedBalance, unread: balances.unread.staked },
     ];
     const evm: Omit<BalanceBucket, "share">[] = isTracker
       ? [
@@ -667,11 +682,13 @@ export function useAddressDigest(address: string, variant: DigestVariant = "expl
     const hyperEvm = balances.evmBalance + balances.defiBalance + balances.nftBalance;
     return {
       total,
+      isRead: !balances.unread.spot,
+      leftOut,
       hyperCore: total - hyperEvm,
       hyperEvm,
       buckets: [...core, ...evm].map((b) => ({ ...b, share: total > 0 ? b.value / total : 0 })),
     };
-  }, [balances, isTracker]);
+  }, [balances, leftOut, isTracker]);
 
   const pnl = useMemo<PeriodPnl>(() => {
     if (!hasPortfolioHistory(portfolio)) {
@@ -732,12 +749,12 @@ export function useAddressDigest(address: string, variant: DigestVariant = "expl
   );
 
   const risk = useMemo<RiskProfile>(() => {
-    const accountValue = num(perpPositions?.marginSummary.accountValue);
-    const marginUsed = num(perpPositions?.marginSummary.totalMarginUsed);
+    const equity = perpPositions?.equity ?? 0;
+    const marginUsed = perpPositions?.marginUsed ?? 0;
     return {
       positions,
       nearest: positions.find((p) => p.distance != null) ?? null,
-      marginUtilisation: positions.length > 0 && accountValue > 0 ? marginUsed / accountValue : null,
+      marginUtilisation: positions.length > 0 && equity > 0 ? marginUsed / equity : null,
       liquidations: {
         count: liqFeed.liquidations.length,
         totalNotional: liqFeed.totalNotional,

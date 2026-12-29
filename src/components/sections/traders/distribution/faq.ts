@@ -4,7 +4,7 @@ import type { FaqEntry } from "@/components/socle/Faq";
 export const DISTRIBUTION_FAQ: readonly FaqEntry[] = [
   {
     q: "Which accounts are counted?",
-    a: "The rows of the ranking file Hyperliquid publishes, and only them. The file does not list every address, so every share on this page is a share of the listed accounts, never of all of Hyperliquid.",
+    a: "The rows of the ranking file Hyperliquid publishes, and only them. The file does not list every address, so every share on this page is a share of the listed accounts, never of all of Hyperliquid. A main account is one row, with its sub-accounts added to its value, its volume and its result.",
   },
   {
     q: "Why does the size of an account mean its value now?",
