@@ -16,7 +16,7 @@ import { UseCharts } from "../panels/UseCharts";
 import { Key } from "../../../hype/shared/ink";
 import { burnAndMoves, countText, dailyMedian, gossipPrices, hypeText, MOVE_RECENT, newestReadAt, payerSplit, priorityUse, shareText, unpricedWords, usdText } from "../model";
 import { spanWords } from "../panels/GlancePanel";
-import { freshText, payersDailyLine, PAYERS_WINDOW } from "../payers-daily";
+import { freshText, payersDailyLine, PAYERS_WINDOW, withoutShare } from "../payers-daily";
 
 const at = (ms: number | null) => (ms === null ? "" : `, read ${formatUtcDay(ms)} ${formatUtcClock(ms)} UTC`);
 
@@ -125,7 +125,7 @@ export function PriorityFeesReport({ data, payersDaily, onRetry }: { data: Prior
       id: "payers-daily",
       subject: "Payers over time",
       title: `Ten addresses pay ${shareText(summary.topTen)} of it on a median day`,
-      text: `Over the ${summary.days} days kept, the largest payer pays ${shareText(summary.first)} on a median day.${summary.fresh === null ? "" : ` On a median day, ${freshText(summary.fresh)} of the ${limit} largest payers are in none of the rankings kept of the ${PAYERS_WINDOW} days before.`} Only the ${limit} largest of a day are ranked. Addresses are not people. Source ${n}.`,
+      text: `Over the ${summary.days} days kept${withoutShare(byDay) > 0 ? " with a share" : ""}, the largest payer pays ${shareText(summary.first)} on a median day.${summary.fresh === null ? "" : ` On a median day, ${freshText(summary.fresh)} of the ${limit} largest payers are in none of the rankings kept of the ${PAYERS_WINDOW} days before.`} Only the ${limit} largest of a day are ranked. Addresses are not people. Source ${n}.`,
       figure: (
         <ReportFigure label="Figure 5" caption={`The largest payers, ${formatUtcDay(days[0].day)} to ${formatUtcDay(days[days.length - 1].day)}`} note={`One value per full UTC day.${daysMissing > 0 ? ` ${daysMissing} ${daysMissing === 1 ? "day was" : "days were"} not kept: the lines are broken there.` : ""}`}>
           <PayersByDayCharts data={byDay} height={160} />

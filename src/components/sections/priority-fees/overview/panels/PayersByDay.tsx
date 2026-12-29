@@ -12,7 +12,7 @@ import { useIsPhone } from "../../../perpetuals/shared/checkup/PhoneFold";
 import { StatusLine } from "../../../perpetuals/shared/checkup/StatusLine";
 import type { ReadState } from "../../../perpetuals/shared/read";
 import { countText, hypeText, shareText } from "../model";
-import { freshText, payersDailyLine, PAYERS_WINDOW } from "../payers-daily";
+import { freshText, isKept, noShareReason, payersDailyLine, PAYERS_WINDOW, withoutShare } from "../payers-daily";
 
 const TITLE = "Who pays, day by day";
 
@@ -24,21 +24,24 @@ export function PayersByDayCharts({ data, height }: { data: PayersByDay; height:
   const { days } = data;
   const words = (index: number) => {
     const { day, first, topTen, fresh } = days[index];
-    return topTen === null ? `${formatUtcDay(day)}: not kept` : `${formatUtcDay(day)}: ten largest ${shareText(topTen)}, largest ${shareText(first)}${fresh === null ? "" : `, ${fresh} new`}`;
+    const why = noShareReason(days[index]);
+    return why !== null ? `${formatUtcDay(day)}: ${why}${fresh === null ? "" : `, ${fresh} new`}` : `${formatUtcDay(day)}: ten largest ${shareText(topTen)}, largest ${shareText(first)}${fresh === null ? "" : `, ${fresh} new`}`;
   };
   const tip = (index: number) => {
+    const why = noShareReason(days[index]);
     const { day, first, topTen, fresh, hype, payers, ranked, comparedDays } = days[index];
     return (
       <>
         <TipTitle>{formatUtcDay(day)}</TipTitle>
-        {topTen === null ? (
-          <TipLine>The payers of this day were not kept</TipLine>
-        ) : (
+        {why !== null && <TipLine>{why}</TipLine>}
+        {isKept(days[index]) && (
           <>
-            <TipLine>
-              <TipFigure label="Ten largest" value={shareText(topTen)} />
-              <TipFigure label="Largest" value={shareText(first)} />
-            </TipLine>
+            {(topTen !== null || first !== null) && (
+              <TipLine>
+                {topTen !== null && <TipFigure label="Ten largest" value={shareText(topTen)} />}
+                <TipFigure label="Largest" value={shareText(first)} />
+              </TipLine>
+            )}
             {hype !== null && <TipLine>{`Of ${hypeText(hype)} HYPE${payers === null ? "" : ` paid by ${countText(payers)} addresses`}`}</TipLine>}
             <TipLine>{fresh === null ? `New: too few days kept before (${comparedDays})` : <TipFigure label="New" value={`${fresh} of ${countText(ranked)}`} />}</TipLine>
           </>
@@ -115,6 +118,7 @@ export function PayersByDayPanel({ read }: { read: ReadState<PayersDaily> }) {
             <Key>{`New: in none of the rankings kept of the ${PAYERS_WINDOW} days before. Only the ${data.limit} largest of a day are ranked`}</Key>
             <Key>Addresses are not people: one trader can use several</Key>
             {data.daysMissing > 0 && <Key>{`${data.daysMissing} ${data.daysMissing === 1 ? "day" : "days"} not kept: the lines are broken there`}</Key>}
+            {withoutShare(data) > 0 && <Key>{`${withoutShare(data)} ${withoutShare(data) === 1 ? "day" : "days"} kept without a share: the total of the day is missing or too low`}</Key>}
             <Key>Each day is read within the hour after its end, over the 24 hours before</Key>
           </>
         )

@@ -46,7 +46,7 @@ const { fundingLoanSchema } = await load("services/portfolio-margin/funding-loan
 const { changeLines, DAILY_EMPTY, logMarks, resultDots, storedText } = await load("components/sections/vaults/hlp/daily.ts");
 
 const { payersDailySchema } = await load("services/priority-fees/payers-daily.ts");
-const { payersDailyLine } = await load("components/sections/priority-fees/overview/payers-daily.ts");
+const { payersDailyLine, noShareReason, withoutShare } = await load("components/sections/priority-fees/overview/payers-daily.ts");
 const { tradersWinRateSchema } = await load("services/traders/win-rate.ts");
 const { winRateClaim, winRateDots } = await load("components/sections/traders/leaderboard/win-rate.ts");
 const { parseOverview, parseValidator } = await load("services/validators/parse.ts");
@@ -165,6 +165,31 @@ check("payers: switched off, or with too few days, a line and no chart", () => {
   assert.match(payersDailyLine(payersDailySchema.parse(later("payers.few.json").data)), /^Not collected every day yet: 3 days kept, the last one 17 Dec/);
   assert.equal(payersDailyLine(payers), null);
   assert.equal(payersDailyLine(null), null);
+});
+check("payers: a day kept without the total of the day is kept, and what is missing is said", () => {
+  // The totals are another read: without them no share can be given, and the back counts no day in its summary.
+  const bare = structuredClone(payers);
+  bare.block.status = "partial";
+  bare.block.data.days.forEach((day) => Object.assign(day, { hype: null, payers: null, first: null, topTen: null }));
+  Object.assign(bare.block.data.summary, { days: 0, first: null, topTen: null });
+  const held = bare.block.data.days.filter((day) => day.readAt !== null).length;
+  assert.ok(held > 7);
+  const line = payersDailyLine(bare);
+  assert.ok(line.includes(`${held} days kept with no share`), line);
+  assert.ok(!/\b0 days/.test(line), line);
+  assert.equal(withoutShare(bare.block.data), held);
+  // Few days, and one of them has its share.
+  const few = structuredClone(bare);
+  few.block.data.days = few.block.data.days.filter((day) => day.readAt !== null).slice(-3);
+  Object.assign(few.block.data.days[0], { first: 0.2, topTen: 0.6 });
+  few.block.data.summary.days = 1;
+  assert.match(payersDailyLine(few), /3 days kept, 1 with a share: the total HYPE of the others/);
+  // One day without its total among the others: a gap in the line, not a day that was lost.
+  const one = payers.block.data.days.find((day) => day.topTen !== null);
+  assert.equal(noShareReason(one), null);
+  assert.match(noShareReason({ ...one, hype: null, first: null, topTen: null }), /^Payers kept, total HYPE of the day missing/);
+  assert.match(noShareReason({ ...one, topTen: null }), /more HYPE than the total/);
+  assert.match(noShareReason({ ...one, readAt: null, topTen: null }), /not kept$/);
 });
 check("payers: one entry a day, a day not kept has no figure, and the medians come from the days", () => {
   const { days, summary, daysMissing, limit } = payers.block.data;
