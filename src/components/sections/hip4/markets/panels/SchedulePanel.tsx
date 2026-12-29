@@ -3,6 +3,7 @@
 import { Figure, Figures } from "@/components/socle/Figure";
 import { Legend } from "@/components/socle/Legend";
 import { Panel } from "@/components/socle/Panel";
+import { ChartFill } from "@/components/socle/PanelView";
 import { TipFigure, TipLine, TipTitle } from "@/components/socle/RowTip";
 import { formatUtcDay } from "@/lib/formatters/dateFormatting";
 import { formatCount } from "@/lib/formatters/numberFormatting";
@@ -48,14 +49,14 @@ export function CategoryKeys({ categories }: { categories: readonly Hip4Category
 }
 
 /** One bar a day, stacked by category, each day's count over it: the chart of the panel and of the Report. */
-export function ScheduleBars({ days, label }: { days: readonly Hip4ScheduleDay[]; label: string }) {
+export function ScheduleBars({ days, label, height = 220 }: { days: readonly Hip4ScheduleDay[]; label: string; height?: number }) {
   const categories = scheduleCategories(days);
   return (
     <Bars
       label={label}
       from="start"
       whole
-      height={220}
+      height={height}
       valueText={formatCount}
       bars={days.map((day) => ({
         key: String(day.at),
@@ -105,7 +106,7 @@ export function SchedulePanel({ read }: { read: Hip4MarketsTabRead }) {
       reserveHeight={260}
       {...state}
     >
-      <ScheduleBars days={days} label={`Live markets by UTC day of their closing time, next ${span}`} />
+      <ChartFill height={220}>{(height) => <ScheduleBars days={days} height={height} label={`Live markets by UTC day of their closing time, next ${span}`} />}</ChartFill>
     </Panel>
   );
 }

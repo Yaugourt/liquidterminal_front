@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { Figure, Figures } from "@/components/socle/Figure";
 import { Legend } from "@/components/socle/Legend";
 import { Panel } from "@/components/socle/Panel";
@@ -32,10 +31,11 @@ function pointTip(ladder: Hip4Ladder, point: Hip4OddsPoint) {
   );
 }
 
-/** The chart of one ladder, for the panel and the Report. */
-export function LadderChart({ ladder }: { ladder: Hip4Ladder }) {
+/** The chart of one ladder, for the panels and the Report. */
+export function LadderChart({ ladder, height }: { ladder: Hip4Ladder; height?: number }) {
   return (
     <OddsChart
+      height={height}
       points={ladder.points}
       even={oddsFacts(ladder).even}
       tip={(point) => pointTip(ladder, point)}
@@ -44,14 +44,35 @@ export function LadderChart({ ladder }: { ladder: Hip4Ladder }) {
   );
 }
 
+/** The ladder the reader chose: kept by the page, so every panel that follows it agrees and a change of view keeps it. */
+export interface LadderChoice {
+  asset: string | null;
+  id: string | null;
+  onAsset: (asset: string) => void;
+  onId: (id: string) => void;
+}
+
+/** The two menus that choose a ladder. */
+export function LadderSelects({ ladders, ladder, readAt, choice }: { ladders: readonly Hip4Ladder[]; ladder: Hip4Ladder; readAt: number | null; choice: LadderChoice }) {
+  return (
+    <div className="flex flex-wrap gap-2">
+      <PanelSelect label="Asset" value={ladder.asset} onChange={choice.onAsset} options={ladderAssets(ladders).map((value) => ({ value, label: assetText(value) }))} />
+      <PanelSelect
+        label="Closing time, UTC, and deployer"
+        value={ladderId(ladder)}
+        onChange={choice.onId}
+        options={ladders.filter((row) => row.asset === ladder.asset).map((row) => ({ value: ladderId(row), label: `${closesText(row.closesAt, readAt)} · ${deployerLabel(row.deployer)}` }))}
+      />
+    </div>
+  );
+}
+
 /** Where the quotes of the "above X at T?" markets put a price at their closing time: one asset, one closing time and one deployer at a time. */
-export function OddsPanel({ read }: { read: Hip4MarketsTabRead }) {
+export function OddsPanel({ read, choice }: { read: Hip4MarketsTabRead; choice: LadderChoice }) {
   const state = useBlockPanel(read, pick, { expected: EXPECTED, isEmpty });
-  const [asset, setAsset] = useState<string | null>(null);
-  const [id, setId] = useState<string | null>(null);
   const ladders = read.data?.odds.data?.rows ?? [];
   const readAt = read.data?.odds.readAt ?? null;
-  const ladder = pickLadder(ladders, asset, id);
+  const ladder = pickLadder(ladders, choice.asset, choice.id);
   const facts = ladder ? oddsFacts(ladder) : null;
   const name = ladder ? assetText(ladder.asset) : "";
   const closes = ladder ? `${closesText(ladder.closesAt, readAt)} UTC` : "";
@@ -62,19 +83,7 @@ export function OddsPanel({ read }: { read: Hip4MarketsTabRead }) {
       title="Odds by strike"
       suffix={ladder ? `${name} at ${closes}` : "price at the closing time"}
       capture={{ filename: "hip4-odds-by-strike", claim: ladder && facts?.even ? `HIP-4 quotes put even odds on ${name} ending above ${betweenText(facts.even)} on ${closes}.` : undefined }}
-      control={
-        ladder && (
-          <div className="flex flex-wrap gap-2">
-            <PanelSelect label="Asset" value={ladder.asset} onChange={setAsset} options={ladderAssets(ladders).map((value) => ({ value, label: assetText(value) }))} />
-            <PanelSelect
-              label="Closing time, UTC, and deployer"
-              value={ladderId(ladder)}
-              onChange={setId}
-              options={ladders.filter((row) => row.asset === ladder.asset).map((row) => ({ value: ladderId(row), label: `${closesText(row.closesAt, readAt)} · ${deployerLabel(row.deployer)}` }))}
-            />
-          </div>
-        )
-      }
+      control={ladder && <LadderSelects ladders={ladders} ladder={ladder} readAt={readAt} choice={choice} />}
       controlWraps
       figures={
         ladder &&

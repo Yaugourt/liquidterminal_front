@@ -322,6 +322,7 @@ export function useServiceByUser(
 - **TOUJOURS** utiliser `useMemo` pour les résultats complexes
 - **TOUJOURS** utiliser `useCallback` pour les fonctions de mise à jour
 - **TOUJOURS** définir un `refreshInterval` approprié (30s par défaut)
+- `enabled: false` met la lecture en pause (données d'une vue cachée) : aucun appel, aucun poll, la dernière réponse reste ; au retour, un appel seulement si elle est plus vieille que `refreshInterval`
 
 ## 5. Configuration useDataFetching
 

@@ -9,12 +9,12 @@ import type { PanelStatus } from "@/components/socle/panel-state";
 import type { SourceId } from "@/components/socle/sources";
 import { formatUtcClock, formatUtcDay } from "@/lib/formatters/dateFormatting";
 import { compactCount, formatCount } from "@/lib/formatters/numberFormatting";
-import { HIP4_MARKET_REASON, useHip4MarketCandles, type Hip4MarketRef } from "@/services/hip4";
+import { HIP4_MARKET_REASON } from "@/services/hip4";
 import { StatusLine } from "../../../perpetuals/shared/checkup/StatusLine";
 import { priceText } from "../../deployer/labels";
 import { CandleChart, CHART_MIN_HEIGHT } from "../CandleChart";
+import { useSharedCandles } from "../candles-read";
 import { PanelSubject } from "../cells";
-import { useOnScreen } from "../hooks";
 import { candleFacts, rangeCandles, type CandleRange } from "../model";
 
 const RANGES: ReadonlyArray<{ value: CandleRange; label: string }> = [
@@ -43,8 +43,6 @@ function Line({ text, retry }: { text: string; retry?: () => void }) {
 }
 
 export interface HistoryPanelProps {
-  market: Hip4MarketRef;
-  outcomeId: number;
   /** Whose prices they are: the outcome's name, or the first side's. */
   name: string;
   /** For the image: the market's number. */
@@ -56,11 +54,11 @@ export interface HistoryPanelProps {
 
 /**
  * The hourly trade prices of the chosen outcome over 14 days, with their contracts: what was paid, never a probability.
- * Read when the panel is first shown, again every 2 minutes while it is on screen.
+ * Read when the panel is first shown, again every 2 minutes while it is on screen; the chart of the trade sizes draws the
+ * same read (`CandlesProvider`).
  */
-export function HistoryPanel({ market, outcomeId, name, number, isolated, onOff }: HistoryPanelProps) {
-  const [boxRef, onScreen] = useOnScreen<HTMLDivElement>();
-  const read = useHip4MarketCandles(market, outcomeId, onScreen);
+export function HistoryPanel({ name, number, isolated, onOff }: HistoryPanelProps) {
+  const [boxRef, read] = useSharedCandles("history");
   const [range, setRange] = useState<CandleRange>("7d");
   const [hours, setHours] = useState(1);
 
