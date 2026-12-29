@@ -26,6 +26,7 @@ import { BandsPanel, bandRows, commonBand } from "./panels/BandsPanel";
 import { MonthsPanel } from "./panels/MonthsPanel";
 import { OutcomesPanel } from "./panels/OutcomesPanel";
 import { PaidPanel } from "./panels/PaidPanel";
+import { PriceOutcomePanel, priceRows } from "./panels/PriceOutcomePanel";
 import { RefusedPanel } from "./panels/RefusedPanel";
 import { SalesPanel } from "./panels/SalesPanel";
 import { SlotsPanel } from "./panels/SlotsPanel";
@@ -46,7 +47,9 @@ function summaries(data: SpotLaunches | null) {
   const refused = data?.refused.data;
   const unpaired = data?.unpaired.data;
   const sales = data?.sales.data;
+  const floorRow = data ? priceRows(data, "HYPE")[0] : undefined;
   return {
+    price: floorRow && floorRow.tokens > 0 ? `At the floor: ${formatCount(floorRow.trading)} of ${formatCount(floorRow.tokens)} traded in 24h` : "Does a higher price trade more",
     paid: paid && paid.medianPaid !== null ? `Median ${hypeAmount(paid.medianPaid)} HYPE` : "What each sale paid",
     months: months ? `${formatCount(months.reduce((sum, month) => sum + month.noSale, 0))} slots with no sale` : "Sales and empty slots by month",
     bands: common ? `Most common: ${common.name.toLowerCase()}` : "Sales by price band",
@@ -109,6 +112,8 @@ function SpotLaunchesBody() {
     refused: part("The refused purchases", data?.refused, <RefusedPanel read={read} />, true),
     unpaired: part("The tokens sold with no pair", data?.unpaired, <UnpairedPanel read={read} />, true),
     sales: part("The list of sales", data?.sales, <SalesPanel read={read} list={list} />),
+    // The panel needs the sales and the bounds of the bands: the line is that of the one missing.
+    price: part("Trading by price paid", data?.sales.data ? data.bands : data?.sales, <PriceOutcomePanel read={read} />),
   };
 
   type Part = (typeof parts)[keyof typeof parts];
@@ -156,6 +161,7 @@ function SpotLaunchesBody() {
               {alone(parts.paid, "Price paid", summary.paid)}
               {pair(parts.months, parts.bands, ["Sales per month", "Price paid by band"], [summary.months, summary.bands])}
               {pair(parts.outcomes, parts.refused, ["After the sale", "Refused purchases"], [summary.outcomes, summary.refused])}
+              {alone(parts.price, "Trading by price paid", summary.price)}
               {alone(parts.unpaired, "Sold, no pair yet", summary.unpaired)}
               {alone(parts.sales, "Sales", summary.sales)}
             </>

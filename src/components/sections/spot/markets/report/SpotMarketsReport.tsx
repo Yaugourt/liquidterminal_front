@@ -17,6 +17,7 @@ import { noted, ReportMethod, sourceText } from "../../shared/report-parts";
 import { FitTable, LinesTable, type Line } from "../../shared/report-tables";
 import { changeValue, PairName, priceValue, volumeValue } from "../cells";
 import { bracketLabel, bridgedTotals, colouredPairs, dayTotal, oldestReadAt, otherVolume, quoteTotals, type PairSeries, type QuoteTotal } from "../model";
+import { BreadthCharts } from "../panels/BreadthPanel";
 import { buildSpotMarketsReport, FIGURE_PAIRS, REPORT_PAIRS, type SpotMarketsChapter } from "./model";
 import { PairLinks, TokenLink } from "../../shared/TokenLink";
 
@@ -123,6 +124,18 @@ export function SpotMarketsReport({ data, onRetry }: { data: SpotMarkets; onRetr
           caption: `Volume by day, the last ${formatCount(week.length)} full days`,
           note: noted(`${held} The pairs named are among the largest of the last ${formatCount(d.points.length)} days. A day is a UTC day.`, data.days, [cite("days", "the daily candles of the spot pairs")]),
           figure: <FitTable caption="Volume by day" columns={dayColumns(named)} rows={week} rowId={(row) => String(row.at)} />,
+        };
+      }
+      case "breadth": {
+        const block = data.breadth;
+        const b = block?.data;
+        if (!block || !b) return null;
+        const held = b.pairsRead === b.pairsTotal ? "All the pairs are held." : `Holds ${formatCount(b.pairsRead)} of ${formatCount(b.pairsTotal)} pairs.`;
+        return {
+          label: label(),
+          caption: `Breadth by day, the last ${formatCount(b.points.length)} full days`,
+          note: noted(`${held} Pairs listed today only. A day is a UTC day, and its dollar volume an estimate.`, block, [cite("days", "the daily candles of the spot pairs")]),
+          figure: <BreadthCharts data={b} />,
         };
       }
       case "brackets": {

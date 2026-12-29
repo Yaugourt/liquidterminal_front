@@ -1,6 +1,6 @@
 import type * as z from "@/lib/zod-mini";
 import { SPOT_LAUNCHES_BLOCK_SCHEMAS, spotLaunchesEnvelopeSchema, type SpotLaunches } from "./launches-types";
-import { SPOT_MARKETS_BLOCK_SCHEMAS, spotMarketsEnvelopeSchema, type SpotMarkets } from "./markets-types";
+import { SPOT_MARKETS_BLOCK_SCHEMAS, spotMarketsBreadthBlockSchema, spotMarketsEnvelopeSchema, type SpotMarkets } from "./markets-types";
 import { SPOT_ORDER_FLOW_BLOCK_SCHEMAS, spotOrderFlowEnvelopeSchema, type SpotOrderFlow } from "./order-flow-types";
 import { SPOT_TOKEN_BLOCK_SCHEMAS, spotCandlesBlockSchema, spotTokenCandlesEnvelopeSchema, spotTokenPageEnvelopeSchema, type SpotTokenCandles, type SpotTokenPage } from "./token-types";
 import { SPOT_TOKENS_BLOCK_SCHEMAS, spotTokensEnvelopeSchema, type SpotTokensAnswer } from "./tokens-types";
@@ -43,7 +43,10 @@ export function parseSpotOverview(raw: unknown): SpotOverview {
   };
 }
 
-/** Reads the `data` of a `GET /spot/markets` answer, block by block, as `parseSpotOverview` does. */
+/**
+ * Reads the `data` of a `GET /spot/markets` answer, block by block, as `parseSpotOverview` does. `breadth` is left out
+ * when the back does not send it.
+ */
 export function parseSpotMarkets(raw: unknown): SpotMarkets {
   const envelope = spotMarketsEnvelopeSchema.parse(raw);
   const read = blockReader(raw);
@@ -52,6 +55,7 @@ export function parseSpotMarkets(raw: unknown): SpotMarkets {
     ...envelope,
     glance: read(s.glance, "glance"),
     days: read(s.days, "days"),
+    ...((raw as Record<string, unknown>).breadth === undefined ? {} : { breadth: read(spotMarketsBreadthBlockSchema, "breadth") }),
     brackets: read(s.brackets, "brackets"),
     books: read(s.books, "books"),
     pairs: read(s.pairs, "pairs"),

@@ -3,9 +3,11 @@ import { formatCount, formatUsdAxis, formatUsdFigure } from "@/lib/formatters/nu
 import type { SpotMarkets } from "@/services/spot";
 import type { ChapterText } from "../../../perpetuals/shared/report-parts";
 import { bookBpText, pairText, shareText } from "../../shared/labels";
+import { breadthFacts } from "../breadth";
 import { bridgedTotals, dayFacts, dayTotal, quoteTotals } from "../model";
+import { pairsText } from "../panels/BreadthPanel";
 
-export type SpotMarketsChapterId = "glance" | "days" | "brackets" | "pairs" | "books" | "quotes";
+export type SpotMarketsChapterId = "glance" | "days" | "breadth" | "brackets" | "pairs" | "books" | "quotes";
 export type SpotMarketsChapter = ChapterText<SpotMarketsChapterId>;
 
 /** The rows of the Report's table of pairs, and of its drawing. */
@@ -25,6 +27,7 @@ export function buildSpotMarketsReport(data: SpotMarkets): SpotMarketsReportMode
   const glance = data.glance.data;
   const days = data.days.data ? dayFacts(data.days.data, 7) : null;
   const brackets = data.brackets.data;
+  const breadth = data.breadth?.data ?? null;
   const books = data.books.data;
   const pairs = data.pairs.data?.rows ?? [];
 
@@ -51,6 +54,27 @@ export function buildSpotMarketsReport(data: SpotMarkets): SpotMarketsReportMode
       subject: "Volume by pair",
       title: `${whose} traded ${formatUsdFigure(dayTotal(days.last))} on ${formatUtcDay(days.last.at)}, the last full day.`,
       text: `${days.lead ? `${days.lead.name} made ${shareText(days.lead.share)} of the volume ${days.complete ? "" : "of the pairs held "}over the last ${formatCount(days.points.length)} full days. ` : ""}The day in progress is not counted.`,
+    });
+  }
+
+  const broad = breadth ? breadthFacts(breadth) : null;
+  if (breadth && broad?.last) {
+    const { last, halves, complete } = broad;
+    const floor = formatUsdAxis(breadth.minVolumeUsd);
+    const top = formatCount(breadth.topPairs);
+    const atLeast = complete ? "" : "at least ";
+    chapters.push({
+      id: "breadth",
+      part: glance || days?.last ? undefined : "How much",
+      subject: "Breadth by day",
+      title: halves
+        ? `The median day of the last 30 had ${atLeast}${pairsText(halves.recent.pairsAbove)} pairs with ${floor} or more of volume, against ${atLeast}${pairsText(halves.before.pairsAbove)} in the 30 days before.`
+        : `On ${formatUtcDay(last.at)}, ${atLeast}${formatCount(last.pairsAbove)} pairs traded ${floor} or more.`,
+      text: `${
+        halves
+          ? `The ${top} largest pairs of a day made a median ${shareText(halves.recent.topShare)} of its volume over the last 30 days, against ${shareText(halves.before.topShare)} in the 30 before.`
+          : `The ${top} largest pairs of that day made ${shareText(last.topShare)} of its volume.`
+      }${complete ? "" : " Some pairs have no candle yet: the shares are of the pairs held."} Only the pairs listed today are held, so a pair delisted since is missing from the past days.`,
     });
   }
 
@@ -124,7 +148,7 @@ export function buildSpotMarketsReport(data: SpotMarkets): SpotMarketsReportMode
     chapters,
     method: [
       "The figures are those of the reads the panels of the page carry: the sources below give their times. The page counts the spot pairs of Hyperliquid; the outcome markets and the perpetual markets are not in any count or sum.",
-      "The volume of a pair is given in its quote token and converted to dollars at the price of that token against USDC. A day is a complete UTC day, and the volume of a pair on a day is the base volume of its daily candle times its close.",
+      "The volume of a pair is given in its quote token and converted to dollars at the price of that token against USDC. A day is a complete UTC day, and the volume of a pair on a day is the base volume of its daily candle times its close, an estimate. The past days hold only the pairs listed today: a pair delisted since is missing from them.",
       ...(books
         ? [
             `The books are those of the ${formatCount(books.rules.pairs)} most traded pairs, ${formatCount(books.rules.levels)} levels on a side. The spread is the distance from the best bid to the best ask and the depth is what rests on both sides within ${formatCount(books.rules.bandBp)} bp of the mid price. The cost is what an order of $${formatCount(books.rules.orderUsd)} pays over the mid price, fees not counted, on the worse of a buy and a sell.`,

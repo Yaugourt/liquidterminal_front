@@ -17,6 +17,8 @@ import type {
   OiRibbon,
   OiScope,
   OiSeries,
+  OiSplitRow,
+  OiWindow,
   PerpsOi,
 } from "@/services/perps";
 import { fractionOf } from "../shared/figures";
@@ -452,6 +454,19 @@ export interface MoverFigures {
 }
 
 export const moverFigures = (block: OiMovers): MoverFigures => ({ eligible: block.eligible, floorUsd: block.floorUsd, up: block.up, down: block.down });
+
+/* ------------------------------------------------------------------ */
+/* Positions or price                                                  */
+/* ------------------------------------------------------------------ */
+
+export const SPLIT_WINDOWS: ReadonlyArray<{ value: OiWindow; label: string; words: string }> = [
+  { value: "1h", label: "1h", words: "1 hour" },
+  { value: "24h", label: "24h", words: "24 hours" },
+  { value: "7d", label: "7d", words: "7 days" },
+];
+
+/** The one scale of the split bars: the largest part of any row, either sign. */
+export const splitScale = (rows: readonly OiSplitRow[]) => Math.max(1, ...rows.flatMap((row) => [Math.abs(row.positionsUsd), Math.abs(row.priceUsd)]));
 
 /* ------------------------------------------------------------------ */
 /* The answer as a whole                                               */

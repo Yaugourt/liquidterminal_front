@@ -5,6 +5,8 @@
 // the figures of the recorded answers and fails on a reason code the page has no words for.
 // The states other than `markets.json`, `tokens.json` and `launches.json` keep the first 5 rows of their long list only (their `reduced`
 // field says so). `order-flow-large-made-up.json` holds made-up large trades, to lay out a full list: never a published figure.
+// `markets-breadth.json` is `markets.json` with the `days` and `breadth` of a later reading (its `mixed` field says so).
+// The other recorded answers are from a back that did not send it, which the page must take.
 // No test runner in the repo: run it with `pnpm run check:spot-contract` (Node 22 strips types).
 import { register } from "node:module";
 import { pathToFileURL } from "node:url";
@@ -38,6 +40,8 @@ const launches = await load("src/services/spot/launches-types.ts");
 const orderFlow = await load("src/services/spot/order-flow-types.ts");
 const { parseSpotOverview, parseSpotMarkets, parseSpotTokens, parseSpotLaunches, parseSpotToken, parseSpotCandles, parseSpotOrderFlow, CONTRACT_MISMATCH } = await load("src/services/spot/parse.ts");
 const { SPOT_REASON_TEXT } = await load("src/components/sections/spot/shared/reasons.ts");
+const breadthModel = await load("src/components/sections/spot/markets/breadth.ts");
+const { priceClasses } = await load("src/components/sections/spot/launches/priceOutcomes.ts");
 
 const fixtureDir = path.resolve("scripts/fixtures/spot");
 /** The `data` of a recording, whether it keeps the request and the response around the body or not. */
@@ -146,6 +150,37 @@ check("markets: the books are the most traded pairs, and their summary adds up",
   assert.equal(summary.cannotAbsorb, read.filter((row) => row.costBp === null).length);
   assert.equal(summary.tightest.spreadBp, Math.min(...read.map((row) => row.spreadBp)));
   assert.equal(summary.widest.spreadBp, Math.max(...read.map((row) => row.spreadBp)));
+});
+
+check("markets: an answer without the breadth is read as before, a breadth that does not fit is unavailable", () => {
+  assert.equal("breadth" in parseSpotMarkets(answer("markets")), false);
+  assert.equal(parseSpotMarkets({ ...answer("markets"), breadth: { status: "ok" } }).breadth.reasons[0], CONTRACT_MISMATCH);
+});
+
+check("markets-breadth: the breadth fits, is kept as sent, and holds the days of the volume by pair", () => {
+  const raw = answer("markets-breadth");
+  assert.deepEqual(parseSpotMarkets(raw).breadth, raw.breadth);
+  assert.deepEqual(raw.breadth.data.points.map((point) => point.at), raw.days.data.points.map((point) => point.at));
+  for (const point of raw.breadth.data.points) assert.ok(point.topShare > 0 && point.topShare <= 1);
+});
+
+check("markets: the figures of the breadth are the medians of each 30 days, a day not read left out", () => {
+  const data = structuredClone(answer("markets-breadth").breadth.data);
+  const gap = data.points.at(-1);
+  Object.assign(gap, { pairsAbove: null, topShare: null });
+  const facts = breadthModel.breadthFacts(data);
+  const middle = (list) => {
+    const sorted = [...list].sort((a, b) => a - b);
+    return (sorted[Math.floor((sorted.length - 1) / 2)] + sorted[Math.ceil((sorted.length - 1) / 2)]) / 2;
+  };
+  const recent = data.points.slice(30, 59);
+  const before = data.points.slice(0, 30);
+  assert.equal(facts.unread, 1);
+  assert.equal(facts.last.at, data.points.at(-2).at);
+  assert.equal(facts.halves.recent.pairsAbove, middle(recent.map((point) => point.pairsAbove)));
+  assert.equal(facts.halves.before.topShare, middle(before.map((point) => point.topShare)));
+  assert.equal(breadthModel.breadthFacts({ ...data, points: data.points.slice(-30) }).halves, null, "one half is not compared with nothing");
+  assert.deepEqual(breadthModel.breadthMarks(60), [14, 29, 44, 59]);
 });
 
 for (const name of overviewNames) {
@@ -406,6 +441,27 @@ check("launches: the months, the bands, the outcomes and the tokens with no pair
     assert.equal(w.unmatched, list.filter((sale) => sale.token === null).length, `${w.window} unmatched`);
   }
   assert.equal(launch.unpaired.data.sold, windowsOf["30d"].length);
+});
+
+check("launches: trading by price paid, each sale in one band, the counts those of the bands and of the outcomes", () => {
+  for (const [currency, era, window] of [["HYPE", "hype", "hype"], ["USDC", "usdc", "usdc"]]) {
+    const bands = launch.bands.data[era].bands;
+    const rows = priceClasses(bands, sales, currency);
+    const outcomes = launch.outcomes.data.windows.find((entry) => entry.window === window);
+    rows.forEach((row, index) => assert.equal(row.sales, bands[index].sales, `${currency} band ${index}`));
+    for (const [mine, theirs] of [["trading", "trading"], ["noTrade", "noTrade"], ["noPair", "noPair"], ["tokens", "tokens"]]) {
+      assert.equal(total(rows, (row) => row[mine]), outcomes[theirs], `${currency} ${mine}`);
+    }
+    assert.equal(total(rows, (row) => row.sales - row.tokens), outcomes.unmatched, `${currency} untied`);
+  }
+});
+check("launches: the control figures of another reading (22 of 66 at the floor, 2 of the 15 of 1,000 HYPE or more)", () => {
+  const rows = priceClasses(launch.bands.data.hype.bands, sales, "HYPE");
+  assert.deepEqual([rows[0].trading, rows[0].tokens, rows[0].sales], [22, 66, 66]);
+  const top = rows.at(-1);
+  assert.equal(top.band.min, 1000);
+  // One of the 15 sales is tied to no token: it is counted apart, so the page reads 2 of 14.
+  assert.deepEqual([top.trading, top.tokens, top.sales], [2, 14, 15]);
 });
 
 for (const name of candleNames) {

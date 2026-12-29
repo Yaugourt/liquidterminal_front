@@ -10,6 +10,13 @@ How to use it: every pull request whose change is visible to a user adds one lin
 
 ### Added
 
+- HIP-4 Markets: "Odds by strike" shows where the quotes put BTC, HYPE and other prices at a closing time: the odds of ending above each level, the price at even odds and the range that holds four chances in five.
+- Perpetuals Open interest: "Positions or price" splits the change of open interest over 1 hour, 24 hours or 7 days between the positions opened or closed and the move of the price, for all markets and for the ten largest changes.
+- Perpetuals Overview: "Hours of activity" shows at what time of the day a market trades the most, one dot a day for each UTC hour over 7 days, in estimated dollars.
+- Spot, Markets: "Breadth by day" shows, for each of the last 60 days, how many pairs traded $10K or more and the share of the five largest.
+- Spot, Launches: "Trading by price paid" shows, for each price band of the deploy auction, how many of the tokens sold traded in the last 24 hours.
+- HIP-3, Overview: the share of HIP-3 in all perp volume and open interest day by day, and perp volume by category over the last five weeks, on screen and in the Report.
+- HIP-4 Activity: the Users view of the history shows distinct users and fills per user one under the other, to see whether fills rise with more addresses or with more fills by each. The Report says it too.
 - Search (Ctrl K): the HIP-3 markets still open and the HIP-3 DEXs can be found, by ticker ("TSLA"), full name ("xyz:TSLA") or DEX.
 - Priority fees: "Burn when BTC moves" sets the HYPE burned each day against how far BTC moved that day.
 - Priority fees: the payers show a longer bar, the first payer gives its share, and the median label no longer sits on the bars.
@@ -46,6 +53,7 @@ How to use it: every pull request whose change is visible to a user adds one lin
 - Perpetuals, HIP-3, Spot and HIP-4: when one read fails, the message and its Retry button have their own place. They sat on the buttons or on the source line of the panel.
 - HIP-4 on a phone: no text under 12 px, the contract addresses of the docs fit their card, and the diagrams of the docs line up again. The donation card has no text under 12 px either.
 - On a tablet held upright, the Connect button is no longer cut at the right of the top bar.
+- HIP-4, Report of the Activity tab: the table of the most traded markets fits the sheet on a phone and on a small laptop. A long title now takes two lines instead of pushing the figures out.
 - Dashboard and HYPE charts: the dollar scale names the real value of each line. Lines at $1.35M and $1.8M were labelled $1M and $2M.
 - Dashboard, Explorer, Wallet tracker, HyperEVM, Elysium, Yields, Export and Learn: when a figure cannot be read, the page shows a dash and says it is unavailable, instead of "$0.00", "0 markets", "No recent deploys" or a loader that never ends. A real zero still shows as zero.
 - Spot and perp deploy auctions: while the auction cannot be read, the price is a dash. The site showed 500 HYPE, and "MONEY, 526 HYPE" as the last sale when the past auctions were missing.
