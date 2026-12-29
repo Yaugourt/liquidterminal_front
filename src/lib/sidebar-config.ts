@@ -177,7 +177,7 @@ export const HL_SECTIONS: NavSection[] = [
     ],
   },
   {
-    id: 'hip4', name: 'HIP-4', href: '/market/hip4', v2Href: '/hip4', status: STATUS.hip4, IconComponent: Hip4Icon,
+    id: 'hip4', name: 'HIP-4', href: '/hip4', v2Href: '/hip4', status: STATUS.hip4, IconComponent: Hip4Icon,
     v2Tabs: [
       { label: 'Overview', href: '/hip4', exact: true },
       { label: 'Markets', href: '/hip4/markets', lights: ['/hip4/markets', '/hip4/question', '/hip4/outcome'] },
@@ -185,7 +185,7 @@ export const HL_SECTIONS: NavSection[] = [
       { label: 'Settled', href: '/hip4/settled' },
       { label: 'Activity', href: '/hip4/activity' },
     ],
-    tabs: [{ label: 'Outcomes', href: '/market/hip4' }],
+    tabs: [],
   },
   {
     id: 'validators', name: 'Validators', href: '/explorer/validator', v2Href: '/validators/overview', status: STATUS.validators, IconComponent: ValidatorsIcon,

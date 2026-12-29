@@ -110,7 +110,7 @@ export default function DashboardMarket() {
           title="HIP-4 Outcomes"
           subtitle="Prediction-market positions"
           linkLabel="All outcome markets →"
-          linkHref={currentHref("/market/hip4")}
+          linkHref="/hip4/markets"
         />
         <Hip4OutcomesCard />
       </section>

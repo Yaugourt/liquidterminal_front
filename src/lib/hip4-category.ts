@@ -1,6 +1,6 @@
 /**
  * HIP-4 category derivation — maps (class_normalized, underlying, side_specs)
- * to a user-facing category for filtering the market grid.
+ * to a user-facing category, by which related markets are picked.
  *
  * Rules (in order):
  *   - price market (priceBinary / priceTouch / priceBucket)
@@ -34,15 +34,3 @@ export function categorizeQuestion(
   if (cls === "custom") return "custom";
   return "other";
 }
-
-/** Human-facing label for a category. */
-export const CATEGORY_LABELS: Record<Hip4Category, string> = {
-  all: "All",
-  crypto: "Crypto",
-  macro: "Macro",
-  custom: "Custom",
-  other: "Other",
-};
-
-/** Display order in the tabs UI. */
-export const CATEGORY_ORDER: Hip4Category[] = ["all", "crypto", "macro", "custom", "other"];

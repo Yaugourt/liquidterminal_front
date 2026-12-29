@@ -46,7 +46,6 @@ ${rebuilt}- [Market overview](${base}/market): every venue on one page: volume, 
 - [Spot market](${base}/market/spot): HIP-1 tokens, prices, 24h volume, marketcaps. Per-token pages at /market/spot/{TICKER}
 - [Perpetuals](${base}/market/perp): funding rates, open interest, volume. Per-market pages at /market/perp/{COIN}
 - [Perp DEXs (HIP-3)](${base}/market/perpdex): builder-deployed perp venues, their markets and open interest
-- [Prediction markets (HIP-4)](${base}/market/hip4): outcome markets, probabilities, settlements
 - [Builder codes](${base}/market/builders): order flow and fees per builder
 - [Portfolio margin](${base}/market/portfolio-margin): USDC lent and borrowed, HYPE and BTC collateral, rates since launch and the health of every borrower found
 - [Wallet tracker](${base}/market/tracker): wallets, PnL, public lists, top traders

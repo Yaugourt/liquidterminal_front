@@ -133,29 +133,6 @@ export interface Hip4FillRow {
   closedPnl?: number;
 }
 
-export interface Hip4SettlementRow {
-  outcome_id: number;
-  coin: string | null;
-  settled_px: number | null;       // underlying asset price (e.g. 78212.4 for BTC)
-  settle_fraction: number | null;  // YES fraction at settlement (0.0 = NO won, 1.0 = YES won)
-  settled_at: string;
-  winner_side: number | null;
-  tx_hash: string | null;
-  winner_name: string | null;
-  question_name: string | null;
-}
-
-export interface Hip4AnalyticsBucket {
-  bucket: string;
-  coin?: string;
-  fills: number;
-  volume: number;
-  buy_volume: number;
-  sell_volume: number;
-  fees_usdc: number;
-  unique_users: number;
-}
-
 // ─── Hyperliquid outcomeMeta (canonical live-market source) ──────────────────
 // HypeDexer's `/markets-enriched` + `/questions-with-outcomes` aggregation
 // tables lag and currently OMIT the live markets entirely (Fed/NBA/CPI/recurring
@@ -312,14 +289,6 @@ export interface Hip4FillsQuery {
   offset?: number;
 }
 
-export interface Hip4SettlementsQuery {
-  outcome_id?: number;
-  start?: string;
-  end?: string;
-  limit?: number;
-  offset?: number;
-}
-
 // ─── Hook result interfaces ──────────────────────────────────────────────────
 
 export interface UseHip4QuestionsWithOutcomesResult {
@@ -370,37 +339,4 @@ export interface UseHip4ResolutionsResult {
   coins: Record<string, Hip4CoinResolution>;
   isLoading: boolean;
   error: Error | null;
-}
-
-export interface UseHip4SettlementsResult {
-  settlements: Hip4SettlementRow[];
-  isLoading: boolean;
-  error: Error | null;
-  /** The last refresh failed; the data shown is the previous load. */
-  isStale?: boolean;
-  /** Epoch ms of the last successful fetch — null until first success. */
-  dataUpdatedAt: number | null;
-  refetch: () => void;
-}
-
-export type Hip4AnalyticsInterval = "1h" | "4h" | "1d";
-
-export interface Hip4AnalyticsQuery {
-  interval?: Hip4AnalyticsInterval;
-  coin?: string;
-  outcome_id?: number;
-  start?: string;
-  end?: string;
-  limit?: number;
-}
-
-export interface UseHip4AnalyticsResult {
-  buckets: Hip4AnalyticsBucket[];
-  isLoading: boolean;
-  error: Error | null;
-  /** The last refresh failed; the data shown is the previous load. */
-  isStale?: boolean;
-  /** Epoch ms of the last successful fetch — null until first success. */
-  dataUpdatedAt: number | null;
-  refetch: () => void;
 }

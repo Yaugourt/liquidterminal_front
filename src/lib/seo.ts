@@ -254,15 +254,6 @@ export const seoConfig = {
     image: "/og/market.png",
   },
 
-  marketHip4: {
-    title: "Hyperliquid Prediction Markets - HIP-4 Odds & Volume",
-    description:
-      "Live HIP-4 prediction markets on Hyperliquid: outcome probabilities, trading volume, open interest, fills, and market resolutions.",
-    keywords: ["HIP-4", "prediction markets", "Hyperliquid outcomes", "binary markets", "DEX predictions"],
-    path: "/market/hip4",
-    image: "/og/market.png",
-  },
-
   // The dashboard holds no personal data — it is the ecosystem overview, split
   // into four scopes. The old "track your portfolio" copy promised an account
   // page that never existed here (that is /profile).
