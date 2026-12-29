@@ -61,7 +61,7 @@ function ProfilePanel({ read, window, onWindow }: { read: BuilderRead; window: B
       skeletonSize={6}
       capture={{ filename: "builder-codes-builder", claim }}
       emptyLabel={`No fill went through this address in the last ${WINDOW_TEXT[window]}`}
-      legend={<Legend items={[{ label: "Volume is buyer side" }, { label: "Total fees: builder and protocol fees on its fills" }, { label: "Shares: part of all builders, read the same minute" }, ...(window === "7d" ? [{ label: "No change over 7 days: the previous week is not verified" }] : [])]} />}
+      legend={<Legend items={[{ label: "Volume: buys and sells" }, { label: "Total fees: builder and protocol fees on its fills" }, { label: "Shares: part of all builders, read the same minute" }, ...(window === "7d" ? [{ label: "No change over 7 days: the previous week is not verified" }] : [])]} />}
       {...state}
     >
       {p && (
@@ -75,7 +75,7 @@ function ProfilePanel({ read, window, onWindow }: { read: BuilderRead; window: B
               { label: "Total fees", value: usdText(p.totalFees) },
             ]}
           />
-          <RibbonCell label="Volume, buyer side" value={usdText(p.volume)} lines={[{ label: "Change", value: reasoned(p.volumeChange, changeText) }]} />
+          <RibbonCell label="Volume" value={usdText(p.volume)} lines={[{ label: "Change", value: reasoned(p.volumeChange, changeText) }]} />
           <RibbonCell label="Fills" value={countText(p.fills)} />
           <RibbonCell label="Users" value={fullCountText(p.users)} lines={[{ label: "Change", value: reasoned(p.usersChange, changeText) }]} />
           <RibbonCell label="Markets" value={fullCountText(p.markets)} />
@@ -98,7 +98,7 @@ function MarketsPanel({ read, window }: { read: BuilderRead; window: BuilderCode
       { id: "coin", header: "Market", width: track(120, true), need: 120, fold: 0, cell: (row) => <span className="mono">{row.coin}</span> },
       { id: "fees", header: "Builder fees", width: track(96), need: 96, fold: 0, numeric: true, cell: (row) => usdText(row.builderFees) },
       { id: "share", header: "Share", width: track(64), need: 64, fold: 0, numeric: true, cell: (row) => reasoned(row.shareOfBuilderFees, pctText) },
-      { id: "volume", header: "Volume, buyer side", width: track(120), need: 120, fold: 1, numeric: true, cell: (row) => usdText(row.volume) },
+      { id: "volume", header: "Volume", width: track(120), need: 120, fold: 1, numeric: true, cell: (row) => usdText(row.volume) },
       { id: "fills", header: "Fills", width: track(72), need: 72, fold: 3, numeric: true, cell: (row) => countText(row.fills) },
       { id: "users", header: "Users", width: track(72), need: 72, fold: 2, numeric: true, cell: (row) => fullCountText(row.users) },
     ];
@@ -136,7 +136,7 @@ function UsersPanel({ read }: { read: BuilderRead }) {
     const list: FitColumn<BuilderCodesUserRow>[] = [
       { id: "wallet", header: "Wallet", width: track(150, true), need: 150, fold: 0, cell: (row) => <BuilderCell row={{ address: row.address, name: { text: null, source: null, withheld: false } }} page={false} /> },
       { id: "fees", header: "Builder fees", width: track(96), need: 96, fold: 0, numeric: true, cell: (row) => usdText(row.builderFees) },
-      { id: "volume", header: "Volume, buyer side", width: track(120), need: 120, fold: 1, numeric: true, cell: (row) => usdText(row.volume) },
+      { id: "volume", header: "Volume", width: track(120), need: 120, fold: 1, numeric: true, cell: (row) => usdText(row.volume) },
       { id: "fills", header: "Fills", width: track(72), need: 72, fold: 2, numeric: true, cell: (row) => countText(row.fills) },
       { id: "markets", header: "Markets", width: track(68), need: 68, fold: 3, numeric: true, cell: (row) => fullCountText(row.markets) },
     ];

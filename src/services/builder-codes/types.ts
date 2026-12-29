@@ -5,7 +5,7 @@ import { blockSchema, type Block } from "@/services/perps/types";
  * Contract of `GET /builder-codes/overview`: the front's own copy of the backend schemas (`src/contracts/builder-codes/*.ts`
  * in the API repo). `scripts/check-builder-codes-contract.mjs` parses the recorded answers with it.
  *
- * Units: dollars for money; a volume counts the BUYER side of each fill; fills count both sides; shares and changes are
+ * Units: dollars for money; volume and fills count every fill that carries a builder code, buys and sells; shares and changes are
  * fractions (0.569 = 56.9 %); times are epoch milliseconds. A figure that cannot be known is `null` with its reason, never
  * 0. Every block is `{ status, readAt, source, reasons, data }` as in the Perpetuals Overview.
  */

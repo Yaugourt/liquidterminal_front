@@ -17,7 +17,7 @@ const REASON_TEXT: Record<string, string> = {
   [BUILDER_CODES_REASON.RANKING_NOT_READ]: "This ranking could not be read",
   [BUILDER_CODES_REASON.RANKING_STALE]: "This ranking is from an older read",
   [BUILDER_CODES_REASON.READS_APART]: "The ranking and the total were not read in the same minute, so one is not compared with the other",
-  [BUILDER_CODES_REASON.VOLUME_PERIMETER_UNCONFIRMED]: "Builder volume counts the buyer side only; which side and which markets Hyperliquid's own volume counts is not confirmed yet",
+  [BUILDER_CODES_REASON.VOLUME_PERIMETER_UNCONFIRMED]: "Builder volume counts every fill that carries a builder code, buys and sells; which side and which markets Hyperliquid's own volume counts is not confirmed yet",
   [BUILDER_CODES_REASON.PREVIOUS_WEEK_UNVERIFIED]: "The previous week the data source returns is not verified, so no change over 7 days is given",
   [BUILDER_CODES_REASON.WINDOW_UNDER_A_DAY]: "A window shorter than a day has no figure per day",
   [BUILDER_CODES_REASON.NO_PREVIOUS_PERIOD]: "The data source gives no previous period to compare with",

@@ -39,7 +39,7 @@ export function BuilderCodesBuilderReport({ data, onRetry }: { data: BuilderCode
 
   const lines: ProfileLine[] = [
     { id: "fees", label: "Builder fees", value: usdText(p.builderFees), change: reasoned(p.builderFeesChange, changeText) },
-    { id: "volume", label: "Volume, buyer side", value: usdText(p.volume), change: reasoned(p.volumeChange, changeText) },
+    { id: "volume", label: "Volume", value: usdText(p.volume), change: reasoned(p.volumeChange, changeText) },
     { id: "users", label: "Users", value: fullCountText(p.users), change: reasoned(p.usersChange, changeText) },
     { id: "fills", label: "Fills", value: countText(p.fills), change: null },
     { id: "markets", label: "Markets", value: fullCountText(p.markets), change: null },
@@ -56,7 +56,7 @@ export function BuilderCodesBuilderReport({ data, onRetry }: { data: BuilderCode
     id: "profile",
     subject: "Activity",
     title: `This builder earned ${usdText(p.builderFees)} in fees in ${window}`,
-    text: `${share === null ? "" : `That is ${pctText(share)} of the fees of all builders. `}Volume counts the buyer side. Total fees hold the builder fee and the protocol fee on its fills.`,
+    text: `${share === null ? "" : `That is ${pctText(share)} of the fees of all builders. `}Volume counts buys and sells. Total fees hold the builder fee and the protocol fee on its fills.`,
     caption: profileCaption,
     note: `${p.window === "7d" ? "No change over 7 days: the previous week is not verified. " : "Change against the period before. "}${share === null ? `Source ${builderSource()}` : `Sources ${builderSource()} and ${statsSource()}`}.`,
     figure: <ReportTable caption={profileCaption} columns={profileColumns} rows={lines} rowId={(row) => row.id} />,
