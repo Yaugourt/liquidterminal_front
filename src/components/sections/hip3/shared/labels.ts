@@ -1,3 +1,4 @@
+import retiredStablecoin from "@/lib/retired-stablecoin.json";
 import { formatUtcClock, formatUtcDay } from "@/lib/formatters/dateFormatting";
 import { formatPct, formatPoints } from "@/lib/formatters/numberFormatting";
 import type { Hip3Collateral } from "@/services/hip3";
@@ -36,7 +37,7 @@ export function spanText(seconds: number): string {
 }
 
 /** Spot tokens the site never names as a collateral, by index: a stablecoin that is no longer issued (product decision of 2026-12-07). */
-const RETIRED_COLLATERAL: ReadonlySet<number> = new Set([360]);
+const RETIRED_COLLATERAL: ReadonlySet<number> = new Set([retiredStablecoin.index]);
 /** Why a retired collateral is not named, for the no-data mark that stands in its place. */
 export const RETIRED_COLLATERAL_REASON = "The collateral of this DEX is a stablecoin that is no longer issued";
 
