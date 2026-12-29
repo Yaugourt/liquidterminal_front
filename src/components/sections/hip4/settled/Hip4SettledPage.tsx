@@ -4,14 +4,16 @@ import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { Faq } from "@/components/socle/Faq";
 import { useReportReadTime } from "@/components/socle/page-chrome";
 import { PERPETUALS_PHOTO } from "@/components/socle/photos/perpetuals";
-import { PanelRow, PanelStack } from "@/components/socle/PanelRow";
+import { PanelBoard, type BoardPanel, type BoardRow } from "@/components/socle/PanelBoard";
+import type { PanelView } from "@/components/socle/panel-view";
+import { PanelStack } from "@/components/socle/PanelRow";
+import { PhoneFold } from "@/components/socle/PhoneFold";
 import { SectionHeader } from "@/components/socle/SectionHeader";
 import { ReportOnly, ScreenOnly, ViewModeProvider } from "@/components/socle/ViewMode";
 import type { ViewMode } from "@/components/socle/view-mode";
 import { formatCount } from "@/lib/formatters/numberFormatting";
 import { HL_SECTIONS, rebuiltGroup } from "@/lib/sidebar-config";
 import { HIP4_SETTLED_DEFAULT_QUERY, useHip4Settled, type Block, type Hip4Settled, type Hip4SettledQuery } from "@/services/hip4";
-import { PhoneFold, useIsPhone } from "../../perpetuals/shared/checkup/PhoneFold";
 import { StatusLine } from "../../perpetuals/shared/checkup/StatusLine";
 import { useReadState } from "../../perpetuals/shared/read";
 import { ReportWaiting } from "../../perpetuals/shared/report-parts";
@@ -25,6 +27,7 @@ import { BreakdownPanel } from "./panels/BreakdownPanel";
 import { DaysPanel } from "./panels/DaysPanel";
 import { GlancePanel } from "./panels/GlancePanel";
 import { SettledTablePanel } from "./panels/SettledTablePanel";
+import { YesSharePanel } from "./panels/YesSharePanel";
 import { Hip4SettledReport } from "./report/Hip4SettledReport";
 
 const HIP4 = HL_SECTIONS.find((section) => section.id === "hip4");
@@ -53,7 +56,6 @@ function summaries(answer: Hip4Settled | null) {
  */
 function SettledBody() {
   useTopOnViewSwitch();
-  const phone = useIsPhone();
   const [query, setQuery] = useState<Hip4SettledQuery>(HIP4_SETTLED_DEFAULT_QUERY);
   const [text, setText] = useState("");
 
@@ -92,23 +94,80 @@ function SettledBody() {
   const missing = (block: Block<unknown> | undefined) => block !== undefined && block.data === null;
 
   /** A panel under its block: the line that stands in when the block was not read, a fold on a phone. */
-  const panel = (title: string, summaryText: string, block: Block<unknown> | undefined, name: string, plural: boolean, node: ReactNode) => {
-    if (missing(block)) return <MissingLine name={name} plural={plural} block={block} onRetry={refetch} />;
-    if (!phone) return <PanelRow variant="full">{node}</PanelRow>;
-    return (
+  const panel = (title: string, summaryText: string, block: Block<unknown> | undefined, name: string, plural: boolean, node: ReactNode): ReactNode =>
+    missing(block) ? (
+      <MissingLine name={name} plural={plural} block={block} onRetry={refetch} />
+    ) : (
       <PhoneFold title={title} summary={summaryText}>
         {node}
       </PhoneFold>
     );
-  };
+  /** One panel a row, each taking the whole width in Charts and in Tables; no node, no row. */
+  const one = (key: string, kind: BoardPanel["kind"], node: ReactNode): BoardRow[] => (node ? [{ panels: [{ key, kind, size: "wide", node }] }] : []);
 
   // Nothing awaiting is one line of its own: it needs no fold.
-  const awaiting =
+  const awaiting = one(
+    "awaiting",
+    "table",
     last?.awaiting.data?.total === 0 ? (
       <AwaitingPanel read={read} />
     ) : (
       panel("Awaiting settlement", summary.awaiting, last?.awaiting, "The markets awaiting their result", true, <AwaitingPanel read={read} />)
-    );
+    )
+  );
+
+  // The lines that warn about the whole page stay in every view, as the figures do.
+  let board: BoardRow[];
+  if (nothing !== null) {
+    board = [
+      ...one(
+        "nothing",
+        "figures",
+        nothing === "off" ? (
+          <StatusLine title="Results are not shown">The follower of settlements is switched off on the service.</StatusLine>
+        ) : nothing === "no-copy" ? (
+          <StatusLine title="No result to show yet">The service has not written its first results. They are read again by themselves.</StatusLine>
+        ) : (
+          <StatusLine title="No settled result is held yet">{history ? history.text : "A result appears here once a market leaves Hyperliquid's list."}</StatusLine>
+        )
+      ),
+      ...awaiting,
+    ];
+  } else {
+    board = [
+      ...one("history", "figures", history && <StatusLine title={history.title}>{history.text}</StatusLine>),
+      ...one(
+        "glance",
+        "figures",
+        missing(last?.glance) ? <MissingLine name="The glance figures" plural block={last?.glance} onRetry={refetch} /> : <GlancePanel read={read} />
+      ),
+      ...awaiting,
+      ...one("days", "chart", panel("Results by day", summary.days, last?.days, "The days", true, <DaysPanel read={read} />)),
+      // Days that were not read have their line above: no second one.
+      ...one(
+        "yes-share",
+        "chart",
+        !missing(last?.days) && (
+          <PhoneFold title="Share settled on Yes" summary="30-day rolling">
+            <YesSharePanel read={read} />
+          </PhoneFold>
+        )
+      ),
+      ...one("breakdown", "table", panel("Breakdown", summary.breakdown, last?.breakdown, "The breakdown", false, <BreakdownPanel read={read} />)),
+      ...one(
+        "list",
+        "table",
+        panel(
+          "Settled markets",
+          summary.list,
+          undefined,
+          "The list",
+          false,
+          <SettledTablePanel read={hook} query={query} onQuery={onQuery} onPage={onPage} text={text} onText={setText} onClear={onClear} />
+        )
+      ),
+    ];
+  }
 
   return (
     <>
@@ -119,39 +178,8 @@ function SettledBody() {
             <StatusLine title="The settled markets could not be read" action={{ label: "Retry", onClick: refetch }}>
               The figures did not come back. They are asked again by themselves.
             </StatusLine>
-          ) : nothing !== null ? (
-            <>
-              {nothing === "off" ? (
-                <StatusLine title="Results are not shown">The follower of settlements is switched off on the service.</StatusLine>
-              ) : nothing === "no-copy" ? (
-                <StatusLine title="No result to show yet">The service has not written its first results. They are read again by themselves.</StatusLine>
-              ) : (
-                <StatusLine title="No settled result is held yet">{history ? history.text : "A result appears here once a market leaves Hyperliquid's list."}</StatusLine>
-              )}
-              {awaiting}
-            </>
           ) : (
-            <>
-              {history && <StatusLine title={history.title}>{history.text}</StatusLine>}
-              {missing(last?.glance) ? (
-                <MissingLine name="The glance figures" plural block={last?.glance} onRetry={refetch} />
-              ) : (
-                <PanelRow variant="full">
-                  <GlancePanel read={read} />
-                </PanelRow>
-              )}
-              {awaiting}
-              {panel("Results by day", summary.days, last?.days, "The days", true, <DaysPanel read={read} />)}
-              {panel("Breakdown", summary.breakdown, last?.breakdown, "The breakdown", false, <BreakdownPanel read={read} />)}
-              {panel(
-                "Settled markets",
-                summary.list,
-                undefined,
-                "The list",
-                false,
-                <SettledTablePanel read={hook} query={query} onQuery={onQuery} onPage={onPage} text={text} onText={setText} onClear={onClear} />
-              )}
-            </>
+            <PanelBoard rows={board} />
           )}
           <Faq items={HIP4_SETTLED_FAQ} />
         </PanelStack>
@@ -169,10 +197,10 @@ function SettledBody() {
   );
 }
 
-/** The page of `/hip4/settled`: the Settled tab of the HIP-4 section, in a view mode the server read from the address. */
-export function Hip4SettledPage({ initialView }: { initialView: ViewMode }) {
+/** The page of `/hip4/settled`: the Settled tab of the HIP-4 section, in the view the server read from the address. */
+export function Hip4SettledPage({ initialView, initialShow }: { initialView: ViewMode; initialShow: PanelView }) {
   return (
-    <ViewModeProvider initial={initialView}>
+    <ViewModeProvider initial={initialView} show={initialShow}>
       <SettledBody />
     </ViewModeProvider>
   );
