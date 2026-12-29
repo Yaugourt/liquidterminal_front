@@ -86,8 +86,8 @@ for (const name of overviews) {
   });
 }
 
-check("no recording names the retired stablecoin", () => {
-  for (const name of [...overviews, "overview-unavailable", "accounts-borrowers-2", "history-usdc", "history-hype"]) assert.ok(!JSON.stringify(recording(name)).includes("USDH"), name);
+check("no recording holds the retired stablecoin (spot token 360)", () => {
+  for (const name of [...overviews, "overview-unavailable", "accounts-borrowers-2", "history-usdc", "history-hype"]) assert.doesNotMatch(JSON.stringify(recording(name)), /"token(Id)?":360\b/, name);
 });
 
 const normal = answer("overview-normal");

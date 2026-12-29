@@ -7,7 +7,7 @@
 <!--
   MARKET HUB (proposal 3) - 1440 dark mockup
   The Market dashboard: one hub for the whole market universe, "Projects-page" navigation.
-  Sidebar sketched left = FINAL pruned IA (Spot / Perpetual / USDH Swap removed from menu).
+  Sidebar sketched left = FINAL pruned IA (Spot / Perpetual / Stablecoin Swap removed from menu).
   Every figure on this page was captured live on prod (liquidterminal.xyz) on 2026-07-17:
   /market/spot, /market/perp, /market/perpdex, /market/hip4, /market/builders, /market/tracker.
   Blocks mirror dash-mockups/kit.html primitives 1:1. New patterns are tagged NEW PRIMITIVE.
@@ -48,7 +48,7 @@
 
   <!-- ══════════════════ SIDEBAR - FINAL PRUNED IA (sketch) ══════════════════
        LIQUID MARKET goes from 7 entries + 3 submenus to 5 entries.
-       Removed: Spot, Perpetual (folded into the Market hub), USDH Swap (dropped).
+       Removed: Spot, Perpetual (folded into the Market hub), Stablecoin Swap (dropped).
        Kept: PerpDexs (HIP-3), Builders, HIP-4, Tracker (also present as hub lanes). -->
   <aside class="w-[232px] shrink-0 bg-surface border-r border-border-subtle flex flex-col">
     <div class="flex items-center gap-2.5 px-4 h-14 border-b border-border-subtle/60">
@@ -87,7 +87,7 @@
       </a>
 
       <div class="px-3 pt-4 pb-1.5 text-[10px] uppercase tracking-[0.1em] text-text-tertiary font-semibold">Liquid Market</div>
-      <!-- ACTIVE: the hub replaces the Spot + Perpetual (+ USDH) menu entries -->
+      <!-- ACTIVE: the hub replaces the Spot + Perpetual (+ Stablecoin) menu entries -->
       <a class="relative flex items-center gap-2.5 px-3 py-[7px] rounded-md bg-brand/10 text-text-primary font-medium">
         <span class="absolute left-0 top-1/2 -translate-y-1/2 w-[2px] h-4 rounded-full bg-brand"></span>
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#83E9FF" stroke-width="1.7"><path d="M8 4v4M8 16v4M5 8h6v8H5zM16 2v3M16 19v3M13 5h6v14h-6z" transform="scale(.92) translate(1 .5)"/></svg>Market
@@ -592,7 +592,7 @@
 
 <!-- Mockup annotation (kit chrome, not app UI) -->
 <div class="border-t border-dashed border-border-default px-6 py-4" style="min-width:1440px">
-  <div class="kit-label">MARKET HUB v3 · IA deltas: LIQUID MARKET group 7 entries + 3 submenus -> 5 entries. Removed from sidebar: Spot, Perpetual (entered via hub tiles / MarketScopeBar / Ctrl K), USDH Swap (dropped). Kept: PerpDexs (HIP-3), Builders, HIP-4, Tracker - each with a hub lane. MarketScopeBar repeats on every /market/* page (Spot and Perp keep their Auction sub-tab inside their page). All figures captured live 2026-07-17 from prod pages + verified endpoints: /indexer/overview/*, /market/{spot,perp}/globalstats, /market/auction/timing, /market/stablecoins, /indexer/hip3/overview, /indexer/hip4/*, /indexer/builders/*, /top-traders, /market/perp (funding).</div>
+  <div class="kit-label">MARKET HUB v3 · IA deltas: LIQUID MARKET group 7 entries + 3 submenus -> 5 entries. Removed from sidebar: Spot, Perpetual (entered via hub tiles / MarketScopeBar / Ctrl K), Stablecoin Swap (dropped). Kept: PerpDexs (HIP-3), Builders, HIP-4, Tracker - each with a hub lane. MarketScopeBar repeats on every /market/* page (Spot and Perp keep their Auction sub-tab inside their page). All figures captured live 2026-07-17 from prod pages + verified endpoints: /indexer/overview/*, /market/{spot,perp}/globalstats, /market/auction/timing, /market/stablecoins, /indexer/hip3/overview, /indexer/hip4/*, /indexer/builders/*, /top-traders, /market/perp (funding).</div>
 </div>
 
 </body>

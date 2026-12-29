@@ -691,7 +691,7 @@
             "status": "halted",
             "collateral": {
               "tokenId": 360,
-              "symbol": "USDH"
+              "symbol": null
             },
             "markets": {
               "listed": 16,
@@ -883,7 +883,7 @@
             "status": "halted",
             "collateral": {
               "tokenId": 360,
-              "symbol": "USDH"
+              "symbol": null
             },
             "markets": {
               "listed": 23,
@@ -992,7 +992,7 @@
             "status": "halted",
             "collateral": {
               "tokenId": 360,
-              "symbol": "USDH"
+              "symbol": null
             },
             "markets": {
               "listed": 15,
