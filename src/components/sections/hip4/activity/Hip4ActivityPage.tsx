@@ -32,7 +32,6 @@ import { GlancePanel } from "./panels/GlancePanel";
 import { HistoryPanel } from "./panels/HistoryPanel";
 import { HoursPanel } from "./panels/HoursPanel";
 import { BuyPerFillPanel, FeesPerBoughtPanel } from "./panels/RatioPanels";
-import { SizeSharesPanel } from "./panels/SizeSharesPanel";
 import { SizesPanel } from "./panels/SizesPanel";
 import { TradedPanel } from "./panels/TradedPanel";
 import { WherePanel } from "./panels/WherePanel";
@@ -56,7 +55,6 @@ function summaries(activity: Hip4Activity | null, history: Hip4ActivityHistory |
     perFill: "USDC bought over the fills of each day",
     fees: "Fees over the USDC bought, by day",
     concentration: half !== null ? `${half} markets make half of the contracts` : "Cumulative share of the most traded markets",
-    sizeShares: "Share of fills against share of contracts",
     history: last ? `${MEASURES[0].text(last.fills)} fills on ${formatUtcDay(last.at)}` : "Fills, notional, fees and users per day",
     where: category && category.shareOfContracts !== null ? `${categoryText(category.category)}: ${pctText(category.shareOfContracts)} of contracts` : "By category and by deployer",
     traded: held ? `The first ${held.markets} hold ${pctText(held.share)} of contracts` : "By contracts of the last 24 hours",
@@ -151,10 +149,7 @@ function ActivityBody() {
     ? []
     : derived("concentration", "Concentration of the traded markets", summary.concentration, activity.data?.mostTraded, "The concentration of the markets", refetch, <ConcentrationPanel read={activity} />);
   const hours: BoardPanel[] = historyFailed ? [] : [{ key: "hours", kind: "chart", size: missing(history.data?.hours) ? "wide" : "medium", node: panel("When in the day", summary.hours, history.data?.hours, "The hours of the day", true, retryHistory, <HoursPanel read={history} />) }];
-  const sizes: BoardPanel[] = activityFailed ? [] : [{ key: "sizes", kind: "table", node: panel("Fill sizes", summary.sizes, activity.data?.sizes, "The fill sizes", true, refetch, <SizesPanel read={activity} />) }];
-  const sizeSharesPanel = activityFailed
-    ? []
-    : derived("size-shares", "Fills against contracts", summary.sizeShares, activity.data?.sizes, "The shares by size", refetch, <SizeSharesPanel read={activity} />, "wide");
+  const sizes: BoardPanel[] = activityFailed ? [] : [{ key: "sizes", kind: "mixed", size: "wide", node: panel("Fill sizes", summary.sizes, activity.data?.sizes, "The fill sizes", true, refetch, <SizesPanel read={activity} />) }];
 
   const rows: BoardRow[] = [
     { panels: [glance] },
@@ -165,7 +160,6 @@ function ActivityBody() {
     { panels: concentrationPanel },
     { panels: hours },
     { panels: sizes },
-    { panels: sizeSharesPanel },
     { panels: [{ key: "fills", kind: "table", node: panel("Latest fills", summary.fills, undefined, "The latest fills", true, refetch, <FillsPanel />) }] },
   ];
 

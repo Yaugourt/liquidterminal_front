@@ -6,7 +6,7 @@ import { Panel } from "@/components/socle/Panel";
 import { ChartFill } from "@/components/socle/PanelView";
 import { TipFigure, TipLine, TipTitle } from "@/components/socle/RowTip";
 import { Bars } from "@/components/socle/charts/Bars";
-import { formatUtcDay } from "@/lib/formatters/dateFormatting";
+import { formatReadTime, formatUtcDay } from "@/lib/formatters/dateFormatting";
 import { formatCount, formatUsdAxis } from "@/lib/formatters/numberFormatting";
 import type { Hip4Markets } from "@/services/hip4";
 import { useBlockPanel } from "../../../perpetuals/shared/useBlockPanel";
@@ -36,11 +36,15 @@ function dayTip(day: CollateralDay, first: boolean) {
   );
 }
 
-/** The USDC locked in the live markets, by the UTC day they close: one bar a day, the same days as the closing schedule. */
+/**
+ * The USDC locked in the live markets, by the UTC day they close: one bar a day, the same days as the closing schedule.
+ * The foot dates the list of markets; the collateral comes from another copy, which can be older: the legend dates it.
+ */
 export function CollateralPanel({ read }: { read: Hip4MarketsTabRead }) {
   const state = useBlockPanel(read, pick, { expected: EXPECTED });
   const schedule = read.data?.schedule.data ?? null;
   const readAt = read.data?.schedule.readAt ?? null;
+  const lockedAt = read.data?.asOf.contextsAt ?? null;
   const days = (schedule && collateralDays(schedule.days)) ?? [];
   const facts = collateralFacts(days);
   const span = `${formatCount(days.length)} days`;
@@ -66,7 +70,7 @@ export function CollateralPanel({ read }: { read: Hip4MarketsTabRead }) {
       legend={
         schedule && (
           <Legend>
-            <span>USDC locked now, our own method</span>
+            <span>{`USDC locked${lockedAt !== null ? ` on ${formatReadTime(lockedAt, "stamp")}` : ""}, our own method`}</span>
             <span>Today: only what closes after the reading</span>
             {part && <span>{`Hatched: a day with markets that have no figure. Known for ${formatCount(facts.known)} of ${marketsText(facts.markets)}`}</span>}
             <span>{`Not drawn: ${marketsText(schedule.later.total)} closing later, ${formatCount(schedule.noKey.total)} with no closing time`}</span>

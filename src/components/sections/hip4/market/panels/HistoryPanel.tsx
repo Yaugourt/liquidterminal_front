@@ -15,7 +15,7 @@ import { priceText } from "../../deployer/labels";
 import { CandleChart, CHART_MIN_HEIGHT } from "../CandleChart";
 import { useSharedCandles } from "../candles-read";
 import { PanelSubject } from "../cells";
-import { candleFacts, rangeCandles, type CandleRange } from "../model";
+import { candleFacts, rangeCandles, rangeStart, type CandleRange } from "../model";
 
 const RANGES: ReadonlyArray<{ value: CandleRange; label: string }> = [
   { value: "24h", label: "24h" },
@@ -69,7 +69,7 @@ export function HistoryPanel({ name, number, isolated, onOff }: HistoryPanelProp
   const reasons = block?.reasons ?? [];
   const inRange = rows && readAt !== null ? rangeCandles(rows, range, readAt) : [];
   const facts = candleFacts(inRange);
-  const from = readAt !== null && range !== "all" ? Math.floor((readAt - (range === "24h" ? 24 : 7 * 24) * 3_600_000) / 3_600_000 + 1) * 3_600_000 : (inRange[0]?.t ?? 0);
+  const from = readAt !== null && range !== "all" ? rangeStart(range, readAt) : (inRange[0]?.t ?? 0);
   const to = readAt !== null ? Math.floor(readAt / 3_600_000) * 3_600_000 : (inRange.at(-1)?.t ?? 0);
 
   const off = reasons.includes(HIP4_MARKET_REASON.candlesOff);

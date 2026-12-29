@@ -43,3 +43,15 @@ assert.deepEqual(
 assert.deepEqual(sizeFacts(sizeHours(rows, 0, 2 * HOUR)), { traded: 1, contracts: 9, trades: 3, overall: 3, largest: { t: 0, contracts: 9, trades: 3, value: 3 } });
 assert.deepEqual(sizeFacts(sizeHours([], 0, HOUR)), { traded: 0, contracts: 0, trades: 0, overall: null, largest: null });
 assert.deepEqual(sizeHours(rows, HOUR, 0), []);
+
+// The two hourly panels of the page start on the same hour: the candles of a range, and the slots drawn for it.
+const { rangeCandles, rangeStart } = await load("src/components/sections/hip4/market/model.ts");
+for (const minute of [0, 1, 31, 59]) {
+  const readAt = Date.UTC(2026, 11, 26, 10, minute);
+  const every = Array.from({ length: 14 * 24 }, (_, i) => ({ t: Date.UTC(2026, 11, 26, 10) - i * HOUR, o: 1, h: 1, l: 1, c: 1, v: 2, n: 1 })).reverse();
+  for (const range of ["24h", "7d"]) {
+    const held = rangeCandles(every, range, readAt);
+    const slots = sizeHours(every, rangeStart(range, readAt), Math.floor(readAt / HOUR) * HOUR);
+    assert.deepEqual([slots[0].t, slots.length], [held[0].t, held.length], `${range} at ${minute} minutes past`);
+  }
+}

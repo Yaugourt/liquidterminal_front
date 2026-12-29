@@ -16,7 +16,7 @@ import { HIP4_MARKET_REASON } from "@/services/hip4";
 import { useSharedCandles } from "../candles-read";
 import { PanelSubject } from "../cells";
 import { MIN_TRADED_HOURS, sizeFacts, sizeHours, type SizeHour } from "../charts-model";
-import { rangeCandles, type CandleRange } from "../model";
+import { rangeCandles, rangeStart, type CandleRange } from "../model";
 
 const HOUR_MS = 3_600_000;
 
@@ -74,10 +74,10 @@ export function TradeSizePanel({ name, number, isolated }: TradeSizePanelProps) 
   const rows = block?.data?.rows ?? null;
   const readAt = block?.readAt ?? null;
   const reasons = block?.reasons ?? [];
-  // The window of the price history: whole hours up to the hour of the read.
+  // The hours of the price history, up to the hour of the read.
   const to = readAt !== null ? Math.floor(readAt / HOUR_MS) * HOUR_MS : 0;
   const first = rows && readAt !== null ? (rangeCandles(rows, range, readAt)[0]?.t ?? null) : null;
-  const from = readAt === null ? 0 : range === "all" ? (first ?? to) : to - ((range === "24h" ? 24 : 7 * 24) - 1) * HOUR_MS;
+  const from = readAt === null ? 0 : range === "all" ? (first ?? to) : rangeStart(range, readAt);
   const hours = rows && readAt !== null ? sizeHours(rows, from, to) : [];
   const facts = sizeFacts(hours);
   const enough = facts.traded >= MIN_TRADED_HOURS;
