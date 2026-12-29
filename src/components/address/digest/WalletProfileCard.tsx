@@ -163,7 +163,7 @@ function BalancesColumn({ model }: { model: AddressDigestModel }) {
       ) : segments.length > 0 ? (
         <ThinBar segments={segments} />
       ) : (
-        <EmptyNote>No balance found.</EmptyNote>
+        <EmptyNote>{netWorth.isRead ? "No balance found." : "Balances unavailable right now."}</EmptyNote>
       )}
       <div className="space-y-0.5">
         {rows.map((b) => (
@@ -171,7 +171,7 @@ function BalancesColumn({ model }: { model: AddressDigestModel }) {
             key={b.key}
             label={b.label}
             swatch={BUCKET_FILL[b.key]}
-            value={isLoading ? "…" : b.evm ? evmValue(b) : compactUsd(b.value)}
+            value={isLoading ? "…" : b.evm ? evmValue(b) : b.unread ? "—" : b.inSpot ? "in Spot" : compactUsd(b.value)}
             sub={!isLoading && b.share > 0 ? formatPct(b.share, { decimals: 0 }) : undefined}
             muted={!isLoading && b.value === 0 && !(b.evm && evm.loading)}
           />
@@ -434,7 +434,7 @@ const distanceClass = (p: OpenPositionRisk) => {
 
 function RiskColumn({ model, onShowPositions }: { model: AddressDigestModel; onShowPositions?: () => void }) {
   const { format } = useNumberFormat();
-  const { risk, smartMoney, carry, flows } = model;
+  const { risk, smartMoney, carry, flows, exposure, isLoading } = model;
   const { positions, marginUtilisation, liquidations } = risk;
   // Sorted by distance to liquidation upstream — the first row is the one to watch.
   const shown = positions.slice(0, 3);
@@ -488,7 +488,13 @@ function RiskColumn({ model, onShowPositions }: { model: AddressDigestModel; onS
           <div className="text-[10.5px] text-text-tertiary">Move to liquidation, nearest first.</div>
         </div>
       ) : (
-        <EmptyNote>No open perp position.</EmptyNote>
+        <EmptyNote>
+          {!model.netWorth.isRead && !isLoading
+            ? "Positions unavailable right now."
+            : exposure.hip3Unread
+              ? "No open position on Hyperliquid's own perps. HIP-3 DEXs not read."
+              : "No open perp position."}
+        </EmptyNote>
       )}
       <div className="space-y-0.5">
         {marginUtilisation != null && (

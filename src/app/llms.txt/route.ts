@@ -1,4 +1,5 @@
 import { SITE_CONFIG } from "@/lib/site-config";
+import { hasMoved } from "@/lib/moved-pages";
 import { publicRebuiltPages } from "@/lib/sidebar-config";
 import { CHAPTER_CATEGORY_MAP, slugify } from "@/components/wiki/hub/topics";
 
@@ -83,7 +84,13 @@ ${rebuilt}- [Market overview](${base}/market): every venue on one page: volume, 
 - [Legal](${base}/legal/terms): terms of use
 `;
 
-  return new Response(body, {
+  // The page of today of a section that is public redirects: its line goes, the rebuilt pages are listed above.
+  const lines = body.split("\n").filter((line) => {
+    const path = line.startsWith(`- [`) ? line.split(`](${base}`)[1]?.split(")")[0] : undefined;
+    return !path || !hasMoved(path);
+  });
+
+  return new Response(lines.join("\n"), {
     headers: {
       "Content-Type": "text/plain; charset=utf-8",
       "Cache-Control": "public, max-age=3600",

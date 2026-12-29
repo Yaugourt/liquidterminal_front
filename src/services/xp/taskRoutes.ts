@@ -1,4 +1,5 @@
 import { DailyTaskType, WeeklyChallengeType } from './types';
+import { currentHref } from '@/lib/moved-pages';
 
 /**
  * Maps daily task types to their corresponding routes
@@ -27,7 +28,7 @@ const WEEKLY_CHALLENGE_ROUTES: Record<WeeklyChallengeType, string> = {
  * Get the route for a daily task
  */
 export function getDailyTaskRoute(taskType: DailyTaskType): string {
-  return DAILY_TASK_ROUTES[taskType];
+  return currentHref(DAILY_TASK_ROUTES[taskType]);
 }
 
 /**

@@ -1,5 +1,6 @@
 import { postExternal } from '../../api/axios-config';
 import { API_URLS } from '../../api/constants';
+import { loadSpotMarks, type SpotMeta } from '../../market/spot/spotMarks';
 
 /**
  * Resolves HyperCore asset ids and coin strings to readable markets, with the
@@ -38,17 +39,16 @@ export interface AssetResolver {
 interface PerpMeta {
   universe: { name: string }[];
 }
-interface SpotMeta {
-  universe: { name: string; tokens: [number, number]; index: number }[];
-  tokens: { name: string; index: number }[];
-}
 
 const info = <T>(body: unknown) => postExternal<T>(`${API_URLS.HYPERLIQUID_API}/info`, body);
 
 async function build(): Promise<AssetResolver> {
   const [perpMetas, spot, mids, validators] = await Promise.all([
     info<(PerpMeta | null)[]>({ type: 'allPerpMetas' }).catch(() => [] as (PerpMeta | null)[]),
-    info<SpotMeta>({ type: 'spotMeta' }).catch(() => ({ universe: [], tokens: [] }) as SpotMeta),
+    // The same read prices the wallet's balances, so a page makes it once.
+    loadSpotMarks()
+      .then(({ meta }) => meta)
+      .catch((): SpotMeta => ({ universe: [], tokens: [] })),
     info<Record<string, string>>({ type: 'allMids' }).catch(() => ({}) as Record<string, string>),
     info<{ validator: string; name: string }[]>({ type: 'validatorSummaries' }).catch(() => []),
   ]);

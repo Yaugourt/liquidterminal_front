@@ -5,8 +5,6 @@ interface Holding {
   total: string;
   entryNtl: string;
   price?: string;
-  pnl?: string;
-  pnlPercentage?: string;
   logo?: string;
 }
 
@@ -17,7 +15,7 @@ interface PerpHolding {
   marginUsed: string;
   positionValue: string;
   entryPrice: string;
-  liquidation: string;
+  liquidation: string | null;
   logo?: string;
 }
 
@@ -27,13 +25,13 @@ export interface PerpHoldingDisplay extends PerpHolding {
   marginUsedValue: number;
   positionValueNum: number;
   entryPriceNum: number;
-  liquidationNum: number;
+  /** Null when the position has no liquidation price. */
+  liquidationNum: number | null;
+  /** Mark, from the position itself. */
   price: number;
-  change24h: number;
   type: 'Short' | 'Long';
   marginUsed: string;
   positionValue: string;
-  liquidation: string;
   // Nouvelles propriétés
   leverage: {
     type: string;
@@ -44,13 +42,13 @@ export interface PerpHoldingDisplay extends PerpHolding {
   funding: string;
 }
 
-export interface HoldingDisplay extends Omit<Holding, 'pnl' | 'pnlPercentage' | 'price'> {
+export interface HoldingDisplay extends Omit<Holding, 'price'> {
   id: string;
-  totalValue: number;
-  price: number;
-  pnl: number;
-  pnlPercentage: number;
-  entryPrice: number;
+  /** Null when nobody gives a price for the token. */
+  totalValue: number | null;
+  price: number | null;
+  /** 24 h change of the price, in percent; null outside the token list. */
+  change24h: number | null;
   total: string;
 }
 

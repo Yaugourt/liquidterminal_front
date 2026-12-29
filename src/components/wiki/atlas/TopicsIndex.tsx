@@ -14,7 +14,7 @@ import { useWikiTopics } from "./useWikiTopics";
  * page the rails link to instead of a "Show N more" toggle.
  */
 export function TopicsIndex() {
-  const { chapterTopics, communityCategories, isLoading, isRefreshing, refetch, dataUpdatedAt } = useWikiTopics();
+  const { chapterTopics, communityCategories, categories, isLoading, isRefreshing, refetch, dataUpdatedAt } = useWikiTopics();
   const [q, setQ] = useState("");
 
   const query = q.trim().toLowerCase();
@@ -77,7 +77,7 @@ export function TopicsIndex() {
                       <div className="text-[13px] font-medium text-text-primary">{t.chapter.title}</div>
                       <div className="truncate text-[11px] text-text-tertiary" title={t.meta.tagline}>{t.meta.tagline}</div>
                     </div>
-                    <span className="mono shrink-0 text-[11.5px] text-text-secondary">{t.articleCount}</span>
+                    <span className="mono shrink-0 text-[11.5px] text-text-secondary">{categories.length ? t.articleCount : "—"}</span>
                   </Link>
                 );
               })
@@ -86,10 +86,10 @@ export function TopicsIndex() {
 
           {/* Community categories */}
           <Card interactive={false} className="overflow-hidden">
-            <CardHead title="Community categories" tag={<span className="mono">{communities.length}</span>} />
+            <CardHead title="Community categories" tag={categories.length ? <span className="mono">{communities.length}</span> : undefined} />
             <div className="max-h-[560px] overflow-y-auto">
               {communities.length === 0 ? (
-                <p className="px-4 py-6 text-[12px] text-text-tertiary">No category matches.</p>
+                <p className="px-4 py-6 text-[12px] text-text-tertiary">{categories.length ? "No category matches." : "Categories unavailable right now."}</p>
               ) : (
                 communities.map((c) => (
                   <Link

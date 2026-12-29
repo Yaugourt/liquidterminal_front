@@ -10,6 +10,7 @@ import {
 } from "@/components/common";
 import { compactHype, formatNumber, truncateAddress } from "@/lib/formatters/numberFormatting";
 import { useNumberFormat } from "@/store/number-format.store";
+import { currentHref } from "@/lib/moved-pages";
 
 /**
  * UpcomingUnstaking — Top-N biggest pending HYPE unstakings.
@@ -38,7 +39,7 @@ function releaseEta(releaseMs: number): string {
 
 export const UpcomingUnstaking = memo(function UpcomingUnstaking() {
   const { format } = useNumberFormat();
-  const { unstakingQueue, total, isLoading } = useUnstakingQueuePaginated({
+  const { unstakingQueue, total, isLoading, error } = useUnstakingQueuePaginated({
     limit: FETCH_LIMIT,
   });
 
@@ -63,7 +64,7 @@ export const UpcomingUnstaking = memo(function UpcomingUnstaking() {
             ? `Top ${TOP_N} of ${formatNumber(total, format, { maximumFractionDigits: 0 })}`
             : `Top ${TOP_N} by size`
         }
-        href="/explorer/validator"
+        href={currentHref("/explorer/validator")}
       />
 
       {isLoading && top.length === 0 ? (
@@ -72,7 +73,7 @@ export const UpcomingUnstaking = memo(function UpcomingUnstaking() {
         </div>
       ) : !hasData ? (
         <div className="px-3.5 py-6 text-center text-[11px] text-text-tertiary">
-          No upcoming unstakings
+          {error ? "Unstaking queue unavailable right now" : "No upcoming unstakings"}
         </div>
       ) : (
         <ModuleTable

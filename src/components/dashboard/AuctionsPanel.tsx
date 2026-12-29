@@ -7,7 +7,7 @@ import {
   useAuctionTiming,
   usePerpAuctionTiming,
 } from "@/services/market/auction";
-import { useNumberFormat } from "@/store/number-format.store";
+import { useNumberFormat, type NumberFormatType } from "@/store/number-format.store";
 import { formatNumber, compactUsd } from "@/lib/formatters/numberFormatting";
 import { CardHead, HypeMark } from "@/components/common";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -36,6 +36,10 @@ const price2 = {
   minimumFractionDigits: 2,
   maximumFractionDigits: 2,
 } as const;
+
+/** A dash while the auction has not been read. */
+const hypeAmount = (value: number | null, ...rest: [NumberFormatType, Parameters<typeof formatNumber>[2]]) =>
+  value === null ? "—" : formatNumber(value, ...rest);
 
 /**
  * AuctionLiveBlock — bloc "auction-live" de la maquette : fond plat (surface-2),
@@ -80,7 +84,7 @@ function AuctionLiveBlock({
             Current price
           </div>
           <div className="mono text-[16px] font-semibold tracking-[-0.02em] leading-none text-text-primary truncate">
-            {formatNumber(auctionState.currentPrice, format, price2)}{" "}
+            {hypeAmount(auctionState.currentPrice, format, price2)}{" "}
             <PriceUnit unit={priceUnit} className="text-[10px] text-text-tertiary font-normal" />
           </div>
         </div>
@@ -108,13 +112,13 @@ function AuctionLiveBlock({
 
       {/* stats — Dutch curve anchors + recent settlement context */}
       <div className="mt-2.5 grid grid-cols-3 gap-x-2 gap-y-6 pt-2.5 border-t border-border-subtle">
-        <AuctionStat label="Start" value={formatNumber(auctionState.startPrice, format, { maximumFractionDigits: 0 })} unit={priceUnit} />
+        <AuctionStat label="Start" value={hypeAmount(auctionState.startPrice, format, { maximumFractionDigits: 0 })} unit={auctionState.startPrice === null ? "" : priceUnit} />
         <AuctionStat label="Floor" value={formatNumber(auctionState.floorPrice, format, { maximumFractionDigits: 0 })} unit={priceUnit} />
         <AuctionStat
           label="Last sold"
-          value={formatNumber(auctionState.lastAuctionPrice, format, { maximumFractionDigits: 0 })}
-          unit={priceUnit}
-          hint={auctionState.lastAuctionName !== "N/A" ? auctionState.lastAuctionName : undefined}
+          value={hypeAmount(auctionState.lastAuctionPrice, format, { maximumFractionDigits: 0 })}
+          unit={auctionState.lastAuctionPrice === null ? "" : priceUnit}
+          hint={auctionState.lastAuctionName ?? undefined}
         />
         <AuctionStat
           label="7d avg"
@@ -203,16 +207,21 @@ function AuctionNextRow({ name, tag, auctionState, priceUnit }: AuctionNextRowPr
           {name} · {tag}
         </div>
         <div className="text-[10px] text-text-tertiary">
-          Start{" "}
-          <span className="mono">
-            {formatNumber(auctionState.currentPrice, format, price2)}{" "}
-            <PriceUnit unit={priceUnit} />
-          </span>
+          {auctionState.currentPrice === null ? (
+            "Unavailable right now"
+          ) : (
+            <>
+              Start{" "}
+              <span className="mono">
+                {formatNumber(auctionState.currentPrice, format, price2)} <PriceUnit unit={priceUnit} />
+              </span>
+            </>
+          )}
         </div>
       </div>
       <div className="text-right">
         <div className="mono text-[12px] font-semibold text-text-secondary whitespace-nowrap">
-          {auctionState.nextAuctionStart}
+          {auctionState.nextAuctionStart ?? "—"}
         </div>
         <div className="text-[9px] uppercase tracking-[0.06em] text-text-tertiary mt-0.5">
           Opens in

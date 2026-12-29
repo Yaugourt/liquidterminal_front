@@ -10,6 +10,7 @@ import { useBuildersTop, useBuildersStatsAllTimeframes } from "@/services/indexe
 import { BuilderAvatar, resolveBuilderLabel } from "@/components/market/builders";
 import { AuctionStrip } from "./AuctionStrip";
 import { CardHead, SourceBadge, sourceStatus, combinedSourceStatus, RowFillList, chartPalette, type SourceBadgeStatus } from "@/components/common";
+import { currentHref } from "@/lib/moved-pages";
 
 function LaneShell({
   title,
@@ -177,7 +178,7 @@ export function BuildersLane() {
     <LaneShell
       title="Builders"
       tag="order flow · 7d"
-      href="/market/builders"
+      href={currentHref("/market/builders")}
       hrefLabel="All"
       actions={<SourceBadge source="hypedexer" status={combinedSourceStatus(top, allTf)} />}
       footer={
@@ -190,7 +191,7 @@ export function BuildersLane() {
       }
     >
       <RowFillList mobileHeight="h-[220px]" minHeight="lg:min-h-[120px]" className="px-3.5 py-3 space-y-2.5">
-        {rows.length === 0 && <p className="text-[11.5px] text-text-tertiary">Loading builders…</p>}
+        {rows.length === 0 && <p className="text-[11.5px] text-text-tertiary">{top.isLoading ? "Loading builders…" : top.error ? "Builders unavailable right now" : "No builder over 7 days"}</p>}
         {rows.map((b, i) => (
           <div key={b.builder} className="flex items-center gap-2.5">
             <span className="mono text-[10.5px] text-text-tertiary w-4 shrink-0">{i + 1}</span>

@@ -8,6 +8,7 @@ import { PillTabs } from "@/components/ui/pill-tabs";
 import { ProjectLogo } from "@/components/ecosystem/project/ProjectLogo";
 import { useRankedProjects, useChainStats, type RankedProject } from "@/services/ecosystem/project";
 import { compactUsd } from "@/lib/formatters/numberFormatting";
+import { currentHref } from "@/lib/moved-pages";
 
 const TOP_N = 8;
 /** Below this a TVL headline compacts to "$0.00" — an anti-signal, render a dash. */
@@ -77,7 +78,7 @@ export const ProjectsRecap = memo(function ProjectsRecap() {
               : undefined
           }
           viewAllLabel="All projects"
-          href="/ecosystem/project"
+          href={currentHref("/ecosystem/project")}
           className="min-w-0"
           actions={<SourceBadge source="defillama" status={sourceStatus(metricsError, metricsLoading, metricsStale)} />}
         >
@@ -186,7 +187,7 @@ export const ProjectsRecap = memo(function ProjectsRecap() {
           </RowFillList>
           <div className="px-3.5 py-2.5 border-t border-border-subtle">
             <Link
-              href="/ecosystem/project"
+              href={currentHref("/ecosystem/project")}
               className="text-[11px] text-text-tertiary hover:text-text-primary transition-colors"
             >
               Browse all categories →

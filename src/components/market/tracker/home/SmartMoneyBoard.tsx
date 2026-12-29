@@ -54,12 +54,12 @@ export function SmartMoneyBoard() {
       {
         key: "pnl",
         label: `Net PnL · top ${n || LIMIT}`,
-        value: signedCompactUsd(netPnl),
-        tone: netPnl >= 0 ? "success" : "danger",
+        value: n ? signedCompactUsd(netPnl) : "—",
+        tone: !n ? undefined : netPnl >= 0 ? "success" : "danger",
       },
-      { key: "vol", label: "Combined volume", value: compactUsd(vol) },
-      { key: "win", label: "Avg win rate", value: `${(avgWin * 100).toFixed(1)}%` },
-      { key: "n", label: "Traders shown", value: compactCount(n) },
+      { key: "vol", label: "Combined volume", value: compactUsd(n ? vol : null) },
+      { key: "win", label: "Avg win rate", value: n ? `${(avgWin * 100).toFixed(1)}%` : "—" },
+      { key: "n", label: "Traders shown", value: n ? compactCount(n) : "—" },
     ];
   }, [traders]);
 

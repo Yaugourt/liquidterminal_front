@@ -378,7 +378,7 @@ const ElysiumBridgeFeed = memo(function ElysiumBridgeFeed() {
 });
 
 const ElysiumReserves = memo(function ElysiumReserves() {
-  const { data: native } = useElysiumReserves("native");
+  const { data: native, error } = useElysiumReserves("native");
   const { data: canonical } = useElysiumReserves("canonical");
   const rows = useMemo(
     () => [...(native ?? []), ...(canonical ?? []).filter((r) => r.symbol)].slice(0, 8),
@@ -394,7 +394,7 @@ const ElysiumReserves = memo(function ElysiumReserves() {
       />
       <div className="p-3.5 space-y-2.5">
         {!native ? (
-          <Empty>Loading reserves…</Empty>
+          <Empty>{error ? "Bridge reserves are unavailable right now." : "Loading reserves…"}</Empty>
         ) : (
           <>
             <div className="text-[11px] text-text-secondary">
@@ -433,7 +433,7 @@ const ElysiumReserves = memo(function ElysiumReserves() {
 // ── Settlement + tokens ──────────────────────────────────────────────────────
 const ElysiumSettlement = memo(function ElysiumSettlement() {
   const { format } = useNumberFormat();
-  const { data: batches } = useElysiumBatches(16);
+  const { data: batches, error } = useElysiumBatches(16);
   const { data: stats } = useElysiumStats();
   const unsettled = stats ? stats.last_block - stats.last_batched_block : null;
   return (
@@ -448,12 +448,12 @@ const ElysiumSettlement = memo(function ElysiumSettlement() {
             <span className="mono text-text-primary">{formatNumber(unsettled, format, { maximumFractionDigits: 0 })}</span> blocks produced since the last settled batch.
           </>
         ) : (
-          "…"
+          error ? "—" : "…"
         )}
       </div>
       <RowFillList minHeight="lg:min-h-[200px]">
         {!batches ? (
-          <Empty>Loading batches…</Empty>
+          <Empty>{error ? "Batches are unavailable right now." : "Loading batches…"}</Empty>
         ) : batches.length === 0 ? (
           <Empty>No batch posted yet.</Empty>
         ) : (
@@ -489,7 +489,7 @@ const ElysiumSettlement = memo(function ElysiumSettlement() {
 });
 
 const ElysiumTokens = memo(function ElysiumTokens() {
-  const { data: tokens } = useElysiumTokens(8);
+  const { data: tokens, error } = useElysiumTokens(8);
   const { data: bridged } = useElysiumBridgedTokens();
   return (
     <Card className="overflow-hidden flex flex-col">
@@ -499,7 +499,7 @@ const ElysiumTokens = memo(function ElysiumTokens() {
       />
       <div>
         {!tokens ? (
-          <Empty>Loading tokens…</Empty>
+          <Empty>{error ? "Tokens are unavailable right now." : "Loading tokens…"}</Empty>
         ) : tokens.length === 0 ? (
           <Empty>No token indexed yet.</Empty>
         ) : (

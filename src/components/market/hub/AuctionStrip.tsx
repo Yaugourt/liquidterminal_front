@@ -32,11 +32,11 @@ interface StripBodyProps {
   state: {
     isActive: boolean;
     timeRemaining: string;
-    currentPrice: number;
+    currentPrice: number | null;
     progressPercentage: number;
-    lastAuctionPrice: number;
-    lastAuctionName: string;
-    nextAuctionStart: string;
+    lastAuctionPrice: number | null;
+    lastAuctionName: string | null;
+    nextAuctionStart: string | null;
   } | null;
   isLoading: boolean;
   compact?: boolean;
@@ -45,15 +45,14 @@ interface StripBodyProps {
 function StripBody({ kind, state, isLoading, compact }: StripBodyProps) {
   const { format } = useNumberFormat();
   const meta = META[kind];
-  if (isLoading && !state) {
+  if (!state || state.currentPrice === null) {
     return (
       <div className="flex items-center justify-between px-3.5 py-2.5 border-t border-border-subtle min-h-[44px] text-[11px] text-text-tertiary">
         <span>{meta.label}</span>
-        <span>…</span>
+        <span>{isLoading ? "…" : "Unavailable right now"}</span>
       </div>
     );
   }
-  if (!state) return null;
 
   const statusPill = state.isActive ? (
     <span className="text-[10px] px-1.5 py-0.5 rounded bg-success/10 border border-success/25 text-success font-medium shrink-0">
@@ -103,7 +102,7 @@ function StripBody({ kind, state, isLoading, compact }: StripBodyProps) {
         <span className="text-[10.5px] uppercase tracking-wide text-text-tertiary shrink-0">{meta.label}</span>
         {statusPill}
         {priceLine}
-        {state.lastAuctionName && (
+        {state.lastAuctionName && state.lastAuctionPrice !== null && (
           <span className="mono text-[10.5px] text-text-tertiary hidden sm:inline">
             last {state.lastAuctionName} · {formatNumber(state.lastAuctionPrice, format, { maximumFractionDigits: 0 })} HYPE
           </span>

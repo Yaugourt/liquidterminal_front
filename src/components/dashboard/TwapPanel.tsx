@@ -80,7 +80,7 @@ interface PanelRow {
 
 export const TwapPanel = memo(function TwapPanel() {
   // Every active TWAP: the sort and the running count need the whole list, not the newest hundred.
-  const { orders, totalVolume, isLoading, error, isStale } = useTwapOrders({
+  const { orders, totalVolume, metadata, isLoading, error, isStale } = useTwapOrders({
     limit: 10_000,
     status: "active",
   });
@@ -179,7 +179,7 @@ export const TwapPanel = memo(function TwapPanel() {
         title="Active TWAP Orders"
         tag={
           <>
-            {count} active · <span className="mono">{compactUsd(totalVolume)} vol</span>
+            {metadata ? count : "—"} active · <span className="mono">{compactUsd(metadata ? totalVolume : null)} vol</span>
           </>
         }
         actions={
@@ -208,7 +208,7 @@ export const TwapPanel = memo(function TwapPanel() {
             </div>
             <div
               className={`mono text-[20px] font-bold mt-0.5 tracking-tight text-center ${
-                netPositive ? "text-success" : "text-danger"
+                !hasHypeData ? "text-text-primary" : netPositive ? "text-success" : "text-danger"
               }`}
             >
               {hasHypeData ? formatSignedUsd(buyPressure) : pressureLoading ? "…" : "—"}
@@ -225,8 +225,12 @@ export const TwapPanel = memo(function TwapPanel() {
         </div>
         <div className="px-3.5 pb-2.5 pt-0.5">
           <div className="flex h-1 rounded overflow-hidden bg-base">
-            <span className="bg-success" style={{ width: `${buyPct}%` }} />
-            <span className="bg-danger" style={{ width: `${sellPct}%` }} />
+            {hasHypeData && (
+              <>
+                <span className="bg-success" style={{ width: `${buyPct}%` }} />
+                <span className="bg-danger" style={{ width: `${sellPct}%` }} />
+              </>
+            )}
           </div>
         </div>
       </div>
@@ -244,7 +248,7 @@ export const TwapPanel = memo(function TwapPanel() {
 
         {pageRows.length === 0 ? (
           <div className="px-3.5 py-6 text-center text-[11px] text-text-tertiary">
-            No active TWAP orders
+            {metadata ? "No active TWAP orders" : isLoading ? "Loading…" : "TWAPs unavailable right now"}
           </div>
         ) : (
           pageRows.map(({ order, pct, remainingAmount, remainingValue }) => {

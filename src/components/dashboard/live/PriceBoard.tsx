@@ -19,10 +19,13 @@ export const PriceBoard = memo(function PriceBoard({
   markets,
   mids,
   connected,
+  failed,
 }: {
   markets: PerpMarketData[];
   mids: Record<string, number>;
   connected: boolean;
+  /** The list of markets could not be read. */
+  failed: boolean;
 }) {
   const { format } = useNumberFormat();
   const prevRef = useRef<Record<string, number>>({});
@@ -51,7 +54,9 @@ export const PriceBoard = memo(function PriceBoard({
         viewAllLabel="All perps"
       />
       <div className="p-3 grid grid-cols-2 sm:grid-cols-4 gap-1.5">
-        {markets.length === 0
+        {failed && markets.length === 0
+          ? <div className="col-span-full py-10 text-center text-[12px] text-text-tertiary">Prices unavailable right now</div>
+          : markets.length === 0
           ? Array.from({ length: 16 }).map((_, i) => <div key={i} className="h-[58px] rounded-md bg-surface-2/60 animate-pulse" />)
           : markets.map((m) => {
               const mid = mids[m.name] ?? m.price;

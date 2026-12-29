@@ -105,7 +105,7 @@ export function ElysiumNode() {
           <CardHead title="Available archives" tag="last 2 kept" />
           <div className="overflow-x-auto">
             {!data ? (
-              <Empty>Loading…</Empty>
+              <Empty>{error ? "Archives are unavailable right now." : "Loading…"}</Empty>
             ) : data.files.length === 0 ? (
               <Empty>No archive published yet.</Empty>
             ) : (

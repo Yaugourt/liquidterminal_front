@@ -10,6 +10,7 @@ How to use it: every pull request whose change is visible to a user adds one lin
 
 ### Added
 
+- Search (Ctrl K): the HIP-3 markets still open and the HIP-3 DEXs can be found, by ticker ("TSLA"), full name ("xyz:TSLA") or DEX.
 - Priority fees: "Burn when BTC moves" sets the HYPE burned each day against how far BTC moved that day.
 - Priority fees: the payers show a longer bar, the first payer gives its share, and the median label no longer sits on the bars.
 - Priority fees at `/priority-fees` (preview): HYPE burned by order priority over 24 hours or 7 days, the burn day by day, the addresses that paid most, the last fills that paid with their rate, the gossip auctions running now and the nodes that won them, with a Report.
@@ -17,7 +18,7 @@ How to use it: every pull request whose change is visible to a user adds one lin
 - A preview of the rebuilt Portfolio margin page at `/portfolio-margin`: what is borrowed, lent and posted as collateral, every reserve with its caps, rates and utilization over time, and the accounts found with their debt, collateral and hedges. Not in the menu yet.
 - Portfolio margin, Report: the tables fit a phone. The reserve names ran into the next column; a phone now shows fewer columns, a computer shows them all.
 - Traders Exposure: "In profit since entry", one dot for each open position of the top traders in the largest markets, by how far the price moved since they entered.
-- Traders Leaderboard: "Where the result came from" splits the result of the first five accounts between perpetuals and the rest of the account, with its path over the window.
+- Traders Leaderboard: "Where the result came from" splits the result of the first five accounts between perpetuals and the rest of the account, with its path over the window. It shows the result of the address alone beside the one of the table, which adds the sub-accounts of a main account: the two can have opposite signs. The FAQ of the Traders pages says how sub-accounts are counted.
 - Traders Activity, By weekday: each UTC day is a dot with the median of its weekday, in place of one average bar. The averages mixed each day with the day before: a Monday carried half of its Sunday.
 - Traders: the Leaderboard and the most active addresses show a bar of the measure they are ranked by, and the open positions of Exposure open on 20 rows instead of 50.
 - Traders, Overview and Distribution: on a 1024 px screen the small lines of the top panel no longer run into each other; their labels are shorter.
@@ -42,6 +43,9 @@ How to use it: every pull request whose change is visible to a user adds one lin
 
 ### Fixed
 
+- Dashboard and HYPE charts: the dollar scale names the real value of each line. Lines at $1.35M and $1.8M were labelled $1M and $2M.
+- Dashboard, Explorer, Wallet tracker, HyperEVM, Elysium, Yields, Export and Learn: when a figure cannot be read, the page shows a dash and says it is unavailable, instead of "$0.00", "0 markets", "No recent deploys" or a loader that never ends. A real zero still shows as zero.
+- Spot and perp deploy auctions: while the auction cannot be read, the price is a dash. The site showed 500 HYPE, and "MONEY, 526 HYPE" as the last sale when the past auctions were missing.
 - Perpetuals Overview and Liquidations tab: when the recording of liquidations is late, the panels say "Feed late" and since when instead of showing a calm period, and with nothing recorded at all they say the liquidations are not read instead of showing zeros.
 - Spot, Launches and Order flow on a phone: an open panel no longer writes its title twice.
 - Spot, Order flow: "Largest against volume" names a pair only if it traded $10K or more in 24 hours; a pair that traded a few dollars no longer leads with a ratio of thousands of percent.
@@ -53,9 +57,14 @@ How to use it: every pull request whose change is visible to a user adds one lin
 - Live order books: when the feed behind a book cannot be reached, the page says so with a Retry instead of saying there is no book, and the book comes back by itself.
 - Spot, right after a restart of the API: while the deployers of the tokens are being read, the bridged figures and the shares of the deployers show a dash that says so, instead of 0.0 %, "No bridged asset listed" or a top five of 100 %.
 - Perpetuals, Positioning: the "Account" columns are gone (the figure covered the main perps account only and was often 0 or wrong), and "Unrealized" reads "Unrealized, main perps", with a dash when unknown: HIP-3 is not counted.
+- Wallet pages: the net worth and the holdings value every spot token at Hyperliquid's mark price. Only the 100 most traded tokens were counted, the others silently for nothing: by that rule one wallet comes to $17.9M, and Hyperliquid gives it $30.05M. A token without a price shows a dash and is named in the total.
+- Wallet pages: the net worth and the positions count every HIP-3 DEX, which were not read at all (one wallet holding $56M on a HIP-3 DEX came to $15). On a unified or portfolio margin account, the money behind the perps is no longer counted twice, and the margin and leverage figures use the balances that really back the positions.
+- Wallet pages: a perp position shows its value at the mark price (it was its size at the entry price), and a dash when it has no liquidation price.
+- Wallet pages: when an account or a part of it cannot be read, the page says so instead of showing $0.00 or "no open position". The total names what it leaves out, HyperEVM included. On a phone, the chart's tabs and periods no longer overlap.
 
 ### Changed
 
+- Wallet tracker: the totals of the first row say what they add up (the top 50 traders, the 100 most active addresses). They read as totals of the whole market.
 - New landing page: it presents the sections of the terminal, each with a link and most with a figure (30 full days of fees or income, HYPE staked, money held in vaults), three live figures with their source and read time, the tools and the related products. It replaces the summer page, its old screenshots and its sample alerts.
 - Perpetuals pages, from the checkup: the Missions button moved into the top bar and no longer covers figures; panels side by side keep their own height instead of stretching into empty space; a value the source does not give shows a dash that says why, never a blank cell; Fees paid shows the 24-hour figure while the daily history is being kept; Order flow no longer shows the two daily result panels while that feature is off, lists perpetual TWAPs only and says "est." once per row; every ribbon tile of Order flow names its window; tables never scroll sideways any more: when one is wider than its panel, on a phone or a desktop, its last columns fold into each row and open with a chevron, and come back when there is room; TWAP orders refused at their start (an error with nothing executed) are counted apart, so the orders started and the error share speak of orders that traded; the Funding Report gives the second statistic of the native and HIP-3 rows instead of a dash; the Positioning cohort rule says that a wallet with no native volume over 24 hours is left out; the top bar's "updated" time is the page's latest read, never older than a time a panel shows; a panel title is never cut to make room for its filters; Top traders and Changed side fit their box on a desktop; an empty panel no longer keeps the height of its data; chart axes drop repeated or crowded labels; the open interest caps panel of HIP-3 DEXs is hidden while it is not read; a negative fee in the rankings is explained as a maker rebate; the History and Net bias charts take the height of the panel beside them; Moves says how many markets it compares in its title instead of a figure on its own row; a zero draws no bar; By segment shows the DEX and the category tables together; in the Reports, a table label never runs under the next column, two tables in one figure stand apart, gains and drops (and highest and lowest funding) are two tables, and Funding table 1 adds what each side pays a day; "Other" is explained as the HIP-3 markets Hyperliquid lists in no category; on a phone, the seven Perpetuals pages open on their summary panel, every other panel is folded on its title and one line until tapped, and a table shows 10 rows before "Show all".
 - The Reports of the HIP-4 Overview and of a HIP-3 DEX open with a figure beside the findings: open markets by time left and by category, volume per day.
@@ -64,6 +73,7 @@ How to use it: every pull request whose change is visible to a user adds one lin
 - The menu and the page tabs follow the 14 sections of the new structure (Perpetuals, HIP-3, Spot, HIP-4, Validators, Portfolio margin, Priority fees, HYPE, Builder codes, Vaults, Projects). Yields, .hl Names and Perks moved to the tools page.
 - The side menu is redone: one line per section, then Tools (Explorer, Learn, Wallet tracker, Alerts, All tools), and a partners block that stays in view. The network switch and the search field moved into it from the top bar. It is 240 px wide, a 64 px icon rail on narrower screens, and a drawer on a phone.
 - The top bar is redone: it names the section you are in, then the Donate, settings and account controls, with the white Connect button last. On a phone the menu button sits in it. The page tabs now look the same everywhere: 14 px, the current one in bold with a thin cyan line under it, scrolling sideways on a phone. A section with a single page no longer shows a tab bar, and the section switcher that sat before the tabs is gone (the side menu does that job).
+- Search (Ctrl K): what matches the text best comes first. "BTC" opened the address of a deployer on Enter; it now opens BTC.
 - On a phone, the signed-in top bar fits a 360 px screen: the heart, display settings, daily tasks, Telegram and Log out moved into one "More" menu next to your XP and avatar.
 
 ### Added
@@ -114,9 +124,12 @@ How to use it: every pull request whose change is visible to a user adds one lin
 ### Fixed
 
 - Page of one perpetual market: when the recording of liquidations is late, the panel and the Report say so and since when, instead of saying that the market had no liquidation.
+- Terms and Privacy: they name the site by its real address, liquidterminal.xyz. On the legal pages, the text no longer shows through the top bar.
+- HIP-3 page: "HIP-3 docs" opens the page of the Hyperliquid docs again; it answered "not found". Elysium: the credit no longer links to a site that is offline.
 
 ### Removed
 
+- Profile: the referral link, its counter and the "Referral, +200 XP" line. The link did not open any page of the site, and an invitation was never recorded.
 - "Customize sidebar" and its mission: the list of sections is now the same for everyone. The social links moved to the page footer.
 
 ### Fixed

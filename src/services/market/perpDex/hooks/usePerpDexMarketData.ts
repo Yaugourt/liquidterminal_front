@@ -33,7 +33,7 @@ function sharedFor<T>(load: () => Promise<T>): () => Promise<T> {
   };
 }
 
-const loadPerpDexs = sharedFor(fetchPerpDexs);
+export const loadPerpDexs = sharedFor(fetchPerpDexs);
 export const loadAllPerpMetas = sharedFor(fetchAllPerpMetas);
 
 /**

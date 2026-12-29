@@ -110,7 +110,7 @@ export function LiquidationsChartSection() {
       {/* Headline value: hovered bucket, else the window total. */}
       <div className="flex items-baseline gap-2 px-3.5 pt-3">
         <span className="mono text-[20px] font-semibold tracking-[-0.02em] leading-none text-text-primary">
-          {chartLoading && !chartHasData ? "…" : formatValue(displayValue)}
+          {chartLoading && !chartHasData ? "…" : error && !chartBuckets.length ? "—" : formatValue(displayValue)}
         </span>
         <span className="mono text-[10px] text-text-tertiary">{displayCaption}</span>
       </div>

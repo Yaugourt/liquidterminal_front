@@ -24,6 +24,7 @@ import {
   sourceStatus,
   ShareTile,
   rechartsGridDefaults,
+  rechartsUsdTick,
 } from "@/components/common";
 import { compactCount, compactUsd, formatPct, fullUsd } from "@/lib/formatters/numberFormatting";
 import type { StablecoinSupplyByCoinPoint } from "@/services/market/stablecoins";
@@ -72,10 +73,6 @@ const SUPPLY_WINDOW_DAYS: Record<Exclude<SupplyWindow, "all">, number> = {
 const fmtUsdFull = (v: number): string => (v === 0 ? "—" : fullUsd(v));
 
 const fmtUsdCompact = (v: number): string => (v === 0 ? "—" : compactUsd(v));
-
-/** Tighter compact USD for Y axis labels — `$4.2B` / `$420M`. */
-const fmtUsdAxis = (v: number): string =>
-  v >= 1e9 ? compactUsd(v, { decimals: 1 }) : compactUsd(v, { decimals: 0, fallback: "$0" });
 
 const fmtCount = (n: number): string => (n <= 0 ? "—" : compactCount(n));
 
@@ -216,9 +213,11 @@ export const StablecoinsCard = memo(function StablecoinsCard() {
             Supply trajectory · {SUPPLY_WINDOW_LABELS[window]}
           </span>
           <div className="flex items-center gap-2">
-            <span className="text-[9.5px] text-text-tertiary/70 mono">
-              {(chartType === "bar" ? windowedByCoinChart : windowedChart).length} pts
-            </span>
+            {hasData && (
+              <span className="text-[9.5px] text-text-tertiary/70 mono">
+                {(chartType === "bar" ? windowedByCoinChart : windowedChart).length} pts
+              </span>
+            )}
             <div className="flex items-center gap-0.5">
               <ChartTypeButton
                 active={chartType === "area"}
@@ -242,14 +241,14 @@ export const StablecoinsCard = memo(function StablecoinsCard() {
               lineColor={chartPalette.accent}
               height={220}
               yAxisWidth={56}
-              formatValue={fmtUsdAxis}
+              formatValue={rechartsUsdTick}
               formatTime={fmtTickDate}
             />
           ) : chartType === "bar" && windowedByCoinChart.length >= 2 ? (
             <StablesStackedBars data={windowedByCoinChart} height={220} />
           ) : (
             <div className="h-full flex items-center justify-center text-[11px] text-text-tertiary">
-              {isLoading ? "Loading…" : "No history"}
+              {isLoading ? "Loading…" : error ? "Supply history unavailable right now" : "No history"}
             </div>
           )}
         </div>
@@ -262,7 +261,7 @@ export const StablecoinsCard = memo(function StablecoinsCard() {
         </div>
         {!hasData ? (
           <div className="text-[11px] text-text-tertiary text-center py-2">
-            {isLoading ? "Loading…" : "No stablecoin data"}
+            {isLoading ? "Loading…" : error ? "Stablecoins unavailable right now" : "No stablecoin data"}
           </div>
         ) : (
           <div className="flex flex-col gap-1.5">
@@ -414,7 +413,7 @@ function StablesStackedBars({
           minTickGap={48}
         />
         <YAxis
-          tickFormatter={(v) => fmtUsdAxis(Number(v))}
+          tickFormatter={(v) => rechartsUsdTick(Number(v))}
           tick={{ fill: "rgba(255,255,255,0.45)", fontSize: 10 }}
           axisLine={false}
           tickLine={false}

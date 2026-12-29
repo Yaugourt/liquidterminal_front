@@ -75,6 +75,8 @@ export interface PerpMetaAssetWithCollateral extends PerpMetaAsset {
 export interface ParsedPerpMetas {
   dexMetas: Map<string, PerpMetaAssetWithCollateral[]>;
   dexCollateral: Map<string, CollateralToken | null>; // Map of dexName -> collateral token (null: not USDC)
+  /** Spot token index of each DEX's collateral, by DEX name. */
+  dexCollateralIndex: Map<string, number>;
   allAssets: PerpMetaAssetWithCollateral[];
   /**
    * Native perp names in `allPerpMetas[0].universe` order, which is the index
@@ -103,6 +105,7 @@ export const fetchAllPerpMetas = async (): Promise<ParsedPerpMetas> => {
     
     const dexMetas = new Map<string, PerpMetaAssetWithCollateral[]>();
     const dexCollateral = new Map<string, CollateralToken | null>();
+    const dexCollateralIndex = new Map<string, number>();
     const allAssets: PerpMetaAssetWithCollateral[] = [];
     const nativeNames = (response[0]?.universe ?? []).map((asset) => asset.name);
     
@@ -122,6 +125,7 @@ export const fetchAllPerpMetas = async (): Promise<ParsedPerpMetas> => {
         // Store collateral for this DEX
         if (!dexCollateral.has(dexName)) {
           dexCollateral.set(dexName, collateralToken);
+          dexCollateralIndex.set(dexName, dex.collateralToken ?? 0);
         }
         
         const assetWithCollateral: PerpMetaAssetWithCollateral = {
@@ -137,7 +141,7 @@ export const fetchAllPerpMetas = async (): Promise<ParsedPerpMetas> => {
       });
     });
     
-    return { dexMetas, dexCollateral, allAssets, nativeNames };
+    return { dexMetas, dexCollateral, dexCollateralIndex, allAssets, nativeNames };
   }, 'fetching all perp metas');
 };
 

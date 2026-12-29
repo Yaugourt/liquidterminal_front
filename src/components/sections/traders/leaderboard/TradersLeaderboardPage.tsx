@@ -59,7 +59,7 @@ function LeaderboardBody() {
   const node = (name: string, block: Block<unknown> | undefined, panel: ReactNode) => (isLine(block) ? <BlockLine name={name} block={block} onRetry={retry} /> : <PanelRow>{panel}</PanelRow>);
   const staying = data?.staying.data ?? null;
   const ranked = data?.table.data?.rows ?? [];
-  const origin = <ResultOriginPanel accounts={ranked} window={effective.window} phone={phone} />;
+  const origin = <ResultOriginPanel accounts={ranked} source={effective.source} window={effective.window} phone={phone} />;
   const weekMonth = staying?.pairs.find((pair) => pair.a === "week" && pair.b === "month") ?? null;
 
   return (

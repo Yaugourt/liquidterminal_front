@@ -41,7 +41,7 @@ export function PerformanceChart({
   const showSource = activeTab === 'networth' || (activeTab === 'distribution' && !!history);
 
   const tabs: { value: PerformanceTab; label: string }[] = [
-    { value: 'performance', label: 'Performance' },
+    { value: 'performance', label: 'Account value' },
     ...(history ? [{ value: 'networth' as const, label: 'Net worth' }] : []),
     { value: 'distribution', label: 'Distribution' }
   ];
@@ -52,62 +52,51 @@ export function PerformanceChart({
     { value: 'protocol', label: 'Protocol' },
   ];
 
+  const tabBar = (
+    <PillTabs tabs={tabs} activeTab={activeTab} onTabChange={(value) => setActiveTab(value as PerformanceTab)} />
+  );
+
+  // Hyperfolio credit, on the tabs it feeds.
+  const source = showSource && (
+    <SourceBadge source="hyperfolio" status={historyError ? "error" : historyLoading ? "loading" : "ok"} />
+  );
+
   return (
-    <Card className="w-full h-full relative">
-      {/* Aurora pill tabs */}
-      <div className="absolute top-3 left-4 z-20">
-        <PillTabs
-          tabs={tabs}
-          activeTab={activeTab}
-          onTabChange={(value) => setActiveTab(value as PerformanceTab)}
-        />
-      </div>
-
-      {/* Right corner: Hyperfolio credit + Distribution controls, Aurora style */}
-      {(showSource || activeTab === 'distribution') && (
-        <div className="absolute top-3 right-4 z-20 flex items-center gap-2">
-          {showSource && (
-            <SourceBadge
-              source="hyperfolio"
-              status={historyError ? "error" : historyLoading ? "loading" : "ok"}
-            />
-          )}
-          {activeTab === 'distribution' && history && (
-            <PillTabs
-              variant="text"
-              tabs={distributionModes}
-              activeTab={distributionMode}
-              onTabChange={(value) => setDistributionMode(value as DistributionMode)}
-            />
-          )}
-          {activeTab === 'distribution' && (
-            <button
-              onClick={() => setHideSmallBalances(!hideSmallBalances)}
-              className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition-colors ${
-                hideSmallBalances
-                  ? "border-brand/40 bg-brand/10 text-brand"
-                  : "border-border-subtle bg-base text-text-secondary hover:text-text-primary hover:border-border-default"
-              }`}
-              title={hideSmallBalances ? "Show all balances" : "Hide balances under $1"}
-            >
-              {hideSmallBalances ? <EyeOff size={12} /> : <Eye size={12} />}
-              <span className="hidden sm:inline">Hide dust</span>
-            </button>
-          )}
-        </div>
-      )}
-
+    <Card className="relative flex h-full w-full flex-col">
       {activeTab === 'performance' && (
-        <PerformanceSection
-          portfolioData={portfolioData}
-          isLoading={portfolioLoading}
-        />
+        <PerformanceSection tabs={tabBar} portfolioData={portfolioData} isLoading={portfolioLoading} />
       )}
       {activeTab === 'networth' && (
-        <NetWorthSection history={history} isLoading={historyLoading} />
+        <NetWorthSection tabs={tabBar} source={source} history={history} isLoading={historyLoading} />
       )}
       {activeTab === 'distribution' && (
         <DistributionSection
+          tabs={tabBar}
+          controls={
+            <>
+              {source}
+              {history && (
+                <PillTabs
+                  variant="text"
+                  tabs={distributionModes}
+                  activeTab={distributionMode}
+                  onTabChange={(value) => setDistributionMode(value as DistributionMode)}
+                />
+              )}
+              <button
+                onClick={() => setHideSmallBalances(!hideSmallBalances)}
+                className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition-colors ${
+                  hideSmallBalances
+                    ? "border-brand/40 bg-brand/10 text-brand"
+                    : "border-border-subtle bg-base text-text-secondary hover:text-text-primary hover:border-border-default"
+                }`}
+                title={hideSmallBalances ? "Show all balances" : "Hide balances under $1"}
+              >
+                {hideSmallBalances ? <EyeOff size={12} /> : <Eye size={12} />}
+                <span>Hide dust</span>
+              </button>
+            </>
+          }
           hideSmallBalances={hideSmallBalances}
           spotBalances={spotBalances}
           isLoading={balancesLoading}

@@ -1,5 +1,6 @@
 "use client";
 
+import { spotTokenLabel } from "@/services/market/spot/spotMarks";
 import {
   TypedDataTable,
   ModuleAsset,
@@ -24,7 +25,7 @@ export type SortKey =
   | 'entryPriceNum'
   | 'liquidationNum'
   | 'total'
-  | 'pnlPercentage'
+  | 'change24h'
   | 'totalValue'
   | 'unrealizedPnl'
   | 'funding';
@@ -44,6 +45,8 @@ interface AssetsTableProps {
   activeSortKey: SortKey;
   sortDirection: 'asc' | 'desc';
   formatCurrency: (value: number | string) => string;
+  /** Price of one token: more decimals under a dollar than an amount has. */
+  formatPrice: (value: number) => string;
   formatTokenAmount?: (value: number | string) => string;
   formatPercent?: (value: number) => string;
   onViewTypeChange: (type: ViewType) => void;
@@ -57,6 +60,7 @@ interface AssetsTableProps {
 
 function buildSpotColumns(
   formatCurrency: (v: number | string) => string,
+  formatPrice: (v: number) => string,
   formatTokenAmount: (v: number | string) => string,
   formatPercent: (v: number) => string,
 ): Column<HoldingDisplay>[] {
@@ -66,7 +70,7 @@ function buildSpotColumns(
       header: "Name",
       sortable: true,
       getSortValue: (row) => row.coin,
-      accessor: (row) => <ModuleAsset src={row.logo} assetName={row.coin} name={row.coin} />,
+      accessor: (row) => <ModuleAsset src={row.logo} assetName={row.coin} name={spotTokenLabel(row.coin)} />,
     },
     {
       key: "total",
@@ -81,24 +85,24 @@ function buildSpotColumns(
       header: "Price",
       type: "numeric",
       sortable: true,
-      getSortValue: (row) => row.price,
-      accessor: (row) => formatCurrency(row.price),
+      getSortValue: (row) => row.price ?? NaN,
+      accessor: (row) => (row.price === null ? "—" : formatPrice(row.price)),
     },
     {
-      key: "pnlPercentage",
+      key: "change24h",
       header: "Change 24h",
       type: "change",
       sortable: true,
-      getSortValue: (row) => row.pnlPercentage,
-      accessor: (row) => formatPercent(row.pnlPercentage),
+      getSortValue: (row) => row.change24h ?? NaN,
+      accessor: (row) => (row.change24h === null ? "—" : formatPercent(row.change24h)),
     },
     {
       key: "totalValue",
       header: "Value",
       type: "numeric",
       sortable: true,
-      getSortValue: (row) => row.totalValue,
-      accessor: (row) => formatCurrency(row.totalValue),
+      getSortValue: (row) => row.totalValue ?? NaN,
+      accessor: (row) => (row.totalValue === null ? "—" : formatCurrency(row.totalValue)),
     },
   ];
 }
@@ -107,6 +111,7 @@ function buildSpotColumns(
 
 function buildPerpColumns(
   formatCurrency: (v: number | string) => string,
+  formatPrice: (v: number) => string,
   formatTokenAmount: (v: number | string) => string,
 ): Column<PerpHoldingDisplay>[] {
   /** "+$1,234.56" / "-$1,234.56": sign before the currency symbol. */
@@ -144,15 +149,15 @@ function buildPerpColumns(
       type: "numeric",
       sortable: true,
       getSortValue: (row) => row.entryPriceNum,
-      accessor: (row) => formatCurrency(row.entryPrice),
+      accessor: (row) => formatPrice(row.entryPriceNum),
     },
     {
       key: "liquidationNum",
       header: "Liq. Price",
       type: "numeric",
       sortable: true,
-      getSortValue: (row) => row.liquidationNum,
-      accessor: (row) => formatCurrency(row.liquidation),
+      getSortValue: (row) => row.liquidationNum ?? NaN,
+      accessor: (row) => (row.liquidationNum === null ? "—" : formatPrice(row.liquidationNum)),
     },
     {
       key: "price",
@@ -160,7 +165,7 @@ function buildPerpColumns(
       type: "numeric",
       sortable: true,
       getSortValue: (row) => row.price,
-      accessor: (row) => formatCurrency(row.price),
+      accessor: (row) => formatPrice(row.price),
     },
     {
       key: "positionValueNum",
@@ -202,6 +207,7 @@ export function AssetsTable({
   activeSortKey,
   sortDirection,
   formatCurrency,
+  formatPrice,
   formatTokenAmount = (v) => v.toString(),
   formatPercent = (v) => `${v}%`,
   onViewTypeChange,
@@ -236,8 +242,8 @@ export function AssetsTable({
     toolbar,
     isLoading,
     density: "compact" as const,
-    emptyMessage: "No positions found",
-    emptyDescription: "Add a position or check back later",
+    emptyMessage: type === 'spot' ? "No token in this wallet" : "No open perp position",
+    emptyDescription: type === 'spot' ? "Perp positions are in the Perps tab." : "Tokens are in the Spot tab.",
     onSortChange: handleSortChange,
     sortField: activeSortKey,
     sortDirection,
@@ -247,14 +253,14 @@ export function AssetsTable({
     <TypedDataTable<HoldingDisplay>
       {...shared}
       data={holdings as HoldingDisplay[]}
-      columns={buildSpotColumns(formatCurrency, formatTokenAmount, formatPercent)}
+      columns={buildSpotColumns(formatCurrency, formatPrice, formatTokenAmount, formatPercent)}
       getRowKey={(row) => row.coin}
     />
   ) : (
     <TypedDataTable<PerpHoldingDisplay>
       {...shared}
       data={holdings as PerpHoldingDisplay[]}
-      columns={buildPerpColumns(formatCurrency, formatTokenAmount)}
+      columns={buildPerpColumns(formatCurrency, formatPrice, formatTokenAmount)}
       getRowKey={(row) => row.coin}
     />
   );

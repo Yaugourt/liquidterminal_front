@@ -32,6 +32,8 @@ interface VaultDepositsCalculatedResult {
  * Résultat du hook pour récupérer les dépôts de vault
  */
 export interface UseVaultDepositsResult extends VaultDepositsCalculatedResult {
+  /** False until the deposits were read once: a total of 0 then means nothing. */
+  isRead: boolean;
   isLoading: boolean;
   error: Error | null;
   refetch: () => void;

@@ -231,12 +231,16 @@ export function formatStakeValue(value: number, format: NumberFormatType): strin
  * Formate une valeur monétaire pour l'affichage des assets
  */
 export function formatAssetValue(value: number, format: NumberFormatType): string {
-  return formatNumber(value, format, {
+  // Four decimals for what is under a cent; nothing at all is "$0.00", and dust is not nothing.
+  const underACent = value !== 0 && Math.abs(value) < 0.01;
+  const dust = value > 0 && value < 0.0001;
+  const text = formatNumber(dust ? 0.0001 : value, format, {
     currency: '$',
     showCurrency: true,
-    minimumFractionDigits: Math.abs(value) < 0.01 ? 4 : 2,
-    maximumFractionDigits: Math.abs(value) < 0.01 ? 4 : 2
+    minimumFractionDigits: underACent ? 4 : 2,
+    maximumFractionDigits: underACent ? 4 : 2
   });
+  return dust ? `<${text}` : text;
 }
 
 /**

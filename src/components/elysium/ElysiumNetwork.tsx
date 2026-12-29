@@ -137,7 +137,7 @@ export function ElysiumNetwork() {
             <CardHead title="What a transaction pays" tag="ArbGasInfo.getPricesInWei(), live" />
             <div className="px-3.5 py-1.5 text-[12px] overflow-x-auto">
               {!p ? (
-                <Empty>Loading…</Empty>
+                <Empty>{error ? "Gas prices are unavailable right now." : "Loading…"}</Empty>
               ) : (
                 <dl className="text-[12px]">
                     <Row k="Per unit of gas" v={gwei(p.perArbGasTotal)} hint={`base ${gwei(p.perArbGasBase)} + congestion ${gwei(p.perArbGasCongestion)}`} />

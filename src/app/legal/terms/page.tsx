@@ -12,7 +12,7 @@ export default function TermsPage() {
     <LegalPage
       title="Terms of Service"
       lastUpdated="May 23, 2026"
-      intro="These Terms of Service (the “Terms”) govern your access to and use of Liquid Terminal (the “Service”), a read-only data and analytics terminal for the Hyperliquid ecosystem available at liquidterminal.com. By accessing or using the Service, you agree to be bound by these Terms."
+      intro="These Terms of Service (the “Terms”) govern your access to and use of Liquid Terminal (the “Service”), a read-only data and analytics terminal for the Hyperliquid ecosystem available at liquidterminal.xyz. By accessing or using the Service, you agree to be bound by these Terms."
     >
       <section>
         <h2>1. Acceptance of Terms</h2>

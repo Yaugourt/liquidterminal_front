@@ -31,8 +31,8 @@ const dist = (v: number) => (v >= 1 ? ">100%" : formatPct(v));
 const px = (v: number) => v.toLocaleString("en-US", { maximumSignificantDigits: 6 });
 
 /**
- * Live risk of a wallet's perp account, from Hyperliquid's clearinghouse
- * state: effective leverage, net exposure, maintenance margin, withdrawable,
+ * Live risk of a wallet's perps on every DEX, from Hyperliquid's clearinghouse
+ * states: effective leverage, net exposure, maintenance margin, withdrawable,
  * and every open position ranked by how far price must move to liquidate it.
  * Hidden when the wallet has no open perp position.
  */
@@ -41,9 +41,7 @@ export function WalletRiskCard({ address }: WalletRiskCardProps) {
 
   const model = useMemo(() => {
     if (!perpPositions?.assetPositions?.length) return null;
-    const equity = Number(perpPositions.marginSummary.accountValue);
-    const crossEquity = Number(perpPositions.crossMarginSummary.accountValue);
-    const maintenance = Number(perpPositions.crossMaintenanceMarginUsed);
+    const { equity, maintenanceRatio, withdrawable, mode, hip3Unread } = perpPositions;
     let longNtl = 0;
     let shortNtl = 0;
     let upnl = 0;
@@ -69,12 +67,14 @@ export function WalletRiskCard({ address }: WalletRiskCardProps) {
     const gross = longNtl + shortNtl;
     return {
       equity,
-      effLev: equity > 0 ? gross / equity : null,
+      effLev: equity !== null && equity > 0 ? gross / equity : null,
       bias: (longNtl - shortNtl) / gross,
       longNtl,
       shortNtl,
-      maintenanceRatio: crossEquity > 0 ? maintenance / crossEquity : null,
-      withdrawable: Number(perpPositions.withdrawable),
+      maintenanceRatio,
+      withdrawable,
+      portfolioMargin: mode === "portfolioMargin",
+      hip3Unread,
       upnl,
       ladder,
       positions: perpPositions.assetPositions.length,
@@ -104,9 +104,9 @@ export function WalletRiskCard({ address }: WalletRiskCardProps) {
     },
     {
       key: "mm",
-      label: "Maintenance margin",
+      label: model.portfolioMargin ? "Portfolio margin ratio" : "Maintenance margin",
       value: model.maintenanceRatio != null ? formatPct(model.maintenanceRatio) : "-",
-      sub: "of cross equity · liquidation at 100%",
+      sub: model.portfolioMargin ? "liquidation above 95%" : "of cross equity · liquidation at 100%",
       tone: model.maintenanceRatio != null && model.maintenanceRatio >= 0.5 ? "danger" : "default",
     },
     {
@@ -120,7 +120,7 @@ export function WalletRiskCard({ address }: WalletRiskCardProps) {
       key: "upnl",
       label: "Unrealized PnL",
       value: `${model.upnl >= 0 ? "+" : "-"}${usd(Math.abs(model.upnl))}`,
-      sub: `${usd(model.withdrawable)} withdrawable`,
+      sub: model.withdrawable !== null ? `${usd(model.withdrawable)} withdrawable` : "on open positions",
       tone: model.upnl >= 0 ? "success" : "danger",
     },
   ];
@@ -129,7 +129,7 @@ export function WalletRiskCard({ address }: WalletRiskCardProps) {
     <Card className="flex flex-col overflow-hidden">
       <CardHead
         title="Live risk"
-        tag={`${model.positions} open position${model.positions === 1 ? "" : "s"}`}
+        tag={`${model.positions} open position${model.positions === 1 ? "" : "s"}${model.hip3Unread ? " · HIP-3 DEXs not read" : ""}`}
       />
       <KpiRibbon cells={cells} />
 

@@ -4,6 +4,12 @@ const withBundleAnalyzer = require('@next/bundle-analyzer')({
     enabled: process.env.ANALYZE === 'true',
 });
 
+// The switch of the rebuilt sections (see src/lib/moved-pages.ts): an old address redirects once its section is `v2`.
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const movedPages = require('./src/lib/moved-pages.json');
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const sectionStatus = require('./src/lib/section-status.json');
+
 /** The chapters of the HIP-4 documentation whose old address, /hip4/<chapter>, is free for a permanent redirect. */
 const HIP4_MOVED_CHAPTERS = 'research|core|fees|reference|info-api|compare|bridge|overview|abi|events|reverts|mechanics|txexamples|storage';
 
@@ -45,7 +51,20 @@ const nextConfig = {
             { source: '/wiki/learn/stablecoins-usdh', destination: '/wiki/learn/stablecoins', permanent: true },
             { source: '/wiki/learn/stablecoins-usdh/:sub', destination: '/wiki/learn/stablecoins/:sub', permanent: true },
             { source: '/wiki/learn/stablecoins/usdh', destination: '/wiki/learn/stablecoins', permanent: true },
+            // The other sections answer at their short address; these three have their Overview one step below.
+            { source: '/validators', destination: '/validators/overview', permanent: false },
+            { source: '/vaults', destination: '/vaults/overview', permanent: false },
+            { source: '/stablecoins', destination: '/stablecoins/overview', permanent: false },
+            // Pages replaced by a rebuilt section that is public. Temporary (307) so that closing the section again leaves
+            // nothing in the browsers.
+            ...movedPages
+                .filter((row) => sectionStatus[row.section] === 'v2')
+                .map((row) => ({ source: row.from, destination: row.to, permanent: false })),
         ];
+    },
+    async rewrites() {
+        // The rebuilt HYPE Overview is built at /hype/overview and takes over /hype, the address of the section, when it is public.
+        return { beforeFiles: sectionStatus.hype === 'v2' ? [{ source: '/hype', destination: '/hype/overview' }] : [] };
     },
     typescript: {
         ignoreBuildErrors: false,

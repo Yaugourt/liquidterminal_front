@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useWallets } from "@/store/use-wallets";
 import { useWalletsBalances } from "@/services/market/tracker/hooks/useWalletsBalances";
 import { useSpotTokens } from "@/services/market/spot/hooks/useSpotMarket";
+import { useSpotMarks } from "@/services/market/spot/spotMarks";
 import { usePerpMarkets } from "@/services/market/perp/hooks/usePerpMarket";
 import { truncateAddress } from '@/lib/formatters/numberFormatting';
 
@@ -27,6 +28,7 @@ export function useWalletData({ addressOverride }: UseWalletDataProps) {
     sortBy: "volume",
     sortOrder: "desc",
   });
+  const { marks: spotMarks, isLoading: isSpotMarksLoading } = useSpotMarks();
   const { data: perpMarketTokens, isLoading: isPerpMarketLoading, refetch: refetchPerpMarket } = usePerpMarkets({
     limit: 200,
     defaultParams: {
@@ -70,9 +72,10 @@ export function useWalletData({ addressOverride }: UseWalletDataProps) {
     spotBalances,
     perpPositions,
     spotMarketTokens,
+    spotMarks,
     perpMarketTokens,
     isLoading,
-    isSpotMarketLoading,
+    isSpotMarketLoading: isSpotMarketLoading || isSpotMarksLoading,
     isPerpMarketLoading,
     isRefreshing,
     isMounted,

@@ -1,84 +1,41 @@
 /**
- * Service pour les appels à l'API Hyperliquid
+ * Reads of a wallet's HyperCore account, sent to Hyperliquid by the visitor's browser.
  */
 
-import { postExternal } from '@/services/api/axios-config';
-import { withErrorHandling } from '@/services/api/error-handler';
-import { API_URLS } from '@/services/api/constants';
-import {
-  HyperliquidBalancesRequest,
-  HyperliquidBalancesResponse,
-  HyperliquidPerpRequest,
-  HyperliquidPerpResponse
-} from "./types";
+import { postExternal } from "@/services/api/axios-config";
+import { withErrorHandling } from "@/services/api/error-handler";
+import { API_URLS } from "@/services/api/constants";
+import type { HyperliquidAccountMode, HyperliquidPerpResponse, HyperliquidSpotState } from "./types";
 
 const HYPERLIQUID_INFO_URL = `${API_URLS.HYPERLIQUID_API}/info`;
 
-/**
- * Récupère les balances de tokens d'un utilisateur depuis l'API Hyperliquid
- * @param request Paramètres de la requête
- * @returns Les balances de tokens de l'utilisateur
- */
-export async function fetchHyperliquidBalances(
-  request: HyperliquidBalancesRequest
-): Promise<HyperliquidBalancesResponse> {
+/** Spot balances, with the margin figures of the account when they back its perps (weight 2). */
+export function fetchSpotState(user: string): Promise<HyperliquidSpotState> {
   return withErrorHandling(async () => {
-    const data = await postExternal<{ balances?: HyperliquidBalancesResponse }>(
-      HYPERLIQUID_INFO_URL,
-      {
-        type: "spotClearinghouseState",
-        user: request.user
-      }
-    );
-
-    // Vérifier si la réponse contient les balances
-    if (data && data.balances) {
-      return data.balances;
-    }
-
-    return [];
-  }, 'fetching Hyperliquid spot balances');
+    const data = await postExternal<HyperliquidSpotState>(HYPERLIQUID_INFO_URL, { type: "spotClearinghouseState", user });
+    // An account without a token answers an empty list. Anything else was not a read.
+    if (!Array.isArray(data?.balances)) throw new Error("Spot balances unreadable");
+    return data;
+  }, "fetching Hyperliquid spot balances");
 }
 
-/**
- * Récupère les positions perp d'un utilisateur depuis l'API Hyperliquid
- * @param request Paramètres de la requête
- * @returns Les positions perp de l'utilisateur
- */
-export async function fetchHyperliquidPerpPositions(
-  request: HyperliquidPerpRequest
-): Promise<HyperliquidPerpResponse> {
+/** Positions and margin on one perp DEX, "" for Hyperliquid's own (weight 2). */
+export function fetchPerpState(user: string, dex = ""): Promise<HyperliquidPerpResponse> {
   return withErrorHandling(async () => {
-    const data = await postExternal<HyperliquidPerpResponse>(
-      HYPERLIQUID_INFO_URL,
-      {
-        type: "clearinghouseState",
-        user: request.user
-      }
-    );
+    const data = await postExternal<HyperliquidPerpResponse>(HYPERLIQUID_INFO_URL, {
+      type: "clearinghouseState",
+      user,
+      ...(dex ? { dex } : {}),
+    });
+    if (!Array.isArray(data?.assetPositions)) throw new Error("Perp positions unreadable");
+    return data;
+  }, "fetching Hyperliquid perp positions");
+}
 
-    // Vérifier si la réponse contient les données attendues
-    if (data && data.assetPositions) {
-      return data;
-    }
-
-    return {
-      assetPositions: [],
-      crossMaintenanceMarginUsed: "0.0",
-      crossMarginSummary: {
-        accountValue: "0.0",
-        totalMarginUsed: "0.0",
-        totalNtlPos: "0.0",
-        totalRawUsd: "0.0"
-      },
-      marginSummary: {
-        accountValue: "0.0",
-        totalMarginUsed: "0.0",
-        totalNtlPos: "0.0",
-        totalRawUsd: "0.0"
-      },
-      time: Date.now(),
-      withdrawable: "0.0"
-    };
-  }, 'fetching Hyperliquid perp positions');
+/** How the account's spot and perp balances relate (weight 20). */
+export function fetchAccountMode(user: string): Promise<HyperliquidAccountMode> {
+  return withErrorHandling(
+    () => postExternal<HyperliquidAccountMode>(HYPERLIQUID_INFO_URL, { type: "userAbstraction", user }),
+    "fetching Hyperliquid account mode"
+  );
 }

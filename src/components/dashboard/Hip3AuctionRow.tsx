@@ -61,10 +61,10 @@ export const Hip3PastAuctionsCard = memo(function Hip3PastAuctionsCard() {
           { header: "Age" },
         ]}
       >
-        {isLoading && rows.length === 0 && (
+        {rows.length === 0 && (
           <tr>
             <td colSpan={3} className="px-4 py-2.5 text-[12px] text-text-tertiary">
-              …
+              {isLoading ? "…" : error ? "Auctions unavailable right now" : "No past auction"}
             </td>
           </tr>
         )}
@@ -98,7 +98,7 @@ export const Hip3PastAuctionsCard = memo(function Hip3PastAuctionsCard() {
 // ─────────────────────────────────────────────────────────────────────────────
 
 export const Hip3TopDeployersCard = memo(function Hip3TopDeployersCard() {
-  const { dexs, isLoading, wsConnected } = usePerpDexMarketData();
+  const { dexs, isLoading, error, wsConnected } = usePerpDexMarketData();
 
   const top = useMemo(
     () =>
@@ -126,11 +126,12 @@ export const Hip3TopDeployersCard = memo(function Hip3TopDeployersCard() {
           { header: "OI", width: 84 },
         ]}
       >
-        {isLoading && top.length === 0 && (
+        {top.length === 0 && (
           <tr>
-            <td colSpan={4} className="px-4 py-2.5 text-[12px] text-text-tertiary">
-              …
+            <td colSpan={3} className="px-4 py-2.5 text-[12px] text-text-tertiary">
+              {isLoading ? "…" : error ? "Deployers unavailable right now" : "No deployer"}
             </td>
+            <td className="hidden sm:table-cell" />
           </tr>
         )}
         {top.map((dex, i) => (

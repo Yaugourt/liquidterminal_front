@@ -16,8 +16,9 @@ interface YieldsKpiStripProps {
  * by spam pools' fake TVL (`trusted: false`) show "—" too.
  */
 export function YieldsKpiStrip({ directory }: YieldsKpiStripProps) {
-  const { totals, protocolFacets, categoryFacets, isLoading } = directory;
+  const { totals, protocolFacets, categoryFacets, isLoading, error } = directory;
   const ph = isLoading ? "…" : "—";
+  const unread = isLoading || error;
   const activeProtocols = protocolFacets.length;
   const activeCategories = categoryFacets.filter((c) => c.count > 0).length;
   const hasTvl = totals.trusted && totals.tvl > 0;
@@ -25,7 +26,7 @@ export function YieldsKpiStrip({ directory }: YieldsKpiStripProps) {
   const cells: KpiCell[] = [
     {
       label: "Opportunities",
-      value: isLoading && !totals.count ? ph : compactCount(totals.count),
+      value: unread && !totals.count ? ph : compactCount(totals.count),
       sub: "matching filters",
     },
     {
@@ -42,8 +43,8 @@ export function YieldsKpiStrip({ directory }: YieldsKpiStripProps) {
     },
     {
       label: "Protocols",
-      value: isLoading && !activeProtocols ? ph : compactCount(activeProtocols),
-      sub: `${activeCategories} categories`,
+      value: unread && !activeProtocols ? ph : compactCount(activeProtocols),
+      sub: unread && !activeCategories ? "categories" : `${activeCategories} categories`,
     },
   ];
 

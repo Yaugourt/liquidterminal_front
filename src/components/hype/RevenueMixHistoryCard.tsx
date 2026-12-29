@@ -4,7 +4,7 @@ import { memo, useId, useMemo, useState } from "react";
 import { Percent, DollarSign } from "lucide-react";
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Card } from "@/components/ui/card";
-import { CardHead, ChartError, ChartLoading, PeriodSelector, chartPalette , rechartsXAxisPadding , rechartsGridDefaults } from "@/components/common";
+import { CardHead, ChartError, ChartLoading, PeriodSelector, chartPalette , rechartsXAxisPadding , rechartsGridDefaults, rechartsUsdTick } from "@/components/common";
 import { compactUsd } from "@/lib/formatters/numberFormatting";
 import { useRevenueBreakdown, type RevenueWindow } from "@/services/market/revenue";
 import { SeriesLegend } from "./SeriesLegend";
@@ -52,9 +52,6 @@ interface MixPoint extends Record<SourceKey, number> {
   time: number;
   total: number;
 }
-
-const formatUsdAxis = (value: number): string =>
-  value >= 1e9 ? compactUsd(value, { decimals: 1 }) : compactUsd(value, { decimals: 0, fallback: "$0" });
 
 // UTC: the breakdown keys its days as UTC dates, so the axis has to agree.
 const formatDay = (ms: number): string =>
@@ -213,7 +210,7 @@ export const RevenueMixHistoryCard = memo(function RevenueMixHistoryCard() {
               <YAxis
                 domain={view === "share" ? [0, 1] : [0, "auto"]}
                 tickFormatter={(v) =>
-                  view === "share" ? `${Math.round(Number(v) * 100)}%` : formatUsdAxis(Number(v))
+                  view === "share" ? `${Math.round(Number(v) * 100)}%` : rechartsUsdTick(Number(v))
                 }
                 tick={{ fill: "rgba(255,255,255,0.45)", fontSize: 10 }}
                 axisLine={false}

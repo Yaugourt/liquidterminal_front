@@ -103,14 +103,14 @@ export const useAuctionTiming = (): UseAuctionTimingResult => {
       return {
         isActive: false,
         timeRemaining: "0m",
-        currentPrice: BASE_PRICE,
-        currentPriceUSD: BASE_PRICE * (hypePrice || 0),
+        currentPrice: null,
+        currentPriceUSD: null,
         progressPercentage: 0,
-        startPrice: BASE_PRICE,
+        startPrice: null,
         floorPrice: BASE_PRICE,
-        lastAuctionPrice: BASE_PRICE,
-        lastAuctionName: "N/A",
-        nextAuctionStart: "N/A",
+        lastAuctionPrice: null,
+        lastAuctionName: null,
+        nextAuctionStart: null,
         avg7dPrice: 0,
         deploys7d: 0,
         etaToLastSold: "—",
@@ -135,13 +135,13 @@ export const useAuctionTiming = (): UseAuctionTimingResult => {
       // Si inactive, afficher le prix de départ de la prochaine auction
       currentPrice = parseFloat(nextAuction.startGas);
     }
-    const currentPriceUSD = currentPrice * (hypePrice || 0);
+    const currentPriceUSD = hypePrice ? currentPrice * hypePrice : null;
     const progressPercentage = calculateProgress(timingData, now);
     
     // Récupérer la vraie dernière auction
     const lastAuction = latestAuctions[0];
-    const lastAuctionPrice = lastAuction ? parseFloat(lastAuction.deployGas) : 526; // Fallback à 526 comme tu l'as dit
-    const lastAuctionName = lastAuction ? lastAuction.name : "MONEY";
+    const lastAuctionPrice = lastAuction ? parseFloat(lastAuction.deployGas) : null;
+    const lastAuctionName = lastAuction ? lastAuction.name : null;
     
     // Formater le temps jusqu'à la prochaine auction
     // Si l'auction actuelle est encore en période mais inactive (currentGas null),
@@ -175,14 +175,14 @@ export const useAuctionTiming = (): UseAuctionTimingResult => {
 
     // ETA — when does the Dutch curve cross the last sold price?
     let etaToLastSold = "—";
-    if (isActive && currentPrice > lastAuctionPrice && startPrice > floorPrice) {
+    if (isActive && lastAuctionPrice !== null && currentPrice > lastAuctionPrice && startPrice > floorPrice) {
       const totalDuration = currentAuction.endTime - currentAuction.startTime;
       const decayPerMs = (startPrice - floorPrice) / totalDuration; // HYPE / ms
       const etaMs = (currentPrice - lastAuctionPrice) / decayPerMs;
       if (Number.isFinite(etaMs) && etaMs > 0) {
         etaToLastSold = formatTimeRemaining(etaMs);
       }
-    } else if (isActive && currentPrice <= lastAuctionPrice) {
+    } else if (isActive && lastAuctionPrice !== null && currentPrice <= lastAuctionPrice) {
       etaToLastSold = "Now";
     }
 
@@ -190,11 +190,11 @@ export const useAuctionTiming = (): UseAuctionTimingResult => {
       isActive,
       timeRemaining,
       currentPrice: Math.round(currentPrice * 100) / 100, // Plus de précision
-      currentPriceUSD: Math.round(currentPriceUSD * 100) / 100,
+      currentPriceUSD: currentPriceUSD === null ? null : Math.round(currentPriceUSD * 100) / 100,
       progressPercentage: Math.round(progressPercentage * 100) / 100, // Plus de précision
-      startPrice: Number.isFinite(startPrice) ? Math.round(startPrice) : BASE_PRICE,
+      startPrice: Number.isFinite(startPrice) ? Math.round(startPrice) : null,
       floorPrice: Number.isFinite(floorPrice) ? Math.round(floorPrice) : BASE_PRICE,
-      lastAuctionPrice: Math.round(lastAuctionPrice),
+      lastAuctionPrice: lastAuctionPrice === null ? null : Math.round(lastAuctionPrice),
       lastAuctionName,
       nextAuctionStart,
       avg7dPrice: Math.round(avg7dPrice),

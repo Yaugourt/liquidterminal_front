@@ -1,0 +1,13 @@
+[
+  { "section": "validators", "from": "/explorer/validator", "to": "/validators/overview" },
+  { "section": "portfolio-margin", "from": "/market/portfolio-margin", "to": "/portfolio-margin" },
+  { "section": "priority-fees", "from": "/explorer/priority-fees", "to": "/priority-fees" },
+  { "section": "hype", "from": "/hype/overview", "to": "/hype" },
+  { "section": "builder-codes", "from": "/market/builders", "to": "/builder-codes" },
+  { "section": "builder-codes", "from": "/market/builders/intelligence", "to": "/builder-codes/trends" },
+  { "section": "builder-codes", "from": "/market/builders/:address(0x[0-9a-fA-F]{40})", "to": "/builder-codes/builders/:address" },
+  { "section": "vaults", "from": "/explorer/vaults", "to": "/vaults/overview" },
+  { "section": "vaults", "from": "/explorer/vaults/:address(0x[0-9a-fA-F]{40})", "to": "/vaults/vault?address=:address" },
+  { "section": "projects", "from": "/ecosystem/project", "to": "/projects" },
+  { "section": "projects", "from": "/ecosystem/publicgoods", "to": "/projects/public-goods" }
+]
