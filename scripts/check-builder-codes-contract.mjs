@@ -47,7 +47,9 @@ const check = (label, fn) => {
 };
 
 const blockNames = Object.keys(types.BUILDER_CODES_OVERVIEW_BLOCK_SCHEMAS);
-const answers = ["normal", "reads-apart", "stats-missing", "stale", "ranking-missing"];
+// `overview-running` is a later recording of the same reads: the running shares of the hundred largest are in it, and
+// absent from the others, which stand for a back of before they were served.
+const answers = ["normal", "running", "reads-apart", "stats-missing", "stale", "ranking-missing"];
 
 for (const name of answers) {
   const raw = answer(name);
@@ -210,7 +212,7 @@ check("builders: no ranking 503 with Retry-After, unknown window 400, section of
 const { parseBuilderCodesBuilder } = await import(pathToFileURL(path.join(dir, "parse.ts")).href);
 const trendsOf = (name) => JSON.parse(readFileSync(path.join(fixtureDir, `trends-${name}.json`), "utf8")).response.body.data;
 const builder = (name) => JSON.parse(readFileSync(path.join(fixtureDir, `builder-${name}.json`), "utf8"));
-for (const name of ["normal", "stats-missing", "users-missing"]) {
+for (const name of ["normal", "days", "stats-missing", "users-missing"]) {
   const raw = builder(name).response.body.data;
   check(`builder ${name}: envelope and blocks fit, parse keeps them`, () => {
     types.builderCodesBuilderEnvelopeSchema.parse(raw);
@@ -284,7 +286,7 @@ const { parseBuilderCodesTrends } = await import(pathToFileURL(path.join(dir, "p
 const trends = (name) => JSON.parse(readFileSync(path.join(fixtureDir, `trends-${name}.json`), "utf8"));
 const trendsBlocks = Object.keys(types.BUILDER_CODES_TRENDS_BLOCK_SCHEMAS);
 const dailyBlocks = ["coverage", "fees", "pairs", "active", "concentration", "rates", "weeks"];
-for (const name of ["normal", "partial-days", "empty", "stale", "history-missing", "stats-missing"]) {
+for (const name of ["normal", "new-pairs", "partial-days", "empty", "stale", "history-missing", "stats-missing"]) {
   const raw = trends(name).response.body.data;
   check(`trends ${name}: envelope and blocks fit, parse keeps every block as the back sent it`, () => {
     types.builderCodesTrendsEnvelopeSchema.parse(raw);
@@ -473,6 +475,87 @@ check("withheld codes: every row flagged withheld keeps its address with no name
   }
   assert.ok(flagged > 0, "no row flagged withheld");
   assert.ok(builders("fees-30d").response.body.data.names.data.withheld > 0);
+});
+
+// ---- What the charts and tables of the three views take from the answers, counted another way ----
+const load = (file) => import(pathToFileURL(path.resolve("src/components/sections/builder-codes", file)).href);
+const ratios = await load("shared/ratios.ts");
+const tables = await load("trends/tables.ts");
+const { daysView, bestMonth, userParts } = await load("builder/days.ts");
+const close = (a, b) => assert.ok(Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(b)), `${a} ${b}`);
+const mid = (values) => {
+  const sorted = [...values].sort((a, b) => a - b);
+  return (sorted[Math.ceil(sorted.length / 2) - 1] + sorted[Math.floor(sorted.length / 2)]) / 2;
+};
+
+check("overview running: the line rises rank after rank and passes by the shares of the table", () => {
+  const { volume, builderFees } = answer("running").concentration.data;
+  for (const measure of [volume, builderFees]) {
+    measure.running.forEach((value, i) => assert.ok(value <= 1 && (i === 0 || value >= measure.running[i - 1]), `rank ${i + 1}`));
+    for (const tier of measure.tiers) close(measure.running[Math.min(tier.top, measure.running.length) - 1], tier.share.value);
+  }
+  assert.equal(answer("normal").concentration.data.volume.running, undefined);
+});
+check("builders: what users pay is the app's part and the exchange's, and the scale holds only what is far past it", () => {
+  const rows = builders("fees-30d").response.body.data.ranking.data.rows;
+  const costs = ratios.costRows(rows);
+  assert.equal(costs.length, rows.filter((row) => row.volume > 0).length);
+  costs.forEach((cost, i) => {
+    close(cost.app + cost.exchange, (cost.row.totalFees / cost.row.volume) * 1e4);
+    assert.ok(i === 0 || costs[i - 1].all >= cost.all, `row ${i}`);
+  });
+  const each = ratios.perUserRows(rows);
+  assert.equal(each.length, rows.filter((row) => row.users >= ratios.LEAST_USERS).length);
+  each.forEach(({ row, value }) => close(value * row.users, row.builderFees));
+  const { bins, median, read } = ratios.rateBins(rows);
+  assert.equal(bins.reduce((sum, bin) => sum + bin.rows.length, 0), read);
+  close(median, mid(rows.filter((row) => row.volume > 0).map((row) => (row.builderFees / row.volume) * 1e4)));
+  assert.deepEqual(ratios.heldScale([10, 9, 8, 7]), { max: 10, held: 0 });
+  assert.equal(ratios.heldScale([90, 10, 9, 8, 7]).held, 1);
+  // Exactly 10 bp is the most a perpetual may be charged: with the perpetual ones. No volume: no rate, not 0.
+  const app = (builderFees, volume) => ({ ...rows[0], builderFees, volume });
+  assert.deepEqual(ratios.rateBins([app(10, 10_000), app(11, 10_000), app(5, 0)]).bins.map((bin) => bin.rows.length), [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1]);
+});
+check("trends new pairs: a new pair is one of the day's pairs, the table has every day once, the weeks are whole", () => {
+  const raw = trends("new-pairs").response.body.data;
+  const p = raw.pairs.data;
+  p.newPairs.forEach((value, i) => assert.ok(value === null ? p.pairs[i] === null : value >= 0 && value <= p.pairs[i], p.days[i]));
+  const rows = tables.dayRows(raw);
+  assert.deepEqual(rows.map((row) => row.day), [...p.days].reverse());
+  rows.forEach((row) => row.perPair !== null && close(row.perPair * row.pairs, row.fees));
+  const largest = tables.largestRows(raw.fees.data);
+  close(largest.reduce((sum, row) => sum + row.share, 0), 1);
+  const { weeks, shares, left } = tables.weekShares(raw.fees.data);
+  assert.deepEqual([weeks.length, left, weeks.every((week) => new Date(week.start).getUTCDay() === 1)], [3, 0, true]);
+  weeks.forEach((_, i) => assert.ok(shares.reduce((sum, row) => sum + row[i], 0) <= 1 + 1e-9));
+  // Days not read: no part of a week is drawn as a week.
+  assert.ok(tables.weekShares(tp.fees.data).left > 0);
+  assert.ok(tables.dayRows(tp).filter((row) => tp.coverage.data.missingDays.includes(row.day)).every((row) => row.fees === null && row.pairs === null && row.perPair === null));
+});
+check("builder days: new users are part of the day's users, the months add up to the days, the best month is a whole one", () => {
+  const h = builder("days").response.body.data.history.data;
+  const view = daysView(h);
+  h.days.forEach((day, i) => {
+    if (h.users[i] === null) return assert.deepEqual([h.newUsers[i], view.returning[i], view.perUser[i]], [null, null, null], day);
+    assert.ok(h.newUsers[i] >= 0 && h.newUsers[i] <= h.users[i], day);
+    assert.equal(view.returning[i] + h.newUsers[i], h.users[i], day);
+  });
+  assert.equal(view.rows[0].day, h.lastDay);
+  const lastMonth = h.months.at(-1);
+  assert.equal(lastMonth.whole, false);
+  close(lastMonth.fees, h.days.reduce((sum, day, i) => sum + (day.startsWith(lastMonth.month) ? (h.fees[i] ?? 0) : 0), 0));
+  const best = bestMonth(h.months);
+  assert.ok(best.whole && h.months.every((month) => !month.whole || month.fees <= best.fees));
+  // An answer of before these figures: none is made up.
+  const before = daysView(builder("normal").response.body.data.history.data);
+  assert.deepEqual([before.newUsers, before.bp, before.found, before.returning], [null, null, null, null]);
+});
+check("builder: the other users are given only when the users and the total were read in the same minute", () => {
+  const raw = builder("days").response.body.data;
+  const parts = userParts(raw);
+  close(parts.top * raw.profile.data.builderFees, parts.rows.reduce((sum, row) => sum + row.builderFees, 0));
+  assert.equal(parts.others.count, raw.profile.data.users - parts.rows.length);
+  assert.deepEqual([userParts(builder("normal").response.body.data).top, userParts(builder("normal").response.body.data).others], [null, null]);
 });
 
 if (failures.length > 0) {

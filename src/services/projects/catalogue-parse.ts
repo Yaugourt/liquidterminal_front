@@ -1,4 +1,4 @@
-import { CONTRACT_MISMATCH } from "./parse";
+import { absentBlock, CONTRACT_MISMATCH } from "./parse";
 import { asOfSchema, type Block } from "./types";
 import { DIRECTORY_BLOCK_SCHEMAS, PROJECT_PAGE_BLOCK_SCHEMAS, type ProjectPage, type ProjectsDirectory } from "./catalogue-types";
 import * as z from "@/lib/zod-mini";
@@ -23,6 +23,13 @@ export function parseProjectPage(raw: unknown): ProjectPage {
   const envelope = envelopeSchema.parse(raw);
   const blocks = (raw ?? {}) as Record<string, unknown>;
   const s = PROJECT_PAGE_BLOCK_SCHEMAS;
-  return { ...envelope, facts: readBlock(s.facts, blocks.facts), index: readBlock(s.index, blocks.index), neighbours: readBlock(s.neighbours, blocks.neighbours) };
+  return {
+    ...envelope,
+    facts: readBlock(s.facts, blocks.facts),
+    index: readBlock(s.index, blocks.index),
+    neighbours: readBlock(s.neighbours, blocks.neighbours),
+    peers: blocks.peers === undefined ? absentBlock() : readBlock(s.peers, blocks.peers),
+    history: blocks.history === undefined ? absentBlock() : readBlock(s.history, blocks.history),
+  };
 }
 

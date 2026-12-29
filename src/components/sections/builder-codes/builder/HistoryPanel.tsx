@@ -3,13 +3,12 @@
 import { useMemo, type ReactNode } from "react";
 import { Figure, Figures } from "@/components/socle/Figure";
 import { Panel } from "@/components/socle/Panel";
-import { PanelRow } from "@/components/socle/PanelRow";
+import { usePanelView } from "@/components/socle/PanelView";
 import { TipFigure, TipLine, TipTitle } from "@/components/socle/RowTip";
 import { compactCount, formatUsdAxis } from "@/lib/formatters/numberFormatting";
 import { formatUtcDay } from "@/lib/formatters/dateFormatting";
 import { BUILDER_CODES_REASON, type BuilderCodesBuilder, type BuilderCodesHistory } from "@/services/builder-codes";
 import { NoData } from "../../perpetuals/shared/checkup/NoData";
-import { PhoneFold } from "../../perpetuals/shared/checkup/PhoneFold";
 import { StatusLine } from "../../perpetuals/shared/checkup/StatusLine";
 import type { ReadState } from "../../perpetuals/shared/read";
 import { useBlockPanel } from "../../perpetuals/shared/useBlockPanel";
@@ -18,9 +17,10 @@ import { fullCountText, reasonText, usdText } from "../shared/labels";
 import { BuilderDayBars } from "../trends/charts/BuilderDayBars";
 import { missingText } from "../trends/model";
 import { FILES_SOURCES } from "../trends/read";
+import { DaysTable } from "./DayPanels";
 import { historyView } from "./history";
 
-const TITLE = "Is this app growing, or was it one good week?";
+export const HISTORY_TITLE = "Is this app growing, or was it one good week?";
 const pick = (answer: BuilderCodesBuilder) => answer.history;
 const isEmpty = (data: BuilderCodesHistory) => data.daysRead === 0;
 const countAxis = (value: number) => compactCount(value, { fallback: "" });
@@ -28,6 +28,9 @@ const countAxis = (value: number) => compactCount(value, { fallback: "" });
 const QUIET = 0.45;
 
 export const spanText = (from: string, to: string) => (from === to ? formatUtcDay(from) : `${formatUtcDay(from)} to ${formatUtcDay(to)}`);
+
+/** The one line a phone shows on the folded panel. */
+export const historySummary = (data: BuilderCodesHistory | null | undefined) => (data && data.feesMedian.recent !== null && data.feesMedian.change !== null ? `Median day ${usdText(data.feesMedian.recent)}, ${changeText(data.feesMedian.change)}` : "Its last five weeks, day by day");
 
 /** The two halves of the question in one sentence, with only what is known. */
 export function historyClaim({ feesMedian, best, daysRead, totalFees }: BuilderCodesHistory): string {
@@ -64,8 +67,10 @@ function Chart({ name, children }: { name: string; children: ReactNode }) {
  * out, and its users. A week that carries the whole window is seen at once, and so is a level that holds after it. The same
  * comparison for every builder followed says whether the app moved or the whole market did. The files of the last days are
  * not published yet: their slots are hatched, never zero. An address whose files are not read is one line that says so.
+ * In Tables, the same days as rows.
  */
 export function HistoryPanel({ read }: { read: ReadState<BuilderCodesBuilder> }) {
+  const tables = usePanelView() === "tables";
   const state = useBlockPanel(read, pick, { expected: FILES_SOURCES, isEmpty });
   const block = read.data?.history;
   const data = block?.data ?? null;
@@ -106,11 +111,9 @@ export function HistoryPanel({ read }: { read: ReadState<BuilderCodesBuilder> })
   };
 
   return (
-    <PanelRow variant="full">
-      <PhoneFold title={TITLE} summary={fees && fees.recent !== null && fees.change !== null ? `Median day ${usdText(fees.recent)}, ${changeText(fees.change)}` : "Its last five weeks, day by day"}>
         <Panel
           id="builder-codes-history"
-          title={TITLE}
+          title={HISTORY_TITLE}
           suffix={data ? spanText(data.days[0], data.lastDay) : "last 5 weeks"}
           capture={{ filename: "builder-codes-builder-history", claim }}
           figures={
@@ -128,7 +131,14 @@ export function HistoryPanel({ read }: { read: ReadState<BuilderCodesBuilder> })
           }
           legend={
             data &&
-            view && (
+            view &&
+            (tables ? (
+              <>
+                <span>New users: never used this app before that day</span>
+                <span>App fee: builder fees over volume, 1 bp is $1 on $10,000</span>
+                {view.toCome.length > 0 && <span>{`${missingText(view.toCome)}: file still to come`}</span>}
+              </>
+            ) : (
               <>
                 {data.best && <KeyMark opacity={1}>{`Its best 7 days in a row, ${spanText(data.best.from, data.best.to)}`}</KeyMark>}
                 <KeyMark opacity={data.best ? QUIET : 1}>{data.best ? "The other days" : "Builder fees of the day"}</KeyMark>
@@ -137,14 +147,15 @@ export function HistoryPanel({ read }: { read: ReadState<BuilderCodesBuilder> })
                 {data.firstDay === data.days[0] && data.daysRead < 35 && <span>{`First day on file: ${dateText(data.firstDay)}`}</span>}
                 <span>Users of each day, never added up over days</span>
               </>
-            )
+            ))
           }
           emptyLabel="No day of these weeks was read"
           skeleton="block"
           reserveHeight={320}
           {...state}
         >
-          {data && view && (
+          {data && tables && <DaysTable data={data} page={21} />}
+          {data && view && !tables && (
             <div className="grid grid-cols-1 gap-x-8 gap-y-5 min-[1100px]:grid-cols-2">
               <Chart name="Builder fees by day">
                 <BuilderDayBars
@@ -166,7 +177,5 @@ export function HistoryPanel({ read }: { read: ReadState<BuilderCodesBuilder> })
             </div>
           )}
         </Panel>
-      </PhoneFold>
-    </PanelRow>
   );
 }

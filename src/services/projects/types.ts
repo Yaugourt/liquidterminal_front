@@ -1,5 +1,6 @@
 import * as z from "@/lib/zod-mini";
 import { blockSchema, type Block } from "@/services/perps/types";
+import { projectsHistorySchema, type ProjectsHistory } from "./history-types";
 
 /**
  * Contract of `GET /projects/overview`: the front's own copy of the backend schema (`src/contracts/projects/overview.ts`
@@ -110,6 +111,7 @@ export const PROJECTS_OVERVIEW_BLOCK_SCHEMAS = {
   batches: blockSchema(batchesSchema),
   byValue: blockSchema(byValueSchema),
   moves: blockSchema(movesSchema),
+  history: blockSchema(projectsHistorySchema),
 } as const;
 
 /** The part of the answer that must be right for it to be read at all. */
@@ -123,6 +125,8 @@ export interface ProjectsOverview {
   batches: Block<ProjectsBatches>;
   byValue: Block<ProjectsByValue>;
   moves: Block<ProjectsMoves>;
+  /** Unavailable with no reason when the answer is from before the days were stored. */
+  history: Block<ProjectsHistory>;
 }
 
 /** The reasons a block can carry that the page words. */
@@ -133,5 +137,9 @@ export const PROJECTS_REASON = {
   movesNoCopy: "PROJECTS_MOVES_NO_COPY",
   movesPartial: "PROJECTS_MOVES_PARTIAL",
   movesStale: "PROJECTS_MOVES_STALE",
+  historyNoDays: "PROJECTS_HISTORY_NO_DAYS",
+  historyStale: "PROJECTS_HISTORY_STALE",
+  historyNoHype: "PROJECTS_HISTORY_NO_HYPE",
+  historyNoSeries: "PROJECTS_HISTORY_NO_SERIES",
   publicGoodsUnavailable: "PROJECTS_PUBLIC_GOODS_UNAVAILABLE",
 } as const;

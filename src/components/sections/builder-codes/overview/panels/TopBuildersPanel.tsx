@@ -5,7 +5,8 @@ import { DataTable } from "@/components/socle/DataTable";
 import { Figure, Figures } from "@/components/socle/Figure";
 import { Legend } from "@/components/socle/Legend";
 import { Panel } from "@/components/socle/Panel";
-import { BarCell } from "@/components/socle/RankBar";
+import { usePanelView } from "@/components/socle/PanelView";
+import { BarCell, RankBar } from "@/components/socle/RankBar";
 import { PanelSegment } from "@/components/socle/PanelSegment";
 import { TipFigure, TipLine, TipTitle } from "@/components/socle/RowTip";
 import { useMeasuredWidth } from "@/components/socle/charts/useMeasuredWidth";
@@ -16,7 +17,9 @@ import { useIsPhone } from "../../../perpetuals/shared/checkup/PhoneFold";
 import { useBlockPanel } from "../../../perpetuals/shared/useBlockPanel";
 import { fitColumns, track, type FitColumn } from "../../../hip3/shared/fitColumns";
 import { pctText } from "../../../hip3/shared/labels";
+import { AppName } from "../../shared/AppName";
 import { BuilderCell, builderLabel } from "../../shared/BuilderCell";
+import { BAR_ROW } from "../../shared/CostPanel";
 import { countText, fullCountText, reasonText, usdText } from "../../shared/labels";
 import { TOP_MEASURES, type TopMeasure } from "../model";
 import type { BuilderCodesRead } from "../read";
@@ -31,10 +34,12 @@ const OPTIONS = TOP_MEASURES.map(({ value, label }) => ({ value, label }));
  * The ten largest builders of the last 24 hours by builder fees, by volume or by users: three rankings sorted by the data
  * source itself (never a re-sort of a shorter list), all in the answer, so the switch reads nothing. The head figure is
  * the top ten's sum and its part of the 24 hour total, given only when the ranking and the total were read in the same
- * minute; users are counted per builder and never added up, so that ranking has no sum.
+ * minute; users are counted per builder and never added up, so that ranking has no sum. Bars alone in Charts, the table
+ * (which carries the same bar) everywhere else.
  */
 export function TopBuildersPanel({ read }: { read: BuilderCodesRead }) {
   const phone = useIsPhone();
+  const charts = usePanelView() === "charts";
   const [measure, setMeasure] = useState<TopMeasure>("builderFees");
   const state = useBlockPanel(read, pick, { expected: EXPECTED, isEmpty, isPartial });
   const data = read.data?.topBuilders.data ?? null;
@@ -105,6 +110,13 @@ export function TopBuildersPanel({ read }: { read: BuilderCodesRead }) {
     >
       {missing ? (
         <p className="px-4 py-6 text-[14px] text-text-secondary">This ranking could not be read. The other two are above the switch.</p>
+      ) : charts ? (
+        <RankBar
+          caption={`The ten largest builders by ${words} in the last 24 hours`}
+          head={["App", "", TOP_MEASURES.find((entry) => entry.value === measure)?.label ?? ""]}
+          rowHeight={BAR_ROW}
+          rows={rows.map((row) => ({ id: row.address, label: <AppName row={row} />, segments: [{ value: row[measure] ?? 0, tone: "hip3" as const }], value: measure === "users" ? fullCountText(row.users) : usdText(row[measure]) }))}
+        />
       ) : phone ? (
         <PhoneCards
           rows={rows}

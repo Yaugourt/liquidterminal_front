@@ -45,9 +45,19 @@ const check = (label, fn) => {
   }
 };
 
-const blockNames = Object.keys(types.PROJECTS_OVERVIEW_BLOCK_SCHEMAS);
-for (const name of ["normal", "moves", "index-missing", "stale", "empty"]) {
+const everyBlock = Object.keys(types.PROJECTS_OVERVIEW_BLOCK_SCHEMAS);
+// The recordings but `history` are of before the stored days were served: they stand for an older back.
+const blocksOf = (raw) => everyBlock.filter((block) => raw[block] !== undefined);
+const ABSENT = { status: "unavailable", readAt: null, source: [], reasons: [], data: null };
+const blockNames = everyBlock.filter((name) => name !== "history");
+for (const name of ["normal", "moves", "history", "index-missing", "stale", "empty"]) {
   const raw = answer(name);
+  const blockNames = blocksOf(raw);
+  check(`${name}: a block the back does not send is absent, not broken`, () => {
+    const parsed = parseProjectsOverview(raw);
+    for (const block of everyBlock) if (!blockNames.includes(block)) assert.deepEqual(parsed[block], ABSENT, block);
+    assert.deepEqual(everyBlock.filter((block) => !blockNames.includes(block)), name === "history" ? [] : ["history"]);
+  });
   check(`${name}: envelope fits`, () => types.projectsOverviewEnvelopeSchema.parse(raw));
   for (const block of blockNames) check(`${name}: ${block} fits its schema`, () => types.PROJECTS_OVERVIEW_BLOCK_SCHEMAS[block].parse(raw[block]));
   check(`${name}: parseProjectsOverview keeps every block as the back sent it`, () => {
@@ -180,7 +190,7 @@ const file = (name) => JSON.parse(readFileSync(path.join(fixtureDir, `${name}.js
 const rowsOf = (raw) => raw.list.data?.rows ?? [];
 const noDescription = (rows) => rows.every((row) => !("desc" in row) && !("description" in row));
 
-for (const name of ["directory-normal", "directory-filtered", "directory-page-2", "directory-index-missing", "directory-empty"]) {
+for (const name of ["directory-normal", "directory-figures", "directory-filtered", "directory-page-2", "directory-index-missing", "directory-empty"]) {
   const raw = file(name).response.body.data;
   check(`${name}: the list fits its schema and parses unchanged`, () => {
     cat.DIRECTORY_BLOCK_SCHEMAS.list.parse(raw.list);
@@ -230,11 +240,16 @@ check("directory-empty: ok and empty", () => {
   const list = file("directory-empty").response.body.data.list.data;
   assert.deepEqual([list.total, list.listed, list.rows.length, list.categories.length], [0, 0, 0, 0]);
 });
-for (const name of ["project-linked", "project-not-linked", "project-index-missing"]) {
+for (const name of ["project-linked", "project-history", "project-not-linked", "project-index-missing"]) {
   const raw = file(name).response.body.data;
   check(`${name}: every block fits and parses unchanged`, () => {
     const parsed = parseProjectPage(raw);
     for (const block of Object.keys(cat.PROJECT_PAGE_BLOCK_SCHEMAS)) {
+      if (raw[block] === undefined) {
+        assert.ok(name !== "project-history" && ["peers", "history"].includes(block), block);
+        assert.deepEqual(parsed[block], ABSENT, block);
+        continue;
+      }
       cat.PROJECT_PAGE_BLOCK_SCHEMAS[block].parse(raw[block]);
       assert.deepEqual(parsed[block], raw[block], block);
       assert.equal(raw[block].data === null, raw[block].status === "unavailable", block);
@@ -290,6 +305,74 @@ check("publicgoods-summary-error: a 500 with its code, no data", () => {
   const res = file("publicgoods-summary-error").response;
   assert.equal(res.status, 500);
   assert.equal(res.body.data, undefined);
+});
+
+// ---- What the charts of the three views take from the answers (recorded on 2026-12-29), counted another way ----
+const load = (name) => import(pathToFileURL(path.resolve("src/components/sections/projects", name)).href);
+const { earnRows, medianOf, peaksView, weekCount } = await load("overview/figures.ts");
+const { growthOf, monthRows } = await load("project/growth.ts");
+const near = (a, b) => assert.ok(Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(b)), `${a} ${b}`);
+
+check("history: a project's part of its best day, the nearest first, and its weeks counted in HYPE", () => {
+  const { history, byValue } = answer("history");
+  const h = history.data;
+  h.peaks.forEach((row, i) => {
+    near(row.share, row.nowUsd / row.peakUsd);
+    assert.ok(row.share <= 1 && row.peakUsd >= h.floorUsd && row.peakDay >= row.firstDay && row.peakDay <= h.to, row.title);
+    assert.ok(i === 0 || h.peaks[i - 1].share >= row.share, row.title);
+  });
+  assert.deepEqual([h.weekDays.length, h.hype.length], [13, 13]);
+  for (const row of h.weeks) {
+    assert.deepEqual([row.usd.length, row.changes.length], [13, 12]);
+    row.changes.forEach((change, i) => {
+      if (row.usd[i] === null || row.usd[i + 1] === null) assert.equal(change, null);
+      else if (change !== null) near(change, row.usd[i + 1] / h.hype[i + 1] / (row.usd[i] / h.hype[i]) - 1);
+    });
+  }
+  const counted = weekCount(h.weeks, 11);
+  assert.ok(counted.up + counted.down <= counted.read && counted.read <= h.weeks.length);
+  const view = peaksView(h, 10);
+  assert.equal(view.rows.length, 10);
+  assert.equal(view.half, h.peaks.filter((row) => row.nowUsd * 2 < row.peakUsd).length);
+  // The ten drawn are the largest, not the ten nearest to their best day.
+  assert.equal(Math.max(...view.rows.map((row) => row.nowUsd)), Math.max(...h.peaks.map((row) => row.nowUsd)));
+  assert.ok(byValue.data.rows.length > 10 && byValue.data.rows.length <= 40);
+});
+check("history: the fees of a day per million deposited; a project without fees or under the floor is counted, never drawn at 0", () => {
+  const rows = answer("history").byValue.data.rows;
+  const view = earnRows(rows);
+  assert.equal(view.rows.length + view.noFees + view.small, rows.length);
+  view.rows.forEach(({ row, perMillion }, i) => {
+    near(perMillion * row.hlTvl, row.fees24h * 1e6);
+    assert.ok(i === 0 || view.rows[i - 1].perMillion >= perMillion);
+  });
+  assert.equal(medianOf([]), null);
+});
+check("directory-figures: the figures are those of the whole filtered list, the contacts are parts of it", () => {
+  const list = file("directory-figures").response.body.data.list.data;
+  assert.equal(list.figures.length, list.attached.withFigures);
+  assert.equal(list.contacts.all.rows, list.total);
+  for (const row of [list.contacts.all, ...list.contacts.categories]) for (const [key, value] of Object.entries(row)) if (typeof value === "number") assert.ok(value <= row.rows, key);
+});
+check("project-history: both lines start at 100 on one day, HYPE's part taken out, and the months end on a stored day", () => {
+  const raw = file("project-history").response.body.data;
+  const h = raw.history.data;
+  assert.deepEqual([h.tvlUsd.length, h.inHype.length], [h.days.length, h.days.length]);
+  const g = growthOf(h);
+  assert.deepEqual([g.usd[0], g.hype[0]], [100, 100]);
+  const [first, last] = [h.days.indexOf(g.days[0]), h.days.indexOf(g.lastDay)];
+  near(g.usdChange, h.tvlUsd[last] / h.tvlUsd[first] - 1);
+  near(g.hypeChange, h.inHype[last] / h.inHype[first] - 1);
+  const months = monthRows(h);
+  assert.equal(months[0].day, h.days.filter((_, i) => h.tvlUsd[i] !== null).at(-1));
+  assert.equal(months.at(-1).usdChange, null);
+  assert.equal(new Set(months.map((row) => row.month)).size, months.length);
+  // Too few days, or none above the floor: no curve.
+  assert.equal(growthOf({ ...h, days: h.days.slice(0, 5), tvlUsd: h.tvlUsd.slice(0, 5), inHype: h.inHype.slice(0, 5) }), null);
+  assert.equal(growthOf({ ...h, tvlUsd: h.tvlUsd.map(() => 300) }), null);
+  const peers = raw.peers.data.rows;
+  assert.equal(peers.filter((row) => row.self).length, 1);
+  peers.forEach((row, i) => assert.ok(i === 0 || row.rank > peers[i - 1].rank));
 });
 
 if (failures.length > 0) {

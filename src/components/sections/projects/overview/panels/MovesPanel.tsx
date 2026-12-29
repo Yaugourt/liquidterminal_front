@@ -2,11 +2,13 @@
 
 import { useMemo } from "react";
 import { Figure, Figures } from "@/components/socle/Figure";
+import { DataTable, type DataTableColumn } from "@/components/socle/DataTable";
 import { Legend } from "@/components/socle/Legend";
 import { Panel } from "@/components/socle/Panel";
+import { usePanelView } from "@/components/socle/PanelView";
 import { TipFigure, TipLine, TipTitle } from "@/components/socle/RowTip";
 import { formatCount, formatUsdExact } from "@/lib/formatters/numberFormatting";
-import type { ProjectsMoves, ProjectsOverview } from "@/services/projects";
+import type { ProjectsMoveRow, ProjectsMoves, ProjectsOverview } from "@/services/projects";
 import { changeText } from "../../../hip3/shared/labels";
 import { useIsPhone } from "../../../perpetuals/shared/checkup/PhoneFold";
 import { useBlockPanel } from "../../../perpetuals/shared/useBlockPanel";
@@ -28,14 +30,29 @@ const NEAR = Math.round(BESIDE_HYPE * 100);
 const NAME_MAX = { phone: 14, screen: 22 };
 const cut = (title: string, max: number) => (title.length > max ? `${title.slice(0, max - 1)}\u2026` : title);
 
+/** The same changes as rows, the largest project first: both ends in dollars, then what is left once HYPE's own change is taken out. */
+function MovesTable({ data }: { data: ProjectsMoves }) {
+  const phone = useIsPhone();
+  const rows = useMemo(() => [...data.rows].sort((a, b) => b.toUsd - a.toUsd), [data]);
+  const columns: DataTableColumn<ProjectsMoveRow>[] = [
+    { id: "project", header: "Project", width: "minmax(0,1fr)", cell: (row) => <span title={row.title}>{row.title}</span> },
+    { id: "from", header: dayText(data.from), width: "minmax(96px,auto)", numeric: true, cell: (row) => usdText(row.fromUsd) },
+    { id: "to", header: dayText(data.to), width: "minmax(96px,auto)", numeric: true, cell: (row) => usdText(row.toUsd) },
+    { id: "change", header: "Change", width: "minmax(72px,auto)", numeric: true, cell: (row) => changeText(row.change) },
+    { id: "hype", header: "In HYPE", width: "minmax(72px,auto)", numeric: true, cell: (row) => changeText(againstHype(row.change, data.hype.change)) },
+  ];
+  return <DataTable caption={`Change of the TVL of each project over ${data.days} days`} columns={phone ? columns.filter((column) => column.id !== "from" && column.id !== "to") : columns} rows={rows} rowId={(row) => String(row.projectId)} rowHeight={32} pageSize={25} captureRows={14} />;
+}
+
 /**
  * The change of each project's value on Hyperliquid over 30 days, a dot, against the change of HYPE itself, the same tick on
  * every lane. TVL is in dollars, so a deposit made in HYPE moves with its price and nobody moved: a dot beside the tick says
  * that and nothing more. A deposit in stablecoins does not follow HYPE: such a project is read against zero. The dots carry no
- * colour of gain or loss, because the page does not know which of the two a project holds.
+ * colour of gain or loss, because the page does not know which of the two a project holds. In Tables, the same as rows.
  */
 export function MovesPanel({ read }: { read: ProjectsRead }) {
   const phone = useIsPhone();
+  const tables = usePanelView() === "tables";
   const state = useBlockPanel(read, pick, { expected: NO_FOOT_SOURCE, isEmpty });
   const data = read.data?.moves.data ?? null;
   const view = useMemo(() => (data && data.rows.length > 0 ? movesView(data, phone ? PHONE_ROWS : undefined) : null), [data, phone]);
@@ -80,14 +97,14 @@ export function MovesPanel({ read }: { read: ProjectsRead }) {
       }
       legend={
         <>
-          <DotKey tone="accent">Change of a project&apos;s TVL on Hyperliquid</DotKey>
-          <TickKey>Change of HYPE</TickKey>
+          {!tables && <DotKey tone="accent">Change of a project&apos;s TVL on Hyperliquid</DotKey>}
+          {!tables && <TickKey>Change of HYPE</TickKey>}
           <Legend
             items={[
-              { label: "Stablecoin deposits do not follow HYPE: read them against 0%" },
-              ...(view && data && view.rows.length < data.rows.length ? [{ label: `The ${formatCount(view.rows.length)} largest of ${formatCount(data.rows.length)}` }] : []),
-              ...(view && view.past > 0 ? [{ label: `${formatCount(view.past)} past the scale, held at the edge` }] : []),
-              ...(missing.length > 0 ? [{ label: `Not drawn: ${missing.join(", ")}` }] : []),
+              { label: tables ? "In HYPE: the change once HYPE's own is taken out" : "Stablecoin deposits do not follow HYPE: read them against 0%" },
+              ...(!tables && view && data && view.rows.length < data.rows.length ? [{ label: `The ${formatCount(view.rows.length)} largest of ${formatCount(data.rows.length)}` }] : []),
+              ...(!tables && view && view.past > 0 ? [{ label: `${formatCount(view.past)} past the scale, held at the edge` }] : []),
+              ...(missing.length > 0 ? [{ label: `Not listed: ${missing.join(", ")}` }] : []),
               { label: `Source: Hyperliquid for HYPE's price, ${INDEX_LABEL.toLowerCase()} for the TVL, not measured by Liquid Terminal` },
             ]}
           />
@@ -99,7 +116,8 @@ export function MovesPanel({ read }: { read: ProjectsRead }) {
       {...state}
       source={NO_FOOT_SOURCE}
     >
-      {data && view && (
+      {data && tables && <MovesTable data={data} />}
+      {data && view && !tables && (
         <DotRows
           lanes={lanes}
           domain={view.domain}
