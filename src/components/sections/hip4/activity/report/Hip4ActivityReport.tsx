@@ -11,7 +11,7 @@ import { formatCount, formatUsdFigure } from "@/lib/formatters/numberFormatting"
 import type { Hip4Activity, Hip4ActivityDay, Hip4ActivityHistory, Hip4ActivitySizes, Hip4ActivityStep, Hip4HourOfDay, Hip4SizeClass, Hip4TradedMarket } from "@/services/hip4";
 import { NoData } from "../../../perpetuals/shared/checkup/NoData";
 import { createSourceList, readNote, ReportFigure, ReportWaiting } from "../../../perpetuals/shared/report-parts";
-import { fitColumns, track, type FitColumn } from "../../../hip3/shared/fitColumns";
+import { COLUMN_GAP, fitColumns, track, type FitColumn } from "../../../hip3/shared/fitColumns";
 import { columnEmpty } from "../../deployers/model";
 import { pctText } from "../../../hip3/shared/labels";
 import { DeployerName } from "../../shared/DeployerName";
@@ -89,10 +89,17 @@ function whereColumns(grouping: Grouping, rows: readonly WhereRow[]): Array<FitC
 /** Under this width of its box the share sits under the contracts, so the title keeps the room for its two lines. */
 const NARROW = 540;
 
-function marketColumns(narrow: boolean): Array<FitColumn<Hip4TradedMarket>> {
+/** The room the titles have: what the sheet leaves once the figures beside them have theirs. */
+const titleRoom = (boxWidth: number, figures: readonly number[]) => Math.max(160, Math.floor(boxWidth) - figures.reduce((sum, need) => sum + need + COLUMN_GAP, 0));
+
+function marketColumns(boxWidth: number): Array<FitColumn<Hip4TradedMarket>> {
+  const narrow = boxWidth > 0 && boxWidth < NARROW;
+  const room = titleRoom(boxWidth, narrow ? [68] : [72, 52]);
   const contracts = (row: Hip4TradedMarket) => (row.contracts24h === null ? <NoData reason={WHY.contracts.reason} /> : contractsText(row.contracts24h));
   const share = (row: Hip4TradedMarket) => (row.shareOfContracts === null ? <NoData reason={WHY.share.reason} /> : pctText(row.shareOfContracts));
-  const market: FitColumn<Hip4TradedMarket> = { id: "market", header: "Market", width: "minmax(0,1fr)", need: 160, fold: 0, cell: (row) => <MarketTitle row={row} /> };
+  // On a narrow screen a column is as wide as its longest text: the title does not count there, so it takes its two lines
+  // instead of pushing the figures off the sheet.
+  const market: FitColumn<Hip4TradedMarket> = { id: "market", header: "Market", width: track(room, true), need: 160, fold: 0, cell: (row) => <span className="block w-full min-w-0 [contain:inline-size]"><MarketTitle row={row} /></span> };
   return narrow
     ? [
         market,
@@ -119,7 +126,7 @@ function MarketsTable({ rows }: { rows: readonly Hip4TradedMarket[] }) {
   const [boxRef, boxWidth] = useMeasuredWidth<HTMLDivElement>();
   return (
     <div ref={boxRef} className="min-w-0">
-      <DataTable caption="Most traded markets" columns={fitColumns(marketColumns(boxWidth > 0 && boxWidth < NARROW), boxWidth)} rows={rows} rowId={(row) => `${row.kind}-${row.id}`} rowHeight={38} />
+      <DataTable caption="Most traded markets" columns={fitColumns(marketColumns(boxWidth), boxWidth)} rows={rows} rowId={(row) => `${row.kind}-${row.id}`} rowHeight={38} />
     </div>
   );
 }
