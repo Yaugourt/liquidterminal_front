@@ -1,18 +1,21 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { Figure, Figures } from "@/components/socle/Figure";
 import { Legend } from "@/components/socle/Legend";
 import { Panel } from "@/components/socle/Panel";
 import { PanelSegment } from "@/components/socle/PanelSegment";
 import { PanelSelect } from "@/components/socle/PanelSelect";
 import { TipFigure, TipLine, TipTitle } from "@/components/socle/RowTip";
 import { formatUtcDay } from "@/lib/formatters/dateFormatting";
+import { formatCount, formatPct, formatUsdExact } from "@/lib/formatters/numberFormatting";
 import { usePmHistory, type PmHistory, type PmHistoryPoint, type PmReserveRow } from "@/services/portfolio-margin";
 import { useIsPhone } from "../../../perpetuals/shared/checkup/PhoneFold";
 import { useBlockPanel } from "../../../perpetuals/shared/useBlockPanel";
 import { useMatchedReadState } from "../../../perpetuals/shared/read";
-import { amountText, inRange, unitsAxis, pctText, RANGES, type RangeId } from "../model";
+import { amountText, FALL_DAY, fallDays, inRange, unitsAxis, pctText, pricedSpan, RANGES, type RangeId } from "../model";
 import { MultiLineChart, type ChartReference, type ChartSeries } from "./MultiLineChart";
+import { PairedLines } from "./PairedLines";
 
 const EXPECTED = ["hypedexer"] as const;
 const pick = (answer: PmHistory) => answer.history;
@@ -43,7 +46,7 @@ function Controls({ reserves, token, onToken, range, onRange }: { reserves: read
   );
 }
 
-/** One reserve's history, read for the token the panel shows (every 5 minutes, the back keeps it 5 minutes). */
+/** One reserve's history, read for the token the panel shows (every 30 minutes, the back keeps it 30 minutes). */
 function useReserveHistory(token: number) {
   const hook = usePmHistory(token);
   return useMatchedReadState(hook, (answer) => answer.token === token);
@@ -235,6 +238,105 @@ export function AmountsPanel({ reserves }: { reserves: readonly PmReserveRow[] }
                 <TipLine>
                   {caps?.supply != null && <TipFigure label="Supply cap" value={amountText(caps.supply, name)} />}
                   {lent && caps?.borrow != null && <TipFigure label="Borrow cap" value={amountText(caps.borrow, name)} />}
+                </TipLine>
+              )}
+            </>
+          );
+        }}
+      />
+    </Panel>
+  );
+}
+
+const SIGNED = { decimals: 1, signed: true, fallback: "" } as const;
+const priceText = (px: number) => formatUsdExact(px, 2);
+/** "15.7M": the name of the token is in the label beside it. */
+const unitsText = (units: number) => amountText(units, "").trim();
+
+/**
+ * What is supplied of a collateral token, in units, above the price of that token, on the same days: whether holders take
+ * it back when its price falls. Units and not dollars, because the dollars fall with the price even when nobody moves.
+ * The days the price lost 5% or more are shaded. The total falls the same way for a withdrawal, a sale or a liquidation:
+ * the panel says so.
+ */
+export function SupplyAndPricePanel({ reserve }: { reserve: PmReserveRow }) {
+  const phone = useIsPhone();
+  const [range, setRange] = useState<RangeId>("all");
+  const { token, name } = reserve;
+  const read = useReserveHistory(token);
+  const state = useBlockPanel(read, pick, { expected: EXPECTED, isEmpty });
+  const answer = read.data;
+  const all = answer?.history.data?.points;
+  const points = useMemo(() => (all ? inRange(all, range) : []), [all, range]);
+  const falls = useMemo(() => fallDays(points), [points]);
+  const span = useMemo(() => pricedSpan(points), [points]);
+  const lower = falls.filter((day) => day.supplied < 0).length;
+  const supplied = (units: number) => amountText(units, name);
+  const line = (index: number) => {
+    const point = points[index];
+    return point ? `${when(point)}: price ${point.oraclePx === null ? "not read" : priceText(point.oraclePx)}, supplied ${supplied(point.supplied)}` : "";
+  };
+
+  return (
+    <Panel
+      id="pm-supply-price"
+      title={`${name} supplied and its price`}
+      suffix={asOf(answer)}
+      controlWraps
+      control={<PanelSegment label="Range" options={RANGE_OPTIONS} value={range} onChange={setRange} />}
+      capture={{
+        filename: `portfolio-margin-${name.toLowerCase()}-supplied-and-price`,
+        claim: span && span.supplied !== null ? `From ${formatUtcDay(span.first.t)} to ${formatUtcDay(span.last.t)} the ${name} price moved ${formatPct(span.price, SIGNED)} and the ${name} supplied ${formatPct(span.supplied, SIGNED)}.` : undefined,
+      }}
+      figures={
+        span && (
+          <Figures>
+            <Figure label={`${name} price`} value={formatPct(span.price, SIGNED)} sub={`${priceText(span.first.oraclePx)} to ${priceText(span.last.oraclePx)}`} />
+            <Figure label={`${name} supplied`} value={formatPct(span.supplied, SIGNED)} sub={`${unitsText(span.first.supplied)} to ${unitsText(span.last.supplied)}`} />
+            <Figure label={`Days ${name} fell ${pctText(FALL_DAY).replace(".0%", "%")} or more`} value={formatCount(falls.length)} sub={falls.length === 0 ? "in this range" : `supplied fell on ${formatCount(lower)} of them`} />
+          </Figures>
+        )
+      }
+      legend={
+        <Legend
+          items={[
+            { label: `Day the price fell ${pctText(FALL_DAY).replace(".0%", "%")} or more, last sample to last sample`, tone: "down" },
+            { label: "Each scale runs from its own lowest to its highest value, not from zero" },
+            { label: `A lower total can be ${name} taken back, sold or liquidated: it does not say which` },
+            { label: "Every 4 hours" },
+          ]}
+        />
+      }
+      emptyLabel="No sample is kept for this reserve"
+      skeleton="block"
+      reserveHeight={318}
+      {...state}
+    >
+      <PairedLines
+        lines={[
+          { id: "price", label: "Oracle price", stroke: "stroke-text-primary", values: points.map((point) => point.oraclePx), formatValue: (value) => `$${value}` },
+          { id: "supplied", label: `${name} supplied, in units`, stroke: "stroke-series-1", values: points.map((point) => point.supplied), formatValue: unitsAxis },
+        ]}
+        bands={falls}
+        marks={dayMarks(points)}
+        height={phone ? 300 : 318}
+        label={`${name} oracle price, and ${name} supplied in units, every 4 hours`}
+        describe={line}
+        tip={(index) => {
+          const point = points[index];
+          if (!point) return null;
+          const day = falls.find((entry) => index > entry.from && index <= entry.to);
+          return (
+            <>
+              <TipTitle>{when(point)}</TipTitle>
+              <TipLine>
+                <TipFigure label="Price" value={point.oraclePx === null ? "not read" : priceText(point.oraclePx)} />
+                <TipFigure label="Supplied" value={supplied(point.supplied)} />
+              </TipLine>
+              {day && (
+                <TipLine>
+                  <TipFigure label={`${formatUtcDay(day.day)}, price`} value={formatPct(day.price, SIGNED)} />
+                  <TipFigure label="supplied" value={formatPct(day.supplied, { ...SIGNED, decimals: 2 })} />
                 </TipLine>
               )}
             </>

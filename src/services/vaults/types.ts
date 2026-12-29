@@ -226,12 +226,22 @@ const largestSchema = z.object({
 export type LargestVaults = z.infer<typeof largestSchema>;
 export type LargestVault = LargestVaults["rows"][number];
 
+/** The 30 days of every vault read, largest first. `deepestFall`: from an earlier high of the compounded return, 0 to -1; a lower bound. */
+const resultsSchema = z.object({
+  set: readSetSchema,
+  hoursBetweenPoints: nullableNumber,
+  rows: z.array(z.object({ address, name: text, valueUsd: num, gainUsd: num, return: nullableNumber, returnReason: nullableText, deepestFall: nullableNumber, netFlowUsd: num })),
+});
+export type VaultResults = z.infer<typeof resultsSchema>;
+export type VaultResult = VaultResults["rows"][number];
+
 export const VAULTS_OVERVIEW_BLOCKS = {
   glance: vaultsBlock(overviewGlanceSchema),
   hlp: vaultsBlock(valueHistorySchema),
   sizes: vaultsBlock(sizesSchema),
   flows: vaultsBlock(flowsSchema),
   gains: vaultsBlock(gainsSchema),
+  results: vaultsBlock(resultsSchema),
   largest: vaultsBlock(largestSchema),
 };
 
@@ -315,6 +325,14 @@ export type UserRead = z.infer<typeof userReadSchema>;
 const userAgesSchema = z.object({ classes: z.array(z.object({ ...countAndUsd, share: nullableNumber, key: z.enum(AGE_KEYS) })), underOneYear: withShareSchema });
 export type UserAges = z.infer<typeof userAgesSchema>;
 
+/** The vaults opened each UTC quarter, none missing, and what they are today. The only block that counts the closed ones. */
+const userCohortsSchema = z.object({
+  /** An open vault worth this or more is in `openLarge`, else in `openSmall`. */
+  floorUsd: num,
+  quarters: z.array(z.object({ from: time, closed: count, openSmall: count, openLarge: count })),
+});
+export type UserCohorts = z.infer<typeof userCohortsSchema>;
+
 const leaderSharesSchema = z.object({
   read: count,
   classes: z.array(z.object({ ...countAndUsd, share: nullableNumber, key: z.enum(["under10", "10to25", "25to50", "50to99", "over99"]) })),
@@ -376,6 +394,7 @@ export const VAULTS_USER_BLOCKS = {
   glance: vaultsBlock(userGlanceSchema),
   read: vaultsBlock(userReadSchema),
   ages: vaultsBlock(userAgesSchema),
+  cohorts: vaultsBlock(userCohortsSchema),
   leaderShares: vaultsBlock(leaderSharesSchema),
   /** The only block the parameters of the request change. */
   table: vaultsBlock(userTableSchema),

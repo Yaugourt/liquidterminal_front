@@ -9,7 +9,7 @@
  "response": {
   "status": 200,
   "headers": {
-   "etag": "W/\"traders-exposure-f976559f86812ad3\"",
+   "etag": "W/\"traders-exposure-cb1d4b0d77a23b72\"",
    "cache-control": "no-cache",
    "content-type": "application/json; charset=utf-8"
   },
@@ -177,6 +177,25 @@
       "topTenShare": null,
       "largest": null,
       "singleAddress": 0,
+      "rows": []
+     }
+    },
+    "funding": {
+     "status": "ok",
+     "readAt": 1797861253417,
+     "source": [
+      "hypedexer",
+      "hyperliquid"
+     ],
+     "reasons": [],
+     "data": {
+      "received": 0,
+      "paid": 0,
+      "net": 0,
+      "value": 0,
+      "noRate": 0,
+      "walletsReceiving": 0,
+      "walletsPaying": 0,
       "rows": []
      }
     },
