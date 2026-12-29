@@ -23,8 +23,10 @@ import { useTopOnViewSwitch } from "../../perpetuals/shared/useTopOnViewSwitch";
 import { BlockLine } from "../shared/BlockLine";
 import { pctText } from "../shared/labels";
 import { HIP3_AUCTIONS_FAQ } from "./faq";
+import { attemptsByMonth } from "./charts-model";
 import { hypeFigure, windowWords } from "./labels";
 import { historyWords, newestReadAt, tabUnavailable } from "./model";
+import { AttemptsPanel } from "./panels/AttemptsPanel";
 import { ByDexPanel } from "./panels/ByDexPanel";
 import { CausesPanel } from "./panels/CausesPanel";
 import { ChartPanel } from "./panels/ChartPanel";
@@ -64,7 +66,8 @@ function summaries(data: Hip3Auctions | null, window: Hip3AuctionWindow) {
  * once per pick and moves only the registrations by DEX and the failed causes; the size of the history (20 slots, more
  * only when the visitor asks) is asked once per pick too, and the previous answer stays on screen while the new one
  * loads. The registrations table is the one lazy read: it starts when its panel nears the screen. A block the back could
- * not read is one line, never a tall empty box. On a phone the ribbon comes first and every other panel is folded.
+ * not read is one line, never a tall empty box. The attempts by month come from a block an older back does not send: the
+ * panel is then left out. On a phone the ribbon comes first and every other panel is folded.
  */
 function Hip3AuctionsBody() {
   useTopOnViewSwitch();
@@ -113,6 +116,10 @@ function Hip3AuctionsBody() {
   const causesNode = causesLine ? <BlockLine name="The failed attempts" block={data?.causes} onRetry={retry} /> : <CausesPanel read={windowRead} window={window} onWindow={setWindow} />;
   const registrationsNode = <RegistrationsPanel dexes={dexes} />;
 
+  // Absent from an older back: nothing is drawn, not even a line. No window applies to it.
+  const months = data?.registrationsByMonth;
+  const attempts = months?.data ? attemptsByMonth(months.data, months.readAt) : null;
+
   /** A panel of the board: a phone folds it under its summary, a line is shown as it is. */
   const panel = (key: string, kind: PanelKind, title: string, summaryText: string, node: ReactNode, isLine = false, size?: BoardPanel["size"]): BoardPanel => ({
     key,
@@ -131,6 +138,11 @@ function Hip3AuctionsBody() {
 
   const byDexPanel = panel("by-dex", "table", "Registrations by DEX", summary?.byDex ?? "Registered markets by DEX", byDexNode, byDexLine, "medium");
   const causesPanel = panel("causes", "table", "Failed attempts", summary?.causes ?? "Failed attempts by cause", causesNode, causesLine, "medium");
+  const attemptsRows: BoardRow[] = lineOf(months)
+    ? [{ panels: [panel("attempts", "chart", "Attempts by month", "", <BlockLine name="The attempts by month" block={months} onRetry={retry} />, true, "wide")] }]
+    : attempts
+      ? [{ panels: [panel("attempts", "chart", "Attempts by month", `${formatCount(attempts.totalFailed)} of ${formatCount(attempts.totalRegistered + attempts.totalFailed)} failed`, <AttemptsPanel read={read} />, false, "wide")] }]
+      : [];
   // Until the answer is held the panels above are short, so the place would be near the screen: it waits for them.
   const lazyRegistrations = data === null ? <div aria-hidden style={{ minHeight: REGISTRATIONS_HEIGHT }} /> : <WhenVisible height={REGISTRATIONS_HEIGHT}>{registrationsNode}</WhenVisible>;
 
@@ -156,6 +168,7 @@ function Hip3AuctionsBody() {
                 { panels: [panel("past", "table", "Past auctions", summary?.past ?? "The past auctions", <HistoryPanel read={read} asked={asked} onMore={setAsked} />)] },
               ]),
           ...(byDexLine || causesLine || !paired || phone ? [{ panels: [byDexPanel] }, { panels: [causesPanel] }] : [{ variant: "halves" as const, align: "start" as const, panels: [byDexPanel, causesPanel] }]),
+          ...attemptsRows,
           // A phone mounts a folded panel when it is opened; elsewhere the table is read when its place nears the screen.
           { panels: [panel("registrations", "table", "Registrations", summary?.registrations ?? "Every attempt, newest first", phone ? registrationsNode : lazyRegistrations)] },
         ];
