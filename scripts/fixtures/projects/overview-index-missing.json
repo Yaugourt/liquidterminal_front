@@ -9,7 +9,7 @@
  "response": {
   "status": 200,
   "headers": {
-   "etag": "W/\"projects-overview-641666f579004ee6\"",
+   "etag": "W/\"projects-overview-5a651cc4d765dd5a\"",
    "cache-control": "no-cache",
    "content-type": "application/json; charset=utf-8"
   },
@@ -289,6 +289,15 @@
      "source": [],
      "reasons": [
       "PROJECTS_INDEX_UNAVAILABLE"
+     ],
+     "data": null
+    },
+    "moves": {
+     "status": "unavailable",
+     "readAt": null,
+     "source": [],
+     "reasons": [
+      "PROJECTS_MOVES_NO_COPY"
      ],
      "data": null
     }

@@ -144,6 +144,7 @@ export const ENDPOINTS = {
   PM_OVERVIEW: '/portfolio-margin/overview',
   PM_ACCOUNTS: '/portfolio-margin/accounts',
   PM_HISTORY: '/portfolio-margin/history',
+  PM_FUNDING_LOAN: '/portfolio-margin/funding-vs-loan',
   // Traders Overview tab (docs/DATA_BUDGET.md, Traders section)
   TRADERS_OVERVIEW: '/traders/overview',
   TRADERS_LEADERBOARD: '/traders/leaderboard',
@@ -170,6 +171,7 @@ export const ENDPOINTS = {
   // Vaults section, one route per page (docs/DATA_BUDGET.md FR-218 to FR-221)
   VAULTS_OVERVIEW: '/vaults/overview',
   VAULTS_HLP: '/vaults/hlp',
+  VAULTS_HLP_DAILY: '/vaults/hlp/daily',
   VAULTS_USER_VAULTS: '/vaults/user-vaults',
   VAULTS_VAULT: '/vaults/vault',
   // Stablecoins section

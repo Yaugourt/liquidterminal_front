@@ -101,7 +101,7 @@ export function OverviewReport({ data, onRetry }: { data: StableOverview; onRetr
       deck="How many dollars sit on Hyperliquid, where the USDC is held, how close the others trade to one dollar, and what each is used for."
       method={[
         "USDC is counted by the balance of its reserve on HyperEVM. USDT0 and USDE are counted by their maximum supply less what never circulated, and that figure must match the balance of the system address of the token on HyperEVM. That check does not exist for USDC.",
-        ...(flow ? [`Over ${spanText(flow.window.from, flow.window.to)}, ${usdText(flow.usd)} of USDC was credited to HyperCore in ${plural(flow.credits, "credit")}. Withdrawals and the net flow are not read. ${sources.cite("credited", "ledger of the USDC system address", credited)}`] : []),
+        ...(flow ? [`Over ${spanText(flow.window.from, flow.window.to)}, ${usdText(flow.usd)} of USDC was credited to HyperCore in ${plural(flow.credits, "credit")}. That is the way in only: what was sent out and the net are on the Flows tab. ${sources.cite("credited", "ledger of the USDC system address", credited)}`] : []),
       ]}
       figures={figures}
       onRetry={onRetry}

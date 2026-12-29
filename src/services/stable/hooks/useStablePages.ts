@@ -6,6 +6,8 @@ import type { HistoryRange, StableFlows } from "../types";
 
 /** The pages whose supplies and books the back reads every minute. */
 export const STABLE_POLL_MS = 60_000;
+/** A history of whole hours gains a point an hour. */
+export const STABLE_HOUR_POLL_MS = 3_600_000;
 /** Flows and the reserve yield move by the hour or by the month. */
 export const STABLE_SLOW_POLL_MS = 300_000;
 /** The 24 hours of credits take more than one read: while they are being read the page asks again after this. */
@@ -14,6 +16,7 @@ export const FLOWS_READING = "STABLE_FLOWS_READING";
 
 // `maxRetries: 0`: a failed page shows its Retry at once; the poll asks again by itself.
 const POLL = { refreshInterval: STABLE_POLL_MS, maxRetries: 0 } as const;
+const HOUR_POLL = { refreshInterval: STABLE_HOUR_POLL_MS, maxRetries: 0 } as const;
 const SLOW_POLL = { refreshInterval: STABLE_SLOW_POLL_MS, maxRetries: 0 } as const;
 
 /** Asks again after `ms`, once per answer (`since` changes with each one); a hidden tab leaves it to the poll. */
@@ -46,6 +49,8 @@ export const useStableOverview = () => useServiceState(useDataFetching({ fetchFn
 export const useStableSupply = () => useServiceState(useDataFetching({ fetchFn: fetchStableSupply, dependencies: [], ...POLL }));
 export const useStableReserveYield = () => useServiceState(useDataFetching({ fetchFn: fetchStableReserveYield, dependencies: [], ...SLOW_POLL }));
 export const useStablePeg = (range: HistoryRange) => useLastAnswer(useServiceState(useDataFetching({ fetchFn: (signal) => fetchStablePeg(range, signal), dependencies: [range], ...POLL })));
+/** The 90 days of the peg, for the panel that sets them by hour of the day: that panel's own read (FR-242). */
+export const useStablePegHours = () => useServiceState(useDataFetching({ fetchFn: (signal) => fetchStablePeg("90d", signal), dependencies: [], ...HOUR_POLL }));
 
 export const isReadingFlows = (data: StableFlows | null): boolean => data !== null && [data.glance, data.hours, data.largest].some((block) => block.reasons.includes(FLOWS_READING));
 /** Flows; while its first 24 hours are being read it is asked again every 30 seconds. */

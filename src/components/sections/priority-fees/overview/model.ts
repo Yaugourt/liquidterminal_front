@@ -1,5 +1,5 @@
 import { compactCount, compactHype, compactUsd, formatPct } from "@/lib/formatters/numberFormatting";
-import type { Block, PfDay, PfFill, PfPayer, PriorityFeesOverview } from "@/services/priority-fees";
+import type { Block, PfCostKnown, PfDay, PfFill, PfGossipCosts, PfPayer, PriorityFeesOverview } from "@/services/priority-fees";
 
 /*
  * Pure helpers of the Priority fees Overview: the texts of HYPE, dollar and rate figures, the shares of the payers, the
@@ -164,4 +164,122 @@ export function burnAndMoves(all: readonly PfDay[]): BurnAndMoves | null {
     wild: { hype: median(wild), from: wild[0].btcRange },
     rho: spearman(days.map((day) => day.hype), days.map((day) => day.btcRange)),
   };
+}
+
+/* ---- how much of the trading pays ---- */
+
+/** A full UTC day: null when the day, or its counts, were not served. */
+export interface UseDay {
+  day: string;
+  fills: number | null;
+  allFills: number | null;
+  /** Fills that paid over every fill of the venue. */
+  share: number | null;
+  payers: number | null;
+}
+interface UseMedian {
+  days: number;
+  share: number;
+  payers: number;
+}
+export interface PriorityUse {
+  /** Every day from the first one counted to the last full one, on an even axis. */
+  days: UseDay[];
+  /** Days of that span without their counts. */
+  notCounted: number;
+  last: UseDay & { share: number; payers: number };
+  highest: UseDay & { share: number };
+  /** Median day of the latest counted days, and of the first ones when the two do not overlap. */
+  latest: UseMedian;
+  first: UseMedian | null;
+}
+/** Counted days in each median: about four weeks, since weekends pay less. */
+export const USE_DAYS = 28;
+/** Under this many counted days there is no line to read. */
+const USE_NEEDS = 5;
+const DAY_MS = 86_400_000;
+
+/** The share of the fills that paid priority and the addresses that paid, by full day. Null when too few days are counted. */
+export function priorityUse(all: readonly PfDay[]): PriorityUse | null {
+  const rows = all
+    .filter((day) => !day.partial)
+    .map(({ day, fills = null, allFills = null, payers = null }): UseDay => ({ day, fills, allFills, payers, share: fills !== null && allFills !== null && allFills > 0 ? fills / allFills : null }));
+  const counted = rows.filter((day): day is PriorityUse["last"] => day.share !== null && day.payers !== null);
+  if (counted.length < USE_NEEDS) return null;
+  const byDay = new Map(rows.map((row) => [row.day, row]));
+  const days: UseDay[] = [];
+  for (let ms = Date.parse(counted[0].day); ms <= Date.parse(rows[rows.length - 1].day); ms += DAY_MS) {
+    const day = new Date(ms).toISOString().slice(0, 10);
+    days.push(byDay.get(day) ?? { day, fills: null, allFills: null, share: null, payers: null });
+  }
+  const median = (list: readonly PriorityUse["last"][]): UseMedian => ({ days: list.length, share: quantile(list.map((day) => day.share), 0.5) ?? 0, payers: quantile(list.map((day) => day.payers), 0.5) ?? 0 });
+  return {
+    days,
+    notCounted: days.filter((day) => day.share === null || day.payers === null).length,
+    last: counted[counted.length - 1],
+    highest: counted.reduce((best, day) => (day.share > best.share ? day : best)),
+    latest: median(counted.slice(-USE_DAYS)),
+    first: counted.length >= 2 * USE_DAYS ? median(counted.slice(0, USE_DAYS)) : null,
+  };
+}
+
+/* ---- what each gossip auction costs ---- */
+
+export interface GossipPrice {
+  slot: number;
+  start: number;
+  price: number;
+  /** Stored by the source; otherwise a tenth of the start of the next auction. */
+  stored: boolean;
+}
+export interface GossipPrices {
+  floor: number;
+  rows: GossipPrice[];
+  /** Start of the first and of the last auction over, with a price or not. */
+  from: number;
+  to: number;
+  auctions: number;
+  /** The slots the stored readings hold, and the figures of those with a price. */
+  read: number[];
+  slots: { slot: number; median: number; lowest: number; highest: number }[];
+  stored: number;
+  recovered: number;
+  /** Auctions with no price, by reason. */
+  unsold: number;
+  waiting: number;
+  unread: number;
+}
+
+/** The auctions over with a known price. Null when none has one, or when the answer is older than the field. */
+export function gossipPrices(costs: PfGossipCosts | undefined): GossipPrices | null {
+  if (!costs) return null;
+  const all = costs.slots.flatMap(({ slot, starts, prices, known }) => starts.map((start, i) => ({ slot, start, price: prices[i] ?? null, known: known[i] })));
+  const rows = all.flatMap(({ slot, start, price, known }): GossipPrice[] => (price === null ? [] : [{ slot, start, price, stored: known === "stored" }]));
+  if (rows.length === 0) return null;
+  const starts = all.map((row) => row.start);
+  const without = (reason: PfCostKnown) => all.filter((row) => row.price === null && row.known === reason).length;
+  const stored = rows.filter((row) => row.stored).length;
+  return {
+    floor: costs.floor,
+    rows,
+    from: Math.min(...starts),
+    to: Math.max(...starts),
+    auctions: all.length,
+    read: costs.slots.map((slot) => slot.slot),
+    slots: costs.slots.flatMap(({ slot }) => {
+      const prices = rows.filter((row) => row.slot === slot).map((row) => row.price);
+      return prices.length === 0 ? [] : [{ slot, median: quantile(prices, 0.5) ?? 0, lowest: Math.min(...prices), highest: Math.max(...prices) }];
+    }),
+    stored,
+    recovered: rows.length - stored,
+    unsold: without("unsold"),
+    waiting: without("waiting"),
+    unread: without("unread"),
+  };
+}
+
+/** Why the other auctions have no dot, one sentence a reason. */
+export function unpricedWords(view: GossipPrices): string[] {
+  const some = (n: number, words: string) => (n > 0 ? [`${countText(n)} ${n === 1 ? "auction" : "auctions"} ${words}`] : []);
+  return [...some(view.unsold, "sold to nobody: no price"), ...some(view.waiting, "waiting for the next one: no price yet"), ...some(view.unread, "without a price: a reading is missing")];
 }

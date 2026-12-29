@@ -245,7 +245,7 @@ const topHoldersSchema = z.object({
 });
 export type TopHolders = z.infer<typeof topHoldersSchema>;
 
-/* ---- USDC credited to HyperCore ---- */
+/* ---- USDC over the HyperEVM route ---- */
 
 const creditedShape = { window: z.object({ from: time, to: time, hours: count }), usd: num, credits: count };
 const notRead = z.object({ withdrawals: text, netFlow: text, mintsAndBurns: text });
@@ -362,14 +362,19 @@ export const STABLE_PEG_BLOCKS = {
 
 const creditSchema = z.object({ address, linkedContract: flag, at: time, usd: num, shareOfWindow: nullableNumber });
 export type CreditRow = z.infer<typeof creditSchema>;
-const hourSchema = z.object({ at: time, usd: num, credits: count });
-export type CreditHour = z.infer<typeof hourSchema>;
+/** One hour of the HyperEVM route: `usd` credited to HyperCore (`linkedUsd` of it to the linked contract), `outUsd` sent to the system address. */
+const hourSchema = z.object({ at: time, usd: num, credits: count, linkedUsd: num, outUsd: num, sends: count, netUsd: num });
+export type FlowHour = z.infer<typeof hourSchema>;
 const flowsGlanceSchema = z.object({
   ...creditedShape,
   receivingAccounts: count,
-  busiestHour: z.nullable(hourSchema),
+  busiestHour: z.nullable(z.object({ at: time, usd: num, credits: count })),
   largest: z.nullable(creditSchema),
   toLinkedContract: z.object({ address, usd: num, credits: count, shareOfWindow: nullableNumber }),
+  /** USDC sent from HyperCore to the system address, the documented way to HyperEVM. Where it goes next is not read. */
+  out: z.object({ usd: num, sends: count }),
+  /** Credited less sent out, of this route only. */
+  netUsd: num,
   notRead,
   windows: z.array(z.object({ id: z.enum(["24h", "7d"]), live: flag, reason: nullableText })),
 });

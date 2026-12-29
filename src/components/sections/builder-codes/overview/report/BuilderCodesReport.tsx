@@ -61,10 +61,10 @@ export function BuilderCodesReport({ data, onRetry }: { data: BuilderCodesOvervi
       id: "activity",
       subject: "Activity",
       title: `Builders earned ${usdText(a.builderFees)} in fees in 24 hours`,
-      text: `On ${usdText(a.volume)} of volume counted on the buyer side, over ${fullCountText(a.fills)} fills. The share of Hyperliquid's volume is not given: which side and which markets Hyperliquid's own volume counts is not confirmed yet.`,
+      text: `On ${usdText(a.volume)} of volume, buys and sells, over ${fullCountText(a.fills)} fills. The share of Hyperliquid's volume is not given: which side and which markets Hyperliquid's own volume counts is not confirmed yet.`,
       label: label(),
       caption: "Builder activity by rolling window",
-      note: `Volume counts the buyer side. The 7 day change is withheld: the previous week is not verified. Source ${statsSource()}.`,
+      note: `Volume counts buys and sells. The 7 day change is withheld: the previous week is not verified. Source ${statsSource()}.`,
       figure: <ReportTable caption="Builder activity by rolling window" columns={phone ? columns.filter((column) => column.id !== "u") : columns} rows={rows} rowId={(row) => row.id} />,
     });
   }
@@ -84,7 +84,7 @@ export function BuilderCodesReport({ data, onRetry }: { data: BuilderCodesOvervi
       text: top.sum.value !== null ? `Together they earned ${usdText(top.sum.value)}. The ranking is the data source's own, sorted by builder fees.` : "The ranking is the data source's own, sorted by builder fees.",
       label: label(),
       caption: "The ten builders with the most builder fees, 24h",
-      note: `Volume counts the buyer side. A builder with no registered code shows its address. Sources ${rankSource()} and ${statsSource()}.`,
+      note: `Volume counts buys and sells. A builder with no registered code shows its address. Sources ${rankSource()} and ${statsSource()}.`,
       figure: <ReportTable caption="The ten builders with the most builder fees, 24h" columns={columns} rows={top.rows} rowId={(row) => row.address} />,
     });
   }

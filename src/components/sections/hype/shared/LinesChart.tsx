@@ -12,13 +12,19 @@ export interface LineSeries {
   ink: InkId;
   /** One value a day; null breaks the line. */
   values: readonly (number | null)[];
+  /** Written at the right end of the line, over it or under it, so its colour is not the only sign. */
+  end?: { text: string; under?: boolean };
+  /** The days that carry a dot: where a line that holds between two readings was really read. */
+  dots?: readonly number[];
+  /** A value holds until the next one: the line goes flat then straight up or down, never aslant between two days. */
+  step?: boolean;
 }
 
 const GUTTER = 50;
 const TOP = 12;
 const FOOT = 22;
 
-function pathOf(values: readonly (number | null)[], x: (i: number) => number, y: (v: number) => number): string {
+function pathOf({ values, step }: LineSeries, x: (i: number) => number, y: (v: number) => number): string {
   let pen = "M";
   let out = "";
   values.forEach((value, i) => {
@@ -26,32 +32,51 @@ function pathOf(values: readonly (number | null)[], x: (i: number) => number, y:
       pen = "M";
       return;
     }
-    out += `${pen}${x(i).toFixed(1)},${y(value).toFixed(1)}`;
+    out += step && pen === "L" ? `H${x(i).toFixed(1)}V${y(value).toFixed(1)}` : `${pen}${x(i).toFixed(1)},${y(value).toFixed(1)}`;
+    // A day alone between two gaps is a point: the round cap draws it.
+    if (pen === "M" && (values[i + 1] ?? null) === null) out += "h0.01";
     pen = "L";
   });
   return out;
 }
 
+interface LinesChartProps {
+  days: readonly string[];
+  series: readonly LineSeries[];
+  level?: { value: number; text: string };
+  label: string;
+  axisText: (value: number) => string;
+  tip: (index: number) => ReactNode;
+  /** What a screen reader hears when the keyboard cursor reaches a day. */
+  describe?: (index: number) => string;
+  height?: number;
+  /** `zero`: the scale starts at zero. `fit` (default): it is fitted to the lines, and the caller says so. */
+  scale?: "fit" | "zero";
+  /** The top of the scale: a day above it is an open mark on the top edge. The caller counts those days in its legend. */
+  cap?: number;
+}
+
 /**
- * One to four daily lines on one scale fitted to them, with an optional level (dashed, named). Local to the section: the
- * kit's `LineChart` draws one series. The arrow keys move the cursor.
+ * One to four daily lines on one scale, with an optional level (dashed, named). Used by the HYPE section, the DAT page
+ * and Priority fees: the kit's `LineChart` draws one series. The arrow keys move the cursor.
  */
-export function LinesChart({ days, series, level, label, axisText, tip, height = 250 }: { days: readonly string[]; series: readonly LineSeries[]; level?: { value: number; text: string }; label: string; axisText: (value: number) => string; tip: (index: number) => ReactNode; height?: number }) {
+export function LinesChart({ days, series, level, label, axisText, tip, describe, height = 250, scale = "fit", cap }: LinesChartProps) {
   const [ref, width] = useMeasuredWidth<HTMLDivElement>();
   const [anchor, setAnchor] = useState<(TipAnchor & { index: number }) | null>(null);
+  const [spoken, setSpoken] = useState("");
   const count = days.length;
   const all = series.flatMap((line) => line.values.filter((value): value is number => value !== null));
   let low = Math.min(...all, ...(level ? [level.value] : []));
   let high = Math.max(...all, ...(level ? [level.value] : []));
   if (all.length === 0) [low, high] = [0, 1];
   const pad = (high - low || 1) * 0.06;
-  low -= pad;
-  high += pad;
+  low = scale === "zero" ? 0 : low - pad;
+  high = cap ?? high + pad;
   const right = width - 8;
   const step = count > 1 ? (right - GUTTER) / (count - 1) : 0;
   const base = height - FOOT;
   const x = (index: number) => GUTTER + index * step;
-  const y = (value: number) => TOP + (base - TOP) * (1 - (value - low) / (high - low));
+  const y = (value: number) => TOP + (base - TOP) * (1 - (Math.min(value, high) - low) / (high - low));
   const long = count > 370;
   const textOf = (day: string) => (long ? monthYearText(day) : dayText(day));
   // The last mark ends at the edge, so the one before needs a mark and a half of room.
@@ -70,7 +95,9 @@ export function LinesChart({ days, series, level, label, axisText, tip, height =
     if (event.key === "Escape") return setAnchor(null);
     if (next === undefined) return;
     event.preventDefault();
-    point(Math.min(count - 1, Math.max(0, next)), event.currentTarget.getBoundingClientRect());
+    const index = Math.min(count - 1, Math.max(0, next));
+    point(index, event.currentTarget.getBoundingClientRect());
+    if (describe) setSpoken(describe(index));
   };
   return (
     <div ref={ref} role="group" aria-label={label} tabIndex={0} style={{ height }} className="focus-ring relative w-full touch-pan-y rounded-[2px]" onPointerMove={at} onPointerDown={at} onPointerLeave={(event) => event.pointerType === "mouse" && setAnchor(null)} onBlur={() => setAnchor(null)} onKeyDown={onKey}>
@@ -89,7 +116,13 @@ export function LinesChart({ days, series, level, label, axisText, tip, height =
             </g>
           )}
           {anchor && <line x1={x(anchor.index)} x2={x(anchor.index)} y1={TOP} y2={base} strokeWidth={1} className="stroke-border-strong" />}
-          {series.map((line) => <path key={line.id} d={pathOf(line.values, x, y)} fill="none" strokeWidth={1.5} strokeLinejoin="round" className={INK[line.ink].stroke} />)}
+          {series.map((line) => <path key={line.id} d={pathOf(line, x, y)} fill="none" strokeWidth={1.5} strokeLinejoin="round" strokeLinecap="round" className={INK[line.ink].stroke} />)}
+          {cap !== undefined && series.map((line) => line.values.map((value, index) => value !== null && value > cap && <circle key={`${line.id}${index}`} data-held cx={x(index)} cy={TOP} r={3} strokeWidth={1.5} className={cn("fill-surface", INK[line.ink].stroke)} />))}
+          {series.map((line) => line.dots?.map((index) => line.values[index] != null && <circle key={`${line.id}${index}`} cx={x(index)} cy={y(line.values[index])} r={3.5} strokeWidth={1.5} className={cn("stroke-surface", INK[line.ink].fill)} />))}
+          {series.map((line) => {
+            const value = line.values[count - 1];
+            return line.end && value != null ? <text key={line.id} x={right} y={y(value) + (line.end.under ? 17 : -8)} textAnchor="end" className="fill-text-primary stroke-surface text-[12px] [paint-order:stroke] [stroke-linejoin:round] [stroke-width:4px]">{line.end.text}</text> : null;
+          })}
           {anchor && series.map((line) => {
             const value = line.values[anchor.index];
             return value == null ? null : <circle key={line.id} cx={x(anchor.index)} cy={y(value)} r={3} className={cn(INK[line.ink].fill)} />;
@@ -102,6 +135,7 @@ export function LinesChart({ days, series, level, label, axisText, tip, height =
           })}
         </svg>
       )}
+      {describe && <span aria-live="polite" className="sr-only">{spoken}</span>}
       <RowTipCard anchor={anchor}>{anchor && anchor.index < count ? tip(anchor.index) : null}</RowTipCard>
     </div>
   );

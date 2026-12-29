@@ -6,9 +6,11 @@ import { ViewModeProvider } from "@/components/socle/ViewMode";
 import { useUserVaults, type UserVaultsQuery } from "@/services/vaults";
 import { useIsPhone } from "../../perpetuals/shared/checkup/PhoneFold";
 import { useReadState } from "../../perpetuals/shared/read";
-import { countText, daysText, plural, signedUsdText } from "../shared/format";
+import { countText, daysText, plural, shareText, signedUsdText } from "../shared/format";
 import { panelOf } from "../shared/panel";
 import { VaultsShell, type PanelRowEntry } from "../shared/VaultsShell";
+import { cohortTotals, shareOf } from "./cohorts";
+import { CohortsPanel } from "./CohortsPanel";
 import { USER_VAULTS_FAQ } from "./faq";
 import { AgesPanel, LeadersPanel, LeaderSharesPanel, ReadPanel, UserGainsPanel, UserGlancePanel } from "./panels";
 import { TABLE_ID, TablePanel } from "./TablePanel";
@@ -33,6 +35,7 @@ function Content() {
     },
     [set]
   );
+  const opened = d?.cohorts.data ? cohortTotals(d.cohorts.data.quarters) : null;
   const floor = d?.gains.data?.floors.find((row) => row.floorUsd === 10_000);
   const rows: PanelRowEntry[] = [
     { variant: "full", panels: [{ block: "glance", title: "User vaults at a glance", summary: WAIT, node: <UserGlancePanel {...panelOf(read, d?.glance)} /> }] },
@@ -44,6 +47,7 @@ function Content() {
         { block: "leaderShares", title: "Leader share", summary: d?.leaderShares.data ? `Over half in ${countText(d.leaderShares.data.overHalf.vaults)} of ${countText(d.leaderShares.data.read)} vaults` : WAIT, node: <LeaderSharesPanel {...panelOf(read, d?.leaderShares)} /> },
       ],
     },
+    { variant: "full", panels: [{ block: "cohorts", title: "What became of the vaults", summary: opened ? `${shareText(shareOf(opened.closed, opened.opened))} of ${countText(opened.opened)} are closed` : WAIT, node: <CohortsPanel {...panelOf(read, d?.cohorts)} /> }] },
     { variant: "full", panels: [{ block: "table", title: "All user vaults", summary: d?.table.data ? `${countText(d.table.data.openMatches)} open, search and filters` : WAIT, node: <TablePanel {...panelOf(read, d?.table)} table={table} isCurrent={hook.isCurrent} hasFailed={hook.hasFailed} /> }] },
     {
       variant: "halves",
