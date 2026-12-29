@@ -15,6 +15,7 @@ import { formatCount } from "@/lib/formatters/numberFormatting";
 import { HL_SECTIONS, rebuiltGroup } from "@/lib/sidebar-config";
 import { HIP4_REASON, useHip4Deployers, type Block, type Hip4Deployers } from "@/services/hip4";
 import { pctText } from "../../hip3/shared/labels";
+import { useMinWidth } from "../../perpetuals/shared/useMinWidth";
 import { PhoneFold, useIsPhone } from "../../perpetuals/shared/checkup/PhoneFold";
 import { StatusLine } from "../../perpetuals/shared/checkup/StatusLine";
 import { useReadState } from "../../perpetuals/shared/read";
@@ -35,6 +36,9 @@ import { SharePanel } from "./panels/SharePanel";
 import { Hip4DeployersReport } from "./report/Hip4DeployersReport";
 
 const HIP4 = HL_SECTIONS.find((section) => section.id === "hip4");
+
+/** Share of the section and Fee scales sit side by side from this width. */
+const PAIR_FROM = 1280;
 
 /** The summary line a phone shows on a collapsed panel (one short line of figures). */
 function summaries(data: Hip4Deployers | null) {
@@ -65,6 +69,7 @@ function DeployersBody() {
   useTopOnViewSwitch();
   const phone = useIsPhone();
   const view = usePanelView();
+  const wideEnough = useMinWidth(PAIR_FROM);
   const hook = useHip4Deployers();
   const read = useReadState(hook);
   const data = read.data;
@@ -102,7 +107,7 @@ function DeployersBody() {
   const listedNode = shareLine ? <MissingLine name="The listed and traded shares" plural block={data?.shares} onRetry={retry} /> : <ListedPanel read={read} />;
 
   // Two short lists of the same deployers: side by side from 1280 px, unless one is a line or the phone folds them.
-  const paired = !phone && !shareLine && !feesLine;
+  const paired = wideEnough && !phone && !shareLine && !feesLine;
 
   /** A phone folds a panel under its summary; a line is shown as it is. */
   const folded = (title: string, summaryText: string, node: ReactNode, isLine: boolean) =>
@@ -117,7 +122,7 @@ function DeployersBody() {
   const rows: BoardRow[] = [
     { panels: [{ key: "glance", kind: "figures", node: glanceNode }] },
     { panels: [{ key: "table", kind: "table", node: folded("All deployers", summary.table, tableNode, tableLine) }] },
-    ...(paired ? [{ className: "min-[1280px]:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]", panels: [share, scales] }] : [{ panels: [share] }, { panels: [scales] }]),
+    ...(paired ? [{ variant: "halves", panels: [share, scales] } as const] : [{ panels: [share] }, { panels: [scales] }]),
     { panels: shareLine && view !== "charts" ? [] : [{ key: "listed", kind: "chart", size: "wide", node: folded("Listed against traded", summary.listed, listedNode, shareLine) }] },
     { panels: [{ key: "delegations", kind: "table", node: folded("Delegations", summary.delegations, delegationsNode, delegationsLine) }] },
   ];
