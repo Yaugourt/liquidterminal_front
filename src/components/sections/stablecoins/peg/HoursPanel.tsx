@@ -70,6 +70,7 @@ export function HoursPanel() {
           <>
             <DotKey tone="accent">Dollars traded in that hour, one dot a day</DotKey>
             <TickKey>Median of the days</TickKey>
+            <Key>Hours with no trade count as $0 in the median</Key>
             {edges.length > 0 && <DotKey tone="accent" open>{`Held at the edge: ${edges.join(", ")}`}</DotKey>}
             <Key>Each step of the scale is ten times the one before</Key>
             <Key>Volume is not depth: a busy hour does not say what an order costs</Key>

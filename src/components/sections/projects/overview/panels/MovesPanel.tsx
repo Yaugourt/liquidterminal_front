@@ -16,8 +16,9 @@ import { againstHype, BESIDE_HYPE, movesView } from "../model";
 import type { ProjectsRead } from "../read";
 
 const pick = (answer: ProjectsOverview) => answer.moves;
-// HYPE's closes are Hyperliquid's. The TVL is a third party's: the legend says so, no source of ours is named for it.
-const EXPECTED = ["hyperliquid"] as const;
+// Two sources, and the foot can name only one of them (it prints the names of the kit's list, and no third party is in it).
+// So the foot names none and the legend says both, as in "By value deposited".
+const NO_FOOT_SOURCE = [] as const;
 const isEmpty = (data: ProjectsMoves) => data.rows.length === 0;
 /** The lanes a phone has room for: the largest by value. */
 const PHONE_ROWS = 12;
@@ -35,7 +36,7 @@ const cut = (title: string, max: number) => (title.length > max ? `${title.slice
  */
 export function MovesPanel({ read }: { read: ProjectsRead }) {
   const phone = useIsPhone();
-  const state = useBlockPanel(read, pick, { expected: EXPECTED, isEmpty });
+  const state = useBlockPanel(read, pick, { expected: NO_FOOT_SOURCE, isEmpty });
   const data = read.data?.moves.data ?? null;
   const view = useMemo(() => (data && data.rows.length > 0 ? movesView(data, phone ? PHONE_ROWS : undefined) : null), [data, phone]);
   const lanes = useMemo(
@@ -84,10 +85,10 @@ export function MovesPanel({ read }: { read: ProjectsRead }) {
           <Legend
             items={[
               { label: "Stablecoin deposits do not follow HYPE: read them against 0%" },
-              { label: `TVL: ${INDEX_LABEL.toLowerCase()}, not measured by Liquid Terminal` },
               ...(view && data && view.rows.length < data.rows.length ? [{ label: `The ${formatCount(view.rows.length)} largest of ${formatCount(data.rows.length)}` }] : []),
               ...(view && view.past > 0 ? [{ label: `${formatCount(view.past)} past the scale, held at the edge` }] : []),
               ...(missing.length > 0 ? [{ label: `Not drawn: ${missing.join(", ")}` }] : []),
+              { label: `Source: Hyperliquid for HYPE's price, ${INDEX_LABEL.toLowerCase()} for the TVL, not measured by Liquid Terminal` },
             ]}
           />
         </>
@@ -96,6 +97,7 @@ export function MovesPanel({ read }: { read: ProjectsRead }) {
       skeleton="block"
       reserveHeight={520}
       {...state}
+      source={NO_FOOT_SOURCE}
     >
       {data && view && (
         <DotRows

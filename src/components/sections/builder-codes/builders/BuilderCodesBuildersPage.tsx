@@ -102,6 +102,7 @@ function RankingPanel({ read, window, sort, onWindow, onSort }: { read: Builders
   const first = rows[0] ?? null;
   const claim = first ? `${builderLabel(first)} leads Hyperliquid builders by ${words} over ${WINDOW_TEXT[window]}.` : undefined;
 
+  // On a phone a list with no row is not drawn: it has no height, and the message of a failed read would run over the title.
   return (
     <Panel
       id="builder-codes-ranking"
@@ -124,10 +125,10 @@ function RankingPanel({ read, window, sort, onWindow, onSort }: { read: Builders
       legend={<Legend items={[{ label: "Sorted by the data source" }, { label: "Name: the builder code registered for the address" }, { label: "Users are counted per builder, never added up" }, { label: "Volume: buys and sells" }]} />}
       emptyLabel={`No builder in the last ${WINDOW_TEXT[window]}`}
       skeletonSize={12}
-      reserveHeight={600}
+      reserveHeight={phone && state.status === "error" ? 160 : 600}
       {...state}
     >
-      {phone ? (
+      {phone && rows.length === 0 ? null : phone ? (
         <>
           <div className="mb-3">{sortSegment}</div>
           <PhoneCards

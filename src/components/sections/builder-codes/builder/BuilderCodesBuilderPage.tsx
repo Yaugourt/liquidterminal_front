@@ -87,6 +87,9 @@ function ProfilePanel({ read, window, onWindow }: { read: BuilderRead; window: B
   );
 }
 
+// On a phone a list with no row is not drawn at all: it has no height, and the message of a failed read would run over the
+// title. Without it the panel keeps the height it reserves.
+
 /** The builder's markets as the data source lists them, each with its part of the builder's own fees. */
 function MarketsPanel({ read, window }: { read: BuilderRead; window: BuilderCodesWindow }) {
   const phone = useIsPhone();
@@ -115,7 +118,7 @@ function MarketsPanel({ read, window }: { read: BuilderRead; window: BuilderCode
       skeletonSize={8}
       {...state}
     >
-      {phone ? (
+      {phone && rows.length === 0 ? null : phone ? (
         <PhoneCards rows={rows} rowId={(row) => row.coin} title="Markets" description="The markets of this builder." card={(row) => <PhoneCard head={<span className="mono">{row.coin}</span>} values={[<CardValue key="f" label="Builder fees" value={usdText(row.builderFees)} />, <CardValue key="s" label="Share" value={reasoned(row.shareOfBuilderFees, pctText)} />, <CardValue key="v" label="Volume" value={usdText(row.volume)} />]} />} />
       ) : (
         <div ref={boxRef} className="min-w-0">
@@ -145,7 +148,7 @@ function UsersPanel({ read }: { read: BuilderRead }) {
   }, [phone, boxWidth]);
   return (
     <Panel id="builder-codes-builder-users" title="Largest users" suffix={data ? `top ${fullCountText(data.limit)} by builder fees` : "by builder fees"} legend={<Legend items={[{ label: "Ranked by the data source" }]} />} emptyLabel="No user" skeletonSize={10} {...state}>
-      {phone ? (
+      {phone && rows.length === 0 ? null : phone ? (
         <PhoneCards rows={rows} rowId={(row) => row.address} title="Largest users" description="The largest users of this builder by builder fees." card={(row) => <PhoneCard head={<span className="mono">{truncateAddress(row.address)}</span>} values={[<CardValue key="f" label="Builder fees" value={usdText(row.builderFees)} />, <CardValue key="v" label="Volume" value={usdText(row.volume)} />, <CardValue key="m" label="Markets" value={fullCountText(row.markets)} />]} />} />
       ) : (
         <div ref={boxRef} className="min-w-0">
