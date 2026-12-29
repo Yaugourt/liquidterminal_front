@@ -57,6 +57,15 @@ export type DatStatement = z.infer<typeof statement>;
 const company = z.object({ id: text, name: text, ticker: text, latestId: text, shareOfCirculating: nullableNumber, shareOfTotal: nullableNumber, valueUsd: nullableNumber });
 export type DatCompany = z.infer<typeof company>;
 
+/** The daily closes of HYPE/USDC, one a full UTC day, from the first day a statement is given for. */
+const closes = z.object({
+  status: z.enum(["ok", "stale", "unavailable"]),
+  readAt: z.nullable(count),
+  reasons: z.array(text),
+  data: z.nullable(z.object({ days: z.array(day), usd: z.array(num) }).check(z.refine(({ days, usd }) => days.length === usd.length, { message: "one close per day" }))),
+});
+export type DatCloses = z.infer<typeof closes>;
+
 export const datOverviewSchema = z.object({
   checkedOn: day,
   oldAfterDays: count,
@@ -66,6 +75,8 @@ export const datOverviewSchema = z.object({
     reasons: z.array(text),
     data: z.nullable(z.object({ priceUsd: num, circulating: num, total: num })),
   }),
+  /** Absent from an answer of before the closes were served: the page then says they were not read. */
+  closes: z.optional(closes),
   sum: z.object({
     hype: num,
     roundedTo: count,

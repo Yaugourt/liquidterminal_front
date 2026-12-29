@@ -18,5 +18,5 @@ export function parseProjectsOverview(raw: unknown): ProjectsOverview {
     return parsed.success ? parsed.data : mismatch<T>();
   };
   const s = PROJECTS_OVERVIEW_BLOCK_SCHEMAS;
-  return { ...envelope, glance: read(s.glance, "glance"), byCategory: read(s.byCategory, "byCategory"), batches: read(s.batches, "batches"), byValue: read(s.byValue, "byValue") };
+  return { ...envelope, glance: read(s.glance, "glance"), byCategory: read(s.byCategory, "byCategory"), batches: read(s.batches, "batches"), byValue: read(s.byValue, "byValue"), moves: read(s.moves, "moves") };
 }

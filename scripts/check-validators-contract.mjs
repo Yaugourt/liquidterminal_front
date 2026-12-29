@@ -28,6 +28,8 @@ const hooks = `
   import { readFileSync } from "node:fs";
   import ts from ${JSON.stringify(import.meta.resolve("typescript"))};
   export async function load(url, context, next) {
+    // Next reads a JSON file from a bare import; Node asks for an import attribute.
+    if (url.endsWith(".json")) return { format: "module", source: "export default " + readFileSync(fileURLToPath(url), "utf8"), shortCircuit: true };
     if (!/\\.tsx?$/.test(url)) return next(url, context);
     const source = ts.transpileModule(readFileSync(fileURLToPath(url), "utf8"), { fileName: fileURLToPath(url), compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX } }).outputText;
     return { format: "module", source, shortCircuit: true };

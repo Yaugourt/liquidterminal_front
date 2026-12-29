@@ -14,6 +14,9 @@ export const SHARE_GAP_TEXT: Record<Hip3ShareGap, string> = {
   markets_missing: "Too many markets are missing from the record of this day to compare it",
 };
 
+/** What a day of these panels is: said on the panel, because a rolling volume is not the volume of the calendar day. */
+export const ROLLING_NOTE = "Volume: the rolling 24h, read in the last hour of each UTC day";
+
 /* ------------------------------------------------------------------ */
 /* The categories                                                      */
 /* ------------------------------------------------------------------ */

@@ -11,8 +11,9 @@ import { HypeShell, type PanelRowEntry } from "../shared/HypeShell";
 import { useHypePanel } from "../shared/panel";
 import { nextPaymentText } from "../shared/reserve";
 import { OVERVIEW_FAQ } from "./faq";
-import { incomeWindow } from "./model";
+import { btcFalls, incomeWindow } from "./model";
 import { OverviewReport } from "./OverviewReport";
+import { FallsPanel } from "./panels/FallsPanel";
 import { FundPanel } from "./panels/FundPanel";
 import { GlancePanel } from "./panels/GlancePanel";
 import { HoldersPanel } from "./panels/HoldersPanel";
@@ -38,6 +39,7 @@ function Content() {
   const reserve = useHypePanel(read, d?.reserveYield ?? null, HL);
   const month = d?.income.data ? incomeWindow(d.income.data, "30d") : null;
   const circulating = d?.supplyParts.data?.parts.find((part) => part.key === "circulating");
+  const falls = d?.price.data ? btcFalls(d.price.data, "52w")?.falls : null;
   const wait = "Loading";
 
   const rows: PanelRowEntry[] = [
@@ -49,6 +51,7 @@ function Content() {
         { block: "supplyParts", title: "Supply", summary: circulating ? `${shareText(circulating.shareOfMax)} of the maximum circulates` : wait, node: <SupplyPartsPanel block={d?.supplyParts ?? null} state={supply} /> },
       ],
     },
+    { variant: "full", panels: [{ block: "price", id: "btcFalls", title: "HYPE when BTC falls", summary: falls ? `Fell more on ${shareText(falls.more / falls.days)} of the days BTC fell` : d ? "Too few days" : wait, node: <FallsPanel block={d?.price ?? null} state={price} /> }] },
     {
       variant: "main-side",
       panels: [

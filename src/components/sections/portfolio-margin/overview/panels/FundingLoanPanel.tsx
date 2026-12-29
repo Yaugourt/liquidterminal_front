@@ -19,9 +19,9 @@ const EMPTY: Readonly<Record<string, string>> = { [FUNDING_LOAN_REASON.OFF]: "No
 
 const DAY_MS = 86_400_000;
 const rateText = (rate: number | null) => (rate === null ? "not read" : formatPct(rate, { decimals: 1, fallback: "" }));
-const dayText = (row: FundingLoanDay) => `${formatUtcDay(Date.parse(row.day))}${row.running ? ", so far" : ""}`;
+const dayText = (row: FundingLoanDay) => formatUtcDay(Date.parse(row.day));
 const gapText = (row: FundingLoanDay) => (row.funding === null || row.loan === null ? null : formatPct(row.funding - row.loan, { decimals: 1, signed: true, fallback: "" }));
-const pointsOf = (days: readonly FundingLoanDay[], key: "funding" | "loan"): TimePoint[] => days.flatMap((row) => (row[key] === null ? [] : [{ at: Date.parse(row.day), value: row[key], running: row.running }]));
+const pointsOf = (days: readonly FundingLoanDay[], key: "funding" | "loan"): TimePoint[] => days.flatMap((row) => (row[key] === null ? [] : [{ at: Date.parse(row.day), value: row[key] }]));
 
 /** Does the funding of a HYPE short pay the USDC loan? Both as a yearly rate on one dollar, fees left out. */
 export function FundingLoanPanel() {
@@ -54,9 +54,8 @@ export function FundingLoanPanel() {
             items={[
               { label: "Funding of a HYPE short: received above 0, paid under it", tone: "hip3" },
               { label: "USDC borrow rate (dotted)", tone: "native" },
-              { label: "Daily means, UTC, on $1 of short and $1 of loan, not compounded" },
+              { label: "Daily means of closed days, UTC, on $1 of short and $1 of loan, not compounded" },
               { label: "Fees are not counted" },
-              ...(days.some((row) => row.running) ? [{ label: "Ring: today so far" }] : []),
               ...(data.daysMissing > 0 ? [{ label: `${formatCount(data.daysMissing)} ${data.daysMissing === 1 ? "day" : "days"} not read whole, left empty` }] : []),
             ]}
           />

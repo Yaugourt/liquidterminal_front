@@ -28,6 +28,8 @@ const hooks = `
   import { readFileSync } from "node:fs";
   import ts from ${JSON.stringify(import.meta.resolve("typescript"))};
   export async function load(url, context, next) {
+    // Next reads a JSON file from a bare import; Node asks for an import attribute.
+    if (url.endsWith(".json")) return { format: "module", source: "export default " + readFileSync(fileURLToPath(url), "utf8"), shortCircuit: true };
     if (!/\\.tsx?$/.test(url)) return next(url, context);
     const source = ts.transpileModule(readFileSync(fileURLToPath(url), "utf8"), { fileName: fileURLToPath(url), compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX } }).outputText;
     return { format: "module", source, shortCircuit: true };
@@ -44,6 +46,8 @@ const parse = await load("services/vaults/parse.ts");
 const { usdAxis, eventDayText, shareText } = await load("components/sections/vaults/shared/format.ts");
 const { timeMarks, valueTicks } = await load("components/sections/vaults/shared/chart-frame.ts");
 const { listText } = await load("components/sections/vaults/shared/columns.tsx");
+const { cohortTotals, openedIn, quarterText } = await load("components/sections/vaults/user-vaults/cohorts.ts");
+const { flowAxis, flowOf, riskOf } = await load("components/sections/vaults/overview/results.ts");
 const { looksLikeAddress } = await load("components/sections/vaults/user-vaults/labels.ts");
 
 const dir = path.resolve("scripts/fixtures/vaults");
@@ -152,6 +156,49 @@ check("a day of another year is written with its year", () => {
   const read = Date.UTC(2026, 11, 21);
   assert.equal(eventDayText(Date.UTC(2026, 6, 8), read), "8 Jul");
   assert.equal(eventDayText(Date.UTC(2025, 6, 8), read), "8 Jul 2025");
+});
+check("the vaults by opening quarter: every open vault of the glance is in one of them, and no quarter is missing", () => {
+  const { cohorts, glance, ages } = body("user-vaults.ok.json").data;
+  const { quarters } = cohorts.data;
+  const totals = cohortTotals(quarters);
+  assert.equal(totals.openSmall + totals.openLarge, glance.data.open);
+  assert.ok(totals.openLarge >= glance.data.worth10k.vaults);
+  assert.equal(totals.opened, quarters.reduce((sum, row) => sum + openedIn(row), 0));
+  assert.deepEqual([totals.opened, totals.closed], [9474, 6469]);
+  for (let i = 1; i < quarters.length; i++) {
+    const before = new Date(quarters[i - 1].from);
+    assert.equal(quarters[i].from, Date.UTC(before.getUTCFullYear(), before.getUTCMonth() + 3, 1));
+  }
+  assert.deepEqual([quarterText(quarters[0].from), quarterText(quarters.at(-1).from)], ["Q1 2023", "Q4 2026"]);
+  // The open vaults of the last four quarters are not more than the ones under a year and a quarter old.
+  const recent = quarters.slice(-4).reduce((sum, row) => sum + row.openSmall + row.openLarge, 0);
+  assert.ok(recent <= ages.data.underOneYear.vaults + quarters.at(-5).openSmall + quarters.at(-5).openLarge);
+});
+check("return against the deepest fall, on the series of 59 vaults read on 29 Dec 2026", () => {
+  const results = body("overview.results.json").data.results.data;
+  const risk = riskOf(results);
+  // Worked out apart from the recorded series.
+  assert.deepEqual([results.rows.length, risk.rows.length, risk.noReturn, risk.noFall], [59, 55, 4, 0]);
+  assert.deepEqual([risk.paid, risk.hard, risk.hardAndUp], [18, 15, 4]);
+  assert.equal(risk.medianFall.toFixed(3), "-0.087");
+  // Three returns past 40 %, one fall past 60 %, of three vaults in all.
+  assert.deepEqual([risk.returnReach, risk.fallReach, risk.outside], [0.4, 0.6, 3]);
+  // A reading kept before the falls were written has none: nothing is drawn, no fall is taken for zero.
+  assert.equal(riskOf(body("overview.ok.json").data.results.data), null);
+});
+check("net flow against the return: the four sides, and the axis holds every flow", () => {
+  const sides = (file) => {
+    const f = flowOf(body(file).data.results.data);
+    return [f.all, f.gainedIn, f.gainedOut, f.lostIn, f.lostOut, f.moved, f.withResult];
+  };
+  assert.deepEqual(sides("overview.results.json"), [59, 14, 16, 5, 14, 49, 28]);
+  // 21 Dec, the 58 vaults read that day.
+  const [all, , , lostIn] = sides("overview.ok.json");
+  assert.deepEqual([all, lostIn], [58, 10]);
+  const { rows } = body("overview.results.json").data.results.data;
+  const axis = flowAxis(rows);
+  assert.ok(rows.every((row) => row.netFlowUsd > axis.from && row.netFlowUsd < axis.to));
+  assert.deepEqual(axis.ticks.map(axis.format), ["-$1M", "-$100K", "-$10K", "$0", "$10K", "$100K", "$1M"]);
 });
 check("shares: nothing and the whole say so, a search text that starts like an address is one", () => {
   assert.equal(shareText(1), "100%");

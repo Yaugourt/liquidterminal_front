@@ -5,13 +5,15 @@ import { setScope } from "../overview/labels";
 import { countText, daysText, plural, shareText, signedUsdText, usdText } from "../shared/format";
 import { ChapterTable, PAIR_COLUMNS, VaultsReport, vaultsSources, type VaultsChapter } from "../shared/report";
 import { BarRows, type HeadFigure } from "../shared/HeadFigures";
+import { cohortTotals, openedIn, quarterText, shareOf } from "./cohorts";
+import { floorText, isRunning } from "./CohortsPanel";
 import { AGE_LABEL } from "./labels";
 import { ageColumns, gainColumns, leaderColumns, leaderShareColumns } from "./columns";
 
 export function UserVaultsReport({ data, onRetry }: { data: VaultsUserVaults; onRetry: () => void }) {
   const sources = vaultsSources();
   const chapters: VaultsChapter[] = [];
-  const { glance, read, ages, leaderShares, gains, leaders } = data;
+  const { glance, read, ages, cohorts, leaderShares, gains, leaders } = data;
   let table = 0;
 
   if (glance.data) {
@@ -52,6 +54,34 @@ export function UserVaultsReport({ data, onRetry }: { data: VaultsUserVaults; on
       title: `${median ? `The median open vault is ${median} old; ` : ""}${countText(ages.data.underOneYear.vaults)} were created in the last year${old ? ` and ${countText(old.vaults)} are two years old or more` : ""}.`,
       text: "Age is counted from the creation of the vault to the reading of the list.",
       figure: <ChapterTable n={++table} caption="Open user vaults by age" note={sources.cite("list", "public list of vaults", ages)} columns={ageColumns({ max: 0, report: true })} rows={ages.data.classes} rowId={(row) => row.key} />,
+    });
+  }
+  const opened = cohorts.data ? cohortTotals(cohorts.data.quarters) : null;
+  if (cohorts.data && opened && opened.opened > 0) {
+    const { quarters } = cohorts.data;
+    const floor = floorText(cohorts.data.floorUsd);
+    const running = isRunning(cohorts.data, cohorts.readAt);
+    chapters.push({
+      id: "cohorts",
+      subject: "What became of the vaults",
+      title: `Of the ${countText(opened.opened)} user vaults opened since ${quarterText(quarters[0].from)}, ${shareText(shareOf(opened.closed, opened.opened))} are closed and ${shareText(shareOf(opened.openLarge, opened.opened))} are open with ${floor} or more.`,
+      text: `The other ${countText(opened.openSmall)} are open with less than ${floor} in them. Recent quarters had less time to close, and the list gives no closing date: it does not say how long a vault lived.${running ? ` ${quarterText(quarters[quarters.length - 1].from)} is still running.` : ""}`,
+      figure: (
+        <ChapterTable
+          n={++table}
+          caption="User vaults by the quarter they were opened in"
+          note={`State and value at the reading. ${sources.cite("list", "public list of vaults", cohorts)}`}
+          columns={[
+            { id: "quarter", header: "Opened in", width: "minmax(0,1fr)", cell: (row) => quarterText(row.from) },
+            { id: "opened", header: "Vaults", width: "auto", numeric: true, phone: true, cell: (row) => countText(openedIn(row)) },
+            { id: "closed", header: "Closed", width: "auto", numeric: true, phone: true, cell: (row) => countText(row.closed) },
+            { id: "small", header: `Under ${floor}`, width: "auto", numeric: true, cell: (row) => countText(row.openSmall) },
+            { id: "large", header: `${floor} or more`, width: "auto", numeric: true, cell: (row) => countText(row.openLarge) },
+          ]}
+          rows={quarters}
+          rowId={(row) => String(row.from)}
+        />
+      ),
     });
   }
   if (read.data) {
@@ -140,7 +170,7 @@ export function UserVaultsReport({ data, onRetry }: { data: VaultsUserVaults; on
       deck="Which user vaults exist, how big and how old they are, what they gained apart from deposits, whether money comes in or leaves, and how much of each is its leader's own."
       method={[
         "The list of all vaults gives the value, the age and the gain of every open vault. The return, the net flow and the leader share are read one vault at a time, for the open vaults worth $100K or more. The value of a vault includes its deposits and withdrawals and is never shown as a performance. The net flow of a window is the change of value minus the gain; the return is time weighted over the points of Hyperliquid, deposits left out, for a named window.",
-        "HLP and its inner vaults are not user vaults. Closed vaults are not counted. The full list, with its search and its filters, is on the Screen view. Not shown: the number of depositors, the return and the net flow of the vaults not read, and any yearly rate.",
+        "HLP and its inner vaults are not user vaults. Closed vaults are counted by opening quarter only, in no other figure. The full list, with its search and its filters, is on the Screen view. Not shown: the number of depositors, the return and the net flow of the vaults not read, and any yearly rate.",
       ]}
       figures={figures}
       onRetry={onRetry}

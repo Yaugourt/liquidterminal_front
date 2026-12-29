@@ -11,7 +11,7 @@ export const RANGES: ReadonlyArray<{ value: BuilderCodesTrendsRange; label: stri
 ];
 export const rangeWords = (range: BuilderCodesTrendsRange) => RANGES.find((entry) => entry.value === range)?.words ?? range;
 
-const blocks = (data: BuilderCodesTrends) => [data.coverage, data.fees, data.pairs, data.active, data.concentration, data.weeks, data.recent];
+const blocks = (data: BuilderCodesTrends) => [data.coverage, data.fees, data.pairs, data.active, data.concentration, data.rates, data.weeks, data.recent];
 
 /** The newest read time of the answer: the time the page header shows as "updated". */
 export function newestReadAt(data: BuilderCodesTrends): number | null {

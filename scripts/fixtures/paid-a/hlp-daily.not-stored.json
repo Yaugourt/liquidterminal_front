@@ -1,0 +1,443 @@
+{
+ "comment": "What the service answers with an empty table of liquidations, the switch off. SAMPLE DATA for the days.",
+ "data": {
+  "results": {
+   "status": "ok",
+   "readAt": 1798419840000,
+   "readTo": 1798419840000,
+   "reasons": [],
+   "data": {
+    "days": [
+     {
+      "day": "2026-10-29",
+      "from": 1793228400000,
+      "to": 1793311586496,
+      "resultUsd": 267198.49,
+      "liquidatedUsd": null
+     },
+     {
+      "day": "2026-10-30",
+      "from": 1793311586496,
+      "to": 1793394425159,
+      "resultUsd": -231661.85,
+      "liquidatedUsd": null
+     },
+     {
+      "day": "2026-10-31",
+      "from": 1793394425159,
+      "to": 1793487924912,
+      "resultUsd": -132826.84,
+      "liquidatedUsd": null
+     },
+     {
+      "day": "2026-11-01",
+      "from": 1793487924912,
+      "to": 1793575834219,
+      "resultUsd": -12356.47,
+      "liquidatedUsd": null
+     },
+     {
+      "day": "2026-11-02",
+      "from": 1793575834219,
+      "to": 1793657393461,
+      "resultUsd": 137126.62,
+      "liquidatedUsd": null
+     },
+     {
+      "day": "2026-11-03",
+      "from": 1793657393461,
+      "to": 1793743638439,
+      "resultUsd": -182236.92,
+      "liquidatedUsd": null
+     },
+     {
+      "day": "2026-11-04",
+      "from": 1793743638439,
+      "to": 1793826970102,
+      "resultUsd": 107756.98,
+      "liquidatedUsd": null
+     },
+     {
+      "day": "2026-11-05",
+      "from": 1793826970102,
+      "to": 1793914863039,
+      "resultUsd": -106658.95,
+      "liquidatedUsd": null
+     },
+     {
+      "day": "2026-11-06",
+      "from": 1793914863039,
+      "to": 1794004123570,
+      "resultUsd": -61757.33,
+      "liquidatedUsd": null
+     },
+     {
+      "day": "2026-11-07",
+      "from": 1794004123570,
+      "to": 1794092060894,
+      "resultUsd": 401107.76,
+      "liquidatedUsd": null
+     },
+     {
+      "day": "2026-11-08",
+      "from": 1794092060894,
+      "to": 1794172464050,
+      "resultUsd": 168366.71,
+      "liquidatedUsd": null
+     },
+     {
+      "day": "2026-11-09",
+      "from": 1794172464050,
+      "to": 1794265736668,
+      "resultUsd": -175445.83,
+      "liquidatedUsd": null
+     },
+     {
+      "day": "2026-11-10",
+      "from": 1794265736668,
+      "to": 1794347974709,
+      "resultUsd": -110026.69,
+      "liquidatedUsd": null
+     },
+     {
+      "day": "2026-11-11",
+      "from": 1794347974709,
+      "to": 1794436963318,
+      "resultUsd": 192152.65,
+      "liquidatedUsd": null
+     },
+     {
+      "day": "2026-11-12",
+      "from": 1794436963318,
+      "to": 1794521089127,
+      "resultUsd": 14456.25,
+      "liquidatedUsd": null
+     },
+     {
+      "day": "2026-11-13",
+      "from": 1794521089127,
+      "to": 1794612084282,
+      "resultUsd": 240226.86,
+      "liquidatedUsd": null
+     },
+     {
+      "day": "2026-11-14",
+      "from": 1794612084282,
+      "to": 1794697917518,
+      "resultUsd": -94337.64,
+      "liquidatedUsd": null
+     },
+     {
+      "day": "2026-11-15",
+      "from": 1794697917518,
+      "to": 1794779545756,
+      "resultUsd": -424231.9,
+      "liquidatedUsd": null
+     },
+     {
+      "day": "2026-11-16",
+      "from": 1794779545756,
+      "to": 1794870246962,
+      "resultUsd": 272164.51,
+      "liquidatedUsd": null
+     },
+     {
+      "day": "2026-11-17",
+      "from": 1794870246962,
+      "to": 1794957776897,
+      "resultUsd": -292927.15,
+      "liquidatedUsd": null
+     },
+     {
+      "day": "2026-11-19",
+      "from": 1795037217539,
+      "to": 1795123104500,
+      "resultUsd": 455683.16,
+      "liquidatedUsd": null
+     },
+     {
+      "day": "2026-11-20",
+      "from": 1795123104500,
+      "to": 1795209166234,
+      "resultUsd": 261986.05,
+      "liquidatedUsd": null
+     },
+     {
+      "day": "2026-11-21",
+      "from": 1795209166234,
+      "to": 1795297115072,
+      "resultUsd": 114376.92,
+      "liquidatedUsd": null
+     },
+     {
+      "day": "2026-11-22",
+      "from": 1795297115072,
+      "to": 1795390470136,
+      "resultUsd": 709442.22,
+      "liquidatedUsd": null
+     },
+     {
+      "day": "2026-11-23",
+      "from": 1795390470136,
+      "to": 1795470280004,
+      "resultUsd": 918970.81,
+      "liquidatedUsd": null
+     },
+     {
+      "day": "2026-11-24",
+      "from": 1795470280004,
+      "to": 1795559681108,
+      "resultUsd": 696474.33,
+      "liquidatedUsd": null
+     },
+     {
+      "day": "2026-11-25",
+      "from": 1795559681108,
+      "to": 1795648873467,
+      "resultUsd": 127691.18,
+      "liquidatedUsd": null
+     },
+     {
+      "day": "2026-11-26",
+      "from": 1795648873467,
+      "to": 1795733933509,
+      "resultUsd": 303444.28,
+      "liquidatedUsd": null
+     },
+     {
+      "day": "2026-11-27",
+      "from": 1795733933509,
+      "to": 1795821599615,
+      "resultUsd": 375468.13,
+      "liquidatedUsd": null
+     },
+     {
+      "day": "2026-11-28",
+      "from": 1795821599615,
+      "to": 1795900410821,
+      "resultUsd": -178920.19,
+      "liquidatedUsd": null
+     },
+     {
+      "day": "2026-11-29",
+      "from": 1795900410821,
+      "to": 1795990423752,
+      "resultUsd": 141830.92,
+      "liquidatedUsd": null
+     },
+     {
+      "day": "2026-11-30",
+      "from": 1795990423752,
+      "to": 1796073879674,
+      "resultUsd": 76101.56,
+      "liquidatedUsd": null
+     },
+     {
+      "day": "2026-12-01",
+      "from": 1796073879674,
+      "to": 1796159555120,
+      "resultUsd": -85639.37,
+      "liquidatedUsd": null
+     },
+     {
+      "day": "2026-12-02",
+      "from": 1796159555120,
+      "to": 1796248633486,
+      "resultUsd": -311036.39,
+      "liquidatedUsd": null
+     },
+     {
+      "day": "2026-12-03",
+      "from": 1796248633486,
+      "to": 1796332804534,
+      "resultUsd": 745460.99,
+      "liquidatedUsd": null
+     },
+     {
+      "day": "2026-12-04",
+      "from": 1796332804534,
+      "to": 1796418643430,
+      "resultUsd": 240370.54,
+      "liquidatedUsd": null
+     },
+     {
+      "day": "2026-12-05",
+      "from": 1796418643430,
+      "to": 1796505385998,
+      "resultUsd": 5900000,
+      "liquidatedUsd": null
+     },
+     {
+      "day": "2026-12-06",
+      "from": 1796505385998,
+      "to": 1796595917480,
+      "resultUsd": -165823.85,
+      "liquidatedUsd": null
+     },
+     {
+      "day": "2026-12-07",
+      "from": 1796595917480,
+      "to": 1796684203663,
+      "resultUsd": -237818.33,
+      "liquidatedUsd": null
+     },
+     {
+      "day": "2026-12-08",
+      "from": 1796684203663,
+      "to": 1796769400024,
+      "resultUsd": -78807.43,
+      "liquidatedUsd": null
+     },
+     {
+      "day": "2026-12-09",
+      "from": 1796769400024,
+      "to": 1796851104843,
+      "resultUsd": 195254.77,
+      "liquidatedUsd": null
+     },
+     {
+      "day": "2026-12-10",
+      "from": 1796851104843,
+      "to": 1796943416074,
+      "resultUsd": 264195.34,
+      "liquidatedUsd": null
+     },
+     {
+      "day": "2026-12-11",
+      "from": 1796943416074,
+      "to": 1797026543789,
+      "resultUsd": 84311.52,
+      "liquidatedUsd": null
+     },
+     {
+      "day": "2026-12-12",
+      "from": 1797026543789,
+      "to": 1797111973951,
+      "resultUsd": -63086.48,
+      "liquidatedUsd": null
+     },
+     {
+      "day": "2026-12-13",
+      "from": 1797111973951,
+      "to": 1797203493905,
+      "resultUsd": 196887.17,
+      "liquidatedUsd": null
+     },
+     {
+      "day": "2026-12-14",
+      "from": 1797203493905,
+      "to": 1797291299925,
+      "resultUsd": -114319.87,
+      "liquidatedUsd": null
+     },
+     {
+      "day": "2026-12-15",
+      "from": 1797291299925,
+      "to": 1797371763010,
+      "resultUsd": -55560.56,
+      "liquidatedUsd": null
+     },
+     {
+      "day": "2026-12-16",
+      "from": 1797371763010,
+      "to": 1797461390340,
+      "resultUsd": 62760.72,
+      "liquidatedUsd": null
+     },
+     {
+      "day": "2026-12-17",
+      "from": 1797461390340,
+      "to": 1797544948211,
+      "resultUsd": -255462.05,
+      "liquidatedUsd": null
+     },
+     {
+      "day": "2026-12-18",
+      "from": 1797544948211,
+      "to": 1797634649557,
+      "resultUsd": 3666.57,
+      "liquidatedUsd": null
+     },
+     {
+      "day": "2026-12-19",
+      "from": 1797634649557,
+      "to": 1797720483399,
+      "resultUsd": -204501.29,
+      "liquidatedUsd": null
+     },
+     {
+      "day": "2026-12-20",
+      "from": 1797720483399,
+      "to": 1797806056115,
+      "resultUsd": 183934.91,
+      "liquidatedUsd": null
+     },
+     {
+      "day": "2026-12-21",
+      "from": 1797806056115,
+      "to": 1797894450272,
+      "resultUsd": 773016.36,
+      "liquidatedUsd": null
+     },
+     {
+      "day": "2026-12-22",
+      "from": 1797894450272,
+      "to": 1797980797976,
+      "resultUsd": 901974.08,
+      "liquidatedUsd": null
+     },
+     {
+      "day": "2026-12-23",
+      "from": 1797980797976,
+      "to": 1798065803616,
+      "resultUsd": 9941.73,
+      "liquidatedUsd": null
+     },
+     {
+      "day": "2026-12-24",
+      "from": 1798065803616,
+      "to": 1798150661598,
+      "resultUsd": 157214.84,
+      "liquidatedUsd": null
+     },
+     {
+      "day": "2026-12-25",
+      "from": 1798150661598,
+      "to": 1798236961460,
+      "resultUsd": 46695.55,
+      "liquidatedUsd": null
+     },
+     {
+      "day": "2026-12-26",
+      "from": 1798236961460,
+      "to": 1798324615028,
+      "resultUsd": -172166.16,
+      "liquidatedUsd": null
+     },
+     {
+      "day": "2026-12-27",
+      "from": 1798324615028,
+      "to": 1798406278540,
+      "resultUsd": -32235.52,
+      "liquidatedUsd": null
+     }
+    ],
+    "daysWithoutLiquidations": 59,
+    "daysMissing": 1,
+    "liquidationsSince": {
+     "at": null
+    },
+    "compare": null
+   }
+  },
+  "followers": {
+   "status": "unavailable",
+   "readAt": null,
+   "readTo": null,
+   "reasons": [
+    "VAULTS_HLP_DAILY_OFF"
+   ],
+   "data": null
+  }
+ }
+}

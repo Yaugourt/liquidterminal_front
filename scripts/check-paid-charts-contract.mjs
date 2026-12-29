@@ -1,6 +1,6 @@
-// Parses the answers of the two charts whose data is a paid read, off by default (GET /vaults/hlp/daily and
-// /portfolio-margin/funding-vs-loan), with the front's own copy of their contracts, and works their figures out a second time
-// from the days. The `*.off.json` files are what the service answers with the switch off. The `*.sample.json` files are
+// Parses the answers of the charts that need a paid read, off by default (the followers of GET /vaults/hlp/daily, whose daily
+// results are free, and /portfolio-margin/funding-vs-loan), with the front's own copy of their contracts, and works their figures out a second time
+// from the days. The `*.off.json` files are what the service answers with the switch off. Those and the `*.sample.json` files hold
 // SAMPLE DATA: invented figures in the shape of the answer, for this check and local screenshots, never shown as real.
 // No test runner in the repo: run it with `pnpm run check:paid-charts-contract`.
 import { register } from "node:module";
@@ -42,7 +42,7 @@ process.env.NEXT_PUBLIC_PRIVY_AUDIENCE ??= "contract-check";
 
 const { hlpDailySchema } = await load("services/vaults/hlp-daily.ts");
 const { fundingLoanSchema } = await load("services/portfolio-margin/funding-loan.ts");
-const { changeLines, DAILY_EMPTY, logMarks, resultDots } = await load("components/sections/vaults/hlp/daily.ts");
+const { changeLines, DAILY_EMPTY, logMarks, resultDots, storedText } = await load("components/sections/vaults/hlp/daily.ts");
 
 const DAY = 86_400_000;
 const body = (file) => JSON.parse(readFileSync(path.resolve("scripts/fixtures/paid-a", file), "utf8"));
@@ -68,15 +68,16 @@ const middle = (values) => {
 };
 
 check("a sample says it is one", () => {
-  for (const file of ["hlp-daily.sample.json", "funding-loan.sample.json"]) assert.match(body(file).comment, /^SAMPLE DATA/);
+  for (const file of ["hlp-daily.sample.json", "hlp-daily.off.json", "hlp-daily.not-stored.json", "hlp-daily.not-covered.json", "funding-loan.sample.json"]) assert.match(body(file).comment, /SAMPLE DATA/);
 });
 
 check("switched off: no figure, and words for it", () => {
-  const daily = hlpDailySchema.parse(body("hlp-daily.off.json").data);
-  for (const block of [daily.results, daily.followers]) {
-    assert.equal(block.data, null);
-    assert.equal(DAILY_EMPTY[block.reasons[0]], "Not collected yet");
-  }
+  const { results, followers } = hlpDailySchema.parse(body("hlp-daily.off.json").data);
+  assert.equal(followers.data, null);
+  assert.equal(DAILY_EMPTY[followers.reasons[0]], "Not collected yet");
+  // The results of HLP are free: they do not wait for the switch.
+  assert.equal(results.status, "ok");
+  assert.ok(resultDots(results.data).dots.length > 20);
   const loan = fundingLoanSchema.parse(body("funding-loan.off.json").data);
   assert.equal(loan.block.data, null);
   assert.deepEqual(loan.block.reasons, ["PM_FUNDING_LOAN_OFF"]);
@@ -99,6 +100,13 @@ check("HLP: the quarter with most liquidations against the others", () => {
   }
   assert.equal(Math.min(...heavy.map((row) => row.liquidatedUsd)), compare.heavy.fromUsd);
 });
+check("HLP: how far back the stored liquidations go, or that none is stored", () => {
+  assert.equal(storedText(daily.results.data), "Stored liquidations go back to 31 Oct 2026");
+  const { data } = hlpDailySchema.parse(body("hlp-daily.not-stored.json").data).results;
+  assert.equal(storedText(data), "Liquidations: not stored");
+  assert.equal(resultDots(data).dots.length, 0);
+  assert.equal(storedText({ ...data, liquidationsSince: null }), "Stored liquidations: not read yet");
+});
 check("HLP: every day with both figures is a dot, and only days past the scale are held", () => {
   const { dots, bound } = resultDots(daily.results.data);
   assert.equal(dots.length, daily.results.data.days.filter((row) => row.liquidatedUsd !== null).length);
@@ -119,12 +127,12 @@ check("HLP: both lines start at no change and end at the change given", () => {
 });
 
 const loan = fundingLoanSchema.parse(body("funding-loan.sample.json").data);
-check("funding against loan: the summary from the closed days, and one row per day", () => {
+check("funding against loan: the summary from the days, one row per closed day", () => {
   const { days, summary, daysMissing } = loan.block.data;
   let [n, paid, funding, rate] = [0, 0, 0, 0];
   for (const [i, row] of days.entries()) {
     if (i > 0) assert.equal(Date.parse(row.day) - Date.parse(days[i - 1].day), DAY);
-    if (row.running || row.funding === null || row.loan === null) continue;
+    if (row.funding === null || row.loan === null) continue;
     n++;
     if (row.funding - row.loan >= 0) paid++;
     funding += (row.funding - funding) / n;
@@ -133,8 +141,8 @@ check("funding against loan: the summary from the closed days, and one row per d
   assert.deepEqual([n, paid], [summary.days, summary.paid]);
   near(funding, summary.funding, 2e-6, "funding");
   near(rate, summary.loan, 2e-6, "loan");
-  assert.equal(days.filter((row) => !row.running).length - n, daysMissing);
-  assert.deepEqual(days.map((row) => row.running), days.map((_, i) => i === days.length - 1));
+  assert.equal(days.length - n, daysMissing);
+  assert.ok(Date.parse(days.at(-1).day) + DAY <= loan.block.readAt, "the last day is over");
   assert.ok(days.some((row) => row.funding < 0), "the sample has a day the short pays");
 });
 
