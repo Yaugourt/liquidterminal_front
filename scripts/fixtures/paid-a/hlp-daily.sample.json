@@ -424,6 +424,9 @@
     ],
     "daysWithoutLiquidations": 3,
     "daysMissing": 1,
+    "liquidationsSince": {
+     "at": 1793422800000
+    },
     "compare": {
      "heavy": {
       "days": 14,

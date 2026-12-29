@@ -1,4 +1,5 @@
 import { HLP_DAILY_REASON, type HlpFollowers, type HlpResults } from "@/services/vaults/hlp-daily";
+import { dayYearText } from "../shared/format";
 
 /* The days of HLP, pure: what an absence says, the scale of the dots, and the two lines as changes from one day. */
 
@@ -8,6 +9,12 @@ export const DAILY_EMPTY: Readonly<Record<string, string>> = {
   [HLP_DAILY_REASON.NOT_COVERED]: "The data source does not cover HLP",
   [HLP_DAILY_REASON.UNREADABLE]: "The data source gives no follower count for HLP",
 };
+
+/** How far back the liquidations the days are set against go. */
+export function storedText({ liquidationsSince: since }: HlpResults): string {
+  if (since === null) return "Stored liquidations: not read yet";
+  return since.at === null ? "Liquidations: not stored" : `Stored liquidations go back to ${dayYearText(since.at)}`;
+}
 
 export interface ResultDot {
   day: string;
