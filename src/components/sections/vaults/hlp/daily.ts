@@ -1,0 +1,62 @@
+import { HLP_DAILY_REASON, type HlpFollowers, type HlpResults } from "@/services/vaults/hlp-daily";
+
+/* The days of HLP, pure: what an absence says, the scale of the dots, and the two lines as changes from one day. */
+
+export const DAILY_EMPTY: Readonly<Record<string, string>> = {
+  [HLP_DAILY_REASON.OFF]: "Not collected yet",
+  [HLP_DAILY_REASON.WAITING]: "The first reading is not made yet",
+  [HLP_DAILY_REASON.NOT_COVERED]: "The data source does not cover HLP",
+  [HLP_DAILY_REASON.UNREADABLE]: "The data source gives no follower count for HLP",
+};
+
+export interface ResultDot {
+  day: string;
+  liquidatedUsd: number;
+  resultUsd: number;
+  /** One of the quarter of the days with most liquidations. */
+  heavy: boolean;
+  /** Past the scale: held at its edge, a ring. */
+  held: boolean;
+}
+
+/**
+ * One dot per day that has both figures, in the order of the liquidated value. The scale holds nine days in ten: one
+ * exceptional day would flatten all the others on zero.
+ */
+export function resultDots(results: HlpResults): { dots: ResultDot[]; bound: number } {
+  const days = results.days.flatMap((row) => (row.liquidatedUsd === null || row.liquidatedUsd <= 0 ? [] : [{ day: row.day, liquidatedUsd: row.liquidatedUsd, resultUsd: row.resultUsd }]));
+  const sizes = days.map((row) => Math.abs(row.resultUsd)).sort((a, b) => a - b);
+  const most = sizes[sizes.length - 1] ?? 0;
+  const ninth = sizes[Math.ceil(sizes.length * 0.9) - 1] ?? 0;
+  // Nothing is held when the largest day is not far from the others.
+  const bound = most <= ninth * 2 ? most : ninth * 1.25;
+  const heavyFrom = results.compare?.heavy.fromUsd ?? Infinity;
+  return {
+    dots: days.sort((a, b) => a.liquidatedUsd - b.liquidatedUsd).map((row) => ({ ...row, heavy: row.liquidatedUsd >= heavyFrom, held: Math.abs(row.resultUsd) > bound })),
+    bound: bound || 1,
+  };
+}
+
+/** Round marks of a log scale inside `low..high`: 1, 2 and 5 times the powers of ten, or fewer of them when that is more than `most`. */
+export function logMarks(low: number, high: number, most: number): number[] {
+  const inside = (factors: readonly number[]) => {
+    const marks: number[] = [];
+    for (let power = Math.floor(Math.log10(low)); power <= Math.ceil(Math.log10(high)); power++) for (const k of factors) if (k * 10 ** power >= low && k * 10 ** power <= high) marks.push(k * 10 ** power);
+    return marks;
+  };
+  const sets = [inside([1, 2, 5]), inside([1, 3]), inside([1])];
+  return sets.find((marks) => marks.length <= most && marks.length > 0) ?? sets[0].slice(0, most);
+}
+
+/** Both lines as the change since the first reading they share: one unit for a count of people and an amount of money. */
+export function changeLines(data: HlpFollowers) {
+  const { change } = data;
+  if (!change || change.followers[0] <= 0 || change.valueUsd[0] <= 0) return null;
+  const [people, worth] = [change.followers[0], change.valueUsd[0]];
+  return {
+    from: change.from,
+    // The count of the first day may be a few minutes before the reading of the value it goes with.
+    followers: data.followers.filter((row) => row.at >= change.from - 86_400_000).map((row) => ({ at: row.at, value: row.count / people - 1, count: row.count })),
+    value: data.value.filter((row) => row.at >= change.from).map((row) => ({ at: row.at, value: row.usd / worth - 1, usd: row.usd })),
+  };
+}

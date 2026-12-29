@@ -1,0 +1,608 @@
+{
+ "comment": "SAMPLE DATA: invented figures in the shape of the answer, for the contract check and local screenshots. Never shown as real, never shipped to a visitor.",
+ "data": {
+  "coin": "HYPE",
+  "token": "USDC",
+  "block": {
+   "status": "ok",
+   "readAt": 1798445160000,
+   "source": [
+    "hypedexer"
+   ],
+   "reasons": [],
+   "data": {
+    "days": [
+     {
+      "day": "2026-09-23",
+      "funding": 0.084332,
+      "loan": 0.05102,
+      "running": false
+     },
+     {
+      "day": "2026-09-24",
+      "funding": 0.081981,
+      "loan": 0.050464,
+      "running": false
+     },
+     {
+      "day": "2026-09-25",
+      "funding": 0.092466,
+      "loan": 0.050457,
+      "running": false
+     },
+     {
+      "day": "2026-09-26",
+      "funding": 0.085797,
+      "loan": 0.050914,
+      "running": false
+     },
+     {
+      "day": "2026-09-27",
+      "funding": 0.08778,
+      "loan": 0.053995,
+      "running": false
+     },
+     {
+      "day": "2026-09-28",
+      "funding": 0.070908,
+      "loan": 0.053649,
+      "running": false
+     },
+     {
+      "day": "2026-09-29",
+      "funding": 0.073926,
+      "loan": 0.057596,
+      "running": false
+     },
+     {
+      "day": "2026-09-30",
+      "funding": 0.090067,
+      "loan": 0.060859,
+      "running": false
+     },
+     {
+      "day": "2026-10-01",
+      "funding": 0.100884,
+      "loan": 0.057803,
+      "running": false
+     },
+     {
+      "day": "2026-10-02",
+      "funding": 0.106733,
+      "loan": 0.057674,
+      "running": false
+     },
+     {
+      "day": "2026-10-03",
+      "funding": 0.103399,
+      "loan": 0.055866,
+      "running": false
+     },
+     {
+      "day": "2026-10-04",
+      "funding": 0.105965,
+      "loan": 0.060177,
+      "running": false
+     },
+     {
+      "day": "2026-10-05",
+      "funding": 0.096343,
+      "loan": 0.060677,
+      "running": false
+     },
+     {
+      "day": "2026-10-06",
+      "funding": 0.090799,
+      "loan": 0.059997,
+      "running": false
+     },
+     {
+      "day": "2026-10-07",
+      "funding": 0.0891,
+      "loan": 0.056251,
+      "running": false
+     },
+     {
+      "day": "2026-10-08",
+      "funding": 0.096615,
+      "loan": 0.052095,
+      "running": false
+     },
+     {
+      "day": "2026-10-09",
+      "funding": 0.098326,
+      "loan": 0.050932,
+      "running": false
+     },
+     {
+      "day": "2026-10-10",
+      "funding": 0.085954,
+      "loan": 0.052994,
+      "running": false
+     },
+     {
+      "day": "2026-10-11",
+      "funding": 0.070696,
+      "loan": 0.056298,
+      "running": false
+     },
+     {
+      "day": "2026-10-12",
+      "funding": 0.068209,
+      "loan": 0.061731,
+      "running": false
+     },
+     {
+      "day": "2026-10-13",
+      "funding": 0.086005,
+      "loan": 0.059709,
+      "running": false
+     },
+     {
+      "day": "2026-10-14",
+      "funding": 0.087736,
+      "loan": 0.064337,
+      "running": false
+     },
+     {
+      "day": "2026-10-15",
+      "funding": 0.073745,
+      "loan": 0.064878,
+      "running": false
+     },
+     {
+      "day": "2026-10-16",
+      "funding": 0.074289,
+      "loan": 0.064852,
+      "running": false
+     },
+     {
+      "day": "2026-10-17",
+      "funding": 0.075118,
+      "loan": 0.058509,
+      "running": false
+     },
+     {
+      "day": "2026-10-18",
+      "funding": 0.084096,
+      "loan": 0.060693,
+      "running": false
+     },
+     {
+      "day": "2026-10-19",
+      "funding": 0.0726,
+      "loan": 0.057437,
+      "running": false
+     },
+     {
+      "day": "2026-10-20",
+      "funding": 0.085131,
+      "loan": 0.060365,
+      "running": false
+     },
+     {
+      "day": "2026-10-21",
+      "funding": 0.097487,
+      "loan": 0.065276,
+      "running": false
+     },
+     {
+      "day": "2026-10-22",
+      "funding": 0.08387,
+      "loan": 0.069488,
+      "running": false
+     },
+     {
+      "day": "2026-10-23",
+      "funding": 0.065076,
+      "loan": 0.063237,
+      "running": false
+     },
+     {
+      "day": "2026-10-24",
+      "funding": 0.081221,
+      "loan": 0.0569,
+      "running": false
+     },
+     {
+      "day": "2026-10-25",
+      "funding": 0.082338,
+      "loan": 0.05015,
+      "running": false
+     },
+     {
+      "day": "2026-10-26",
+      "funding": 0.089997,
+      "loan": 0.053371,
+      "running": false
+     },
+     {
+      "day": "2026-10-27",
+      "funding": 0.075499,
+      "loan": 0.053441,
+      "running": false
+     },
+     {
+      "day": "2026-10-28",
+      "funding": 0.065577,
+      "loan": 0.056804,
+      "running": false
+     },
+     {
+      "day": "2026-10-29",
+      "funding": 0.072901,
+      "loan": 0.057086,
+      "running": false
+     },
+     {
+      "day": "2026-10-30",
+      "funding": 0.070835,
+      "loan": 0.056589,
+      "running": false
+     },
+     {
+      "day": "2026-10-31",
+      "funding": 0.062657,
+      "loan": 0.055096,
+      "running": false
+     },
+     {
+      "day": "2026-11-01",
+      "funding": 0.045448,
+      "loan": 0.054813,
+      "running": false
+     },
+     {
+      "day": "2026-11-02",
+      "funding": 0.048245,
+      "loan": 0.055282,
+      "running": false
+     },
+     {
+      "day": "2026-11-03",
+      "funding": 0.05284,
+      "loan": 0.0546,
+      "running": false
+     },
+     {
+      "day": "2026-11-04",
+      "funding": 0.055608,
+      "loan": 0.051562,
+      "running": false
+     },
+     {
+      "day": "2026-11-05",
+      "funding": 0.066335,
+      "loan": 0.05562,
+      "running": false
+     },
+     {
+      "day": "2026-11-06",
+      "funding": 0.077135,
+      "loan": 0.057078,
+      "running": false
+     },
+     {
+      "day": "2026-11-07",
+      "funding": 0.070285,
+      "loan": 0.054353,
+      "running": false
+     },
+     {
+      "day": "2026-11-08",
+      "funding": 0.063365,
+      "loan": 0.056191,
+      "running": false
+     },
+     {
+      "day": "2026-11-09",
+      "funding": 0.066491,
+      "loan": 0.057304,
+      "running": false
+     },
+     {
+      "day": "2026-11-10",
+      "funding": 0.076611,
+      "loan": 0.052952,
+      "running": false
+     },
+     {
+      "day": "2026-11-11",
+      "funding": 0.045399,
+      "loan": 0.055967,
+      "running": false
+     },
+     {
+      "day": "2026-11-12",
+      "funding": 0.001668,
+      "loan": 0.055698,
+      "running": false
+     },
+     {
+      "day": "2026-11-13",
+      "funding": -0.044734,
+      "loan": 0.055898,
+      "running": false
+     },
+     {
+      "day": "2026-11-14",
+      "funding": -0.092473,
+      "loan": 0.056864,
+      "running": false
+     },
+     {
+      "day": "2026-11-15",
+      "funding": -0.105558,
+      "loan": 0.057258,
+      "running": false
+     },
+     {
+      "day": "2026-11-16",
+      "funding": -0.071428,
+      "loan": 0.0515,
+      "running": false
+     },
+     {
+      "day": "2026-11-17",
+      "funding": -0.047395,
+      "loan": 0.051714,
+      "running": false
+     },
+     {
+      "day": "2026-11-18",
+      "funding": -0.015486,
+      "loan": 0.050955,
+      "running": false
+     },
+     {
+      "day": "2026-11-19",
+      "funding": 0.010011,
+      "loan": 0.050854,
+      "running": false
+     },
+     {
+      "day": "2026-11-20",
+      "funding": 0.035522,
+      "loan": 0.053338,
+      "running": false
+     },
+     {
+      "day": "2026-11-21",
+      "funding": 0.044258,
+      "loan": 0.054246,
+      "running": false
+     },
+     {
+      "day": "2026-11-22",
+      "funding": 0.048737,
+      "loan": 0.058241,
+      "running": false
+     },
+     {
+      "day": "2026-11-23",
+      "funding": 0.07144,
+      "loan": 0.055667,
+      "running": false
+     },
+     {
+      "day": "2026-11-24",
+      "funding": 0.077152,
+      "loan": 0.058124,
+      "running": false
+     },
+     {
+      "day": "2026-11-25",
+      "funding": 0.086652,
+      "loan": 0.058159,
+      "running": false
+     },
+     {
+      "day": "2026-11-26",
+      "funding": 0.096944,
+      "loan": 0.059272,
+      "running": false
+     },
+     {
+      "day": "2026-11-27",
+      "funding": 0.085938,
+      "loan": 0.05698,
+      "running": false
+     },
+     {
+      "day": "2026-11-28",
+      "funding": 0.094204,
+      "loan": 0.054553,
+      "running": false
+     },
+     {
+      "day": "2026-11-29",
+      "funding": 0.099526,
+      "loan": 0.05285,
+      "running": false
+     },
+     {
+      "day": "2026-11-30",
+      "funding": 0.094532,
+      "loan": 0.054425,
+      "running": false
+     },
+     {
+      "day": "2026-12-01",
+      "funding": 0.096097,
+      "loan": 0.054486,
+      "running": false
+     },
+     {
+      "day": "2026-12-02",
+      "funding": 0.095499,
+      "loan": 0.058713,
+      "running": false
+     },
+     {
+      "day": "2026-12-03",
+      "funding": null,
+      "loan": 0.05863,
+      "running": false
+     },
+     {
+      "day": "2026-12-04",
+      "funding": 0.08757,
+      "loan": 0.057727,
+      "running": false
+     },
+     {
+      "day": "2026-12-05",
+      "funding": 0.084465,
+      "loan": 0.060178,
+      "running": false
+     },
+     {
+      "day": "2026-12-06",
+      "funding": 0.090205,
+      "loan": 0.060331,
+      "running": false
+     },
+     {
+      "day": "2026-12-07",
+      "funding": 0.093632,
+      "loan": 0.055426,
+      "running": false
+     },
+     {
+      "day": "2026-12-08",
+      "funding": 0.081363,
+      "loan": 0.051323,
+      "running": false
+     },
+     {
+      "day": "2026-12-09",
+      "funding": 0.075166,
+      "loan": 0.054681,
+      "running": false
+     },
+     {
+      "day": "2026-12-10",
+      "funding": 0.061979,
+      "loan": 0.056922,
+      "running": false
+     },
+     {
+      "day": "2026-12-11",
+      "funding": 0.066416,
+      "loan": 0.05546,
+      "running": false
+     },
+     {
+      "day": "2026-12-12",
+      "funding": 0.082337,
+      "loan": 0.053465,
+      "running": false
+     },
+     {
+      "day": "2026-12-13",
+      "funding": 0.101793,
+      "loan": 0.051378,
+      "running": false
+     },
+     {
+      "day": "2026-12-14",
+      "funding": 0.09792,
+      "loan": 0.050814,
+      "running": false
+     },
+     {
+      "day": "2026-12-15",
+      "funding": 0.080374,
+      "loan": 0.054242,
+      "running": false
+     },
+     {
+      "day": "2026-12-16",
+      "funding": 0.073092,
+      "loan": 0.059645,
+      "running": false
+     },
+     {
+      "day": "2026-12-17",
+      "funding": 0.054928,
+      "loan": 0.065945,
+      "running": false
+     },
+     {
+      "day": "2026-12-18",
+      "funding": 0.059271,
+      "loan": 0.065392,
+      "running": false
+     },
+     {
+      "day": "2026-12-19",
+      "funding": 0.072154,
+      "loan": 0.062791,
+      "running": false
+     },
+     {
+      "day": "2026-12-20",
+      "funding": 0.072556,
+      "loan": 0.065067,
+      "running": false
+     },
+     {
+      "day": "2026-12-21",
+      "funding": 0.066089,
+      "loan": 0.06127,
+      "running": false
+     },
+     {
+      "day": "2026-12-22",
+      "funding": 0.061145,
+      "loan": 0.060105,
+      "running": false
+     },
+     {
+      "day": "2026-12-23",
+      "funding": 0.062745,
+      "loan": 0.058034,
+      "running": false
+     },
+     {
+      "day": "2026-12-24",
+      "funding": 0.08058,
+      "loan": 0.051169,
+      "running": false
+     },
+     {
+      "day": "2026-12-25",
+      "funding": 0.072862,
+      "loan": 0.051747,
+      "running": false
+     },
+     {
+      "day": "2026-12-26",
+      "funding": 0.086571,
+      "loan": 0.055397,
+      "running": false
+     },
+     {
+      "day": "2026-12-27",
+      "funding": 0.08157,
+      "loan": 0.058786,
+      "running": false
+     },
+     {
+      "day": "2026-12-28",
+      "funding": 0.084672,
+      "loan": 0.058448,
+      "running": true
+     }
+    ],
+    "summary": {
+     "days": 95,
+     "paid": 78,
+     "funding": 0.067812,
+     "loan": 0.056658
+    },
+    "daysMissing": 1
+   }
+  }
+ }
+}

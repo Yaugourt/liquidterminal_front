@@ -6,11 +6,13 @@ import { ReportChapter, ReportSheet } from "@/components/socle/ReportSheet";
 import { formatCount, truncateAddress } from "@/lib/formatters/numberFormatting";
 import { formatUtcDay } from "@/lib/formatters/dateFormatting";
 import type { PmAccountRow, PmOverview, PmReserveRow } from "@/services/portfolio-margin";
+import { useFundingLoan } from "@/services/portfolio-margin/funding-loan";
 import { NoData } from "../../../perpetuals/shared/checkup/NoData";
 import { useIsPhone } from "../../../perpetuals/shared/checkup/PhoneFold";
 import { createSourceList, readNote, ReportFigure, ReportTable } from "../../../perpetuals/shared/report-parts";
 import { BlockLine } from "../../../hip3/shared/BlockLine";
 import { debtRoom, nearLimit, oldestReadAt, pctText, ratioText, REASON, reservesByRole, usdText } from "../model";
+import { FundingLoanChapter, fundingLoanSource } from "./FundingLoanChapter";
 
 const lentOnly = (row: PmReserveRow, value: number | null) => (row.role === "collateral" ? <NoData reason={REASON.collateralNotBorrowed} /> : value === null ? <NoData reason={REASON.noPrice} /> : pctText(value));
 
@@ -36,6 +38,7 @@ const accountColumns = (rows: readonly PmAccountRow[], reserves: readonly PmRese
  */
 export function PmReport({ data, onRetry }: { data: PmOverview; onRetry: () => void }) {
   const phone = useIsPhone();
+  const loan = useFundingLoan().data;
   const g = data.glance.data;
   const reserves = data.reserves.data;
   const accounts = data.accounts.data;
@@ -44,6 +47,8 @@ export function PmReport({ data, onRetry }: { data: PmOverview; onRetry: () => v
   const reservesSource = sources.cite("reserves", `Hyperliquid, the portfolio margin reserves${readNote(data.reserves.readAt)}.`);
   const capsSource = reserves ? sources.cite("caps", `Hyperliquid's documentation, the page "Portfolio margin", read ${formatUtcDay(reserves.capsSource.readAt)}.`) : null;
   const accountsSource = accounts ? sources.cite("accounts", `Hyperliquid, each account the scan found${readNote(data.accounts.readAt)}.`) : null;
+  const loanText = fundingLoanSource(loan);
+  const loanSource = loanText ? sources.cite("funding-loan", loanText) : null;
   const lent = reserves ? reservesByRole(reserves.rows).lent : [];
   const usdc = lent[0];
 
@@ -64,6 +69,7 @@ export function PmReport({ data, onRetry }: { data: PmOverview; onRetry: () => v
           ...(g ? [{ id: "report-glance", text: "What is borrowed, lent and posted" }] : []),
           ...(reserves ? [{ id: "report-reserves", text: "Every reserve, its rates and its caps" }] : []),
           ...(accounts ? [{ id: "report-accounts", text: "The accounts found" }] : []),
+          ...(loanSource ? [{ id: "report-funding-loan", text: "HYPE funding against the USDC loan" }] : []),
         ]}
         sources={sources.list()}
       >
@@ -115,6 +121,7 @@ export function PmReport({ data, onRetry }: { data: PmOverview; onRetry: () => v
         ) : (
           <BlockLine name="The accounts" block={data.accounts} onRetry={onRetry} />
         )}
+        {loan && loanSource && <FundingLoanChapter loan={loan} source={loanSource} n={4} table={3} />}
         <section aria-label="Method" className="mt-10 grid grid-cols-[56px_minmax(0,1fr)] gap-x-10 border-t-2 border-text-primary pt-5 max-[900px]:grid-cols-1">
           <h3 className="col-start-2 mb-1 text-[15px] font-semibold leading-6 max-[900px]:col-start-1">Method</h3>
           <div className="col-start-2 max-w-[72ch] space-y-3 text-[14px] leading-[22px] text-text-secondary max-[900px]:col-start-1">

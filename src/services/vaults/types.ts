@@ -32,7 +32,7 @@ export interface VaultsBlock<T> {
   data: T | null;
 }
 
-function vaultsBlock<T extends z.ZodMiniType>(data: T): z.ZodMiniType<VaultsBlock<z.infer<T>>> {
+export function vaultsBlock<T extends z.ZodMiniType>(data: T): z.ZodMiniType<VaultsBlock<z.infer<T>>> {
   const shape: z.ZodMiniType = z.object({ status: vaultsStatusSchema, readAt: nullableTime, readTo: nullableTime, reasons: z.array(text), data: z.nullable(data) });
   return shape.check(
     z.refine(

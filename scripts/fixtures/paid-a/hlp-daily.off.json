@@ -1,0 +1,23 @@
+{
+ "comment": "What the service answers with VAULTS_HLP_DAILY_ENABLED off, which is the default.",
+ "data": {
+  "results": {
+   "status": "unavailable",
+   "readAt": null,
+   "readTo": null,
+   "reasons": [
+    "VAULTS_HLP_DAILY_OFF"
+   ],
+   "data": null
+  },
+  "followers": {
+   "status": "unavailable",
+   "readAt": null,
+   "readTo": null,
+   "reasons": [
+    "VAULTS_HLP_DAILY_OFF"
+   ],
+   "data": null
+  }
+ }
+}
