@@ -47,6 +47,7 @@ const { usdAxis, eventDayText, shareText } = await load("components/sections/vau
 const { timeMarks, valueTicks } = await load("components/sections/vaults/shared/chart-frame.ts");
 const { listText } = await load("components/sections/vaults/shared/columns.tsx");
 const { cohortTotals, openedIn, quarterText } = await load("components/sections/vaults/user-vaults/cohorts.ts");
+const { flowAxis, flowOf, riskOf } = await load("components/sections/vaults/overview/results.ts");
 const { looksLikeAddress } = await load("components/sections/vaults/user-vaults/labels.ts");
 
 const dir = path.resolve("scripts/fixtures/vaults");
@@ -172,6 +173,32 @@ check("the vaults by opening quarter: every open vault of the glance is in one o
   // The open vaults of the last four quarters are not more than the ones under a year and a quarter old.
   const recent = quarters.slice(-4).reduce((sum, row) => sum + row.openSmall + row.openLarge, 0);
   assert.ok(recent <= ages.data.underOneYear.vaults + quarters.at(-5).openSmall + quarters.at(-5).openLarge);
+});
+check("return against the deepest fall, on the series of 59 vaults read on 29 Dec 2026", () => {
+  const results = body("overview.results.json").data.results.data;
+  const risk = riskOf(results);
+  // Worked out apart from the recorded series.
+  assert.deepEqual([results.rows.length, risk.rows.length, risk.noReturn, risk.noFall], [59, 55, 4, 0]);
+  assert.deepEqual([risk.paid, risk.hard, risk.hardAndUp], [18, 15, 4]);
+  assert.equal(risk.medianFall.toFixed(3), "-0.087");
+  // Three returns past 40 %, one fall past 60 %, of three vaults in all.
+  assert.deepEqual([risk.returnReach, risk.fallReach, risk.outside], [0.4, 0.6, 3]);
+  // A reading kept before the falls were written has none: nothing is drawn, no fall is taken for zero.
+  assert.equal(riskOf(body("overview.ok.json").data.results.data), null);
+});
+check("net flow against the return: the four sides, and the axis holds every flow", () => {
+  const sides = (file) => {
+    const f = flowOf(body(file).data.results.data);
+    return [f.all, f.gainedIn, f.gainedOut, f.lostIn, f.lostOut, f.moved, f.withResult];
+  };
+  assert.deepEqual(sides("overview.results.json"), [59, 14, 16, 5, 14, 49, 28]);
+  // 21 Dec, the 58 vaults read that day.
+  const [all, , , lostIn] = sides("overview.ok.json");
+  assert.deepEqual([all, lostIn], [58, 10]);
+  const { rows } = body("overview.results.json").data.results.data;
+  const axis = flowAxis(rows);
+  assert.ok(rows.every((row) => row.netFlowUsd > axis.from && row.netFlowUsd < axis.to));
+  assert.deepEqual(axis.ticks.map(axis.format), ["-$1M", "-$100K", "-$10K", "$0", "$10K", "$100K", "$1M"]);
 });
 check("shares: nothing and the whole say so, a search text that starts like an address is one", () => {
   assert.equal(shareText(1), "100%");

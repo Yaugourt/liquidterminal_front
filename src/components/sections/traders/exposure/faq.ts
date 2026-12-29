@@ -11,6 +11,10 @@ export const EXPOSURE_FAQ: readonly FaqEntry[] = [
     a: "The entry price Hyperliquid keeps for each open position with the mark price of the same reading, on the side of the position. Adding to a position moves its entry. Leverage, funding and what was already closed are not in it: a wallet can be in profit here and have lost over the week.",
   },
   {
+    q: "Is \"paid or paying to hold\" the funding they paid?",
+    a: "No. It is what the open positions would pay or receive in one hour if the current rate held: the value of each position times the hourly rate of its market. Longs pay shorts when the rate is above 0, and the other way round. The rate changes every hour and positions close, so it says nothing of what was paid before or will be paid later.",
+  },
+  {
     q: "Which markets are counted?",
     a: "Native perpetual markets only. The account state Hyperliquid gives carries no HIP-3 market, so no figure here includes one.",
   },

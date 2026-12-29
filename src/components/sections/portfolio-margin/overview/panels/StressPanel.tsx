@@ -8,7 +8,7 @@ import { formatCount, formatUsdAxis, formatUsdExact, truncateAddress } from "@/l
 import type { PmOverview, PmStress } from "@/services/portfolio-margin";
 import { useIsPhone } from "../../../perpetuals/shared/checkup/PhoneFold";
 import { useBlockPanel } from "../../../perpetuals/shared/useBlockPanel";
-import { fallText, pastAt, pctText, usdText } from "../model";
+import { fallText, largestStep, pastAt, pastCountText, pastNear, pastText, pctText, stepText, usdText } from "../model";
 import type { PmRead } from "../read";
 import { StepCurve } from "./StepCurve";
 
@@ -30,21 +30,21 @@ export function StressPanel({ read }: { read: PmRead }) {
   const phone = useIsPhone();
   const state = useBlockPanel(read, pick, { expected: EXPECTED, isEmpty });
   const d = read.data?.stress.data ?? null;
-  const at20 = d ? pastAt(d, 0.2) : null;
+  const heads = d ? HEAD_FALLS.filter((fall) => fall <= d.maxFall).map((fall) => ({ fall, past: pastNear(d, fall) })) : [];
+  const step = d ? largestStep(d) : null;
 
   return (
     <Panel
       id="pm-stress"
       title={d ? `If ${d.token} falls` : "If HYPE falls"}
       suffix="debt past its liquidation line, estimate"
-      capture={{ filename: "portfolio-margin-hype-fall", claim: d && at20 ? `Estimate: if ${d.token} lost 20%, ${usdText(at20.usd)} of the ${usdText(d.debtUsd)} of debt found would pass its liquidation line.` : undefined }}
+      capture={{ filename: "portfolio-margin-hype-fall", claim: d ? `Estimate: if ${d.token} lost 20%, ${pastText(pastNear(d, 0.2))} of the ${usdText(d.debtUsd)} of debt found would pass its liquidation line.` : undefined }}
       figures={
         d && (
           <Figures>
-            {HEAD_FALLS.filter((fall) => fall <= d.maxFall).map((fall) => {
-              const past = pastAt(d, fall);
-              return <Figure key={fall} label={`${d.token} ${fallText(fall)}`} value={usdText(past.usd)} sub={accountsText(past.accounts)} />;
-            })}
+            {heads.map(({ fall, past }) => (
+              <Figure key={fall} label={`${d.token} ${fallText(fall)}`} value={pastText(past)} sub={past.exact ? accountsText(past.high.accounts) : `${pastCountText(past)} accounts`} />
+            ))}
           </Figures>
         )
       }
@@ -54,6 +54,8 @@ export function StressPanel({ read }: { read: PmRead }) {
             items={[
               { label: `Debt of the accounts whose margin ratio goes above ${d.line}`, tone: "hip3" },
               { label: `${accountsText(d.borrowers)} with ${usdText(d.debtUsd)} of debt${d.coverage === null ? "" : `, ${pctText(d.coverage)} of all that is borrowed`}` },
+              ...(step ? [{ label: `Largest step: one account, ${stepText(step)}` }] : []),
+              ...(heads.some(({ past }) => !past.exact) ? [{ label: "A range: a large account crosses within 2 points of that fall" }] : []),
               { label: `Only the ${d.token} price moves: other prices, positions and margins stay as read` },
               { label: "Not counted: HIP-3 positions and idle balances" },
             ]}

@@ -131,6 +131,38 @@ export function pastAt(stress: PmStress, fall: number): { usd: number; accounts:
   return { usd: past.reduce((total, entry) => total + entry.debtUsd, 0), accounts: past.length, last: past.length > 0 ? past[past.length - 1] : null };
 }
 
+/** One account with this share of the debt found, or more, is a large step: it moves the total by itself. */
+const LARGE_STEP = 0.05;
+/** The estimate does not say on which side of a round fall an account stands when its step is this close. */
+const NEAR_STEP = 0.02;
+
+export interface PastRange {
+  low: ReturnType<typeof pastAt>;
+  high: ReturnType<typeof pastAt>;
+  /** False when a large step lies within `NEAR_STEP`: the page then writes both ends, never one figure. */
+  exact: boolean;
+}
+
+/** The debt past its line at a round fall, with the two ends when one large account crosses close to it. No fall is always exact: it is the reading. */
+export function pastNear(stress: PmStress, fall: number): PastRange {
+  const large = stress.crossings.some((entry) => entry.debtUsd >= stress.debtUsd * LARGE_STEP && entry.fall > fall - NEAR_STEP + 1e-9 && entry.fall <= fall + NEAR_STEP + 1e-9);
+  if (fall === 0 || !large) return { low: pastAt(stress, fall), high: pastAt(stress, fall), exact: true };
+  return { low: pastAt(stress, Math.max(0, fall - NEAR_STEP)), high: pastAt(stress, Math.min(stress.maxFall, fall + NEAR_STEP)), exact: false };
+}
+
+/** `$50.2M`, or `$7.8M to $49.2M` next to a large step. */
+export const pastText = ({ low, high, exact }: PastRange) => (exact ? usdText(high.usd) : `${usdText(low.usd)} to ${usdText(high.usd)}`);
+export const pastCountText = ({ low, high, exact }: PastRange) => (exact ? formatCount(high.accounts) : `${formatCount(low.accounts)} to ${formatCount(high.accounts)}`);
+
+/** The account that moves the total most, `null` when none holds a large share of the debt found. */
+export function largestStep(stress: PmStress): PmStress["crossings"][number] | null {
+  const [first] = [...stress.crossings].sort((a, b) => b.debtUsd - a.debtUsd);
+  return first && first.debtUsd >= stress.debtUsd * LARGE_STEP ? first : null;
+}
+
+/** A step in words, to the whole percent: the estimate says no more. */
+export const stepText = (step: PmStress["crossings"][number]) => `${usdText(step.debtUsd)} at about ${fallText(Math.round(step.fall * 100) / 100)}`;
+
 /** A fall as the page writes it: `-20%`, `-18.4%`; `0%` when the price has not moved. */
 export const fallText = (fall: number) => (fall === 0 ? "0%" : `-${(fall * 100).toFixed(1).replace(".0", "")}%`);
 

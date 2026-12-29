@@ -10,7 +10,7 @@ import { NoData } from "../../../perpetuals/shared/checkup/NoData";
 import { useIsPhone } from "../../../perpetuals/shared/checkup/PhoneFold";
 import { createSourceList, readNote, ReportFigure, ReportTable } from "../../../perpetuals/shared/report-parts";
 import { BlockLine } from "../../../hip3/shared/BlockLine";
-import { debtRoom, fallText, nearLimit, oldestReadAt, pastAt, pctText, ratioText, REASON, reservesByRole, usdText } from "../model";
+import { debtRoom, fallText, nearLimit, oldestReadAt, pastCountText, pastNear, pastText, pctText, ratioText, REASON, reservesByRole, stepText, usdText } from "../model";
 
 const lentOnly = (row: PmReserveRow, value: number | null) => (row.role === "collateral" ? <NoData reason={REASON.collateralNotBorrowed} /> : value === null ? <NoData reason={REASON.noPrice} /> : pctText(value));
 
@@ -30,19 +30,16 @@ const accountColumns = (rows: readonly PmAccountRow[], reserves: readonly PmRese
   ...(rows.some((row) => row.marginRatio !== null) ? [{ id: "ratio", header: "Margin ratio", width: "96px", numeric: true, cell: (row: PmAccountRow) => (row.marginRatio === null ? <NoData reason={REASON.ratioNotRead} /> : ratioText(row.marginRatio)) }] : []),
 ];
 
-const stressTitle = (stress: PmStress) => {
-  const past = pastAt(stress, 0.2);
-  return `If ${stress.token} lost 20%, ${usdText(past.usd)} of the debt found would pass its liquidation line`;
-};
+const stressTitle = (stress: PmStress) => `If ${stress.token} lost 20%, ${pastText(pastNear(stress, 0.2))} of the debt found would pass its liquidation line`;
 
 /** The falls the table of the estimate gives, from the price of the read to the deepest one followed. */
 const REPORT_FALLS = [0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.4, 0.5];
 
 const stressColumns = (stress: PmStress): DataTableColumn<number>[] => [
   { id: "fall", header: `Fall of ${stress.token}`, width: "minmax(0,1fr)", cell: (fall) => <span className="mono">{fallText(fall)}</span> },
-  { id: "debt", header: "Debt past", width: "80px", numeric: true, cell: (fall) => usdText(pastAt(stress, fall).usd) },
+  { id: "debt", header: "Debt past", width: "132px", numeric: true, cell: (fall) => pastText(pastNear(stress, fall)) },
   { id: "price", header: `${stress.token} at`, width: "72px", numeric: true, cell: (fall) => formatUsdExact(stress.oraclePx * (1 - fall), 2) },
-  { id: "accounts", header: "Accounts", width: "76px", numeric: true, cell: (fall) => formatCount(pastAt(stress, fall).accounts) },
+  { id: "accounts", header: "Accounts", width: "76px", numeric: true, cell: (fall) => pastCountText(pastNear(stress, fall)) },
 ];
 
 /**
@@ -141,14 +138,14 @@ export function PmReport({ data, onRetry }: { data: PmOverview; onRetry: () => v
             title={stressTitle(stress)}
             figure={
               <ReportFigure label="Table 3" caption={`Debt past its liquidation line as ${stress.token} falls, estimate`} note={`An estimate from the readings of sources ${reservesSource} and ${accountsSource}.`}>
-                <ReportTable caption={`Debt past its liquidation line as ${stress.token} falls, estimate`} columns={stressColumns(stress)} rows={REPORT_FALLS.filter((fall) => fall <= stress.maxFall)} rowId={(fall) => String(fall)} />
+                <ReportTable caption={`Debt past its liquidation line as ${stress.token} falls, estimate`} columns={phone ? stressColumns(stress).filter((column) => column.id !== "price") : stressColumns(stress)} rows={REPORT_FALLS.filter((fall) => fall <= stress.maxFall)} rowId={(fall) => String(fall)} />
               </ReportFigure>
             }
           >
             <p>
               {`An account is past its line when its estimated margin ratio goes above ${stress.line}. The estimate covers the ${formatCount(stress.borrowers)} accounts with debt the scan found, ${usdText(stress.debtUsd)}${stress.coverage === null ? "" : `, ${pctText(stress.coverage)} of all that is borrowed`}. Only the ${stress.token} price moves: every other price, position and margin stays as read. HIP-3 positions and idle balances are not counted.`}
             </p>
-            {largest.length > 0 && <p>{`The total rises in steps, one account at a time. The largest ${largest.length === 1 ? "step is" : "steps are"} ${largest.map((entry) => `${usdText(entry.debtUsd)} at ${fallText(entry.fall)}`).join(" and ")}.`}</p>}
+            {largest.length > 0 && <p>{`The total rises in steps, one account at a time. The largest ${largest.length === 1 ? "step is" : "steps are"} ${largest.map(stepText).join(" and ")}. Within 2 points of an account with 5% of this debt or more, the table gives a range: the estimate cannot say on which side of the line that account stands.`}</p>}
           </ReportChapter>
         )}
         <section aria-label="Method" className="mt-10 grid grid-cols-[56px_minmax(0,1fr)] gap-x-10 border-t-2 border-text-primary pt-5 max-[900px]:grid-cols-1">

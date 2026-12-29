@@ -19,7 +19,7 @@ import { useReadState } from "../../perpetuals/shared/read";
 import { ReportWaiting } from "../../perpetuals/shared/report-parts";
 import { useTopOnViewSwitch } from "../../perpetuals/shared/useTopOnViewSwitch";
 import { PM_FAQ } from "./faq";
-import { oldestReadAt, pastAt, pctText, reservesByRole, usdText } from "./model";
+import { oldestReadAt, pastNear, pastText, pctText, reservesByRole, usdText } from "./model";
 import { AccountsPanel } from "./panels/AccountsPanel";
 import { GlancePanel } from "./panels/GlancePanel";
 import { AmountsPanel, RatesPanel, SupplyAndPricePanel } from "./panels/HistoryPanels";
@@ -44,7 +44,7 @@ function summaries(data: PmOverview | null) {
     rates: first ? `${first.name} rates and utilization, every 4h` : "Rates and utilization, every 4h",
     amounts: "Supplied and borrowed against the caps",
     supplyPrice: "In units, on the days its price fell",
-    stress: stress ? `${stress.token} -20%: ${usdText(pastAt(stress, 0.2).usd)} of debt past its line, estimate` : "Debt past its liquidation line, estimate",
+    stress: stress ? `${stress.token} -20%: ${pastText(pastNear(stress, 0.2))}, estimate` : "Debt past its liquidation line, estimate",
     accounts: stats ? `${formatCount(stats.withDebt)} borrowers found, ${usdText(stats.debtUsd)} of debt` : "The accounts found",
   };
 }

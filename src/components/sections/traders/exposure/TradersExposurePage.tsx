@@ -19,13 +19,14 @@ import { useMinWidth } from "../../perpetuals/shared/useMinWidth";
 import { useTopOnViewSwitch } from "../../perpetuals/shared/useTopOnViewSwitch";
 import { countText, pctText, stampText, usdText } from "../shared/labels";
 import { EXPOSURE_FAQ } from "./faq";
-import { bookResult, NATIVE_NOTE, TOP_TRADERS_NOTE } from "./model";
+import { bookResult, hourText, NATIVE_NOTE, TOP_TRADERS_NOTE } from "./model";
 import { DistancePanel } from "./panels/DistancePanel";
 import { EntriesPanel } from "./panels/EntriesPanel";
 import { ExposureGlancePanel } from "./panels/ExposureGlancePanel";
 import { ExposureLiquidatedPanel } from "./panels/ExposureLiquidatedPanel";
 import { ExposureMarketsPanel } from "./panels/ExposureMarketsPanel";
 import { ExposurePositionsPanel } from "./panels/ExposurePositionsPanel";
+import { FundingPanel } from "./panels/FundingPanel";
 import { LeveragePanel } from "./panels/LeveragePanel";
 import { ExposureReport } from "./report/ExposureReport";
 
@@ -40,10 +41,12 @@ function summaries(data: TradersExposure | null) {
   const dist = data?.distance.data ?? null;
   const positions = data?.positions.data ?? null;
   const markets = data?.markets.data ?? null;
+  const funding = data?.funding.data ?? null;
   const liq = data?.liquidated.data ?? null;
   const book = positions ? bookResult(positions.rows) : null;
   return {
     entries: book && book.winningShare !== null ? `${pctText(book.winningShare)} of the value in profit` : "The price move since each entry",
+    funding: funding ? `${hourText(funding.net, true)} an hour at the current rate` : "At the current funding rate",
     leverage: lev?.median != null ? `Median ${lev.median}x by position` : "Five buckets, cross and isolated",
     distance: dist ? `${countText(dist.counted)} positions within 100% of the mark` : "Up to 100% of the mark",
     positions: positions ? `${countText(positions.rows.length)} positions, ${countText(positions.wallets.length)} wallets` : "Every open position, largest first",
@@ -64,7 +67,7 @@ function ExposureBody() {
   const hook = useTradersExposure();
   const read = useReadState(hook);
   const data = read.data;
-  const to = data ? readTo([data.glance, data.leverage, data.distance, data.positions, data.markets, data.liquidated]) : null;
+  const to = data ? readTo([data.glance, data.leverage, data.distance, data.positions, data.markets, data.funding, data.liquidated]) : null;
   const summary = summaries(data);
 
   useReportReadTime(to);
@@ -80,11 +83,12 @@ function ExposureBody() {
     leverage: node("The leverage", data?.leverage, <LeveragePanel read={read} />),
     distance: node("The distances to liquidation", data?.distance, <DistancePanel read={read} />),
     entries: <EntriesPanel read={read} />,
+    funding: node("The funding", data?.funding, <FundingPanel read={read} />),
     positions: node("The open positions", data?.positions, <ExposurePositionsPanel read={read} />),
     markets: node("The markets", data?.markets, <ExposureMarketsPanel read={read} />),
     liquidated: node("The liquidated wallets", data?.liquidated, <ExposureLiquidatedPanel read={read} />),
   };
-  const lines = { leverage: isLine(data?.leverage), distance: isLine(data?.distance), entries: false, positions: isLine(data?.positions), markets: isLine(data?.markets), liquidated: isLine(data?.liquidated) };
+  const lines = { leverage: isLine(data?.leverage), distance: isLine(data?.distance), entries: false, funding: isLine(data?.funding), positions: isLine(data?.positions), markets: isLine(data?.markets), liquidated: isLine(data?.liquidated) };
   // Drawn from the positions and the markets: without one of them their own line says it, the drawing adds nothing.
   const entries = !lines.positions && !lines.markets;
   const folded = (key: keyof typeof lines, title: string) =>
@@ -129,6 +133,7 @@ function ExposureBody() {
               {phone ? (
                 <>
                   {entries && folded("entries", "In profit since entry")}
+                  {folded("funding", "Paid or paying to hold")}
                   {folded("leverage", "Leverage and margin")}
                   {folded("distance", "Distance to liquidation")}
                   {folded("positions", "Open positions")}
@@ -138,6 +143,7 @@ function ExposureBody() {
               ) : (
                 <>
                   {entries && single("entries")}
+                  {single("funding")}
                   {pair(["leverage", "distance"])}
                   {single("positions")}
                   {single("markets")}

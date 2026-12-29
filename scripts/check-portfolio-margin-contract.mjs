@@ -44,7 +44,7 @@ const dir = path.resolve("src/services/portfolio-margin");
 const types = await import(pathToFileURL(path.join(dir, "types.ts")).href);
 const { parsePmOverview, parsePmAccountsPage, parsePmHistory, CONTRACT_MISMATCH } = await import(pathToFileURL(path.join(dir, "parse.ts")).href);
 
-const { fallDays, pastAt } = await import(pathToFileURL(path.resolve("src/components/sections/portfolio-margin/overview/model.ts")).href);
+const { fallDays, largestStep, pastAt, pastCountText, pastNear, pastText, stepText } = await import(pathToFileURL(path.resolve("src/components/sections/portfolio-margin/overview/model.ts")).href);
 
 const fixtureDir = path.resolve("scripts/fixtures/portfolio-margin");
 const recording = (name) => JSON.parse(readFileSync(path.join(fixtureDir, `${name}.json`), "utf8"));
@@ -193,6 +193,11 @@ check("normal: the estimate of a fall covers the borrowers of the page, each at 
   // Worked out apart, from the recorded accounts and the documentation's formula.
   assert.deepEqual([accounts, (usd / 1e6).toFixed(1)], [7, "33.8"]);
   assert.equal(pastAt(d, 0).usd, 0);
+  // Two accounts of $21.4M and $15.4M cross at -18.2% and -20.1%: -20% is a range, the other round falls are figures.
+  assert.deepEqual([0, 0.1, 0.2, 0.3, 0.5].map((fall) => pastText(pastNear(d, fall))), ["$0", "$0", "$7.77M to $49.2M", "$50.2M", "$63.4M"]);
+  assert.equal(pastCountText(pastNear(d, 0.2)), "5 to 8");
+  assert.equal(stepText(largestStep(d)), "$21.4M at about -18%");
+  assert.equal(largestStep({ ...d, crossings: d.crossings.filter((c) => c.debtUsd < 5e6) }), null);
 });
 check("history-hype: the days the price fell 5% or more, and what the supply did, counted day by day another way", () => {
   const points = answer("history-hype").history.data.points;

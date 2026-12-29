@@ -22,7 +22,9 @@ How to use it: every pull request whose change is visible to a user adds one lin
 - Priority fees: the payers show a longer bar, the first payer gives its share, and the median label no longer sits on the bars.
 - Priority fees at `/priority-fees` (preview): HYPE burned by order priority over 24 hours or 7 days, the burn day by day, the addresses that paid most, the last fills that paid with their rate, the gossip auctions running now and the nodes that won them, with a Report.
 - Portfolio margin: each borrower shows how much of its collateral it has borrowed, with a mark at its limit.
-- Portfolio margin: "If HYPE falls" shows how much of the debt found would pass its liquidation line as the price of HYPE drops, up to 50%. It is an estimate, and the panel says what part of all the debt it covers.
+- Portfolio margin: "If HYPE falls" shows how much of the debt found would pass its liquidation line as the price of HYPE drops, up to 50%. It is an estimate, and the panel says what part of all the debt it covers. Where one large account crosses close to a round fall, it gives a range instead of one figure.
+- Traders Exposure: "Paid or paying to hold" shows, by market, what the open positions of the top traders would pay or receive in funding in one hour at the current rate. It is not the funding they paid.
+- Vaults, Overview: "Which vaults paid for their risk?", one dot per vault read, sets the return of 30 days against the deepest fall on the way.
 - Portfolio margin: "HYPE supplied and its price" shows the HYPE posted as collateral, in units, under its price, with the days the price fell 5% or more shaded.
 - A preview of the rebuilt Portfolio margin page at `/portfolio-margin`: what is borrowed, lent and posted as collateral, every reserve with its caps, rates and utilization over time, and the accounts found with their debt, collateral and hedges. Not in the menu yet.
 - Portfolio margin, Report: the tables fit a phone. The reserve names ran into the next column; a phone now shows fewer columns, a computer shows them all.
@@ -90,7 +92,7 @@ How to use it: every pull request whose change is visible to a user adds one lin
 
 - HYPE Supply: the largest holders show a bar of their balance.
 - HYPE, four pages at `/hype/overview`, `/hype/supply`, `/hype/buybacks` and `/hype/revenue` (still a preview, not linked from the menu; the current HYPE pages do not change): price and supply, the walk from the maximum to the circulating supply, holders, what the Assistance Fund buys per day and per hour, the protocol income by origin with its estimated parts hatched, and the reserve yield with its next expected date, each as a Screen and as a Report. A day that was not read is hatched, never drawn as 0, and old figures say when they were read.
-- Vaults, Overview: "Gains or deposits" shows, for each of the largest vaults, whether its own result or the money of depositors moved it over 30 days.
+- Vaults, Overview: "Do deposits follow results?" sets the net flow of 30 days against the return, one dot per vault read; its second view shows, for each of the ten largest, whether its own result or the money of depositors moved it.
 - Vaults: the depositors show a bar of their value.
 - Vaults, User vaults: "What became of the vaults" shows, for the vaults opened each quarter, how many are closed, open with less than $1K or open with $1K or more.
 - Vaults, four new pages (still a preview, not linked from the menu): Overview at `/vaults/overview`, HLP at `/vaults/hlp`, User vaults at `/vaults/user-vaults` and the page of one vault at `/vaults/vault?address=<address>`. They give value, net flow, gain and return as separate figures with their window, the positions, the depositors listed, the withdrawals, and every open user vault in one table you can search, sort and filter. Each page also reads as a Report. The current vaults pages do not change.

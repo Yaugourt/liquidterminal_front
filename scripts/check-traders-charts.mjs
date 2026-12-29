@@ -1,7 +1,7 @@
 // Checks what the charts of the Traders section compute, on recorded answers (scripts/fixtures/traders and
 // traders-portfolio): the day counts and weekday medians of the Activity, the entries of the Exposure, the split of a
 // result of the Leaderboard. Every expected figure is recomputed here from the raw recording, another way.
-// Run it with `node scripts/check-traders-charts.mjs` (Node 22 strips types).
+// Run it with `node scripts/check-traders-charts.mjs` (the hook below compiles the TypeScript).
 import { register } from "node:module";
 import { pathToFileURL } from "node:url";
 import { readFileSync } from "node:fs";
@@ -17,11 +17,17 @@ register(
   export async function resolve(specifier, context, next) {
     // The portfolio reader imports the browser's HTTP layer: the checks parse recordings and never call it.
     if (specifier === "@/services/explorer/address/api") return { url: "data:text/javascript,export const fetchPortfolio = () => { throw new Error('no network'); };", shortCircuit: true };
-    // The price text of the exposure model reads a browser store; nothing checked here writes a price.
-    if (specifier === "@/lib/formatters/numberFormatting") return { url: "data:text/javascript,export const formatMarketPrice = String;", shortCircuit: true };
     const base = specifier.startsWith("@/") ? ${JSON.stringify(root)} + specifier.slice(2) : specifier.startsWith(".") && context.parentURL?.startsWith("file:") ? new URL(specifier, context.parentURL).href : null;
     if (base) for (const ext of [".ts", ".tsx", "/index.ts"]) if (existsSync(fileURLToPath(base + ext))) return next(base + ext, context);
     return next(specifier, context);
+  }
+  // Compiled rather than stripped: some shared formatters import types without the \`type\` word.
+  import { readFileSync } from "node:fs";
+  import ts from ${JSON.stringify(import.meta.resolve("typescript"))};
+  export async function load(url, context, next) {
+    if (!url.endsWith(".ts")) return next(url, context);
+    const { outputText } = ts.transpileModule(readFileSync(fileURLToPath(url), "utf8"), { fileName: fileURLToPath(url), compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } });
+    return { format: "module", source: outputText, shortCircuit: true };
   }`)
 );
 const load = (file) => import(pathToFileURL(path.resolve(file)).href);
@@ -62,6 +68,20 @@ for (const lane of lanes) {
   assert.ok(Math.abs(lane.average - lane.pnl / entered) < 0.002, `${lane.coin} ${lane.side}: ${lane.average} ${lane.pnl / entered}`);
 }
 assert.equal(exposure.entryMove({ ...rows[0], entryPx: null }), null);
+// The funding of the hour: each position's value times the rate of its market, the longs paying when the rate is above 0.
+const funding = book.funding.data;
+const rate = new Map(funding.rows.map((r) => [r.coin, r.rate]));
+const hour = rows.map((r) => (r.side === "long" ? -1 : 1) * r.value * rate.get(r.coin));
+assert.ok(Math.abs(hour.reduce((s, usd) => s + usd, 0) - funding.net) < 1e-6);
+assert.ok(Math.abs(hour.reduce((s, usd) => s + Math.max(0, usd), 0) - funding.received) < 1e-6);
+const lines = exposure.fundingLines(funding);
+assert.equal(lines.length, 11);
+for (const key of ["received", "paid", "net"]) assert.ok(Math.abs(lines.reduce((s, line) => s + line[key], 0) - funding[key]) < 1e-6, key);
+assert.equal(lines.reduce((s, line) => s + line.markets, 0), funding.rows.length);
+assert.deepEqual([exposure.hourText(funding.received), exposure.hourText(-funding.paid), exposure.hourText(funding.net, true)], ["$2.09K", "$1.58K", "+$509"]);
+assert.deepEqual([exposure.hourText(0, true), exposure.hourText(-0.4, true), exposure.hourText(999.4), exposure.hourText(-0.004)], ["$0", "-$0.40", "$999", "<$0.01"]);
+assert.deepEqual([exposure.fundingLines(funding, 9).length, exposure.fundingLines(funding, 9).at(-1).markets], [10, funding.rows.length - 9]);
+console.log(`ok   funding of the hour: ${funding.rows.length} markets, ${lines.length} lines`);
 console.log(`ok   exposure: ${lanes.length} lanes, scale ${exposure.entryReach(lanes)}, ${result.winning} of ${result.read} in profit`);
 
 for (const [address, answer] of Object.entries(json("traders-portfolio/top5.json").answers)) {

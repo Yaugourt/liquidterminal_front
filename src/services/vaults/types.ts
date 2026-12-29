@@ -226,12 +226,22 @@ const largestSchema = z.object({
 export type LargestVaults = z.infer<typeof largestSchema>;
 export type LargestVault = LargestVaults["rows"][number];
 
+/** The 30 days of every vault read, largest first. `deepestFall`: from an earlier high of the compounded return, 0 to -1; a lower bound. */
+const resultsSchema = z.object({
+  set: readSetSchema,
+  hoursBetweenPoints: nullableNumber,
+  rows: z.array(z.object({ address, name: text, valueUsd: num, gainUsd: num, return: nullableNumber, returnReason: nullableText, deepestFall: nullableNumber, netFlowUsd: num })),
+});
+export type VaultResults = z.infer<typeof resultsSchema>;
+export type VaultResult = VaultResults["rows"][number];
+
 export const VAULTS_OVERVIEW_BLOCKS = {
   glance: vaultsBlock(overviewGlanceSchema),
   hlp: vaultsBlock(valueHistorySchema),
   sizes: vaultsBlock(sizesSchema),
   flows: vaultsBlock(flowsSchema),
   gains: vaultsBlock(gainsSchema),
+  results: vaultsBlock(resultsSchema),
   largest: vaultsBlock(largestSchema),
 };
 
