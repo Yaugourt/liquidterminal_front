@@ -12,5 +12,6 @@ export const OVERVIEW_FAQ: readonly FaqEntry[] = [
   ACTIVE_FAQ,
   THIRD_FAQ,
   GROUP_FAQ,
+  { q: "Why does the concentration by day differ from the one above?", a: "The concentration of today is taken over the active stake. Day by day, the page takes the stake of every registered validator, active or not, because the days from before Liquid Terminal kept the register come without their status. The validators are grouped by the name they have today." },
   { q: "Who are the 100 addresses?", a: "The addresses that were the 100 largest stakers on the day the page names, each read again since. An address that became large after that day is not among them. The queue of withdrawals is also given over every address." },
 ];

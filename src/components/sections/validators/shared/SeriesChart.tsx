@@ -22,6 +22,12 @@ interface SeriesChartProps {
   height?: number;
   /** A slot to mark with its value (the peak). */
   mark?: { index: number; text: string };
+  /** A line whose scale starts at zero, in place of one fitted to the values. */
+  zero?: boolean;
+  /** Writes the marks of the scale, when they are not amounts. */
+  axisText?: (value: number) => string;
+  /** A slot no reading was ever due in (a past read one day in seven): the line goes over it, it is not a gap. */
+  between?: (index: number) => boolean;
 }
 
 /**
@@ -29,7 +35,7 @@ interface SeriesChartProps {
  * right. Local to the section: the kit's `DayBars` writes no scale of its own beside 900 days and its `LineChart` does not
  * hatch a gap. Each slot is drawn at every width: nothing is averaged by week on a phone. The arrow keys move the cursor.
  */
-export function SeriesChart({ from, step, values, kind, label, tip, ink = "white", height = 260, mark }: SeriesChartProps) {
+export function SeriesChart({ from, step, values, kind, label, tip, ink = "white", height = 260, mark, zero = false, axisText, between }: SeriesChartProps) {
   const [ref, width] = useMeasuredWidth<HTMLDivElement>();
   const [anchor, setAnchor] = useState<(TipAnchor & { index: number }) | null>(null);
   const hatch = `gap${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
@@ -41,10 +47,10 @@ export function SeriesChart({ from, step, values, kind, label, tip, ink = "white
   if (read.length === 0) [low, high] = [0, 1];
   if (high === low) high = low + (Math.abs(low) * 0.01 || 1);
   const pad = kind === "bars" ? 0 : (high - low) * 0.06;
-  low = kind === "bars" ? 0 : Math.max(0, low - pad);
+  low = kind === "bars" || zero ? 0 : Math.max(0, low - pad);
   high += pad;
   const ticks = valueTicks(low, high);
-  const axis = amountAxis(ticks);
+  const axis = axisText ?? amountAxis(ticks);
   const gutter = Math.max(44, ...ticks.map((tick) => axis(tick).length * 7.4 + 10));
   const right = Math.max(0, width - gutter);
   const base = height - FOOT;
@@ -56,13 +62,18 @@ export function SeriesChart({ from, step, values, kind, label, tip, ink = "white
   // The line breaks at a gap; a reading alone between two gaps is a dot.
   const runs: number[][] = [];
   const gaps: { start: number; size: number }[] = [];
+  let open = false;
   values.forEach((value, index) => {
-    const list = value === null ? null : runs;
-    if (list) {
-      if (index > 0 && values[index - 1] !== null) runs[runs.length - 1].push(index);
+    if (value !== null) {
+      if (open) runs[runs.length - 1].push(index);
       else runs.push([index]);
-    } else if (index > 0 && values[index - 1] === null) gaps[gaps.length - 1].size++;
-    else gaps.push({ start: index, size: 1 });
+      open = true;
+    } else if (!between?.(index)) {
+      open = false;
+      const last = gaps[gaps.length - 1];
+      if (last && last.start + last.size === index) last.size++;
+      else gaps.push({ start: index, size: 1 });
+    }
   });
 
   const point = (index: number, rect: DOMRect, clientY?: number) => setAnchor({ key: String(index), index, x: rect.left + x(index), y: clientY === undefined ? rect.top + top : Math.max(rect.top + 4, clientY - 20) });

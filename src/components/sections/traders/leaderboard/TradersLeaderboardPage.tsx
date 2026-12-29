@@ -10,6 +10,7 @@ import { ReportOnly, ScreenOnly, ViewModeProvider } from "@/components/socle/Vie
 import type { ViewMode } from "@/components/socle/view-mode";
 import { HL_SECTIONS, rebuiltGroup } from "@/lib/sidebar-config";
 import { useTradersLeaderboard, type Block, type LeaderboardQuery } from "@/services/traders";
+import { useTradersWinRate } from "@/services/traders/win-rate";
 import { BlockLine } from "../../hip3/shared/BlockLine";
 import { PhoneFold, useIsPhone } from "../../perpetuals/shared/checkup/PhoneFold";
 import { WhenVisible } from "../../perpetuals/shared/checkup/WhenVisible";
@@ -24,6 +25,7 @@ import { LeaderboardPanel } from "./panels/LeaderboardPanel";
 import { RankingGlancePanel } from "./panels/RankingGlancePanel";
 import { ResultOriginPanel } from "./panels/ResultOriginPanel";
 import { StayingPanel } from "./panels/StayingPanel";
+import { WinRatePanel } from "./panels/WinRatePanel";
 import { LeaderboardReport } from "./report/LeaderboardReport";
 
 const TRADERS = HL_SECTIONS.find((section) => section.id === "traders");
@@ -45,6 +47,7 @@ function LeaderboardBody() {
   const effective = phone && query.limit === STEP_SCREEN ? { ...query, limit: STEP_PHONE } : query;
   const hook = useTradersLeaderboard(effective);
   const read = useReadState(hook);
+  const winRate = useReadState(useTradersWinRate());
   const data = read.data;
   const to = data ? readTo([data.glance, data.table, data.staying]) : null;
   const onQuery = useCallback((change: Partial<LeaderboardQuery>) => setQuery((current) => nextQuery(current, change, step)), [step]);
@@ -58,6 +61,7 @@ function LeaderboardBody() {
   const failed = data === null && read.hasError && !read.isLoading;
   const node = (name: string, block: Block<unknown> | undefined, panel: ReactNode) => (isLine(block) ? <BlockLine name={name} block={block} onRetry={retry} /> : <PanelRow>{panel}</PanelRow>);
   const staying = data?.staying.data ?? null;
+  const often = winRate.data?.block.data?.often ?? null;
   const ranked = data?.table.data?.rows ?? [];
   const origin = <ResultOriginPanel accounts={ranked} source={effective.source} window={effective.window} phone={phone} />;
   const weekMonth = staying?.pairs.find((pair) => pair.a === "week" && pair.b === "month") ?? null;
@@ -92,6 +96,15 @@ function LeaderboardBody() {
               ) : (
                 node("Staying at the top", data?.staying, <StayingPanel read={read} />)
               )}
+              {phone ? (
+                <PhoneFold title="Winning often against earning" summary={often && often.traders > 0 ? `${often.gained} of the ${often.traders} that win most of their trades earned` : "Win rate against result, 24 hours"}>
+                  <WinRatePanel read={winRate} phone />
+                </PhoneFold>
+              ) : (
+                <PanelRow>
+                  <WinRatePanel read={winRate} phone={false} />
+                </PanelRow>
+              )}
             </>
           )}
           {to && <p className="px-1 text-[12px] leading-4 text-text-secondary">{`Data read up to ${stampText(to)}. Each panel gives its own read time.`}</p>}
@@ -99,7 +112,7 @@ function LeaderboardBody() {
         </PanelStack>
       </ScreenOnly>
       <ReportOnly>
-        <PanelStack>{data && to ? <LeaderboardReport data={data} readAt={to} /> : <ReportWaiting failed={read.hasError && !read.isLoading} onRetry={retry} loadingText="Reading the ranking" />}</PanelStack>
+        <PanelStack>{data && to ? <LeaderboardReport data={data} winRate={winRate.data?.block ?? null} readAt={to} /> : <ReportWaiting failed={read.hasError && !read.isLoading} onRetry={retry} loadingText="Reading the ranking" />}</PanelStack>
       </ReportOnly>
     </>
   );
