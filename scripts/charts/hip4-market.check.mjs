@@ -1,0 +1,45 @@
+// The chart of one market's page (contracts per trade by hour), worked out again from the recorded hourly trades.
+import assert from "node:assert/strict";
+import { answer, load } from "./load.mjs";
+
+const { MIN_TRADED_HOURS, sizeFacts, sizeHours } = await load("src/components/sections/hip4/market/charts-model.ts");
+
+const HOUR = 3_600_000;
+for (const name of ["normal", "relay", "awaiting"]) {
+  const block = answer(`hip4/market-candles-${name}.json`).candles;
+  const rows = block.data.rows;
+  const to = Math.floor(block.readAt / HOUR) * HOUR;
+  const from = rows[0].t;
+  const hours = sizeHours(rows, from, to);
+  assert.equal(hours.length, (to - from) / HOUR + 1, `${name} one slot an hour`);
+  // Each traded row lands on its own slot with v / n; every other slot is a gap, not a 0.
+  const traded = rows.filter((row) => row.n > 0 && row.t <= to);
+  assert.equal(hours.filter((hour) => hour.value !== null).length, traded.length);
+  for (const row of traded) assert.equal(hours[(row.t - from) / HOUR].value, row.v / row.n);
+  const facts = sizeFacts(hours);
+  let contracts = 0;
+  let trades = 0;
+  for (const row of traded) [contracts, trades] = [contracts + row.v, trades + row.n];
+  assert.equal(facts.contracts, contracts);
+  assert.equal(facts.trades, trades);
+  assert.equal(facts.overall, contracts / trades);
+  assert.equal(facts.largest.value, [...traded].map((row) => row.v / row.n).sort((a, b) => b - a)[0]);
+  assert.equal(facts.traded, traded.length);
+}
+
+// The awaiting recording holds two hours with a trade: under the floor, so nothing is drawn.
+const awaiting = answer("hip4/market-candles-awaiting.json").candles.data.rows;
+assert.ok(awaiting.filter((row) => row.n > 0).length < MIN_TRADED_HOURS);
+
+// An hour left out by the source, a flat hour with no trade, one traded hour, and no hour at all.
+const rows = [
+  { t: 0, v: 9, n: 3 },
+  { t: 2 * HOUR, v: 0, n: 0 },
+];
+assert.deepEqual(
+  sizeHours(rows, 0, 2 * HOUR).map((hour) => hour.value),
+  [3, null, null]
+);
+assert.deepEqual(sizeFacts(sizeHours(rows, 0, 2 * HOUR)), { traded: 1, contracts: 9, trades: 3, overall: 3, largest: { t: 0, contracts: 9, trades: 3, value: 3 } });
+assert.deepEqual(sizeFacts(sizeHours([], 0, HOUR)), { traded: 0, contracts: 0, trades: 0, overall: null, largest: null });
+assert.deepEqual(sizeHours(rows, HOUR, 0), []);
