@@ -24,9 +24,12 @@ import { BlockLine } from "../shared/BlockLine";
 import { buildPalette } from "../shared/palette";
 import { pctText } from "../shared/labels";
 import { HIP3_DEXS_FAQ } from "./faq";
+import { gapLanes, marketsAdded, volumeLanes } from "./charts-model";
 import { activeDexes, colourOrder, deployerRows, stakeFigures, statusByDex } from "./model";
 import { AddressesPanel } from "./panels/AddressesPanel";
 import { GrowthPanel } from "./panels/GrowthPanel";
+import { GapByDexPanel, VolumeByMarketPanel } from "./panels/LiveMarketsPanels";
+import { MarketsAddedPanel } from "./panels/MarketsAddedPanel";
 import { RegistryPanel } from "./panels/RegistryPanel";
 import { RibbonPanel } from "./panels/RibbonPanel";
 import { StakePanel } from "./panels/StakePanel";
@@ -65,6 +68,8 @@ function summaries(data: Hip3Dexs | null) {
  * the Report, so switching view never reads again. A block the back could not read is one line, not an empty box, and
  * the row it was in gives its width to its neighbour. On a phone the registry ribbon comes first and every other panel
  * is folded. The turnover chart is the one panel with its own read (`/hip3/history`, once, when its place nears the screen).
+ * The charts of every live market and of the markets added by month come from two blocks an older back does not send:
+ * they are then left out.
  */
 function Hip3DexsBody() {
   useTopOnViewSwitch();
@@ -123,6 +128,27 @@ function Hip3DexsBody() {
       </PhoneFold>
     );
   const turnoverNode = <TurnoverPanel order={order} />;
+
+  // The blocks an older back does not send: nothing is drawn, not even a line. A block it could not read is one line.
+  const live = data?.liveMarkets;
+  const liveLine = lineOf(live);
+  const gap = live?.data ? gapLanes(live.data.dexes) : null;
+  const volume = live?.data ? volumeLanes(live.data.dexes) : null;
+  const liveRows = liveLine
+    ? [{ key: "live-line", kind: "chart" as const, node: <BlockLine name="The live markets" block={live} onRetry={retry} /> }]
+    : [
+        ...(gap ? [{ key: "gap-by-dex", kind: "chart" as const, node: folded("Oracle gap by DEX", `${formatCount(gap.above)} above, ${formatCount(gap.below)} below the oracle`, <GapByDexPanel read={read} />, false) }] : []),
+        ...(volume ? [{ key: "volume-by-market", kind: "chart" as const, node: folded("Volume by market", `${formatCount(volume.drawn)} live markets, log scale`, <VolumeByMarketPanel read={read} />, false) }] : []),
+      ];
+  const months = data?.registrationsByMonth;
+  const monthsLine = lineOf(months);
+  const added = months?.data ? marketsAdded(months.data, order, months.readAt) : null;
+  const addedRows = monthsLine
+    ? [{ panels: [{ key: "added", kind: "chart" as const, size: "wide" as const, node: <BlockLine name="The markets added by month" block={months} onRetry={retry} /> }] }]
+    : added
+      ? [{ panels: [{ key: "added", kind: "chart" as const, size: "wide" as const, node: folded("Markets added", `${formatCount(added.total)} registered, by month`, <MarketsAddedPanel read={read} order={order} palette={palette} />, false) }] }]
+      : [];
+
   const growthRow = { key: "growth", kind: "table" as const, node: folded("Growth mode", summary?.growth ?? "Growth mode and fee scale", growthNode, growthLine) };
   const stakeRow = { key: "stake", kind: "table" as const, size: "medium" as const, node: folded("Stake by deployer", summary?.stake ?? "Stake by deployer", stakeNode, stakeLine) };
   const rows: BoardRow[] = failed
@@ -155,6 +181,8 @@ function Hip3DexsBody() {
             },
           ],
         },
+        ...(liveRows.length === 2 && paired ? [{ variant: "halves" as const, panels: liveRows }] : liveRows.map((panel) => ({ panels: [panel] }))),
+        ...addedRows,
         ...(growthLine || stakeLine || !paired ? [{ panels: [growthRow] }, { panels: [stakeRow] }] : [{ variant: "halves" as const, align: "start" as const, panels: [growthRow, stakeRow] }]),
         { panels: [{ key: "addresses", kind: "table", node: folded("Shared addresses", summary?.addresses ?? "Shared addresses", addressesNode, addressesLine) }] },
       ];
