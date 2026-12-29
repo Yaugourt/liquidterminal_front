@@ -64,6 +64,10 @@ How to use it: every pull request whose change is visible to a user adds one lin
 
 ### Fixed
 
+- On a phone, a sorted table keeps its order when you go from "Tables" to "All" and back.
+- A panel that has nothing to show or could not load takes a short height instead of leaving a large empty area.
+- In the "Charts" view, the image made by Capture shows the whole chart, with its axis and its legend.
+- Perpetuals Overview: "By category", "By DEX" and "Market order cost" end level, with no empty band under the shorter ones.
 - A Report that fails to draw no longer takes the whole page: a short message stands in its place, with "Try again" and "Back to Screen".
 - Every section: when one read fails, the message and its Retry button have their own place. They sat on the buttons or on the source line of the panel.
 - On a tablet held upright, the Connect button is no longer cut at the right of the top bar. The donation card has no text under 12 px.

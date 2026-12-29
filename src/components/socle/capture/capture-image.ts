@@ -31,6 +31,8 @@ const MAX_SCALE = 1.8;
 const CAPTURE_ROW_HEIGHT = 20;
 /** Side margins of the frame, in px: the content zone is the frame minus both. */
 const FRAME_PADDING_X = 48;
+/** The tallest a chart of the Charts view is drawn in the image: figures, a claim on two lines and a legend stay whole. */
+const MAX_CHART_HEIGHT = 190;
 /**
  * Widest a chart can be drawn in the image: the zone's width at the smallest scale. A chart is drawn at the pixel
  * width of its box, so one wider than this could never keep its 12 px text at 14 px in the image.
@@ -183,6 +185,8 @@ const CAPTURE_CSS = `
 [data-capture-frame] [data-capture-stretch]{overflow:visible!important}
 [data-capture-frame] [data-capture-stretch]>*{min-width:0!important;width:100%!important}
 [data-capture-frame] [data-capture-stretch] img{width:100%!important;height:calc(var(--rows) * var(--rh))!important}
+[data-capture-frame] [data-capture-height]{height:auto!important}
+[data-capture-frame] [data-capture-height]>*{position:static!important}
 [data-capture-frame] [data-heat-rows]{max-height:calc(var(--capture-rows) * var(--rh));overflow:hidden}
 `;
 
@@ -225,28 +229,54 @@ function prepareTable(table: HTMLElement): void {
 
 const nextFrame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
 
+/** The most frames to wait for the charts to redraw: about a second. */
+const REDRAW_FRAMES = 60;
+
 /**
- * Narrows the charts of the live panel that are wider than the image can hold, and runs `read` once they have
- * redrawn at the new width (a chart measures its own box). The width is given back afterwards, so the screen
- * is as it was. The dialog covers the panel while this happens.
+ * Waits until the charts have redrawn at the size asked. The resize observer, React's render and the paint take a few
+ * frames, more on a loaded page: a fixed count cut the edge of a chart in some images. Two more frames for the paint.
  */
-async function withNarrowCharts<T>(panel: HTMLElement, read: () => Promise<T>): Promise<T> {
+async function redrawn(done: () => boolean): Promise<void> {
+  for (let frame = 0; frame < REDRAW_FRAMES && !done(); frame++) await nextFrame();
+  await nextFrame();
+  await nextFrame();
+}
+
+/** The height a grown chart takes in the image: its own, within what the frame holds. */
+const captureHeight = (box: HTMLElement): number => Math.min(Number(box.dataset.captureHeight), MAX_CHART_HEIGHT);
+
+/** True when no drawing of the box is larger than `most` px (a chart made of rows has no drawing to wait for). */
+const fitsIn = (box: HTMLElement, side: "width" | "height", most: number): boolean =>
+  Array.from(box.querySelectorAll("svg")).every((svg) => svg.getBoundingClientRect()[side] <= most + 1);
+
+/**
+ * Brings the charts of the live panel to a size the image can hold, and runs `read` once they have redrawn (a chart
+ * measures its own box): narrower when they are too wide, and at their own height when the Charts view has made them
+ * grow (`data-capture-height`). The size is given back afterwards, so the screen is as it was. The dialog covers the
+ * panel while this happens.
+ */
+async function withFittingCharts<T>(panel: HTMLElement, read: () => Promise<T>): Promise<T> {
   const wide = Array.from(panel.querySelectorAll<HTMLElement>("[data-chart]")).filter((box) => box.clientWidth > MAX_CHART_WIDTH);
   const before = wide.map((box) => box.style.maxWidth);
+  const grown = Array.from(panel.querySelectorAll<HTMLElement>("[data-capture-height]"));
+  const grownBefore = grown.map((box) => box.style.cssText);
   wide.forEach((box) => {
     box.style.maxWidth = `${MAX_CHART_WIDTH}px`;
   });
   try {
-    if (wide.length > 0) {
-      // The resize observer, then React's render, then the paint.
-      await nextFrame();
-      await nextFrame();
-      await nextFrame();
-    }
+    grown.forEach((box) => {
+      box.style.flex = "none";
+      box.style.minHeight = "0";
+      box.style.height = `${captureHeight(box)}px`;
+    });
+    await redrawn(() => wide.every((box) => fitsIn(box, "width", MAX_CHART_WIDTH)) && grown.every((box) => fitsIn(box, "height", captureHeight(box))));
     return await read();
   } finally {
     wide.forEach((box, i) => {
       box.style.maxWidth = before[i];
+    });
+    grown.forEach((box, i) => {
+      box.style.cssText = grownBefore[i];
     });
   }
 }
@@ -255,7 +285,7 @@ async function withNarrowCharts<T>(panel: HTMLElement, read: () => Promise<T>): 
 async function cloneContent(panelId: string): Promise<HTMLElement | null> {
   const panel = document.getElementById(panelId);
   if (!panel) return null;
-  return withNarrowCharts(panel, () => cloneParts(panel));
+  return withFittingCharts(panel, () => cloneParts(panel));
 }
 
 async function cloneParts(panel: HTMLElement): Promise<HTMLElement> {
