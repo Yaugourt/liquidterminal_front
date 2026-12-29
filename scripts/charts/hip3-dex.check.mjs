@@ -81,3 +81,9 @@ assert.equal(symmetricEdge([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7]), 8, "all held valu
 assert.equal(symmetricEdge([]), 1);
 assert.deepEqual(rankMarks(128).map((m) => m.label), ["#1", "#25", "#50", "#75", "#100", "#125"]);
 assert.deepEqual(rankMarks(5).map((m) => m.index), [0, 1, 2, 3, 4]);
+assert.deepEqual(rankMarks(8).map((m) => m.label), ["#1", "#2", "#4", "#6", "#8"]);
+for (let markets = 1; markets <= 400; markets++) {
+  const marks = rankMarks(markets).map((m) => m.index);
+  assert.ok(marks.every((index) => Number.isInteger(index) && index < markets), `whole ranks on the axis of ${markets} markets`);
+  assert.ok(marks.length <= 8, `not crowded with ${markets} markets`);
+}

@@ -88,6 +88,7 @@ assert.deepEqual(dayMarks(["a", "b", "c"], (d) => d).map((m) => m.index), [0, 1,
 /* ------------------------------------------------------------------ */
 
 // hip3-dexs-live-markets.json is the recorded answer of /hip3/dexs with the `liveMarkets` and `registrationsByMonth` blocks.
+// The symbol of the collateral that is no longer issued is blanked in it: the site never writes that name.
 const { gapLanes, volumeLanes, marketsAdded } = await load("src/components/sections/hip3/dexs/charts-model.ts");
 const { monthParts, lastFullMonth, monthName, monthTick } = await load("src/components/sections/hip3/shared/months.ts");
 const { parseHip3Dexs } = await load("src/services/hip3/parse.ts");

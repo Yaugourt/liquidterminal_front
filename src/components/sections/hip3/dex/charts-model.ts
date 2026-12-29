@@ -121,9 +121,9 @@ export function concentration(rows: readonly Hip3DexMarketRow[]): Concentration 
   return volume && oi ? { volume, oi, markets: Math.max(volume.cumulative.length, oi.cumulative.length) } : null;
 }
 
-/** The ranks the axis marks: the first, then every round step, about six of them. */
+/** The ranks the axis marks: the first, then every round step, about six of them. A rank is whole, so the step is too. */
 export function rankMarks(markets: number): Array<{ index: number; label: string }> {
-  const step = Math.max(1, roundUp(markets / 6));
+  const step = Math.max(1, Math.ceil(roundUp(markets / 6)));
   const ranks = [1, ...Array.from({ length: Math.floor(markets / step) }, (_, at) => (at + 1) * step).filter((rank) => rank > 1)];
   return ranks.map((rank) => ({ index: rank - 1, label: `#${rank}` }));
 }
