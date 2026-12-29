@@ -1,3 +1,4 @@
+import { useStillTrying } from "@/hooks/loadingLimit";
 import { cn } from "@/lib/utils";
 import { EmptyIcon, ErrorIcon } from "./panel-icons";
 
@@ -77,18 +78,24 @@ export function PanelEmpty({ label }: { label: string }) {
   );
 }
 
+/** Said under a failure while a read of the page is past the loading limit and still being asked. */
+export function StillTrying() {
+  return useStillTrying() ? <span className="text-[13px] leading-5 text-text-secondary">The service is slow to answer. Still trying.</span> : null;
+}
+
 /**
  * The failure message of a panel whose read failed, with the way to try again.
  * A failed Report reads the same, with its own words and a second way out
  * (`children`, under the button). In the flow: its box is as tall as what it says.
  */
-export function PanelFailure({ onRetry, title = "Could not load", retryLabel = "Retry", children }: { onRetry?: () => void; title?: string; retryLabel?: string; children?: React.ReactNode }) {
+export function PanelFailure({ onRetry, title, retryLabel = "Retry", children }: { onRetry?: () => void; title?: string; retryLabel?: string; children?: React.ReactNode }) {
   return (
     <div role="alert" data-panel-message className="flex flex-1 flex-col items-center justify-center gap-3 text-center">
       <span className="text-error">
         <ErrorIcon />
       </span>
-      <b className="text-[16px] font-semibold leading-6 text-text-primary">{title}</b>
+      <b className="text-[16px] font-semibold leading-6 text-text-primary">{title ?? "Could not load"}</b>
+      {title === undefined && <StillTrying />}
       {onRetry && (
         <button
           type="button"
