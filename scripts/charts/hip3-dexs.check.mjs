@@ -21,7 +21,7 @@ for (const name of ["hip3-history-30d", "hip3-history-90d", "hip3-history-all", 
   assert.equal(view.halted, halted.length, `${name}: halted DEXs with rows are counted`);
   const drawable = [];
   const never = [];
-  let under = 0;
+  const under = new Set();
   for (const series of data.dexes.filter((dex) => dex.status !== "halted" && dex.volumeUsd.length > 0)) {
     const rows = [...byDay(series)].filter(([day, r]) => day !== data.incomplete.day && r.v !== null && r.o !== null);
     const over = rows.filter(([, r]) => r.o >= 1_000_000);
@@ -30,11 +30,11 @@ for (const name of ["hip3-history-30d", "hip3-history-90d", "hip3-history-all", 
       continue;
     }
     drawable.push(series.dex);
-    under += rows.length - over.length;
+    if (drawable.length <= TURNOVER_LINES) for (const [day, r] of rows) if (r.o < 1_000_000) under.add(day);
   }
   assert.deepEqual(view.lines.map((line) => line.dex), ORDER.filter((dex) => drawable.includes(dex)).slice(0, TURNOVER_LINES), `${name}: lines`);
   assert.deepEqual(view.underFloor, never, `${name}: DEXs under the floor`);
-  assert.equal(view.underFloorDays, under, `${name}: gap days under the floor`);
+  assert.equal(view.underFloorDays, under.size, `${name}: gap days under the floor`);
   for (const line of view.lines) {
     const raw = byDay(data.dexes.find((dex) => dex.dex === line.dex));
     const ratios = [];
@@ -54,6 +54,12 @@ for (const name of ["hip3-history-30d", "hip3-history-90d", "hip3-history-all", 
 
 // The recorded book of `mkts` is a few thousand dollars: it is under the floor and named.
 assert.deepEqual(dexTurnover(historyOf("hip3-history-30d"), ORDER).underFloor, ["mkts"]);
+// Two DEXs under the floor on the same day make one day, not two.
+{
+  const dex = (name, oiUsd) => ({ dex: name, status: "active", volumeUsd: [1e6, 1e6, 1e6], oiUsd });
+  const data = { ...historyOf("hip3-history-30d"), days: ["2026-12-01", "2026-12-02", "2026-12-03"], dexes: [dex("a", [5e5, 5e5, 2e6]), dex("b", [5e5, 3e6, 2e6])] };
+  assert.equal(dexTurnover(data, ["a", "b"]).underFloorDays, 2);
+}
 
 // Edges: nothing, one day, a gap, only the day in progress, more DEXs than colours.
 const series = (dex, volumeUsd, oiUsd, status = "active") => ({ dex, status, volumeUsd, oiUsd });

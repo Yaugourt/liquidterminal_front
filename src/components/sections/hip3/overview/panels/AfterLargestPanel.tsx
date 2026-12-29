@@ -34,7 +34,8 @@ export function AfterLargestPanel({ read, order }: { read: ReadState<{ history: 
   const data = read.data?.history.data ?? null;
   const view = useMemo(() => (data ? afterLargest(data, paletteFor(order, data)) : null), [data, order]);
   const drawn = view !== null && view.points >= MIN_POINTS;
-  const days = view ? `${formatCount(view.fullDays)} ${view.fullDays === 1 ? "day" : "days"}` : "";
+  // The days that were summed: a missing one is not among them.
+  const days = view ? `${formatCount(view.points)} full ${view.points === 1 ? "day" : "days"}` : "";
   const name = (key: string) => view?.legend.find((item) => item.key === key)?.label ?? key;
 
   return (

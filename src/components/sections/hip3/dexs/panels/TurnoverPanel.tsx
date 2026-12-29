@@ -89,7 +89,7 @@ export function TurnoverPanel({ order }: { order: readonly string[] }) {
                 { label: "Times the open interest: 24h volume to 23:00 UTC over open interest then" },
                 ...(view.days.length > 0 ? [{ label: `${dateText(view.days[0])} to ${dateText(view.days[view.days.length - 1])}, the day in progress left out` }] : []),
                 ...(view.underFloor.length > 0 ? [{ label: `${joinNames(view.underFloor)} never reached ${formatUsdFigure(TURNOVER_OI_FLOOR_USD)} of open interest: not drawn` }] : []),
-                ...(view.underFloorDays > 0 ? [{ label: `${formatCount(view.underFloorDays)} days under ${formatUsdFigure(TURNOVER_OI_FLOOR_USD)} of open interest left as gaps` }] : []),
+                ...(view.underFloorDays > 0 ? [{ label: `${formatCount(view.underFloorDays)} ${view.underFloorDays === 1 ? "day" : "days"} with a DEX under ${formatUsdFigure(TURNOVER_OI_FLOOR_USD)} of open interest, a gap in its line` }] : []),
                 ...(view.halted > 0 ? [{ label: `${formatCount(view.halted)} halted ${view.halted === 1 ? "DEX" : "DEXs"} not drawn` }] : []),
                 ...(view.beyond > 0 ? [{ label: `${formatCount(view.beyond)} smaller ${view.beyond === 1 ? "DEX" : "DEXs"} not drawn` }] : []),
                 ...(view.missingDays > 0 ? [{ label: `${formatCount(view.missingDays)} ${view.missingDays === 1 ? "day" : "days"} missing` }] : []),

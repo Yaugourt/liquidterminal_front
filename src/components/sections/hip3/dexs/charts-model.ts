@@ -24,7 +24,7 @@ export interface DexTurnover {
   lines: DexTurnoverLine[];
   /** DEXs with rows whose open interest never reached the floor. */
   underFloor: string[];
-  /** Days of a drawn DEX left as gaps because its open interest was under the floor. */
+  /** Days on which at least one drawn DEX is a gap because its open interest was under the floor. */
   underFloorDays: number;
   /** Halted DEXs that have rows in the window: not drawn. */
   halted: number;
@@ -56,7 +56,7 @@ export function dexTurnover(data: Hip3HistoryData, order: readonly string[], flo
     values.forEach((value, at) => {
       if (value !== null) last = { day: days[at], value };
     });
-    const under = indexes.filter((index) => has(series, index) && (series.oiUsd[index] as number) < floorUsd).length;
+    const under = indexes.filter((index) => has(series, index) && (series.oiUsd[index] as number) < floorUsd);
     return { line: { dex: series.dex, values, last: last as DexTurnoverLine["last"], median: medianOf(present), points: present.length }, under };
   });
   const drawable = read.filter((entry) => entry.line.points > 0);
@@ -64,8 +64,8 @@ export function dexTurnover(data: Hip3HistoryData, order: readonly string[], flo
   return {
     days,
     lines: shown.map((entry) => entry.line),
-    underFloor: read.filter((entry) => entry.line.points === 0 && entry.under > 0).map((entry) => entry.line.dex),
-    underFloorDays: shown.reduce((sum, entry) => sum + entry.under, 0),
+    underFloor: read.filter((entry) => entry.line.points === 0 && entry.under.length > 0).map((entry) => entry.line.dex),
+    underFloorDays: new Set(shown.flatMap((entry) => entry.under)).size,
     halted: rowed.filter((series) => series.status === "halted" && kept.some((index) => has(series, index))).length,
     beyond: drawable.length - shown.length,
     missingDays: data.coverage.missingDays,

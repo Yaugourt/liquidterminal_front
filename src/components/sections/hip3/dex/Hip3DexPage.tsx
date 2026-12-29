@@ -206,7 +206,7 @@ function Hip3DexBody({ dex }: { dex: string }) {
       oracleLine || lines.traders || !paired ? "full" : "halves"
     ),
     ...together(dots, dots.length === 2 ? "halves" : "full"),
-    ...(ranks ? [{ panels: [panel("concentration", "chart", "Concentration", `${formatCount(ranks.volume.half)} markets make half of the volume`, <ConcentrationPanel read={read} dex={code} />, false, "wide")] }] : []),
+    ...(ranks ? [{ panels: [panel("concentration", "chart", "Concentration", ranks.volume.half === 1 ? "1 market makes half of the volume" : `${formatCount(ranks.volume.half)} markets make half of the volume`, <ConcentrationPanel read={read} dex={code} />, false, "wide")] }] : []),
     { panels: [panel("settings", "table", "Settings and roles", summary.settings, settingsNode, settingsLine)] },
     { panels: [panel("events", "table", "Changes", summary.events, lazy(eventsNode, HEIGHT.events))] },
     { panels: [panel("registrations", "table", "Registrations", summary.registrations, lazy(registrationsNode, HEIGHT.registrations))] },

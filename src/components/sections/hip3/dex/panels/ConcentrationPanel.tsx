@@ -42,7 +42,7 @@ export function ConcentrationPanel({ read, dex }: { read: Hip3DexPageRead; dex: 
       id="hip3-dex-concentration"
       title="Concentration"
       suffix="largest markets first"
-      capture={{ filename: `hip3-dex-${dex}-concentration`, claim: `On ${dex}, ${markets(view.volume.half)} make half of the 24h volume and ${markets(view.oi.half)} half of the open interest.` }}
+      capture={{ filename: `hip3-dex-${dex}-concentration`, claim: `On ${dex}, half of the 24h volume is in ${markets(view.volume.half)} and half of the open interest in ${markets(view.oi.half)}.` }}
       figures={
         <Figures>
           <Figure label="Half of the volume" value={markets(view.volume.half)} sub={`of ${formatCount(view.markets)} live`} />

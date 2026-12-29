@@ -10,6 +10,8 @@ How to use it: every pull request whose change is visible to a user adds one lin
 
 ### Added
 
+- HIP-3, every page: "All", "Charts" and "Tables" under the title show every panel, the charts only or the tables only. The page fills the space each time, and what you sorted or searched stays.
+- HIP-3, new charts. Overview: how many times the open interest changes hands each day, the DEXs once the largest is taken out, and perp open interest by category. DEXs: the same turnover for each DEX, the gap between the mark and the oracle for every live market, the volume of every market, and the markets added by month. One DEX: the oracle gap and the funding of each market, and how much of it sits in its few largest markets. Auctions: the attempts by month, registered or failed.
 - Perpetuals Overview: "All", "Charts" and "Tables" under the title show every panel, the charts only or the tables only. The page fills the space each time, and the choice is kept in the link and from tab to tab.
 - HLP: "HLP on liquidation days" sets HLP's result of each day against what was liquidated that day, and "HLP followers and value" shows whether many depositors leave or a few large ones. The first says how far back the stored liquidations go; the second says "Not collected yet" until the service collects the follower counts.
 - Portfolio margin: "HYPE funding against the USDC loan" shows day by day whether the funding of a HYPE short pays the USDC loan, fees not counted. It says "Not collected yet" until the service collects its data.
