@@ -592,7 +592,7 @@ How to read the tables:
 
 | ID | Widget | Source | Cadence | Backend | Worst | Hidden |
 |---|---|---|---|---|---|---|
-| FR-01 | Sidebar spot / perp badges | `/market/spot/globalstats`, `/market/perp/globalstats` | 60 s (`src/hooks/useSidebarBadges.ts:41`, `:44-45`) | pollers 10 s (BK-P-08 `back:src/clients/hyperliquid/spot/spot.stats.client.ts:9`, BK-P-02 `perp.assetcontext.client.ts:21`), BK-R-03 | 70 s | P |
+| FR-01 | Sidebar spot badge (the perp badge was removed 2026-12-29 with `/market/perp`) | `/market/spot/globalstats` | 60 s (`src/hooks/useSidebarBadges.ts:43`, `:47`) | poller 10 s (BK-P-08 `back:src/clients/hyperliquid/spot/spot.stats.client.ts:9`), BK-R-03 | 70 s | P |
 | FR-02 | Sidebar HYPE price + 24h change (also `/hype` price pill, dashboard HYPE price) | HL WS `wss://api.hyperliquid.xyz/ws`: `trades` + `activeAssetCtx` on `@107` (`src/services/market/hype/websocket.service.ts:6`, `:50`, `:56`) | push | — | push | S60 (`:42`) |
 | FR-03 | Sidebar vault count | `/market/vaults?limit=1` | 30 s (`src/services/explorer/vault/hooks/useVaults.ts:40`) | poller 30 s + 15 s in-process copy (BK-P-07, BK-R-12) | 75 s | P |
 | FR-04 | Sidebar validator count | `/staking/validators` | 10 s (`src/services/explorer/validator/hooks/validator/useValidators.ts:8`) | poller 10 s through HypeDexer `/info`, 30 s while it reads Hyperliquid (BK-P-04) | 20 s | P |
@@ -652,7 +652,7 @@ Also on the page: FR-02, FR-18, FR-19, FR-20, FR-22.
 | ID | Widget | Source | Cadence | Backend | Worst | Hidden |
 |---|---|---|---|---|---|---|
 | FR-38 | KPI ribbon 24h volume / fees / active traders (also NetworkPulse, OperatingMetricsCard) | `/indexer/overview/{trading-volume,total-fees,active-traders,total-fills}-24h` | 15 s (`src/services/indexer/overview/hooks/useTradingVolume24h.ts:15`, `useTotalFees24h.ts:15`, `useActiveTraders24h.ts:15`, `useTotalFills24h.ts:20`) | 15 s (`hypedexer.cache.ts:47`, BK-R-25) | 30 s | P |
-| FR-39 | Venue cards, UniversalTokenTable | `/market/spot`, `/market/perp`, globalstats | 10 s | pollers 10 s | 20 s | P |
+| FR-39 | Venue cards | `/market/spot`, `/market/perp`, globalstats | 10 s | pollers 10 s | 20 s | P |
 | FR-40 | TwapFlowCard (hub) | `/indexer/twaps?limit=150` (`src/services/market/twap-flow/index.ts:92`) + the live TWAP feed (BK-S-10): running TWAPs ranked by what they executed so far, live-only ones once past the $5k floor and started in the last 24 h | 15 s (`:114`); live deltas ≤ 1/s | 15 s (`indexer-twaps.service.ts:102` → `hypedexer.cache.ts:121`) | 30 s; running TWAPs ~3–6 s | P; S60 (live socket) |
 | FR-41 | HubRail / TrackerStatsBar top traders | `/top-traders` | 30 s | poller 60 s | 90 s | P |
 | FR-42 | HubLanes builders | `/indexer/builders/stats/all-timeframes`; `/top` | 60 s (`useBuildersStatsAllTimeframes.ts:11`); 15 s | 55 s, refreshed in background (`hypedexer.cache.ts:55`); 15 s | 115 s; 30 s | P |
@@ -688,9 +688,9 @@ Also on the page: FR-20 (SpotAuctionBand), FR-32.
 
 | ID | Widget | Source | Cadence | Backend | Worst | Hidden |
 |---|---|---|---|---|---|---|
-| FR-56 | MarketStatsStrip | spot/perp globalstats; `/market/fees` | 10 s; 30 s | 10 s; 30 s | 20 s; 60 s | P |
-| FR-57 | Perp tables, PerpLeaderboards | `/market/perp` | 5 s (`src/services/market/perp/hooks/usePerpMarket.ts:47`) | ~2 s (BK-P-02, BK-S-11) | ~7 s | P |
-| FR-58 | PerpFundingCarry | HL `predictedFundings`, browser-direct (FR-D-09) | 30 s (`src/services/market/funding/hooks/usePredictedFundings.ts:27` → default `src/hooks/useDataFetching.ts:82`) | — | 30 s | P |
+| FR-56 | **Removed 2026-12-29.** MarketStatsStrip: its page `/market/perp` is gone (now `/perpetuals/markets`, FR-151). | — | — | — | — | — |
+| FR-57 | **Removed 2026-12-29.** Perp tables, PerpLeaderboards of `/market/perp`. | — | — | — | — | — |
+| FR-58 | **Removed 2026-12-29.** PerpFundingCarry of `/market/perp`; `predictedFundings` is still read by the address pages (FR-D-09). | — | — | — | — | — |
 | FR-59 | AuctionCard, PastAuctionsPerpTable | as FR-20 + FR-24 | 30 s / 60 s; prices computed every second | 20 s / — | prices live; end or sale 50 s / 30 s; past auctions 60 s | P |
 | FR-60 | PerpDex tables, stats cards, TopPerpDexs, Hip3MarketsExplorer, `[dex]` overview | as FR-27 | push; metadata 5 min | — | push | S60 |
 | FR-61 | HIP-3 asset context (mark, oracle, OI) | HL `metaAndAssetCtxs {dex}` browser-direct (FR-D-19); `perpDexs` | 10 s (`src/services/market/hip3/hooks/useHip3AssetView.ts:69`); 1 h (`:77`) | — | 10 s | P |
@@ -785,9 +785,9 @@ Tracker variant adds FR-87..89; both add FR-19 (wallet TWAPs) and FR-82.
 | FR-108 | BridgeTransfers | `/indexer/evm/bridge/events`, `end_time` floored to 5 s (`src/services/indexer/evm/hooks/useEvmBridgeEvents.ts:23-29`) | 5 s (`:32`) | each 5 s window is a new key, so the 30 s TTL (`hypedexer.cache.ts:139`) is never reused (BU-HD-26) | 10 s + indexing lag | P |
 | FR-109 | UpcomingUnstaking | `/staking/unstaking-queue` | 10 s (`useUnstakingQueuePaginated.ts:42`) | poller 40 s (BK-P-16 `back:src/clients/hypurrscan/unstaking.client.ts:15`) | 50 s | P |
 | FR-110 | CapitalEvolution | vaults; DefiLlama bridge | 30 s; 60 s | 45 s; — | 75 s; 60 s | P |
-| FR-111 | `/explorer/liquidations` live rows | backend `/ws` `liquidation`, 100 kept (`websocket.store.ts:22`) | push | BK-S-05 | push | ON |
-| FR-112 | `/explorer/liquidations` stats | `/liquidations/data` | 15 s (`src/components/explorer/liquidation/LiquidationsContext.tsx:196`) | 10 s | 25 s | P |
-| FR-113 | `/explorer/liquidations` chart | `/liquidations/historical/chart` | 30 s for 24h, 60 s otherwise (`LiquidationsContext.tsx:232-235`) | 30 / 60 / 300 / 300 / 600 s for 24h / 7d / 14d / 30d / 90d (`back:src/services/liquidations/liquidations.historical-chart.service.ts:21-25`) | 60 s (24h), 120 s (7d) | P |
+| FR-111 | **Removed 2026-12-29.** Live rows of `/explorer/liquidations` (now `/perpetuals/liquidations`, FR-152). | — | — | — | — | — |
+| FR-112 | **Removed 2026-12-29.** Stats of `/explorer/liquidations`. | — | — | — | — | — |
+| FR-113 | **Removed 2026-12-29.** Chart of `/explorer/liquidations`: the front no longer reads `/liquidations/historical/chart`. | — | — | — | — | — |
 | FR-114 | `/explorer/priority-fees` burn chart | `/market/priority-fees/series` | 60 s (`usePriorityFeesSeries.ts:22`) | 300 s (24h) / 900 s (7d) (`back:src/services/priorityFees/priorityFees.service.ts:18-21`) | 6 / 16 min | P |
 | FR-115 | priority-fees payers | `/indexer/users/leaderboard?by=priority_fees` | 60 s (`usePriorityFeesLeaderboard.ts:25`) | 60 s client (`back:src/clients/hypedexer/rest/users/users-indexer.client.ts:8`) | 120 s | P |
 | FR-116 | priority-fees fills | `/indexer/fills/recent?has_priority_gas=true` | 15 s (`usePriorityFeesRecentFills.ts:40`) | 10 s (`indexer-fills.service.ts:16`) | 25 s | P |
@@ -948,8 +948,8 @@ These leave from the **visitor's IP**, not the backend's: they never count again
 | FR-D-05 | HL WS: `userFills` × ≤ 10 wallets (HL allows 10 distinct users per IP, `useTrackedWalletFills.ts:7-12`) | `/market/tracker/my-wallets` (FR-85) | 1 socket, push | stream |
 | FR-D-06 | HL RPC WS `rpc.hyperliquid.xyz/ws`: `explorerBlock` + `explorerTxs` | `/explorer` (FR-105); `/dashboard` (FR-17, its own socket) | 1 socket each, push (~14 frames/s per channel, CODEMAP) | stream |
 | FR-D-07 | HL info `perpDexs` + `allPerpMetas` | perpdex pages, `/dashboard/market`, and any page where the Cmd+K palette is opened (FR-07) | memo 5 min across pages → 0.4/min | M (21 KB + 84 KB) |
-| FR-D-08 | HL info `perpDeployAuctionStatus` | dashboard/market, hub, perp, perp auction | 2/min | S (124 B) |
-| FR-D-09 | HL info `predictedFundings` | `/market/perp` (2/min); address pages (0.2/min) | 0.2–2/min | M (64 KB) |
+| FR-D-08 | HL info `perpDeployAuctionStatus` | dashboard/market, hub, perp auction | 2/min | S (124 B) |
+| FR-D-09 | HL info `predictedFundings` | address pages (0.2/min) | 0.2/min | M (64 KB) |
 | FR-D-10 | HL info `outcomeMeta` + `allMids`; `outcomeTemplates`; HL WS `allMids` | `/market/hip4*`, `/dashboard/market` (FR-28), `/market` (FR-43) | `outcomeMeta` 1/min; `allMids` once at mount, then ≤ 4/min only while the socket is silent; templates 1/h; 1 socket while a HIP-4 widget is mounted (~11 frames/min) | M (100 KB + 23 KB; 53 KB); socket 25.6 KB a frame, ~280 KB/min |
 | FR-D-11 | HL info `l2Book #N` | `/market/hip4/[coin]` | 12/min, only while the L4 book (FR-50) is not live | S |
 | FR-D-12 | HL UI info `allMids` + one `allMids {dex}` per HIP-3 dex seen in the TWAP list (`twap-source.ts:126-136`) | every TWAP widget (FR-19) | ≤ 5 reads/min × (1 + dexes) | M (23 KB each) |
@@ -1021,7 +1021,7 @@ Per-tab socket count: every page opens FR-D-01; `/dashboard` adds FR-D-02, the R
 | Cmd+K search index | 5 min | `src/services/search/api.ts:16` |
 | `.hl` names; HyperEVM name resolution | visit | `src/services/names/index.ts:15-16`; `src/services/search/names.ts:45` |
 
-Hidden tab, summary: every poll in §5.1 pauses (P), including the two hand-rolled loops of `/explorer/liquidations` (`LiquidationsContext.tsx:198`, `:232`) and the wiki pending badge (`src/services/wiki/hooks/usePendingCount.ts:36`). What keeps running in a background tab: the sockets without `pauseWhenHidden` (FR-14..16, FR-49, FR-85, FR-111), the 1 s / 750 ms render timers of the dashboard and tracker feeds (local only), the Elysium pending-tx loop (FR-139), the Elysium start page reads (`src/components/elysium/ElysiumStart.tsx:135`, `:303`, 10 s) and the Telegram link poll (2 s, only while linking).
+Hidden tab, summary: every poll in §5.1 pauses (P), including the wiki pending badge (`src/services/wiki/hooks/usePendingCount.ts:36`). What keeps running in a background tab: the sockets without `pauseWhenHidden` (FR-14..16, FR-49, FR-85), the 1 s / 750 ms render timers of the dashboard and tracker feeds (local only), the Elysium pending-tx loop (FR-139), the Elysium start page reads (`src/components/elysium/ElysiumStart.tsx:135`, `:303`, 10 s) and the Telegram link poll (2 s, only while linking).
 
 ## 6. Open questions
 

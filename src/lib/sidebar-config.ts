@@ -127,13 +127,13 @@ const STATUS = sectionStatus as Record<SectionId, NavSection['status']>;
 /**
  * The 14 sections, in menu order. `tabs` lists the pages each one holds today
  * (the framing document's page map), so a section's pages light its row
- * whatever their URL: /explorer/vaults is in Vaults, /explorer/liquidations in
+ * whatever their URL: /explorer/vaults is in Vaults, /market/trades in
  * Perpetuals. A section without a page yet (DAT, Stablecoins, Traders) is
  * `hidden` and its `href` is already its decided address.
  */
 export const HL_SECTIONS: NavSection[] = [
   {
-    id: 'perpetuals', name: 'Perpetuals', href: '/market/perp', v2Href: '/perpetuals', status: STATUS.perpetuals, IconComponent: PerpetualsIcon,
+    id: 'perpetuals', name: 'Perpetuals', href: '/perpetuals', v2Href: '/perpetuals', status: STATUS.perpetuals, IconComponent: PerpetualsIcon,
     v2Tabs: [
       { label: 'Overview', href: '/perpetuals' },
       { label: 'Markets', href: '/perpetuals/markets' },
@@ -145,9 +145,7 @@ export const HL_SECTIONS: NavSection[] = [
       { label: 'Positioning', href: '/perpetuals/positioning' },
     ],
     tabs: [
-      { label: 'Perps', href: '/market/perp' },
       { label: 'Trades', href: '/market/trades' },
-      { label: 'Liquidations', href: '/explorer/liquidations' },
     ],
   },
   {

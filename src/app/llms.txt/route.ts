@@ -44,7 +44,6 @@ These pages are client-rendered dashboards; the numbers below them come from pub
 - [Dashboard](${base}/dashboard): the whole ecosystem at a glance, with market, capital and ecosystem scopes
 ${rebuilt}- [Market overview](${base}/market): every venue on one page: volume, fees, open interest, stablecoins
 - [Spot market](${base}/market/spot): HIP-1 tokens, prices, 24h volume, marketcaps. Per-token pages at /market/spot/{TICKER}
-- [Perpetuals](${base}/market/perp): funding rates, open interest, volume. Per-market pages at /market/perp/{COIN}
 - [Perp DEXs (HIP-3)](${base}/market/perpdex): builder-deployed perp venues, their markets and open interest
 - [Prediction markets (HIP-4)](${base}/market/hip4): outcome markets, probabilities, settlements
 - [Builder codes](${base}/market/builders): order flow and fees per builder
@@ -58,7 +57,6 @@ ${rebuilt}- [Market overview](${base}/market): every venue on one page: volume, 
 - [Share studio](${base}/share): post-ready image cards of live Hyperliquid data
 - [Vaults](${base}/explorer/vaults): vault TVL, APR and performance. Per-vault pages at /explorer/vaults/{address}
 - [Validators](${base}/explorer/validator): staking, stake distribution and validator stats
-- [Liquidations](${base}/explorer/liquidations): live liquidation feed and history
 - [Priority fees](${base}/explorer/priority-fees): priority gas on fills and leaderboards
 - [Explorer](${base}/explorer): HyperCore transactions, blocks, addresses
 - [Ecosystem projects](${base}/ecosystem/project): directory of projects building on Hyperliquid, with TVL and fees

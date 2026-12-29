@@ -9,7 +9,6 @@ import { useLiquidationsData } from "@/services/explorer/liquidation/hooks/useLi
 import { compactCount, compactUsd, formatNumber, formatPrice } from "@/lib/formatters/numberFormatting";
 import { useNumberFormat } from "@/store/number-format.store";
 import type { ChainPulse } from "@/services/dashboard/live/useChainPulse";
-import { currentHref } from "@/lib/moved-pages";
 
 const EMPTY = "—";
 
@@ -60,11 +59,11 @@ export function LiveStrip({ pulse }: { pulse: ChainPulse }) {
       sub: "60s average",
     },
     { key: "vol", href: "/market", label: "24h Volume", value: statsLoading && !stats ? "…" : compactUsd(stats?.dailyVolume) },
-    { key: "oi", href: currentHref("/market/perp"), label: "Open Interest", value: compactUsd(perp?.totalOpenInterest) },
+    { key: "oi", href: "/perpetuals/markets", label: "Open Interest", value: compactUsd(perp?.totalOpenInterest) },
     { key: "rev", href: "/dashboard/capital", label: "Revenue 24h", value: revenue24h != null ? compactUsd(revenue24h) : EMPTY, tone: "gold" },
     {
       key: "liq",
-      href: currentHref("/explorer/liquidations"),
+      href: "/perpetuals/liquidations",
       label: "Liqs 24h",
       value: liq?.totalVolume ? compactUsd(liq.totalVolume) : EMPTY,
       sub:

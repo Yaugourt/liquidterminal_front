@@ -12,7 +12,6 @@ import { ChartSkeleton } from "@/components/common";
 import { getPerpCoinId } from "@/services/market/token/utils";
 import { findPerpMarket, getPerpAssetCtx } from "@/services/market/perp/api";
 import { hip3AssetHref, isHip3Coin } from "@/lib/hip3/coin";
-import { currentHref } from "@/lib/moved-pages";
 
 // Lazy load TradingViewChart - it uses lightweight-charts which requires DOM
 const TradingViewChart = dynamic(
@@ -156,7 +155,7 @@ export default function PerpTokenPage() {
               </Button>
             )}
             <Button
-              onClick={() => router.push(currentHref("/market/perp"))}
+              onClick={() => router.push("/perpetuals/markets")}
               className="bg-brand hover:bg-brand/90 text-brand-text-on font-bold"
             >
               Back to perps list

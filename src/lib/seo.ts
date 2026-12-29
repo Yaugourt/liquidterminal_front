@@ -213,14 +213,6 @@ export const seoConfig = {
     image: "/og/market.png",
   },
 
-  perp: {
-    title: "Hyperliquid Perpetuals - Funding Rates, Open Interest & Volume",
-    description: "Track every Hyperliquid perpetual market: real-time funding rates, open interest, liquidations, and trading volumes across 170+ pairs.",
-    keywords: ["hyperliquid perpetuals", "perpetual futures", "funding rates", "open interest", "crypto derivatives"],
-    path: "/market/perp",
-    image: "/og/market.png",
-  },
-
   spotAuction: {
     title: "Hyperliquid Ticker Auctions - Live HIP-1 Auction Tracker",
     description: "Follow the live Hyperliquid ticker auction: current Dutch auction price, countdown to the next one, and the full history of past HIP-1 ticker sales.",
@@ -371,14 +363,6 @@ export const seoConfig = {
     description: "Monitor Hyperliquid validators: stake, uptime, commissions and HYPE staking flows across the whole validator set.",
     keywords: ["Hyperliquid validators", "HYPE staking", "validators", "staking", "proof of stake", "HyperBFT"],
     path: "/explorer/validator",
-    image: "/og/explorer.png",
-  },
-
-  liquidations: {
-    title: "Hyperliquid Liquidations - Live Feed & History",
-    description: "Track Hyperliquid liquidations in real time: live feed, aggregate stats and history with size, notional value and market impact.",
-    keywords: ["liquidations", "Hyperliquid liquidations", "trading liquidations", "perp liquidations", "market data"],
-    path: "/explorer/liquidations",
     image: "/og/explorer.png",
   },
 

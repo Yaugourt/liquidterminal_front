@@ -164,7 +164,7 @@ export function PerpVenueCard({
       title="Perpetuals"
       subtitle={stats ? `${stats.totalPairs} core markets` : "core DEX"}
       openLabel="Open Perpetual"
-      openHref={currentHref("/market/perp")}
+      openHref="/perpetuals/markets"
       stats={[
         { label: "Volume 24h", value: stats ? compactUsd(stats.totalVolume24h) : "…" },
         { label: "OI", value: stats ? compactUsd(stats.totalOpenInterest) : "…" },

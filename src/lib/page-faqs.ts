@@ -40,21 +40,6 @@ export const SPOT_FAQ: FaqItem[] = [
   },
 ];
 
-export const PERP_FAQ: FaqItem[] = [
-  {
-    q: "How does funding work on Hyperliquid perpetuals?",
-    a: "Funding is paid every hour, computed as one eighth of an eight-hour rate. It combines a fixed interest component of 0.01% per 8 hours, which is 11.6% APR paid to shorts, with a premium tracking the gap to the oracle price. The total is capped at 4% per hour.",
-  },
-  {
-    q: "What does open interest tell you?",
-    a: "Open interest is the total notional value of perpetual positions currently open. Read it next to volume: rising open interest alongside a rising price means new positions are funding the move, while a drop points to positions closing or being liquidated.",
-  },
-  {
-    q: "Which perpetual markets exist on Hyperliquid?",
-    a: "Crypto majors and long-tail assets trade on the core venue. Builder-deployed markets under HIP-3 extend the range to equities, foreign exchange and commodities, each run by its own deployer on the same matching engine.",
-  },
-];
-
 export const PERPDEX_FAQ: FaqItem[] = [
   {
     q: "What is HIP-3?",
@@ -157,17 +142,6 @@ export const VALIDATORS_FAQ: FaqItem[] = [
   {
     q: "What does it take to run a Hyperliquid validator?",
     a: "A validator needs 10k HYPE of self-delegation to become active. The network runs HyperBFT consensus, where the validator set evolves in epochs of 100k rounds, roughly 90 minutes on mainnet, and safety requires more than two thirds of stake to be honest.",
-  },
-];
-
-export const LIQUIDATIONS_FAQ: FaqItem[] = [
-  {
-    q: "What is a liquidation on Hyperliquid?",
-    a: "When the margin backing a position falls under the maintenance requirement, the protocol force-closes it to keep the account solvent. Liquidations are handled on-chain, and HLP absorbs part of the resulting flow.",
-  },
-  {
-    q: "Why watch the liquidation feed?",
-    a: "Clusters of liquidations mark where leverage was concentrated and often coincide with the sharpest moves. The feed shows each forced closure with its size and notional value, so you can see which markets carried the risk.",
   },
 ];
 
