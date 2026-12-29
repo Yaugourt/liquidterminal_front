@@ -22,7 +22,7 @@ register(
   }`)
 );
 const load = (file) => import(pathToFileURL(path.resolve("src/components/socle", file)).href);
-const { layOut } = await load("panel-board-layout.ts");
+const { layOut, placeRows, placeView } = await load("panel-board-layout.ts");
 const { parsePanelView, withPanelView } = await load("panel-view.ts");
 
 const panel = (key, kind, size) => ({ key, kind, size });
@@ -52,6 +52,19 @@ for (let n = 0; n < 3 ** 7; n++) {
   assert.deepEqual(rows.flatMap((row) => row.panels.map((p) => p.key)), mix.map((p) => p.key));
   for (const row of rows) assert.ok(row.shares.reduce((a, b) => a + b, 0) <= 6);
 }
+
+// Where a panel stands. The lengths are worked out for a page of 1160 px with a gutter of 12 and a side column of 400.
+const px = (length) => Function(`return ${length.replaceAll("calc", "").replaceAll("var(--page-gut)", "12").replaceAll("var(--col-side)", "400").replaceAll("100%", "1160").replaceAll("px", "")}`)();
+const seats = (cells) => cells.map(({ panel: p, row, left, width }) => `${p.key} ${row} ${Math.round(px(left))} ${Math.round(px(width))}`);
+const named = (...names) => names.map((name) => panel(name, "chart"));
+assert.deepEqual(seats(placeRows([{ panels: named("a") }, { variant: "halves", panels: named("b", "c") }, { variant: "thirds", panels: named("d", "e", "f") }, { variant: "main-side", panels: named("g", "h") }])), [
+  "a 1 0 1160", "b 2 0 574", "c 2 586 574", "d 3 0 379", "e 3 391 379", "f 3 781 379", "g 4 0 748", "h 4 760 400",
+]);
+// A row that lost a panel is shared by those left, an empty one takes no line, a layout given too many panels goes on under.
+assert.deepEqual(seats(placeRows([{ variant: "main-side", panels: named("a") }, { variant: "halves", panels: [] }, { variant: "thirds", panels: named("b", "c") }, { variant: "halves", panels: named("d", "e", "f") }])), [
+  "a 1 0 1160", "b 2 0 574", "c 2 586 574", "d 3 0 574", "e 3 586 574", "f 4 0 1160",
+]);
+assert.deepEqual(seats(placeView([panel("s", "chart", "small"), panel("m", "chart", "medium"), panel("t", "table")], "charts")), ["s 1 0 459", "m 1 471 689"]);
 
 // The address.
 assert.equal(parsePanelView("charts"), "charts");
