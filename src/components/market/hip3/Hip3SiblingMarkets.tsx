@@ -10,7 +10,6 @@ import { compactUsd, formatPrice } from "@/lib/formatters/numberFormatting";
 import { useNumberFormat } from "@/store/number-format.store";
 import { hip3AssetHref } from "@/lib/hip3/coin";
 import { Hip3AssetCtx } from "@/services/market/hip3";
-import { currentHref } from "@/lib/moved-pages";
 
 /**
  * Other live markets on the same venue.
@@ -36,7 +35,7 @@ export function Hip3SiblingMarkets({
     <OverviewModule
       title={`Other markets on ${venueName}`}
       viewAllLabel="All markets"
-      href={currentHref(`/market/perpdex/${dexId}`)}
+      href={`/hip3/dexs/${dexId}`}
     >
       <ModuleTable
         columns={[

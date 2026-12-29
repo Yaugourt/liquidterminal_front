@@ -698,8 +698,8 @@ Also on the page: FR-20 (SpotAuctionBand), FR-32.
 | FR-56 | MarketStatsStrip | spot/perp globalstats; `/market/fees` | 10 s; 30 s | 10 s; 30 s | 20 s; 60 s | P |
 | FR-57 | Perp tables, PerpLeaderboards | `/market/perp` | 5 s (`src/services/market/perp/hooks/usePerpMarket.ts:47`) | ~2 s (BK-P-02, BK-S-11) | ~7 s | P |
 | FR-58 | PerpFundingCarry | HL `predictedFundings`, browser-direct (FR-D-09) | 30 s (`src/services/market/funding/hooks/usePredictedFundings.ts:27` → default `src/hooks/useDataFetching.ts:82`) | — | 30 s | P |
-| FR-59 | AuctionCard, PastAuctionsPerpTable | as FR-20 + FR-24 | 30 s / 60 s; prices computed every second | 20 s / — | prices live; end or sale 50 s / 30 s; past auctions 60 s | P |
-| FR-60 | PerpDex tables, stats cards, TopPerpDexs, Hip3MarketsExplorer, `[dex]` overview | as FR-27 | push; metadata 5 min | — | push | S60 |
+| FR-59 | AuctionCard (the PastAuctionsPerpTable went with `/market/perp/auction`, removed 2026-12-29) | as FR-20 + FR-24 | 30 s / 60 s; prices computed every second | 20 s / — | prices live; end or sale 50 s / 30 s; past auctions 60 s | P |
+| FR-60 | **Removed 2026-12-29.** PerpDex tables, stats cards, TopPerpDexs, Hip3MarketsExplorer and the `[dex]` overview of the old `/market/perpdex` pages (now `/hip3/dexs`). | — | — | — | — | — |
 | FR-61 | HIP-3 asset context (mark, oracle, OI) | HL `metaAndAssetCtxs {dex}` browser-direct (FR-D-19); `perpDexs` | 10 s (`src/services/market/hip3/hooks/useHip3AssetView.ts:69`); 1 h (`:77`) | — | 10 s | P |
 | FR-62 | HIP-3 snapshot ribbon | `/indexer/hip3/snapshots` | 10 s (`src/services/indexer/hip3/hooks/index.ts:41`) | 15 s (`hypedexer.cache.ts:116`) | 25 s | P |
 | FR-63 | Hip3MarketTape | `/indexer/hip3/fills` | 10 s (`index.ts:66`) | 10 s (`hypedexer.cache.ts:115`) | 20 s | P |
@@ -953,11 +953,11 @@ These leave from the **visitor's IP**, not the backend's: they never count again
 | FR-D-01 | HL WS `api.hyperliquid.xyz/ws`: `trades` + `activeAssetCtx @107` | every page (sidebar, FR-02) | 1 socket, push | stream |
 | FR-D-02 | HL WS: `trades` × 12 perps + `allMids` | `/dashboard` (FR-14, FR-15) | 1 socket, push | stream |
 | FR-D-03 | HL WS: `trades` + `l2Book` + `activeAssetCtx` of one coin | token pages (FR-49) | 1 socket per page, push | stream (stats ~0.4 KB/s) |
-| FR-D-04 | HL WS: `allDexsAssetCtxs` | `/market/perpdex*`, `/dashboard/market` (FR-27, FR-60) | 1 socket, push | stream |
+| FR-D-04 | HL WS: `allDexsAssetCtxs` | `/dashboard/market` (FR-27) | 1 socket, push | stream |
 | FR-D-05 | HL WS: `userFills` × ≤ 10 wallets (HL allows 10 distinct users per IP, `useTrackedWalletFills.ts:7-12`) | `/market/tracker/my-wallets` (FR-85) | 1 socket, push | stream |
 | FR-D-06 | HL RPC WS `rpc.hyperliquid.xyz/ws`: `explorerBlock` + `explorerTxs` | `/explorer` (FR-105); `/dashboard` (FR-17, its own socket) | 1 socket each, push (~14 frames/s per channel, CODEMAP) | stream |
-| FR-D-07 | HL info `perpDexs` + `allPerpMetas` | perpdex pages, `/dashboard/market`, and any page where the Cmd+K palette is opened (FR-07) | memo 5 min across pages → 0.4/min | M (21 KB + 84 KB) |
-| FR-D-08 | HL info `perpDeployAuctionStatus` | dashboard/market, hub, perp, perp auction | 2/min | S (124 B) |
+| FR-D-07 | HL info `perpDexs` + `allPerpMetas` | `/dashboard/market`, and any page where the Cmd+K palette is opened (FR-07) | memo 5 min across pages → 0.4/min | M (21 KB + 84 KB) |
+| FR-D-08 | HL info `perpDeployAuctionStatus` | dashboard/market, hub, perp | 2/min | S (124 B) |
 | FR-D-09 | HL info `predictedFundings` | `/market/perp` (2/min); address pages (0.2/min) | 0.2–2/min | M (64 KB) |
 | FR-D-10 | HL info `outcomeMeta` + `allMids`; `outcomeTemplates`; HL WS `allMids` | `/market/hip4*`, `/dashboard/market` (FR-28), `/market` (FR-43) | `outcomeMeta` 1/min; `allMids` once at mount, then ≤ 4/min only while the socket is silent; templates 1/h; 1 socket while a HIP-4 widget is mounted (~11 frames/min) | M (100 KB + 23 KB; 53 KB); socket 25.6 KB a frame, ~280 KB/min |
 | FR-D-11 | HL info `l2Book #N` | `/market/hip4/[coin]` | 12/min, only while the L4 book (FR-50) is not live | S |

@@ -28,7 +28,7 @@ const PAGES: SearchResult[] = [
   { id: "page-spot", kind: "page", label: "Spot markets", sublabel: "/market/spot", href: "/market/spot" },
   { id: "page-perp", kind: "page", label: "Perpetuals", sublabel: "/market/perp", href: "/market/perp" },
   { id: "page-spot-auctions", kind: "page", label: "Spot auctions", sublabel: "/market/spot/auction", href: "/market/spot/auction" },
-  { id: "page-perpdex", kind: "page", label: "Perp DEXs (HIP-3)", sublabel: "/market/perpdex", href: "/market/perpdex" },
+  { id: "page-perpdex", kind: "page", label: "Perp DEXs (HIP-3)", sublabel: "/hip3/dexs", href: "/hip3/dexs" },
   { id: "page-builders", kind: "page", label: "Builders", sublabel: "/market/builders", href: "/market/builders" },
   { id: "page-hip4", kind: "page", label: "HIP-4 prediction markets", sublabel: "/market/hip4", href: "/market/hip4" },
   { id: "page-tracker", kind: "page", label: "Wallet tracker", sublabel: "/market/tracker", href: "/market/tracker" },
@@ -92,7 +92,7 @@ async function loadHip3(): Promise<SearchResult[]> {
         label: dex.fullName || dex.name,
         aliases: [dex.name],
         sublabel: `${dex.name} · ${count}`,
-        href: currentHref(`/market/perpdex/${encodeURIComponent(dex.name)}`),
+        href: `/hip3/dexs/${encodeURIComponent(dex.name)}`,
       },
       ...markets.map((market) => ({
         id: `hip3-${market.name}`,

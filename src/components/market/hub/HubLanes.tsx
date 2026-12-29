@@ -55,7 +55,7 @@ export function PerpDexsLane({
     <LaneShell
       title="Perp DEXs"
       tag="HIP-3"
-      href={currentHref("/market/perpdex")}
+      href="/hip3/dexs"
       hrefLabel="All"
       actions={<SourceBadge source="hypedexer" status={status} />}
       footer={<AuctionStrip kind="perp" compact />}

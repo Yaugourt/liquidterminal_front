@@ -56,7 +56,7 @@ export const AuctionCard = memo(function AuctionCard({ marketType }: AuctionCard
 
         <div className="ml-auto flex items-center gap-2">
           <Link
-            href={currentHref(`/market/${marketType}/auction`)}
+            href={marketType === "perp" ? "/hip3/auctions" : currentHref("/market/spot/auction")}
             className="shrink-0 flex items-center gap-1 text-[11px] font-medium text-brand hover:text-brand-hover transition-colors"
           >
             View all

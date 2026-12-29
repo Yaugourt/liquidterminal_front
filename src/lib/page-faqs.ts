@@ -55,21 +55,6 @@ export const PERP_FAQ: FaqItem[] = [
   },
 ];
 
-export const PERPDEX_FAQ: FaqItem[] = [
-  {
-    q: "What is HIP-3?",
-    a: "HIP-3 makes perpetual listing permissionless. A builder stakes HYPE, deploys its own perp DEX on Hyperliquid, defines the oracle and takes a configurable share of the fees, while orders still match on the shared Hyperliquid engine.",
-  },
-  {
-    q: "What does deploying a HIP-3 perp DEX require?",
-    a: "500k HYPE staked on mainnet, held for at least 183 days after deployment. The first three assets of a DEX launch without an auction; further assets go through a Dutch auction shared by every HIP-3 deployer.",
-  },
-  {
-    q: "Who sets prices on a builder-deployed DEX?",
-    a: "The deployer does. It is responsible for publishing oracle prices, setting leverage limits and settling the market if needed, with protocol-level slashing if it operates maliciously.",
-  },
-];
-
 export const BUILDERS_FAQ: FaqItem[] = [
   {
     q: "What is a builder code on Hyperliquid?",
@@ -179,17 +164,6 @@ export const SPOT_AUCTION_FAQ: FaqItem[] = [
   {
     q: "What do you actually buy?",
     a: "The right to deploy a HIP-1 token under that ticker on the Hyperliquid spot order book. The auction sells the name and the deployment slot, not any supply of the token itself.",
-  },
-];
-
-export const PERP_AUCTION_FAQ: FaqItem[] = [
-  {
-    q: "What is the Hyperliquid perp deploy auction?",
-    a: "It is the Dutch auction that gates new HIP-3 assets. Every builder-deployed perp DEX draws from the same auction, priced in HYPE and using the same parameters as the HIP-1 ticker auction.",
-  },
-  {
-    q: "Does every market need to go through it?",
-    a: "No. The first three assets of a perp DEX deploy without an auction, and each deployer also gets seven reserve deployments usable at the current auction price without waiting for the timer.",
   },
 ];
 

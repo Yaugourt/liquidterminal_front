@@ -55,7 +55,7 @@ export function RecentAuctionsCard() {
   return (
     <TypedDataTable<AuctionInfo>
       title="Recent auctions"
-      viewAllHref="/market/perp/auction"
+      viewAllHref="/hip3/auctions"
       viewAllLabel="View all"
       data={recent}
       columns={columns}

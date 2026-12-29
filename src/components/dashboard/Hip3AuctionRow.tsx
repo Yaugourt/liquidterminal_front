@@ -19,11 +19,10 @@ import {
 import type { PastAuctionPerp } from "@/services/market/perpDex/types";
 import { compactUsd, compactHype } from "@/lib/formatters/numberFormatting";
 import { timeAgo } from "@/lib/formatters/dateFormatting";
-import { currentHref } from "@/lib/moved-pages";
 
 /**
- * Companion cards for the HIP-3 auction row, sourced from the same hook the
- * `/market/perpdex` page uses (`usePastAuctionsPerp`). This guarantees the
+ * Companion cards for the HIP-3 auction row, sourced from the backend's past
+ * HIP-3 auctions (`usePastAuctionsPerp`). This guarantees the
  * deployer names (`dex` / `dexFullName`) match what is shown on the rest of
  * the app — no separate aggregation, no truncated address as fallback.
  *
@@ -52,7 +51,7 @@ export const Hip3PastAuctionsCard = memo(function Hip3PastAuctionsCard() {
       title="Past HIP-3 Auctions"
       tag={<HypeMark size="xs" />}
       viewAllLabel="View all"
-      href={currentHref("/market/perp/auction")}
+      href="/hip3/auctions"
       actions={<SourceBadge source="hypurrscan" status={sourceStatus(error, isLoading, isStale)} />}
     >
       <ModuleTable
@@ -94,8 +93,7 @@ export const Hip3PastAuctionsCard = memo(function Hip3PastAuctionsCard() {
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Hip3TopDeployersCard — top 5 perp DEXs by 24h volume.
-// Mirrors the `/market/perpdex` page (Vol + OI columns), since each dex is a
-// deployer entity in the HIP-3 ecosystem.
+// Vol + OI columns, since each dex is a deployer entity in the HIP-3 ecosystem.
 // ─────────────────────────────────────────────────────────────────────────────
 
 export const Hip3TopDeployersCard = memo(function Hip3TopDeployersCard() {
@@ -114,7 +112,7 @@ export const Hip3TopDeployersCard = memo(function Hip3TopDeployersCard() {
       title="Top Deployers"
       tag="by 24h vol"
       viewAllLabel="View all"
-      href={currentHref("/market/perpdex")}
+      href="/hip3/dexs"
       actions={<DataStatus variant="live" connected={wsConnected} />}
     >
       <ModuleTable
@@ -138,7 +136,7 @@ export const Hip3TopDeployersCard = memo(function Hip3TopDeployersCard() {
         {top.map((dex, i) => (
           <ModuleTableRow
             key={dex.name}
-            href={currentHref(`/market/perpdex/${dex.name}`)}
+            href={`/hip3/dexs/${dex.name}`}
             cells={[
               <ModuleAsset
                 key="dep"

@@ -77,7 +77,7 @@ const parseDexCtx = (dexName: string, assetCtxs: AssetMarketCtx[]): DexMarketDat
 
 export const usePerpDexMarketDataStore = create<PerpDexMarketDataStore>((set, get) => {
   let client: WebSocketClient | null = null;
-  // Several components mount this store at once (5 on /market/perpdex); one
+  // Several components mount this store at once; one
   // unmounting must not tear the socket down under the others.
   let refCount = 0;
 

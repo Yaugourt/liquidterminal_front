@@ -1,7 +1,6 @@
 import { Metadata } from "next";
 import { generateMetadata as buildMetadata, decodeEntityParam } from "@/lib/seo";
 import { JsonLd, breadcrumbSchema } from "@/components/JsonLd";
-import { currentHref } from "@/lib/moved-pages";
 
 export async function generateMetadata({
   params,
@@ -43,8 +42,8 @@ export default async function Hip3AssetLayout({
         data={breadcrumbSchema([
           { name: "Liquid Terminal", path: "" },
           { name: "Market", path: "/market" },
-          { name: "Perp DEXs", path: currentHref("/market/perpdex") },
-          { name: dexName, path: currentHref(`/market/perpdex/${encodeURIComponent(dexName)}`) },
+          { name: "Perp DEXs", path: "/hip3/dexs" },
+          { name: dexName, path: `/hip3/dexs/${encodeURIComponent(dexName)}` },
           {
             name: ticker,
             path: `/market/perpdex/${encodeURIComponent(dexName)}/${encodeURIComponent(ticker)}`,

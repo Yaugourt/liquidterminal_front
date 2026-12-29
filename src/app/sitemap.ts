@@ -44,14 +44,12 @@ const STATIC_ROUTES: Array<{ path: string; changeFrequency: MetadataRoute.Sitema
   { path: '/market/spot', changeFrequency: 'hourly', priority: 0.8 },
   { path: '/market/perp', changeFrequency: 'hourly', priority: 0.8 },
   { path: '/market/spot/auction', changeFrequency: 'daily', priority: 0.7 },
-  { path: '/market/perp/auction', changeFrequency: 'daily', priority: 0.7 },
   { path: '/market/tracker', changeFrequency: 'daily', priority: 0.8 },
   { path: '/alerts', changeFrequency: 'weekly', priority: 0.7 },
   { path: '/names', changeFrequency: 'monthly', priority: 0.6 },
   { path: '/perks', changeFrequency: 'weekly', priority: 0.5 },
   { path: '/market/tracker/public-lists', changeFrequency: 'daily', priority: 0.7 },
   { path: '/market/builders', changeFrequency: 'daily', priority: 0.7 },
-  { path: '/market/perpdex', changeFrequency: 'daily', priority: 0.7 },
   { path: '/market/hip4', changeFrequency: 'hourly', priority: 0.7 },
   { path: '/market/trades', changeFrequency: 'hourly', priority: 0.6 },
   { path: '/market/builders/intelligence', changeFrequency: 'daily', priority: 0.5 },
@@ -293,7 +291,7 @@ async function entityRoutes(baseUrl: string, health: Health): Promise<MetadataRo
   for (const dex of perpDexs ?? []) {
     if (!dex?.name) continue
     routes.push({
-      url: `${baseUrl}${currentHref(`/market/perpdex/${encodeURIComponent(dex.name)}`)}`,
+      url: `${baseUrl}/hip3/dexs/${encodeURIComponent(dex.name)}`,
       changeFrequency: 'daily',
       priority: 0.6,
     })

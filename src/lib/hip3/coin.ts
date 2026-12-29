@@ -9,7 +9,6 @@
  * colon. These helpers are the only place that conversion happens.
  */
 
-import { currentHref } from "@/lib/moved-pages";
 
 /** Matches `dex:TICKER` — dex is lowercase alphanumeric, ticker is alphanumeric. */
 const HIP3_COIN_RE = /^([a-z0-9]+):([a-z0-9]+)$/i;
@@ -57,7 +56,7 @@ export function hip3AssetHref(coinOrDex: string, ticker?: string): string {
     return `/market/perpdex/${parts.dexId}/${parts.ticker}`;
   }
   const parsed = parseHip3Coin(coinOrDex);
-  if (!parsed) return currentHref("/market/perpdex");
+  if (!parsed) return "/hip3/dexs";
   return `/market/perpdex/${parsed.dexId}/${parsed.ticker}`;
 }
 

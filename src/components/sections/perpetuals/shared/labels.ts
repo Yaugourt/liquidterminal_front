@@ -2,7 +2,6 @@ import { HL_SECTIONS, menuHref } from "@/lib/sidebar-config";
 import type { DoorTarget } from "@/components/socle/DoorLink";
 import { splitMarketId } from "@/components/socle/DexTag";
 import { formatUtcClock, formatUtcDay } from "@/lib/formatters/dateFormatting";
-import { currentHref } from "@/lib/moved-pages";
 
 /** The names the backend's lower-case category keys are written with. */
 const CATEGORY_LABELS: Record<string, string> = {
@@ -57,7 +56,7 @@ export function doorToTab(label: string): DoorTarget {
 
 /** The door to the HIP-3 section: its pages of today until the section is public. */
 export function doorToHip3(): DoorTarget {
-  return { label: "HIP-3", href: HIP3 ? menuHref(HIP3) : currentHref("/market/perpdex") };
+  return { label: "HIP-3", href: HIP3 ? menuHref(HIP3) : "/hip3/dexs" };
 }
 
 /** An hour of a history as a tip writes it: `7 Dec, 09:00 UTC`. */
