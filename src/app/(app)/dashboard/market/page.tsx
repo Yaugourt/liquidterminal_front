@@ -57,7 +57,7 @@ export default function DashboardMarket() {
           title="Spot Markets"
           subtitle="Trending spot · live listing auction · builder fees concentration"
           linkLabel="All spot →"
-          linkHref={currentHref("/market/spot")}
+          linkHref="/spot/markets"
         />
         {/* Same pairing as above: movers + auction at lg, builders on their own row. */}
         <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_264px_minmax(0,1fr)] gap-4">

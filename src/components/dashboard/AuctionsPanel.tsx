@@ -294,7 +294,7 @@ export const AuctionsPanel = memo(function AuctionsPanel({
 
   // Full auction record (history + Dutch curve) lives on the dedicated page.
   const auctionHref =
-    currentHref(market === "spot" ? "/market/spot/auction" : "/market/perp/auction");
+    market === "spot" ? "/spot/launches" : currentHref("/market/perp/auction");
 
   return (
     <Card className="overflow-hidden flex flex-col">

@@ -14,7 +14,7 @@ interface AuctionStripProps {
 }
 
 const META: Record<AuctionStripProps["kind"], { label: string; href: string }> = {
-  spot: { label: "Spot ticker · HIP-1", href: currentHref("/market/spot/auction") },
+  spot: { label: "Spot ticker · HIP-1", href: "/spot/launches" },
   perp: { label: "Perp deploy · HIP-3", href: currentHref("/market/perp/auction") },
 };
 

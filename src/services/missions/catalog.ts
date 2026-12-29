@@ -47,7 +47,7 @@ export const MISSIONS: readonly Mission[] = [
     id: "visit-market",
     title: "Explore the markets",
     description: "Browse spot and perp data: prices, volumes, auctions and builders.",
-    href: currentHref("/market/spot"),
+    href: "/spot/markets",
     icon: CandlestickChart,
     xpReward: 10,
     category: "discover",
