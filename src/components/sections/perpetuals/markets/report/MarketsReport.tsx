@@ -10,7 +10,7 @@ import { formatCount, formatFundingYearPercent, formatMarketPrice, formatShare, 
 import type { MarketRow, MarketsResponse } from "@/services/perps";
 import { AtCapTag, changeCell } from "../../shared/cells";
 import { categoryLabel, hasOtherCategory, OTHER_CATEGORY_NOTE } from "../../shared/labels";
-import { createSourceList, marketColumn, NATIVE_HIP3_LEGEND, nativeHip3, readNote, ReportFigure, ReportRanking, ReportTable } from "../../shared/report-parts";
+import { createSourceList, marketColumn, NATIVE_HIP3_LEGEND, nativeHip3, readNote, ReportFigure, ReportRanking, ReportTable, ReportWaiting } from "../../shared/report-parts";
 import { MOVE_FLOOR_USD, REPORT_MARKETS } from "../model";
 import { oldestOf } from "../useMarketsPanel";
 import { buildMarketsReport, reportFacts, type ChapterText } from "./model";
@@ -26,7 +26,7 @@ export function MarketsReport({ data }: { data: MarketsResponse }) {
   const facts = useMemo(() => reportFacts(data), [data]);
   const model = useMemo(() => buildMarketsReport(data, facts), [data, facts]);
   const readAt = oldestOf(data.readAt, data.capsReadAt, data.categoriesReadAt);
-  if (readAt === null || model.chapters.length === 0) return null;
+  if (readAt === null || model.chapters.length === 0) return <ReportWaiting failed={false} onRetry={() => undefined} loadingText="No market to report" />;
 
   // Source numbers are given in the order the sources are first cited, so the list never has a gap.
   const sources = createSourceList();

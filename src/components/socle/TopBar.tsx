@@ -68,9 +68,9 @@ export function TopBarView({ location, readAt, showViewSwitch, onOpenMenu, menuO
         </span>
       )}
       {readAt != null && (
-        <span className="flex items-center gap-2 whitespace-nowrap text-[13px] text-text-secondary max-[840px]:hidden">
+        <span className="flex items-center gap-2 whitespace-nowrap text-[13px] text-text-secondary max-[760px]:hidden">
           <span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-brand" />
-          <span className="max-[960px]:hidden">updated</span>
+          <span>updated</span>
           <time dateTime={new Date(readAt).toISOString()} className="mono text-text-primary">
             {formatReadTime(readAt, "clock")}
           </time>

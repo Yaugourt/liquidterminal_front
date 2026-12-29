@@ -84,8 +84,6 @@ export function usePanelContext(): PanelContextValue | null {
 
 /** Body height of an empty panel: its icon and its one line. */
 const EMPTY_BODY = 120;
-/** Body height of a failed panel: its icon, its line and Retry (44 px high on a phone). */
-const FAILURE_BODY = 160;
 
 const MESSAGE_STATES: ReadonlySet<PanelStatus> = new Set(["loading", "empty", "error"]);
 
@@ -158,12 +156,7 @@ export function Panel({
   // Without children the body still has a height, or a loading panel would be a head and a foot. The reserve is
   // for the data on its way: an empty panel only holds one short line, so it never keeps more than 120 px.
   const reserve = reserveHeight ?? 160;
-  // `answer && rows.length > 0 && <Chart />` gives null or false: neither draws anything.
-  const drawn = children != null && children !== false;
-  // A drawing that is kept (hidden) can be shorter than the message laid over it, which would then cover the control
-  // above and the foot below.
-  const floor = status === "error" ? FAILURE_BODY : status === "empty" ? EMPTY_BODY : 0;
-  const bodyMinHeight = drawn ? floor : status === "empty" ? Math.min(reserve, EMPTY_BODY) : Math.max(reserve, floor);
+  const bodyMinHeight = children == null ? (status === "empty" ? Math.min(reserve, EMPTY_BODY) : reserve) : undefined;
 
   return (
     <PanelContext.Provider value={context}>
