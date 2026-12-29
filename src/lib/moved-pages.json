@@ -1,4 +1,12 @@
 [
+  { "section": "perpetuals", "from": "/market/perp", "to": "/perpetuals/markets" },
+  { "section": "perpetuals", "from": "/explorer/liquidations", "to": "/perpetuals/liquidations" },
+  { "section": "hip3", "from": "/market/perp/auction", "to": "/hip3/auctions" },
+  { "section": "hip3", "from": "/market/perpdex", "to": "/hip3/dexs" },
+  { "section": "hip3", "from": "/market/perpdex/:dex([^/]+)", "to": "/hip3/dexs/:dex" },
+  { "section": "spot", "from": "/market/spot", "to": "/spot/markets" },
+  { "section": "spot", "from": "/market/spot/auction", "to": "/spot/launches" },
+  { "section": "hip4", "from": "/market/hip4", "to": "/hip4/markets" },
   { "section": "validators", "from": "/explorer/validator", "to": "/validators/overview" },
   { "section": "portfolio-margin", "from": "/market/portfolio-margin", "to": "/portfolio-margin" },
   { "section": "priority-fees", "from": "/explorer/priority-fees", "to": "/priority-fees" },

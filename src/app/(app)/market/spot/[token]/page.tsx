@@ -19,6 +19,7 @@ import { useTokenHolders } from "@/services/market/spot/hooks/useTokenHolders";
 import { useTokenDetails } from "@/services/market/token";
 import { TradingLayout } from "@/layouts/TradingLayout";
 import { ChartSkeleton, SourceBadge, sourceStatus, type SourceBadgeStatus } from "@/components/common";
+import { currentHref } from "@/lib/moved-pages";
 
 // Lazy load TradingViewChart - it uses lightweight-charts which requires DOM
 const TradingViewChart = dynamic(
@@ -132,7 +133,7 @@ export default function TokenPage() {
     }, [tokenName, lookupRun]);
 
     const handleBackToList = () => {
-        router.push('/market/spot');
+        router.push(currentHref('/market/spot'));
     };
 
     const retryLookup = () => {
@@ -165,7 +166,7 @@ export default function TokenPage() {
                         )}
                         {reason === "unlisted" && (
                             <Button variant="outline" asChild>
-                                <Link href="/market/spot/auction">Spot deploys</Link>
+                                <Link href={currentHref("/market/spot/auction")}>Spot deploys</Link>
                             </Button>
                         )}
                         <Button

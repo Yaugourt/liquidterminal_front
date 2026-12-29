@@ -16,6 +16,7 @@ import { AccountsTable, PlacesTable } from "../shared/reserve-table";
 import { realSupplyWalk, reserveWalk, SupplyWalk } from "../shared/SupplyWalk";
 import { othersName } from "../overview/panels";
 import { listedColumns, mintColumns, mintRows } from "./columns";
+import { currentHref } from "@/lib/moved-pages";
 
 export const SYMBOL_INK: Record<CountedSymbol, InkId> = { USDC: "blue", USDT0: "indigo", USDE: "violet" };
 
@@ -184,7 +185,7 @@ export function ListedPanel({ block, state }: PanelOf<Listed>) {
           </>
         )
       }
-      door={{ label: "Spot", href: "/market/spot" }}
+      door={{ label: "Spot", href: currentHref("/market/spot") }}
     >
       {d && (
         <>

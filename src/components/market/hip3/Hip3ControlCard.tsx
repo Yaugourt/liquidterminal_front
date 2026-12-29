@@ -4,6 +4,7 @@ import Link from "next/link";
 import { truncateAddress } from "@/lib/formatters/numberFormatting";
 import { PerpDex } from "@/services/market/perpDex/types";
 import { Hip3FactRow } from "./Hip3FactCard";
+import { currentHref } from "@/lib/moved-pages";
 
 /** The powers whose consequences land on this market, in the order they matter. */
 const POWERS = [
@@ -83,7 +84,7 @@ export function Hip3ControlCard({
       }
       aside={
         <Link
-          href={`/market/perpdex/${venue.name}`}
+          href={currentHref(`/market/perpdex/${venue.name}`)}
           className="inline-flex items-center h-[18px] text-[11px] leading-none text-text-tertiary hover:text-text-primary transition-colors whitespace-nowrap"
         >
           {venueName} · {liveCount} of {totalCount} live →

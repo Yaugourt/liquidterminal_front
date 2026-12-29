@@ -1,5 +1,6 @@
 import { Metadata } from "next";
 import { generateMetadata as buildMetadata, decodeEntityParam } from "@/lib/seo";
+import { currentHref } from "@/lib/moved-pages";
 
 /**
  * Shared metadata for the venue subtree. The heading and breadcrumb live in
@@ -17,7 +18,7 @@ export async function generateMetadata({
     title: `${name} - Hyperliquid Perp DEX (HIP-3) Stats`,
     description: `Stats for the ${name} builder perp DEX on Hyperliquid (HIP-3): markets, volume, open interest, fees and oracle activity.`,
     keywords: [`${name} perp dex`, `${name} Hyperliquid`, "HIP-3", "Hyperliquid builder DEX"],
-    path: `/market/perpdex/${encodeURIComponent(name)}`,
+    path: currentHref(`/market/perpdex/${encodeURIComponent(name)}`),
   });
 }
 
