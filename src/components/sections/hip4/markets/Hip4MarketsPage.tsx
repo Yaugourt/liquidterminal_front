@@ -13,7 +13,7 @@ import { ReportOnly, ScreenOnly, useViewMode, ViewModeProvider } from "@/compone
 import type { ViewMode } from "@/components/socle/view-mode";
 import { HL_SECTIONS, rebuiltGroup } from "@/lib/sidebar-config";
 import { CONTRACT_MISMATCH, HIP4_MARKETS_DEFAULT_QUERY, hip4MarketsKey, useHip4Markets, type Block, type Hip4Markets, type Hip4MarketsQuery } from "@/services/hip4";
-import { PhoneFold, useIsPhone } from "../../perpetuals/shared/checkup/PhoneFold";
+import { PhoneFold } from "@/components/socle/PhoneFold";
 import { StatusLine } from "../../perpetuals/shared/checkup/StatusLine";
 import { useReadState } from "../../perpetuals/shared/read";
 import { ReportWaiting } from "../../perpetuals/shared/report-parts";
@@ -56,7 +56,6 @@ function summaries(answer: Hip4Markets | null) {
  */
 function MarketsBody() {
   useTopOnViewSwitch();
-  const phone = useIsPhone();
   const report = useViewMode() === "report";
   const view = usePanelView();
   const [asset, setAsset] = useState<string | null>(null);
