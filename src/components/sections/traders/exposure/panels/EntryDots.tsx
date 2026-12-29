@@ -5,7 +5,7 @@ import { TipFigure, TipLine, TipTitle } from "@/components/socle/RowTip";
 import { truncateAddress } from "@/lib/formatters/numberFormatting";
 import type { ExposureMarkets, ExposurePositions } from "@/services/traders";
 import { useIsPhone } from "../../../perpetuals/shared/checkup/PhoneFold";
-import { DotRows, type DotLane } from "../../shared/DotRows";
+import { DotRows, type DotLane } from "@/components/socle/charts/DotRows";
 import { pctSignedText, signedUsdText, usdText } from "../../shared/labels";
 import { entryLanes, entryReach, priceText } from "../model";
 

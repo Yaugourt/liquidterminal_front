@@ -1,12 +1,13 @@
 import { formatCount, formatUsdFigure } from "@/lib/formatters/numberFormatting";
-import type { Hip3Overview } from "@/services/hip3";
+import type { Block, Hip3Overview, Hip3Share } from "@/services/hip3";
 import type { ChapterText } from "../../../perpetuals/shared/report-parts";
 import { bpText, changeText, dateText, pctText, spanText } from "../../shared/labels";
 import { activeRows, windowWords } from "../model";
+import { mixRows, mixView, shareChange, shareView } from "../shareModel";
 import { formatUtcClock } from "@/lib/formatters/dateFormatting";
 
 /** The chapters of the Report, in the order of the page. */
-export type Hip3ChapterId = "size" | "history" | "dexs" | "oracle" | "auction" | "halted" | "registrations";
+export type Hip3ChapterId = "size" | "share" | "mix" | "history" | "dexs" | "oracle" | "auction" | "halted" | "registrations";
 
 export type Hip3Chapter = ChapterText<Hip3ChapterId>;
 
@@ -19,16 +20,56 @@ export interface Hip3ReportModel {
 
 const hype = (value: number) => (Number.isInteger(value) ? formatCount(value) : value.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
 
+/** The read times of the blocks that were read, of the overview and of the share. */
+function readTimes(data: Hip3Overview, share: Hip3Share | null): number[] {
+  const blocks: ReadonlyArray<Block<unknown>> = [data.glance, data.byDex, data.history, data.oracleGap, data.auction, data.halted, data.registrations, ...(share ? [share.share, share.mix] : [])];
+  return blocks.flatMap((block) => (block.data !== null && block.readAt !== null ? [block.readAt] : []));
+}
+
 /** The oldest read time among the blocks the Report is made of: a sheet is as old as its oldest figure. */
-export function reportReadAt(data: Hip3Overview): number | null {
-  const times = [data.glance, data.byDex, data.history, data.oracleGap, data.auction, data.halted, data.registrations].flatMap((block) => (block.data !== null && block.readAt !== null ? [block.readAt] : []));
+export function reportReadAt(data: Hip3Overview, share: Hip3Share | null = null): number | null {
+  const times = readTimes(data, share);
   return times.length === 0 ? null : Math.min(...times);
 }
 
 /** The newest read time among the blocks that were read: what the top bar shows, so it is never older than a panel. */
-export function newestReadAt(data: Hip3Overview): number | null {
-  const times = [data.glance, data.byDex, data.history, data.oracleGap, data.auction, data.halted, data.registrations].flatMap((block) => (block.data !== null && block.readAt !== null ? [block.readAt] : []));
+export function newestReadAt(data: Hip3Overview, share: Hip3Share | null = null): number | null {
+  const times = readTimes(data, share);
   return times.length === 0 ? null : Math.max(...times);
+}
+
+/** The chapters of the share over time and of the volume by category: each only when a day of it can be compared. */
+function shareChapters(share: Hip3Share | null): Hip3Chapter[] {
+  const chapters: Hip3Chapter[] = [];
+  if (share?.share.data) {
+    const view = shareView(share.share.data);
+    const volume = shareChange(view.days, view.volume);
+    const oi = shareChange(view.days, view.oi);
+    if (volume.last && oi.last) {
+      const was = (point: { day: string; share: number } | null) => (point ? `, against ${pctText(point.share)} on ${dateText(point.day)}` : "");
+      chapters.push({
+        id: "share",
+        subject: "HIP-3 share over time",
+        title: `At the end of ${dateText(volume.last.day)}, HIP-3 had ${pctText(volume.last.share)} of perp volume${was(volume.before)}, and ${pctText(oi.last.share)} of open interest${oi.last.day !== volume.last.day ? ` on ${dateText(oi.last.day)}` : ""}${was(oi.before)}.`,
+        text: "One point per UTC day, HIP-3 markets over all perp markets. The comparison is with the same weekday, because weekends do not trade like weekdays. Two days do not make a trend: the table gives the same weekday of every recorded week.",
+      });
+    }
+  }
+  if (share?.mix.data) {
+    const view = mixView(share.mix.data);
+    const rows = mixRows(view);
+    const crypto = rows.find((row) => row.key === "crypto");
+    if (view.last !== null && crypto) {
+      const then = view.before !== null && crypto.shareBefore !== null ? `, against ${pctText(1 - crypto.shareBefore)} on ${dateText(view.days[view.before])}` : "";
+      chapters.push({
+        id: "mix",
+        subject: "Volume by category",
+        title: `On ${dateText(view.days[view.last])}, ${pctText(1 - crypto.share)} of perp volume was outside crypto${then}.`,
+        text: "Every day is sorted with today's category list, so a market filed differently in the past appears under its category of today. Native markets count as crypto; a HIP-3 market with no category counts as Other.",
+      });
+    }
+  }
+  return chapters;
 }
 
 /**
@@ -37,7 +78,7 @@ export function newestReadAt(data: Hip3Overview): number | null {
  * unwritten, so nothing on the sheet says "not available" where a chapter should be. Figures and tables are drawn by the
  * component from the same data.
  */
-export function buildHip3Report(data: Hip3Overview): Hip3ReportModel {
+export function buildHip3Report(data: Hip3Overview, share: Hip3Share | null = null): Hip3ReportModel {
   const chapters: Hip3Chapter[] = [];
   const g = data.glance.data;
   const rows = data.byDex.data ? activeRows(data.byDex.data.rows) : [];
@@ -57,6 +98,8 @@ export function buildHip3Report(data: Hip3Overview): Hip3ReportModel {
       text: g.volumeShare !== null && g.oiShare !== null ? `HIP-3 holds ${g.oiShare > g.volumeShare ? "more" : "less"} of the open interest than of the volume: ${pctText(g.oiShare)} against ${pctText(g.volumeShare)}. The ${formatCount(g.markets.halted)} halted markets are not counted.` : `The ${formatCount(g.markets.live)} live markets are counted; the ${formatCount(g.markets.halted)} halted ones are not.`,
     });
   }
+  const overTime = shareChapters(share);
+  chapters.push(...overTime);
   if (history && fig && fig.totalUsd !== null) {
     const peak = fig.peakDay;
     chapters.push({
@@ -128,6 +171,9 @@ export function buildHip3Report(data: Hip3Overview): Hip3ReportModel {
     "The gap between mark and oracle is absolute, in basis points, for each live market. Its headline is weighted by open interest unless removing one market flips the average or moves it by more than half its value, in which case it is the weighted median.",
     "The history is the service's own daily table: the volume of a UTC day is the rolling 24 hours at the end of that day and its open interest is the level at that moment. The day in progress is left out of every total, and a day before the table began has no value.",
     "The price of the deploy auction is the rule of the auction applied at the time of the read, not a running clock. Fees and trades are the totals of HypeDexer, over a perimeter that can be smaller than Hyperliquid's.",
+    ...(overTime.some((chapter) => chapter.id === "share")
+      ? [`The share over time comes from the service's hourly record of every perp market, at the last hour of each UTC day: rolling 24 hour volumes and open interest levels, never a sum of hours. A day has no share when it was not recorded, or when markets that trade on the days around it are missing and weigh more than ${pctText(share?.share.data?.coverage.maxMissingShare ?? null)} of the native or of the HIP-3 total.`]
+      : []),
     "A dash is a figure the service could not read; a zero is a real zero.",
   ];
   return {

@@ -143,6 +143,8 @@ export function parseOi(raw: unknown): PerpsOi {
     atCap: read(s.atCap, "atCap"),
     limits: read(s.limits, "limits"),
     markets: read(s.markets, "markets"),
+    // A backend that does not send the block yet: no block, so no panel (not a mismatch).
+    split: "split" in (raw as object) ? read(s.split, "split") : undefined,
   };
 }
 

@@ -4,7 +4,7 @@ import type { FaqEntry } from "@/components/socle/Faq";
  * The questions of the Spot Markets tab. The answers say how the page reads the market, so they say nothing a panel does
  * not do, and no count of pairs is written in them: those are on the panels.
  */
-export const SPOT_MARKETS_FAQ: readonly FaqEntry[] = [
+const SPOT_MARKETS_FAQ: readonly FaqEntry[] = [
   {
     q: "What does the page list?",
     a: "Every spot pair of Hyperliquid, with its 24 hour volume, price and change. The outcome markets (HIP-4) and the perpetual markets are not here. A pair with no trade in 24 hours is listed when idle pairs are shown.",
@@ -48,5 +48,13 @@ const HOURS_QUESTION: FaqEntry = {
   a: "The service keeps one reading of the largest books each hour. The panel gives, for each UTC hour, the median over the recorded days of what one order of the size named would have paid over the mid price. A cheapest hour is named only when it stands out from the differences between days. It says what was, not what an order will cost tomorrow.",
 };
 
-/** The entry on the hours is listed only once a pair has a curve. */
-export const spotMarketsFaq = (withHours: boolean): readonly FaqEntry[] => (withHours ? [...SPOT_MARKETS_FAQ, HOURS_QUESTION] : SPOT_MARKETS_FAQ);
+const BREADTH_FAQ: FaqEntry = {
+  q: "Is spot trading spread over more pairs than before?",
+  a: "Breadth by day gives, for each complete UTC day held, how many pairs traded at least the floor written on the panel and what share of that day's volume its largest pairs made. Only the pairs listed today are held: a pair delisted since is missing from the past days, which can then count fewer pairs than traded. The volume of a pair on a day is an estimate, the base volume of its daily candle times its close.",
+};
+
+/** The questions of the page; the one about the breadth only when the answer carries it, the one on the hours once a pair has a curve. */
+export function spotMarketsFaq({ breadth, hours }: { breadth: boolean; hours: boolean }): FaqEntry[] {
+  const after = SPOT_MARKETS_FAQ.findIndex((entry) => entry.q === "What does the volume by pair show?") + 1;
+  return [...SPOT_MARKETS_FAQ.slice(0, after), ...(breadth ? [BREADTH_FAQ] : []), ...SPOT_MARKETS_FAQ.slice(after), ...(hours ? [HOURS_QUESTION] : [])];
+}
