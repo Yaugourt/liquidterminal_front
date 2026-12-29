@@ -1,6 +1,7 @@
 // Renders a real `Panel` fed by the real `useDataFetching`, under the `ViewModeProvider` of a rebuilt page, with a read that
 // answers when the check says so and a clock the check moves:
-// - 15 s without an answer: the panel fails with its Retry, and the answer that comes after replaces the message;
+// - 15 s without an answer: the panel fails with its Retry and says the read is still being tried, until its last try is
+//   over; the answer that comes after replaces the message;
 // - Retry and another question each start a fresh 15 s; an answer in time never shows the message;
 // - a read that is put away (`enabled: false`) does not count, and figures on screen are never taken away by a slow refresh;
 // - a page without the provider (not rebuilt yet) has no limit.
@@ -45,6 +46,7 @@ async function check(name, run, page = (props) => h(ViewModeProvider, { initial:
     then: (what) => act(async () => what()),
     retry: () => act(async () => void propsOf(findButton(container, "Retry")).onClick()),
     is: (expected, why) => assert.equal(state(), expected, `${name}: ${why}`),
+    silent: (words, why) => assert.ok(!text().includes(words), `${name}: ${why}`),
     says: (words, why) => assert.ok(text().includes(words), `${name}: ${why}`),
   });
   await act(async () => root.unmount());
@@ -56,6 +58,7 @@ await check("no answer", async ({ show, wait, then, is, says }) => {
   is("loading", "just before the limit");
   await wait(1);
   is("failed", "at the limit");
+  says("Still trying", "and says it goes on");
   assert.equal(asked.length, 1, "the limit asks for nothing more");
   await wait(20_000);
   is("failed", "it stays so");
@@ -97,6 +100,19 @@ await check("reads that fail one after the other", async ({ show, wait, then, is
   is("failed", "the retries share one limit");
   await then(asked[1].answer);
   is("ready", "and the retry's answer is shown");
+});
+
+await check("every try failed", async ({ show, wait, then, is, says, silent }) => {
+  await show({ question: "a" });
+  await wait(15_000);
+  says("Still trying", "while a try is under way");
+  for (let tries = 0; tries < 4; tries++) {
+    await then(asked[tries].fail);
+    await wait(8_000);
+  }
+  assert.equal(asked.length, 4, "the first try and three more");
+  is("failed", "the failure stays");
+  silent("Still trying", "nothing is being tried any more");
 });
 
 await check("another question", async ({ show, wait, then, is, says }) => {

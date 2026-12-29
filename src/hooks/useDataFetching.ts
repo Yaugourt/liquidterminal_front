@@ -3,7 +3,7 @@ import { getErrorMessage } from '@/services/common/utils';
 import { isTransportRetried } from '@/services/api/axios-config';
 import { runWithRequestPolicy, type RequestPolicy } from '@/services/api/http/request-policy';
 import { setVisibleInterval } from '@/lib/visibility';
-import { LoadingLimitContext } from './loadingLimit';
+import { LoadingLimitContext, useOverdueRead } from './loadingLimit';
 
 /**
  * A 4xx (except timeout/rate-limit) will not heal by asking again: the
@@ -150,6 +150,9 @@ export function useDataFetching<T>({
    */
   const loadingLimit = useContext(LoadingLimitContext);
   const limitTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  /** True from the limit to the end of the cycle: the failure is shown and the read is still being asked. */
+  const [isOverdue, setIsOverdue] = useState(false);
+  useOverdueRead(isOverdue && enabled);
   /** Latest `initialData`: what `data` falls back to when a cycle for new
    * dependencies fails (a ref, so an inline literal doesn't rebuild fetchData). */
   const initialDataRef = useRef(initialData);
@@ -262,11 +265,13 @@ export function useDataFetching<T>({
           setIsLoading(true);
           setIsInitialLoading(true);
           setError(null);
+          setIsOverdue(false);
           if (loadingLimit !== null) {
             limitTimerRef.current = setTimeout(() => {
               failWithoutData(new Error('The request is taking too long'));
               setIsLoading(false);
               setIsInitialLoading(false);
+              setIsOverdue(true);
             }, loadingLimit);
           }
         }
@@ -342,6 +347,7 @@ export function useDataFetching<T>({
         setIsLoading(false);
         setIsInitialLoading(false);
         setIsRefreshing(false);
+        setIsOverdue(false);
       }
     }
   }, [fetchFn, maxRetries, retryDelay, refreshInterval, loadingLimit]);
