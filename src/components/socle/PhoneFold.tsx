@@ -3,6 +3,7 @@
 import { useId, useState, type ReactNode } from "react";
 import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { KeptMounted } from "./KeptMounted";
 import { usePanelView } from "./PanelView";
 import { useMinWidth } from "./useMinWidth";
 
@@ -16,7 +17,8 @@ export function useIsPhone(): boolean {
 
 /**
  * A panel on a phone: collapsed on its header (the title, one line that sums it up, a chevron), open on a tap. The
- * panel inside is mounted only while it is open, so a panel that owns a read asks for nothing until it is opened.
+ * panel inside is mounted at the first opening, so a panel that owns a read asks for nothing until then. Closed again, it
+ * is put away, not unmounted (`KeptMounted`): it asks for nothing, and its sort, search and period are there when it reopens.
  * Above 760 px the panel is shown as it is. The panel's own title is hidden while it sits in its fold (the fold's
  * header is the title); its tools stay at the right of its head.
  * In Charts and in Tables it starts open: a reader who asked for the charts wants to see them.
@@ -38,7 +40,7 @@ export function PhoneFold({ title, summary, children }: { title: string; summary
         <ChevronDown aria-hidden size={18} className={cn("shrink-0 text-text-secondary transition-transform", open && "rotate-180")} />
       </button>
       <div id={bodyId} hidden={!open} className="[&>section]:bg-transparent [&>section>header>h2]:sr-only [&>section>header]:justify-end [&>section>header]:pt-0">
-        {open && children}
+        <KeptMounted shown={open}>{children}</KeptMounted>
       </div>
     </div>
   );

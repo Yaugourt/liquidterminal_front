@@ -65,10 +65,10 @@ export function FiguresSkeleton() {
   );
 }
 
-/** The one short message that replaces the drawing of an empty panel. */
+/** The one short message that replaces the drawing of an empty panel. In the flow, so the panel is as tall as its message. */
 export function PanelEmpty({ label }: { label: string }) {
   return (
-    <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-4 text-center">
+    <div data-panel-message className="flex flex-1 items-center justify-center gap-3 text-center">
       <span className="text-text-tertiary">
         <EmptyIcon />
       </span>
@@ -80,11 +80,11 @@ export function PanelEmpty({ label }: { label: string }) {
 /**
  * The failure message of a panel whose read failed, with the way to try again.
  * A failed Report reads the same, with its own words and a second way out
- * (`children`, under the button).
+ * (`children`, under the button). In the flow: its box is as tall as what it says.
  */
 export function PanelFailure({ onRetry, title = "Could not load", retryLabel = "Retry", children }: { onRetry?: () => void; title?: string; retryLabel?: string; children?: React.ReactNode }) {
   return (
-    <div role="alert" className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-4 text-center">
+    <div role="alert" data-panel-message className="flex flex-1 flex-col items-center justify-center gap-3 text-center">
       <span className="text-error">
         <ErrorIcon />
       </span>
