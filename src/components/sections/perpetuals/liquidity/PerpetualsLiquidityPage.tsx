@@ -4,6 +4,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Faq } from "@/components/socle/Faq";
 import { useReportReadTime } from "@/components/socle/page-chrome";
 import { PERPETUALS_PHOTO } from "@/components/socle/photos/perpetuals";
+import { PanelBoard, type BoardPanel, type BoardRow } from "@/components/socle/PanelBoard";
+import type { PanelView } from "@/components/socle/panel-view";
 import { PanelRow, PanelStack } from "@/components/socle/PanelRow";
 import { SectionHeader } from "@/components/socle/SectionHeader";
 import { ReportOnly, ScreenOnly, ViewModeProvider } from "@/components/socle/ViewMode";
@@ -15,6 +17,7 @@ import { useMatchedReadState, useReadState } from "../shared/read";
 import { ReportWaiting } from "../shared/report-parts";
 import { marketText } from "../shared/labels";
 import { useTopOnViewSwitch } from "../shared/useTopOnViewSwitch";
+import { THIN_WINDOW_HOURS } from "./charts-model";
 import { LIQUIDITY_FAQ } from "./faq";
 import { DEFAULT_COST_SIZE, DEFAULT_HISTORY_HOURS, DEFAULT_BAND, defaultHistoryMarket, marketsOf, matchMarket, MIN_PRICED_TO_RANK, newestRead, pricedMarkets, type CostSize, type HistorySelection } from "./model";
 import { DexPanel } from "./panels/DexPanel";
@@ -22,6 +25,8 @@ import { HistoryLine, HistoryPanel, HistoryProbe, historyView, type HistoryRead 
 import { DEFAULT_FILTERS, MarketsSection, type MarketFilters } from "./panels/MarketsPanel";
 import { RankPanel } from "./panels/RankPanel";
 import { RibbonPanel } from "./panels/RibbonPanel";
+import { SidesPanel } from "./panels/SidesPanel";
+import { ThinHoursPanel } from "./panels/ThinHoursPanel";
 import { PhoneFold, useIsPhone } from "../shared/checkup/PhoneFold";
 import { LiquidityReport } from "./report/LiquidityReport";
 import { StatusLine } from "../shared/checkup/StatusLine";
@@ -90,8 +95,6 @@ function LiquidityBody({ initialMarket }: { initialMarket: string | null }) {
   const dexCount = answer?.groups.data?.byDex.length ?? 0;
   const restOff = scope === "all" && (answer?.rows.reasons.includes("LIQUIDITY_REST_OFF") ?? false);
   const noCost = rows !== null && rows.withRead > 0 && priced === 0;
-  const rank = (wide: boolean) => <RankPanel read={matched} size={rankSize} onSize={setRankSize} wide={wide} />;
-
   const historyBlock = (hread: HistoryRead) => {
     if (!selection) return null;
     const view = historyView(hread, selection.market);
@@ -102,6 +105,57 @@ function LiquidityBody({ initialMarket }: { initialMarket: string | null }) {
       </>
     );
   };
+
+  const historyPanels: BoardPanel[] = selection
+    ? [
+        {
+          key: "history",
+          kind: "chart",
+          size: "wide",
+          node: (
+            <PhoneFold title="Liquidity history" summary={`${marketText(selection.market)}, hourly spread, depth and cost`}>
+              <HistoryProbe market={selection.market} hours={selection.hours} onRead={reportOnRead}>
+                {historyBlock}
+              </HistoryProbe>
+            </PhoneFold>
+          ),
+        },
+      ]
+    : [];
+  const thinHoursPanel: BoardPanel[] = selection
+    ? [
+        {
+          key: "thin-hours",
+          kind: "chart",
+          node: (
+            <PhoneFold title="When the book is thin" summary={`${marketText(selection.market)}, spread by weekday and hour`}>
+              <HistoryProbe market={selection.market} hours={THIN_WINDOW_HOURS}>
+                {(hread) => <ThinHoursPanel read={hread} market={selection.market} />}
+              </HistoryProbe>
+            </PhoneFold>
+          ),
+        },
+      ]
+    : [];
+  const board: BoardRow[] = [
+    { variant: "full", panels: historyPanels },
+    {
+      variant: "halves",
+      panels: [...thinHoursPanel, { key: "sides", kind: "chart", node: <PhoneFold title="Bid and ask depth" summary="The deepest books, side against side"><SidesPanel read={matched} /></PhoneFold> }],
+    },
+    {
+      variant: "full",
+      className: "items-start",
+      panels: showRank
+        ? [{ key: "rank", kind: "table", node: <PhoneFold title="Cheapest and costliest" summary={`${formatCount(priced)} markets priced`}><RankPanel read={matched} size={rankSize} onSize={setRankSize} wide={!phone} /></PhoneFold> }]
+        : [],
+    },
+    {
+      variant: "full",
+      panels: dexCount >= 2 ? [{ key: "dex", kind: "table", node: <PhoneFold title="Liquidity by DEX" summary={`${formatCount(dexCount + 1)} groups`}><DexPanel read={matched} /></PhoneFold> }] : [],
+    },
+    { variant: "full", panels: [{ key: "markets", kind: "table", node: <MarketsSection read={matched} filters={filters} onFilters={onFilters} /> }] },
+  ];
 
   return (
     <>
@@ -115,59 +169,7 @@ function LiquidityBody({ initialMarket }: { initialMarket: string | null }) {
             <StatusLine title="Hourly pass is off">{`The markets outside the largest ones are not read at all (${formatCount(rows.markets - rows.withRead)} of ${formatCount(rows.markets)}); only the largest have a read.`}</StatusLine>
           )}
           {noCost && <StatusLine title="Order cost is not read">The paid read of the order cost is switched off, so the cost panels and columns are left out.</StatusLine>}
-          {phone ? (
-            <>
-              {selection && (
-                <PhoneFold title="Liquidity history" summary={`${marketText(selection.market)}, hourly spread, depth and cost`}>
-                  <HistoryProbe market={selection.market} hours={selection.hours} onRead={reportOnRead}>
-                    {historyBlock}
-                  </HistoryProbe>
-                </PhoneFold>
-              )}
-              {showRank && (
-                <PhoneFold title="Cheapest and costliest" summary={`${formatCount(priced)} markets priced`}>
-                  {rank(false)}
-                </PhoneFold>
-              )}
-              {dexCount >= 2 && (
-                <PhoneFold title="Liquidity by DEX" summary={`${formatCount(dexCount + 1)} groups`}>
-                  <DexPanel read={matched} />
-                </PhoneFold>
-              )}
-            </>
-          ) : (
-            <>
-              {selection && (
-                <HistoryProbe market={selection.market} hours={selection.hours} onRead={reportOnRead}>
-                  {(hread) => {
-                    return (
-                      <>
-                        {historyBlock(hread)}
-                        {showRank && (
-                          <PanelRow variant="full" className="items-start">
-                            {rank(true)}
-                          </PanelRow>
-                        )}
-                      </>
-                    );
-                  }}
-                </HistoryProbe>
-              )}
-              {!selection && showRank && (
-                <PanelRow variant="full" className="items-start">
-                  {rank(true)}
-                </PanelRow>
-              )}
-              {dexCount >= 2 && (
-                <PanelRow variant="full">
-                  <DexPanel read={matched} />
-                </PanelRow>
-              )}
-            </>
-          )}
-          <PanelRow variant="full">
-            <MarketsSection read={matched} filters={filters} onFilters={onFilters} />
-          </PanelRow>
+          <PanelBoard rows={board} />
           <Faq items={LIQUIDITY_FAQ} />
         </PanelStack>
       </ScreenOnly>
@@ -180,10 +182,10 @@ function LiquidityBody({ initialMarket }: { initialMarket: string | null }) {
   );
 }
 
-/** The page of `/perpetuals/liquidity`: the Liquidity tab, in a view mode and on a market the server read from the address. */
-export function PerpetualsLiquidityPage({ initialView, initialMarket }: { initialView: ViewMode; initialMarket: string | null }) {
+/** The page of `/perpetuals/liquidity`: the Liquidity tab, in the view and on the market the server read from the address. */
+export function PerpetualsLiquidityPage({ initialView, initialShow, initialMarket }: { initialView: ViewMode; initialShow: PanelView; initialMarket: string | null }) {
   return (
-    <ViewModeProvider initial={initialView}>
+    <ViewModeProvider initial={initialView} show={initialShow}>
       <LiquidityBody initialMarket={initialMarket} />
     </ViewModeProvider>
   );
