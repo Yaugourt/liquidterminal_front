@@ -4,6 +4,7 @@ import { createContext, useContext, useSyncExternalStore, type ReactNode } from 
 import { useMeasuredHeight } from "./charts/useMeasuredHeight";
 import { kindInView, parsePanelView, SHOW_PARAM, type PanelView } from "./panel-view";
 import type { PanelSize } from "./panel-board-layout";
+import { KeptMounted } from "./KeptMounted";
 import { readAddress, subscribeToAddress, writeAddress } from "./view-address";
 
 /** The choice the server rendered, for the first client render to agree with it. Null: the page has no three views. */
@@ -35,19 +36,22 @@ export function setPanelView(view: PanelView): void {
   if (view !== readUrlShow()) writeAddress(SHOW_PARAM, view === "both" ? null : view);
 }
 
-/** For the `enabled` of a read the page makes itself: false while no panel of this kind is on screen. */
+/**
+ * For the `enabled` of a read the page makes itself (`useDataFetching`): false while no panel of this kind is on screen.
+ * Call it in a component UNDER the `ViewModeProvider`: above it, and on a page without the three views, it is always true.
+ */
 export function usePanelShows(kind: "chart" | "table"): boolean {
   return kindInView(kind, usePanelView());
 }
 
-/** The chart of a `mixed` panel: not mounted in Tables. */
+/** The chart of a `mixed` panel: put away in Tables (see `KeptMounted`). */
 export function ChartPart({ children }: { children: ReactNode }) {
-  return usePanelShows("chart") ? <>{children}</> : null;
+  return <KeptMounted shown={usePanelShows("chart")}>{children}</KeptMounted>;
 }
 
-/** The table of a `mixed` panel: not mounted in Charts. */
+/** The table of a `mixed` panel: put away in Charts. */
 export function TablePart({ children }: { children: ReactNode }) {
-  return usePanelShows("table") ? <>{children}</> : null;
+  return <KeptMounted shown={usePanelShows("table")}>{children}</KeptMounted>;
 }
 
 /** How many rows a table draws: more of them in Tables, where it has the page to itself. Only rows the answer already holds. */
@@ -63,7 +67,8 @@ const CHART_HEIGHT: Record<PanelSize, number> = { wide: 340, medium: 300, small:
 
 /**
  * The box of a chart whose height the page may change. In Both the chart keeps its own `height`. In Charts it takes a
- * taller one, and grows until its panel ends level with its neighbours, so no panel shows an empty band.
+ * taller one, and grows until its panel ends level with its neighbours, so no panel shows an empty band. It grows only
+ * in a column: every box between the `Panel` and the `ChartFill` must be `flex min-h-0 flex-1 flex-col`.
  */
 export function ChartFill({ height, children }: { height: number; children: (height: number) => ReactNode }) {
   const size = useContext(BoardSizeContext);

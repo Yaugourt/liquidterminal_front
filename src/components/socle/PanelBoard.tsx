@@ -1,10 +1,12 @@
 "use client";
 
-import { Fragment, type CSSProperties, type ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
+import { cn } from "@/lib/utils";
+import { KeptMounted } from "./KeptMounted";
 import { BoardSizeContext, setPanelView, usePanelView } from "./PanelView";
-import { layOut, sizeOf, type PanelSize } from "./panel-board-layout";
+import { placeRows, placeView, sizeOf, type Cell, type PanelSize } from "./panel-board-layout";
 import { kindInView, type PanelKind, type PanelView } from "./panel-view";
-import { PanelRow, type PanelRowVariant } from "./PanelRow";
+import { THIRDS_FOOT, type PanelRowVariant } from "./PanelRow";
 import { StatusLine } from "./StatusLine";
 
 export interface BoardPanel {
@@ -20,10 +22,9 @@ export interface BoardPanel {
 }
 
 export interface BoardRow {
-  /** The layout of the row in Both, as `PanelRow` takes it. */
+  /** The layout of the row in Both, the same as for `PanelRow`. A row that lost a panel is shared by those left. */
   variant?: PanelRowVariant;
   align?: "stretch" | "start";
-  className?: string;
   panels: readonly BoardPanel[];
 }
 
@@ -34,42 +35,51 @@ const OTHER: Record<Exclude<PanelView, "both">, { missing: string; other: Exclud
 
 /**
  * The panels of a section page, in the three views. Both draws the rows as given. Charts and Tables lay the panels of
- * that view out again (see `layOut`): nothing is hidden in place, so no hole and no height kept from a neighbour that
- * left. A panel out of the view is not mounted, so it asks for nothing. Goes inside a `PanelStack`, on a page whose
- * `ViewModeProvider` got `show`.
+ * that view out again (see `layOut`): no hole and no height kept from a neighbour that left. Every panel is a direct
+ * child of one grid, placed by its key, so a panel that is in two views is the same one in both: its sort, its search
+ * and its period stay. A panel out of the view asks for nothing: never shown, it is not mounted; shown before, it is
+ * hidden with its effects stopped (see `KeptMounted`). Goes inside a `PanelStack`, on a page whose `ViewModeProvider`
+ * got `show`.
  */
 export function PanelBoard({ rows }: { rows: readonly BoardRow[] }) {
   const view = usePanelView();
-
-  if (view === "both") {
-    return rows
-      .filter((row) => row.panels.length > 0)
-      .map(({ panels, ...row }) => (
-        <PanelRow key={panels[0].key} {...row}>
-          {panels.map((panel) => (
-            <Fragment key={panel.key}>{panel.node}</Fragment>
-          ))}
-        </PanelRow>
-      ));
-  }
-
   const panels = rows.flatMap((row) => row.panels);
-  const words = OTHER[view];
+  if (panels.length === 0) return null;
+
+  const placed = view === "both" ? placeRows(rows) : placeView(panels, view);
+  const alone = new Set(placed.filter((cell) => placed.every((other) => other === cell || other.row !== cell.row)));
+  const rowOf = new Map(rows.flatMap((row) => row.panels.map((panel) => [panel.key, row] as const)));
+  const put = new Set(placed.map((cell) => cell.panel.key));
+  const cells: Array<{ panel: BoardPanel; cell: Cell<BoardPanel> | null }> = [
+    ...placed.map((cell) => ({ panel: cell.panel, cell })),
+    ...panels.filter((panel) => !put.has(panel.key)).map((panel) => ({ panel, cell: null })),
+  ];
   const some = (wanted: PanelView) => panels.some((panel) => panel.kind !== "figures" && kindInView(panel.kind, wanted));
+
   return (
     <>
-      {layOut(panels, view).map((row) => (
-        <PanelRow key={row.panels[0].key} className={row.panels.length > 1 ? "min-[901px]:[grid-template-columns:var(--shares)]" : undefined} style={{ "--shares": row.shares.map((share) => `minmax(0,${share}fr)`).join(" ") } as CSSProperties}>
-          {row.panels.map((panel) => (
-            <BoardSizeContext.Provider key={panel.key} value={row.panels.length === 1 ? "wide" : sizeOf(panel)}>
-              {panel.node}
-            </BoardSizeContext.Provider>
-          ))}
-        </PanelRow>
-      ))}
-      {!some(view) && (
-        <StatusLine title={words.missing} action={some(words.other) ? { label: words.label, onClick: () => setPanelView(words.other) } : undefined}>
-          {some(words.other) ? `Its ${words.other} are in the other view.` : "It only has figures."}
+      <div data-panel-board className="grid grid-cols-1 gap-[var(--page-gut)] [--col-side:400px] max-[1320px]:[--col-side:360px]">
+        {cells.map(({ panel, cell }) => {
+          const row = view === "both" ? rowOf.get(panel.key) : undefined;
+          return (
+            <KeptMounted key={panel.key} shown={cell !== null}>
+              <div
+                style={cell ? ({ "--row": cell.row, "--left": cell.left, "--width": cell.width } as CSSProperties) : undefined}
+                className={cn(
+                  "grid min-w-0 grid-cols-1 min-[901px]:col-start-1 min-[901px]:ml-[var(--left)] min-[901px]:w-[var(--width)] min-[901px]:[grid-row:var(--row)]",
+                  row?.align === "start" && "self-start",
+                  row?.variant === "thirds" && THIRDS_FOOT
+                )}
+              >
+                <BoardSizeContext.Provider value={view === "both" || !cell ? null : alone.has(cell) ? "wide" : sizeOf(panel)}>{panel.node}</BoardSizeContext.Provider>
+              </div>
+            </KeptMounted>
+          );
+        })}
+      </div>
+      {view !== "both" && !some(view) && (
+        <StatusLine title={OTHER[view].missing} action={some(OTHER[view].other) ? { label: OTHER[view].label, onClick: () => setPanelView(OTHER[view].other) } : undefined}>
+          {some(OTHER[view].other) ? `Its ${OTHER[view].other} are in the other view.` : "It only has figures."}
         </StatusLine>
       )}
     </>
