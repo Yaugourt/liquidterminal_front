@@ -2,7 +2,7 @@ import { PERP_GAP_REASON, type PerpGapPair } from "@/services/spot/perp-gap";
 
 /* The figures of the spot against perp panel, pure. */
 
-/** The switch of the paid read is off, or its first read is not made: nothing failed. */
+/** The switch of the read is off, or its first read is not made: nothing failed. */
 export const PERP_GAP_EMPTY: Readonly<Record<string, string>> = { [PERP_GAP_REASON.OFF]: "Not collected yet", [PERP_GAP_REASON.NOT_READ]: "The first reading is not made yet" };
 
 const HOUR_MS = 3_600_000;

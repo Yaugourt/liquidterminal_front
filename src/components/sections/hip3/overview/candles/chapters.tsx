@@ -9,7 +9,7 @@ import type { OffHours } from "@/services/hip3/off-hours";
 import { readNote, ReportTable } from "../../../perpetuals/shared/report-parts";
 import { headlineKept, keptFigures, offHoursSummary, type Kept } from "./model";
 
-export interface PaidChapter {
+export interface CandleChapter {
   chapter: { id: string; subject: string; title: string; text: string };
   figure: { label: string; caption: string; note: ReactNode; figure: ReactNode };
 }
@@ -33,15 +33,15 @@ const KEPT_COLUMNS: DataTableColumn<Kept>[] = [
 ];
 
 /**
- * The chapters of the two charts whose data is a paid read: written only when there are figures, after the other chapters.
+ * The chapters of the two charts drawn from candles: written only when there are figures, after the other chapters.
  * `cite` gives a source its number, `label` the next table its own.
  */
-export function paidChapters(offHours: OffHours | null, newMarket: NewMarketVolume | null, cite: (key: string, text: string) => number, label: () => string): PaidChapter[] {
-  const chapters: PaidChapter[] = [];
+export function candleChapters(offHours: OffHours | null, newMarket: NewMarketVolume | null, cite: (key: string, text: string) => number, label: () => string): CandleChapter[] {
+  const chapters: CandleChapter[] = [];
   const closed = offHours?.block?.data;
   const summary = closed ? offHoursSummary(closed.days) : null;
   if (offHours?.block && closed && summary) {
-    const source = cite("off-hours", `${SOURCES.hypedexer.label}, hourly candles of ${formatCount(closed.markets.length)} HIP-3 stock markets${readNote(offHours.block.readAt)}.`);
+    const source = cite("off-hours", `${SOURCES.hyperliquid.label}, hourly candles of ${formatCount(closed.markets.length)} HIP-3 stock markets${readNote(offHours.block.readAt)}.`);
     const caption = `Stock markets, volume traded while New York was closed, ${formatCount(summary.days)} days`;
     const rows: MeasureRow[] = [
       { label: "All days, while closed", value: share(summary.share) },

@@ -1,8 +1,8 @@
-// Parses the answers of the three charts whose data is a paid read, off by default (GET /hip3/off-hours,
+// Parses the answers of the three charts drawn from candles, off by default (GET /hip3/off-hours,
 // /hip3/new-market-volume and /spot/perp-gap), with the front's own copy of their contracts, and works their figures out a
 // second time from the rows. The `*.off.json` files are what the service answers with the switch off. The `*.sample.json`
 // files are SAMPLE DATA: invented figures in the shape of the answer, for this check and local screenshots, never shown as
-// real. No test runner in the repo: run it with `pnpm run check:paid-charts-b-contract`.
+// real. No test runner in the repo: run it with `pnpm run check:candle-charts-contract`.
 import { register } from "node:module";
 import { pathToFileURL } from "node:url";
 import { readFileSync } from "node:fs";
@@ -43,12 +43,12 @@ process.env.NEXT_PUBLIC_PRIVY_AUDIENCE ??= "contract-check";
 const { offHoursSchema } = await load("services/hip3/off-hours.ts");
 const { newMarketVolumeSchema } = await load("services/hip3/new-market-volume.ts");
 const { perpGapSchema } = await load("services/spot/perp-gap.ts");
-const hip3 = await load("components/sections/hip3/overview/paid/model.ts");
-const spot = await load("components/sections/spot/overview/paid/model.ts");
+const hip3 = await load("components/sections/hip3/overview/candles/model.ts");
+const spot = await load("components/sections/spot/overview/candles/model.ts");
 const { orMissing } = await load("services/api/optional-route.ts");
 
 const DAY = 86_400_000;
-const body = (file) => JSON.parse(readFileSync(path.resolve("scripts/fixtures/paid-b", file), "utf8"));
+const body = (file) => JSON.parse(readFileSync(path.resolve("scripts/fixtures/candle-charts", file), "utf8"));
 const near = (a, b, within, what) => assert.ok(Math.abs(a - b) <= within, `${what}: ${a} against ${b}`);
 const failures = [];
 const check = (label, fn) => {
@@ -77,7 +77,7 @@ check("a sample says it is one", () => {
 });
 
 check("switched off: no figure, and words for it", () => {
-  const empty = { ...hip3.PAID_EMPTY, ...spot.PERP_GAP_EMPTY };
+  const empty = { ...hip3.CANDLE_EMPTY, ...spot.PERP_GAP_EMPTY };
   for (const [name, schema] of Object.entries(SCHEMAS)) {
     const { block } = schema.parse(body(`${name}.off.json`).data);
     assert.equal(block.data, null);

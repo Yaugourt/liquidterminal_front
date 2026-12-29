@@ -1,10 +1,10 @@
 import { NEW_MARKET_VOLUME_REASON, type NewMarket } from "@/services/hip3/new-market-volume";
 import { OFF_HOURS_REASON, type OffHoursDay } from "@/services/hip3/off-hours";
 
-/* The figures of the two panels whose data is a paid read, pure. */
+/* The figures of the two panels drawn from candles, pure. */
 
-/** The switch of the paid read is off, or its first read is not made: nothing failed. */
-export const PAID_EMPTY: Readonly<Record<string, string>> = {
+/** The switch of the read is off, or its first read is not made: nothing failed. */
+export const CANDLE_EMPTY: Readonly<Record<string, string>> = {
   [OFF_HOURS_REASON.OFF]: "Not collected yet",
   [OFF_HOURS_REASON.NOT_READ]: "The first reading is not made yet",
   [NEW_MARKET_VOLUME_REASON.OFF]: "Not collected yet",

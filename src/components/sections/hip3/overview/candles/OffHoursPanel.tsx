@@ -9,9 +9,9 @@ import { useIsPhone } from "../../../perpetuals/shared/checkup/PhoneFold";
 import type { ReadState } from "../../../perpetuals/shared/read";
 import { useBlockPanel } from "../../../perpetuals/shared/useBlockPanel";
 import { ClosedDots } from "./ClosedDots";
-import { OFF_HOURS_MIN_DAYS, offHoursSummary, PAID_EMPTY } from "./model";
+import { OFF_HOURS_MIN_DAYS, offHoursSummary, CANDLE_EMPTY } from "./model";
 
-const EXPECTED = ["hypedexer"] as const;
+const EXPECTED = ["hyperliquid"] as const;
 /** Only mounted when the back has the route, so the block is there once the answer is. */
 const pick = (answer: OffHours) => answer.block!;
 const share = (value: number) => formatPct(value, { decimals: 0, fallback: "" });
@@ -22,7 +22,7 @@ export function OffHoursPanel({ read }: { read: ReadState<OffHours> }) {
   const state = useBlockPanel(read, pick, { expected: EXPECTED });
   const block = read.data?.block ?? null;
   const data = block?.data ?? null;
-  const nothing = block ? PAID_EMPTY[block.reasons[0]] : undefined;
+  const nothing = block ? CANDLE_EMPTY[block.reasons[0]] : undefined;
   const days = data?.days ?? [];
   const summary = data ? offHoursSummary(days) : null;
   const few = data !== null && summary === null;
@@ -51,6 +51,7 @@ export function OffHoursPanel({ read }: { read: ReadState<OffHours> }) {
               { label: "Dotted: trading days together" },
               { label: "New York dates, open 9:30 to 16:00 (9:00 hour counted whole)" },
               { label: `${formatCount(data!.markets.length)} largest HIP-3 stock markets at the last read: ${data!.markets.join(", ")}`, captureHide: true },
+              { label: "Hourly candles: nothing missing here (Hyperliquid keeps the last 5,000, about 208 days)", captureHide: true },
             ]}
           />
         )

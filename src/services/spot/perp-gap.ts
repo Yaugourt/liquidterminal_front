@@ -8,7 +8,7 @@ import { blockSchema } from "@/services/perps/types";
 
 /**
  * `GET /spot/perp-gap` (API repo: `src/contracts/spot/perp-gap.ts`): per closed UTC hour, the closing price of a spot pair and
- * of the perp of the same asset, 7 days. The spot candles are a paid read of the data source, so the service collects nothing
+ * of the perp of the same asset, 7 days. The spot closes are Hyperliquid's hourly candles. The service collects nothing
  * until its switch is on: the block is then `unavailable`, reason `OFF`.
  */
 export const PERP_GAP_REASON = { OFF: "SPOT_PERP_GAP_OFF", NOT_READ: "SPOT_PERP_GAP_NOT_READ" } as const;

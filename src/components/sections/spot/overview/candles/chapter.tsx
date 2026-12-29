@@ -22,13 +22,13 @@ const COLUMNS: DataTableColumn<Row>[] = [
   { id: "high", header: "Highest", width: "minmax(76px,auto)", numeric: true, cell: (row) => bpFigure(row.max) },
 ];
 
-export interface PaidChapter {
+export interface GapChapter {
   chapter: { id: string; subject: string; title: string; text: string; part?: string };
   figure: { label: string; caption: string; note: ReactNode; figure: ReactNode };
 }
 
 /** The chapter of spot against perp, written only when there are figures. `cite` gives its source a number. */
-export function perpGapChapter(gap: PerpGap | null, cite: (key: string, text: string) => number, label: () => string): PaidChapter[] {
+export function perpGapChapter(gap: PerpGap | null, cite: (key: string, text: string) => number, label: () => string): GapChapter[] {
   const block = gap?.block;
   if (!block?.data) return [];
   const rows = block.data.pairs.flatMap((pair): Row[] => {
@@ -36,7 +36,7 @@ export function perpGapChapter(gap: PerpGap | null, cite: (key: string, text: st
     return summary ? [{ ...summary, id: pair.id, token: pair.token }] : [];
   });
   if (rows.length === 0) return [];
-  const source = cite("perp-gap", `${SOURCES.hypedexer.label}, hourly closes of the spot pairs, and ${SOURCES.hyperliquid.label}, hourly closes of the perps, through Liquid Terminal${readNote(block.readAt)}.`);
+  const source = cite("perp-gap", `${SOURCES.hyperliquid.label}, hourly closes of the spot pairs, and ${SOURCES.hypedexer.label} or ${SOURCES.hyperliquid.label}, hourly closes of the perps, through Liquid Terminal${readNote(block.readAt)}.`);
   const under = rows.filter((row) => row.median < 0).length;
   const caption = "Spot close against perp close, basis points, over 7 days of hours";
   return [

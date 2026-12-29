@@ -26,7 +26,7 @@
     "check:hype-contract": "node scripts/check-hype-contract.mjs",
     "check:vaults-contract": "node scripts/check-vaults-contract.mjs",
     "check:paid-charts-contract": "node scripts/check-paid-charts-contract.mjs",
-    "check:paid-charts-b-contract": "node scripts/check-paid-charts-b-contract.mjs",
+    "check:candle-charts-contract": "node scripts/check-candle-charts-contract.mjs",
     "check:stable-contract": "node scripts/check-stable-contract.mjs",
     "check:validators-contract": "node scripts/check-validators-contract.mjs",
     "check:dat-contract": "node scripts/check-dat-contract.mjs",

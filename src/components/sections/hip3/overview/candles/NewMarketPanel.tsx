@@ -9,9 +9,9 @@ import { useIsPhone } from "../../../perpetuals/shared/checkup/PhoneFold";
 import type { ReadState } from "../../../perpetuals/shared/read";
 import { useBlockPanel } from "../../../perpetuals/shared/useBlockPanel";
 import { AgeDots } from "./AgeDots";
-import { headlineKept, KEPT_MIN_MARKETS, keptFigures, PAID_EMPTY } from "./model";
+import { headlineKept, KEPT_MIN_MARKETS, keptFigures, CANDLE_EMPTY } from "./model";
 
-const EXPECTED = ["hypedexer"] as const;
+const EXPECTED = ["hyperliquid"] as const;
 /** Only mounted when the back has the route, so the block is there once the answer is. */
 const pick = (answer: NewMarketVolume) => answer.block!;
 const share = (value: number) => formatPct(value, { decimals: 0, fallback: "" });
@@ -22,7 +22,7 @@ export function NewMarketPanel({ read }: { read: ReadState<NewMarketVolume> }) {
   const state = useBlockPanel(read, pick, { expected: EXPECTED });
   const block = read.data?.block ?? null;
   const data = block?.data ?? null;
-  const nothing = block ? PAID_EMPTY[block.reasons[0]] : undefined;
+  const nothing = block ? CANDLE_EMPTY[block.reasons[0]] : undefined;
   const markets = data?.markets ?? [];
   const kept = keptFigures(markets);
   const headline = headlineKept(kept);
@@ -54,6 +54,7 @@ export function NewMarketPanel({ read }: { read: ReadState<NewMarketVolume> }) {
               ...(data.fromCandles > 0 ? [{ label: `${formatCount(data.fromCandles)} of ${formatCount(data.fromCandles + data.fromTable)} figures are a day candle, units times closing price`, captureHide: true }] : []),
               ...(data.pending > 0 ? [{ label: `${formatCount(data.pending)} days still to be read`, captureHide: true }] : []),
               { label: "Delisted markets included", captureHide: true },
+              { label: "Hyperliquid daily candles: nothing found missing, delisted markets included", captureHide: true },
             ]}
           />
         )

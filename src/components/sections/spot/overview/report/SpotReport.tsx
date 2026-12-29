@@ -7,7 +7,7 @@ import { ReportChapter, ReportSheet } from "@/components/socle/ReportSheet";
 import { formatReadTime, formatUtcDay } from "@/lib/formatters/dateFormatting";
 import { formatCount, formatUsdFigure } from "@/lib/formatters/numberFormatting";
 import type { PerpGap } from "@/services/spot/perp-gap";
-import { perpGapChapter } from "../paid/chapter";
+import { perpGapChapter } from "../candles/chapter";
 import type { SpotDayPoint, SpotDeployRow, SpotMover, SpotOverview, SpotQuoteRow, SpotTokenRow } from "@/services/spot";
 import { NoData } from "../../../perpetuals/shared/checkup/NoData";
 import { createSourceList, ReportFigure, ReportWaiting } from "../../../perpetuals/shared/report-parts";

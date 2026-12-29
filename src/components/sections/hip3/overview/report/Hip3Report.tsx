@@ -17,7 +17,7 @@ import { createSourceList, readNote, ReportFigure, ReportTable, ReportWaiting } 
 import { bpText, changeText, dateText, instantText, pctText, signedBpText, spanText } from "../../shared/labels";
 import { CollateralValue } from "../../shared/CollateralValue";
 import { activeRows, auctionReadMs, dexTitle, haltedHas, recordedSince, windowWords } from "../model";
-import { paidChapters } from "../paid/chapters";
+import { candleChapters } from "../candles/chapters";
 import { buildHip3Report, reportReadAt, type Hip3Chapter } from "./model";
 import { mixRows, mixView, SHARE_GAP_TEXT, shareView } from "../shareModel";
 
@@ -247,7 +247,7 @@ export function Hip3Report({ data, share: overTime = null, offHours, newMarket, 
 
   // The chapters are drawn first, so the source numbers they cite are known before the list is printed.
   const drawn: { chapter: { id: string; subject: string; title: string; text: string }; figure: ReturnType<typeof draw> }[] = model.chapters.map((chapter) => ({ chapter, figure: draw(chapter) })).filter((entry) => entry.figure !== null);
-  drawn.push(...paidChapters(offHours, newMarket, sources.cite, () => label("table")));
+  drawn.push(...candleChapters(offHours, newMarket, sources.cite, () => label("table")));
   const titleFigure =
     rows.length > 0 ? (
       <ReportFigure label="Figure 1" caption="The active DEXs by 24 hour volume" note={`Live markets only. Source ${liveSource()}.${g && g.fees.usd !== null ? ` Fees are the totals of HypeDexer (source ${feesSource()}).` : ""}`}>

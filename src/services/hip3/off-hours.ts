@@ -8,8 +8,8 @@ import { blockSchema } from "@/services/perps/types";
 
 /**
  * `GET /hip3/off-hours` (API repo: `src/contracts/hip3/off-hours.ts`): per New York day, the dollars traded on the largest
- * HIP-3 stock markets and the part traded outside New York's regular session. The candles are a paid read of the data
- * source, so the service collects nothing until its switch is on: the block is then `unavailable`, reason `OFF`.
+ * HIP-3 stock markets and the part traded outside New York's regular session, from Hyperliquid's hourly candles. The service
+ * collects nothing until its switch is on: the block is then `unavailable`, reason `OFF`.
  */
 export const OFF_HOURS_REASON = { OFF: "HIP3_OFF_HOURS_OFF", NOT_READ: "HIP3_OFF_HOURS_NOT_READ" } as const;
 

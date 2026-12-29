@@ -124,7 +124,7 @@ export const ENDPOINTS = {
 
   // HIP-3 Overview (docs/DATA_BUDGET.md FR-171, FR-172)
   HIP3_OVERVIEW: '/hip3/overview',
-  /** Paid reads, off until a switch of the back is on. */
+  /** Not collected until a switch of the back is on. */
   HIP3_OFF_HOURS: '/hip3/off-hours',
   HIP3_NEW_MARKET_VOLUME: '/hip3/new-market-volume',
   HIP3_HISTORY: '/hip3/history',
@@ -203,7 +203,7 @@ export const ENDPOINTS = {
   HIP4_SETTLED: '/hip4/settled',
   // Spot Overview tab (docs/DATA_BUDGET.md FR-228)
   SPOT_OVERVIEW: '/spot/overview',
-  /** A paid read, off until a switch of the back is on. */
+  /** Not collected until a switch of the back is on. */
   SPOT_PERP_GAP: '/spot/perp-gap',
   // HIP-4 Markets tab: the ribbon, the closing schedule and one page of the list (docs/DATA_BUDGET.md FR-229)
   HIP4_MARKETS: '/hip4/markets',

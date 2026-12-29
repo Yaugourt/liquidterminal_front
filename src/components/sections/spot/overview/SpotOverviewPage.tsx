@@ -23,8 +23,8 @@ import { SPOT_REASON_TEXT } from "../shared/reasons";
 import { PERP_GAP_FAQ, SPOT_FAQ } from "./faq";
 import { auctionPrice } from "../shared/auction";
 import { bridgedState, dayTotal, daysDrawable, newestReadAt } from "./model";
-import { bpFigure, gapHours, gapSummary, PERP_GAP_EMPTY } from "./paid/model";
-import { PerpGapPanel } from "./paid/PerpGapPanel";
+import { bpFigure, gapHours, gapSummary, PERP_GAP_EMPTY } from "./candles/model";
+import { PerpGapPanel } from "./candles/PerpGapPanel";
 import { AuctionPanel } from "./panels/AuctionPanel";
 import { BridgedPanel } from "./panels/BridgedPanel";
 import { DaysPanel } from "./panels/DaysPanel";
@@ -72,7 +72,7 @@ function SpotBody() {
   const read = useReadState(hook);
   const data = read.data;
   const summary = summaries(data);
-  // Spot against perp is a paid read with its own route; a back without it answers `block: null`.
+  // Spot against perp has its own route; a back without it answers `block: null`.
   const perpGap = useReadState(usePerpGap());
 
   useReportReadTime(data ? newestReadAt(data) : null);

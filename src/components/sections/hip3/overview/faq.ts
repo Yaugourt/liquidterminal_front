@@ -32,7 +32,7 @@ const HIP3_FAQ: readonly FaqEntry[] = [
   },
 ];
 
-/** The questions of the two charts whose data is a paid read: each is asked only once its panel has figures. */
+/** The questions of the two charts drawn from candles: each is asked only once its panel has figures. */
 export const OFF_HOURS_FAQ: FaqEntry = {
   q: "When is volume counted as traded while New York is closed?",
   a: "Outside 9:30 to 16:00 in New York on the days the New York Stock Exchange opens, after 13:00 on its early closes, and all of a weekend or an exchange holiday. The candles are hourly and cannot split 9:30, so the whole 9:00 hour is counted as open: the closed share is never too high.",

@@ -8,7 +8,7 @@ import { blockSchema } from "@/services/perps/types";
 
 /**
  * `GET /hip3/new-market-volume` (API repo: `src/contracts/hip3/new-market-volume.ts`): each HIP-3 market's volume on the UTC
- * day 1, 7, 30 and 90 days after it was listed. The older days are a paid read of the data source, so the service collects
+ * day 1, 7, 30 and 90 days after it was listed. The older days are Hyperliquid's daily candles. The service collects
  * nothing until its switch is on: the block is then `unavailable`, reason `OFF`.
  */
 export const NEW_MARKET_VOLUME_REASON = { OFF: "HIP3_NEW_MARKET_VOLUME_OFF", NOT_READ: "HIP3_NEW_MARKET_VOLUME_NOT_READ" } as const;

@@ -22,9 +22,9 @@ import { bpText, changeText, pctText, spanText } from "../shared/labels";
 import { activeDexOrder } from "../shared/palette";
 import { hip3Faq, NEW_MARKET_FAQ, OFF_HOURS_FAQ } from "./faq";
 import { activeRows, historyFigures, historyWords, paletteFor } from "./model";
-import { headlineKept, keptFigures, offHoursSummary, PAID_EMPTY } from "./paid/model";
-import { NewMarketPanel } from "./paid/NewMarketPanel";
-import { OffHoursPanel } from "./paid/OffHoursPanel";
+import { headlineKept, keptFigures, offHoursSummary, CANDLE_EMPTY } from "./candles/model";
+import { NewMarketPanel } from "./candles/NewMarketPanel";
+import { OffHoursPanel } from "./candles/OffHoursPanel";
 import { notServed } from "./shareModel";
 import { AuctionPanel } from "./panels/AuctionPanel";
 import { DexPanel } from "./panels/DexPanel";
@@ -85,7 +85,7 @@ function Hip3Body() {
   const historyRead = useMemo(() => ({ ...read, data: overviewHistory }), [read, overviewHistory]);
   const words = data ? historyWords(data.history) : null;
   const summary = summaries(data);
-  // The two charts whose data is a paid read have their own reads; a back without their route answers `block: null`.
+  // The two charts drawn from candles have their own reads; a back without their route answers `block: null`.
   const offHours = useReadState(useOffHours());
   const newMarket = useReadState(useNewMarketVolume());
 
@@ -132,7 +132,7 @@ function Hip3Body() {
   const offHoursNode = hasOffHours ? <OffHoursPanel read={offHours} /> : null;
   const newMarketNode = hasNewMarket ? <NewMarketPanel read={newMarket} /> : null;
   const faq = [...hip3Faq(share !== null && !notServed(share.share)), ...(closed ? [OFF_HOURS_FAQ] : []), ...(kept ? [NEW_MARKET_FAQ] : [])];
-  const emptyWord = (reason: string | undefined, fallback: string) => (reason && PAID_EMPTY[reason]) || fallback;
+  const emptyWord = (reason: string | undefined, fallback: string) => (reason && CANDLE_EMPTY[reason]) || fallback;
 
   return (
     <>
