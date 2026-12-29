@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import type { RowVariant } from "./panel-board-layout";
 
 /**
  * The layouts a row of panels may take (DS: the size follows the quantity of
@@ -13,12 +14,15 @@ import { cn } from "@/lib/utils";
  * - `thirds`: three equal compact tables (4 columns at most).
  * - `main-side`: a wide drawing and a 400 px list (360 px under 1321 px).
  */
-export type PanelRowVariant = "full" | "halves" | "thirds" | "main-side";
+export type PanelRowVariant = RowVariant;
+
+/** In a third of a page under 1181 px, the foot of a panel is written on two lines. */
+export const THIRDS_FOOT = "max-[1180px]:[&_[data-panel-foot]]:flex-col max-[1180px]:[&_[data-panel-foot]]:items-start max-[1180px]:[&_[data-panel-foot]]:gap-0";
 
 const VARIANT_CLASS: Record<PanelRowVariant, string> = {
   full: "grid-cols-1",
   halves: "grid-cols-2 max-[900px]:grid-cols-1",
-  thirds: "grid-cols-3 max-[900px]:grid-cols-1 max-[1180px]:[&_[data-panel-foot]]:flex-col max-[1180px]:[&_[data-panel-foot]]:items-start max-[1180px]:[&_[data-panel-foot]]:gap-0",
+  thirds: `grid-cols-3 max-[900px]:grid-cols-1 ${THIRDS_FOOT}`,
   "main-side": "grid-cols-[minmax(0,1fr)_var(--col-side)] [--col-side:400px] max-[1320px]:[--col-side:360px] max-[900px]:grid-cols-1",
 };
 
