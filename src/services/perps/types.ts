@@ -526,6 +526,11 @@ const priceSeriesSchema = z.object({
   open: z.number(),
   /** Closing price of each hourly candle; a gap is `null`. The hour in progress is not in it. */
   c: z.array(nullableNumber),
+  /**
+   * Estimated dollar volume of each hour (base volume x closing price), in THOUSANDS of dollars, aligned with `c`.
+   * Absent from an older back or an older copy.
+   */
+  vUsdK: z.optional(z.array(nullableNumber)),
 });
 export type PriceSeries = z.infer<typeof priceSeriesSchema>;
 

@@ -3,6 +3,8 @@
 // the order flow ones from the answers the back built from the provider's recorded pages of 2026-12-06)
 // with the front's own copy of the contract (src/services/perps/types.ts, market-types.ts, liquidations-types.ts, funding-types.ts, funding-history-types.ts, oi-types.ts, positioning-types.ts and order-flow-types.ts and liquidity-types.ts), so a
 // drift between the two repos fails loudly.
+// The hourly volumes (`vUsdK`) of the series answer are SYNTHETIC (made by the API repo's
+// tests/fixtures/perps/series-inputs.ts): no recorded volume exists, they describe no real market.
 // No test runner in the repo: run it with `pnpm run check:perps-contract` (Node 22 strips types).
 import { register } from "node:module";
 import { pathToFileURL } from "node:url";
@@ -75,6 +77,33 @@ check("a block that drifts becomes unavailable, the others stay", () => {
 });
 check("markets answer fits its schema", () => types.marketsResponseSchema.parse(fixture("markets-response-2026-11-21.json")));
 check("series answer fits its schema", () => types.perpsSeriesSchema.parse(fixture("series-response-2026-11-21.json")));
+const { hourMarkets, hoursOfMarket, HOURS_NEAR, nearText } = await import(pathToFileURL(path.resolve("src/components/sections/perpetuals/overview/hours.ts")).href);
+const series = () => types.perpsSeriesSchema.parse(fixture("series-response-2026-11-21.json"));
+// In the fixture BTC has a hole of two hours (indexes 40 and 41) and one synthetic spike.
+check("hours of activity: BTC first, its medians recomputed another way, the two missing hours not zeros", () => {
+  const data = series();
+  assert.equal(hourMarkets(data)[0], "BTC");
+  const { t0, vUsdK } = data.price.BTC;
+  assert.deepEqual([vUsdK[40], vUsdK[41]], [null, null]);
+  const hours = hoursOfMarket(data, "BTC");
+  assert.equal(hours.present, 166);
+  for (const lane of hours.lanes) {
+    const own = vUsdK.filter((value, i) => value !== null && new Date(t0 + i * 3_600_000).getUTCHours() === lane.hour).sort((a, b) => a - b);
+    assert.equal(lane.values.length, own.length);
+    const half = own.length >> 1;
+    assert.equal(lane.median, (own.length % 2 ? own[half] : (own[half - 1] + own[half]) / 2) * 1000, `hour ${lane.hour}`);
+  }
+  assert.equal(hours.lanes.filter((lane) => lane.values.length === 6).length, 2);
+  assert.ok(hours.above > 0, "the synthetic spike is past the scale");
+  const near = hours.lanes.filter((lane) => lane !== hours.busiest && lane.median >= (1 - HOURS_NEAR) * hours.busiest.median);
+  assert.deepEqual(hours.near, near, "the hours close to the first one, in the order of the day");
+  assert.match(nearText(hours), near.length === 0 ? /^No other hour/ : /within 10% of the highest\.$/);
+});
+check("a series with no volume (older back, older copy) parses and gives no market", () => {
+  const raw = fixture("series-response-2026-11-21.json");
+  for (const line of Object.values(raw.price)) delete line.vUsdK;
+  assert.deepEqual(hourMarkets(types.perpsSeriesSchema.parse(raw)), []);
+});
 check("overview and markets come from the same snapshot", () => {
   assert.equal(overviewRaw.seq, fixture("markets-response-2026-11-21.json").seq);
 });

@@ -59,7 +59,7 @@ With a shared backend copy the number of visitors is not in the formula. If it i
 | Question | Form |
 |---|---|
 | How did it move? | `LineChart` for a level, `DayBars` for a daily sum |
-| Habit or exception? Many or one? | One dot per observation with a median: `DotRows` (`sections/traders/shared`) |
+| Habit or exception? Many or one? | One dot per observation with a median: `DotRows` (`socle/charts`) |
 | Which side, how much each way? | Bars from a shared zero |
 | When in the week, on many rows? | `HeatGrid` |
 | What is it made of, over time? | `StackedBars`, `FlowBars` |
@@ -110,7 +110,7 @@ One vertical scale. Area follows the value, never the radius. Say when a scale d
 
 Figures from recorded answers: series read 7 December, positions 21 December (40 wallets), ranking 18 December; `portfolio` read from Hyperliquid on 26 December 2026.
 
-**Code.** `traders/shared/DotRows.tsx` (the form), `activity/model.ts` (`dayCounts`, `weekdayHabits`), `exposure/model.ts` (`entryLanes`, `bookResult`), `src/services/traders/portfolio.ts`. Checks: `node scripts/check-traders-charts.mjs`.
+**Code.** `socle/charts/DotRows.tsx` (the form), `activity/model.ts` (`dayCounts`, `weekdayHabits`), `exposure/model.ts` (`entryLanes`, `bookResult`), `src/services/traders/portfolio.ts`. Checks: `node scripts/check-traders-charts.mjs`.
 
 ### Backend proposals (not coded)
 

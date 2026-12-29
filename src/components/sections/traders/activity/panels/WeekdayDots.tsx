@@ -4,7 +4,7 @@ import { useMemo } from "react";
 import { TipFigure, TipLine, TipTitle } from "@/components/socle/RowTip";
 import { useIsPhone } from "../../../perpetuals/shared/checkup/PhoneFold";
 import { formatUtcDay } from "@/lib/formatters/dateFormatting";
-import { DotRows, type DotLane } from "../../shared/DotRows";
+import { DotRows, type DotLane } from "@/components/socle/charts/DotRows";
 import { compactCountText, countText } from "../../shared/labels";
 import { WEEKDAYS, weekdayHabits, type DayCount } from "../model";
 
