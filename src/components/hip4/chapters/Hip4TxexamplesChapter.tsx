@@ -46,7 +46,7 @@ export function Hip4TxexamplesChapter() {
       <section className="space-y-3">
         <div>
           <Hip4SectionTitle className="!mb-1">Decoded examples (illustrative)</Hip4SectionTitle>
-          <p className="text-xs text-text-secondary">
+          <p className="text-[12px]/[1.4] text-text-secondary">
             Shapes observed on testnet; verify against your own traces.
           </p>
         </div>

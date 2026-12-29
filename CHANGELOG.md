@@ -63,6 +63,9 @@ How to use it: every pull request whose change is visible to a user adds one lin
 
 ### Fixed
 
+- Perpetuals, Report of one market: when the market's figures did not come back, the Report says so and offers a retry. It was a blank page.
+- HIP-4 on a phone: no text under 12 px, the contract addresses of the docs fit their card, and the diagrams of the docs line up again.
+- Perpetuals and Spot: a Report no longer breaks, and no longer stays blank, when one of its lists comes back empty.
 - HIP-4, Report of the Activity tab: the table of the most traded markets fits the sheet on a phone and on a small laptop. A long title now takes two lines instead of pushing the figures out.
 - Dashboard and HYPE charts: the dollar scale names the real value of each line. Lines at $1.35M and $1.8M were labelled $1M and $2M.
 - Dashboard, Explorer, Wallet tracker, HyperEVM, Elysium, Yields, Export and Learn: when a figure cannot be read, the page shows a dash and says it is unavailable, instead of "$0.00", "0 markets", "No recent deploys" or a loader that never ends. A real zero still shows as zero.

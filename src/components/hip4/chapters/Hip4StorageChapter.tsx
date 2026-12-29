@@ -64,7 +64,7 @@ export function Hip4StorageChapter() {
           getRowKey={(r) => r.slot}
           density="compact"
         />
-        <p className="text-[11px] text-text-secondary">
+        <p className="text-[12px] text-text-secondary">
           Mappings use keccak256(key, slotBase). See full legacy HTML for extended notes.
         </p>
       </section>

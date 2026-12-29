@@ -36,7 +36,7 @@ export function Hip4SectionTitle({
     <h2
       id={id}
       className={cn(
-        "text-xs font-bold uppercase tracking-wider text-text-secondary mb-3",
+        "text-[12px]/[1.4] font-bold uppercase tracking-wider text-text-secondary mb-3",
         className
       )}
     >
@@ -56,7 +56,7 @@ export function Hip4SubsectionTitle({
   return (
     <h3
       className={cn(
-        "mb-2 text-[11px] font-semibold uppercase tracking-wide text-text-tertiary",
+        "mb-2 text-[12px] font-semibold uppercase tracking-wide text-text-tertiary",
         className
       )}
     >
@@ -96,7 +96,7 @@ export function Hip4DocList({
   return (
     <ul
       className={cn(
-        "list-disc space-y-2.5 pl-4 text-xs leading-relaxed text-text-secondary marker:text-gold/75",
+        "list-disc space-y-2.5 pl-4 text-[12px]/[1.4] leading-relaxed text-text-secondary marker:text-gold/75",
         className
       )}
     >

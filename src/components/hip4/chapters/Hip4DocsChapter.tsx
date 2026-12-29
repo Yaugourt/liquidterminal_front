@@ -48,9 +48,9 @@ export function Hip4DocsChapter() {
             </Link>
           </li>
         </ul>
-        <p className="mt-4 text-xs text-text-secondary">
-          This React migration keeps downloadable assets in <code className="text-[11px]">public/hip4/</code>
-          . Chapter content now lives in <code className="text-[11px]">src/components/hip4/chapters/</code>
+        <p className="mt-4 text-[12px]/[1.4] text-text-secondary">
+          This React migration keeps downloadable assets in <code className="text-[12px]">public/hip4/</code>
+          . Chapter content now lives in <code className="text-[12px]">src/components/hip4/chapters/</code>
           .
         </p>
       </Hip4GlassPanel>

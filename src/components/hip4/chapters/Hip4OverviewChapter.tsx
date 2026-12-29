@@ -11,7 +11,7 @@ import { Badge } from "@/components/ui/badge";
 function InfoRow({ k, children }: PropsWithChildren<{ k: string }>) {
   return (
     <div className="grid grid-cols-1 gap-1 border-b border-border-subtle py-2.5 sm:grid-cols-[160px_1fr] sm:gap-4">
-      <div className="text-[11px] font-medium uppercase tracking-wide text-text-secondary">
+      <div className="text-[12px] font-medium uppercase tracking-wide text-text-secondary">
         {k}
       </div>
       <div className="text-sm text-text-primary">{children}</div>
@@ -45,19 +45,19 @@ export function Hip4OverviewChapter() {
       <Hip4GlassPanel>
         <Hip4SectionTitle>V1 — Contract information</Hip4SectionTitle>
         <InfoRow k="Address">
-          <span className="font-mono text-brand">{HIP4_CONFIG.contracts.v1.address}</span>
+          <span className="break-all font-mono text-brand">{HIP4_CONFIG.contracts.v1.address}</span>
         </InfoRow>
         <InfoRow k="Network">
-          HyperEVM Testnet <Badge variant="outline" className="ml-1 text-[10px]">Chain 998</Badge>
+          HyperEVM Testnet <Badge variant="outline" className="ml-1 text-[12px]">Chain 998</Badge>
         </InfoRow>
         <InfoRow k="Owner">
-          <span className="font-mono text-gold">{HIP4_CONFIG.sameOwner}</span>
+          <span className="break-all font-mono text-gold">{HIP4_CONFIG.sameOwner}</span>
         </InfoRow>
         <InfoRow k="Platform fee">
           <span className="font-bold text-gold">90 bps (0.9%)</span> — from reward pool
         </InfoRow>
         <InfoRow k="Renounce">
-          <Badge variant="destructive" className="text-[10px]">ALWAYS REVERT</Badge> “Renounce disabled”
+          <Badge variant="destructive" className="text-[12px]">ALWAYS REVERT</Badge> “Renounce disabled”
         </InfoRow>
         <InfoRow k="Source">Unavailable — V1 from bytecode only</InfoRow>
       </Hip4GlassPanel>
@@ -65,17 +65,17 @@ export function Hip4OverviewChapter() {
       <Hip4GlassPanel>
         <Hip4SectionTitle>V2 — Contract information</Hip4SectionTitle>
         <InfoRow k="Address">
-          <span className="font-mono text-brand">{HIP4_CONFIG.contracts.v2.address}</span>
+          <span className="break-all font-mono text-brand">{HIP4_CONFIG.contracts.v2.address}</span>
         </InfoRow>
         <InfoRow k="Network">
-          HyperEVM Testnet <Badge variant="outline" className="ml-1 text-[10px]">Chain 998</Badge>
+          HyperEVM Testnet <Badge variant="outline" className="ml-1 text-[12px]">Chain 998</Badge>
         </InfoRow>
         <InfoRow k="Owner">
-          <span className="font-mono text-gold">{HIP4_CONFIG.sameOwner}</span>
-          <span className="mt-1 block text-[11px] text-text-secondary">Same owner as V1</span>
+          <span className="break-all font-mono text-gold">{HIP4_CONFIG.sameOwner}</span>
+          <span className="mt-1 block text-[12px] text-text-secondary">Same owner as V1</span>
         </InfoRow>
         <InfoRow k="Reference">
-          <code className="text-xs">/public/hip4/HIP4Contest.sol</code>, selectors matched to bytecode
+          <code className="text-[12px]/[1.4]">/public/hip4/HIP4Contest.sol</code>, selectors matched to bytecode
         </InfoRow>
       </Hip4GlassPanel>
 
@@ -83,11 +83,11 @@ export function Hip4OverviewChapter() {
         <Hip4SectionTitle>V1 — Access surface (bytecode)</Hip4SectionTitle>
         <div className="access-grid grid grid-cols-1 gap-4 md:grid-cols-2">
           <div>
-            <div className="mb-2 text-xs font-bold text-gold">Owner-only</div>
-            <ul className="space-y-2 text-xs">
+            <div className="mb-2 text-[12px]/[1.4] font-bold text-gold">Owner-only</div>
+            <ul className="space-y-2 text-[12px]/[1.4]">
               {V1_OWNER_FUNCS.map(([sel, sig]) => (
                 <li key={sel} className="flex flex-wrap items-center gap-2">
-                  <code className="rounded bg-surface/40 px-1.5 py-0.5 font-mono text-[10px]">
+                  <code className="rounded bg-surface/40 px-1.5 py-0.5 font-mono text-[12px]">
                     {sel}
                   </code>
                   <span className="font-mono text-text-secondary">{sig}</span>
@@ -96,11 +96,11 @@ export function Hip4OverviewChapter() {
             </ul>
           </div>
           <div>
-            <div className="mb-2 text-xs font-bold text-success/90">Public</div>
-            <ul className="space-y-2 text-xs">
+            <div className="mb-2 text-[12px]/[1.4] font-bold text-success/90">Public</div>
+            <ul className="space-y-2 text-[12px]/[1.4]">
               {V1_PUBLIC.map(([sel, sig]) => (
                 <li key={sel} className="flex flex-wrap items-center gap-2">
-                  <code className="rounded bg-surface/40 px-1.5 py-0.5 font-mono text-[10px]">
+                  <code className="rounded bg-surface/40 px-1.5 py-0.5 font-mono text-[12px]">
                     {sel}
                   </code>
                   <span className="font-mono text-text-secondary">{sig}</span>
@@ -109,7 +109,7 @@ export function Hip4OverviewChapter() {
             </ul>
           </div>
         </div>
-        <p className="mt-4 rounded-lg border border-border-subtle bg-white/[0.02] p-3 text-[11px] text-text-secondary">
+        <p className="mt-4 rounded-lg border border-border-subtle bg-white/[0.02] p-3 text-[12px] text-text-secondary">
           <strong className="text-text-secondary">Bytecode evidence:</strong> CALLER checks against slot 0
           (owner) on protected paths.
         </p>

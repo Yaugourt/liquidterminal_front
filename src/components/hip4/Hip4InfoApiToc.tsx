@@ -7,7 +7,7 @@ export function Hip4InfoApiToc({ variant }: { variant: "inline" | "sidebar" }) {
   if (variant === "inline") {
     return (
       <div className="rounded-lg border border-border-subtle bg-surface/30 p-3 xl:hidden">
-        <div className="mb-2 text-[10px] font-bold uppercase tracking-wider text-gold/90">
+        <div className="mb-2 text-[12px] font-bold uppercase tracking-wider text-gold/90">
           On this page
         </div>
         <div className="flex flex-wrap gap-2">
@@ -15,7 +15,7 @@ export function Hip4InfoApiToc({ variant }: { variant: "inline" | "sidebar" }) {
             <Link
               key={item.id}
               href={`#${item.id}`}
-              className="rounded-md border border-border-subtle bg-surface-2/40 px-2 py-1 text-[11px] text-text-secondary transition-colors hover:border-border-default hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
+              className="rounded-md border border-border-subtle bg-surface-2/40 px-2 py-1 text-[12px] text-text-secondary transition-colors hover:border-border-default hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
             >
               {item.label}
             </Link>
@@ -30,10 +30,10 @@ export function Hip4InfoApiToc({ variant }: { variant: "inline" | "sidebar" }) {
       aria-label="On this page"
       className="sticky top-28 hidden max-h-[calc(100vh-8rem)] overflow-y-auto pr-1 xl:block"
     >
-      <div className="mb-3 text-[10px] font-bold uppercase tracking-wider text-gold/90">
+      <div className="mb-3 text-[12px] font-bold uppercase tracking-wider text-gold/90">
         On this page
       </div>
-      <ul className="space-y-1 border-l border-border-subtle pl-3 text-[11px]">
+      <ul className="space-y-1 border-l border-border-subtle pl-3 text-[12px]">
         {HIP4_INFO_API_TOC_ITEMS.map((item) => (
           <li key={item.id}>
             <Link

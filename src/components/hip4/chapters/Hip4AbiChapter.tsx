@@ -47,7 +47,7 @@ export function Hip4AbiChapter() {
           headers={["Aspect", "V1", "V2"]}
           rows={COMPARE_ROWS}
         />
-        <p className="text-[11px] text-text-secondary">
+        <p className="text-[12px] text-text-secondary">
           V2 mystery selector <code className="text-gold">0xb2447e34</code> is{" "}
           <code>withdrawPlatformFee(uint256,uint256)</code> on the shipped source.
         </p>
@@ -61,13 +61,13 @@ export function Hip4AbiChapter() {
               value="v1"
               className="data-[state=active]:bg-brand data-[state=active]:text-brand-text-on"
             >
-              V1 <Badge variant="outline" className="ml-1 text-[9px]">{(v1Abi as unknown[]).length} items</Badge>
+              V1 <Badge variant="outline" className="ml-1 text-[12px]">{(v1Abi as unknown[]).length} items</Badge>
             </TabsTrigger>
             <TabsTrigger
               value="v2"
               className="data-[state=active]:bg-brand data-[state=active]:text-brand-text-on"
             >
-              V2 <Badge variant="outline" className="ml-1 text-[9px]">{(v2Abi as unknown[]).length} items</Badge>
+              V2 <Badge variant="outline" className="ml-1 text-[12px]">{(v2Abi as unknown[]).length} items</Badge>
             </TabsTrigger>
           </TabsList>
           <TabsContent value="v1" className="mt-0">

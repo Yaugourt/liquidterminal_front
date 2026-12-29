@@ -108,9 +108,8 @@ export function buildSpotLaunchesReport(data: SpotLaunches): LaunchesReportModel
     });
   }
 
-  if (bands && bands.hype.sales > 0) {
-    const rows = bandRows(bands.hype.bands, "HYPE");
-    const lowest = rows[0];
+  const lowest = bands ? bandRows(bands.hype.bands, "HYPE")[0] : undefined;
+  if (bands && bands.hype.sales > 0 && lowest) {
     const highest = paid?.windows.find((window) => window.window === "hype")?.highest ?? null;
     chapters.push({
       id: "bands",

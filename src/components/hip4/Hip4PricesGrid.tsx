@@ -13,7 +13,7 @@ export function Hip4PricesGrid() {
             key={ticker}
             className="rounded-lg border border-border-subtle bg-surface/40 p-3"
           >
-            <div className="text-[11px] font-mono text-text-secondary mb-1">
+            <div className="text-[12px] font-mono text-text-secondary mb-1">
               {ticker}
             </div>
             <div className="mono text-lg font-bold" style={{ color }}>

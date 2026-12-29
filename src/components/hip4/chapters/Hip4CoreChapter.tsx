@@ -78,7 +78,7 @@ export function Hip4CoreChapter() {
 
       <Hip4GlassPanel>
         <Hip4SectionTitle>Architecture (conceptual)</Hip4SectionTitle>
-        <Hip4DocLead className="mb-3 text-xs">
+        <Hip4DocLead className="mb-3 text-[12px]/[1.4]">
           Single consensus stack: HyperCore owns the book; HyperEVM sits inside the same universe
           but is not part of official HIP-4 settlement.
         </Hip4DocLead>
@@ -87,7 +87,7 @@ export function Hip4CoreChapter() {
 
       <Hip4GlassPanel>
         <Hip4SectionTitle>Lifecycle</Hip4SectionTitle>
-        <Hip4DocLead className="mb-3 text-xs">
+        <Hip4DocLead className="mb-3 text-[12px]/[1.4]">
           Three phases from creation to payout — all on L1.
         </Hip4DocLead>
         <Hip4CodeBlock>{LIFECYCLE_ASCII}</Hip4CodeBlock>
@@ -95,13 +95,13 @@ export function Hip4CoreChapter() {
 
       <Hip4GlassPanel>
         <Hip4SectionTitle>Pair minting</Hip4SectionTitle>
-        <Hip4DocLead className="mb-3 text-xs">
+        <Hip4DocLead className="mb-3 text-[12px]/[1.4]">
           A BUY on YES is mirrored on the NO book so YES + NO always prices to 1.00. Collateral locks
           on both sides until settlement.
         </Hip4DocLead>
         <Hip4SubsectionTitle>Observed book mirror</Hip4SubsectionTitle>
         <Hip4CodeBlock>{PAIR_EXAMPLE}</Hip4CodeBlock>
-        <p className="mt-4 text-xs text-text-tertiary">
+        <p className="mt-4 text-[12px]/[1.4] text-text-tertiary">
           Minimum notional (community formula):{" "}
           <code className="font-mono text-brand">size × min(markPx, 1 − markPx) ≥ $10</code>{" "}
           — feeds in{" "}
@@ -114,7 +114,7 @@ export function Hip4CoreChapter() {
 
       <Hip4GlassPanel>
         <Hip4SectionTitle>L1 operator cluster</Hip4SectionTitle>
-        <Hip4DocLead className="mb-3 text-xs">
+        <Hip4DocLead className="mb-3 text-[12px]/[1.4]">
           We traced <strong className="text-text-primary">eight linked system addresses</strong> on HyperCore
           testnet that appear to operate the prediction-market admin surface together.{" "}
           <strong className="text-text-primary">Two roles</strong> are mapped from on-chain activity; the other
@@ -122,12 +122,12 @@ export function Hip4CoreChapter() {
           or other Core roles — hypotheses only).
         </Hip4DocLead>
         <Hip4SubsectionTitle>0xc25c… — HIP-4 operator</Hip4SubsectionTitle>
-        <p className="mb-3 text-xs text-text-secondary">
+        <p className="mb-3 text-[12px]/[1.4] text-text-secondary">
           Observed actions (explorer labels — JSON payloads in docs often use lowercase variants such as{" "}
-          <code className="font-mono text-[11px] text-brand">registerTokensAndStandaloneOutcome</code>{" "}
-          and <code className="font-mono text-[11px] text-brand">VoteGlobalAction</code>):
+          <code className="font-mono text-[12px] text-brand">registerTokensAndStandaloneOutcome</code>{" "}
+          and <code className="font-mono text-[12px] text-brand">VoteGlobalAction</code>):
         </p>
-        <ul className="mb-4 list-disc space-y-1.5 pl-4 text-xs text-text-secondary marker:text-gold/70">
+        <ul className="mb-4 list-disc space-y-1.5 pl-4 text-[12px]/[1.4] text-text-secondary marker:text-gold/70">
           <li>Create markets — RegisterTokensAndStandaloneOutcome, RegisterOutcome</li>
           <li>Settle markets — SettleOutcome (settlement in API research as VoteGlobalAction)</li>
           <li>Create questions — RegisterQuestion</li>
@@ -135,20 +135,20 @@ export function Hip4CoreChapter() {
           <li>Register named outcomes and related tokens</li>
         </ul>
         <Hip4SubsectionTitle>0xe92d… — Oracle</Hip4SubsectionTitle>
-        <p className="mb-3 text-xs text-text-secondary">
+        <p className="mb-3 text-[12px]/[1.4] text-text-secondary">
           Holds oracle / on-chain price-feed duties. A historical settlement from this wallet was
           observed (same tx often cited for VoteGlobalAction discovery); more recent settlement traffic
-          has been attributed to <code className="font-mono text-[11px] text-brand">0xc25c…</code>{" "}
+          has been attributed to <code className="font-mono text-[12px] text-brand">0xc25c…</code>{" "}
           in our trace — roles may shift on testnet.
         </p>
         <Hip4SubsectionTitle>Separation from HyperEVM parimutuel</Hip4SubsectionTitle>
-        <p className="mb-3 text-xs text-text-secondary">
+        <p className="mb-3 text-[12px]/[1.4] text-text-secondary">
           None of the eight L1 cluster addresses overlap the third-party parimutuel deployer{" "}
-          <code className="font-mono text-[11px] text-text-tertiary">{HIP4_EVM_PARIMUTUEL_DEPLOYER}</code>.
+          <code className="font-mono text-[12px] text-text-tertiary">{HIP4_EVM_PARIMUTUEL_DEPLOYER}</code>.
           Official HIP-4 CLOB flow and the EVM contest contracts are operated or owned by distinct
           entities on testnet.
         </p>
-        <p className="text-xs text-text-tertiary">
+        <p className="text-[12px]/[1.4] text-text-tertiary">
           Full table + proof link:{" "}
           <Link href="/hip4/docs/reference#system-wallets" className="text-brand hover:underline">
             API & data — system wallets
@@ -159,10 +159,10 @@ export function Hip4CoreChapter() {
 
       <Hip4GlassPanel>
         <Hip4SectionTitle>Open questions</Hip4SectionTitle>
-        <Hip4DocLead className="mb-3 text-xs">
+        <Hip4DocLead className="mb-3 text-[12px]/[1.4]">
           Research gaps — not failures of the doc, just unknowns as of the last research pass.
         </Hip4DocLead>
-        <ul className="list-disc space-y-2 pl-4 text-xs text-text-secondary marker:text-gold/70">
+        <ul className="list-disc space-y-2 pl-4 text-[12px]/[1.4] text-text-secondary marker:text-gold/70">
           <li>Collateral redistribution across multiple outcomes at settlement</li>
           <li>Whether HyperEVM parimutuel deployer is team-adjacent or third-party (funding trace)</li>
           <li>Mainnet: validator settlement, permissionless creation</li>

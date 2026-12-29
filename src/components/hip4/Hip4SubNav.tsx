@@ -29,7 +29,7 @@ function NavLink({
     <Link
       href={href}
       className={cn(
-        "rounded-md px-3 py-2 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40",
+        "rounded-md px-3 py-2 text-[12px]/[1.4] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40",
         active
           ? "bg-brand text-brand-text-on shadow-sm"
           : "border border-transparent text-text-secondary hover:border-border-subtle hover:bg-white/[0.04] hover:text-text-primary",
@@ -96,7 +96,7 @@ export function Hip4SubNav() {
               <summary
                 className={cn(
                   "flex cursor-pointer list-none items-center justify-between gap-2 px-3 py-2.5",
-                  "text-[10px] font-semibold uppercase tracking-wider text-gold/85",
+                  "text-[12px] font-semibold uppercase tracking-wider text-gold/85",
                   "[&::-webkit-details-marker]:hidden"
                 )}
               >
@@ -119,7 +119,7 @@ export function Hip4SubNav() {
       <div className="hidden lg:flex lg:flex-col lg:gap-6">
         {HIP4_NAV_SECTIONS.map((sectionId) => (
           <div key={sectionId}>
-            <div className="mb-2 px-1 text-[10px] font-semibold uppercase tracking-wider text-gold/85">
+            <div className="mb-2 px-1 text-[12px] font-semibold uppercase tracking-wider text-gold/85">
               {HIP4_NAV_SECTION_LABELS[sectionId as Hip4NavSection]}
             </div>
             <SectionLinks

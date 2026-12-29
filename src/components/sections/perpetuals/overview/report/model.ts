@@ -154,7 +154,8 @@ export function buildReportModel(overview: PerpsOverview, series: PerpsSeries | 
   if (liquidations && liquidations.long.count + liquidations.short.count > 0) {
     const total = liquidations.long.volumeUsd + liquidations.short.volumeUsd;
     const events = liquidations.long.count + liquidations.short.count;
-    const heaviest = liquidations.buckets?.reduce((a, b) => (b.longUsd + b.shortUsd > a.longUsd + a.shortUsd ? b : a));
+    type Bucket = NonNullable<typeof liquidations.buckets>[number];
+    const heaviest = liquidations.buckets?.reduce<Bucket | null>((a, b) => (a === null || b.longUsd + b.shortUsd > a.longUsd + a.shortUsd ? b : a), null);
     chapters.push({
       id: "liquidations",
       subject: "Liquidations",
