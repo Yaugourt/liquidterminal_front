@@ -5,6 +5,7 @@ import { Faq } from "@/components/socle/Faq";
 import { useReportReadTime } from "@/components/socle/page-chrome";
 import { PERPETUALS_PHOTO } from "@/components/socle/photos/perpetuals";
 import { PanelBoard, type BoardRow } from "@/components/socle/PanelBoard";
+import { usePanelView } from "@/components/socle/PanelView";
 import type { PanelView } from "@/components/socle/panel-view";
 import { PanelStack } from "@/components/socle/PanelRow";
 import { SectionHeader } from "@/components/socle/SectionHeader";
@@ -63,6 +64,7 @@ function summaries(data: Hip4Deployers | null) {
 function DeployersBody() {
   useTopOnViewSwitch();
   const phone = useIsPhone();
+  const view = usePanelView();
   const hook = useHip4Deployers();
   const read = useReadState(hook);
   const data = read.data;
@@ -96,7 +98,7 @@ function DeployersBody() {
   );
   const feesNode = feesLine ? <MissingLine name="The fee scales" plural block={data?.fees} onRetry={retry} /> : <FeeScalesPanel read={read} />;
 
-  // The chart reads the same block as the share table: unread, it is one line too.
+  // The chart reads the block the share table reads. Unread, that panel says it; in Charts, where it is not shown, the chart does.
   const listedNode = shareLine ? <MissingLine name="The listed and traded shares" plural block={data?.shares} onRetry={retry} /> : <ListedPanel read={read} />;
 
   // Two short lists of the same deployers: side by side from 1280 px, unless one is a line or the phone folds them.
@@ -116,7 +118,7 @@ function DeployersBody() {
     { panels: [{ key: "glance", kind: "figures", node: glanceNode }] },
     { panels: [{ key: "table", kind: "table", node: folded("All deployers", summary.table, tableNode, tableLine) }] },
     ...(paired ? [{ className: "min-[1280px]:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]", panels: [share, scales] }] : [{ panels: [share] }, { panels: [scales] }]),
-    { panels: [{ key: "listed", kind: "chart", size: "wide", node: folded("Listed against traded", summary.listed, listedNode, shareLine) }] },
+    { panels: shareLine && view !== "charts" ? [] : [{ key: "listed", kind: "chart", size: "wide", node: folded("Listed against traded", summary.listed, listedNode, shareLine) }] },
     { panels: [{ key: "delegations", kind: "table", node: folded("Delegations", summary.delegations, delegationsNode, delegationsLine) }] },
   ];
 

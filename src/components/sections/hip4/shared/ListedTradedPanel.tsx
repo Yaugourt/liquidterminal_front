@@ -5,12 +5,11 @@ import { Legend } from "@/components/socle/Legend";
 import { Panel } from "@/components/socle/Panel";
 import type { PanelState } from "@/components/socle/panel-state";
 import { TipFigure, TipLine, TipTitle } from "@/components/socle/RowTip";
-import { FlowBars } from "@/components/socle/charts/FlowBars";
 import { formatCount } from "@/lib/formatters/numberFormatting";
 import { pctText } from "../../hip3/shared/labels";
-import { NoData } from "../../perpetuals/shared/checkup/NoData";
 import { contractsText, REASON } from "./labels";
 import type { ListedRow, ListedTraded, ListedVerdict } from "./listed-traded";
+import { TwoShareBars } from "./TwoShareBars";
 
 const EMPTY: Readonly<Record<Exclude<ListedVerdict, "ok">, string>> = {
   "no-market": "No HIP-4 market is open",
@@ -74,38 +73,16 @@ export function ListedTradedPanel({ id, suffix, noun, model, state, text, name }
       status={status}
     >
       {model?.verdict === "ok" && (
-        <FlowBars
-          rows={rows.map((row) => ({ id: row.id, sold: row.marketsShare, bought: row.contractsShare ?? 0 }))}
+        <TwoShareBars
+          rows={rows.map((row) => ({ id: row.id, left: row.marketsShare, right: row.contractsShare }))}
           caption={`Share of the open markets and of the contracts traded in 24 hours, ${suffix}`}
-          words={{ name: noun, left: "Listed", right: "Traded", end: "" }}
-          tones={{ left: "bg-border-strong", right: "bg-series-1" }}
-          rowHeight={32}
-          name={(flow) => {
-            const row = rowOf.get(flow.id);
-            if (!row) return null;
-            return (
-              <span className="flex w-full items-baseline justify-between gap-3 max-[760px]:gap-2">
-                {name(row.id)}
-                <span className="mono text-text-primary">
-                  {pctText(row.marketsShare)}
-                  <span className="sr-only"> of the open markets</span>
-                </span>
-              </span>
-            );
-          }}
-          end={(flow) => {
-            const share = rowOf.get(flow.id)?.contractsShare ?? null;
-            return share === null ? (
-              <NoData reason={REASON.share} />
-            ) : (
-              <>
-                {pctText(share)}
-                <span className="sr-only"> of the contracts</span>
-              </>
-            );
-          }}
-          tip={(flow) => {
-            const row = rowOf.get(flow.id);
+          noun={noun}
+          left={{ head: "Listed", of: "of the open markets" }}
+          right={{ head: "Traded", of: "of the contracts" }}
+          missing={REASON.share}
+          name={name}
+          tip={(id) => {
+            const row = rowOf.get(id);
             if (!row) return null;
             return (
               <>

@@ -5,6 +5,7 @@ import { Faq } from "@/components/socle/Faq";
 import { useReportReadTime } from "@/components/socle/page-chrome";
 import { PERPETUALS_PHOTO } from "@/components/socle/photos/perpetuals";
 import { PanelBoard, type BoardRow } from "@/components/socle/PanelBoard";
+import { usePanelView } from "@/components/socle/PanelView";
 import type { PanelView } from "@/components/socle/panel-view";
 import { PanelStack } from "@/components/socle/PanelRow";
 import { SectionHeader } from "@/components/socle/SectionHeader";
@@ -67,6 +68,7 @@ function Hip4Body() {
   useTopOnViewSwitch();
   const phone = useIsPhone();
   const paired = useMinWidth(PAIR_FROM);
+  const view = usePanelView();
   const hook = useHip4Overview();
   const read = useReadState(hook);
   const data = read.data;
@@ -88,7 +90,7 @@ function Hip4Body() {
   const glanceNode = glanceLine ? <BlockLine name="The glance figures" block={data?.glance} onRetry={retry} /> : <RibbonPanel read={read} />;
   const tradedNode = tradedLine ? <BlockLine name="The most traded markets" block={data?.mostTraded} onRetry={retry} /> : <MostTradedPanel read={read} />;
   const whereNode = whereLine ? <BlockLine name="The markets by category and deployer" block={data?.byCategory} onRetry={retry} /> : <WherePanel read={read} />;
-  // The categories are one block with the Where table: unread, the chart is one line too.
+  // The chart reads the categories the Where panel reads. Unread, that panel says it; in Charts, where it is not shown, the chart does.
   const listedLine = lineOf(data?.byCategory);
   const listedNode = listedLine ? <BlockLine name="The markets by category" block={data?.byCategory} onRetry={retry} /> : <ListedPanel read={read} />;
   const closingNode = closingLine ? <BlockLine name="The closing times" block={data?.closingSoon} onRetry={retry} /> : <ClosingPanel read={read} />;
@@ -110,7 +112,7 @@ function Hip4Body() {
     { panels: [{ key: "glance", kind: "figures", node: glanceNode }] },
     { panels: [traded] },
     ...(sideBySide ? [{ variant: "halves", align: "start", panels: [where, closing] } as const] : [{ panels: [where] }, { panels: [closing] }]),
-    { panels: [{ key: "listed", kind: "chart", size: "wide", node: folded("Listed against traded", summary?.listed ?? "Open markets against contracts traded", listedNode, listedLine) }] },
+    { panels: listedLine && view !== "charts" ? [] : [{ key: "listed", kind: "chart", size: "wide", node: folded("Listed against traded", summary?.listed ?? "Open markets against contracts traded", listedNode, listedLine) }] },
   ];
 
   return (
