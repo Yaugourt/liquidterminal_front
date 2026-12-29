@@ -1,6 +1,7 @@
 "use client";
 
 import { NoData } from "../../perpetuals/shared/checkup/NoData";
+import { ReportFigure } from "../../perpetuals/shared/report-parts";
 import type { BuybackPace, BuybackWindow, HypeBuybacks } from "@/services/hype";
 import type { FoldColumn } from "../shared/FoldTable";
 import { countText, dayText, dayYearText, gapText, hypeText, plural, priceText, shareText, signedUsdText, stampText, usdText } from "../shared/format";
@@ -9,8 +10,9 @@ import { TipFigure, TipLine, TipTitle } from "@/components/socle/RowTip";
 import { FundBars, FundLegend } from "../shared/fund";
 import type { HeadFigure } from "../shared/HeadFigures";
 import { LinesChart } from "../shared/LinesChart";
-import { buybackSlots, lowestDay } from "./model";
+import { buybackSlots, halvesText, hoursOfDay, hourText, lowestDay } from "./model";
 import { SIZE_COLUMNS } from "./panels/ExecutionsPanel";
+import { HoursChart } from "./panels/HoursChart";
 import { ShareBars } from "./panels/ShareBars";
 
 const WINDOW_NAME: Record<string, string> = { "24h": "24 hours", "7d": "7 days", "30d": "30 days", all: "All days read" };
@@ -111,6 +113,21 @@ export function BuybacksReport({ data, onRetry }: { data: HypeBuybacks; onRetry:
       figure: <ChapterTable n={n()} caption="Purchases per hour, by window" note="The hour in progress is in no figure." columns={PACE_COLUMNS} rows={pace.data.windows} rowId={(row) => row.key} />,
     });
   }
+  const clock = pace.data ? hoursOfDay(pace.data) : null;
+  if (clock) {
+    const ranked = [...clock.hours].sort((a, b) => (b.median ?? 0) - (a.median ?? 0));
+    chapters.push({
+      id: "hours",
+      subject: "Hour of the day",
+      title: `The fund buys most at ${hourText(clock.busiest.hour)} UTC, ${usdText(clock.busiest.median)} in a median hour`,
+      text: <>Over the {plural(clock.dots.length, "closed hour")} read from {dayText(clock.from)} to {dayText(clock.to)}, half are under {usdText(clock.median)}. The quietest hour of the day is {hourText(clock.quietest.hour)}, with a median of {usdText(clock.quietest.median)}.{clock.halves && <> {halvesText(clock)}.</>} It describes the days read, not a schedule of the fund. {sources.cite("pace", "Purchases per hour", pace)}</>,
+      figure: (
+        <ChapterTable n={n()} caption="Median purchase by hour of the UTC day" note="The five highest and the lowest. Closed hours only." columns={PAIR_COLUMNS} rowId={(row) => row.label}
+          rows={[...ranked.slice(0, 5), ranked[ranked.length - 1]].map((row) => ({ label: `${hourText(row.hour)}, ${plural(row.read, "day")} read`, value: usdText(row.median) }))}
+        />
+      ),
+    });
+  }
   if (besideIncome.data && besideIncome.data.days.length > 0) {
     const b = besideIncome.data;
     const t = b.totals;
@@ -190,6 +207,18 @@ export function BuybacksReport({ data, onRetry }: { data: HypeBuybacks; onRetry:
       note: `HYPE bought over HYPE traded on ${volume.pair} spot only.${volume.daysLeftOut.length > 0 ? " Hatched: not known." : ""} ${sources.cite("volume", "Purchases of the fund and HYPE/USDC volume", shareOfVolume)}`,
       drawing: <ShareBars data={volume} height={130} />,
     });
+  }
+  const hours = chapters.find((chapter) => chapter.id === "hours");
+  if (clock && hours) {
+    const held = clock.top.held > 0 ? ` Open dots: ${plural(clock.top.held, "hour")} above ${usdText(clock.top.cap)}, held on the top edge.` : "";
+    hours.figure = (
+      <div className="grid gap-7">
+        <ReportFigure label={`Figure ${figures.length + 1}`} caption={`Bought in each hour, by hour of the UTC day, ${dayText(clock.from)} to ${dayText(clock.to)}`} note={`One dot per closed hour, in dollars. The mark on each column is its median.${held}`}>
+          <HoursChart view={clock} height={260} />
+        </ReportFigure>
+        {hours.figure}
+      </div>
+    );
   }
   return (
     <HypeReport figures={figures} page={data.page} tab="Buybacks" chapters={chapters} sources={sources} onRetry={onRetry} deck="What the Assistance Fund holds and buys, from the same readings as the Screen."

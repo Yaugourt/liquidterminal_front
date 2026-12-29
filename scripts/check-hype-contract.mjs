@@ -36,9 +36,9 @@ const load = (file) => import(pathToFileURL(path.resolve("src", file)).href);
 
 const types = await load("services/hype/types.ts");
 const parse = await load("services/hype/parse.ts");
-const { buybackSlots, paceHours, shareSlots } = await load("components/sections/hype/buybacks/model.ts");
+const { buybackSlots, halvesText, hoursOfDay, paceHours, shareSlots } = await load("components/sections/hype/buybacks/model.ts");
 const { walkSteps } = await load("components/sections/hype/supply/model.ts");
-const { overviewFundSlots } = await load("components/sections/hype/overview/model.ts");
+const { btcFalls, overviewFundSlots } = await load("components/sections/hype/overview/model.ts");
 const { dailyRows, feesStart, heldTop, hypeRange, incomeHypeQuarters, incomeHypeSummary, incomeInHype } = await load("components/sections/hype/revenue/model.ts");
 const { nextPayment } = await load("components/sections/hype/shared/reserve.ts");
 const { chartCap } = await load("components/sections/hype/shared/scale.ts");
@@ -193,6 +193,63 @@ check("share of the volume: a day left out keeps its place and has no value", ()
   v.daysLeftOut.push(gone.day);
   const slots = shareSlots(v);
   assert.deepEqual([slots.length, slots[4]], [28, { day: gone.day, read: null }]);
+});
+check("hour of the day: the medians are those of the raw hours, the running hour is out, and the first hour holds in both halves", () => {
+  const { data } = body("buybacks.partial.json").data.pace;
+  const view = hoursOfDay(data);
+  const closed = data.hours.filter((row) => !row.inProgress);
+  assert.deepEqual([view.dots.length, data.hours.length - closed.length], [442, 1]);
+  const usdAt = (hour, rows = closed) => rows.filter((row) => new Date(row.at).toISOString().slice(11, 13) === String(hour).padStart(2, "0")).map((row) => row.usd);
+  for (const row of view.hours) {
+    near(row.median, middle(usdAt(row.hour)), `hour ${row.hour}`);
+    assert.equal(row.noPurchase, usdAt(row.hour).filter((usd) => usd === 0).length);
+  }
+  assert.equal(view.hours.reduce((sum, row) => sum + row.noPurchase, 0), 35);
+  near(view.median, middle(closed.map((row) => row.usd)));
+  assert.deepEqual([view.busiest.hour, view.quietest.hour], [14, 12]);
+  // 4 to 12 December, then 13 to 22 December.
+  const first = (rows) => view.hours.map((row) => [middle(usdAt(row.hour, rows)), row.hour]).sort((a, b) => b[0] - a[0])[0][1];
+  const cut = Date.parse("2026-12-13T00:00:00Z");
+  assert.deepEqual(view.halves, [first(closed.filter((row) => row.at < cut)), first(closed.filter((row) => row.at >= cut))]);
+  assert.equal(halvesText(view), "14:00 is also first in each half of the days");
+  assert.equal(closed.filter((row) => row.usd > view.top.cap).length, view.top.held);
+  assert.ok(view.top.held <= closed.length / 20 && view.dots.every((dot) => dot.place >= 0 && dot.place <= 1));
+  console.log(`     14:00 ${formatUsdFigure(view.busiest.median)}, 12:00 ${formatUsdFigure(view.quietest.median)}, all hours ${formatUsdFigure(view.median)}, ${view.top.held} held above ${formatUsdFigure(view.top.cap)}`);
+});
+check("hour of the day: nothing is ranked until every hour of the day has five readings", () => {
+  const { data } = body("buybacks.partial.json").data.pace;
+  assert.equal(hoursOfDay({ ...data, hours: data.hours.slice(0, 24 * 5 - 1) }), null);
+  assert.equal(hoursOfDay({ ...data, hours: [] }), null);
+});
+check("HYPE when BTC falls: the counts and medians from the raw closes, and a day without a close is left out", () => {
+  const price = body("overview.ok.json").data.price.data;
+  const { days, btc, hype } = price.closes;
+  for (const [range, n] of [["90d", 90], ["52w", 364], ["all", 737]]) {
+    const view = btcFalls(price, range);
+    assert.equal(view.pairs.length, n, range);
+    let [fell, more, rose, big, bigMore] = [0, 0, 0, 0, 0];
+    const [b, h] = [[], []];
+    for (let i = days.length - n; i < days.length; i += 1) {
+      const [db, dh] = [(btc[i] - btc[i - 1]) / btc[i - 1], (hype[i] - hype[i - 1]) / hype[i - 1]];
+      if (db >= 0) continue;
+      fell += 1;
+      b.push(db);
+      h.push(dh);
+      more += Number(dh < db);
+      rose += Number(dh > 0);
+      big += Number(db <= -0.03);
+      bigMore += Number(db <= -0.03 && dh < db);
+    }
+    assert.deepEqual([view.falls.days, view.falls.more, view.falls.rose, view.big.days, view.big.more], [fell, more, rose, big, bigMore], range);
+    near(view.falls.btc, middle(b));
+    near(view.falls.hype, middle(h));
+    assert.equal(view.pairs.filter((pair) => Math.abs(pair.btc) > view.scale.btc || Math.abs(pair.hype) > view.scale.hype).length, view.scale.held, range);
+    console.log(`     ${range}: ${more} of ${fell} days, HYPE rose on ${rose}, big falls ${bigMore} of ${big}, ${view.scale.held} held`);
+  }
+  const gap = structuredClone(price);
+  gap.closes.hype[days.length - 10] = null;
+  const view = btcFalls(gap, "90d");
+  assert.deepEqual([view.pairs.length, view.notKnown], [88, 2]);
 });
 check("reserve yield: a date past with no payment says not received yet, never a negative count", () => {
   const { data, readAt } = body("revenue.ok.json").data.reserveYield;

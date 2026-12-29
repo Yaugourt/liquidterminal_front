@@ -69,10 +69,10 @@ export function incomeInHype(daily: RevenueDaily): IncomeHypeDay[] {
 }
 export const hypeRange = (rows: readonly IncomeHypeDay[], range: HypeRange) => (range === "all" ? rows : rows.slice(-DAYS[range]));
 
-/** The scale stops just above the highest hundredth of the days when they stand apart; the days over it are held on the top edge: they would flatten the others. */
-export function heldTop(values: readonly number[]): { cap: number; held: number } | null {
+/** The scale stops just above the highest hundredth of the values (or one in `oneIn`) when they stand apart; the ones over it are held on the edge: they would flatten the others. */
+export function heldTop(values: readonly number[], oneIn = 100): { cap: number; held: number } | null {
   const sorted = [...values].sort((a, b) => b - a);
-  const k = Math.floor(sorted.length / 100);
+  const k = Math.floor(sorted.length / oneIn);
   if (k === 0 || sorted[0] <= sorted[k] * 1.25) return null;
   const cap = sorted[k] * 1.04;
   return { cap, held: sorted.filter((value) => value > cap).length };

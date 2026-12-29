@@ -10,10 +10,12 @@ import { HypeShell, type PanelRowEntry } from "../shared/HypeShell";
 import { useHypePanel } from "../shared/panel";
 import { BuybacksReport } from "./BuybacksReport";
 import { BUYBACKS_FAQ } from "./faq";
+import { hoursOfDay, hourText } from "./model";
 import { BesideIncomePanel } from "./panels/BesideIncomePanel";
 import { DaysPanel } from "./panels/DaysPanel";
 import { ExecutionsPanel } from "./panels/ExecutionsPanel";
 import { GlancePanel } from "./panels/GlancePanel";
+import { HoursPanel } from "./panels/HoursPanel";
 import { LatestPanel } from "./panels/LatestPanel";
 import { PacePanel } from "./panels/PacePanel";
 import { ShareOfVolumePanel } from "./panels/ShareOfVolumePanel";
@@ -33,6 +35,7 @@ function Content() {
   const latest = useHypePanel(read, d?.latest ?? null, HL);
   const all = d?.days.data?.windows.find((window) => window.key === "all");
   const last24 = d?.pace.data?.windows.find((window) => window.key === "24h");
+  const hours = d?.pace.data ? hoursOfDay(d.pace.data) : null;
   const week = d?.executions.data?.windows.find((window) => window.key === "7d");
   const newest = d?.latest.data?.fills[0];
   const wait = "Loading";
@@ -41,6 +44,7 @@ function Content() {
     { variant: "full", panels: [{ block: "days", title: "Buybacks per day", summary: all ? `${usdText(all.meanDayUsd)} a day over ${plural(all.daysRead, "day")}` : wait, node: <DaysPanel block={d?.days ?? null} today={d?.glance.data?.today ?? null} state={days} /> }] },
     { variant: "full", panels: [{ block: "shareOfVolume", title: "Share of the HYPE volume", summary: d?.shareOfVolume.data ? `${shareText(d.shareOfVolume.data.totals.share)} of HYPE/USDC over ${plural(d.shareOfVolume.data.totals.days, "day")}` : wait, node: <ShareOfVolumePanel block={d?.shareOfVolume ?? null} state={volume} /> }] },
     { variant: "full", panels: [{ block: "pace", title: "Buying pace", summary: last24?.meanHourUsd != null ? `${usdText(last24.meanHourUsd)} an hour over 24 hours` : d ? "By hour" : wait, node: <PacePanel block={d?.pace ?? null} state={pace} /> }] },
+    { variant: "full", panels: [{ block: "pace", id: "hours", title: "Hour of the day", summary: hours ? `Busiest at ${hourText(hours.busiest.hour)} UTC, median ${usdText(hours.busiest.median)}` : d ? "Too few days are read" : wait, node: <HoursPanel block={d?.pace ?? null} state={pace} /> }] },
     { variant: "full", panels: [{ block: "besideIncome", title: "Buybacks and income", summary: d?.besideIncome.data ? `${usdText(d.besideIncome.data.totals.boughtUsd)} bought, ${usdText(d.besideIncome.data.totals.incomeUsd)} of income` : wait, node: <BesideIncomePanel block={d?.besideIncome ?? null} state={income} /> }] },
     {
       variant: "halves",

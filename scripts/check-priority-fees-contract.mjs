@@ -38,7 +38,7 @@ const dir = path.resolve("src/services/priority-fees");
 const types = await import(pathToFileURL(path.join(dir, "types.ts")).href);
 const { parsePriorityFeesOverview, CONTRACT_MISMATCH } = await import(pathToFileURL(path.join(dir, "parse.ts")).href);
 
-const { priorityUse, USE_DAYS } = await import(pathToFileURL(path.resolve("src/components/sections/priority-fees/overview/model.ts")).href);
+const { gossipPrices, priorityUse, unpricedWords, USE_DAYS } = await import(pathToFileURL(path.resolve("src/components/sections/priority-fees/overview/model.ts")).href);
 
 const fixtureDir = path.resolve("scripts/fixtures/priority-fees");
 /** The recording: the request, the clock, and the response the route gave (status, headers, body). */
@@ -154,6 +154,32 @@ check("stale: the copies past three cadences are stale with PF_COPY_STALE and ke
     assert.deepEqual(stale[block].data, normal[block].data, block);
   }
   assert.equal(stale.daily.status, "ok", "hourly cadence: not stale after 51 minutes");
+});
+
+check("gossip prices: every stored price is the one of the recent auctions, and the panel adds up", () => {
+  const g = normal.gossipCycles.data;
+  const view = gossipPrices(g.costs);
+  const recent = new Map(g.recent.map((c) => [`${c.slot}|${c.start}`, c.price]));
+  for (const row of view.rows) {
+    const kept = recent.get(`${row.slot}|${row.start}`);
+    assert.equal(row.stored, kept !== null);
+    if (kept !== null) assert.equal(row.price, kept);
+    assert.ok(row.price >= view.floor);
+  }
+  assert.deepEqual([view.auctions, view.rows.length, view.stored, view.recovered], [g.auctions, 40, g.priced, g.unpriced]);
+  for (const slot of view.slots) {
+    const prices = view.rows.filter((row) => row.slot === slot.slot).map((row) => row.price);
+    assert.equal(slot.median, nearestRank(prices));
+    assert.deepEqual([slot.lowest, slot.highest], [Math.min(...prices), Math.max(...prices)]);
+  }
+  assert.deepEqual(unpricedWords(view), []);
+  console.log(`     ${view.slots.map((s) => `slot ${s.slot}: median ${s.median}, ${s.lowest} to ${s.highest}`).join("; ")}`);
+});
+check("gossip prices: an auction that waits for the next one has no price, and an older back gives no panel", () => {
+  const view = gossipPrices(stale.gossipCycles.data.costs);
+  assert.deepEqual([view.auctions, view.rows.length, view.waiting], [42, 40, 2]);
+  assert.deepEqual(unpricedWords(view), ["2 auctions waiting for the next one: no price yet"]);
+  assert.equal(gossipPrices(undefined), null);
 });
 
 const partial = answer("partial");

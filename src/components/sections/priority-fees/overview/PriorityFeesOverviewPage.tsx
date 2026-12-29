@@ -17,11 +17,12 @@ import { useReadState } from "../../perpetuals/shared/read";
 import { ReportWaiting } from "../../perpetuals/shared/report-parts";
 import { useTopOnViewSwitch } from "../../perpetuals/shared/useTopOnViewSwitch";
 import { PRIORITY_FEES_FAQ } from "./faq";
-import { burnAndMoves, countText, hypeText, newestReadAt, priorityUse, shareText } from "./model";
+import { burnAndMoves, countText, gossipPrices, hypeText, newestReadAt, priorityUse, shareText } from "./model";
 import { BurnPanel } from "./panels/BurnPanel";
 import { FillsPanel } from "./panels/FillsPanel";
 import { GlancePanel } from "./panels/GlancePanel";
 import { GossipAuctionsPanel } from "./panels/GossipAuctionsPanel";
+import { GossipCostsPanel } from "./panels/GossipCostsPanel";
 import { GossipWinnersPanel } from "./panels/GossipWinnersPanel";
 import { MovesPanel } from "./panels/MovesPanel";
 import { PayersPanel } from "./panels/PayersPanel";
@@ -36,6 +37,7 @@ function summaries(data: PriorityFeesOverview | null) {
   const fills = data?.fills.data?.rows.length ?? 0;
   const live = data?.gossipLive.data ?? null;
   const gossip = data?.gossipCycles.data ?? null;
+  const costs = gossipPrices(gossip?.costs)?.slots ?? [];
   const payers = data?.payers24h.data?.rows.length ?? 0;
   const moves = data?.daily.data ? burnAndMoves(data.daily.data.days) : null;
   const use = data?.daily.data ? priorityUse(data.daily.data.days) : null;
@@ -46,6 +48,7 @@ function summaries(data: PriorityFeesOverview | null) {
     payers: payers > 0 && w ? `${countText(w.payers)} addresses paid in 24 hours` : "Who paid most",
     fills: fills > 0 ? `The last ${fills} fills that paid` : "The last fills that paid",
     auctions: live ? `${live.slots.length} slots running` : "The auctions running",
+    costs: costs.length > 0 ? `Median ${costs.map((slot) => `${hypeText(slot.median)} HYPE on slot ${slot.slot}`).join(", ")}` : "What each auction cost",
     winners: gossip ? `${countText(gossip.auctions)} auctions over, ${shareText(gossip.auctions > 0 ? gossip.priced / gossip.auctions : null)} with a price` : "Who won the auctions",
   };
 }
@@ -79,6 +82,8 @@ function PriorityFeesBody() {
     payers: lineOf(data?.payers24h) && lineOf(data?.payers7d),
     fills: lineOf(data?.fills),
     auctions: lineOf(data?.gossipLive),
+    // The Gossip winners line speaks for the block; a back older than the prices gives none, so no panel.
+    costs: lineOf(data?.gossipCycles) || (data?.gossipCycles.data != null && data.gossipCycles.data.costs === undefined),
     winners: lineOf(data?.gossipCycles),
   };
   const nodes = {
@@ -89,6 +94,7 @@ function PriorityFeesBody() {
     payers: lines.payers ? <BlockLine name="The payers" block={data?.payers24h} onRetry={retry} /> : <PayersPanel read={read} />,
     fills: lines.fills ? <BlockLine name="The fills paying priority" block={data?.fills} onRetry={retry} /> : <FillsPanel read={read} />,
     auctions: lines.auctions ? <BlockLine name="The gossip auctions" block={data?.gossipLive} onRetry={retry} /> : <GossipAuctionsPanel read={read} />,
+    costs: lines.costs ? null : <GossipCostsPanel read={read} />,
     winners: lines.winners ? <BlockLine name="The gossip winners" block={data?.gossipCycles} onRetry={retry} /> : <GossipWinnersPanel read={read} />,
   };
   const folded = (title: string, text: string, node: ReactNode, isLine: boolean) =>
@@ -116,6 +122,7 @@ function PriorityFeesBody() {
               {folded("Payers", summary.payers, nodes.payers, lines.payers)}
               {folded("Fills paying priority", summary.fills, nodes.fills, lines.fills)}
               {folded("Gossip auctions", summary.auctions, nodes.auctions, lines.auctions)}
+              {!lines.costs && folded("Gossip auction prices", summary.costs, nodes.costs, false)}
               {folded("Gossip winners", summary.winners, nodes.winners, lines.winners)}
             </>
           ) : (
@@ -127,6 +134,7 @@ function PriorityFeesBody() {
               {alone(nodes.payers, lines.payers)}
               {alone(nodes.fills, lines.fills)}
               {alone(nodes.auctions, lines.auctions)}
+              {!lines.costs && alone(nodes.costs, false)}
               {alone(nodes.winners, lines.winners)}
             </>
           )}

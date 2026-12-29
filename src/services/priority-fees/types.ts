@@ -97,6 +97,20 @@ export type PfCycle = z.infer<typeof pfCycleSchema>;
 export const pfWinnerSchema = z.object({ ip: z.string(), won: count, priced: count, burned: z.number(), lastWin: time });
 export type PfWinner = z.infer<typeof pfWinnerSchema>;
 
+/**
+ * How the price of an auction is known: `stored` by the source, or a tenth of the start of the `next` auction of its slot
+ * (each auction resets to 10 times the previous winning price). Or why it is not: `unsold`, `waiting` for the next one, `unread`.
+ */
+export const pfCostKnownSchema = z.enum(["stored", "next", "unsold", "waiting", "unread"]);
+export type PfCostKnown = z.infer<typeof pfCostKnownSchema>;
+
+/** Every auction over in the window by slot, oldest first, in columns. */
+export const pfGossipCostsSchema = z.object({
+  floor: z.number(),
+  slots: z.array(z.object({ slot: count, starts: z.array(time), prices: z.array(nullableNumber), known: z.array(pfCostKnownSchema) })),
+});
+export type PfGossipCosts = z.infer<typeof pfGossipCostsSchema>;
+
 export const pfGossipCyclesSchema = z.object({
   from: time,
   to: time,
@@ -108,6 +122,8 @@ export const pfGossipCyclesSchema = z.object({
   bySlot: z.array(z.object({ slot: count, auctions: count, unpriced: count, burned: z.number() })),
   recent: z.array(pfCycleSchema),
   winners: z.array(pfWinnerSchema),
+  /** Absent from a back older than 2026-12-29. */
+  costs: z.optional(pfGossipCostsSchema),
 });
 export type PfGossipCycles = z.infer<typeof pfGossipCyclesSchema>;
 

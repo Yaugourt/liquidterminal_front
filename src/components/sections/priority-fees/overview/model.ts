@@ -1,5 +1,5 @@
 import { compactCount, compactHype, compactUsd, formatPct } from "@/lib/formatters/numberFormatting";
-import type { Block, PfDay, PfFill, PfPayer, PriorityFeesOverview } from "@/services/priority-fees";
+import type { Block, PfCostKnown, PfDay, PfFill, PfGossipCosts, PfPayer, PriorityFeesOverview } from "@/services/priority-fees";
 
 /*
  * Pure helpers of the Priority fees Overview: the texts of HYPE, dollar and rate figures, the shares of the payers, the
@@ -221,4 +221,65 @@ export function priorityUse(all: readonly PfDay[]): PriorityUse | null {
     latest: median(counted.slice(-USE_DAYS)),
     first: counted.length >= 2 * USE_DAYS ? median(counted.slice(0, USE_DAYS)) : null,
   };
+}
+
+/* ---- what each gossip auction costs ---- */
+
+export interface GossipPrice {
+  slot: number;
+  start: number;
+  price: number;
+  /** Stored by the source; otherwise a tenth of the start of the next auction. */
+  stored: boolean;
+}
+export interface GossipPrices {
+  floor: number;
+  rows: GossipPrice[];
+  /** Start of the first and of the last auction over, with a price or not. */
+  from: number;
+  to: number;
+  auctions: number;
+  /** The slots the stored readings hold, and the figures of those with a price. */
+  read: number[];
+  slots: { slot: number; median: number; lowest: number; highest: number }[];
+  stored: number;
+  recovered: number;
+  /** Auctions with no price, by reason. */
+  unsold: number;
+  waiting: number;
+  unread: number;
+}
+
+/** The auctions over with a known price. Null when none has one, or when the answer is older than the field. */
+export function gossipPrices(costs: PfGossipCosts | undefined): GossipPrices | null {
+  if (!costs) return null;
+  const all = costs.slots.flatMap(({ slot, starts, prices, known }) => starts.map((start, i) => ({ slot, start, price: prices[i] ?? null, known: known[i] })));
+  const rows = all.flatMap(({ slot, start, price, known }): GossipPrice[] => (price === null ? [] : [{ slot, start, price, stored: known === "stored" }]));
+  if (rows.length === 0) return null;
+  const starts = all.map((row) => row.start);
+  const without = (reason: PfCostKnown) => all.filter((row) => row.price === null && row.known === reason).length;
+  const stored = rows.filter((row) => row.stored).length;
+  return {
+    floor: costs.floor,
+    rows,
+    from: Math.min(...starts),
+    to: Math.max(...starts),
+    auctions: all.length,
+    read: costs.slots.map((slot) => slot.slot),
+    slots: costs.slots.flatMap(({ slot }) => {
+      const prices = rows.filter((row) => row.slot === slot).map((row) => row.price);
+      return prices.length === 0 ? [] : [{ slot, median: quantile(prices, 0.5) ?? 0, lowest: Math.min(...prices), highest: Math.max(...prices) }];
+    }),
+    stored,
+    recovered: rows.length - stored,
+    unsold: without("unsold"),
+    waiting: without("waiting"),
+    unread: without("unread"),
+  };
+}
+
+/** Why the other auctions have no dot, one sentence a reason. */
+export function unpricedWords(view: GossipPrices): string[] {
+  const some = (n: number, words: string) => (n > 0 ? [`${countText(n)} ${n === 1 ? "auction" : "auctions"} ${words}`] : []);
+  return [...some(view.unsold, "sold to nobody: no price"), ...some(view.waiting, "waiting for the next one: no price yet"), ...some(view.unread, "without a price: a reading is missing")];
 }

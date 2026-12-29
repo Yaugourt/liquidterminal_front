@@ -20,6 +20,7 @@ How to use it: every pull request whose change is visible to a user adds one lin
 - Search (Ctrl K): the HIP-3 markets still open and the HIP-3 DEXs can be found, by ticker ("TSLA"), full name ("xyz:TSLA") or DEX.
 - Priority fees: "Burn when BTC moves" sets the HYPE burned each day against how far BTC moved that day.
 - Priority fees: the payers show a longer bar, the first payer gives its share, and the median label no longer sits on the bars.
+- Priority fees: "Gossip auction prices" shows what each gossip auction of the last 24 hours cost, slot by slot, also for those the data source keeps no price for: the next auction starts at 10 times it.
 - Priority fees: "Fills and addresses that pay" gives, day by day, the share of all fills that paid for priority and how many addresses paid.
 - Priority fees at `/priority-fees` (preview): HYPE burned by order priority over 24 hours or 7 days, the burn day by day, the addresses that paid most, the last fills that paid with their rate, the gossip auctions running now and the nodes that won them, with a Report.
 - Portfolio margin: each borrower shows how much of its collateral it has borrowed, with a mark at its limit.
@@ -88,6 +89,8 @@ How to use it: every pull request whose change is visible to a user adds one lin
 ### Added
 
 - HYPE Revenue: "Income in HYPE" shows how much HYPE a day of protocol income buys at the close of that day, since November 2024.
+- HYPE Buybacks: "Hour of the day" shows at which UTC hour the Assistance Fund buys, with the median of each hour and whether the busiest one holds.
+- HYPE Overview: "HYPE when BTC falls" sets the daily change of HYPE against that of BTC, and counts how often HYPE fell more. Past days, not a forecast.
 - HYPE Buybacks: "Share of the HYPE volume" shows the part of the HYPE/USDC spot volume the Assistance Fund bought each day.
 - HYPE Supply: the largest holders show a bar of their balance.
 - HYPE, four pages at `/hype/overview`, `/hype/supply`, `/hype/buybacks` and `/hype/revenue` (still a preview, not linked from the menu; the current HYPE pages do not change): price and supply, the walk from the maximum to the circulating supply, holders, what the Assistance Fund buys per day and per hour, the protocol income by origin with its estimated parts hatched, and the reserve yield with its next expected date, each as a Screen and as a Report. A day that was not read is hatched, never drawn as 0, and old figures say when they were read.
