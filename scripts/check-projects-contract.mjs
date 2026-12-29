@@ -46,7 +46,7 @@ const check = (label, fn) => {
 };
 
 const blockNames = Object.keys(types.PROJECTS_OVERVIEW_BLOCK_SCHEMAS);
-for (const name of ["normal", "index-missing", "stale", "empty"]) {
+for (const name of ["normal", "moves", "index-missing", "stale", "empty"]) {
   const raw = answer(name);
   check(`${name}: envelope fits`, () => types.projectsOverviewEnvelopeSchema.parse(raw));
   for (const block of blockNames) check(`${name}: ${block} fits its schema`, () => types.PROJECTS_OVERVIEW_BLOCK_SCHEMAS[block].parse(raw[block]));
@@ -100,25 +100,46 @@ check("normal: the index list is sorted by TVL on Hyperliquid, above the floor, 
   assert.ok(v.withTvl + v.underFloor <= v.linked && v.withFees <= v.linked);
 });
 
-check("moves: no copy yet is said, with no figure (no recording of the 30 day histories exists)", () => {
+check("moves: no copy yet is said, with no figure", () => {
   assert.equal(normal.moves.status, "unavailable");
   assert.deepEqual(normal.moves.reasons, [types.PROJECTS_REASON.movesNoCopy]);
   assert.equal(normal.moves.data, null);
 });
-// SYNTHETIC: made-up figures, for the arithmetic and the scale of the panel only.
-check("moves: the scale holds zero, HYPE and every dot up to 50 % either way, and the counts are against HYPE (synthetic figures)", () => {
-  const row = (projectId, fromUsd, toUsd) => ({ projectId, title: `Project ${projectId}`, logo: null, fromUsd, toUsd, change: toUsd / fromUsd - 1 });
-  const data = { origin: "third-party-index", from: 0, to: 1, days: 30, hype: { fromUsd: 50, toUsd: 55, change: 0.1 }, rows: [row(1, 1e6, 5e6), row(2, 1e6, 1.23e6), row(3, 9e6, 9.9e6), row(4, 4e6, 4.02e6), row(5, 2e6, 1.5e6)], floorUsd: 1e5, underFloor: 1, withoutPoint: 0, notRead: 2 };
-  types.movesSchema.parse(data);
+// Real figures: the TVL histories of the 28 linked projects with value, read once on 29 December 2026.
+check("moves: the changes, the scale and the counts against HYPE, recomputed from both ends of each project", () => {
+  const { data, status } = answer("moves").moves;
+  assert.equal(status, "ok");
+  assert.equal(data.to - data.from, data.days * 86_400_000);
+  // Every linked project with value is somewhere: drawn, or counted with the reason it is not.
+  assert.equal(data.rows.length + data.underFloor + data.withoutPoint + data.notRead, 28);
+  const hype = data.hype.toUsd / data.hype.fromUsd - 1;
+  assert.ok(Math.abs(data.hype.change - hype) < 1e-12);
+  let [beside, above, under, past] = [0, 0, 0, 0];
+  for (const [i, row] of data.rows.entries()) {
+    const change = (row.toUsd - row.fromUsd) / row.fromUsd;
+    assert.ok(Math.abs(row.change - change) < 1e-12 && row.fromUsd >= data.floorUsd, row.title);
+    assert.ok(i === 0 || data.rows[i - 1].change >= row.change, "largest rise first");
+    // Counted in HYPE: what a holder of HYPE alone would read as zero.
+    assert.ok(Math.abs(againstHype(row.change, hype) - (row.toUsd / data.hype.toUsd / (row.fromUsd / data.hype.fromUsd) - 1)) < 1e-12, row.title);
+    if (Math.abs(change - hype) <= 0.02) beside += 1;
+    if (change - hype > 0.02) above += 1;
+    if (change < 0) under += 1;
+    if (Math.abs(change) > 0.5) past += 1;
+  }
   const view = movesView(data);
-  assert.deepEqual(view.domain.map((value) => Math.round(value * 100)), [-30, 50]);
-  // The third row gained 10 % like HYPE, with a rounding tail: it moved with it, it did not gain more.
-  assert.deepEqual([view.past, view.beside, view.above, view.under], [1, 1, 2, 1]);
-  assert.deepEqual(movesView(data, 2).rows.map((one) => one.projectId), [1, 3]);
-  // Counted in HYPE: what a holder of HYPE alone would read as zero.
-  assert.ok(Math.abs(againstHype(0.1, 0.1)) < 1e-12);
-  assert.ok(Math.abs(againstHype(data.rows[4].change, 0.1) - (1.5e6 / 55 / (2e6 / 50) - 1)) < 1e-12);
-  const flat = movesView({ ...data, hype: { fromUsd: 50, toUsd: 50, change: 0 }, rows: [row(1, 1e6, 1e6)] });
+  assert.deepEqual([view.beside, view.above, view.under, view.past], [beside, above, under, past]);
+  assert.deepEqual([beside, above, under, past], [1, 1, 7, 1]);
+  assert.deepEqual(view.domain.map((value) => Math.round(value * 100)), [-50, 50]);
+  // A phone draws the 12 largest, in the same order, and the counts stay those of all of them.
+  const phone = movesView(data, 12);
+  const largest = [...data.rows].sort((a, b) => b.toUsd - a.toUsd).slice(0, 12);
+  assert.deepEqual(phone.rows, data.rows.filter((row) => largest.includes(row)));
+  assert.deepEqual([phone.beside, phone.above, phone.under], [beside, above, under]);
+  // A project that moved exactly like HYPE did not gain more than it, whatever the last decimal says; a flat month has a scale.
+  const first = data.rows[0];
+  const withHype = movesView({ ...data, rows: [{ ...first, toUsd: first.fromUsd * (1 + hype), change: hype + 1e-15 }] });
+  assert.deepEqual([withHype.beside, withHype.above], [1, 0]);
+  const flat = movesView({ ...data, hype: { fromUsd: data.hype.fromUsd, toUsd: data.hype.fromUsd, change: 0 }, rows: [{ ...first, toUsd: first.fromUsd, change: 0 }] });
   assert.ok(flat.domain[1] > flat.domain[0]);
 });
 
