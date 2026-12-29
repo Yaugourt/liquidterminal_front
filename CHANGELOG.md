@@ -64,6 +64,8 @@ How to use it: every pull request whose change is visible to a user adds one lin
 
 ### Fixed
 
+- On a phone, an open panel no longer has an empty line above its figures: Capture and the alert bell sit beside its title.
+- Daily bar charts: the dates under a long series no longer overlap.
 - On a phone, a sorted table keeps its order when you go from "Tables" to "All" and back.
 - A panel that has nothing to show or could not load takes a short height instead of leaving a large empty area.
 - In the "Charts" view, the image made by Capture shows the whole chart, with its axis and its legend.

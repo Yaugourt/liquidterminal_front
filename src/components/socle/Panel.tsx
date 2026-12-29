@@ -1,12 +1,14 @@
 "use client";
 
-import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
+import { createContext, useContext, useMemo, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { formatReadTime } from "@/lib/formatters/dateFormatting";
 import { cn } from "@/lib/utils";
 import { CaptureButton, type CaptureOptions } from "./capture/CaptureButton";
 import { DoorLink, type DoorTarget } from "./DoorLink";
 import { WarnIcon } from "./panel-icons";
 import type { PanelStatus } from "./panel-state";
+import { useFoldSlot } from "./PhoneFold";
 import { FiguresSkeleton, PanelEmpty, PanelFailure, PanelSkeleton, type PanelSkeletonKind } from "./PanelStates";
 import { sourceLabels, type SourceId } from "./sources";
 
@@ -160,6 +162,15 @@ export function Panel({
   const away = replaced ? "hidden" : cn("contents", loading && "invisible");
   const context = useMemo<PanelContextValue>(() => ({ id, title, suffix, status, showsData, source, readAt }), [id, title, suffix, status, showsData, source, readAt]);
   const sources = sourceLabels(source);
+  // In a phone fold the tools go to the fold's header: the head of the panel is left to its control.
+  const section = useRef<HTMLElement>(null);
+  const foldSlot = useFoldSlot(section);
+  const tools = (
+    <>
+      {bell}
+      {capture !== false && <CaptureButton {...capture} />}
+    </>
+  );
   // Without children the body still has a height, or a loading panel would be a head and a foot.
   const reserve = reserveHeight ?? 160;
   // `answer && rows.length > 0 && <Chart />` gives null or false: neither draws anything.
@@ -174,6 +185,7 @@ export function Panel({
   return (
     <PanelContext.Provider value={context}>
       <section
+        ref={section}
         id={id}
         data-panel
         data-state={status}
@@ -197,8 +209,7 @@ export function Panel({
                 {control}
               </div>
             )}
-            {bell}
-            {capture !== false && <CaptureButton {...capture} />}
+            {foldSlot ? createPortal(tools, foldSlot) : tools}
           </div>
         </header>
 

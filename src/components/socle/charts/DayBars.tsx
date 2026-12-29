@@ -4,6 +4,7 @@ import { useState, type ReactNode } from "react";
 import { formatUtcDay } from "@/lib/formatters/dateFormatting";
 import { formatUsdAxis, formatUsdFigure } from "@/lib/formatters/numberFormatting";
 import { RowTipCard, type TipAnchor } from "../RowTip";
+import { LABEL_HALF, weeksBetweenLabels } from "./day-axis";
 import { niceTicks, useMeasuredWidth } from "./useMeasuredWidth";
 
 /** One UTC day of a daily series. `value: null` is a day with no reading: a hatched slot, never a zero bar. */
@@ -33,7 +34,8 @@ const TOP = 24;
 const BOTTOM = 24;
 /**
  * Vertical bars, one per UTC day, on a scale from zero to the tallest bar,
- * which carries its value. The time axis marks one day in seven. A day with
+ * which carries its value. The time axis marks one day in seven, or one every
+ * two weeks or more when the box is too narrow for a label a week. A day with
  * no reading is a hatched slot. With `signed` the scale runs from the lowest
  * loss to the highest gain around a zero line, the bar of the largest size
  * (either way) carries its value, and the time axis marks every day that fits.
@@ -59,8 +61,9 @@ export function DayBars({ slots, height = 200, label, tip, signed = false }: Day
   const ticks = niceTicks(min, max, 3).filter((tick) => tick !== 0 && y(tick) - TOP > 16 && height - BOTTOM - y(tick) > 8);
   const maxX = Math.min(Math.max(tallest * step + step / 2, 28), Math.max(28, width - 28));
   const below = signed && values[tallest] < 0;
-  // One label a week, counted back from the newest day, so the last day always has one; a signed chart marks every day that fits.
-  const every = signed ? (step >= 54 ? 1 : step >= 27 ? 2 : 7) : 7;
+  // One label a week (more weeks when they would touch), counted back from the newest day, so the last day always has one; a signed chart marks every day that fits.
+  const weekly = 7 * weeksBetweenLabels(step);
+  const every = signed ? (step >= 54 ? 1 : step >= 27 ? 2 : weekly) : weekly;
 
   const move = (clientX: number, clientY: number, rect: DOMRect) => {
     if (count === 0) return;
@@ -117,7 +120,7 @@ export function DayBars({ slots, height = 200, label, tip, signed = false }: Day
             return (
               <g key={`x${slot.day}`}>
                 <line x1={x} x2={x} y1={foot} y2={foot + 4} className="stroke-border-strong" strokeWidth={1} />
-                <text x={Math.min(Math.max(x, 22), width - 22)} y={height - 6} textAnchor="middle" className="mono fill-text-secondary text-[12px]">
+                <text x={Math.min(Math.max(x, LABEL_HALF), width - LABEL_HALF)} y={height - 6} textAnchor="middle" className="mono fill-text-secondary text-[12px]">
                   {formatUtcDay(slot.day)}
                 </text>
               </g>
