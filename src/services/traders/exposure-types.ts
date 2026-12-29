@@ -92,6 +92,21 @@ export const exposureMarketsSchema = z.object({
 });
 export type ExposureMarkets = z.infer<typeof exposureMarketsSchema>;
 
+/** What the read positions receive (above 0) or pay (under 0) in funding, dollars an hour, if the current rate held. Not the funding paid. */
+export const exposureFundingRowSchema = z.object({ coin: z.string(), rate: z.number(), received: z.number(), paid: z.number(), net: z.number() });
+export type ExposureFundingRow = z.infer<typeof exposureFundingRowSchema>;
+export const exposureFundingSchema = z.object({
+  received: z.number(),
+  paid: z.number(),
+  net: z.number(),
+  value: z.number(),
+  noRate: int,
+  walletsReceiving: int,
+  walletsPaying: int,
+  rows: z.array(exposureFundingRowSchema),
+});
+export type ExposureFunding = z.infer<typeof exposureFundingSchema>;
+
 export const TRADERS_EXPOSURE_BLOCK_SCHEMAS = {
   glance: blockSchema(exposureGlanceSchema),
   leverage: blockSchema(exposureLeverageSchema),
@@ -99,6 +114,7 @@ export const TRADERS_EXPOSURE_BLOCK_SCHEMAS = {
   distance: blockSchema(exposureDistanceSchema),
   positions: blockSchema(exposurePositionsSchema),
   markets: blockSchema(exposureMarketsSchema),
+  funding: blockSchema(exposureFundingSchema),
   liquidated: blockSchema(tradersLiquidatedSchema),
 } as const;
 
@@ -109,5 +125,6 @@ export interface TradersExposure {
   distance: Block<ExposureDistance>;
   positions: Block<ExposurePositions>;
   markets: Block<ExposureMarkets>;
+  funding: Block<ExposureFunding>;
   liquidated: Block<TradersLiquidated>;
 }

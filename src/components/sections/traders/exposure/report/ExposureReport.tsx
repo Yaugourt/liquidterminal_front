@@ -6,9 +6,10 @@ import type { TradersExposure } from "@/services/traders";
 import { useIsPhone } from "../../../perpetuals/shared/checkup/PhoneFold";
 import { ReportFigure } from "../../../perpetuals/shared/report-parts";
 import { countText, pctText, signedUsdText, usdText } from "../../shared/labels";
-import { bookResult, DISTANCE_TEXT, LEVERAGE_TEXT } from "../model";
+import { bookResult, DISTANCE_TEXT, hourText, LEVERAGE_TEXT } from "../model";
 import { BucketTable } from "../panels/BucketTable";
 import { EntryDots, useEntryLanes } from "../panels/EntryDots";
+import { FundingKeys, FundingTable } from "../panels/FundingPanel";
 
 /** Markets drawn in the Report; the screen has them all. */
 const REPORT_MARKETS = 10;
@@ -24,6 +25,7 @@ export function ExposureReport({ data, readAt }: { data: TradersExposure; readAt
   const margin = data.margin.data;
   const dist = data.distance.data;
   const markets = data.markets.data;
+  const funding = data.funding.data;
   const liq = data.liquidated.data;
   const held = data.positions.data;
   const drawing = useEntryLanes(markets, held);
@@ -35,6 +37,7 @@ export function ExposureReport({ data, readAt }: { data: TradersExposure; readAt
   const findings: ReportFinding[] = [
     ...(g ? [{ id: "book", text: `${countText(g.withPosition)} of ${countText(g.addressesRead)} top-trader wallets read hold ${countText(positions)} open positions worth ${usdText(value)}, ${pctText(value > 0 ? g.longValue / value : null)} of it long.` }] : []),
     ...(dist ? [{ id: "distance", text: `Of ${countText(dist.counted + dist.noPrice + dist.above + dist.pastMark)} positions, ${countText(dist.noPrice)} have no liquidation price from Hyperliquid and ${countText(dist.above)} sit above 100% (indicative).` }] : []),
+    ...(funding && funding.rows.length > 0 ? [{ id: "funding", text: `At the current funding rate the group ${funding.net >= 0 ? "receives" : "pays"} ${hourText(Math.abs(funding.net))} an hour.` }] : []),
     ...(liq ? [{ id: "liquidated", text: `${countText(liq.wallets)} wallets were liquidated on Hyperliquid in ${liq.hours} hours.` }] : []),
   ];
 
@@ -48,6 +51,7 @@ export function ExposureReport({ data, readAt }: { data: TradersExposure; readAt
       sources={[
         { n: 1, label: "Hyperliquid, account states of the cohort wallets, read by the positioning loop" },
         { n: 2, label: "Liquid Terminal API, liquidation table (liquidated wallets, 24 hours)" },
+        ...(funding ? [{ n: 3, label: "Hyperliquid, current funding rate of the native markets" }] : []),
       ]}
     >
       <ReportChapter id="book" n={1} subject="Open positions" title="The book read">
@@ -83,8 +87,36 @@ export function ExposureReport({ data, readAt }: { data: TradersExposure; readAt
         )}
       </ReportChapter>
       <ReportChapter
-        id="leverage"
+        id="funding"
         n={3}
+        subject="Native markets"
+        title="Paid or paying to hold"
+        figure={
+          funding &&
+          funding.rows.length > 0 && (
+            <ReportFigure
+              label="Figure 2"
+              caption="Funding of the open positions in an hour, at the current rate"
+              note={
+                <span className="flex flex-wrap gap-x-4">
+                  <FundingKeys data={funding} />
+                </span>
+              }
+            >
+              <FundingTable data={funding} />
+            </ReportFigure>
+          )
+        }
+      >
+        {funding ? (
+          <p>{`If the current rates held, the positions read would receive ${hourText(funding.received)} and pay ${hourText(-funding.paid)} an hour, on ${usdText(funding.value)} held. ${countText(funding.walletsReceiving)} wallets would receive and ${countText(funding.walletsPaying)} would pay, all their positions together. It is not the funding they paid: the rate changes every hour.`}</p>
+        ) : (
+          notRead("The funding rates")
+        )}
+      </ReportChapter>
+      <ReportChapter
+        id="leverage"
+        n={4}
         subject="Open positions"
         title="Leverage and margin"
         figure={
@@ -106,7 +138,7 @@ export function ExposureReport({ data, readAt }: { data: TradersExposure; readAt
       </ReportChapter>
       <ReportChapter
         id="distance"
-        n={4}
+        n={5}
         subject="Open positions"
         title="Distance to liquidation"
         figure={
@@ -128,12 +160,12 @@ export function ExposureReport({ data, readAt }: { data: TradersExposure; readAt
       </ReportChapter>
       <ReportChapter
         id="markets"
-        n={5}
+        n={6}
         subject="Native markets"
         title="Exposure by market"
         figure={
           markets && (
-            <ReportFigure label="Figure 2" caption={`The ${countText(Math.min(REPORT_MARKETS, markets.rows.length))} largest markets, long and short value`} note="Green is long, red is short, on one scale.">
+            <ReportFigure label="Figure 3" caption={`The ${countText(Math.min(REPORT_MARKETS, markets.rows.length))} largest markets, long and short value`} note="Green is long, red is short, on one scale.">
               <RankBar
                 caption="Largest markets by value held"
                 head={["Market", "", "Value"]}
@@ -157,7 +189,7 @@ export function ExposureReport({ data, readAt }: { data: TradersExposure; readAt
           notRead("The markets")
         )}
       </ReportChapter>
-      <ReportChapter id="liquidated" n={6} subject="All wallets" title="Liquidated wallets">
+      <ReportChapter id="liquidated" n={7} subject="All wallets" title="Liquidated wallets">
         {liq ? (
           <p>{`${countText(liq.wallets)} wallets were liquidated in ${liq.hours} hours (${countText(liq.walletsRepeat)} more than once): ${countText(liq.events)} events, ${countText(liq.longs)} of longs and ${countText(liq.shorts)} of shorts, ${usdText(liq.notional)} in all, the largest ${usdText(liq.largest)}. Counted from our liquidation table, at its own read time.`}</p>
         ) : (

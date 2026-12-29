@@ -52,7 +52,7 @@ export function TopBuildersPanel({ read }: { read: BuilderCodesRead }) {
       { id: "builder", header: "Builder", width: track(260), need: 260, fold: 0, cell: (row) => <BuilderCell row={row} /> },
       { id: "bar", header: "", width: track(80, true), need: 80, fold: 9, captureHide: true, cell: (row) => <BarCell segments={[{ value: row[measure] ?? 0, tone: "hip3" }]} max={longest} /> },
       { id: "builderFees", header: "Builder fees", width: track(96), need: 96, fold: 0, numeric: true, cell: (row) => usdText(row.builderFees) },
-      { id: "volume", header: "Volume, buyer side", width: track(120), need: 120, fold: 0, numeric: true, cell: (row) => usdText(row.volume) },
+      { id: "volume", header: "Volume", width: track(120), need: 120, fold: 0, numeric: true, cell: (row) => usdText(row.volume) },
       { id: "users", header: "Users", width: track(72), need: 72, fold: 0, numeric: true, cell: (row) => fullCountText(row.users) },
       { id: "fills", header: "Fills", width: track(72), need: 72, fold: 2, numeric: true, cell: (row) => countText(row.fills) },
       { id: "markets", header: "Markets", width: track(68), need: 68, fold: 1, numeric: true, cell: (row) => fullCountText(row.markets) },

@@ -16,7 +16,7 @@ import { DexSwatch } from "../../shared/DexSwatch";
 import { perpetualsDoor } from "../../shared/doors";
 import { dateText, pctText } from "../../shared/labels";
 import { SHARE_CHART_HEIGHT } from "./SharePanel";
-import { axisShare, gapCounts, gapNotes, mixRows, mixView, SHARE_GAP_TEXT } from "../shareModel";
+import { axisShare, gapCounts, gapNotes, mixRows, mixView, ROLLING_NOTE, SHARE_GAP_TEXT } from "../shareModel";
 
 const pick = (answer: Hip3Share) => answer.mix;
 const EXPECTED = ["liquidterminal", "hyperliquid"] as const;
@@ -45,7 +45,7 @@ export function MixPanel({ read }: { read: ReadState<Hip3Share> }) {
     <Panel
       id="hip3-mix"
       title="Perp volume by category"
-      suffix={data ? `share of each UTC day, ${data.days.length} ${data.days.length === 1 ? "day" : "days"}` : undefined}
+      suffix={data ? `share of the 24h volume, ${data.days.length} ${data.days.length === 1 ? "day" : "days"}` : undefined}
       capture={{ filename: "perp-volume-by-category", claim }}
       figures={
         rows.length > 0 ? (
@@ -74,6 +74,7 @@ export function MixPanel({ read }: { read: ReadState<Hip3Share> }) {
             <Legend
               items={[
                 ...(last ? [{ label: `Figures: ${dateText(last)}`, captureHide: true }] : []),
+                { label: ROLLING_NOTE },
                 { label: "Past days are sorted with today's category list" },
                 ...(hasOtherCategory(view.categories) ? [{ label: OTHER_CATEGORY_NOTE, captureHide: true }] : []),
                 ...notes.map((label) => ({ label })),
@@ -95,13 +96,12 @@ export function MixPanel({ read }: { read: ReadState<Hip3Share> }) {
           domainMax={1}
           height={SHARE_CHART_HEIGHT}
           formatTick={axisShare}
-          formatPeak={axisShare}
           label="Share of each category in the volume of all Hyperliquid perps, one bar per UTC day"
           tip={(index) => {
             const gap = data.gap[index];
             return (
               <>
-                <TipTitle>{dateText(view.days[index])}, UTC day</TipTitle>
+                <TipTitle>{dateText(view.days[index])}, last hour UTC</TipTitle>
                 {gap !== null ? (
                   <TipLine>{SHARE_GAP_TEXT[gap]}</TipLine>
                 ) : (
@@ -112,7 +112,7 @@ export function MixPanel({ read }: { read: ReadState<Hip3Share> }) {
                       ))}
                     </TipLine>
                     <TipLine>
-                      <TipFigure label="All perps" value={formatUsdFigure(view.totalUsd[index])} />
+                      <TipFigure label="All perps, rolling 24h" value={formatUsdFigure(view.totalUsd[index])} />
                     </TipLine>
                   </>
                 )}

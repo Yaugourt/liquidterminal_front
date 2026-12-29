@@ -38,7 +38,7 @@ export function WindowsPanel({ read }: { read: BuilderCodesRead }) {
       { id: "fees", header: "Builder fees", width: track(96), need: 96, fold: 0, numeric: true, cell: (row) => usdText(row.builderFees) },
       { id: "change", header: "Change", width: track(72), need: 72, fold: 1, numeric: true, cell: (row) => reasoned(row.builderFeesChange, changeText) },
       { id: "perDay", header: "Per day", width: track(80), need: 80, fold: 3, numeric: true, cell: (row) => reasoned(row.perDay, usdText) },
-      { id: "volume", header: "Volume, buyer side", width: track(120), need: 120, fold: 0, numeric: true, cell: (row) => usdText(row.volume) },
+      { id: "volume", header: "Volume", width: track(120), need: 120, fold: 0, numeric: true, cell: (row) => usdText(row.volume) },
       { id: "fills", header: "Fills", width: track(72), need: 72, fold: 4, numeric: true, cell: (row) => countText(row.fills) },
       { id: "builders", header: "Builders", width: track(72), need: 72, fold: 2, numeric: true, cell: builders },
       { id: "users", header: "Users", width: track(80), need: 80, fold: 2, numeric: true, cell: (row) => fullCountText(row.uniqueUsers) },
@@ -52,7 +52,7 @@ export function WindowsPanel({ read }: { read: BuilderCodesRead }) {
       title="Windows"
       suffix="rolling"
       capture={{ filename: "builder-codes-windows" }}
-      legend={<Legend items={[{ label: "24 hours are the ribbon above" }, { label: "No change over 7 days: the previous week is not verified" }, { label: "Volume is buyer side" }]} />}
+      legend={<Legend items={[{ label: "24 hours are the ribbon above" }, { label: "No change over 7 days: the previous week is not verified" }, { label: "Volume: buys and sells" }]} />}
       emptyLabel="No window was read"
       skeletonSize={3}
       {...state}
@@ -69,7 +69,7 @@ export function WindowsPanel({ read }: { read: BuilderCodesRead }) {
               values={[
                 <CardValue key="f" label="Builder fees" value={usdText(row.builderFees)} />,
                 <CardValue key="c" label="Change" value={reasoned(row.builderFeesChange, changeText)} />,
-                <CardValue key="v" label="Volume, buyer side" value={usdText(row.volume)} />,
+                <CardValue key="v" label="Volume" value={usdText(row.volume)} />,
               ]}
             />
           )}

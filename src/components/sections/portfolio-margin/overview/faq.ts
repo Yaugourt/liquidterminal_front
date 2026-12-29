@@ -26,6 +26,14 @@ export const PM_FAQ: readonly FaqEntry[] = [
     a: "Hyperliquid gives the reserves as totals, not the list of accounts that borrow or supply. Liquid Terminal finds accounts by checking every account of Hyperliquid's leaderboard that the documented eligibility allows (an account value between $10k and $25M) and keeps the ones in portfolio margin mode. The accounts found hold part of what is borrowed, and the page says which part: it never presents them as all of them.",
   },
   {
+    q: "How is the effect of a fall of HYPE estimated?",
+    a: "With the formula of Hyperliquid's documentation, on each account with debt the scan found. The HYPE posted loses value with the price, the HYPE perpetual positions gain or lose, and an account passes its line when its estimated margin ratio goes above 0.95. Every other price, position and margin stays as read. HIP-3 positions and idle balances are not read, so they are not counted. On the accounts read on 18 December 2026 the estimated ratio came within 3 points of the one Hyperliquid gives for 89% of their debt. It is an estimate on part of what is borrowed, and the panel says which part: it is not a forecast.",
+  },
+  {
+    q: "Does less HYPE supplied mean holders took it back?",
+    a: "Not always. The reserve gives a total: it falls the same way when an account withdraws its HYPE, sells it or is liquidated. The panel counts units of HYPE and not dollars, because the dollars fall with the price even when nobody moves.",
+  },
+  {
     q: "What are the caps?",
     a: "Hyperliquid's documentation caps what can be supplied and borrowed for each token, in total and per account. The page compares each reserve with the global cap of the documentation as read on the date it gives. When a cap is hit, accounts fall back to the behaviour they have outside portfolio margin.",
   },

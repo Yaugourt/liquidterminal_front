@@ -54,7 +54,7 @@ export function ConcentrationPanel({ read }: { read: BuilderCodesRead }) {
   const top10 = data?.volume?.tiers.find((tier) => tier.top === 10)?.share ?? null;
   const columns: DataTableColumn<TierRow>[] = [
     { id: "tier", header: "Builders", width: "minmax(0,1fr)", cell: (row) => row.label },
-    { id: "volume", header: "Volume, buyer side", width: "minmax(112px,auto)", numeric: true, cell: (row) => share(row.volume) },
+    { id: "volume", header: "Volume", width: "minmax(112px,auto)", numeric: true, cell: (row) => share(row.volume) },
     { id: "fees", header: "Builder fees", width: "minmax(96px,auto)", numeric: true, cell: (row) => share(row.builderFees) },
   ];
   const claim = top10?.value != null ? `The ten largest builders hold ${pctText(top10.value)} of builder volume over 30 days.` : undefined;
@@ -68,7 +68,7 @@ export function ConcentrationPanel({ read }: { read: BuilderCodesRead }) {
       figures={
         data && (
           <Figures>
-            <Figure label="Top 10 hold" value={top10 === null ? <NoData reason={reasonText("BUILDER_CODES_RANKING_NOT_READ")} /> : top10.value === null ? <NoData reason={reasonText(top10.reason)} /> : pctText(top10.value)} sub="of the volume, buyer side" />
+            <Figure label="Top 10 hold" value={top10 === null ? <NoData reason={reasonText("BUILDER_CODES_RANKING_NOT_READ")} /> : top10.value === null ? <NoData reason={reasonText(top10.reason)} /> : pctText(top10.value)} sub="of the volume" />
           </Figures>
         )
       }

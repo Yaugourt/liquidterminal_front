@@ -5,16 +5,16 @@ import { PageSection } from "@/components/common";
 import type { DataTableColumn } from "@/components/socle/DataTable";
 import { ReportChapter, ReportSheet } from "@/components/socle/ReportSheet";
 import { formatCount } from "@/lib/formatters/numberFormatting";
-import type { ProjectsBatch, ProjectsCategoryRow, ProjectsIndexRow, ProjectsOverview } from "@/services/projects";
+import type { ProjectsBatch, ProjectsCategoryRow, ProjectsIndexRow, ProjectsMoveRow, ProjectsOverview } from "@/services/projects";
 import { changeText, pctText } from "../../../hip3/shared/labels";
 import type { ChapterText } from "../../../perpetuals/shared/report-parts";
 import { useIsPhone } from "../../../perpetuals/shared/checkup/PhoneFold";
 import { createSourceList, readNote, ReportFigure, ReportTable, ReportWaiting } from "../../../perpetuals/shared/report-parts";
 import { Gap } from "../../shared/Gap";
 import { dayText, GAP_TEXT, projectsText, usdText } from "../../shared/labels";
-import { largestDays, oldestReadAt, shareOf, singleProjectCategories } from "../model";
+import { againstHype, BESIDE_HYPE, largestDays, movesView, oldestReadAt, shareOf, singleProjectCategories } from "../model";
 
-type ChapterId = "directory" | "categories" | "batches" | "index";
+type ChapterId = "directory" | "moves" | "categories" | "batches" | "index";
 type Chapter = ChapterText<ChapterId> & { figure: { caption: string; note: string; node: ReactNode } };
 
 /** At most this many rows of a table on paper; the screen has the rest. */
@@ -36,6 +36,14 @@ const indexColumns: DataTableColumn<ProjectsIndexRow>[] = [
   { id: "fees", header: "Fees 24h", width: "96px", numeric: true, cell: (row) => (row.fees24h === null ? <Gap text={GAP_TEXT.not_reported} /> : usdText(row.fees24h)) },
 ];
 
+const moveColumns = (hype: number): DataTableColumn<ProjectsMoveRow>[] => [
+  { id: "project", header: "Project", width: "minmax(0,1fr)", cell: (row) => row.title },
+  { id: "from", header: "30 days ago", width: "88px", numeric: true, cell: (row) => usdText(row.fromUsd) },
+  { id: "to", header: "TVL", width: "72px", numeric: true, cell: (row) => usdText(row.toUsd) },
+  { id: "change", header: "Change", width: "72px", numeric: true, cell: (row) => changeText(row.change) },
+  { id: "hype", header: "In HYPE", width: "72px", numeric: true, cell: (row) => changeText(againstHype(row.change, hype)) },
+];
+
 /**
  * The Report of the Projects Overview: one chapter per block that was read, its finding, a sentence and its table, then
  * the method. A project name is directory data: it appears in the tables only, never in a finding or a sentence.
@@ -47,6 +55,7 @@ export function ProjectsReport({ data, onRetry }: { data: ProjectsOverview; onRe
   const cats = data.byCategory.data;
   const batches = data.batches.data;
   const index = data.byValue.data;
+  const moves = data.moves.data;
   if (readAt === null || !g) return <ReportWaiting failed={false} onRetry={onRetry} loadingText="Nothing to report" />;
 
   const sources = createSourceList();
@@ -80,6 +89,19 @@ export function ProjectsReport({ data, onRetry }: { data: ProjectsOverview; onRe
       ),
     },
   });
+
+  if (moves && moves.rows.length > 0) {
+    const view = movesView(moves);
+    const movesSource = sources.cite("moves", `A third-party index of protocols, public, TVL at 00:00 UTC, and Hyperliquid's daily closes of HYPE, read through Liquid Terminal${readNote(data.moves.readAt)}. The TVL is not measured by Liquid Terminal.`);
+    const largest = [...moves.rows].sort((a, b) => b.toUsd - a.toUsd).slice(0, PAPER_ROWS);
+    chapters.push({
+      id: "moves",
+      subject: "Deposits or price",
+      title: `HYPE moved ${changeText(moves.hype.change)} in ${moves.days} days; ${formatCount(view.beside)} of the ${projectsText(moves.rows.length)} compared moved with it.`,
+      text: `From ${dayText(moves.from)} to ${dayText(moves.to)}. Moved with it means within ${Math.round(BESIDE_HYPE * 100)} points of its change; ${formatCount(view.above)} gained more. A TVL is in dollars: deposits made in HYPE follow its price, deposits in stablecoins do not and are compared with zero. The page does not know which a project holds. ${formatCount(view.under)} lost value in dollars.`,
+      figure: { caption: `The ${formatCount(largest.length)} largest, over ${moves.days} days`, note: `In HYPE: the change once HYPE's own is taken out. Source ${movesSource}.`, node: <ReportTable caption="Change of TVL over 30 days" columns={phone ? moveColumns(moves.hype.change).filter((column) => column.id !== "from" && column.id !== "to") : moveColumns(moves.hype.change)} rows={largest} rowId={(row) => String(row.projectId)} /> },
+    });
+  }
 
   if (cats && cats.rows.length > 0) {
     const top = cats.rows[0];

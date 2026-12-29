@@ -1,6 +1,7 @@
 "use client";
 
 import type { ValueHistory, VaultsOverview } from "@/services/vaults";
+import { VaultName } from "../shared/bits";
 import { FoldTable } from "../shared/FoldTable";
 import { countText, plural, returnText, shareText, signedUsdText, usdText, WINDOW_WORDS } from "../shared/format";
 import { BarRows, type HeadFigure } from "../shared/HeadFigures";
@@ -12,7 +13,13 @@ import { largestColumns, sizeColumns } from "./columns";
 import { ReportFigure } from "../../perpetuals/shared/report-parts";
 import { Key } from "../shared/ink";
 import { setScope } from "./labels";
-import { whyMoved, WhyTable, whyTitle } from "./why";
+import { FlowDots, FlowKeys, flowTitle, RiskDots, RiskKeys, riskTitle } from "./dots";
+import { flowOf, paidOff, riskOf } from "./results";
+import { whyMoved, WhyTable } from "./why";
+
+/** Height of the drawings of the Report, and the rows of its list of vaults that gained more than they fell. */
+const REPORT_DOTS = 340;
+const REPORT_BEST = 10;
 
 /** The sentence of HLP over seven days: four figures, each by its name. */
 function hlpTitle(history: ValueHistory): string {
@@ -27,8 +34,30 @@ function hlpTitle(history: ValueHistory): string {
 export function OverviewReport({ data, onRetry }: { data: VaultsOverview; onRetry: () => void }) {
   const sources = vaultsSources();
   const chapters: VaultsChapter[] = [];
-  const { glance, hlp, sizes, flows, gains, largest } = data;
+  const { glance, hlp, sizes, flows, gains, results, largest } = data;
   let table = 0;
+
+  const figures: HeadFigure[] = [];
+  if (glance.data) {
+    const d = glance.data;
+    figures.push({
+      id: "split",
+      caption: `Where the ${usdText(d.totalUsd)} of vaults sits`,
+      note: `HLP counted once, its ${plural(d.hlp.innerVaults, "inner vault")} included. Closed vaults are not counted. ${sources.cite("glance", "public list of vaults", glance)}`,
+      drawing: (
+        <BarRows
+          max={d.totalUsd}
+          rows={[
+            { id: "hlp", label: "HLP", parts: [{ value: d.hlp.usd, ink: "blue" }], value: usdText(d.hlp.usd), more: shareText(d.hlp.share) },
+            { id: "user", label: "Open user vaults", parts: [{ value: d.userVaults.usd, ink: "indigo" }], value: usdText(d.userVaults.usd), more: d.totalUsd > 0 ? shareText(d.userVaults.usd / d.totalUsd) : "" },
+          ]}
+        />
+      ),
+    });
+  }
+  if (hlp.data) figures.push(...valueFigure("HLP", hlp.data, sources.cite("hlp", "series and ledger of HLP", hlp), 240));
+  // The drawings of the chapters are numbered after the ones at the head of the Report.
+  let drawing = figures.length;
 
   if (glance.data) {
     const d = glance.data;
@@ -137,30 +166,98 @@ export function OverviewReport({ data, onRetry }: { data: VaultsOverview; onRetr
       ),
     });
   }
+  const risk = results.data ? riskOf(results.data) : null;
+  if (risk && results.data) {
+    const best = risk.rows.filter(paidOff).sort((a, b) => b.return - a.return).slice(0, REPORT_BEST);
+    chapters.push({
+      id: "risk",
+      subject: "Which vaults paid for their risk?",
+      title: riskTitle(risk),
+      text: `The deepest fall is the largest drop of the compounded return from an earlier high; its median is ${returnText(risk.medianFall, true)}. ${plural(risk.hard, "vault")} fell 20% or more, and ${countText(risk.hardAndUp)} of them still ended higher. The real falls can be deeper: ${results.data.hoursBetweenPoints === null ? "" : `the series have one point about every ${countText(Math.round(results.data.hoursBetweenPoints))} hours, and `}what happens between two points is not seen. A vault that fell under $100K is not among them.`,
+      figure: (
+        <div className="flex flex-col gap-6">
+          <ReportFigure
+            label={`Figure ${++drawing}`}
+            caption="Return against the deepest fall, 30 days"
+            note={
+              <>
+                <span className="flex flex-wrap gap-x-4">
+                  <RiskKeys risk={risk} hours={results.data.hoursBetweenPoints} />
+                </span>
+                {sources.cite("read", "user vaults read one by one", results)}
+              </>
+            }
+          >
+            <RiskDots risk={risk} height={REPORT_DOTS} />
+          </ReportFigure>
+          {best.length > 0 && (
+            <ChapterTable
+              n={++table}
+              caption={`The ${plural(best.length, "highest return")} among the vaults that gained more than they fell`}
+              note="Past results of 30 days: not a ranking of quality and not a recommendation."
+              columns={[
+                { id: "vault", header: "Vault", width: "minmax(0,1fr)", cell: (row) => <VaultName address={row.address} name={row.name} /> },
+                { id: "return", header: "Return", width: "auto", numeric: true, phone: true, cell: (row) => returnText(row.return, true) },
+                { id: "fall", header: "Deepest fall", width: "auto", numeric: true, phone: true, cell: (row) => returnText(row.deepestFall, true) },
+                { id: "value", header: "Value", width: "auto", numeric: true, cell: (row) => usdText(row.valueUsd) },
+              ]}
+              rows={best}
+              rowId={(row) => row.address}
+            />
+          )}
+        </div>
+      ),
+    });
+  }
+  const flow = results.data ? flowOf(results.data) : null;
   const why = largest.data ? whyMoved(largest.data.rows) : null;
-  if (why) {
+  if (flow || why) {
     const caption = "Gain and net flow of the largest user vaults, 30 days";
+    const ten = why && (
+      <ReportFigure
+        label={`Table ${++table}`}
+        caption={caption}
+        note={
+          <>
+            <span className="flex flex-wrap gap-x-4">
+              <Key ink="blue">Gain</Key>
+              <Key ink="amber">Net flow</Key>
+            </span>
+            {`Left of the line is negative. Net flow counts the deposits of the leader too. ${sources.cite("read", "user vaults read one by one", largest)}`}
+          </>
+        }
+      >
+        <WhyTable why={why} caption={caption} />
+      </ReportFigure>
+    );
+    const lead = flow
+      ? flowTitle(flow)
+      : why && `Over 30 days ${countText(why.lostAndFilled)} of the ${countText(why.rows.length)} largest vaults read lost money while deposits came in, and ${countText(why.gainedAndLeft)} gained while money left.`;
     chapters.push({
       id: "why",
-      subject: "Gains or deposits",
-      title: whyTitle(why),
-      text: `Together they made ${signedUsdText(why.gainUsd)} and had a net flow of ${signedUsdText(why.flowUsd)}. A vault can grow on deposits alone, so its value says nothing of its results.`,
+      subject: "Do deposits follow results?",
+      title: lead ?? "",
+      text: `${why ? `The ${countText(why.rows.length)} largest made ${signedUsdText(why.gainUsd)} together and had a net flow of ${signedUsdText(why.flowUsd)}. ` : ""}A vault can grow on deposits alone, so its value says nothing of its results.`,
       figure: (
-        <ReportFigure
-          label={`Table ${++table}`}
-          caption={caption}
-          note={
-            <>
-              <span className="flex flex-wrap gap-x-4">
-                <Key ink="blue">Gain</Key>
-                <Key ink="amber">Net flow</Key>
-              </span>
-              {`Left of the line is negative. Net flow counts the deposits of the leader too. ${sources.cite("read", "user vaults read one by one", largest)}`}
-            </>
-          }
-        >
-          <WhyTable why={why} caption={caption} />
-        </ReportFigure>
+        <div className="flex flex-col gap-6">
+          {flow && (
+            <ReportFigure
+              label={`Figure ${++drawing}`}
+              caption="Net flow against the return, 30 days"
+              note={
+                <>
+                  <span className="flex flex-wrap gap-x-4">
+                    <FlowKeys flow={flow} />
+                  </span>
+                  {sources.cite("read", "user vaults read one by one", results)}
+                </>
+              }
+            >
+              <FlowDots flow={flow} height={REPORT_DOTS} />
+            </ReportFigure>
+          )}
+          {ten}
+        </div>
       ),
     });
   }
@@ -181,25 +278,6 @@ export function OverviewReport({ data, onRetry }: { data: VaultsOverview; onRetr
       ),
     });
   }
-  const figures: HeadFigure[] = [];
-  if (glance.data) {
-    const d = glance.data;
-    figures.push({
-      id: "split",
-      caption: `Where the ${usdText(d.totalUsd)} of vaults sits`,
-      note: `HLP counted once, its ${plural(d.hlp.innerVaults, "inner vault")} included. Closed vaults are not counted. ${sources.cite("glance", "public list of vaults", glance)}`,
-      drawing: (
-        <BarRows
-          max={d.totalUsd}
-          rows={[
-            { id: "hlp", label: "HLP", parts: [{ value: d.hlp.usd, ink: "blue" }], value: usdText(d.hlp.usd), more: shareText(d.hlp.share) },
-            { id: "user", label: "Open user vaults", parts: [{ value: d.userVaults.usd, ink: "indigo" }], value: usdText(d.userVaults.usd), more: d.totalUsd > 0 ? shareText(d.userVaults.usd / d.totalUsd) : "" },
-          ]}
-        />
-      ),
-    });
-  }
-  if (hlp.data) figures.push(...valueFigure("HLP", hlp.data, sources.cite("hlp", "series and ledger of HLP", hlp), 240));
   return (
     <VaultsReport
       page={data.page}
