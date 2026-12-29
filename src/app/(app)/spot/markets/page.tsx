@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { SpotMarketsPage } from "@/components/sections/spot/markets/SpotMarketsPage";
+import { parsePanelView } from "@/components/socle/panel-view";
 import { parseViewMode } from "@/components/socle/view-mode";
 import { HL_SECTIONS, isPublic } from "@/lib/sidebar-config";
 
@@ -13,8 +14,8 @@ export const metadata: Metadata = {
   robots: indexable ? { index: true, follow: true } : { index: false, follow: false },
 };
 
-/** The Markets tab of the Spot section, at `/spot/markets`. `?view=` is read on the server so the Report opens at once. */
-export default async function SpotMarketsRoute({ searchParams }: { searchParams: Promise<{ view?: string | string[] }> }) {
-  const { view } = await searchParams;
-  return <SpotMarketsPage initialView={parseViewMode(view)} />;
+/** The Markets tab of the Spot section, at `/spot/markets`. `?view=` and `?show=` are read on the server so the view asked for opens at once. */
+export default async function SpotMarketsRoute({ searchParams }: { searchParams: Promise<{ view?: string | string[]; show?: string | string[] }> }) {
+  const { view, show } = await searchParams;
+  return <SpotMarketsPage initialView={parseViewMode(view)} initialShow={parsePanelView(show)} />;
 }
