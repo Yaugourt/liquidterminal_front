@@ -120,7 +120,8 @@ export function HistoryPanel({ name, number, isolated, onOff }: HistoryPanelProp
   ];
 
   return (
-    <div ref={boxRef} className="flex min-w-0 flex-col">
+    // The box the read watches stands between the fold of a phone and its panel: it hides the second title, as the fold does.
+    <div ref={boxRef} className="flex min-w-0 flex-col max-[760px]:[&>section>header]:justify-end max-[760px]:[&>section>header]:pt-0 max-[760px]:[&>section>header>h2]:sr-only max-[760px]:[&>section]:bg-transparent">
       <Panel
         id="hip4-market-history"
         title="Trade price history"
