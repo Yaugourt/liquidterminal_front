@@ -145,7 +145,6 @@ function LiquidityBody({ initialMarket }: { initialMarket: string | null }) {
     },
     {
       variant: "full",
-      className: "items-start",
       panels: showRank
         ? [{ key: "rank", kind: "table", node: <PhoneFold title="Cheapest and costliest" summary={`${formatCount(priced)} markets priced`}><RankPanel read={matched} size={rankSize} onSize={setRankSize} wide={!phone} /></PhoneFold> }]
         : [],

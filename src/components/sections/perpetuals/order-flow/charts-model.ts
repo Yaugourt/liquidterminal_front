@@ -1,4 +1,4 @@
-import type { FillClass, RunningBlockData, TradeSide } from "@/services/perps";
+import type { FillClass, FillFloor, RunningBlockData, TradeSide } from "@/services/perps";
 
 /**
  * What the two charts of the Order flow tab draw, worked out from the blocks of `GET /perps/order-flow`. Pure: no
@@ -100,4 +100,10 @@ export interface LargeTakers {
 export function largeTakers(entry: FillClass): LargeTakers {
   const rows = entry.topCoins.flatMap((row) => (row.takerBuyUsd + row.takerSellUsd > 0 ? [{ id: row.coin, sold: row.takerSellUsd, bought: row.takerBuyUsd, trades: row.count, volumeUsd: row.volumeUsd }] : []));
   return { rows, leftOut: entry.topCoins.length - rows.length };
+}
+
+/** The size to open on: the one asked if it has enough markets, else the largest under it that has, else the one asked. */
+export function floorWithTakers(block: { classes: readonly FillClass[] }, asked: FillFloor): FillFloor {
+  const enough = block.classes.filter((entry) => entry.floorUsd <= asked && largeTakers(entry).rows.length >= MIN_TAKER_MARKETS);
+  return enough.length > 0 ? (Math.max(...enough.map((entry) => entry.floorUsd)) as FillFloor) : asked;
 }

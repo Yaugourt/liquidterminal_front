@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { answer, load } from "./load.mjs";
 
-const { twapEnds, largeTakers, MIN_TAKER_MARKETS } = await load("src/components/sections/perpetuals/order-flow/charts-model.ts");
+const { twapEnds, floorWithTakers, largeTakers, MIN_TAKER_MARKETS } = await load("src/components/sections/perpetuals/order-flow/charts-model.ts");
 const close = (got, want, what) => assert.ok(Math.abs(got - want) < 0.01, `${what}: ${got} instead of ${want}`);
 const sum = (list, of) => list.reduce((total, item) => total + of(item), 0);
 
@@ -61,6 +61,10 @@ assert.deepEqual([past.slots[0].sellUsd, past.slots[0].t, past.share, past.soonO
 // 48 hours ahead is still hourly, a millisecond more is daily.
 assert.equal(twapEnds(block([order({ endsMs: at + 48 * 3_600_000 })]), at).slotMs, 3_600_000);
 assert.equal(twapEnds(block([order({ endsMs: at + 48 * 3_600_000 + 1 })]), at).slotMs, 86_400_000);
+// The size the takers open on: the one asked when it has five markets, else the largest under it that has, else the one asked.
+const klass = (floorUsd, markets) => ({ floorUsd, topCoins: Array.from({ length: markets }, (_, i) => ({ coin: `M${i}`, count: 1, volumeUsd: 1, takerBuyUsd: 1, takerSellUsd: 0 })) });
+const opensOn = (markets, asked) => floorWithTakers({ classes: [klass(100_000, markets[0]), klass(500_000, markets[1]), klass(1_000_000, markets[2])] }, asked);
+assert.deepEqual([opensOn([9, 6, 5], 1_000_000), opensOn([9, 6, 4], 1_000_000), opensOn([9, 4, 4], 1_000_000), opensOn([4, 4, 4], 1_000_000), opensOn([9, 9, 9], 500_000)], [1_000_000, 500_000, 100_000, 1_000_000, 500_000]);
 // A market with no known taker is counted, not drawn.
 assert.deepEqual(largeTakers({ topCoins: [{ coin: "BTC", count: 1, volumeUsd: 5, takerBuyUsd: 0, takerSellUsd: 0 }] }), { rows: [], leftOut: 1 });
 assert.deepEqual(largeTakers({ topCoins: [] }), { rows: [], leftOut: 0 });

@@ -7,9 +7,10 @@ import { PERPETUALS_PHOTO } from "@/components/socle/photos/perpetuals";
 import { PanelBoard, type BoardRow } from "@/components/socle/PanelBoard";
 import { PanelStack } from "@/components/socle/PanelRow";
 import type { PanelView } from "@/components/socle/panel-view";
+import { usePanelShows } from "@/components/socle/PanelView";
 import { PhoneFold } from "../shared/checkup/PhoneFold";
 import { SectionHeader } from "@/components/socle/SectionHeader";
-import { ReportOnly, ScreenOnly, ViewModeProvider } from "@/components/socle/ViewMode";
+import { ReportOnly, ScreenOnly, useViewMode, ViewModeProvider } from "@/components/socle/ViewMode";
 import type { ViewMode } from "@/components/socle/view-mode";
 import { HL_SECTIONS, rebuiltGroup } from "@/lib/sidebar-config";
 import { usePerpsPositioning, usePerpsPositioningHip3Leaderboard, usePerpsPositioningLeaderboard, type PerpsPositioning, type PerpsPositioningHip3Leaderboard, type PerpsPositioningLeaderboard, type PositioningHours } from "@/services/perps";
@@ -49,11 +50,14 @@ function PositioningBody() {
   const live: PositioningRead = useReadState(hook);
   const history: PositioningRead = useMatchedReadState(hook, (answer: PerpsPositioning) => answer.hours === hours);
 
+  // The two rankings are tables, and chapters of the Report: Charts does not ask for them.
+  const tablesShown = usePanelShows("table");
+  const rankingsShown = useViewMode() === "report" || tablesShown;
   const [selection, setSelection] = useState<RankingSelection>(DEFAULT_SELECTION);
   const select = useCallback((change: Partial<RankingSelection>) => setSelection((current) => ({ ...current, ...change })), []);
-  const leaderboardHook = usePerpsPositioningLeaderboard(selection.window, selection.by);
+  const leaderboardHook = usePerpsPositioningLeaderboard(selection.window, selection.by, rankingsShown);
   const leaderboard = useRankingRead(leaderboardHook, (answer: PerpsPositioningLeaderboard) => answer.window === selection.window && answer.by === selection.by, `${selection.window}:${selection.by}`);
-  const hip3Hook = usePerpsPositioningHip3Leaderboard();
+  const hip3Hook = usePerpsPositioningHip3Leaderboard(rankingsShown);
   const hip3 = useRankingRead(hip3Hook, (answer: PerpsPositioningHip3Leaderboard) => answer !== null, "hip3");
 
   const answer = live.data;
