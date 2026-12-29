@@ -36,3 +36,16 @@ export function usePerpsOiMarketHistory(market: string, hours: OiHistoryHours) {
     maxRetries: 0,
   });
 }
+
+/**
+ * One perimeter's series read once, never on a timer: for a figure beside the history that needs a second and a third
+ * perimeter (the HIP-3 share). Mount it only when its panel comes on screen.
+ */
+export function usePerpsOiScopeHistoryOnce(scope: OiScope, hours: OiHistoryHours) {
+  return useDataFetching<PerpsOiHistory>({
+    fetchFn: (signal) => fetchPerpsOiHistory({ scope }, hours, signal),
+    refreshInterval: 0,
+    dependencies: [scope, hours],
+    maxRetries: 0,
+  });
+}
