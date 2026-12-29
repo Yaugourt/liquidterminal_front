@@ -67,7 +67,7 @@ export function PerpGapPanel({ read }: { read: ReadState<PerpGap> }) {
               { label: "Spot close over perp close, less 1. Under 0: spot is cheaper", tone: "hip3" },
               { label: "A point is one UTC hour, 7 days. 100 bp is 1%" },
               { label: "Funding and fees are not counted" },
-              { label: "Spot candles: nothing missing here (Hyperliquid keeps the last 5,000 hours, about 208 days)", captureHide: true },
+              { label: "Hyperliquid keeps about 208 days of hourly candles: more than this chart needs", captureHide: true },
               ...(heldCount > 0 ? [{ label: `Ring: ${formatCount(heldCount)} ${heldCount === 1 ? "hour" : "hours"} past the scale, held at its edge` }] : []),
             ]}
           />

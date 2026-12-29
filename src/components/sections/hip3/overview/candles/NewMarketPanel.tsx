@@ -54,7 +54,7 @@ export function NewMarketPanel({ read }: { read: ReadState<NewMarketVolume> }) {
               ...(data.fromCandles > 0 ? [{ label: `${formatCount(data.fromCandles)} of ${formatCount(data.fromCandles + data.fromTable)} figures are a day candle, units times closing price`, captureHide: true }] : []),
               ...(data.pending > 0 ? [{ label: `${formatCount(data.pending)} days still to be read`, captureHide: true }] : []),
               { label: "Delisted markets included", captureHide: true },
-              { label: "Hyperliquid daily candles: nothing found missing, delisted markets included", captureHide: true },
+              { label: "A market that never traded has no candle", captureHide: true },
             ]}
           />
         )

@@ -51,7 +51,7 @@ export function OffHoursPanel({ read }: { read: ReadState<OffHours> }) {
               { label: "Dotted: trading days together" },
               { label: "New York dates, open 9:30 to 16:00 (9:00 hour counted whole)" },
               { label: `${formatCount(data!.markets.length)} largest HIP-3 stock markets at the last read: ${data!.markets.join(", ")}`, captureHide: true },
-              { label: "Hourly candles: nothing missing here (Hyperliquid keeps the last 5,000, about 208 days)", captureHide: true },
+              { label: "Hyperliquid keeps about 208 days of hourly candles: more than this chart needs", captureHide: true },
             ]}
           />
         )
