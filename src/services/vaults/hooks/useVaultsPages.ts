@@ -53,6 +53,11 @@ export function useUserVaults(query: UserVaultsQuery) {
   return { ...hook, data: hook.data?.answer ?? null, isCurrent: hook.data?.key === key, hasFailed: hook.error !== null };
 }
 
+/** The vaults read one by one move with the rounds of the service, minutes apart. */
+export const READ_VAULTS_POLL_MS = 300_000;
+/** A second, fixed request of the User vaults page (docs/DATA_BUDGET.md FR-296), asked only while a drawing that needs it is on screen. */
+export const useReadVaults = (query: UserVaultsQuery, enabled: boolean) => useDataFetching({ fetchFn: (signal) => fetchUserVaults(query, signal), dependencies: [], refreshInterval: READ_VAULTS_POLL_MS, maxRetries: 0, enabled });
+
 const isQueued = (read: VaultRead | null): boolean =>
   read?.kind === "user" && Object.entries(read.vault).some(([name, block]) => name !== "page" && (block as { reasons: string[] }).reasons.includes(READ_QUEUED));
 

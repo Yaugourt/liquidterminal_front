@@ -2,6 +2,7 @@
 
 import { Figure, Figures } from "@/components/socle/Figure";
 import { Panel } from "@/components/socle/Panel";
+import { ChartFill } from "@/components/socle/PanelView";
 import type { PanelStatus } from "@/components/socle/panel-state";
 import { TipFigure, TipLine, TipTitle } from "@/components/socle/RowTip";
 import type { VaultsBlock } from "@/services/vaults";
@@ -15,7 +16,7 @@ import { changeLines, DAILY_EMPTY, resultDots, storedText } from "./daily";
 import { DayDots } from "./DayDots";
 
 /** What a panel takes from its block. A block that says why it holds nothing is empty and gives that reason; it is not a failed read. */
-function stateOf(read: ReadState<HlpDaily>, block: VaultsBlock<unknown> | undefined): { status: PanelStatus; readAt: number | null; emptyLabel?: string; onRetry: () => void } {
+export function stateOf(read: ReadState<HlpDaily>, block: VaultsBlock<unknown> | undefined): { status: PanelStatus; readAt: number | null; emptyLabel?: string; onRetry: () => void } {
   const onRetry = read.refetch;
   if (!block) return { status: read.hasError && !read.isLoading ? "error" : "loading", readAt: null, onRetry };
   const emptyLabel = block.status === "unavailable" ? DAILY_EMPTY[block.reasons[0]] : undefined;
@@ -71,7 +72,7 @@ export function LiquidationDaysPanel({ read }: { read: ReadState<HlpDaily> }) {
         )
       }
     >
-      {drawn && <DayDots dots={dots} bound={bound} height={phone ? 230 : 270} label={`HLP's daily result against the value liquidated, ${plural(dots.length, "day")}`} />}
+      {drawn && <ChartFill height={phone ? 230 : 270}>{(height) => <DayDots dots={dots} bound={bound} height={height} label={`HLP's daily result against the value liquidated, ${plural(dots.length, "day")}`} />}</ChartFill>}
     </Panel>
   );
 }

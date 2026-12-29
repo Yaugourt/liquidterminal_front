@@ -68,7 +68,7 @@ export function CompositionPanel({ block, state }: PanelOf<HlpComposition>) {
                 <Key ink="violet">{"HLP's own account"}</Key>
               </>
             )}
-            {own && own.gainReason && <Key>{"The parent's own account has no gain of its own: the gain is HLP's"}</Key>}
+            {own && own.gainReason && <Key>Since creation the parts do not add up to HLP: its own account has a gain over 30 days only</Key>}
             <ReadNotes block={block} />
           </>
         )

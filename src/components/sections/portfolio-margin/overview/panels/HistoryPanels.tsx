@@ -5,6 +5,7 @@ import { Figure, Figures } from "@/components/socle/Figure";
 import { Legend } from "@/components/socle/Legend";
 import { Panel } from "@/components/socle/Panel";
 import { PanelSegment } from "@/components/socle/PanelSegment";
+import { ChartFill } from "@/components/socle/PanelView";
 import { PanelSelect } from "@/components/socle/PanelSelect";
 import { TipFigure, TipLine, TipTitle } from "@/components/socle/RowTip";
 import { formatUtcDay } from "@/lib/formatters/dateFormatting";
@@ -17,9 +18,9 @@ import { amountText, FALL_DAY, fallDays, inRange, unitsAxis, pctText, pricedSpan
 import { MultiLineChart, type ChartReference, type ChartSeries } from "./MultiLineChart";
 import { PairedLines } from "./PairedLines";
 
-const EXPECTED = ["hypedexer"] as const;
-const pick = (answer: PmHistory) => answer.history;
-const isEmpty = (data: { points: readonly PmHistoryPoint[] }) => data.points.length === 0;
+export const EXPECTED = ["hypedexer"] as const;
+export const pick = (answer: PmHistory) => answer.history;
+export const isEmpty = (data: { points: readonly PmHistoryPoint[] }) => data.points.length === 0;
 const RANGE_OPTIONS = RANGES.map(({ value, label }) => ({ value, label }));
 
 /** About five day marks along the axis, whatever the number of samples. */
@@ -32,12 +33,12 @@ function dayMarks(points: readonly PmHistoryPoint[]) {
 }
 
 /** The head says how old the samples are, so a history read days ago is never taken for today's. */
-const asOf = (answer: PmHistory | null) => (answer?.history.readAt != null ? `history as of ${formatUtcDay(answer.history.readAt)}` : "history");
+export const asOf = (answer: PmHistory | null) => (answer?.history.readAt != null ? `history as of ${formatUtcDay(answer.history.readAt)}` : "history");
 
 const when = (point: PmHistoryPoint) => `${formatUtcDay(point.t)}, ${new Date(point.t).toISOString().slice(11, 16)} UTC`;
 
 /** The head controls of a history panel: which reserve (when there is more than one) and the range. */
-function Controls({ reserves, token, onToken, range, onRange }: { reserves: readonly PmReserveRow[]; token: number; onToken: (token: number) => void; range: RangeId; onRange: (range: RangeId) => void }) {
+export function Controls({ reserves, token, onToken, range, onRange }: { reserves: readonly PmReserveRow[]; token: number; onToken: (token: number) => void; range: RangeId; onRange: (range: RangeId) => void }) {
   return (
     <span className="flex flex-wrap items-center gap-2">
       {reserves.length > 1 && <PanelSelect label="Reserve" value={String(token)} onChange={(value) => onToken(Number(value))} options={reserves.map((row) => ({ value: String(row.token), label: row.name }))} />}
@@ -47,7 +48,7 @@ function Controls({ reserves, token, onToken, range, onRange }: { reserves: read
 }
 
 /** One reserve's history, read for the token the panel shows (every 30 minutes, the back keeps it 30 minutes). */
-function useReserveHistory(token: number) {
+export function useReserveHistory(token: number) {
   const hook = usePmHistory(token);
   return useMatchedReadState(hook, (answer) => answer.token === token);
 }
@@ -101,12 +102,18 @@ export function RatesPanel({ lent }: { lent: readonly PmReserveRow[] }) {
       reserveHeight={380}
       {...state}
     >
+      <ChartFill height={396}>
+        {(room) => {
+          // Two charts and their two names, on the height of the one beside them.
+          const height = Math.floor((room - 56) / 2);
+          return (
+            <div className="min-w-0">
       <p className="mb-1 text-[12px] leading-4 text-text-secondary">Utilization</p>
       <MultiLineChart
         series={utilization}
         references={references}
         marks={dayMarks(points)}
-        height={170}
+        height={height}
         formatValue={(value) => pctText(value).replace(".0%", "%")}
         label={`${name} utilization, every 4 hours`}
         describe={(index) => {
@@ -133,7 +140,7 @@ export function RatesPanel({ lent }: { lent: readonly PmReserveRow[] }) {
         series={rates}
         keepGutter
         marks={dayMarks(points)}
-        height={170}
+        height={height}
         formatValue={(value) => pctText(value).replace(".0%", "%")}
         label={`${name} borrow and supply rates per year, every 4 hours`}
         describe={(index) => {
@@ -155,6 +162,10 @@ export function RatesPanel({ lent }: { lent: readonly PmReserveRow[] }) {
           );
         }}
       />
+            </div>
+          );
+        }}
+      </ChartFill>
     </Panel>
   );
 }
@@ -213,11 +224,13 @@ export function AmountsPanel({ reserves }: { reserves: readonly PmReserveRow[] }
       reserveHeight={height}
       {...state}
     >
+      <ChartFill height={height}>
+        {(room) => (
       <MultiLineChart
         series={series}
         references={references}
         marks={dayMarks(points)}
-        height={height}
+        height={room}
         formatValue={short}
         label={`${name} supplied and borrowed, every 4 hours`}
         describe={(index) => {
@@ -244,6 +257,8 @@ export function AmountsPanel({ reserves }: { reserves: readonly PmReserveRow[] }
           );
         }}
       />
+        )}
+      </ChartFill>
     </Panel>
   );
 }
@@ -312,6 +327,8 @@ export function SupplyAndPricePanel({ reserve }: { reserve: PmReserveRow }) {
       reserveHeight={318}
       {...state}
     >
+      <ChartFill height={phone ? 300 : 318}>
+        {(height) => (
       <PairedLines
         lines={[
           { id: "price", label: "Oracle price", stroke: "stroke-text-primary", values: points.map((point) => point.oraclePx), formatValue: (value) => `$${value}` },
@@ -319,7 +336,7 @@ export function SupplyAndPricePanel({ reserve }: { reserve: PmReserveRow }) {
         ]}
         bands={falls}
         marks={dayMarks(points)}
-        height={phone ? 300 : 318}
+        height={height}
         label={`${name} oracle price, and ${name} supplied in units, every 4 hours`}
         describe={line}
         tip={(index) => {
@@ -343,6 +360,8 @@ export function SupplyAndPricePanel({ reserve }: { reserve: PmReserveRow }) {
           );
         }}
       />
+        )}
+      </ChartFill>
     </Panel>
   );
 }

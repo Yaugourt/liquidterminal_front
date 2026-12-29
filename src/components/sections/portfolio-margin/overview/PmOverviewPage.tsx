@@ -4,8 +4,13 @@ import type { ReactNode } from "react";
 import { Faq } from "@/components/socle/Faq";
 import { useReportReadTime } from "@/components/socle/page-chrome";
 import { PERPETUALS_PHOTO } from "@/components/socle/photos/perpetuals";
-import { PanelRow, PanelStack } from "@/components/socle/PanelRow";
+import { PanelBoard, type BoardPanel, type BoardRow } from "@/components/socle/PanelBoard";
+import type { PanelView } from "@/components/socle/panel-view";
+import { PanelStack } from "@/components/socle/PanelRow";
+import { usePanelView } from "@/components/socle/PanelView";
+import { PhoneFold } from "@/components/socle/PhoneFold";
 import { SectionHeader } from "@/components/socle/SectionHeader";
+import { StatusLine } from "@/components/socle/StatusLine";
 import { ReportOnly, ScreenOnly, ViewModeProvider } from "@/components/socle/ViewMode";
 import type { ViewMode } from "@/components/socle/view-mode";
 import { formatCount } from "@/lib/formatters/numberFormatting";
@@ -13,8 +18,6 @@ import { HL_SECTIONS, rebuiltGroup } from "@/lib/sidebar-config";
 import { usePmOverview, type Block, type PmOverview } from "@/services/portfolio-margin";
 import { BlockLine } from "../../hip3/shared/BlockLine";
 import { useMinWidth } from "../../perpetuals/shared/useMinWidth";
-import { PhoneFold, useIsPhone } from "../../perpetuals/shared/checkup/PhoneFold";
-import { StatusLine } from "../../perpetuals/shared/checkup/StatusLine";
 import { useReadState } from "../../perpetuals/shared/read";
 import { ReportWaiting } from "../../perpetuals/shared/report-parts";
 import { useTopOnViewSwitch } from "../../perpetuals/shared/useTopOnViewSwitch";
@@ -24,6 +27,7 @@ import { AccountsPanel } from "./panels/AccountsPanel";
 import { FundingLoanPanel } from "./panels/FundingLoanPanel";
 import { GlancePanel } from "./panels/GlancePanel";
 import { AmountsPanel, RatesPanel, SupplyAndPricePanel } from "./panels/HistoryPanels";
+import { CoverPanel, DaysTablePanel, InOutPanel, InterestPanel, RateCurvePanel } from "./panels/QuestionPanels";
 import { ReservesPanel } from "./panels/ReservesPanel";
 import { StressPanel } from "./panels/StressPanel";
 import { PmReport } from "./report/PmReport";
@@ -53,13 +57,14 @@ function summaries(data: PmOverview | null) {
 /**
  * The Portfolio margin page. One read (`/portfolio-margin/overview`, every 60 s while mounted, a 304 when nothing changed)
  * feeds the glance, the reserves, the accounts, the estimate of a fall of HYPE and the Report; the three history panels
- * read the samples of the reserve they show. A block the back could not read is one line, never an empty box, and a
- * failure of the whole read is one line with a Retry. On a phone the glance comes first and every other panel is folded. The liquidations of borrowers are
+ * read the samples of the reserve they show, and so do the drawings that ask a question. In Tables the suppliers leave their
+ * switch and the history is one row a day. A block the back could not read is one line, never an empty box, and a
+ * failure of the whole read is one line with a Retry. On a phone the glance comes first and every other panel is folded (open in Charts and in Tables). The liquidations of borrowers are
  * not stored yet: the page has no panel for them.
  */
 function PmBody() {
   useTopOnViewSwitch();
-  const phone = useIsPhone();
+  const view = usePanelView();
   const paired = useMinWidth(PAIR_FROM);
   const hook = usePmOverview();
   const read = useReadState(hook);
@@ -84,23 +89,57 @@ function PmBody() {
   // The history panels need the list of reserves to choose from: without it they are not drawn (the reserves line says why).
   const histories = rows.length > 0;
 
-  const glanceNode = glanceLine ? <BlockLine name="The glance figures" block={data?.glance} onRetry={retry} /> : <GlancePanel read={read} />;
-  const reservesNode = reservesLine ? <BlockLine name="The reserves" block={data?.reserves} onRetry={retry} /> : <ReservesPanel read={read} />;
-  const accountsNode = accountsLine ? <BlockLine name="The accounts found" block={data?.accounts} onRetry={retry} /> : <AccountsPanel read={read} />;
-  const ratesNode = lent.length > 0 ? <RatesPanel lent={lent} /> : null;
-  const amountsNode = histories ? <AmountsPanel reserves={rows} /> : null;
-  // It is built from the accounts and the reserves: without them, their own line already says what is missing.
-  const stressMissing = accountsLine || reservesLine ? null : <BlockLine name="The estimate of a fall of HYPE" block={data?.stress} onRetry={retry} />;
-  const stressNode = stressLine ? stressMissing : <StressPanel read={read} />;
-  const supplyPriceNode = falling ? <SupplyAndPricePanel reserve={falling} /> : null;
+  const token = data?.stress.data?.token ?? "HYPE";
+  const line = (key: string, kind: BoardPanel["kind"], name: string, block: Block<unknown> | undefined): BoardPanel => ({ key, kind, size: "wide", node: <BlockLine name={name} block={block} onRetry={retry} /> });
+  /** One panel of the board, folded under its summary on a phone. */
+  const panel = (key: string, kind: BoardPanel["kind"], title: string, summaryText: string, node: ReactNode, size?: BoardPanel["size"]): BoardPanel => ({ key, kind, size, node: <PhoneFold title={title} summary={summaryText}>{node}</PhoneFold> });
+  const full = (entry: BoardPanel): BoardRow => ({ variant: "full", panels: [entry] });
+  /** A pair of time charts of every 4 hours needs the width: under it each takes its row. */
+  const pair = (panels: BoardPanel[], align?: BoardRow["align"]): BoardRow[] => (panels.length === 2 && paired ? [{ variant: "halves", align, panels }] : panels.map((entry) => full({ ...entry, size: "wide" })));
 
-  const folded = (title: string, summaryText: string, node: ReactNode, isLine: boolean) =>
-    isLine || node === null ? node : (
-      <PhoneFold title={title} summary={summaryText}>
-        {node}
-      </PhoneFold>
-    );
-  const alone = (node: ReactNode, isLine: boolean) => (isLine || node === null ? node : <PanelRow variant="full">{node}</PanelRow>);
+  const rates = lent.length > 0 ? [panel("rates", "chart", "Rates and utilization", summary.rates, <RatesPanel lent={lent} />)] : [];
+  const amounts = histories ? [panel("amounts", "chart", "Amounts and caps", summary.amounts, <AmountsPanel reserves={rows} />)] : [];
+  const supplyPrice = falling ? [panel("supply-price", "chart", `${falling.name} supplied and its price`, summary.supplyPrice, <SupplyAndPricePanel reserve={falling} />)] : [];
+  // It is built from the accounts and the reserves: without them, their own line already says what is missing.
+  const stressGone = stressLine && (accountsLine || reservesLine);
+  const tables = view === "tables";
+  const stress = stressLine ? [] : [panel("stress", "mixed", tables ? `First to pass if ${token} falls` : `If ${token} falls`, summary.stress, <StressPanel read={read} />, "medium")];
+  const suppliers = data?.accounts.data && data.accounts.data.stats.suppliers > 0;
+
+  const board: BoardRow[] = [
+    full(glanceLine ? line("glance", "figures", "The glance figures", data?.glance) : { key: "glance", kind: "figures", node: <GlancePanel read={read} /> }),
+    full(reservesLine ? line("reserves", "table", "The reserves", data?.reserves) : panel("reserves", "table", "Reserves", summary.reserves, <ReservesPanel read={read} />)),
+    ...pair([...rates, ...amounts], "start"),
+    ...(lent.length > 0
+      ? [
+          {
+            variant: "halves" as const,
+            panels: [
+              panel("rate-curve", "chart", "How high can the borrow rate go?", lent[0].borrowRate === null ? "The curve and every reading" : `${lent[0].name} at ${pctText(lent[0].borrowRate)} a year now`, <RateCurvePanel lent={lent} />),
+              panel("interest", "chart", "How much interest do borrowers pay each day?", "By day, an estimate", <InterestPanel lent={lent} />),
+            ],
+          },
+        ]
+      : []),
+    {
+      variant: "halves",
+      panels: [
+        ...(histories ? [panel("in-out", "chart", "Is money coming in, or leaving?", "Change by day, in units", <InOutPanel reserves={rows} />)] : []),
+        ...(accountsLine ? [] : [panel("cover", "chart", `Are the borrowers betting on ${token}, or covered?`, `${token} posted against ${token} shorts`, <CoverPanel read={read} token={token} />)]),
+      ],
+    },
+    ...(tables ? [] : pair([...supplyPrice, ...stress])),
+    full(panel("funding-loan", "chart", "HYPE funding against the USDC loan", "Day by day, per year", <FundingLoanPanel />, "wide")),
+    ...(stressLine && !stressGone ? [full(line("stress", "mixed", "The estimate of a fall of HYPE", data?.stress))] : []),
+    full(accountsLine ? line("accounts", "table", "The accounts found", data?.accounts) : panel("accounts", "table", tables ? "Borrowers found" : "Accounts found", summary.accounts, <AccountsPanel key={tables ? "borrowers" : "both"} read={read} only={tables ? "borrowers" : undefined} />)),
+    // The two lists that share a panel elsewhere, and the history as figures: only where the reader asked for tables.
+    ...(tables
+      ? [
+          { variant: "halves" as const, panels: [...(suppliers ? [panel("suppliers", "table", "Suppliers found", "By what they lend", <AccountsPanel read={read} only="suppliers" />, "medium")] : []), ...stress] },
+          ...(histories ? [full(panel("days", "table", "Day by day", "Rates, amounts and interest", <DaysTablePanel reserves={rows} />))] : []),
+        ]
+      : []),
+  ];
 
   return (
     <>
@@ -112,48 +151,7 @@ function PmBody() {
               The reserves and the accounts did not come back. The page asks again by itself.
             </StatusLine>
           ) : (
-            <>
-              {alone(glanceNode, glanceLine)}
-              {phone ? (
-                <>
-                  {folded("Reserves", summary.reserves, reservesNode, reservesLine)}
-                  {folded("Rates and utilization", summary.rates, ratesNode, false)}
-                  {folded("Amounts and caps", summary.amounts, amountsNode, false)}
-                  {folded("HYPE funding against the USDC loan", "Day by day, per year", <FundingLoanPanel />, false)}
-                  {folded(`${falling?.name ?? "HYPE"} supplied and its price`, summary.supplyPrice, supplyPriceNode, false)}
-                  {folded(`If ${data?.stress.data?.token ?? "HYPE"} falls`, summary.stress, stressNode, stressLine)}
-                  {folded("Accounts found", summary.accounts, accountsNode, accountsLine)}
-                </>
-              ) : (
-                <>
-                  {alone(reservesNode, reservesLine)}
-                  {ratesNode && amountsNode && paired ? (
-                    <PanelRow variant="halves" className="items-start">
-                      {ratesNode}
-                      {amountsNode}
-                    </PanelRow>
-                  ) : (
-                    <>
-                      {alone(ratesNode, false)}
-                      {alone(amountsNode, false)}
-                    </>
-                  )}
-                  {alone(<FundingLoanPanel />, false)}
-                  {supplyPriceNode && stressNode && !stressLine && paired ? (
-                    <PanelRow variant="halves">
-                      {supplyPriceNode}
-                      {stressNode}
-                    </PanelRow>
-                  ) : (
-                    <>
-                      {alone(supplyPriceNode, false)}
-                      {alone(stressNode, stressLine)}
-                    </>
-                  )}
-                  {alone(accountsNode, accountsLine)}
-                </>
-              )}
-            </>
+            <PanelBoard rows={board} />
           )}
           <Faq items={PM_FAQ} />
         </PanelStack>
@@ -166,9 +164,9 @@ function PmBody() {
 }
 
 /** The page of `/portfolio-margin`, in a view mode the server read from the address. */
-export function PmOverviewPage({ initialView }: { initialView: ViewMode }) {
+export function PmOverviewPage({ initialView, initialShow }: { initialView: ViewMode; initialShow: PanelView }) {
   return (
-    <ViewModeProvider initial={initialView}>
+    <ViewModeProvider initial={initialView} show={initialShow}>
       <PmBody />
     </ViewModeProvider>
   );

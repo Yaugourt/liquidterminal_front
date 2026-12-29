@@ -10,6 +10,12 @@ How to use it: every pull request whose change is visible to a user adds one lin
 
 ### Added
 
+- Vaults and Portfolio margin: "All", "Charts" and "Tables" under the title, as on Perpetuals. A panel that has a chart and a table of the same figures shows the chart in Charts and the table in Tables.
+- Vaults, Overview: "Do bigger vaults do better?" and "How did the vaults do?", one dot per vault worth $100K or more, with the median vault instead of an average that the largest one decides.
+- HLP: does it grow by earning or by deposits, how far it fell from its best, which part of it earned over 30 days, does it earn every day, and are withdrawals many or a few large ones. HLP's own account now has its 30-day gain.
+- User vaults: how few vaults hold the money, and whether leaders with more of their own money, or older vaults, do better. Ages, leader shares, gains and leaders have a chart each.
+- One vault: "Steady, or a few lucky days?", the gain of each day over 30 days and what is left without the three best; and what the vault is betting on.
+- Portfolio margin: how high the borrow rate can go, what borrowers owe in interest each day, whether money comes in or leaves, and whether the largest borrowers are covered by a short. In Tables: the suppliers, the first accounts to pass if HYPE falls, and the history day by day.
 - Perpetuals Overview: "All", "Charts" and "Tables" under the title show every panel, the charts only or the tables only. The page fills the space each time, and the choice is kept in the link and from tab to tab.
 - HLP: "HLP on liquidation days" sets HLP's result of each day against what was liquidated that day, and "HLP followers and value" shows whether many depositors leave or a few large ones. The first says how far back the stored liquidations go; the second says "Not collected yet" until the service collects the follower counts.
 - Portfolio margin: "HYPE funding against the USDC loan" shows day by day whether the funding of a HYPE short pays the USDC loan, fees not counted. It says "Not collected yet" until the service collects its data.

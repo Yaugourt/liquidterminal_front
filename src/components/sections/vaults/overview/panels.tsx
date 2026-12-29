@@ -3,16 +3,19 @@
 import { useState } from "react";
 import { Panel } from "@/components/socle/Panel";
 import { PanelSegment } from "@/components/socle/PanelSegment";
+import { ChartFill } from "@/components/socle/PanelView";
 import type { LargestVaults, OverviewGlance, VaultFlows, VaultGains, VaultResults, VaultSizes, VaultWindow } from "@/services/vaults";
 import { Fig, Figs, PartsStrip, ReadNotes, Tile, Tiles, USER_VAULTS_DOOR, Val } from "../shared/bits";
 import { FoldTable } from "../shared/FoldTable";
 import { countText, plural, returnText, shareText, signedUsdText, usdText, WINDOW_LABEL, WINDOW_OPTIONS } from "../shared/format";
 import { Key } from "../shared/ink";
-import { MoveLists } from "../shared/MoveList";
+import { MoveBars, MoveLists } from "../shared/MoveList";
 import type { PanelOf } from "../shared/panel";
-import { largestColumns, sizeColumns } from "./columns";
+import { BarsFill, MirrorBars } from "../shared/SideBars";
+import { Twin, useTwinPart } from "../shared/Twin";
+import { largestColumns, resultColumns, sizeColumns } from "./columns";
 import { FlowDots, FlowKeys, paidShare, RiskDots, RiskKeys } from "./dots";
-import { setScope, setText } from "./labels";
+import { setScope, setText, SIZE_LABEL } from "./labels";
 import { flowOf, HARD_FALL, riskOf } from "./results";
 import { whyMoved, WhyTable } from "./why";
 
@@ -46,12 +49,22 @@ export function GlancePanel({ block, state }: PanelOf<OverviewGlance>) {
   );
 }
 
+/** The titles of the panels whose chart asks a question the noun of the table does not. */
+export const TWIN_TITLES = {
+  sizes: { chart: "Are most vaults small?", table: "Vault size" },
+  flows: { chart: "Where did the money go?", table: "Net flow" },
+  gains: { chart: "Who won and lost most?", table: "Gain and loss" },
+} as const;
+/** The height a ranked twin asks for before it grows with its row. */
+const TWIN_HEIGHT = 300;
+
 export function SizesPanel({ block, state }: PanelOf<VaultSizes>) {
+  const part = useTwinPart("table");
   const d = block?.data ?? null;
   return (
     <Panel
       id="vaults-sizes"
-      title="Vault size"
+      title={TWIN_TITLES.sizes[part]}
       suffix="open user vaults"
       {...state}
       skeletonSize={6}
@@ -66,6 +79,13 @@ export function SizesPanel({ block, state }: PanelOf<VaultSizes>) {
       legend={
         d && (
           <>
+            {part === "chart" && (
+              <>
+                <Key ink="grey">Vaults</Key>
+                <Key ink="blue">Dollars they hold</Key>
+                <Key>Each side on its own scale</Key>
+              </>
+            )}
             <Key>Closed vaults are not counted</Key>
             <ReadNotes block={block} />
           </>
@@ -73,20 +93,38 @@ export function SizesPanel({ block, state }: PanelOf<VaultSizes>) {
       }
       door={USER_VAULTS_DOOR}
     >
-      {d && <FoldTable caption="Open user vaults by value" columns={sizeColumns({ max: Math.max(0, ...d.classes.map((row) => row.usd)), report: false })} rows={d.classes} rowId={(row) => row.key} rowHeight={38} />}
+      {d && (
+        <Twin
+          part={part}
+          table={<FoldTable caption="Open user vaults by value" columns={sizeColumns({ max: Math.max(0, ...d.classes.map((row) => row.usd)), report: false })} rows={d.classes} rowId={(row) => row.key} rowHeight={38} />}
+          chart={
+            <BarsFill rows={d.classes.length} height={TWIN_HEIGHT}>
+              {(height) => (
+                <MirrorBars
+                  height={height}
+                  caption="Open user vaults by value: how many, and what they hold"
+                  head={{ name: "Value of a vault", left: "Vaults", right: "Total value" }}
+                  rows={d.classes.map((row) => ({ id: row.key, name: SIZE_LABEL[row.key], left: { value: row.vaults, text: countText(row.vaults) }, right: { value: row.usd, text: usdText(row.usd) } }))}
+                />
+              )}
+            </BarsFill>
+          }
+        />
+      )}
     </Panel>
   );
 }
 
 export function FlowRankPanel({ block, state }: PanelOf<VaultFlows>) {
   const [window, setWindow] = useState<VaultWindow>("week");
+  const part = useTwinPart("table");
   const d = block?.data ?? null;
   const now = d?.windows[window] ?? null;
   const L = WINDOW_LABEL[window];
   return (
     <Panel
       id="vaults-net-flow"
-      title="Net flow"
+      title={TWIN_TITLES.flows[part]}
       suffix={d ? setText(d.set) : undefined}
       controlWraps
       {...state}
@@ -106,6 +144,13 @@ export function FlowRankPanel({ block, state }: PanelOf<VaultFlows>) {
       legend={
         d && (
           <>
+            {part === "chart" && (
+              <>
+                <Key ink="blue">In</Key>
+                <Key ink="indigo">Out</Key>
+                <Key>The five largest each way</Key>
+              </>
+            )}
             <Key>{`${setScope(d.set)}.`}</Key>
             <ReadNotes block={block} />
           </>
@@ -113,20 +158,27 @@ export function FlowRankPanel({ block, state }: PanelOf<VaultFlows>) {
       }
       door={USER_VAULTS_DOOR}
     >
-      {now && <MoveLists first={{ head: "Largest net inflows", rows: now.largestIn }} second={{ head: "Largest net outflows", rows: now.largestOut }} />}
+      {now && (
+        <Twin
+          part={part}
+          table={<MoveLists first={{ head: "Largest net inflows", rows: now.largestIn }} second={{ head: "Largest net outflows", rows: now.largestOut }} />}
+          chart={<BarsFill rows={now.largestIn.length + now.largestOut.length} height={TWIN_HEIGHT}>{(height) => <MoveBars up={now.largestIn} down={now.largestOut} height={height} inks={{ up: "blue", down: "indigo" }} caption={`Largest net flows of the vaults read, ${L}`} />}</BarsFill>}
+        />
+      )}
     </Panel>
   );
 }
 
 export function GainRankPanel({ block, state }: PanelOf<VaultGains>) {
   const [window, setWindow] = useState<VaultWindow>("month");
+  const part = useTwinPart("table");
   const d = block?.data ?? null;
   const now = d?.windows[window] ?? null;
   const L = WINDOW_LABEL[window];
   return (
     <Panel
       id="vaults-gains"
-      title="Gain and loss"
+      title={TWIN_TITLES.gains[part]}
       suffix={d ? setText(d.set) : undefined}
       controlWraps
       {...state}
@@ -146,6 +198,13 @@ export function GainRankPanel({ block, state }: PanelOf<VaultGains>) {
       legend={
         d && (
           <>
+            {part === "chart" && (
+              <>
+                <Key ink="blue">Gained</Key>
+                <Key ink="loss">Lost</Key>
+                <Key>The five largest each way, in dollars: large vaults come first</Key>
+              </>
+            )}
             <Key>Past gain in dollars, not what a depositor earned. The return is time weighted: it can differ in sign, then none is shown.</Key>
             <ReadNotes block={block} />
           </>
@@ -153,7 +212,13 @@ export function GainRankPanel({ block, state }: PanelOf<VaultGains>) {
       }
       door={USER_VAULTS_DOOR}
     >
-      {now && <MoveLists withReturn first={{ head: "Largest gains", rows: now.largestGains }} second={{ head: "Largest losses", rows: now.largestLosses }} />}
+      {now && (
+        <Twin
+          part={part}
+          table={<MoveLists withReturn first={{ head: "Largest gains", rows: now.largestGains }} second={{ head: "Largest losses", rows: now.largestLosses }} />}
+          chart={<BarsFill rows={now.largestGains.length + now.largestLosses.length} height={TWIN_HEIGHT}>{(height) => <MoveBars withReturn up={now.largestGains} down={now.largestLosses} height={height} inks={{ up: "blue", down: "loss" }} caption={`Largest gains and losses of the vaults read, ${L}`} />}</BarsFill>}
+        />
+      )}
     </Panel>
   );
 }
@@ -164,9 +229,12 @@ const WHO_OPTIONS = [
   { value: "largest", label: "Ten largest" },
 ] as const;
 
-/** Which vaults paid for their risk: the return of 30 days against the deepest fall on the way, one dot per vault read. */
+/** Which vaults paid for their risk: the return of 30 days against the deepest fall on the way, one dot per vault read; in Tables, one row per vault. */
 export function RiskPanel({ block, state }: PanelOf<VaultResults>) {
   const risk = block?.data ? riskOf(block.data) : null;
+  const part = useTwinPart("chart");
+  // The best return first; a vault without one goes last.
+  const rows = block?.data ? [...block.data.rows].sort((a, b) => (b.return ?? -Infinity) - (a.return ?? -Infinity)) : [];
   return (
     <Panel
       id="vaults-risk"
@@ -190,14 +258,20 @@ export function RiskPanel({ block, state }: PanelOf<VaultResults>) {
         risk &&
         block?.data && (
           <>
-            <RiskKeys risk={risk} hours={block.data.hoursBetweenPoints} />
+            {part === "chart" ? <RiskKeys risk={risk} hours={block.data.hoursBetweenPoints} /> : <Key>{`${setScope(block.data.set)}. Best return first`}</Key>}
             <ReadNotes block={block} />
           </>
         )
       }
       door={USER_VAULTS_DOOR}
     >
-      {risk && <RiskDots risk={risk} height={DOTS_HEIGHT} />}
+      {risk && (
+        <Twin
+          part={part}
+          chart={<ChartFill height={DOTS_HEIGHT}>{(height) => <RiskDots risk={risk} height={height} />}</ChartFill>}
+          table={<FoldTable caption="Return and deepest fall of every vault read, 30 days" columns={resultColumns} rows={rows} rowId={(row) => row.address} pageSize={15} />}
+        />
+      )}
     </Panel>
   );
 }
@@ -263,7 +337,7 @@ export function WhyPanel({ all, largest }: { all: PanelOf<VaultResults>; largest
       }
       door={USER_VAULTS_DOOR}
     >
-      {view === "all" && flow ? <FlowDots flow={flow} height={DOTS_HEIGHT} /> : why && <WhyTable why={why} caption="Gain and net flow of the largest user vaults over 30 days" />}
+      {view === "all" && flow ? <ChartFill height={DOTS_HEIGHT}>{(height) => <FlowDots flow={flow} height={height} />}</ChartFill> : why && <WhyTable why={why} caption="Gain and net flow of the largest user vaults over 30 days" />}
     </Panel>
   );
 }

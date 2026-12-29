@@ -67,6 +67,19 @@ export function depositorBarColumns({ max, ...rest }: { of: string; readAt: numb
   return [{ ...depositor, width: "auto" }, { id: "bar", header: "", width: "minmax(0,1fr)", desktopOnly: true, cell: (row) => <RowBar value={row.valueUsd} max={max} className="min-w-[48px]" /> }, ...figures];
 }
 
+type Bucket = LedgerWindow["buckets"][number];
+/** What came in and went out, one row an hour or a day. The first and the last are partial: the legend says it. */
+export function bucketColumns(step: LedgerWindow["step"]): FoldColumn<Bucket>[] {
+  return [
+    { id: "at", header: step === "hour" ? "Hour from, UTC" : "Day", width: "minmax(0,1fr)", cell: (row) => (step === "hour" ? `${dayText(row.at)} ${clockText(row.at)}` : dayText(row.at)) },
+    { id: "in", header: "Deposited", width: "auto", numeric: true, cell: (row) => usdText(row.depositedUsd) },
+    { id: "out", header: "Withdrawn", width: "auto", numeric: true, cell: (row) => usdText(row.withdrawnUsd) },
+    { id: "net", header: "Net", width: "auto", numeric: true, phone: true, cell: (row) => signedUsdText(row.depositedUsd - row.withdrawnUsd) },
+    { id: "deposits", header: "Deposits", width: "auto", numeric: true, cell: (row) => countText(row.deposits) },
+    { id: "withdrawals", header: "Withdrawals", width: "auto", numeric: true, cell: (row) => countText(row.withdrawals) },
+  ];
+}
+
 type Withdrawer = LedgerWindow["withdrawers"]["top"][number];
 /** @param bars Room for a bar column (the wide panel of a vault); without it the count of withdrawals takes the place. */
 export function withdrawerColumns({ max, bars }: { max: number; bars: boolean }): FoldColumn<Withdrawer>[] {

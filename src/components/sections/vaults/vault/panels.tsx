@@ -1,18 +1,22 @@
 "use client";
 
 import { Panel } from "@/components/socle/Panel";
+import { ChartFill, usePanelView } from "@/components/socle/PanelView";
 import { TipFigure, TipLine, TipTitle } from "@/components/socle/RowTip";
 import type { DrawdownFigures, SameLeader, ValueHistory, VaultBook, VaultIdentity, VaultLedger, VaultTerms } from "@/services/vaults";
 import { StatusLine } from "../../perpetuals/shared/checkup/StatusLine";
+import { MarketName } from "@/components/socle/DexTag";
 import { Fig, Figs, ReadNotes, Return, Signed, Tile, Tiles } from "../shared/bits";
 import { positionColumns } from "../shared/columns";
 import { FoldTable } from "../shared/FoldTable";
 import { ageText, countText, dayYearText, plural, pointText, returnText, shareText, stampText, usdText, WINDOW_LABEL } from "../shared/format";
-import { historyRows } from "../shared/history-rows";
+import { historyRows, WINDOW_COLUMNS } from "../shared/history-rows";
 import { Key } from "../shared/ink";
 import { reasonText } from "../shared/labels";
 import type { PanelOf } from "../shared/panel";
+import { BarsFill, ZeroBars } from "../shared/SideBars";
 import { TimeChart } from "../shared/TimeChart";
+import { Twin, useTwinPart } from "../shared/Twin";
 import { ledgerColumns, ledgerLines, MOVED_COLUMNS, otherVaultColumns } from "./columns";
 import { MovedChart } from "./MovedChart";
 
@@ -87,11 +91,13 @@ export function DrawdownPanel({ block, state }: PanelOf<DrawdownFigures>) {
         (none || d.curve.length < 2 ? (
           <p className="text-[13px] leading-5 text-text-secondary">The points show no fall of the gain.</p>
         ) : (
+          <ChartFill height={260}>
+            {(height) => (
           <TimeChart
             points={d.curve}
             label="Gain under its last peak, in dollars"
             ink="loss"
-            height={260}
+            height={height}
             zero
             tip={(index) => (
               <>
@@ -102,12 +108,16 @@ export function DrawdownPanel({ block, state }: PanelOf<DrawdownFigures>) {
               </>
             )}
           />
+            )}
+          </ChartFill>
         ))}
     </Panel>
   );
 }
 
+/** What moved the value over each window: the bars in Charts, the figures in Tables, the two together in Both. */
 export function MovedPanel({ block, state }: PanelOf<ValueHistory>) {
+  const view = usePanelView();
   const rows = block?.data ? historyRows(block.data) : [];
   const groups = rows.filter((row) => row.window !== "allTime").map((row) => ({ label: WINDOW_LABEL[row.window], figures: row.figures }));
   const still = groups.every(({ figures }) => Math.abs(figures.gainUsd) < 1 && Math.abs(figures.netFlowUsd ?? 0) < 1);
@@ -123,14 +133,14 @@ export function MovedPanel({ block, state }: PanelOf<ValueHistory>) {
       legend={
         rows.length > 0 && (
           <>
-            {!still && (
+            {!still && view !== "tables" && (
               <>
                 <Key ink="indigo">Net flow</Key>
                 <Key ink="blue">Gain</Key>
                 <Key>Outlined: change of value, the two added</Key>
               </>
             )}
-            <Key>Return time weighted, not annualised</Key>
+            {view !== "charts" && <Key>Return time weighted, not annualised</Key>}
             <ReadNotes block={block} />
           </>
         )
@@ -138,8 +148,8 @@ export function MovedPanel({ block, state }: PanelOf<ValueHistory>) {
     >
       {rows.length > 0 && (
         <div className="flex min-w-0 flex-1 flex-col gap-5">
-          {still ? <p className="text-[13px] leading-5 text-text-secondary">Neither deposits nor gains moved the value over 30 days.</p> : <MovedChart groups={groups} label="Net flow, gain and change of value by window" />}
-          <FoldTable caption="Net flow, gain and return by window" columns={MOVED_COLUMNS} rows={rows} rowId={(row) => row.window} />
+          {view !== "tables" && (still ? <p className="text-[13px] leading-5 text-text-secondary">Neither deposits nor gains moved the value over 30 days.</p> : <MovedChart groups={groups} tall={view === "charts"} label="Net flow, gain and change of value by window" />)}
+          {view !== "charts" && <FoldTable caption="Net flow, gain and return by window" columns={view === "tables" ? WINDOW_COLUMNS : MOVED_COLUMNS} rows={rows} rowId={(row) => row.window} />}
         </div>
       )}
     </Panel>
@@ -206,8 +216,15 @@ export function TermsPanel({ block, state, identity }: PanelOf<VaultTerms> & { i
   );
 }
 
+/** Positions drawn, the largest first: past this the bars are slivers. The table has them all. */
+const POSITIONS_DRAWN = 12;
+export const POSITIONS_TITLE = { chart: "What is this vault betting on?", table: "Positions held" } as const;
+
+/** What the vault holds: in Charts, its largest positions as bars from one zero (long right, short left); else the table. */
 export function VaultPositionsPanel({ block, state }: PanelOf<VaultBook>) {
   const d = block?.data ?? null;
+  const part = useTwinPart("table");
+  const drawn = [...(d?.rows ?? [])].sort((a, b) => b.valueUsd - a.valueUsd).slice(0, POSITIONS_DRAWN);
   if (d && d.total === 0) {
     return (
       <StatusLine title="Positions held: none">
@@ -218,7 +235,7 @@ export function VaultPositionsPanel({ block, state }: PanelOf<VaultBook>) {
   return (
     <Panel
       id="vault-positions"
-      title="Positions held"
+      title={POSITIONS_TITLE[part]}
       suffix="a snapshot, not live"
       {...state}
       skeletonSize={10}
@@ -235,15 +252,39 @@ export function VaultPositionsPanel({ block, state }: PanelOf<VaultBook>) {
       legend={
         d && (
           <>
-            {!d.anyLiquidationPrice && <Key>No liquidation price: Hyperliquid gives none, the margin is wide enough</Key>}
+            {part === "chart" && (
+              <>
+                <Key ink="blue">Long</Key>
+                <Key ink="loss">Short</Key>
+                {d.total > drawn.length && <Key>{`The ${countText(drawn.length)} largest of ${countText(d.total)}`}</Key>}
+              </>
+            )}
+            {part === "table" && !d.anyLiquidationPrice && <Key>No liquidation price: Hyperliquid gives none, the margin is wide enough</Key>}
             {d.gapWithVaultUsd !== null && <Key>{`The perps account is worth ${usdText(d.accountValueUsd)}, ${usdText(Math.abs(d.gapWithVaultUsd))} ${d.gapWithVaultUsd > 0 ? "less" : "more"} than the vault: two readings`}</Key>}
-            {d.rows.length < d.total && <Key>{`The ${countText(d.rows.length)} largest of ${countText(d.total)}`}</Key>}
+            {part === "table" && d.rows.length < d.total && <Key>{`The ${countText(d.rows.length)} largest of ${countText(d.total)}`}</Key>}
             <ReadNotes block={block} />
           </>
         )
       }
     >
-      {d && <FoldTable caption="Positions of the vault" columns={positionColumns({ withLiquidation: d.anyLiquidationPrice })} rows={d.rows} rowId={(row) => `${row.account}-${row.market}-${row.side}`} pageSize={10} />}
+      {d && (
+        <Twin
+          part={part}
+          table={<FoldTable caption="Positions of the vault" columns={positionColumns({ withLiquidation: d.anyLiquidationPrice })} rows={d.rows} rowId={(row) => `${row.account}-${row.market}-${row.side}`} pageSize={10} />}
+          chart={
+            <BarsFill rows={drawn.length} height={300}>
+              {(height) => (
+                <ZeroBars
+                  height={height}
+                  caption="Largest positions of the vault: shorts left, longs right"
+                  head={{ name: "Market", value: "Size" }}
+                  rows={drawn.map((row) => ({ id: `${row.account}-${row.market}-${row.side}`, name: <MarketName id={row.market} />, value: row.side === "long" ? row.valueUsd : -row.valueUsd, text: usdText(row.valueUsd), ink: row.side === "long" ? "blue" : "loss" }))}
+                />
+              )}
+            </BarsFill>
+          }
+        />
+      )}
     </Panel>
   );
 }

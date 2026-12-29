@@ -3,10 +3,13 @@
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { PanelStack } from "@/components/socle/PanelRow";
+import type { PanelView } from "@/components/socle/panel-view";
+import { usePanelView } from "@/components/socle/PanelView";
+import { PhoneFold } from "@/components/socle/PhoneFold";
+import { StatusLine } from "@/components/socle/StatusLine";
 import type { ViewMode } from "@/components/socle/view-mode";
 import { ViewModeProvider } from "@/components/socle/ViewMode";
 import { useVault, type VaultDetails, type VaultRead, type VaultWindow } from "@/services/vaults";
-import { StatusLine } from "../../perpetuals/shared/checkup/StatusLine";
 import { useReadState } from "../../perpetuals/shared/read";
 import { HLP_HREF, USER_VAULTS_HREF } from "../shared/bits";
 import { listText } from "../shared/columns";
@@ -16,9 +19,11 @@ import { DepositorsPanel } from "../shared/panels/DepositorsPanel";
 import { FlowsPanel, moved, WithdrawalsPanel } from "../shared/panels/FlowsPanel";
 import { HistoryPanel } from "../shared/panels/HistoryPanel";
 import { Key } from "../shared/ink";
+import { useTwinPart } from "../shared/Twin";
 import { VaultsHeader, VaultsShell, type PanelRowEntry } from "../shared/VaultsShell";
+import { DaysPanel } from "./DaysPanel";
 import { VAULT_FAQ } from "./faq";
-import { DrawdownPanel, LedgerPanel, MovedPanel, NowPanel, SameLeaderPanel, TermsPanel, VaultPositionsPanel } from "./panels";
+import { DrawdownPanel, LedgerPanel, MovedPanel, NowPanel, POSITIONS_TITLE, SameLeaderPanel, TermsPanel, VaultPositionsPanel } from "./panels";
 import { VaultLead } from "./VaultLead";
 import { VaultReport } from "./VaultReport";
 
@@ -74,6 +79,8 @@ function NoVault({ read, address }: { read: Exclude<VaultRead, { kind: "user" }>
 function Vault({ address }: { address: string }) {
   const [window, setWindow] = useState<VaultWindow>("month");
   const hook = useVault(address);
+  const part = useTwinPart("table");
+  const inTables = usePanelView() === "tables";
   const vault = hook.data?.kind === "user" ? hook.data.vault : null;
   const read = useReadState<VaultDetails>({ ...hook, data: vault });
   if (hook.data && hook.data.kind !== "user") return <NoVault read={hook.data} address={address} />;
@@ -89,51 +96,81 @@ function Vault({ address }: { address: string }) {
   const history = d?.history.data ?? null;
   const other = d?.sameLeader.data ?? null;
 
+  // Alone, the vault of a leader is one line under its terms.
+  const single = other !== null && other.open.vaults + other.closed.vaults === 0;
+  const terms = (
+    <PhoneFold title="Terms" summary={d?.terms.data ? `Lock-up ${plural(d.terms.data.lockupDays, "day")}` : WAIT}>
+      <TermsPanel {...panelOf(read, d?.terms)} identity={identity} />
+    </PhoneFold>
+  );
+  const sameLeader = single ? (
+    <SameLeaderPanel {...panelOf(read, d?.sameLeader)} />
+  ) : (
+    <PhoneFold title="Same leader" summary={other ? plural(other.open.vaults, "other open vault") : WAIT}>
+      <SameLeaderPanel {...panelOf(read, d?.sameLeader)} />
+    </PhoneFold>
+  );
+  // In Tables the four rows of "What moved the value" are short: they take a row, the terms and the other vaults of the leader share the next.
+  const split = inTables && !single;
+
   const rows: PanelRowEntry[] = [
-    { variant: "full", panels: [{ block: "identity", title: "The vault now", summary: WAIT, node: <NowPanel {...panelOf(read, d?.identity)} history={history} /> }] },
+    { variant: "full", panels: [{ block: "identity", kind: "figures", title: "The vault now", summary: WAIT, node: <NowPanel {...panelOf(read, d?.identity)} history={history} /> }] },
     {
       variant: "halves",
       panels: [
         {
           block: "history",
+          kind: "chart",
           title: "Value over time",
           summary: identity ? usdText(identity.valueUsd) : WAIT,
           // A closed vault stopped moving: it opens on its whole life.
           node: <HistoryPanel key={closed ? "closed" : "open"} {...panelOf(read, d?.history)} id="vault-history" title="Value over time" start={closed ? "allTime" : "month"} figures="level" withGain height={260} />,
         },
-        { block: "drawdown", title: "Drawdown", summary: d?.drawdown.data ? `Largest fall ${usdText(d.drawdown.data.largestFallUsd)}` : WAIT, node: <DrawdownPanel {...panelOf(read, d?.drawdown)} /> },
+        { block: "drawdown", kind: "chart", title: "Drawdown", summary: d?.drawdown.data ? `Largest fall ${usdText(d.drawdown.data.largestFallUsd)}` : WAIT, node: <DrawdownPanel {...panelOf(read, d?.drawdown)} /> },
       ],
     },
     {
       variant: "halves",
       panels: [
-        { block: "history", key: "moved", title: "What moved the value", summary: history?.windows.month ? `${signedUsdText(history.windows.month.gainUsd)} gain over 30 days` : WAIT, node: <MovedPanel {...panelOf(read, d?.history)} /> },
+        { block: "history", key: "moved", kind: "mixed", size: split ? "wide" : "medium", title: "What moved the value", summary: history?.windows.month ? `${signedUsdText(history.windows.month.gainUsd)} gain over 30 days` : WAIT, node: <MovedPanel {...panelOf(read, d?.history)} /> },
         {
           block: "terms",
+          kind: "table",
+          size: "medium",
+          // Two folds of its own on a phone: the terms, and the other vaults of the leader.
+          isLine: true,
           title: "Terms",
-          summary: d?.terms.data ? `Lock-up ${plural(d.terms.data.lockupDays, "day")}` : WAIT,
-          node: <TermsPanel {...panelOf(read, d?.terms)} identity={identity} />,
-          below: { block: "sameLeader", isLine: other !== null && other.open.vaults + other.closed.vaults === 0, title: "Same leader", summary: d?.sameLeader.data ? `${plural(d.sameLeader.data.open.vaults, "other open vault")}` : WAIT, node: <SameLeaderPanel {...panelOf(read, d?.sameLeader)} /> },
+          summary: "",
+          node: split ? terms : (
+            <div className="flex min-w-0 flex-1 flex-col gap-3">
+              {terms}
+              {sameLeader}
+            </div>
+          ),
         },
+        ...(split ? [{ block: "sameLeader", kind: "table" as const, size: "medium" as const, isLine: true, title: "Same leader", summary: "", node: sameLeader }] : []),
       ],
     },
-    { variant: "full", panels: [{ block: "positions", isLine: d?.positions.data?.total === 0, title: "Positions held", summary: d?.positions.data ? plural(d.positions.data.total, "position") : WAIT, node: <VaultPositionsPanel {...panelOf(read, d?.positions)} /> }] },
-    { variant: "full", panels: [{ block: "depositors", title: "Depositors", summary: d?.depositors.data ? listText(d.depositors.data) : WAIT, node: <DepositorsPanel {...panelOf(read, d?.depositors)} of="the vault" /> }] },
+    { variant: "full", panels: [{ block: "history", key: "days", kind: "chart", title: "Steady, or a few lucky days?", summary: "The gain of each day over 30 days", node: <DaysPanel {...panelOf(read, d?.history)} /> }] },
+    { variant: "full", panels: [{ block: "positions", kind: "mixed", size: part === "chart" && d?.positions.data?.total !== 0 ? "medium" : "wide", isLine: d?.positions.data?.total === 0, title: POSITIONS_TITLE[part], summary: d?.positions.data ? plural(d.positions.data.total, "position") : WAIT, node: <VaultPositionsPanel {...panelOf(read, d?.positions)} /> }] },
+    { variant: "full", panels: [{ block: "depositors", kind: "table", title: "Depositors", summary: d?.depositors.data ? listText(d.depositors.data) : WAIT, node: <DepositorsPanel {...panelOf(read, d?.depositors)} of="the vault" /> }] },
     quiet
-      ? { variant: "full", panels: [{ block: "flows", isLine: true, title: "Deposits and withdrawals", summary: "None over 30 days", node: <StatusLine title="Deposits and withdrawals: none">{`Nobody deposited and nobody withdrew over 30 days, read ${stampText(d?.flows.readAt ?? 0)}.`}</StatusLine> }] }
+      ? { variant: "full", panels: [{ block: "flows", kind: "mixed", isLine: true, title: "Deposits and withdrawals", summary: "None over 30 days", node: <StatusLine title="Deposits and withdrawals: none">{`Nobody deposited and nobody withdrew over 30 days, read ${stampText(d?.flows.readAt ?? 0)}.`}</StatusLine> }] }
       : {
           variant: "halves",
           panels: [
             {
               block: "flows",
+              kind: "mixed",
+              size: "medium",
               title: "Deposits and withdrawals",
               summary: windows?.month ? `${signedUsdText(windows.month.netUsd)} net over 30 days` : WAIT,
               node: <FlowsPanel {...flows} windows={windows} window={window} onWindow={setWindow} note={gap === null ? undefined : <Key>{`The value series gives a net flow of ${signedUsdText(gap)} for this window`}</Key>} />,
             },
-            { block: "flows", key: "withdrawals", title: "Largest withdrawals", summary: windows?.[window] ? plural(windows[window].withdrawers.addresses, "address", "addresses") : WAIT, node: <WithdrawalsPanel {...flows} windows={windows} window={window} bars /> },
+            { block: "flows", key: "withdrawals", kind: "table", size: "medium", title: "Largest withdrawals", summary: windows?.[window] ? plural(windows[window].withdrawers.addresses, "address", "addresses") : WAIT, node: <WithdrawalsPanel {...flows} windows={windows} window={window} bars /> },
           ],
         },
-    { variant: "full", panels: [{ block: "flows", key: "ledger", title: "Ledger", summary: d?.flows.data ? `${countText(d.flows.data.events.total)} entries` : WAIT, node: <LedgerPanel {...panelOf(read, d?.flows)} /> }] },
+    { variant: "full", panels: [{ block: "flows", key: "ledger", kind: "table", title: "Ledger", summary: d?.flows.data ? `${countText(d.flows.data.events.total)} entries` : WAIT, node: <LedgerPanel {...panelOf(read, d?.flows)} /> }] },
   ];
   const lead = (
     <>
@@ -147,9 +184,9 @@ function Vault({ address }: { address: string }) {
 }
 
 /** The page of one vault, open or closed, Screen and Report from one read. */
-export function VaultPage({ address, initialView }: { address: string; initialView: ViewMode }) {
+export function VaultPage({ address, initialView, initialShow }: { address: string; initialView: ViewMode; initialShow: PanelView }) {
   return (
-    <ViewModeProvider initial={initialView}>
+    <ViewModeProvider initial={initialView} show={initialShow}>
       <Vault key={address} address={address} />
     </ViewModeProvider>
   );
