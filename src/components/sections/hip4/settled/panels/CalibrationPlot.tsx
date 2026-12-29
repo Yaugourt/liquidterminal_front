@@ -5,7 +5,7 @@ import { RowTipCard, TipFigure, TipLine, TipTitle, type TipAnchor } from "@/comp
 import { useMeasuredWidth } from "@/components/socle/charts/useMeasuredWidth";
 import { formatCount } from "@/lib/formatters/numberFormatting";
 import type { CalibrationData } from "@/services/hip4/calibration";
-import { bandText, cameTrueShare, firm, percentText, questionsText } from "../calibration";
+import { bandText, cameTrueShare, firm, percentText, questionsText, shareText } from "../calibration";
 
 const TOP = 26;
 const BOTTOM = 72;
@@ -119,10 +119,10 @@ export function CalibrationPlot({ data, height = 280 }: { data: CalibrationData;
               <>
                 <TipLine>
                   <TipFigure label="Came true" value={`${formatCount(tipped.cameTrue)} of ${formatCount(tipped.questions)}`} />
-                  <TipFigure label="Share" value={percentText(cameTrueShare(tipped) ?? 0)} />
+                  <TipFigure label="Share" value={shareText(cameTrueShare(tipped))} />
                 </TipLine>
                 <TipLine>
-                  <TipFigure label="Mean odds" value={percentText(tipped.meanOdds ?? 0)} />
+                  <TipFigure label="Mean odds" value={shareText(tipped.meanOdds)} />
                 </TipLine>
                 {!firm(tipped, data) && <TipLine>{`Under ${questionsText(data.minPerPoint)}: not a firm point`}</TipLine>}
               </>

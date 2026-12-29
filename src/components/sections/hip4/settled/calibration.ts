@@ -7,6 +7,8 @@ import type { CalibrationBucket, CalibrationData, CalibrationRead } from "@/serv
 const ASKED = 0.7;
 
 export const percentText = (value: number) => formatPct(value, { decimals: 0, fallback: "" });
+/** A share that may be missing: "n/a" then, never a zero. */
+export const shareText = (value: number | null) => (value === null ? "n/a" : percentText(value));
 export const bandText = (bucket: CalibrationBucket) => `${Math.round(bucket.from * 100)} to ${percentText(bucket.to)}`;
 export const questionsText = (n: number) => `${formatCount(n)} ${n === 1 ? "question" : "questions"}`;
 export const cameTrueShare = (bucket: CalibrationBucket) => (bucket.questions === 0 ? null : bucket.cameTrue / bucket.questions);

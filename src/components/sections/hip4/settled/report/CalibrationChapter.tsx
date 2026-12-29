@@ -6,14 +6,14 @@ import { SOURCES } from "@/components/socle/sources";
 import { formatCount } from "@/lib/formatters/numberFormatting";
 import type { Calibration, CalibrationBucket } from "@/services/hip4/calibration";
 import { readNote, ReportFigure, ReportTable } from "../../../perpetuals/shared/report-parts";
-import { bandText, cameTrueShare, leadBand, leftText, percentText, questionsText } from "../calibration";
+import { bandText, cameTrueShare, leadBand, leftText, percentText, questionsText, shareText } from "../calibration";
 import { CalibrationPlot } from "../panels/CalibrationPlot";
 
 const COLUMNS: DataTableColumn<CalibrationBucket>[] = [
   { id: "odds", header: "Odds of Yes", width: "minmax(0,1fr)", cell: (row) => bandText(row) },
-  { id: "share", header: "Came true", width: "88px", numeric: true, cell: (row) => percentText(cameTrueShare(row) ?? 0) },
+  { id: "share", header: "Came true", width: "88px", numeric: true, cell: (row) => shareText(cameTrueShare(row)) },
   { id: "questions", header: "Questions", width: "88px", numeric: true, cell: (row) => formatCount(row.questions) },
-  { id: "mean", header: "Mean odds", width: "88px", numeric: true, cell: (row) => percentText(row.meanOdds ?? 0) },
+  { id: "mean", header: "Mean odds", width: "88px", numeric: true, cell: (row) => shareText(row.meanOdds) },
 ];
 
 export const CALIBRATION_ANCHOR = "hip4-settled-report-calibration";
@@ -22,8 +22,9 @@ export const CALIBRATION_ANCHOR = "hip4-settled-report-calibration";
 export function calibrationFinding(calibration: Calibration | null): string | null {
   const data = calibration?.block.data;
   const band = data ? leadBand(data) : null;
-  if (!band) return null;
-  return `Odds of ${bandText(band)} came true ${percentText(cameTrueShare(band) ?? 0)} of the time, over ${questionsText(band.questions)}`;
+  const share = band ? cameTrueShare(band) : null;
+  if (!band || share === null) return null;
+  return `Odds of ${bandText(band)} came true ${percentText(share)} of the time, over ${questionsText(band.questions)}`;
 }
 
 export const calibrationSource = (calibration: Calibration) => `${SOURCES.hypedexer.label}, the trades of each settled outcome one hour before its close, set against its settlement on Hyperliquid${readNote(calibration.block.readAt)}.`;
