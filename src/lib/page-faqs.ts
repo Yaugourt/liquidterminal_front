@@ -85,21 +85,6 @@ export const BUILDERS_FAQ: FaqItem[] = [
   },
 ];
 
-export const HIP4_FAQ: FaqItem[] = [
-  {
-    q: "What is HIP-4?",
-    a: "HIP-4 brings outcome markets to Hyperliquid: fully collateralised contracts that settle inside a fixed range. They give prediction-market and bounded-option exposure without leverage and without liquidations.",
-  },
-  {
-    q: "How are the odds priced?",
-    a: "Outcome tokens trade between 0 and 1, so the price reads directly as an implied probability. The two sides share a single order book: buying Yes at price p is the same order as selling No at 1 minus p.",
-  },
-  {
-    q: "How does a market settle?",
-    a: "At settlement each Yes token converts to settleFraction quote tokens and each No token to one minus that fraction, so a fully resolved yes pays out one and a resolved no pays out zero.",
-  },
-];
-
 export const TRACKER_FAQ: FaqItem[] = [
   {
     q: "What can you track with a Hyperliquid wallet tracker?",

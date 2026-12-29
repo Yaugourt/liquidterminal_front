@@ -5,13 +5,9 @@ import type {
   Hip4MarketEnrichedRow,
   Hip4QuestionWithOutcomesRow,
   Hip4FillRow,
-  Hip4SettlementRow,
-  Hip4AnalyticsBucket,
   Hip4MarketsEnrichedQuery,
   Hip4QuestionsWithOutcomesQuery,
   Hip4FillsQuery,
-  Hip4SettlementsQuery,
-  Hip4AnalyticsQuery,
   Hip4OutcomeMetaResponse,
   Hip4OutcomeTemplateEntry,
   Hip4L2Book,
@@ -72,16 +68,6 @@ export async function fetchHip4Fills(params?: Hip4FillsQuery): Promise<Hip4FillR
     const raw = await get<unknown>(`${HIP4}/fills`, toQuery(params ?? {}));
     return assertLtData<Hip4FillRow[]>(raw);
   }, "fetching HIP-4 fills");
-}
-
-/** Market resolutions with resolved winner_name. */
-export async function fetchHip4Settlements(
-  params?: Hip4SettlementsQuery
-): Promise<Hip4SettlementRow[]> {
-  return withErrorHandling(async () => {
-    const raw = await get<unknown>(`${HIP4}/settlements`, toQuery(params ?? {}));
-    return assertLtData<Hip4SettlementRow[]>(raw);
-  }, "fetching HIP-4 settlements");
 }
 
 /** Canonical list of currently-registered outcomes and the questions grouping
@@ -196,16 +182,4 @@ export async function fetchHip4OutcomeCandles(
     );
     return Array.isArray(res) ? res : [];
   }, "fetching HIP-4 outcome candles");
-}
-
-/** Time-bucketed analytics — volume, fills, fees, unique traders.
- * LT backend unwraps HypeDexer's `{ status, count, data: [...] }` envelope
- * server-side, so `data` is already a flat bucket array. */
-export async function fetchHip4Analytics(
-  params?: Hip4AnalyticsQuery
-): Promise<Hip4AnalyticsBucket[]> {
-  return withErrorHandling(async () => {
-    const raw = await get<unknown>(`${HIP4}/analytics`, toQuery(params ?? {}));
-    return assertLtData<Hip4AnalyticsBucket[]>(raw);
-  }, "fetching HIP-4 analytics");
 }

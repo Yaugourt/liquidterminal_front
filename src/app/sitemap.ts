@@ -52,7 +52,6 @@ const STATIC_ROUTES: Array<{ path: string; changeFrequency: MetadataRoute.Sitema
   { path: '/market/tracker/public-lists', changeFrequency: 'daily', priority: 0.7 },
   { path: '/market/builders', changeFrequency: 'daily', priority: 0.7 },
   { path: '/market/perpdex', changeFrequency: 'daily', priority: 0.7 },
-  { path: '/market/hip4', changeFrequency: 'hourly', priority: 0.7 },
   { path: '/market/trades', changeFrequency: 'hourly', priority: 0.6 },
   { path: '/market/builders/intelligence', changeFrequency: 'daily', priority: 0.5 },
   // HYPE token chapters

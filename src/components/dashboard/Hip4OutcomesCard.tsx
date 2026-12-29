@@ -15,11 +15,10 @@ import {
   hip4QuestionKey,
   isBinaryQuestion,
 } from "@/lib/hip4/market-formatter";
-import { currentHref } from "@/lib/moved-pages";
 
 /**
- * Hip4OutcomesCard — top live HIP-4 markets by volume, the list page's Live
- * pill (`useHip4ActiveMarkets`).
+ * Hip4OutcomesCard: top live HIP-4 markets by volume
+ * (`useHip4ActiveMarkets`).
  *
  * Card-head V4 purple (to distinguish from HIP-3 cyan). Each row links to its
  * market: truncated title, Yes/No pair (or the two favourites) with mid_price
@@ -28,7 +27,7 @@ import { currentHref } from "@/lib/moved-pages";
 
 const TOP_N = 5;
 
-/** Multi-outcome colors: the list page's, for the same outcome (`Hip4OutcomeBar`). */
+/** Multi-outcome colors: those of `Hip4OutcomeBar`, for the same outcome. */
 const PALETTE = chartPalette.multiSeries;
 
 /** mid_price (0-1) → cents arrondis (ex. 0.682 → "68¢"). */
@@ -53,7 +52,7 @@ function OutcomeRow({
 
   return (
     <Link
-      href={hip4QuestionHref(question) ?? currentHref("/market/hip4")}
+      href={hip4QuestionHref(question) ?? "/hip4/markets"}
       className="block group px-3.5 py-2.5 border-b border-border-subtle last:border-b-0"
     >
       <div className="text-[12px] font-semibold text-text-primary line-clamp-2 mb-1.5 group-hover:text-brand transition-colors">
@@ -120,7 +119,7 @@ export const Hip4OutcomesCard = memo(function Hip4OutcomesCard() {
           )
         }
         actions={<SourceBadge source="hypedexer" status={sourceStatus(error, isLoading, isStale)} />}
-        href={currentHref("/market/hip4")}
+        href="/hip4/markets"
       />
 
       <div className="flex-1">

@@ -44,7 +44,6 @@ import { buildTradeFlow } from "@/lib/hip4/trade-flow";
 import type { ProbSeriesDef } from "@/lib/hip4/probability-series";
 import type { Timeframe } from "@/lib/timeframe";
 import type { Hip4CandleInterval } from "@/services/indexer/hip4";
-import { currentHref } from "@/lib/moved-pages";
 
 const TF_OPTIONS: Timeframe[] = ["24h", "7d", "30d"];
 /** Lines on the odds chart: as many as `chartPalette.multiSeries` has colors. */
@@ -291,7 +290,7 @@ export default function Hip4MarketDetailPage() {
     market && !liveMarket && market.side == null
       ? `/market/hip4/${encodeURIComponent(yesCoinOf(market.outcome_id))}`
       : !resolving && !market && !unavailable
-      ? currentHref("/market/hip4")
+      ? "/hip4/markets"
       : null;
 
   useEffect(() => {
@@ -322,7 +321,7 @@ export default function Hip4MarketDetailPage() {
               Retry
             </button>
             <Link
-              href={currentHref("/market/hip4")}
+              href="/hip4/markets"
               className="rounded-md border border-border-subtle px-3 py-1.5 text-[11px] font-semibold text-text-tertiary transition-colors hover:text-text-secondary"
             >
               All markets

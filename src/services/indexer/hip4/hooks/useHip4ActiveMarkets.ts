@@ -28,7 +28,7 @@ const NO_QUESTIONS: Hip4QuestionWithOutcomesRow[] = [];
  * The indexer's own `status` can't be trusted on its own: markets that
  * settled months ago still read "live", and the live ones are missing from
  * its lists. So the questions are merged with Hyperliquid's live markets
- * (outcomeMeta + allMids + volumes) exactly like `/market/hip4`, then kept on
+ * (outcomeMeta + allMids + volumes) exactly like the page of one market, then kept on
  * `effectiveStatus`. Nothing is listed before outcomeMeta and the volumes
  * have answered: the indexer alone would bring back the stale markets, and a
  * list ranked before its volumes would reorder a moment later.

@@ -113,16 +113,6 @@ export function effectiveStatus(
 }
 
 /**
- * The list page's Closed filter: markets whose trading time is over with no
- * settlement on record, either no longer listed (`closed`) or past their
- * expiry and still listed (`expired_unresolved`). Their card badges tell the
- * two apart.
- */
-export function countsAsClosed(status: Hip4EffectiveStatus): boolean {
-  return status === "closed" || status === "expired_unresolved";
-}
-
-/**
  * An outcome's price (0–1): its live mid, else the last traded price of a
  * market that no longer trades. Null when neither is known.
  */

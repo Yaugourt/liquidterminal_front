@@ -1,7 +1,7 @@
 /**
  * Merge HypeDexer's `/questions-with-outcomes` with the canonical Hyperliquid
- * live markets (outcomeMeta + allMids). Shared by the HIP-4 list page and the
- * detail page so both resolve the *same* set of grouped questions, tradeable
+ * live markets (outcomeMeta + allMids). Shared by the live lists and the page
+ * of one market so all resolve the *same* set of grouped questions, tradeable
  * coins and labels.
  *
  * HypeDexer represents the live outcomes two ways:
@@ -171,7 +171,7 @@ export function withResolutions(
 }
 
 /**
- * The merged questions the list page's Live pill counts, biggest volume first.
+ * The merged questions that count as live, biggest volume first.
  * Filtering on the effective status, not the indexer's own, keeps the markets
  * it still calls live months after they closed out of every "live" surface.
  */

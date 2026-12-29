@@ -30,7 +30,7 @@ const PAGES: SearchResult[] = [
   { id: "page-spot-auctions", kind: "page", label: "Spot auctions", sublabel: "/market/spot/auction", href: "/market/spot/auction" },
   { id: "page-perpdex", kind: "page", label: "Perp DEXs (HIP-3)", sublabel: "/market/perpdex", href: "/market/perpdex" },
   { id: "page-builders", kind: "page", label: "Builders", sublabel: "/market/builders", href: "/market/builders" },
-  { id: "page-hip4", kind: "page", label: "HIP-4 prediction markets", sublabel: "/market/hip4", href: "/market/hip4" },
+  { id: "page-hip4", kind: "page", label: "HIP-4 prediction markets", sublabel: "/hip4/markets", href: "/hip4/markets" },
   { id: "page-tracker", kind: "page", label: "Wallet tracker", sublabel: "/market/tracker", href: "/market/tracker" },
   { id: "page-alerts", kind: "page", label: "Telegram alerts", sublabel: "/alerts", href: "/alerts" },
   { id: "page-names", kind: "page", label: "Get a .hl name (Hyperliquid Names)", sublabel: "/names", href: "/names" },

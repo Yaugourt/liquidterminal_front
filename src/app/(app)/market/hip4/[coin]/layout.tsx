@@ -2,7 +2,7 @@ import { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { generateMetadata as buildMetadata, decodeEntityParam } from "@/lib/seo";
 import { JsonLd, breadcrumbSchema } from "@/components/JsonLd";
-import { currentHref, hasMoved } from "@/lib/moved-pages";
+import { hasMoved } from "@/lib/moved-pages";
 import { rebuiltHip4Outcome } from "@/lib/moved-lookups.server";
 
 /**
@@ -56,7 +56,7 @@ export default async function Hip4CoinLayout({
         data={breadcrumbSchema([
           { name: "Liquid Terminal", path: "" },
           { name: "Market", path: "/market" },
-          { name: "Prediction markets", path: currentHref("/market/hip4") },
+          { name: "Prediction markets", path: "/hip4/markets" },
           { name, path: `/market/hip4/${encodeURIComponent(name)}` },
         ])}
       />
