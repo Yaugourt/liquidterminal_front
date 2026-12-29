@@ -26,6 +26,8 @@ const REASON_TEXT: Record<string, string> = {
   [BUILDER_CODES_REASON.HISTORY_NOT_READ]: "The daily history could not be read",
   [BUILDER_CODES_REASON.HISTORY_STALE]: "The daily history is from an older read",
   [BUILDER_CODES_REASON.HISTORY_EMPTY]: "No day is stored yet",
+  [BUILDER_CODES_REASON.NOT_TRACKED]: "Liquid Terminal reads the daily files of the largest builders, today's and past ones. This address is not one of them, so there is no figure day by day",
+  [BUILDER_CODES_REASON.HISTORY_BEHIND]: "The daily files of this builder are being read again from the past. The panel comes back once the last weeks are in",
   [BUILDER_CODES_REASON.WEEK_PARTIAL]: "A day of this week was not read, so the week has no figure",
   [BUILDER_CODES_REASON.PREVIOUS_WEEK_PARTIAL]: "The week before has a day that was not read, so there is no change",
   CONTRACT_MISMATCH: "The answer did not have the expected shape",

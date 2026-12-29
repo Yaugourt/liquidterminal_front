@@ -29,6 +29,7 @@ import { fitColumns, track, type FitColumn } from "../../hip3/shared/fitColumns"
 import { changeText, pctText } from "../../hip3/shared/labels";
 import { BuilderCell } from "../shared/BuilderCell";
 import { countText, fullCountText, reasonText, usdText, WINDOW_TEXT } from "../shared/labels";
+import { HistoryPanel } from "./HistoryPanel";
 import { BuilderCodesBuilderReport } from "./report/BuilderCodesBuilderReport";
 
 const SECTION = HL_SECTIONS.find((section) => section.id === "builder-codes");
@@ -204,6 +205,8 @@ function BuilderBody({ address, initialWindow }: { address: string; initialWindo
               <PanelRow variant="full">
                 <ProfilePanel read={read} window={window} onWindow={go} />
               </PanelRow>
+              {/* The five weeks do not depend on the window: a switch of window keeps them on screen. */}
+              <HistoryPanel read={base} />
               <PanelRow variant="halves" className="items-start">
                 <MarketsPanel read={read} window={window} />
                 <UsersPanel read={read} />

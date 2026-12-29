@@ -9,6 +9,8 @@ import { useIsPhone } from "../../../perpetuals/shared/checkup/PhoneFold";
 import { createSourceList, readNote, ReportTable, ReportWaiting } from "../../../perpetuals/shared/report-parts";
 import { changeText, pctText } from "../../../hip3/shared/labels";
 import { countText, fullCountText, reasonText, usdText, WINDOW_TEXT } from "../../shared/labels";
+import { historyWeeks, type HistoryWeek } from "../history";
+import { historyClaim, spanText } from "../HistoryPanel";
 import { BuilderCodesSheet, type ReportPage } from "../../shared/ReportPages";
 
 const reasoned = (figure: Reasoned, text: (value: number) => string) => (figure.value === null ? <NoData reason={reasonText(figure.reason)} /> : text(figure.value));
@@ -61,6 +63,26 @@ export function BuilderCodesBuilderReport({ data, onRetry }: { data: BuilderCode
     note: `${p.window === "7d" ? "No change over 7 days: the previous week is not verified. " : "Change against the period before. "}${share === null ? `Source ${builderSource()}` : `Sources ${builderSource()} and ${statsSource()}`}.`,
     figure: <ReportTable caption={profileCaption} columns={profileColumns} rows={lines} rowId={(row) => row.id} />,
   });
+
+  const history = data.history.data;
+  if (history) {
+    const columns: DataTableColumn<HistoryWeek>[] = [
+      { id: "w", header: "Seven days", width: "minmax(112px,1fr)", cell: (row) => spanText(row.from, row.to) },
+      { id: "f", header: "Builder fees", width: "minmax(72px,auto)", numeric: true, cell: (row) => (row.fees === null ? <NoData reason="A day of these seven was not read" /> : usdText(row.fees)) },
+      { id: "m", header: "Median day", width: "minmax(72px,auto)", numeric: true, cell: (row) => (row.medianFees === null ? <NoData reason="No day read" /> : usdText(row.medianFees)) },
+      { id: "u", header: "Users, median day", width: "minmax(72px,auto)", numeric: true, cell: (row) => (row.medianUsers === null ? <NoData reason="No day read" /> : fullCountText(Math.round(row.medianUsers))) },
+    ];
+    const caption = "Its last weeks, seven days at a time";
+    chapters.push({
+      id: "history",
+      subject: "Growing, or one good week",
+      title: historyClaim(history).replace(/\.$/, ""),
+      text: `${history.allFeesMedian.change === null ? "" : `Over the same days the median day of all the builders followed moved ${changeText(history.allFeesMedian.change)}. `}A day counts once Hyperliquid has published its file, one to three days after it: the last one read is ${spanText(history.lastDay, history.lastDay)}. Users are those of each day and are never added up over days.`,
+      caption,
+      note: `Source ${sources.cite("history", `Hyperliquid, daily files of the fills of this builder, kept by Liquid Terminal${readNote(data.history.readAt)}.`)}.`,
+      figure: <ReportTable caption={caption} columns={columns} rows={historyWeeks(history)} rowId={(row) => row.from} />,
+    });
+  }
 
   const markets = data.markets.data;
   if (markets && markets.rows.length > 0) {

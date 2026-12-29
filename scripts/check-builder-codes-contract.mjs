@@ -208,6 +208,7 @@ check("builders: no ranking 503 with Retry-After, unknown window 400, section of
 
 // The page of one builder: GET /builder-codes/builders/:address?window=
 const { parseBuilderCodesBuilder } = await import(pathToFileURL(path.join(dir, "parse.ts")).href);
+const trendsOf = (name) => JSON.parse(readFileSync(path.join(fixtureDir, `trends-${name}.json`), "utf8")).response.body.data;
 const builder = (name) => JSON.parse(readFileSync(path.join(fixtureDir, `builder-${name}.json`), "utf8"));
 for (const name of ["normal", "stats-missing", "users-missing"]) {
   const raw = builder(name).response.body.data;
@@ -215,7 +216,7 @@ for (const name of ["normal", "stats-missing", "users-missing"]) {
     types.builderCodesBuilderEnvelopeSchema.parse(raw);
     for (const block of Object.keys(types.BUILDER_CODES_BUILDER_BLOCK_SCHEMAS)) types.BUILDER_CODES_BUILDER_BLOCK_SCHEMAS[block].parse(raw[block]);
     const parsed = parseBuilderCodesBuilder(raw);
-    for (const block of ["profile", "markets", "users"]) assert.deepEqual(parsed[block], raw[block], block);
+    for (const block of ["profile", "markets", "users", "history"]) assert.deepEqual(parsed[block], raw[block], block);
   });
 }
 check("builder normal: share of all builders given (same minute), markets ordered by builder fees, users stale (read 4 min before)", () => {
@@ -234,6 +235,46 @@ check("builder: nothing read 503, bad address 400, section off 503", () => {
   assert.equal(builder("unavailable").response.body.code, "BUILDER_CODES_BUILDER_UNAVAILABLE");
   assert.equal(builder("bad-address").response.status, 400);
   assert.equal(builder("section-off").response.body.code, "BUILDER_CODES_DISABLED");
+});
+
+const { historyView, historyWeeks } = await import(pathToFileURL(path.resolve("src/components/sections/builder-codes/builder/history.ts")).href);
+check("builder normal: the five weeks are the days of the files, the last one is still to come, and every figure is recounted", () => {
+  const h = builder("normal").response.body.data.history.data;
+  assert.equal(h.days.length, 36);
+  for (let i = 1; i < h.days.length; i++) assert.equal(Date.parse(h.days[i]) - Date.parse(h.days[i - 1]), 86_400_000, h.days[i]);
+  assert.deepEqual([h.fees.at(-1), h.users.at(-1), h.lastDay], [null, null, h.days.at(-2)]);
+  const middle = (values) => {
+    const sorted = [...values].sort((a, b) => a - b);
+    return (sorted[Math.ceil(sorted.length / 2) - 1] + sorted[Math.floor(sorted.length / 2)]) / 2;
+  };
+  const near = (a, b) => assert.ok(Math.abs(a - b) <= 1e-6 * Math.max(1, Math.abs(b)), `${a} ${b}`);
+  for (const [change, series] of [[h.feesMedian, h.fees], [h.usersMedian, h.users]]) {
+    near(change.before, middle(series.slice(0, 28)));
+    near(change.recent, middle(series.slice(28, 35)));
+    near(change.change, change.recent / change.before - 1);
+  }
+  const sum = (values) => values.reduce((total, value) => total + value, 0);
+  const runs = h.days.slice(0, 29).map((from, i) => ({ from, fees: sum(h.fees.slice(i, i + 7)) })).sort((a, b) => b.fees - a.fees);
+  assert.equal(h.best.from, runs[0].from);
+  near(h.best.share, runs[0].fees / sum(h.fees.slice(0, 35)));
+  // The two parts of the drawing are the whole, and no day is in both.
+  const view = historyView(h);
+  h.fees.forEach((fees, i) => assert.deepEqual([view.bestFees[i], view.otherFees[i]].filter((part) => part !== null), fees === null ? [] : [fees]));
+  assert.equal(view.bestFees.filter((fees) => fees !== null).length, 7);
+  assert.deepEqual([view.toCome, view.missed, view.beforeDays], [["2026-12-20"], [], 28]);
+  const weeks = historyWeeks(h);
+  assert.deepEqual([weeks.length, weeks[0].from, weeks[4].to], [5, h.days[0], h.lastDay]);
+  near(sum(weeks.map((week) => week.fees)), h.totalFees);
+  near(weeks[4].medianFees, h.feesMedian.recent);
+  // The same rows as the Trends page: its days are the same files.
+  const same = trendsOf("normal").fees.data;
+  const line = same.builders.find((one) => one.address === builder("normal").response.body.data.profile.data.address);
+  same.days.forEach((day, i) => near(line.fees[i], h.fees[h.days.indexOf(day)]));
+});
+check("builder: an address whose files are not read, and a table that did not answer, say so and give no figure", () => {
+  const of = (name) => builder(name).response.body.data.history;
+  assert.deepEqual([of("users-missing").reasons, of("users-missing").data], [[R.NOT_TRACKED], null]);
+  assert.deepEqual([of("stats-missing").reasons, of("stats-missing").data], [[R.HISTORY_NOT_READ], null]);
 });
 
 // The Trends tab: GET /builder-codes/trends?range=  (recorded with the real router, service, repository and SQL on a scratch

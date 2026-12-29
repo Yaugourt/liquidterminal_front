@@ -137,6 +137,8 @@ export const BUILDER_CODES_REASON = {
   HISTORY_NOT_READ: "BUILDER_CODES_HISTORY_NOT_READ",
   HISTORY_STALE: "BUILDER_CODES_HISTORY_STALE",
   HISTORY_EMPTY: "BUILDER_CODES_HISTORY_EMPTY",
+  NOT_TRACKED: "BUILDER_CODES_NOT_TRACKED",
+  HISTORY_BEHIND: "BUILDER_CODES_HISTORY_BEHIND",
   WEEK_PARTIAL: "BUILDER_CODES_WEEK_PARTIAL",
   PREVIOUS_WEEK_PARTIAL: "BUILDER_CODES_PREVIOUS_WEEK_PARTIAL",
 } as const;
@@ -221,10 +223,33 @@ export type BuilderCodesUserRow = z.infer<typeof userRowSchema>;
 export const usersSchema = z.object({ rows: z.array(userRowSchema), limit: count });
 export type BuilderCodesUsers = z.infer<typeof usersSchema>;
 
+const historyDay = z.string();
+/** The median day of the last days read against the median day of the days before them. */
+export const historyChangeSchema = z.object({ recent: z.nullable(z.number()), before: z.nullable(z.number()), change: z.nullable(z.number()) });
+/** One slot a UTC day, oldest first, to yesterday: null is a file not read (still to come, or missed), 0 a day without a fill. */
+export const historySchema = z.object({
+  days: z.array(historyDay),
+  fees: z.array(z.nullable(z.number())),
+  users: z.array(z.nullable(count)),
+  firstDay: historyDay,
+  lastDay: historyDay,
+  daysRead: count,
+  totalFees: z.number(),
+  recentDays: count,
+  feesMedian: historyChangeSchema,
+  usersMedian: historyChangeSchema,
+  /** The same for the fees of every builder followed. */
+  allFeesMedian: historyChangeSchema,
+  /** The seven days in a row with the most fees; `evenShare`: their part if every day were equal. */
+  best: z.nullable(z.object({ from: historyDay, to: historyDay, fees: z.number(), share: z.number(), evenShare: z.number() })),
+});
+export type BuilderCodesHistory = z.infer<typeof historySchema>;
+
 export const BUILDER_CODES_BUILDER_BLOCK_SCHEMAS = {
   profile: blockSchema(profileSchema),
   markets: blockSchema(marketsSchema),
   users: blockSchema(usersSchema),
+  history: blockSchema(historySchema),
 } as const;
 
 export const builderCodesBuilderEnvelopeSchema = z.object({ asOf: z.object({ builderAt: z.nullable(count), statsAt: z.nullable(count), usersAt: z.nullable(count) }) });
@@ -234,6 +259,8 @@ export interface BuilderCodesBuilder {
   profile: Block<BuilderCodesProfile>;
   markets: Block<BuilderCodesMarkets>;
   users: Block<BuilderCodesUsers>;
+  /** Its last five weeks day by day, whatever the window. */
+  history: Block<BuilderCodesHistory>;
 }
 
 /* ------------------------------------------------------------------------------------------------------------------ */
