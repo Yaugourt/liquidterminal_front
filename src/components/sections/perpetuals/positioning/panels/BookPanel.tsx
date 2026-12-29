@@ -20,6 +20,9 @@ const pick = (answer: PerpsPositioning) => answer.history;
 /** Hours between two words of the time axis at least: a day over 7 days, five days over 30. Twice that on a phone, where the first word is pushed in from the edge. */
 const WORDS_EVERY: Record<PositioningHours, number> = { 24: 1, 168: 24, 720: 120 };
 
+/** On a phone 30 days of hours are thinner than a pixel each and would paint over a missing one: one hour in four is drawn. */
+const PHONE_STEP: Record<PositioningHours, number> = { 24: 1, 168: 1, 720: 4 };
+
 /**
  * "Size of the book": what the cohort held long and short at each hour of the window of Net bias, in dollars, longs
  * stacked above shorts. It says whether a share moved because one side grew or because the other shrank.
@@ -30,6 +33,9 @@ export function BookPanel({ read, hours }: { read: PositioningRead; hours: Posit
   const state = usePositioningHistoryPanel(read, pick);
   const series = answer?.history.data ?? null;
   const book = useMemo(() => (series ? bookSeries(series) : null), [series]);
+  const step = phone ? PHONE_STEP[hours] : 1;
+  // Counted back from the last hour, so the latest one is always drawn.
+  const drawn = useMemo(() => (book ? book.hours.filter((_, index) => (book.hours.length - 1 - index) % step === 0) : []), [book, step]);
   const noun = cohortNoun(answer?.cohort.data ?? null);
   const warming = answer !== null && answer.history.status === "unavailable" && historyIsWarming(answer.history.reasons);
   // A block read in part is not "ok", so too few hours is said here, whatever the block's own state.
@@ -66,6 +72,7 @@ export function BookPanel({ read, hours }: { read: PositioningRead; hours: Posit
             <Legend items={[{ label: "Long", tone: "native" }, { label: "Short", tone: "muted" }]} />
             <Legend items={[{ label: "$ held at each hour; the whole bar is long plus short" }]} />
             <Legend items={[{ label: `${formatCount(book.present)} of ${formatCount(book.hours.length)} hours${book.present < book.hours.length ? ", the others hatched" : ""}` }]} />
+            {step > 1 && <Legend items={[{ label: "One hour in four is drawn" }]} />}
             <Legend items={[{ label: "Prices and a new pick of wallets each hour move the sizes too" }]} />
             <Legend items={[{ label: COHORT_NOT_MARKET }]} />
           </>
@@ -82,9 +89,9 @@ export function BookPanel({ read, hours }: { read: PositioningRead; hours: Posit
             <Bars
               label={`Long and short positions of ${noun}, in dollars, hourly over ${windowWords(hours)}, longs above shorts`}
               from="end"
-              minEvery={WORDS_EVERY[hours] * (phone ? 2 : 1)}
+              minEvery={(WORDS_EVERY[hours] * (phone ? 2 : 1)) / step}
               height={height}
-              bars={book.hours.map((hour) => ({
+              bars={drawn.map((hour) => ({
                 key: String(hour.time),
                 value: hour.longUsd === null || hour.shortUsd === null ? null : hour.longUsd + hour.shortUsd,
                 parts: [
@@ -94,11 +101,11 @@ export function BookPanel({ read, hours }: { read: PositioningRead; hours: Posit
               }))}
               axisText={(value) => formatUsdAxis(value)}
               slotText={(index) => {
-                const time = book.hours[index]?.time ?? 0;
+                const time = drawn[index]?.time ?? 0;
                 return hours === 24 ? formatUtcClock(time) : formatUtcDay(time);
               }}
               tip={(index) => {
-                const hour = book.hours[index];
+                const hour = drawn[index];
                 if (!hour) return null;
                 return (
                   <>

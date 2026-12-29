@@ -47,6 +47,8 @@ export function ThinHoursPanel({ read, market }: { read: HistoryRead; market: st
   const block = read.data?.series ?? null;
   const series = block?.data ?? null;
   const facts = useMemo(() => (series ? thinHours(series) : null), [series]);
+  // A block read in part is not "ok", so the floor is applied here too, whatever the block's own state.
+  const short = series !== null && tooFew(series);
   const warming = block !== null && series === null && historyIsWarming(block.reasons);
   const first = series?.coverage.firstHourMs ?? null;
   const startsLate = series !== null && first !== null && first > series.times[0];
@@ -71,11 +73,12 @@ export function ThinHoursPanel({ read, market }: { read: HistoryRead; market: st
       suffix={`${marketText(market)}, spread by hour`}
       capture={{
         filename: "liquidity-thin-hours",
-        claim: habit && facts?.widest ? `${marketText(market)} had its widest median spread on ${slot(facts.widest.day, facts.widest.hour)}: ${bpText(facts.widest.spread)} bp.` : undefined,
+        claim: habit && !short && facts?.widest ? `${marketText(market)} had its widest median spread on ${slot(facts.widest.day, facts.widest.hour)}: ${bpText(facts.widest.spread)} bp.` : undefined,
       }}
       emptyLabel={warming ? "The history is being recorded" : `Needs ${formatCount(THIN_MIN_HOURS / 24)} days of hourly samples`}
       figures={
-        facts && (
+        facts &&
+        !short && (
           <Figures>
             {facts.widest && <Figure label="Widest" value={`${bpText(facts.widest.spread)} bp`} sub={shortSlot(facts.widest.day, facts.widest.hour)} />}
             {facts.tightest && <Figure size="sm" label="Tightest" value={`${bpText(facts.tightest.spread)} bp`} sub={shortSlot(facts.tightest.day, facts.tightest.hour)} />}
@@ -84,7 +87,8 @@ export function ThinHoursPanel({ read, market }: { read: HistoryRead; market: st
         )
       }
       legend={
-        facts && (
+        facts &&
+        !short && (
           <>
             <span className="flex items-center gap-1.5">
               <i aria-hidden className="inline-block h-2.5 w-2.5 rounded-[2px] bg-series-2/20" />
@@ -105,9 +109,9 @@ export function ThinHoursPanel({ read, market }: { read: HistoryRead; market: st
       skeleton="block"
       reserveHeight={HEIGHT}
       {...state}
-      {...(warming ? { status: "empty" as const } : {})}
+      {...(warming || short ? { status: "empty" as const } : {})}
     >
-      {facts && (
+      {facts && !short && (
         <ChartFill height={HEIGHT}>
           {(height) => (
             <HeatGrid

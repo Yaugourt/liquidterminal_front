@@ -102,6 +102,7 @@ function SpreadDots({ spread, unit, label, height }: { spread: Spread; unit: Uni
 
 /** What is in and what is out, the same words on both panels. */
 function SpreadNotes({ spread, unit }: { spread: Spread; unit: Unit }) {
+  const phone = useIsPhone();
   const small = spread.lanes.find((lane) => lane.key === SMALL_LANE);
   return (
     <>
@@ -111,9 +112,11 @@ function SpreadNotes({ spread, unit }: { spread: Spread; unit: Unit }) {
         </DotKey>
       )}
       {/* A phone has room for one or two marks on the scale: its ends are said here. */}
-      <span>
-        Scale {unit.tick(spread.domain[0])} to {unit.tick(spread.domain[1])}
-      </span>
+      {phone && (
+        <span>
+          Scale {unit.tick(spread.domain[0])} to {unit.tick(spread.domain[1])}
+        </span>
+      )}
       <span>
         {formatUsdAxis(MOVE_FLOOR_USD)}+ 24h volume: {formatCount(spread.markets)} markets, {formatCount(spread.under)} left out
       </span>
@@ -147,7 +150,6 @@ export function MoveSpreadPanel({ read }: { read: MarketsRead }) {
             <DotKey tone="up">Up over 24h</DotKey>
             <DotKey tone="down">Down</DotKey>
             <TickKey>Median of the lane</TickKey>
-            <span>Change of the mark price over 24h</span>
             <SpreadNotes spread={spread} unit={MOVES} />
           </>
         )

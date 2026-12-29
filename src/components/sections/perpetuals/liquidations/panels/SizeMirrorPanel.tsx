@@ -83,7 +83,11 @@ export function SizeMirrorPanel({ read }: { read: LiquidationsRead }) {
               words={WORDS}
               tones={TONES}
               height={height}
-              name={(row) => row.id}
+              name={(row) => (
+                <span tabIndex={0} className="focus-ring rounded-sm">
+                  {row.id}
+                </span>
+              )}
               end={(row) => both(rowOf(row.id)?.eventShare ?? null, rowOf(row.id)?.usdShare ?? null)}
               tip={(row) => {
                 const size = rowOf(row.id);

@@ -5,7 +5,6 @@ import { Faq } from "@/components/socle/Faq";
 import { PERPETUALS_PHOTO } from "@/components/socle/photos/perpetuals";
 import { PanelBoard, type BoardPanel, type BoardRow } from "@/components/socle/PanelBoard";
 import { PanelRow, PanelStack } from "@/components/socle/PanelRow";
-import { usePanelView } from "@/components/socle/PanelView";
 import type { PanelView } from "@/components/socle/panel-view";
 import { SectionHeader } from "@/components/socle/SectionHeader";
 import { ReportOnly, ScreenOnly, ViewModeProvider } from "@/components/socle/ViewMode";
@@ -61,7 +60,6 @@ const whenText = (ms: number) => `${formatUtcDay(ms)} ${formatUtcClock(ms)} UTC`
 function MarketBody({ market }: { market: string }) {
   useTopOnViewSwitch();
   const phone = useIsPhone();
-  const view = usePanelView();
   const paired = useMinWidth(PAIR_FROM);
   const [trades, setTrades] = useState<TradesSelection>({ window: DEFAULT_WINDOW, floor: DEFAULT_FLOOR });
   const hook = usePerpsMarket(market, trades.window);
@@ -123,12 +121,13 @@ function MarketBody({ market }: { market: string }) {
 
   const lazy = (node: React.ReactNode, height = HISTORY_HEIGHT) => <WhenVisible height={height}>{node}</WhenVisible>;
   const price = row?.markPx ?? null;
-  // On a phone a fold mounts its panel when it opens. In Charts and in Tables the folds start open, so a panel that
-  // owns a read still waits for its place to come on screen.
+  // On a phone a fold mounts its panel when it opens, and in Charts and in Tables the folds start open: a panel that
+  // owns a read always waits for its place to come on screen. The same wrap in every view, or switching would mount it
+  // again and lose its window.
   const folded = (title: string, summary: string, node: React.ReactNode, reads = false, height = HISTORY_HEIGHT) =>
     phone ? (
       <PhoneFold title={title} summary={summary}>
-        {reads && view !== "both" ? lazy(node, height) : node}
+        {reads ? lazy(node, height) : node}
       </PhoneFold>
     ) : reads ? (
       lazy(node, height)

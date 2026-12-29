@@ -41,6 +41,8 @@ export function LongsSharePanel({ read }: { read: HeatRead }) {
   const figures = useMemo(() => (grid ? longsShare(grid, days) : null), [grid, days]);
   const basis = useMemo(() => (grid ? heatBasisWords(heatFigures(grid, days).basis) : null), [grid, days]);
   const marks = useMemo(() => (figures ? axisLabels(dayMarks(figures.hours.map((hour) => hour.time))) : []), [figures]);
+  // A block read in part is not "ok", so the floor is applied here too, whatever the block's own state.
+  const short = grid !== null && tooFew(grid);
   // The days the read holds, which can be fewer than the window asked while the table is young.
   const span = `${formatCount(figures ? Math.round(figures.hours.length / 24) : days)} days`;
 
@@ -53,12 +55,13 @@ export function LongsSharePanel({ read }: { read: HeatRead }) {
       capture={{
         filename: "funding-markets-where-longs-pay",
         claim:
-          figures && figures.drawn > 0
+          figures && !short
             ? `Over ${span}, longs paid on more than half of the ${formatCount(figures.withData)} largest markets with a history in ${formatCount(figures.aboveHalf)} of ${formatCount(figures.drawn)} hours.`
             : undefined,
       }}
       emptyLabel={state.emptyLabel ?? "Not enough hours yet"}
       figures={
+        !short &&
         figures?.last && (
           <Figures>
             <Figure label="Last hour" value={shareText(figures.last)} sub={`${formatCount(figures.last.longs)} of ${formatCount(figures.last.markets)} markets`} />
@@ -68,7 +71,8 @@ export function LongsSharePanel({ read }: { read: HeatRead }) {
         )
       }
       legend={
-        figures && (
+        figures &&
+        !short && (
           <>
             <span>
               Only the {formatCount(figures.withData)} largest markets by open interest that have a history
@@ -83,8 +87,9 @@ export function LongsSharePanel({ read }: { read: HeatRead }) {
       skeleton="block"
       reserveHeight={HEIGHT}
       {...state}
+      status={short ? "empty" : state.status}
     >
-      {figures && (
+      {figures && !short && (
         <ChartFill height={HEIGHT}>
           {(height) => (
             <LineChart

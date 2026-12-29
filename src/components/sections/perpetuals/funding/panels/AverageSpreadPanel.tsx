@@ -71,6 +71,7 @@ function Dots({ spread, height }: { spread: AverageSpread; height: number }) {
 
 /** Whether rates are more stretched over the last day than over a week or a month: each market's three averages. */
 export function AverageSpreadPanel({ read }: { read: FundingRead }) {
+  const phone = useIsPhone();
   const state = useHistoryPanel(read, pick, { isEmpty: tooFew });
   const block = read.data?.averages.data ?? null;
   const spread = useMemo(() => (block ? averageSpread(block) : null), [block]);
@@ -79,6 +80,8 @@ export function AverageSpreadPanel({ read }: { read: FundingRead }) {
     const drawn = new Set(spread.markets.map((market) => market.id));
     return basisWords(basisSummary(block.rows.filter((row) => drawn.has(row.id)).flatMap((row) => AVERAGE_LANES.map((lane) => row[lane.window].basis))));
   }, [block, spread]);
+  // A block read in part is not "ok", so the floor is applied here too, whatever the block's own state.
+  const short = block !== null && tooFew(block);
   const [day, , month] = spread?.lanes ?? [];
 
   return (
@@ -89,11 +92,11 @@ export function AverageSpreadPanel({ read }: { read: FundingRead }) {
       emptyLabel={state.emptyLabel ?? "Too few markets with a history"}
       capture={{
         filename: "funding-today-against-averages",
-        claim: day && month ? `The median market's funding averaged ${formatFundingYearPercent(day.median)} a year over 24 hours and ${formatFundingYearPercent(month.median)} over 30 days, across the same ${formatCount(spread?.markets.length ?? 0)} markets.` : undefined,
+        claim: day && month && !short ? `The median market's funding averaged ${formatFundingYearPercent(day.median)} a year over 24 hours and ${formatFundingYearPercent(month.median)} over 30 days, across the same ${formatCount(spread?.markets.length ?? 0)} markets.` : undefined,
       }}
       figures={
         spread &&
-        spread.markets.length > 0 && (
+        !short && (
           <Figures>
             <Figure label="Stretched against 7d" value={formatCount(spread.further.week)} sub={`of ${formatCount(spread.markets.length)} markets`} />
             <Figure label="Against 30d" value={formatCount(spread.further.month)} sub={`of ${formatCount(spread.markets.length)} markets`} size="sm" />
@@ -102,7 +105,8 @@ export function AverageSpreadPanel({ read }: { read: FundingRead }) {
       }
       legend={
         spread &&
-        block && (
+        block &&
+        !short && (
           <>
             <DotKey tone="accent">One market</DotKey>
             <TickKey>Median</TickKey>
@@ -114,9 +118,12 @@ export function AverageSpreadPanel({ read }: { read: FundingRead }) {
                 {formatCount(spread.past)} past the scale, at the edge
               </DotKey>
             )}
-            <span>
-              Scale {tickText(spread.domain[0])} to {tickText(spread.domain[1])}
-            </span>
+            {/* A phone has room for one or two marks on the scale: its ends are said here. */}
+            {phone && (
+              <span>
+                Scale {tickText(spread.domain[0])} to {tickText(spread.domain[1])}
+              </span>
+            )}
             <span>
               Same {formatCount(spread.markets.length)} markets in each lane, {formatCount(spread.leftOut)} under {formatShare(block.coverageFloor, 1)} of the hours left out
             </span>
@@ -126,8 +133,9 @@ export function AverageSpreadPanel({ read }: { read: FundingRead }) {
       skeleton="block"
       reserveHeight={HEIGHT}
       {...state}
+      status={short ? "empty" : state.status}
     >
-      {spread && spread.markets.length > 0 && <ChartFill height={HEIGHT}>{(height) => <Dots spread={spread} height={height} />}</ChartFill>}
+      {spread && !short && <ChartFill height={HEIGHT}>{(height) => <Dots spread={spread} height={height} />}</ChartFill>}
     </Panel>
   );
 }

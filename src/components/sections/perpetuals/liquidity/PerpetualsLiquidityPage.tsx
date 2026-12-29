@@ -30,6 +30,7 @@ import { ThinHoursPanel } from "./panels/ThinHoursPanel";
 import { PhoneFold, useIsPhone } from "../shared/checkup/PhoneFold";
 import { LiquidityReport } from "./report/LiquidityReport";
 import { StatusLine } from "../shared/checkup/StatusLine";
+import { WhenVisible } from "../shared/checkup/WhenVisible";
 
 const PERPETUALS = HL_SECTIONS.find((section) => section.id === "perpetuals");
 
@@ -129,9 +130,11 @@ function LiquidityBody({ initialMarket }: { initialMarket: string | null }) {
           kind: "chart",
           node: (
             <PhoneFold title="When the book is thin" summary={`${marketText(selection.market)}, spread by weekday and hour`}>
-              <HistoryProbe market={selection.market} hours={THIN_WINDOW_HOURS}>
-                {(hread) => <ThinHoursPanel read={hread} market={selection.market} />}
-              </HistoryProbe>
+              <WhenVisible height={420} margin={0}>
+                <HistoryProbe market={selection.market} hours={THIN_WINDOW_HOURS}>
+                  {(hread) => <ThinHoursPanel read={hread} market={selection.market} />}
+                </HistoryProbe>
+              </WhenVisible>
             </PhoneFold>
           ),
         },
@@ -145,6 +148,7 @@ function LiquidityBody({ initialMarket }: { initialMarket: string | null }) {
     },
     {
       variant: "full",
+      align: "start",
       panels: showRank
         ? [{ key: "rank", kind: "table", node: <PhoneFold title="Cheapest and costliest" summary={`${formatCount(priced)} markets priced`}><RankPanel read={matched} size={rankSize} onSize={setRankSize} wide={!phone} /></PhoneFold> }]
         : [],

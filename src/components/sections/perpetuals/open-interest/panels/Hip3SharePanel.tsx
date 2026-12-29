@@ -49,6 +49,8 @@ export function Hip3SharePanel() {
   }, [native, hip3]);
   const words = windowWords(DEFAULT_HOURS);
   const drawn = facts !== null && !tooFew;
+  // The hours held can start well after the window does: a change is said from the first of them.
+  const since = facts?.first ? `since ${hourText(facts.first.time)}` : "";
 
   return (
     <Panel
@@ -58,13 +60,13 @@ export function Hip3SharePanel() {
       emptyLabel={warming ? "Building the history" : `Fewer than ${MIN_SHARE_HOURS} hours of both perimeters`}
       capture={{
         filename: "open-interest-hip3-share",
-        claim: facts?.first && facts.last && drawn ? `Among markets with an hourly history, HIP-3 went from ${share(facts.first.share)} to ${share(facts.last.share)} of open interest over ${words}.` : undefined,
+        claim: facts?.first && facts.last && drawn ? `Among markets with an hourly history, HIP-3 went from ${share(facts.first.share)} to ${share(facts.last.share)} of open interest ${since}.` : undefined,
       }}
       figures={
         drawn && (
           <Figures>
             <Figure label="Last point" value={share(facts.last?.share ?? null)} sub={facts.last ? hourText(facts.last.time) : ""} />
-            <Figure size="sm" label="Change" value={facts.change === null ? "" : `${formatPoints(facts.change * 100, { signed: true })} pts`} sub={words} />
+            <Figure size="sm" label="Change" value={facts.change === null ? "" : `${formatPoints(facts.change * 100, { signed: true })} pts`} sub={since} />
             <Figure size="sm" label="Highest" value={share(facts.highest?.share ?? null)} sub={facts.highest ? hourText(facts.highest.time) : ""} />
             <Figure size="sm" label="Lowest" value={share(facts.lowest?.share ?? null)} sub={facts.lowest ? hourText(facts.lowest.time) : ""} />
           </Figures>
