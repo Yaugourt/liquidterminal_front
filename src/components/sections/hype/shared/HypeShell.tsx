@@ -21,6 +21,8 @@ const SECTION = HL_SECTIONS.find((section) => section.id === "hype");
 export interface PanelEntry {
   /** The name of its block in the answer (and in `page.staleBlocks`). */
   block: string;
+  /** Its own key, for a second panel drawn from the same block: the page names the block after the first one. */
+  id?: string;
   title: string;
   /** The one line a phone shows while the panel is folded. */
   summary: string;
@@ -83,25 +85,26 @@ export function HypeShell<A extends { page: HypePage }>({ read, href, subject, r
   if (!SECTION) return null;
 
   const entries = rows.flatMap((row) => row.panels);
-  const titles = Object.fromEntries(entries.map((entry) => [entry.block, entry.title]));
+  const titles = Object.fromEntries(entries.filter((entry) => entry.id === undefined).map((entry) => [entry.block, entry.title]));
+  const keyOf = (entry: PanelEntry) => entry.id ?? entry.block;
   const blockOf = (name: string) => (data ? ((data as unknown as Record<string, HypeBlock<unknown>>)[name] ?? null) : null);
   const missing = (entry: PanelEntry) => data !== null && blockOf(entry.block)?.data === null;
   const line = (entry: PanelEntry) => (
-    <StatusLine key={entry.block} title={`${entry.title}: not read`} action={{ label: "Retry", onClick: refetch }}>
+    <StatusLine key={keyOf(entry)} title={`${entry.title}: not read`} action={{ label: "Retry", onClick: refetch }}>
       {blockOf(entry.block)?.reasons.includes(CONTRACT_MISMATCH) ? "The answer has a shape this page cannot read." : "The service has no reading of it. It is asked again by itself."}
     </StatusLine>
   );
 
   const screen = phone
-    ? entries.map((entry, index) => (missing(entry) ? line(entry) : index === 0 ? <PanelRow key={entry.block}>{entry.node}</PanelRow> : <PhoneFold key={entry.block} title={entry.title} summary={entry.summary}>{entry.node}</PhoneFold>))
+    ? entries.map((entry, index) => (missing(entry) ? line(entry) : index === 0 ? <PanelRow key={keyOf(entry)}>{entry.node}</PanelRow> : <PhoneFold key={keyOf(entry)} title={entry.title} summary={entry.summary}>{entry.node}</PhoneFold>))
     : rows.flatMap((row) => {
         const kept = row.panels.filter((entry) => !missing(entry));
         const lines = row.panels.filter(missing).map(line);
         if (kept.length === 0) return lines;
         return [
-          <PanelRow key={kept[0].block} variant={kept.length === row.panels.length ? row.variant : "full"} className="[&>*]:min-w-0">
+          <PanelRow key={keyOf(kept[0])} variant={kept.length === row.panels.length ? row.variant : "full"} className="[&>*]:min-w-0">
             {kept.map((entry) => (
-              <div key={entry.block} className="flex min-w-0 [&>section]:flex-1">
+              <div key={keyOf(entry)} className="flex min-w-0 [&>section]:flex-1">
                 {entry.node}
               </div>
             ))}

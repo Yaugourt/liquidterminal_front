@@ -35,7 +35,20 @@ export type PfSlice = z.infer<typeof pfSliceSchema>;
 export const pfHourlySchema = z.object({ slices: z.array(pfSliceSchema), expected: count, answered: count, hypeUsd: nullableNumber });
 export type PfHourly = z.infer<typeof pfHourlySchema>;
 
-export const pfDaySchema = z.object({ day: z.string(), hype: z.number(), partial: z.boolean(), closeUsd: nullableNumber, btcRange: nullableNumber });
+/** The counts of a day: null when it was read without them, absent from an answer of before they were served. Neither is a zero. */
+const dayCount = z.optional(z.nullable(count));
+export const pfDaySchema = z.object({
+  day: z.string(),
+  hype: z.number(),
+  partial: z.boolean(),
+  closeUsd: nullableNumber,
+  btcRange: nullableNumber,
+  /** Fills of the day that paid an order priority fee, and every fill of the venue that day. */
+  fills: dayCount,
+  allFills: dayCount,
+  /** Addresses that paid at least one. */
+  payers: dayCount,
+});
 export type PfDay = z.infer<typeof pfDaySchema>;
 
 export const pfDailySchema = z.object({ days: z.array(pfDaySchema) });

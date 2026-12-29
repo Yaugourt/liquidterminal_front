@@ -1,5 +1,5 @@
 {
-  "scenario": "Every read failing since the normal state: the same copies, the clock 51 minutes later. Copies past three of their cadences are stale; the daily series and the candles (hourly cadence) are not yet.",
+  "scenario": "Every read failing since the normal state: the same copies, the clock 51 minutes later. Copies past three of their cadences are stale; the daily series and the candles (hourly cadence) are not yet. The counts of each day (fills that paid, every fill, payers) are the ones two other reads of the same daily series recorded: 13 April to 25 November, and 13 to 17 December. From 26 November to 12 December they were not recorded and are null.",
   "request": {
     "method": "GET",
     "path": "/priority-fees/overview",
@@ -238,1743 +238,2490 @@
                 "hype": 0.3456481099999969,
                 "partial": false,
                 "closeUsd": 44.361,
-                "btcRange": 0.06191661481020535
+                "btcRange": 0.06191661481020535,
+                "fills": 87686,
+                "allFills": 9001297,
+                "payers": 19
               },
               {
                 "day": "2026-04-14",
                 "hype": 24.581758129999827,
                 "partial": false,
                 "closeUsd": 43.554,
-                "btcRange": 0.029575060158361005
+                "btcRange": 0.029575060158361005,
+                "fills": 109879,
+                "allFills": 7913580,
+                "payers": 10
               },
               {
                 "day": "2026-04-15",
                 "hype": 17.66430489999995,
                 "partial": false,
                 "closeUsd": 44.673,
-                "btcRange": 0.026303359110355345
+                "btcRange": 0.026303359110355345,
+                "fills": 118011,
+                "allFills": 7183149,
+                "payers": 16
               },
               {
                 "day": "2026-04-16",
                 "hype": 17.003163459999907,
                 "partial": false,
                 "closeUsd": 43.834,
-                "btcRange": 0.030023403543965228
+                "btcRange": 0.030023403543965228,
+                "fills": 237327,
+                "allFills": 8519233,
+                "payers": 12
               },
               {
                 "day": "2026-04-17",
                 "hype": 56.918565960000194,
                 "partial": false,
                 "closeUsd": 44.668,
-                "btcRange": 0.05028683996858736
+                "btcRange": 0.05028683996858736,
+                "fills": 252242,
+                "allFills": 8887401,
+                "payers": 18
               },
               {
                 "day": "2026-04-18",
                 "hype": 1.9972510300000037,
                 "partial": false,
                 "closeUsd": 43.805,
-                "btcRange": 0.025538489502862857
+                "btcRange": 0.025538489502862857,
+                "fills": 37728,
+                "allFills": 5482522,
+                "payers": 9
               },
               {
                 "day": "2026-04-19",
                 "hype": 9.554037070000074,
                 "partial": false,
                 "closeUsd": 40.681,
-                "btcRange": 0.032746357843526086
+                "btcRange": 0.032746357843526086,
+                "fills": 102641,
+                "allFills": 7224407,
+                "payers": 14
               },
               {
                 "day": "2026-04-20",
                 "hype": 43.59756764999952,
                 "partial": false,
                 "closeUsd": 40.728,
-                "btcRange": 0.03864878425841797
+                "btcRange": 0.03864878425841797,
+                "fills": 289502,
+                "allFills": 8665928,
+                "payers": 19
               },
               {
                 "day": "2026-04-21",
                 "hype": 74.19464558999984,
                 "partial": false,
                 "closeUsd": 39.775,
-                "btcRange": 0.027849236817456234
+                "btcRange": 0.027849236817456234,
+                "fills": 316526,
+                "allFills": 8071844,
+                "payers": 20
               },
               {
                 "day": "2026-04-22",
                 "hype": 43.491716280000176,
                 "partial": false,
                 "closeUsd": 41.186,
-                "btcRange": 0.04328277995517047
+                "btcRange": 0.04328277995517047,
+                "fills": 266221,
+                "allFills": 8145187,
+                "payers": 18
               },
               {
                 "day": "2026-04-23",
                 "hype": 66.05552568000041,
                 "partial": false,
                 "closeUsd": 41.312,
-                "btcRange": 0.022255496685351556
+                "btcRange": 0.022255496685351556,
+                "fills": 476127,
+                "allFills": 9447621,
+                "payers": 20
               },
               {
                 "day": "2026-04-24",
                 "hype": 82.52984460999971,
                 "partial": false,
                 "closeUsd": 41.173,
-                "btcRange": 0.016912535474139033
+                "btcRange": 0.016912535474139033,
+                "fills": 628825,
+                "allFills": 8408940,
+                "payers": 19
               },
               {
                 "day": "2026-04-25",
                 "hype": 8.002659809999978,
                 "partial": false,
                 "closeUsd": 41.506,
-                "btcRange": 0.009741350352704065
+                "btcRange": 0.009741350352704065,
+                "fills": 38600,
+                "allFills": 3703444,
+                "payers": 23
               },
               {
                 "day": "2026-04-26",
                 "hype": 16.934608939999944,
                 "partial": false,
                 "closeUsd": 42.47,
-                "btcRange": 0.02110025521383826
+                "btcRange": 0.02110025521383826,
+                "fills": 74238,
+                "allFills": 4556049,
+                "payers": 28
               },
               {
                 "day": "2026-04-27",
                 "hype": 73.17112955005314,
                 "partial": false,
                 "closeUsd": 41.671,
-                "btcRange": 0.039063295003561614
+                "btcRange": 0.039063295003561614,
+                "fills": 412940,
+                "allFills": 8094871,
+                "payers": 29
               },
               {
                 "day": "2026-04-28",
                 "hype": 145.33415260999732,
                 "partial": false,
                 "closeUsd": 40.18,
-                "btcRange": 0.023163476461458873
+                "btcRange": 0.023163476461458873,
+                "fills": 438829,
+                "allFills": 7854438,
+                "payers": 36
               },
               {
                 "day": "2026-04-29",
                 "hype": 244.99784128000618,
                 "partial": false,
                 "closeUsd": 39.957,
-                "btcRange": 0.03895303878265201
+                "btcRange": 0.03895303878265201,
+                "fills": 477332,
+                "allFills": 8483389,
+                "payers": 74
               },
               {
                 "day": "2026-04-30",
                 "hype": 173.51787382999862,
                 "partial": false,
                 "closeUsd": 39.716,
-                "btcRange": 0.017642320440529796
+                "btcRange": 0.017642320440529796,
+                "fills": 541154,
+                "allFills": 8298247,
+                "payers": 70
               },
               {
                 "day": "2026-05-01",
                 "hype": 90.5908666500011,
                 "partial": false,
                 "closeUsd": 41.15,
-                "btcRange": 0.03429882044560944
+                "btcRange": 0.03429882044560944,
+                "fills": 216799,
+                "allFills": 7287241,
+                "payers": 68
               },
               {
                 "day": "2026-05-02",
                 "hype": 10.765380170000084,
                 "partial": false,
                 "closeUsd": 41.26,
-                "btcRange": 0.014733530291984806
+                "btcRange": 0.014733530291984806,
+                "fills": 36913,
+                "allFills": 3945192,
+                "payers": 59
               },
               {
                 "day": "2026-05-03",
                 "hype": 41.42726189000001,
                 "partial": false,
                 "closeUsd": 41.539,
-                "btcRange": 0.01739329442728001
+                "btcRange": 0.01739329442728001,
+                "fills": 69170,
+                "allFills": 5071555,
+                "payers": 63
               },
               {
                 "day": "2026-05-04",
                 "hype": 329.414653170017,
                 "partial": false,
                 "closeUsd": 41.791,
-                "btcRange": 0.03318350247666586
+                "btcRange": 0.03318350247666586,
+                "fills": 341102,
+                "allFills": 9786745,
+                "payers": 69
               },
               {
                 "day": "2026-05-05",
                 "hype": 165.31856530999877,
                 "partial": false,
                 "closeUsd": 43.728,
-                "btcRange": 0.025224615615954286
+                "btcRange": 0.025224615615954286,
+                "fills": 220140,
+                "allFills": 8906616,
+                "payers": 69
               },
               {
                 "day": "2026-05-06",
                 "hype": 335.73608345999685,
                 "partial": false,
                 "closeUsd": 43.111,
-                "btcRange": 0.02582145109629868
+                "btcRange": 0.02582145109629868,
+                "fills": 379160,
+                "allFills": 11006132,
+                "payers": 68
               },
               {
                 "day": "2026-05-07",
                 "hype": 257.13790571002306,
                 "partial": false,
                 "closeUsd": 42.525,
-                "btcRange": 0.02671924522738999
+                "btcRange": 0.02671924522738999,
+                "fills": 362171,
+                "allFills": 10603028,
+                "payers": 68
               },
               {
                 "day": "2026-05-08",
                 "hype": 148.727975130001,
                 "partial": false,
                 "closeUsd": 43.278,
-                "btcRange": 0.01636434098836119
+                "btcRange": 0.01636434098836119,
+                "fills": 248144,
+                "allFills": 8929070,
+                "payers": 65
               },
               {
                 "day": "2026-05-09",
                 "hype": 32.13732468000001,
                 "partial": false,
                 "closeUsd": 42.9,
-                "btcRange": 0.011864808553641162
+                "btcRange": 0.011864808553641162,
+                "fills": 41749,
+                "allFills": 5832551,
+                "payers": 60
               },
               {
                 "day": "2026-05-10",
                 "hype": 45.611900619999574,
                 "partial": false,
                 "closeUsd": 43.021,
-                "btcRange": 0.027698185291308502
+                "btcRange": 0.027698185291308502,
+                "fills": 95622,
+                "allFills": 6864829,
+                "payers": 67
               },
               {
                 "day": "2026-05-11",
                 "hype": 305.5919772600036,
                 "partial": false,
                 "closeUsd": 42.018,
-                "btcRange": 0.023647538489624535
+                "btcRange": 0.023647538489624535,
+                "fills": 294582,
+                "allFills": 9474110,
+                "payers": 68
               },
               {
                 "day": "2026-05-12",
                 "hype": 195.30107760999974,
                 "partial": false,
                 "closeUsd": 40.241,
-                "btcRange": 0.023780965436208754
+                "btcRange": 0.023780965436208754,
+                "fills": 360038,
+                "allFills": 9641768,
+                "payers": 69
               },
               {
                 "day": "2026-05-13",
                 "hype": 166.79560016000013,
                 "partial": false,
                 "closeUsd": 38.79,
-                "btcRange": 0.03151915882623448
+                "btcRange": 0.03151915882623448,
+                "fills": 343959,
+                "allFills": 9668787,
+                "payers": 68
               },
               {
                 "day": "2026-05-14",
                 "hype": 203.80085044999944,
                 "partial": false,
                 "closeUsd": 44.161,
-                "btcRange": 0.039251794205567396
+                "btcRange": 0.039251794205567396,
+                "fills": 332948,
+                "allFills": 10928650,
+                "payers": 68
               },
               {
                 "day": "2026-05-15",
                 "hype": 177.0526315299999,
                 "partial": false,
                 "closeUsd": 44.179,
-                "btcRange": 0.03720201372094171
+                "btcRange": 0.03720201372094171,
+                "fills": 293309,
+                "allFills": 10522073,
+                "payers": 69
               },
               {
                 "day": "2026-05-16",
                 "hype": 19.620972760000036,
                 "partial": false,
                 "closeUsd": 41.822,
-                "btcRange": 0.019946371202347525
+                "btcRange": 0.019946371202347525,
+                "fills": 42190,
+                "allFills": 5367077,
+                "payers": 62
               },
               {
                 "day": "2026-05-17",
                 "hype": 38.99816210999991,
                 "partial": false,
                 "closeUsd": 45.728,
-                "btcRange": 0.0238400081942026
+                "btcRange": 0.0238400081942026,
+                "fills": 65997,
+                "allFills": 5711074,
+                "payers": 67
               },
               {
                 "day": "2026-05-18",
                 "hype": 278.62738565000046,
                 "partial": false,
                 "closeUsd": 47.74,
-                "btcRange": 0.02217486762236859
+                "btcRange": 0.02217486762236859,
+                "fills": 382962,
+                "allFills": 11754298,
+                "payers": 77
               },
               {
                 "day": "2026-05-19",
                 "hype": 224.2598780300005,
                 "partial": false,
                 "closeUsd": 48.029,
-                "btcRange": 0.016548893276524992
+                "btcRange": 0.016548893276524992,
+                "fills": 293426,
+                "allFills": 9270737,
+                "payers": 74
               },
               {
                 "day": "2026-05-20",
                 "hype": 301.2576548100041,
                 "partial": false,
                 "closeUsd": 54.822,
-                "btcRange": 0.01756350332651972
+                "btcRange": 0.01756350332651972,
+                "fills": 306132,
+                "allFills": 9927129,
+                "payers": 80
               },
               {
                 "day": "2026-05-21",
                 "hype": 376.35786188999487,
                 "partial": false,
                 "closeUsd": 58.521,
-                "btcRange": 0.019011259721666902
+                "btcRange": 0.019011259721666902,
+                "fills": 292537,
+                "allFills": 11541314,
+                "payers": 80
               },
               {
                 "day": "2026-05-22",
                 "hype": 305.39837372000045,
                 "partial": false,
                 "closeUsd": 54.583,
-                "btcRange": 0.03247966798561615
+                "btcRange": 0.03247966798561615,
+                "fills": 152249,
+                "allFills": 9923328,
+                "payers": 85
               },
               {
                 "day": "2026-05-23",
                 "hype": 46.29880412000008,
                 "partial": false,
                 "closeUsd": 58.72,
-                "btcRange": 0.041602649006622514
+                "btcRange": 0.041602649006622514,
+                "fills": 87535,
+                "allFills": 7953183,
+                "payers": 74
               },
               {
                 "day": "2026-05-24",
                 "hype": 109.7443427700001,
                 "partial": false,
                 "closeUsd": 62.746,
-                "btcRange": 0.019214975687971737
+                "btcRange": 0.019214975687971737,
+                "fills": 110387,
+                "allFills": 7299335,
+                "payers": 81
               },
               {
                 "day": "2026-05-25",
                 "hype": 133.30763728999995,
                 "partial": false,
                 "closeUsd": 61.111,
-                "btcRange": 0.012958514575082776
+                "btcRange": 0.012958514575082776,
+                "fills": 87757,
+                "allFills": 6797704,
+                "payers": 83
               },
               {
                 "day": "2026-05-26",
                 "hype": 223.5362581100001,
                 "partial": false,
                 "closeUsd": 59.512,
-                "btcRange": 0.031534271036865465
+                "btcRange": 0.031534271036865465,
+                "fills": 158402,
+                "allFills": 9799643,
+                "payers": 86
               },
               {
                 "day": "2026-05-27",
                 "hype": 270.61101305,
                 "partial": false,
                 "closeUsd": 57.693,
-                "btcRange": 0.025271757032742606
+                "btcRange": 0.025271757032742606,
+                "fills": 196445,
+                "allFills": 9684098,
+                "payers": 86
               },
               {
                 "day": "2026-05-28",
                 "hype": 212.68159725000046,
                 "partial": false,
                 "closeUsd": 61.518,
-                "btcRange": 0.026901370599301262
+                "btcRange": 0.026901370599301262,
+                "fills": 144569,
+                "allFills": 9575585,
+                "payers": 89
               },
               {
                 "day": "2026-05-29",
                 "hype": 287.8623874000003,
                 "partial": false,
                 "closeUsd": 64.436,
-                "btcRange": 0.024786649997282164
+                "btcRange": 0.024786649997282164,
+                "fills": 177849,
+                "allFills": 9043259,
+                "payers": 88
               },
               {
                 "day": "2026-05-30",
                 "hype": 73.96039697000005,
                 "partial": false,
                 "closeUsd": 68.29,
-                "btcRange": 0.012692014380651487
+                "btcRange": 0.012692014380651487,
+                "fills": 69030,
+                "allFills": 6082942,
+                "payers": 79
               },
               {
                 "day": "2026-05-31",
                 "hype": 118.68308983999994,
                 "partial": false,
                 "closeUsd": 72.049,
-                "btcRange": 0.011820779115269521
+                "btcRange": 0.011820779115269521,
+                "fills": 83140,
+                "allFills": 6987182,
+                "payers": 82
               },
               {
                 "day": "2026-06-01",
                 "hype": 355.68244132999973,
                 "partial": false,
                 "closeUsd": 73.587,
-                "btcRange": 0.04605066659425996
+                "btcRange": 0.04605066659425996,
+                "fills": 211818,
+                "allFills": 11959780,
+                "payers": 93
               },
               {
                 "day": "2026-06-02",
                 "hype": 221.09685537000024,
                 "partial": false,
                 "closeUsd": 69.759,
-                "btcRange": 0.07342006133508844
+                "btcRange": 0.07342006133508844,
+                "fills": 208901,
+                "allFills": 13984266,
+                "payers": 94
               },
               {
                 "day": "2026-06-03",
                 "hype": 370.57161210000066,
                 "partial": false,
                 "closeUsd": 74.511,
-                "btcRange": 0.05121980459150033
+                "btcRange": 0.05121980459150033,
+                "fills": 218579,
+                "allFills": 13984413,
+                "payers": 97
               },
               {
                 "day": "2026-06-04",
                 "hype": 333.6352769300006,
                 "partial": false,
                 "closeUsd": 64.397,
-                "btcRange": 0.05305842353161359
+                "btcRange": 0.05305842353161359,
+                "fills": 209579,
+                "allFills": 16868780,
+                "payers": 97
               },
               {
                 "day": "2026-06-05",
                 "hype": 642.4531066499994,
                 "partial": false,
                 "closeUsd": 59.795,
-                "btcRange": 0.07593886052557397
+                "btcRange": 0.07593886052557397,
+                "fills": 304373,
+                "allFills": 18904651,
+                "payers": 100
               },
               {
                 "day": "2026-06-06",
                 "hype": 216.1593696600001,
                 "partial": false,
                 "closeUsd": 56.523,
-                "btcRange": 0.033572002031687774
+                "btcRange": 0.033572002031687774,
+                "fills": 118104,
+                "allFills": 9114807,
+                "payers": 85
               },
               {
                 "day": "2026-06-07",
                 "hype": 248.84625757000035,
                 "partial": false,
                 "closeUsd": 59.742,
-                "btcRange": 0.05773907328294446
+                "btcRange": 0.05773907328294446,
+                "fills": 134950,
+                "allFills": 9584862,
+                "payers": 95
               },
               {
                 "day": "2026-06-08",
                 "hype": 297.6596180200002,
                 "partial": false,
                 "closeUsd": 63.812,
-                "btcRange": 0.028763682888688812
+                "btcRange": 0.028763682888688812,
+                "fills": 231746,
+                "allFills": 12030764,
+                "payers": 101
               },
               {
                 "day": "2026-06-09",
                 "hype": 377.14655349000043,
                 "partial": false,
                 "closeUsd": 57.782,
-                "btcRange": 0.04359478575279901
+                "btcRange": 0.04359478575279901,
+                "fills": 240770,
+                "allFills": 12528876,
+                "payers": 98
               },
               {
                 "day": "2026-06-10",
                 "hype": 390.7536300800025,
                 "partial": false,
                 "closeUsd": 53.272,
-                "btcRange": 0.03393896173357753
+                "btcRange": 0.03393896173357753,
+                "fills": 195987,
+                "allFills": 12256659,
+                "payers": 99
               },
               {
                 "day": "2026-06-11",
                 "hype": 390.4738822199997,
                 "partial": false,
                 "closeUsd": 58.96,
-                "btcRange": 0.03960379936243576
+                "btcRange": 0.03960379936243576,
+                "fills": 209250,
+                "allFills": 10798676,
+                "payers": 96
               },
               {
                 "day": "2026-06-12",
                 "hype": 543.88873414,
                 "partial": false,
                 "closeUsd": 59.268,
-                "btcRange": 0.024866003363669228
+                "btcRange": 0.024866003363669228,
+                "fills": 211083,
+                "allFills": 10969918,
+                "payers": 95
               },
               {
                 "day": "2026-06-13",
                 "hype": 156.4393911699999,
                 "partial": false,
                 "closeUsd": 60.716,
-                "btcRange": 0.02092511013215859
+                "btcRange": 0.02092511013215859,
+                "fills": 58228,
+                "allFills": 5456072,
+                "payers": 85
               },
               {
                 "day": "2026-06-14",
                 "hype": 205.0876095200002,
                 "partial": false,
                 "closeUsd": 63.943,
-                "btcRange": 0.0330917162059385
+                "btcRange": 0.0330917162059385,
+                "fills": 83709,
+                "allFills": 6471078,
+                "payers": 100
               },
               {
                 "day": "2026-06-15",
                 "hype": 478.1118377000004,
                 "partial": false,
                 "closeUsd": 66.912,
-                "btcRange": 0.02979351481306776
+                "btcRange": 0.02979351481306776,
+                "fills": 260507,
+                "allFills": 10585774,
+                "payers": 138
               },
               {
                 "day": "2026-06-16",
                 "hype": 869.5794323700004,
                 "partial": false,
                 "closeUsd": 73.562,
-                "btcRange": 0.02479899838595327
+                "btcRange": 0.02479899838595327,
+                "fills": 331345,
+                "allFills": 10807696,
+                "payers": 139
               },
               {
                 "day": "2026-06-17",
                 "hype": 687.1765581999996,
                 "partial": false,
                 "closeUsd": 71.113,
-                "btcRange": 0.03886349786715417
+                "btcRange": 0.03886349786715417,
+                "fills": 243054,
+                "allFills": 11813580,
+                "payers": 107
               },
               {
                 "day": "2026-06-18",
                 "hype": 541.2677867900001,
                 "partial": false,
                 "closeUsd": 68.29,
-                "btcRange": 0.03933612532961067
+                "btcRange": 0.03933612532961067,
+                "fills": 226408,
+                "allFills": 10820546,
+                "payers": 108
               },
               {
                 "day": "2026-06-19",
                 "hype": 268.8414647700005,
                 "partial": false,
                 "closeUsd": 70.263,
-                "btcRange": 0.02125969238591585
+                "btcRange": 0.02125969238591585,
+                "fills": 110918,
+                "allFills": 7425019,
+                "payers": 112
               },
               {
                 "day": "2026-06-20",
                 "hype": 214.58791904999975,
                 "partial": false,
                 "closeUsd": 70.725,
-                "btcRange": 0.018752066506069625
+                "btcRange": 0.018752066506069625,
+                "fills": 70514,
+                "allFills": 5189472,
+                "payers": 104
               },
               {
                 "day": "2026-06-21",
                 "hype": 228.5195293900003,
                 "partial": false,
                 "closeUsd": 66.891,
-                "btcRange": 0.020427531271392123
+                "btcRange": 0.020427531271392123,
+                "fills": 87167,
+                "allFills": 5718679,
+                "payers": 101
               },
               {
                 "day": "2026-06-22",
                 "hype": 993.4409477599979,
                 "partial": false,
                 "closeUsd": 66.243,
-                "btcRange": 0.03662083135767346
+                "btcRange": 0.03662083135767346,
+                "fills": 245446,
+                "allFills": 10123783,
+                "payers": 117
               },
               {
                 "day": "2026-06-23",
                 "hype": 2226.6770969499994,
                 "partial": false,
                 "closeUsd": 62.138,
-                "btcRange": 0.036758732737611696
+                "btcRange": 0.036758732737611696,
+                "fills": 334739,
+                "allFills": 11918330,
+                "payers": 132
               },
               {
                 "day": "2026-06-24",
                 "hype": 2042.040641629997,
                 "partial": false,
                 "closeUsd": 63.916,
-                "btcRange": 0.06595860045290722
+                "btcRange": 0.06595860045290722,
+                "fills": 347072,
+                "allFills": 12194259,
+                "payers": 139
               },
               {
                 "day": "2026-06-25",
                 "hype": 1554.0120966599954,
                 "partial": false,
                 "closeUsd": 64.057,
-                "btcRange": 0.06331083737386974
+                "btcRange": 0.06331083737386974,
+                "fills": 375123,
+                "allFills": 11089853,
+                "payers": 142
               },
               {
                 "day": "2026-06-26",
                 "hype": 1386.4817738000015,
                 "partial": false,
                 "closeUsd": 64.332,
-                "btcRange": 0.040461847389558235
+                "btcRange": 0.040461847389558235,
+                "fills": 410552,
+                "allFills": 10026798,
+                "payers": 168
               },
               {
                 "day": "2026-06-27",
                 "hype": 251.5182832299998,
                 "partial": false,
                 "closeUsd": 61.65,
-                "btcRange": 0.018477211439224955
+                "btcRange": 0.018477211439224955,
+                "fills": 105056,
+                "allFills": 4666204,
+                "payers": 137
               },
               {
                 "day": "2026-06-28",
                 "hype": 330.47794565000015,
                 "partial": false,
                 "closeUsd": 61.401,
-                "btcRange": 0.027085139009267286
+                "btcRange": 0.027085139009267286,
+                "fills": 133646,
+                "allFills": 5085116,
+                "payers": 147
               },
               {
                 "day": "2026-06-29",
                 "hype": 1383.5147863299376,
                 "partial": false,
                 "closeUsd": 66.878,
-                "btcRange": 0.031839325597407174
+                "btcRange": 0.031839325597407174,
+                "fills": 316376,
+                "allFills": 8857775,
+                "payers": 170
               },
               {
                 "day": "2026-06-30",
                 "hype": 890.3141772398826,
                 "partial": false,
                 "closeUsd": 64.983,
-                "btcRange": 0.034668260609683206
+                "btcRange": 0.034668260609683206,
+                "fills": 274201,
+                "allFills": 7554274,
+                "payers": 165
               },
               {
                 "day": "2026-07-01",
                 "hype": 1314.3622440100135,
                 "partial": false,
                 "closeUsd": 62.375,
-                "btcRange": 0.06124155347757832
+                "btcRange": 0.06124155347757832,
+                "fills": 309598,
+                "allFills": 9726607,
+                "payers": 173
               },
               {
                 "day": "2026-07-02",
                 "hype": 1323.7542988799983,
                 "partial": false,
                 "closeUsd": 66.906,
-                "btcRange": 0.04437593734377604
+                "btcRange": 0.04437593734377604,
+                "fills": 319140,
+                "allFills": 10021906,
+                "payers": 197
               },
               {
                 "day": "2026-07-03",
                 "hype": 541.7839434500015,
                 "partial": false,
                 "closeUsd": 70.658,
-                "btcRange": 0.027359670060239986
+                "btcRange": 0.027359670060239986,
+                "fills": 194624,
+                "allFills": 7266832,
+                "payers": 188
               },
               {
                 "day": "2026-07-04",
                 "hype": 260.64257274,
                 "partial": false,
                 "closeUsd": 69.802,
-                "btcRange": 0.018234119057131442
+                "btcRange": 0.018234119057131442,
+                "fills": 109238,
+                "allFills": 4838907,
+                "payers": 174
               },
               {
                 "day": "2026-07-05",
                 "hype": 316.4686859599995,
                 "partial": false,
                 "closeUsd": 71.346,
-                "btcRange": 0.024759219363832213
+                "btcRange": 0.024759219363832213,
+                "fills": 113842,
+                "allFills": 5019420,
+                "payers": 179
               },
               {
                 "day": "2026-07-06",
                 "hype": 936.1922489700002,
                 "partial": false,
                 "closeUsd": 70.593,
-                "btcRange": 0.052738272962992064
+                "btcRange": 0.052738272962992064,
+                "fills": 318720,
+                "allFills": 8930678,
+                "payers": 192
               },
               {
                 "day": "2026-07-07",
                 "hype": 858.0376410599987,
                 "partial": false,
                 "closeUsd": 69.13,
-                "btcRange": 0.025978080994161178
+                "btcRange": 0.025978080994161178,
+                "fills": 313434,
+                "allFills": 9136891,
+                "payers": 200
               },
               {
                 "day": "2026-07-08",
                 "hype": 1085.0122856899982,
                 "partial": false,
                 "closeUsd": 67.611,
-                "btcRange": 0.03472496251282456
+                "btcRange": 0.03472496251282456,
+                "fills": 416305,
+                "allFills": 9613717,
+                "payers": 204
               },
               {
                 "day": "2026-07-09",
                 "hype": 776.9760309500009,
                 "partial": false,
                 "closeUsd": 67.104,
-                "btcRange": 0.028980620715122907
+                "btcRange": 0.028980620715122907,
+                "fills": 266956,
+                "allFills": 7951037,
+                "payers": 211
               },
               {
                 "day": "2026-07-10",
                 "hype": 841.1799592000032,
                 "partial": false,
                 "closeUsd": 67.519,
-                "btcRange": 0.027964064279387576
+                "btcRange": 0.027964064279387576,
+                "fills": 244723,
+                "allFills": 8069182,
+                "payers": 220
               },
               {
                 "day": "2026-07-11",
                 "hype": 351.53795474000196,
                 "partial": false,
                 "closeUsd": 66.796,
-                "btcRange": 0.010536816509757466
+                "btcRange": 0.010536816509757466,
+                "fills": 124670,
+                "allFills": 4886947,
+                "payers": 209
               },
               {
                 "day": "2026-07-12",
                 "hype": 258.1868353299998,
                 "partial": false,
                 "closeUsd": 67.325,
-                "btcRange": 0.010262757939927612
+                "btcRange": 0.010262757939927612,
+                "fills": 139456,
+                "allFills": 5039878,
+                "payers": 189
               },
               {
                 "day": "2026-07-13",
                 "hype": 1234.2879338700022,
                 "partial": false,
                 "closeUsd": 63.391,
-                "btcRange": 0.0407494512386328
+                "btcRange": 0.0407494512386328,
+                "fills": 401477,
+                "allFills": 9899735,
+                "payers": 221
               },
               {
                 "day": "2026-07-14",
                 "hype": 1411.0406146700043,
                 "partial": false,
                 "closeUsd": 65.533,
-                "btcRange": 0.04516211836806725
+                "btcRange": 0.04516211836806725,
+                "fills": 431695,
+                "allFills": 10506675,
+                "payers": 223
               },
               {
                 "day": "2026-07-15",
                 "hype": 927.721427480004,
                 "partial": false,
                 "closeUsd": 66.832,
-                "btcRange": 0.016830769230769232
+                "btcRange": 0.016830769230769232,
+                "fills": 362099,
+                "allFills": 9615294,
+                "payers": 219
               },
               {
                 "day": "2026-07-16",
                 "hype": 1209.7754784600002,
                 "partial": false,
                 "closeUsd": 60.713,
-                "btcRange": 0.019710216565232166
+                "btcRange": 0.019710216565232166,
+                "fills": 344082,
+                "allFills": 9500305,
+                "payers": 213
               },
               {
                 "day": "2026-07-17",
                 "hype": 1328.1290112400034,
                 "partial": false,
                 "closeUsd": 59.72,
-                "btcRange": 0.028958708767531146
+                "btcRange": 0.028958708767531146,
+                "fills": 418724,
+                "allFills": 10842977,
+                "payers": 203
               },
               {
                 "day": "2026-07-18",
                 "hype": 274.7369956900013,
                 "partial": false,
                 "closeUsd": 60.216,
-                "btcRange": 0.015642842617360427
+                "btcRange": 0.015642842617360427,
+                "fills": 94393,
+                "allFills": 4086052,
+                "payers": 181
               },
               {
                 "day": "2026-07-19",
                 "hype": 272.24822865000175,
                 "partial": false,
                 "closeUsd": 61.125,
-                "btcRange": 0.010520145616091813
+                "btcRange": 0.010520145616091813,
+                "fills": 111842,
+                "allFills": 4587546,
+                "payers": 193
               },
               {
                 "day": "2026-07-20",
                 "hype": 1100.5455379799857,
                 "partial": false,
                 "closeUsd": 62.457,
-                "btcRange": 0.031644493888966146
+                "btcRange": 0.031644493888966146,
+                "fills": 413447,
+                "allFills": 8745860,
+                "payers": 214
               },
               {
                 "day": "2026-07-21",
                 "hype": 851.3257215400038,
                 "partial": false,
                 "closeUsd": 60.872,
-                "btcRange": 0.027503947751697917
+                "btcRange": 0.027503947751697917,
+                "fills": 357646,
+                "allFills": 8226530,
+                "payers": 216
               },
               {
                 "day": "2026-07-22",
                 "hype": 1121.324038740005,
                 "partial": false,
                 "closeUsd": 59.346,
-                "btcRange": 0.017737425968794157
+                "btcRange": 0.017737425968794157,
+                "fills": 355446,
+                "allFills": 8741662,
+                "payers": 218
               },
               {
                 "day": "2026-07-23",
                 "hype": 1032.7293552700025,
                 "partial": false,
                 "closeUsd": 57.472,
-                "btcRange": 0.025088521018067366
+                "btcRange": 0.025088521018067366,
+                "fills": 334480,
+                "allFills": 8929421,
+                "payers": 216
               },
               {
                 "day": "2026-07-24",
                 "hype": 732.7182851300032,
                 "partial": false,
                 "closeUsd": 57.406,
-                "btcRange": 0.03173505455663132
+                "btcRange": 0.03173505455663132,
+                "fills": 317872,
+                "allFills": 7760550,
+                "payers": 217
               },
               {
                 "day": "2026-07-25",
                 "hype": 225.12775339999968,
                 "partial": false,
                 "closeUsd": 58.162,
-                "btcRange": 0.010885499516546583
+                "btcRange": 0.010885499516546583,
+                "fills": 82145,
+                "allFills": 3823412,
+                "payers": 177
               },
               {
                 "day": "2026-07-26",
                 "hype": 355.3348682700014,
                 "partial": false,
                 "closeUsd": 59.595,
-                "btcRange": 0.020183030095865508
+                "btcRange": 0.020183030095865508,
+                "fills": 118929,
+                "allFills": 4945154,
+                "payers": 213
               },
               {
                 "day": "2026-07-27",
                 "hype": 1283.2716568900103,
                 "partial": false,
                 "closeUsd": 56.049,
-                "btcRange": 0.03272043076546534
+                "btcRange": 0.03272043076546534,
+                "fills": 400586,
+                "allFills": 11059149,
+                "payers": 226
               },
               {
                 "day": "2026-07-28",
                 "hype": 1883.045038800025,
                 "partial": false,
                 "closeUsd": 55.156,
-                "btcRange": 0.02191819508291887
+                "btcRange": 0.02191819508291887,
+                "fills": 478956,
+                "allFills": 11413186,
+                "payers": 224
               },
               {
                 "day": "2026-07-29",
                 "hype": 2271.8892347800193,
                 "partial": false,
                 "closeUsd": 53.879,
-                "btcRange": 0.02270486801132896
+                "btcRange": 0.02270486801132896,
+                "fills": 646428,
+                "allFills": 14574418,
+                "payers": 239
               },
               {
                 "day": "2026-07-30",
                 "hype": 1235.070826029978,
                 "partial": false,
                 "closeUsd": 55.841,
-                "btcRange": 0.024468035208955456
+                "btcRange": 0.024468035208955456,
+                "fills": 506008,
+                "allFills": 12686402,
+                "payers": 230
               },
               {
                 "day": "2026-07-31",
                 "hype": 1363.9766513700563,
                 "partial": false,
                 "closeUsd": 52.499,
-                "btcRange": 0.045479113581962785
+                "btcRange": 0.045479113581962785,
+                "fills": 451953,
+                "allFills": 12236983,
+                "payers": 230
               },
               {
                 "day": "2026-08-01",
                 "hype": 230.94758603000128,
                 "partial": false,
                 "closeUsd": 52.135,
-                "btcRange": 0.013968213564121737
+                "btcRange": 0.013968213564121737,
+                "fills": 85192,
+                "allFills": 4263949,
+                "payers": 200
               },
               {
                 "day": "2026-08-02",
                 "hype": 379.2464944300054,
                 "partial": false,
                 "closeUsd": 52.556,
-                "btcRange": 0.015894503814362387
+                "btcRange": 0.015894503814362387,
+                "fills": 134725,
+                "allFills": 5906140,
+                "payers": 212
               },
               {
                 "day": "2026-08-03",
                 "hype": 768.2464696500112,
                 "partial": false,
                 "closeUsd": 53.976,
-                "btcRange": 0.028006356498890758
+                "btcRange": 0.028006356498890758,
+                "fills": 363435,
+                "allFills": 9529714,
+                "payers": 219
               },
               {
                 "day": "2026-08-04",
                 "hype": 1486.0985147900144,
                 "partial": false,
                 "closeUsd": 55.038,
-                "btcRange": 0.019104769104769104
+                "btcRange": 0.019104769104769104,
+                "fills": 440135,
+                "allFills": 10759954,
+                "payers": 244
               },
               {
                 "day": "2026-08-05",
                 "hype": 1498.070142979962,
                 "partial": false,
                 "closeUsd": 56.949,
-                "btcRange": 0.017731160641818067
+                "btcRange": 0.017731160641818067,
+                "fills": 577667,
+                "allFills": 11385471,
+                "payers": 243
               },
               {
                 "day": "2026-08-06",
                 "hype": 1089.3508475098188,
                 "partial": false,
                 "closeUsd": 56.183,
-                "btcRange": 0.012549323017408123
+                "btcRange": 0.012549323017408123,
+                "fills": 826364,
+                "allFills": 10491640,
+                "payers": 238
               },
               {
                 "day": "2026-08-07",
                 "hype": 975.2097518299363,
                 "partial": false,
                 "closeUsd": 54.103,
-                "btcRange": 0.018959778517435532
+                "btcRange": 0.018959778517435532,
+                "fills": 797998,
+                "allFills": 9988084,
+                "payers": 231
               },
               {
                 "day": "2026-08-08",
                 "hype": 240.04787597000097,
                 "partial": false,
                 "closeUsd": 55.108,
-                "btcRange": 0.00601054156520667
+                "btcRange": 0.00601054156520667,
+                "fills": 230138,
+                "allFills": 4444136,
+                "payers": 194
               },
               {
                 "day": "2026-08-09",
                 "hype": 406.3243202500023,
                 "partial": false,
                 "closeUsd": 53.866,
-                "btcRange": 0.011935379545069532
+                "btcRange": 0.011935379545069532,
+                "fills": 282809,
+                "allFills": 5128461,
+                "payers": 211
               },
               {
                 "day": "2026-08-10",
                 "hype": 929.187202499997,
                 "partial": false,
                 "closeUsd": 55.055,
-                "btcRange": 0.024387987913917494
+                "btcRange": 0.024387987913917494,
+                "fills": 696828,
+                "allFills": 8611542,
+                "payers": 232
               },
               {
                 "day": "2026-08-11",
                 "hype": 691.3733240599886,
                 "partial": false,
                 "closeUsd": 54.451,
-                "btcRange": 0.019780769651764632
+                "btcRange": 0.019780769651764632,
+                "fills": 633607,
+                "allFills": 8047173,
+                "payers": 234
               },
               {
                 "day": "2026-08-12",
                 "hype": 966.080738429997,
                 "partial": false,
                 "closeUsd": 56.027,
-                "btcRange": 0.018895531780994335
+                "btcRange": 0.018895531780994335,
+                "fills": 798405,
+                "allFills": 9053043,
+                "payers": 238
               },
               {
                 "day": "2026-08-13",
                 "hype": 661.7737466800029,
                 "partial": false,
                 "closeUsd": 57.473,
-                "btcRange": 0.018308727370129358
+                "btcRange": 0.018308727370129358,
+                "fills": 746731,
+                "allFills": 9021349,
+                "payers": 241
               },
               {
                 "day": "2026-08-14",
                 "hype": 576.6755810200061,
                 "partial": false,
                 "closeUsd": 56.47,
-                "btcRange": 0.017202539422486177
+                "btcRange": 0.017202539422486177,
+                "fills": 713918,
+                "allFills": 8166546,
+                "payers": 230
               },
               {
                 "day": "2026-08-15",
                 "hype": 166.1952441900006,
                 "partial": false,
                 "closeUsd": 56.877,
-                "btcRange": 0.004537593806025798
+                "btcRange": 0.004537593806025798,
+                "fills": 234841,
+                "allFills": 4016928,
+                "payers": 183
               },
               {
                 "day": "2026-08-16",
                 "hype": 170.2717436300038,
                 "partial": false,
                 "closeUsd": 57.116,
-                "btcRange": 0.010942480612778914
+                "btcRange": 0.010942480612778914,
+                "fills": 237591,
+                "allFills": 4303449,
+                "payers": 198
               },
               {
                 "day": "2026-08-17",
                 "hype": 679.7015555099861,
                 "partial": false,
                 "closeUsd": 59.435,
-                "btcRange": 0.029423927219518402
+                "btcRange": 0.029423927219518402,
+                "fills": 693199,
+                "allFills": 9485138,
+                "payers": 243
               },
               {
                 "day": "2026-08-18",
                 "hype": 660.3864579999909,
                 "partial": false,
                 "closeUsd": 58.518,
-                "btcRange": 0.015784414054020528
+                "btcRange": 0.015784414054020528,
+                "fills": 867573,
+                "allFills": 9901980,
+                "payers": 248
               },
               {
                 "day": "2026-08-19",
                 "hype": 2731.5307995999683,
                 "partial": false,
                 "closeUsd": 69.603,
-                "btcRange": 0.09431804130085322
+                "btcRange": 0.09431804130085322,
+                "fills": 1172591,
+                "allFills": 15654838,
+                "payers": 255
               },
               {
                 "day": "2026-08-20",
                 "hype": 1345.5474870200085,
                 "partial": false,
                 "closeUsd": 73.707,
-                "btcRange": 0.06450961441368666
+                "btcRange": 0.06450961441368666,
+                "fills": 1180791,
+                "allFills": 14530643,
+                "payers": 266
               },
               {
                 "day": "2026-08-21",
                 "hype": 1812.2487901400054,
                 "partial": false,
                 "closeUsd": 75.551,
-                "btcRange": 0.09017684689250832
+                "btcRange": 0.09017684689250832,
+                "fills": 1608556,
+                "allFills": 18659765,
+                "payers": 268
               },
               {
                 "day": "2026-08-22",
                 "hype": 1858.805811269983,
                 "partial": false,
                 "closeUsd": 79.391,
-                "btcRange": 0.029687938557321835
+                "btcRange": 0.029687938557321835,
+                "fills": 1319511,
+                "allFills": 15774667,
+                "payers": 252
               },
               {
                 "day": "2026-08-23",
                 "hype": 1048.6425875699308,
                 "partial": false,
                 "closeUsd": 82.304,
-                "btcRange": 0.032541616968314056
+                "btcRange": 0.032541616968314056,
+                "fills": 1133233,
+                "allFills": 11607899,
+                "payers": 246
               },
               {
                 "day": "2026-08-24",
                 "hype": 966.8083526299804,
                 "partial": false,
                 "closeUsd": 78.919,
-                "btcRange": 0.042953537690379795
+                "btcRange": 0.042953537690379795,
+                "fills": 1307626,
+                "allFills": 14145510,
+                "payers": 270
               },
               {
                 "day": "2026-08-25",
                 "hype": 1040.3687249800266,
                 "partial": false,
                 "closeUsd": 79.64,
-                "btcRange": 0.04436989682891322
+                "btcRange": 0.04436989682891322,
+                "fills": 1170726,
+                "allFills": 13631722,
+                "payers": 273
               },
               {
                 "day": "2026-08-26",
                 "hype": 637.2020098800157,
                 "partial": false,
                 "closeUsd": 82.248,
-                "btcRange": 0.02048564221469157
+                "btcRange": 0.02048564221469157,
+                "fills": 987739,
+                "allFills": 11873653,
+                "payers": 272
               },
               {
                 "day": "2026-08-27",
                 "hype": 816.6032136900133,
                 "partial": false,
                 "closeUsd": 84.641,
-                "btcRange": 0.02852261942423284
+                "btcRange": 0.02852261942423284,
+                "fills": 1050145,
+                "allFills": 12406359,
+                "payers": 294
               },
               {
                 "day": "2026-08-28",
                 "hype": 926.4000835800153,
                 "partial": false,
                 "closeUsd": 80.924,
-                "btcRange": 0.05799052605335328
+                "btcRange": 0.05799052605335328,
+                "fills": 1161253,
+                "allFills": 12660604,
+                "payers": 288
               },
               {
                 "day": "2026-08-29",
                 "hype": 170.61318037000152,
                 "partial": false,
                 "closeUsd": 83.408,
-                "btcRange": 0.012719703977798334
+                "btcRange": 0.012719703977798334,
+                "fills": 399880,
+                "allFills": 6137327,
+                "payers": 235
               },
               {
                 "day": "2026-08-30",
                 "hype": 593.6936016500032,
                 "partial": false,
                 "closeUsd": 80.021,
-                "btcRange": 0.030909253601605544
+                "btcRange": 0.030909253601605544,
+                "fills": 558795,
+                "allFills": 8262395,
+                "payers": 270
               },
               {
                 "day": "2026-08-31",
                 "hype": 429.0354250200135,
                 "partial": false,
                 "closeUsd": 84.158,
-                "btcRange": 0.02442698944115375
+                "btcRange": 0.02442698944115375,
+                "fills": 960728,
+                "allFills": 11347451,
+                "payers": 280
               },
               {
                 "day": "2026-09-01",
                 "hype": 592.2480005000093,
                 "partial": false,
                 "closeUsd": 82.769,
-                "btcRange": 0.036092904867960546
+                "btcRange": 0.036092904867960546,
+                "fills": 952728,
+                "allFills": 11839917,
+                "payers": 287
               },
               {
                 "day": "2026-09-02",
                 "hype": 479.64380082000685,
                 "partial": false,
                 "closeUsd": 81.939,
-                "btcRange": 0.019930250581245156
+                "btcRange": 0.019930250581245156,
+                "fills": 913582,
+                "allFills": 10981712,
+                "payers": 282
               },
               {
                 "day": "2026-09-03",
                 "hype": 584.7403574600095,
                 "partial": false,
                 "closeUsd": 87.413,
-                "btcRange": 0.0687661665804449
+                "btcRange": 0.0687661665804449,
+                "fills": 926459,
+                "allFills": 12613678,
+                "payers": 280
               },
               {
                 "day": "2026-09-04",
                 "hype": 917.6418983000167,
                 "partial": false,
                 "closeUsd": 84.397,
-                "btcRange": 0.034464083501550884
+                "btcRange": 0.034464083501550884,
+                "fills": 960506,
+                "allFills": 12167155,
+                "payers": 290
               },
               {
                 "day": "2026-09-05",
                 "hype": 375.5673544599989,
                 "partial": false,
                 "closeUsd": 85.446,
-                "btcRange": 0.00978348236712549
+                "btcRange": 0.00978348236712549,
+                "fills": 513921,
+                "allFills": 7525308,
+                "payers": 247
               },
               {
                 "day": "2026-09-06",
                 "hype": 687.4598142500062,
                 "partial": false,
                 "closeUsd": 87.979,
-                "btcRange": 0.016289910280186455
+                "btcRange": 0.016289910280186455,
+                "fills": 634034,
+                "allFills": 9654734,
+                "payers": 262
               },
               {
                 "day": "2026-09-07",
                 "hype": 437.58601401000703,
                 "partial": false,
                 "closeUsd": 85.167,
-                "btcRange": 0.022361949822573616
+                "btcRange": 0.022361949822573616,
+                "fills": 698927,
+                "allFills": 10092652,
+                "payers": 279
               },
               {
                 "day": "2026-09-08",
                 "hype": 660.5422532600087,
                 "partial": false,
                 "closeUsd": 85.165,
-                "btcRange": 0.022928180289099945
+                "btcRange": 0.022928180289099945,
+                "fills": 1046309,
+                "allFills": 12545096,
+                "payers": 291
               },
               {
                 "day": "2026-09-09",
                 "hype": 785.6992980200084,
                 "partial": false,
                 "closeUsd": 83.548,
-                "btcRange": 0.025657047399227226
+                "btcRange": 0.025657047399227226,
+                "fills": 950160,
+                "allFills": 12622607,
+                "payers": 284
               },
               {
                 "day": "2026-09-10",
                 "hype": 831.320513800001,
                 "partial": false,
                 "closeUsd": 78.561,
-                "btcRange": 0.0266644520819226
+                "btcRange": 0.0266644520819226,
+                "fills": 1000661,
+                "allFills": 11567699,
+                "payers": 286
               },
               {
                 "day": "2026-09-11",
                 "hype": 1110.0833591499998,
                 "partial": false,
                 "closeUsd": 79.428,
-                "btcRange": 0.050252175503697705
+                "btcRange": 0.050252175503697705,
+                "fills": 965591,
+                "allFills": 11679112,
+                "payers": 288
               },
               {
                 "day": "2026-09-12",
                 "hype": 200.51374777000123,
                 "partial": false,
                 "closeUsd": 79.639,
-                "btcRange": 0.005519564654055455
+                "btcRange": 0.005519564654055455,
+                "fills": 344721,
+                "allFills": 5068638,
+                "payers": 244
               },
               {
                 "day": "2026-09-13",
                 "hype": 629.0248634799464,
                 "partial": false,
                 "closeUsd": 77.265,
-                "btcRange": 0.012349674429442452
+                "btcRange": 0.012349674429442452,
+                "fills": 518950,
+                "allFills": 7303940,
+                "payers": 265
               },
               {
                 "day": "2026-09-14",
                 "hype": 852.6307358600134,
                 "partial": false,
                 "closeUsd": 80.355,
-                "btcRange": 0.0420512686984937
+                "btcRange": 0.0420512686984937,
+                "fills": 927978,
+                "allFills": 11348597,
+                "payers": 286
               },
               {
                 "day": "2026-09-15",
                 "hype": 2741.574664889995,
                 "partial": false,
                 "closeUsd": 76.934,
-                "btcRange": 0.042622321714102976
+                "btcRange": 0.042622321714102976,
+                "fills": 935129,
+                "allFills": 10977555,
+                "payers": 290
               },
               {
                 "day": "2026-09-16",
                 "hype": 1019.7492704000241,
                 "partial": false,
                 "closeUsd": 78.217,
-                "btcRange": 0.02046079779917469
+                "btcRange": 0.02046079779917469,
+                "fills": 907015,
+                "allFills": 10604170,
+                "payers": 288
               },
               {
                 "day": "2026-09-17",
                 "hype": 1031.8826169100462,
                 "partial": false,
                 "closeUsd": 85.095,
-                "btcRange": 0.015082698871094775
+                "btcRange": 0.015082698871094775,
+                "fills": 853947,
+                "allFills": 10577441,
+                "payers": 291
               },
               {
                 "day": "2026-09-18",
                 "hype": 1087.2789973500014,
                 "partial": false,
                 "closeUsd": 92.578,
-                "btcRange": 0.06781679908896947
+                "btcRange": 0.06781679908896947,
+                "fills": 1059619,
+                "allFills": 13536980,
+                "payers": 293
               },
               {
                 "day": "2026-09-19",
                 "hype": 623.8598091300038,
                 "partial": false,
                 "closeUsd": 92.191,
-                "btcRange": 0.013878418626493815
+                "btcRange": 0.013878418626493815,
+                "fills": 598071,
+                "allFills": 9141852,
+                "payers": 265
               },
               {
                 "day": "2026-09-20",
                 "hype": 495.8791130199862,
                 "partial": false,
                 "closeUsd": 93.697,
-                "btcRange": 0.016692909511391036
+                "btcRange": 0.016692909511391036,
+                "fills": 725771,
+                "allFills": 9955732,
+                "payers": 275
               },
               {
                 "day": "2026-09-21",
                 "hype": 1228.7643590300036,
                 "partial": false,
                 "closeUsd": 94.086,
-                "btcRange": 0.08105046724369314
+                "btcRange": 0.08105046724369314,
+                "fills": 1324003,
+                "allFills": 15966697,
+                "payers": 301
               },
               {
                 "day": "2026-09-22",
                 "hype": 1217.6684455700022,
                 "partial": false,
                 "closeUsd": 97.195,
-                "btcRange": 0.01850868892940389
+                "btcRange": 0.01850868892940389,
+                "fills": 1295975,
+                "allFills": 14403661,
+                "payers": 312
               },
               {
                 "day": "2026-09-23",
                 "hype": 1505.6403404800108,
                 "partial": false,
                 "closeUsd": 94.062,
-                "btcRange": 0.045143036051810706
+                "btcRange": 0.045143036051810706,
+                "fills": 1310892,
+                "allFills": 15292942,
+                "payers": 313
               },
               {
                 "day": "2026-09-24",
                 "hype": 1147.324519499996,
                 "partial": false,
                 "closeUsd": 92.118,
-                "btcRange": 0.02477330646595152
+                "btcRange": 0.02477330646595152,
+                "fills": 1171748,
+                "allFills": 13390970,
+                "payers": 310
               },
               {
                 "day": "2026-09-25",
                 "hype": 730.4978634800036,
                 "partial": false,
                 "closeUsd": 92.382,
-                "btcRange": 0.02540705804280331
+                "btcRange": 0.02540705804280331,
+                "fills": 1004958,
+                "allFills": 12849463,
+                "payers": 293
               },
               {
                 "day": "2026-09-26",
                 "hype": 499.090757889994,
                 "partial": false,
                 "closeUsd": 92.567,
-                "btcRange": 0.008279209192777104
+                "btcRange": 0.008279209192777104,
+                "fills": 569398,
+                "allFills": 8190275,
+                "payers": 253
               },
               {
                 "day": "2026-09-27",
                 "hype": 525.4814269599995,
                 "partial": false,
                 "closeUsd": 91.689,
-                "btcRange": 0.012509773260359656
+                "btcRange": 0.012509773260359656,
+                "fills": 581655,
+                "allFills": 9602330,
+                "payers": 270
               },
               {
                 "day": "2026-09-28",
                 "hype": 1213.3863079900048,
                 "partial": false,
                 "closeUsd": 87.452,
-                "btcRange": 0.028742983017124992
+                "btcRange": 0.028742983017124992,
+                "fills": 1468559,
+                "allFills": 16260997,
+                "payers": 310
               },
               {
                 "day": "2026-09-29",
                 "hype": 942.518313630011,
                 "partial": false,
                 "closeUsd": 86.04,
-                "btcRange": 0.02144791392077452
+                "btcRange": 0.02144791392077452,
+                "fills": 1144921,
+                "allFills": 13436011,
+                "payers": 318
               },
               {
                 "day": "2026-09-30",
                 "hype": 839.0583546499877,
                 "partial": false,
                 "closeUsd": 90.89,
-                "btcRange": 0.03265965080124372
+                "btcRange": 0.03265965080124372,
+                "fills": 1129773,
+                "allFills": 13303560,
+                "payers": 316
               },
               {
                 "day": "2026-10-01",
                 "hype": 712.5120940900003,
                 "partial": false,
                 "closeUsd": 87.695,
-                "btcRange": 0.025320846340617414
+                "btcRange": 0.025320846340617414,
+                "fills": 941467,
+                "allFills": 12104987,
+                "payers": 306
               },
               {
                 "day": "2026-10-02",
                 "hype": 1198.1130912099916,
                 "partial": false,
                 "closeUsd": 89.055,
-                "btcRange": 0.03994719285217535
+                "btcRange": 0.03994719285217535,
+                "fills": 1024164,
+                "allFills": 13450062,
+                "payers": 319
               },
               {
                 "day": "2026-10-03",
                 "hype": 309.92863731000347,
                 "partial": false,
                 "closeUsd": 89.28,
-                "btcRange": 0.007019163618716191
+                "btcRange": 0.007019163618716191,
+                "fills": 411112,
+                "allFills": 7279916,
+                "payers": 281
               },
               {
                 "day": "2026-10-04",
                 "hype": 340.10329918999827,
                 "partial": false,
                 "closeUsd": 90.552,
-                "btcRange": 0.024977572123329714
+                "btcRange": 0.024977572123329714,
+                "fills": 455544,
+                "allFills": 7303745,
+                "payers": 284
               },
               {
                 "day": "2026-10-05",
                 "hype": 831.448062959998,
                 "partial": false,
                 "closeUsd": 94.158,
-                "btcRange": 0.023549132947976878
+                "btcRange": 0.023549132947976878,
+                "fills": 827526,
+                "allFills": 10847939,
+                "payers": 319
               },
               {
                 "day": "2026-10-06",
                 "hype": 446.6014884300033,
                 "partial": false,
                 "closeUsd": 91.971,
-                "btcRange": 0.018171427238479573
+                "btcRange": 0.018171427238479573,
+                "fills": 741935,
+                "allFills": 9987553,
+                "payers": 315
               },
               {
                 "day": "2026-10-07",
                 "hype": 1421.2259829000293,
                 "partial": false,
                 "closeUsd": 88.516,
-                "btcRange": 0.03340853565876068
+                "btcRange": 0.03340853565876068,
+                "fills": 926933,
+                "allFills": 12370778,
+                "payers": 343
               },
               {
                 "day": "2026-10-08",
                 "hype": 2553.667582990073,
                 "partial": false,
                 "closeUsd": 84.186,
-                "btcRange": 0.0376941730090514
+                "btcRange": 0.0376941730090514,
+                "fills": 1381029,
+                "allFills": 16042502,
+                "payers": 348
               },
               {
                 "day": "2026-10-09",
                 "hype": 513.8209684700055,
                 "partial": false,
                 "closeUsd": 84.145,
-                "btcRange": 0.023827297981961256
+                "btcRange": 0.023827297981961256,
+                "fills": 794859,
+                "allFills": 10073830,
+                "payers": 319
               },
               {
                 "day": "2026-10-10",
                 "hype": 416.5186419499995,
                 "partial": false,
                 "closeUsd": 85.397,
-                "btcRange": 0.007980140469847422
+                "btcRange": 0.007980140469847422,
+                "fills": 382261,
+                "allFills": 6429473,
+                "payers": 297
               },
               {
                 "day": "2026-10-11",
                 "hype": 703.134632300003,
                 "partial": false,
                 "closeUsd": 86.652,
-                "btcRange": 0.017300412316446846
+                "btcRange": 0.017300412316446846,
+                "fills": 429742,
+                "allFills": 8154961,
+                "payers": 319
               },
               {
                 "day": "2026-10-12",
                 "hype": 1226.6027457800162,
                 "partial": false,
                 "closeUsd": 80.963,
-                "btcRange": 0.030884987459691867
+                "btcRange": 0.030884987459691867,
+                "fills": 1127283,
+                "allFills": 14205695,
+                "payers": 352
               },
               {
                 "day": "2026-10-13",
                 "hype": 920.9462146500155,
                 "partial": false,
                 "closeUsd": 81.546,
-                "btcRange": 0.03829464754990038
+                "btcRange": 0.03829464754990038,
+                "fills": 1095951,
+                "allFills": 13503396,
+                "payers": 347
               },
               {
                 "day": "2026-10-14",
                 "hype": 1312.2957513000124,
                 "partial": false,
                 "closeUsd": 80.791,
-                "btcRange": 0.03234537012533981
+                "btcRange": 0.03234537012533981,
+                "fills": 987546,
+                "allFills": 13251700,
+                "payers": 368
               },
               {
                 "day": "2026-10-15",
                 "hype": 2089.8309101200207,
                 "partial": false,
                 "closeUsd": 81.73,
-                "btcRange": 0.03528431984911391
+                "btcRange": 0.03528431984911391,
+                "fills": 1477009,
+                "allFills": 17562035,
+                "payers": 349
               },
               {
                 "day": "2026-10-16",
                 "hype": 1005.8638798300049,
                 "partial": false,
                 "closeUsd": 80.244,
-                "btcRange": 0.025860286336378345
+                "btcRange": 0.025860286336378345,
+                "fills": 1097899,
+                "allFills": 13243087,
+                "payers": 340
               },
               {
                 "day": "2026-10-17",
                 "hype": 692.4140714299948,
                 "partial": false,
                 "closeUsd": 77.947,
-                "btcRange": 0.011901114120776084
+                "btcRange": 0.011901114120776084,
+                "fills": 466450,
+                "allFills": 7623106,
+                "payers": 303
               },
               {
                 "day": "2026-10-18",
                 "hype": 884.0729361799913,
                 "partial": false,
                 "closeUsd": 78.867,
-                "btcRange": 0.019938367853065034
+                "btcRange": 0.019938367853065034,
+                "fills": 612714,
+                "allFills": 9670082,
+                "payers": 320
               },
               {
                 "day": "2026-10-19",
                 "hype": 683.4224039000055,
                 "partial": false,
                 "closeUsd": 79.183,
-                "btcRange": 0.01728843295401935
+                "btcRange": 0.01728843295401935,
+                "fills": 965804,
+                "allFills": 12022655,
+                "payers": 327
               },
               {
                 "day": "2026-10-20",
                 "hype": 1011.6225723199959,
                 "partial": false,
                 "closeUsd": 80.384,
-                "btcRange": 0.027516327900872856
+                "btcRange": 0.027516327900872856,
+                "fills": 1170016,
+                "allFills": 13405172,
+                "payers": 347
               },
               {
                 "day": "2026-10-21",
                 "hype": 1344.4094285800047,
                 "partial": false,
                 "closeUsd": 80.638,
-                "btcRange": 0.026954730030967215
+                "btcRange": 0.026954730030967215,
+                "fills": 1137777,
+                "allFills": 13612394,
+                "payers": 344
               },
               {
                 "day": "2026-10-22",
                 "hype": 1255.8900750400026,
                 "partial": false,
                 "closeUsd": 77.365,
-                "btcRange": 0.040739110259735624
+                "btcRange": 0.040739110259735624,
+                "fills": 1214159,
+                "allFills": 13802427,
+                "payers": 337
               },
               {
                 "day": "2026-10-23",
                 "hype": 909.9934908199987,
                 "partial": false,
                 "closeUsd": 77.08,
-                "btcRange": 0.01950620316914384
+                "btcRange": 0.01950620316914384,
+                "fills": 1058317,
+                "allFills": 11936174,
+                "payers": 334
               },
               {
                 "day": "2026-10-24",
                 "hype": 716.1404736600027,
                 "partial": false,
                 "closeUsd": 76.579,
-                "btcRange": 0.02500585112279967
+                "btcRange": 0.02500585112279967,
+                "fills": 527551,
+                "allFills": 8070360,
+                "payers": 324
               },
               {
                 "day": "2026-10-25",
                 "hype": 356.5737301399996,
                 "partial": false,
                 "closeUsd": 76.276,
-                "btcRange": 0.014802997699784819
+                "btcRange": 0.014802997699784819,
+                "fills": 371435,
+                "allFills": 6519581,
+                "payers": 319
               },
               {
                 "day": "2026-10-26",
                 "hype": 815.5051000300043,
                 "partial": false,
                 "closeUsd": 78.212,
-                "btcRange": 0.018574691982174287
+                "btcRange": 0.018574691982174287,
+                "fills": 1050429,
+                "allFills": 12194780,
+                "payers": 331
               },
               {
                 "day": "2026-10-27",
                 "hype": 883.2635569000101,
                 "partial": false,
                 "closeUsd": 81.219,
-                "btcRange": 0.02236896306374905
+                "btcRange": 0.02236896306374905,
+                "fills": 864871,
+                "allFills": 10506256,
+                "payers": 353
               },
               {
                 "day": "2026-10-28",
                 "hype": 1479.635466720054,
                 "partial": false,
                 "closeUsd": 80.602,
-                "btcRange": 0.017826898589425013
+                "btcRange": 0.017826898589425013,
+                "fills": 1102672,
+                "allFills": 12615150,
+                "payers": 347
               },
               {
                 "day": "2026-10-29",
                 "hype": 3336.3130116792317,
                 "partial": false,
                 "closeUsd": 88.801,
-                "btcRange": 0.050406424082932645
+                "btcRange": 0.050406424082932645,
+                "fills": 1872027,
+                "allFills": 20902234,
+                "payers": 372
               },
               {
                 "day": "2026-10-30",
                 "hype": 2056.5808363900856,
                 "partial": false,
                 "closeUsd": 89.848,
-                "btcRange": 0.032175296351413765
+                "btcRange": 0.032175296351413765,
+                "fills": 1402599,
+                "allFills": 16975849,
+                "payers": 356
               },
               {
                 "day": "2026-10-31",
                 "hype": 361.7548411299906,
                 "partial": false,
                 "closeUsd": 87.86,
-                "btcRange": 0.008766712353564871
+                "btcRange": 0.008766712353564871,
+                "fills": 347350,
+                "allFills": 6913873,
+                "payers": 309
               },
               {
                 "day": "2026-11-01",
                 "hype": 369.96319480000227,
                 "partial": false,
                 "closeUsd": 87.768,
-                "btcRange": 0.012020532927489875
+                "btcRange": 0.012020532927489875,
+                "fills": 359813,
+                "allFills": 6766479,
+                "payers": 313
               },
               {
                 "day": "2026-11-02",
                 "hype": 1597.03188366999,
                 "partial": false,
                 "closeUsd": 84.007,
-                "btcRange": 0.027883461430431786
+                "btcRange": 0.027883461430431786,
+                "fills": 818283,
+                "allFills": 12684043,
+                "payers": 349
               },
               {
                 "day": "2026-11-03",
                 "hype": 1118.2073960400003,
                 "partial": false,
                 "closeUsd": 85.094,
-                "btcRange": 0.022186055595338844
+                "btcRange": 0.022186055595338844,
+                "fills": 643853,
+                "allFills": 11104345,
+                "payers": 343
               },
               {
                 "day": "2026-11-04",
                 "hype": 2803.8820319899583,
                 "partial": false,
                 "closeUsd": 83.775,
-                "btcRange": 0.07089908825580495
+                "btcRange": 0.07089908825580495,
+                "fills": 1055135,
+                "allFills": 16800285,
+                "payers": 353
               },
               {
                 "day": "2026-11-05",
                 "hype": 6142.906703339988,
                 "partial": false,
                 "closeUsd": 76.571,
-                "btcRange": 0.07081438405526977
+                "btcRange": 0.07081438405526977,
+                "fills": 1702508,
+                "allFills": 19384773,
+                "payers": 360
               },
               {
                 "day": "2026-11-06",
                 "hype": 3554.8384864599752,
                 "partial": false,
                 "closeUsd": 78.482,
-                "btcRange": 0.02047898209732117
+                "btcRange": 0.02047898209732117,
+                "fills": 1252105,
+                "allFills": 14414102,
+                "payers": 352
               },
               {
                 "day": "2026-11-07",
                 "hype": 245.34746611999947,
                 "partial": false,
                 "closeUsd": 77.739,
-                "btcRange": 0.009045955033955298
+                "btcRange": 0.009045955033955298,
+                "fills": 197729,
+                "allFills": 5444060,
+                "payers": 274
               },
               {
                 "day": "2026-11-08",
                 "hype": 2077.057228679959,
                 "partial": false,
                 "closeUsd": 74.47,
-                "btcRange": 0.03580704275487469
+                "btcRange": 0.03580704275487469,
+                "fills": 430689,
+                "allFills": 8258459,
+                "payers": 293
               },
               {
                 "day": "2026-11-09",
                 "hype": 3697.6664772200675,
                 "partial": false,
                 "closeUsd": 75.127,
-                "btcRange": 0.025220529270248596
+                "btcRange": 0.025220529270248596,
+                "fills": 1257252,
+                "allFills": 15972829,
+                "payers": 290
               },
               {
                 "day": "2026-11-10",
                 "hype": 4301.336787940074,
                 "partial": false,
                 "closeUsd": 72.238,
-                "btcRange": 0.03627844001380519
+                "btcRange": 0.03627844001380519,
+                "fills": 1170650,
+                "allFills": 14945580,
+                "payers": 339
               },
               {
                 "day": "2026-11-11",
                 "hype": 2383.2230044200232,
                 "partial": false,
                 "closeUsd": 72.016,
-                "btcRange": 0.02174296132626642
+                "btcRange": 0.02174296132626642,
+                "fills": 909332,
+                "allFills": 13182361,
+                "payers": 326
               },
               {
                 "day": "2026-11-12",
                 "hype": 3644.034041500022,
                 "partial": false,
                 "closeUsd": 72.69,
-                "btcRange": 0.041768045417680456
+                "btcRange": 0.041768045417680456,
+                "fills": 942837,
+                "allFills": 13321432,
+                "payers": 333
               },
               {
                 "day": "2026-11-13",
                 "hype": 3797.362554290065,
                 "partial": false,
                 "closeUsd": 71.659,
-                "btcRange": 0.056446646512148695
+                "btcRange": 0.056446646512148695,
+                "fills": 982980,
+                "allFills": 14077756,
+                "payers": 345
               },
               {
                 "day": "2026-11-14",
                 "hype": 3495.690504380014,
                 "partial": false,
                 "closeUsd": 64.321,
-                "btcRange": 0.07531307213474918
+                "btcRange": 0.07531307213474918,
+                "fills": 752564,
+                "allFills": 12882097,
+                "payers": 320
               },
               {
                 "day": "2026-11-15",
                 "hype": 2165.3760856600006,
                 "partial": false,
                 "closeUsd": 68.123,
-                "btcRange": 0.06493871058295125
+                "btcRange": 0.06493871058295125,
+                "fills": 557149,
+                "allFills": 11138559,
+                "payers": 318
               },
               {
                 "day": "2026-11-16",
                 "hype": 1919.5411432100152,
                 "partial": false,
                 "closeUsd": 69.763,
-                "btcRange": 0.02761365375784479
+                "btcRange": 0.02761365375784479,
+                "fills": 800663,
+                "allFills": 13292380,
+                "payers": 344
               },
               {
                 "day": "2026-11-17",
                 "hype": 2805.7070379900606,
                 "partial": false,
                 "closeUsd": 69.979,
-                "btcRange": 0.03274846587930556
+                "btcRange": 0.03274846587930556,
+                "fills": 834368,
+                "allFills": 12836498,
+                "payers": 336
               },
               {
                 "day": "2026-11-18",
                 "hype": 1847.1706351400096,
                 "partial": false,
                 "closeUsd": 66.932,
-                "btcRange": 0.045208792224395805
+                "btcRange": 0.045208792224395805,
+                "fills": 684456,
+                "allFills": 10435083,
+                "payers": 334
               },
               {
                 "day": "2026-11-19",
                 "hype": 3964.992565170007,
                 "partial": false,
                 "closeUsd": 66.743,
-                "btcRange": 0.042245030696257756
+                "btcRange": 0.042245030696257756,
+                "fills": 1052760,
+                "allFills": 13858427,
+                "payers": 342
               },
               {
                 "day": "2026-11-20",
                 "hype": 5580.356290610076,
                 "partial": false,
                 "closeUsd": 60.937,
-                "btcRange": 0.07883864303928215
+                "btcRange": 0.07883864303928215,
+                "fills": 1324392,
+                "allFills": 16195812,
+                "payers": 341
               },
               {
                 "day": "2026-11-21",
                 "hype": 3848.707531719996,
                 "partial": false,
                 "closeUsd": 61.28,
-                "btcRange": 0.0986032618841539
+                "btcRange": 0.0986032618841539,
+                "fills": 470470,
+                "allFills": 10149350,
+                "payers": 278
               },
               {
                 "day": "2026-11-22",
                 "hype": 1529.4767335700162,
                 "partial": false,
                 "closeUsd": 63.056,
-                "btcRange": 0.048302676835651266
+                "btcRange": 0.048302676835651266,
+                "fills": 272469,
+                "allFills": 7575973,
+                "payers": 280
               },
               {
                 "day": "2026-11-23",
                 "hype": 9742.76660261977,
                 "partial": false,
                 "closeUsd": 63.678,
-                "btcRange": 0.06912765922708942
+                "btcRange": 0.06912765922708942,
+                "fills": 1186587,
+                "allFills": 15868648,
+                "payers": 335
               },
               {
                 "day": "2026-11-24",
                 "hype": 3377.034136220199,
                 "partial": false,
                 "closeUsd": 59.873,
-                "btcRange": 0.03951342966772798
+                "btcRange": 0.03951342966772798,
+                "fills": 900593,
+                "allFills": 12612887,
+                "payers": 335
               },
               {
                 "day": "2026-11-25",
                 "hype": 4182.731022340376,
                 "partial": false,
                 "closeUsd": 61.665,
-                "btcRange": 0.05518856091646459
+                "btcRange": 0.05518856091646459,
+                "fills": 1413540,
+                "allFills": 15494320,
+                "payers": 345
               },
               {
                 "day": "2026-11-26",
                 "hype": 1243.2923491999502,
                 "partial": false,
                 "closeUsd": 62.245,
-                "btcRange": 0.029369911972996227
+                "btcRange": 0.029369911972996227,
+                "fills": null,
+                "allFills": null,
+                "payers": null
               },
               {
                 "day": "2026-11-27",
                 "hype": 2430.4207058800143,
                 "partial": false,
                 "closeUsd": 63.535,
-                "btcRange": 0.05701261808812843
+                "btcRange": 0.05701261808812843,
+                "fills": null,
+                "allFills": null,
+                "payers": null
               },
               {
                 "day": "2026-11-28",
                 "hype": 769.5125326300039,
                 "partial": false,
                 "closeUsd": 62.73,
-                "btcRange": 0.022454839894487294
+                "btcRange": 0.022454839894487294,
+                "fills": null,
+                "allFills": null,
+                "payers": null
               },
               {
                 "day": "2026-11-29",
                 "hype": 1645.0437266400168,
                 "partial": false,
                 "closeUsd": 65.862,
-                "btcRange": 0.04816799811238076
+                "btcRange": 0.04816799811238076,
+                "fills": null,
+                "allFills": null,
+                "payers": null
               },
               {
                 "day": "2026-11-30",
                 "hype": 2846.144282790072,
                 "partial": false,
                 "closeUsd": 67.99,
-                "btcRange": 0.046349227512874784
+                "btcRange": 0.046349227512874784,
+                "fills": null,
+                "allFills": null,
+                "payers": null
               },
               {
                 "day": "2026-12-01",
                 "hype": 2333.007994579947,
                 "partial": false,
                 "closeUsd": 67.736,
-                "btcRange": 0.037708934684835875
+                "btcRange": 0.037708934684835875,
+                "fills": null,
+                "allFills": null,
+                "payers": null
               },
               {
                 "day": "2026-12-02",
                 "hype": 1435.4032646200112,
                 "partial": false,
                 "closeUsd": 64.19,
-                "btcRange": 0.03323278029160382
+                "btcRange": 0.03323278029160382,
+                "fills": null,
+                "allFills": null,
+                "payers": null
               },
               {
                 "day": "2026-12-03",
                 "hype": 7854.734374280839,
                 "partial": false,
                 "closeUsd": 65.205,
-                "btcRange": 0.14946353388564443
+                "btcRange": 0.14946353388564443,
+                "fills": null,
+                "allFills": null,
+                "payers": null
               },
               {
                 "day": "2026-12-04",
                 "hype": 14024.3932687292,
                 "partial": false,
                 "closeUsd": 61.563,
-                "btcRange": 0.22546404041550774
+                "btcRange": 0.22546404041550774,
+                "fills": null,
+                "allFills": null,
+                "payers": null
               },
               {
                 "day": "2026-12-05",
                 "hype": 6910.819755820194,
                 "partial": false,
                 "closeUsd": 58.826,
-                "btcRange": 0.11294505494505494
+                "btcRange": 0.11294505494505494,
+                "fills": null,
+                "allFills": null,
+                "payers": null
               },
               {
                 "day": "2026-12-06",
                 "hype": 1688.7117012499527,
                 "partial": false,
                 "closeUsd": 62.406,
-                "btcRange": 0.1020213975724663
+                "btcRange": 0.1020213975724663,
+                "fills": null,
+                "allFills": null,
+                "payers": null
               },
               {
                 "day": "2026-12-07",
                 "hype": 3654.752156950127,
                 "partial": false,
                 "closeUsd": 57.772,
-                "btcRange": 0.06163128973170995
+                "btcRange": 0.06163128973170995,
+                "fills": null,
+                "allFills": null,
+                "payers": null
               },
               {
                 "day": "2026-12-08",
                 "hype": 2010.9818838700558,
                 "partial": false,
                 "closeUsd": 59.288,
-                "btcRange": 0.041549785923691816
+                "btcRange": 0.041549785923691816,
+                "fills": null,
+                "allFills": null,
+                "payers": null
               },
               {
                 "day": "2026-12-09",
                 "hype": 4387.07357491012,
                 "partial": false,
                 "closeUsd": 64.347,
-                "btcRange": 0.08939858365923264
+                "btcRange": 0.08939858365923264,
+                "fills": null,
+                "allFills": null,
+                "payers": null
               },
               {
                 "day": "2026-12-10",
                 "hype": 2248.993176140029,
                 "partial": false,
                 "closeUsd": 60.188,
-                "btcRange": 0.07460525271760692
+                "btcRange": 0.07460525271760692,
+                "fills": null,
+                "allFills": null,
+                "payers": null
               },
               {
                 "day": "2026-12-11",
                 "hype": 2033.5260264600088,
                 "partial": false,
                 "closeUsd": 59.796,
-                "btcRange": 0.03804162401910611
+                "btcRange": 0.03804162401910611,
+                "fills": null,
+                "allFills": null,
+                "payers": null
               },
               {
                 "day": "2026-12-12",
                 "hype": 316.3675999800016,
                 "partial": false,
                 "closeUsd": 59.298,
-                "btcRange": 0.028457016273323678
+                "btcRange": 0.028457016273323678,
+                "fills": null,
+                "allFills": null,
+                "payers": null
               },
               {
                 "day": "2026-12-13",
                 "hype": 444.67885100000296,
                 "partial": false,
                 "closeUsd": 61.439,
-                "btcRange": 0.027096855504442623
+                "btcRange": 0.027096855504442623,
+                "fills": 248623,
+                "allFills": 6346852,
+                "payers": 271
               },
               {
                 "day": "2026-12-14",
                 "hype": 3056.249903040033,
                 "partial": false,
                 "closeUsd": 60.936,
-                "btcRange": 0.0626195531078553
+                "btcRange": 0.0626195531078553,
+                "fills": 804930,
+                "allFills": 11680549,
+                "payers": 347
               },
               {
                 "day": "2026-12-15",
                 "hype": 2766.9600917700573,
                 "partial": false,
                 "closeUsd": 62.012,
-                "btcRange": 0.0542249053962421
+                "btcRange": 0.0542249053962421,
+                "fills": 869219,
+                "allFills": 12102532,
+                "payers": 384
               },
               {
                 "day": "2026-12-16",
                 "hype": 2209.8616401300314,
                 "partial": false,
                 "closeUsd": 63.558,
-                "btcRange": 0.061585365853658536
+                "btcRange": 0.061585365853658536,
+                "fills": 827619,
+                "allFills": 12059907,
+                "payers": 374
               },
               {
                 "day": "2026-12-17",
                 "hype": 3243.4834650200546,
                 "partial": false,
                 "closeUsd": 62.533,
-                "btcRange": 0.05946486167264798
+                "btcRange": 0.05946486167264798,
+                "fills": 789863,
+                "allFills": 12481361,
+                "payers": 403
               }
             ]
           }

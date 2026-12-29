@@ -5,7 +5,7 @@ import { ViewModeProvider } from "@/components/socle/ViewMode";
 import type { ViewMode } from "@/components/socle/view-mode";
 import { useHypeBuybacks } from "@/services/hype";
 import { useReadState } from "../../perpetuals/shared/read";
-import { countText, plural, usdText } from "../shared/format";
+import { countText, plural, shareText, usdText } from "../shared/format";
 import { HypeShell, type PanelRowEntry } from "../shared/HypeShell";
 import { useHypePanel } from "../shared/panel";
 import { BuybacksReport } from "./BuybacksReport";
@@ -16,6 +16,7 @@ import { ExecutionsPanel } from "./panels/ExecutionsPanel";
 import { GlancePanel } from "./panels/GlancePanel";
 import { LatestPanel } from "./panels/LatestPanel";
 import { PacePanel } from "./panels/PacePanel";
+import { ShareOfVolumePanel } from "./panels/ShareOfVolumePanel";
 
 const HL: readonly SourceId[] = ["hyperliquid"];
 const BOTH: readonly SourceId[] = ["liquidterminal", "hyperliquid"];
@@ -25,6 +26,7 @@ function Content() {
   const d = read.data;
   const glance = useHypePanel(read, d?.glance ?? null, HL);
   const days = useHypePanel(read, d?.days ?? null, BOTH);
+  const volume = useHypePanel(read, d?.shareOfVolume ?? null, BOTH);
   const pace = useHypePanel(read, d?.pace ?? null, BOTH);
   const income = useHypePanel(read, d?.besideIncome ?? null, BOTH);
   const executions = useHypePanel(read, d?.executions ?? null, BOTH);
@@ -37,6 +39,7 @@ function Content() {
   const rows: PanelRowEntry[] = [
     { variant: "full", panels: [{ block: "glance", title: "Assistance Fund at a glance", summary: wait, node: <GlancePanel block={d?.glance ?? null} state={glance} /> }] },
     { variant: "full", panels: [{ block: "days", title: "Buybacks per day", summary: all ? `${usdText(all.meanDayUsd)} a day over ${plural(all.daysRead, "day")}` : wait, node: <DaysPanel block={d?.days ?? null} today={d?.glance.data?.today ?? null} state={days} /> }] },
+    { variant: "full", panels: [{ block: "shareOfVolume", title: "Share of the HYPE volume", summary: d?.shareOfVolume.data ? `${shareText(d.shareOfVolume.data.totals.share)} of HYPE/USDC over ${plural(d.shareOfVolume.data.totals.days, "day")}` : wait, node: <ShareOfVolumePanel block={d?.shareOfVolume ?? null} state={volume} /> }] },
     { variant: "full", panels: [{ block: "pace", title: "Buying pace", summary: last24?.meanHourUsd != null ? `${usdText(last24.meanHourUsd)} an hour over 24 hours` : d ? "By hour" : wait, node: <PacePanel block={d?.pace ?? null} state={pace} /> }] },
     { variant: "full", panels: [{ block: "besideIncome", title: "Buybacks and income", summary: d?.besideIncome.data ? `${usdText(d.besideIncome.data.totals.boughtUsd)} bought, ${usdText(d.besideIncome.data.totals.incomeUsd)} of income` : wait, node: <BesideIncomePanel block={d?.besideIncome ?? null} state={income} /> }] },
     {

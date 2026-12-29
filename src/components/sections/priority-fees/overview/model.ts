@@ -165,3 +165,60 @@ export function burnAndMoves(all: readonly PfDay[]): BurnAndMoves | null {
     rho: spearman(days.map((day) => day.hype), days.map((day) => day.btcRange)),
   };
 }
+
+/* ---- how much of the trading pays ---- */
+
+/** A full UTC day: null when the day, or its counts, were not served. */
+export interface UseDay {
+  day: string;
+  fills: number | null;
+  allFills: number | null;
+  /** Fills that paid over every fill of the venue. */
+  share: number | null;
+  payers: number | null;
+}
+interface UseMedian {
+  days: number;
+  share: number;
+  payers: number;
+}
+export interface PriorityUse {
+  /** Every day from the first one counted to the last full one, on an even axis. */
+  days: UseDay[];
+  /** Days of that span without their counts. */
+  notCounted: number;
+  last: UseDay & { share: number; payers: number };
+  highest: UseDay & { share: number };
+  /** Median day of the latest counted days, and of the first ones when the two do not overlap. */
+  latest: UseMedian;
+  first: UseMedian | null;
+}
+/** Counted days in each median: about four weeks, since weekends pay less. */
+export const USE_DAYS = 28;
+/** Under this many counted days there is no line to read. */
+const USE_NEEDS = 5;
+const DAY_MS = 86_400_000;
+
+/** The share of the fills that paid priority and the addresses that paid, by full day. Null when too few days are counted. */
+export function priorityUse(all: readonly PfDay[]): PriorityUse | null {
+  const rows = all
+    .filter((day) => !day.partial)
+    .map(({ day, fills = null, allFills = null, payers = null }): UseDay => ({ day, fills, allFills, payers, share: fills !== null && allFills !== null && allFills > 0 ? fills / allFills : null }));
+  const counted = rows.filter((day): day is PriorityUse["last"] => day.share !== null && day.payers !== null);
+  if (counted.length < USE_NEEDS) return null;
+  const byDay = new Map(rows.map((row) => [row.day, row]));
+  const days: UseDay[] = [];
+  for (let ms = Date.parse(counted[0].day); ms <= Date.parse(rows[rows.length - 1].day); ms += DAY_MS) {
+    const day = new Date(ms).toISOString().slice(0, 10);
+    days.push(byDay.get(day) ?? { day, fills: null, allFills: null, share: null, payers: null });
+  }
+  const median = (list: readonly PriorityUse["last"][]): UseMedian => ({ days: list.length, share: quantile(list.map((day) => day.share), 0.5) ?? 0, payers: quantile(list.map((day) => day.payers), 0.5) ?? 0 });
+  return {
+    days,
+    notCounted: days.filter((day) => day.share === null || day.payers === null).length,
+    last: counted[counted.length - 1],
+    highest: counted.reduce((best, day) => (day.share > best.share ? day : best)),
+    latest: median(counted.slice(-USE_DAYS)),
+    first: counted.length >= 2 * USE_DAYS ? median(counted.slice(0, USE_DAYS)) : null,
+  };
+}

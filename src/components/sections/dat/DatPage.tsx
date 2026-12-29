@@ -17,6 +17,8 @@ import { useReadState } from "../perpetuals/shared/read";
 import { ReportWaiting } from "../perpetuals/shared/report-parts";
 import { useTopOnViewSwitch } from "../perpetuals/shared/useTopOnViewSwitch";
 import { NO_MARKET } from "./columns";
+import { againstText, CostPanel } from "./CostPanel";
+import { closeOverCost, costChart } from "./costs";
 import { DatReport } from "./DatReport";
 import { DAT_FAQ } from "./faq";
 import { GlancePanel, HoldingsPanel, StatementsPanel } from "./panels";
@@ -53,6 +55,15 @@ function Content() {
     <StatusLine title="The price is old">{`The HYPE price and supply were last read ${formatReadTime(readAt, "stamp")}. The values and the shares use them.`}</StatusLine>
   ) : null;
 
+  const costs = data ? costChart(data) : null;
+  const costNode = data && !costs ? (
+    <StatusLine title="Price and stated cost: not read" action={{ label: "Retry", onClick: refetch }}>The daily closes of HYPE did not come back. The statements do not depend on them.</StatusLine>
+  ) : (
+    <PhoneFold title="Price and stated cost" summary={costs ? `Close ${costs.lines.map((one) => `${againstText(closeOverCost(costs, one))} ${one.company.ticker}`).join(", ")}` : "Loading"}>
+      <CostPanel data={data} status={read} onRetry={refetch} />
+    </PhoneFold>
+  );
+
   return (
     <>
       {/* One page: no tab to choose. Under 1181 px the photo credit is hidden too, so the bar would be empty. */}
@@ -64,6 +75,7 @@ function Content() {
             <>
               <PanelRow><GlancePanel data={data} state={priced} /></PanelRow>
               <PanelRow><HoldingsPanel data={data} state={priced} /></PanelRow>
+              {costNode}
               <PhoneFold title="Every statement" summary={data ? `${data.statements.length} statements of ${data.sum.companies} companies` : "Loading"}>
                 <StatementsPanel data={data} state={table} />
               </PhoneFold>

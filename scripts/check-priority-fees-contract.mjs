@@ -2,7 +2,7 @@
 // the real router, service and pure code of the API repo called in process, with copies made from the upstream answers
 // read on 2026-12-18 between 19:12 and 19:18 UTC, a fake store and a fixed clock) with the front's own copy of the
 // contract (src/services/priority-fees/types.ts), so a drift between the two repos fails loudly.
-// Run it with `node scripts/check-priority-fees-contract.mjs` (Node 22 strips types).
+// Run it with `node scripts/check-priority-fees-contract.mjs`.
 import { register } from "node:module";
 import { pathToFileURL } from "node:url";
 import { readFileSync } from "node:fs";
@@ -23,12 +23,22 @@ const hooks = `
       }
     }
     return next(specifier, context);
+  }
+  // Compiled rather than stripped: some shared formatters import types without the \`type\` word.
+  import { readFileSync } from "node:fs";
+  import ts from ${JSON.stringify(import.meta.resolve("typescript"))};
+  export async function load(url, context, next) {
+    if (!/\\.tsx?$/.test(url)) return next(url, context);
+    const source = ts.transpileModule(readFileSync(fileURLToPath(url), "utf8"), { fileName: fileURLToPath(url), compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX } }).outputText;
+    return { format: "module", source, shortCircuit: true };
   }`;
 register("data:text/javascript," + encodeURIComponent(hooks));
 
 const dir = path.resolve("src/services/priority-fees");
 const types = await import(pathToFileURL(path.join(dir, "types.ts")).href);
 const { parsePriorityFeesOverview, CONTRACT_MISMATCH } = await import(pathToFileURL(path.join(dir, "parse.ts")).href);
+
+const { priorityUse, USE_DAYS } = await import(pathToFileURL(path.resolve("src/components/sections/priority-fees/overview/model.ts")).href);
 
 const fixtureDir = path.resolve("scripts/fixtures/priority-fees");
 /** The recording: the request, the clock, and the response the route gave (status, headers, body). */
@@ -104,6 +114,36 @@ check("normal: days are in order, one per day, the 7 day window is wider than th
 });
 check("normal: a live slot with no previous winner is null, never an empty string", () => {
   for (const s of normal.gossipLive.data.slots) assert.ok(s.previousWinner === null || s.previousWinner.length > 0);
+});
+
+// The figures of "Fills and addresses that pay" are worked out again from the raw days, by another way than the page's.
+const counted = normal.daily.data.days.filter((d) => !d.partial && d.fills !== null && d.allFills);
+const nearestRank = (values) => values.find((value) => values.filter((other) => other < value).length < values.length / 2 && values.filter((other) => other <= value).length >= values.length / 2);
+check("use: a share is the fills that paid over every fill, and a day without its counts is a hole, never a zero", () => {
+  const use = priorityUse(normal.daily.data.days);
+  const raw = new Map(normal.daily.data.days.map((d) => [d.day, d]));
+  for (const d of use.days) {
+    const { fills, allFills, payers } = raw.get(d.day);
+    if (fills === null) assert.deepEqual([d.share, d.payers], [null, null], d.day);
+    else assert.ok(Math.abs(d.share * allFills - fills) < 1e-3 && d.payers === payers && d.share > 0 && d.share < 1, d.day);
+  }
+  assert.deepEqual([use.days.length, use.notCounted, use.days.length - use.notCounted], [249, 17, counted.length]);
+  assert.deepEqual(use.days.filter((d) => d.share === null).map((d) => d.day).filter((_, i, all) => i === 0 || i === all.length - 1), ["2026-11-26", "2026-12-12"]);
+});
+check("use: the medians, the highest day and the last one", () => {
+  const use = priorityUse(normal.daily.data.days);
+  const latest = counted.slice(-USE_DAYS);
+  const first = counted.slice(0, USE_DAYS);
+  for (const [median, days] of [[use.latest, latest], [use.first, first]]) {
+    assert.equal(median.share, nearestRank(days.map((d) => d.fills / d.allFills)));
+    assert.equal(median.payers, nearestRank(days.map((d) => d.payers)));
+  }
+  assert.equal(use.highest.share, Math.max(...counted.map((d) => d.fills / d.allFills)));
+  assert.equal(use.last.day, "2026-12-17");
+  console.log(`     latest ${(use.latest.share * 100).toFixed(2)}% and ${use.latest.payers} addresses, first ${(use.first.share * 100).toFixed(2)}% and ${use.first.payers}, highest ${(use.highest.share * 100).toFixed(2)}% on ${use.highest.day}`);
+});
+check("use: an answer without the counts gives no chart", () => {
+  assert.equal(priorityUse(normal.daily.data.days.map(({ day, hype, partial, closeUsd, btcRange }) => ({ day, hype, partial, closeUsd, btcRange }))), null);
 });
 
 const stale = answer("stale");

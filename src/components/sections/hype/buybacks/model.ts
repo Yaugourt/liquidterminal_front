@@ -1,4 +1,4 @@
-import type { BuybackDays, BuybackPace, BuybacksGlance } from "@/services/hype";
+import type { BuybackDays, BuybackPace, BuybacksGlance, BuybacksShareOfVolume } from "@/services/hype";
 import { DAY_MS, dayKey, dayMs, daysBetween } from "../shared/format";
 import type { FundSlot } from "../shared/fund";
 import { reasonText } from "../shared/labels";
@@ -13,6 +13,12 @@ export function buybackSlots(data: BuybackDays, today: BuybacksGlance["today"]):
   const days = [...slots.keys()].sort();
   if (days.length === 0) return [];
   return daysBetween(days[0], days[days.length - 1]).map((day) => slots.get(day) ?? { day, read: null });
+}
+
+/** Every day of the span on an even axis: a day left out keeps its place and has no value. */
+export function shareSlots(data: BuybacksShareOfVolume): { day: string; read: BuybacksShareOfVolume["days"][number] | null }[] {
+  const read = new Map(data.days.map((row) => [row.day, row]));
+  return daysBetween(data.from, data.to).map((day) => ({ day, read: read.get(day) ?? null }));
 }
 
 export const lowestDay = (data: BuybackDays) => data.days.reduce<BuybackDays["days"][number] | null>((low, row) => (low === null || row.usd < low.usd ? row : low), null);

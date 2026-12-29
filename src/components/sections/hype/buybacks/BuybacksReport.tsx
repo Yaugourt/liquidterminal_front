@@ -11,6 +11,7 @@ import type { HeadFigure } from "../shared/HeadFigures";
 import { LinesChart } from "../shared/LinesChart";
 import { buybackSlots, lowestDay } from "./model";
 import { SIZE_COLUMNS } from "./panels/ExecutionsPanel";
+import { ShareBars } from "./panels/ShareBars";
 
 const WINDOW_NAME: Record<string, string> = { "24h": "24 hours", "7d": "7 days", "30d": "30 days", all: "All days read" };
 const none = (text: string, reason: string) => text || <NoData reason={reason} />;
@@ -36,7 +37,7 @@ export function BuybacksReport({ data, onRetry }: { data: HypeBuybacks; onRetry:
   const sources = hypeSources();
   const chapters: HypeChapter[] = [];
   const n = () => chapters.length + 1;
-  const { glance, days, pace, besideIncome, executions } = data;
+  const { glance, days, shareOfVolume, pace, besideIncome, executions } = data;
 
   if (glance.data) {
     const g = glance.data;
@@ -79,6 +80,26 @@ export function BuybacksReport({ data, onRetry }: { data: HypeBuybacks; onRetry:
         figure: <ChapterTable n={n()} caption="Purchases by window" note="Full UTC days only. A day that was not read is in no figure." columns={DAY_COLUMNS} rows={d.windows} rowId={(row) => row.key} />,
       });
     }
+  }
+  const volume = shareOfVolume.data;
+  if (volume) {
+    const { totals, highest, lowest, daysLeftOut } = volume;
+    chapters.push({
+      id: "volume",
+      subject: "Share of the volume",
+      title: `The fund bought ${shareText(totals.share)} of the HYPE traded on ${volume.pair}`,
+      text: <>Over {plural(totals.days, "full day")} from {dayText(volume.from)} to {dayText(volume.to)}, it bought {hypeText(totals.boughtHype)} HYPE while {hypeText(totals.volumeHype)} changed hands on {volume.pair}. Half the days are under {shareText(volume.medianShare)}; they go from {shareText(lowest.share)} on {dayText(lowest.day)} to {shareText(highest.share)} on {dayText(highest.day)}. The volume is that of {volume.pair} spot only: perps and the other HYPE pairs are not in it.{daysLeftOut.length > 0 && <> {plural(daysLeftOut.length, "day")} {daysLeftOut.length === 1 ? "is" : "are"} left out: the purchases or the volume were not read.</>} {sources.cite("volume", "Purchases of the fund and HYPE/USDC volume", shareOfVolume)}</>,
+      figure: (
+        <ChapterTable n={n()} caption={`Purchases against the ${volume.pair} volume`} note="Both in HYPE. The volume is that of the daily candles of the pair." columns={PAIR_COLUMNS} rowId={(row) => row.label}
+          rows={[
+            { label: "Bought by the fund, HYPE", value: hypeText(totals.boughtHype) },
+            { label: "Traded, HYPE", value: hypeText(totals.volumeHype) },
+            { label: "Share", value: shareText(totals.share) },
+            { label: "Median day", value: shareText(volume.medianShare) },
+          ]}
+        />
+      ),
+    });
   }
   if (pace.data && pace.data.windows.length > 0 && pace.data.windows[0].closedHours > 0) {
     const w = pace.data.windows[0];
@@ -161,6 +182,14 @@ export function BuybacksReport({ data, onRetry }: { data: HypeBuybacks; onRetry:
         ),
       });
     }
+  }
+  if (volume) {
+    figures.push({
+      id: "volume",
+      caption: `Share of the ${volume.pair} volume bought by the fund, by UTC day`,
+      note: `HYPE bought over HYPE traded on ${volume.pair} spot only.${volume.daysLeftOut.length > 0 ? " Hatched: not known." : ""} ${sources.cite("volume", "Purchases of the fund and HYPE/USDC volume", shareOfVolume)}`,
+      drawing: <ShareBars data={volume} height={130} />,
+    });
   }
   return (
     <HypeReport figures={figures} page={data.page} tab="Buybacks" chapters={chapters} sources={sources} onRetry={onRetry} deck="What the Assistance Fund holds and buys, from the same readings as the Screen."

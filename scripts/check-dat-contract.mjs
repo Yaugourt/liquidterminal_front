@@ -42,6 +42,8 @@ process.env.NEXT_PUBLIC_PRIVY_AUDIENCE ??= "contract-check";
 const { datOverviewSchema } = await load("services/dat/types.ts");
 const { amountText, changeWords, daySpanText, shareText, signedDigits } = await load("components/sections/dat/format.ts");
 
+const { closeOverCost, costChart } = await load("components/sections/dat/costs.ts");
+
 const dir = path.resolve("scripts/fixtures/dat");
 const body = (file) => JSON.parse(readFileSync(path.join(dir, file), "utf8"));
 const failures = [];
@@ -94,6 +96,31 @@ check("without a market reading every estimate is null, and the statements are t
   for (const one of [none.sum, ...none.companies]) assert.deepEqual([one.shareOfCirculating, one.shareOfTotal, one.valueUsd], [null, null, null]);
   assert.deepEqual(none.statements, data.statements);
   assert.equal(shareText(null), "");
+});
+
+
+check("the cost lines hold what each document states, from its day on, and nothing before the first", () => {
+  const chart = costChart(data);
+  assert.deepEqual(chart.lines.map(({ company, stated }) => [company.ticker, ...stated.map((one) => `${one.asOf} ${one.perHypeUsd}`)]), [
+    ["PURR", "2026-06-30 46.57", "2026-08-19 46.61", "2026-10-29 56.35"],
+    ["HYPD", "2026-06-30 39.7", "2026-09-30 40"],
+  ]);
+  assert.deepEqual([chart.without.map((one) => one.ticker), chart.totalOnly], [["LGHL"], [{ ticker: "PURR", asOf: "2026-09-30" }]]);
+  for (const line of chart.lines) {
+    chart.days.forEach((day, i) => {
+      // The other way round: from the raw statements, the newest one dated that day or before that gives a cost each.
+      const raw = data.statements.filter((one) => one.companyId === line.company.id && one.cost?.perHypeUsd && Date.parse(one.asOf) <= Date.parse(day)).sort((a, b) => Date.parse(b.asOf) - Date.parse(a.asOf))[0];
+      assert.equal(line.values[i], raw?.cost.perHypeUsd ?? null, `${line.company.ticker} ${day}`);
+    });
+    assert.deepEqual(line.dots.map((i) => chart.days[i]), line.stated.map((one) => one.asOf));
+  }
+  assert.deepEqual(chart.lines.map((line) => Number((closeOverCost(chart, line) * 100).toFixed(1))), [15.7, 63]);
+});
+check("without the closes, or in an answer of before they were served, there is no cost chart and the page still reads", () => {
+  assert.equal(costChart(body("overview.unavailable.json").data), null);
+  const before = structuredClone(data);
+  delete before.closes;
+  assert.equal(costChart(datOverviewSchema.parse(before)), null);
 });
 
 if (failures.length > 0) {

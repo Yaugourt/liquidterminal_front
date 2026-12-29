@@ -9,7 +9,8 @@ import { formatUtcClock, formatUtcDay } from "@/lib/formatters/dateFormatting";
 import type { PriorityFeesOverview } from "@/services/priority-fees";
 import { createSourceList, ReportFigure, ReportWaiting } from "../../../perpetuals/shared/report-parts";
 import { MovesChart } from "../panels/MovesChart";
-import { burnAndMoves, countText, dailyMedian, hypeText, MOVE_RECENT, newestReadAt, payerSplit, shareText, usdText } from "../model";
+import { UseCharts } from "../panels/UseCharts";
+import { burnAndMoves, countText, dailyMedian, hypeText, MOVE_RECENT, newestReadAt, payerSplit, priorityUse, shareText, usdText } from "../model";
 import { spanWords } from "../panels/GlancePanel";
 
 const at = (ms: number | null) => (ms === null ? "" : `, read ${formatUtcDay(ms)} ${formatUtcClock(ms)} UTC`);
@@ -95,6 +96,16 @@ export function PriorityFeesReport({ data, onRetry }: { data: PriorityFeesOvervi
         figure: (
           <ReportFigure label="Figure 3" caption={`HYPE burned and range of BTC, the ${countText(moves.days.length)} latest full days`} note={`One dot per UTC day, the latest ${MOVE_RECENT} in blue. Range: high minus low, over the open. Both scales grow by ratio.`}>
             <MovesChart moves={moves} height={320} />
+          </ReportFigure>
+        ),
+      });
+    }
+    const use = priorityUse(daily.days);
+    if (use) {
+      chapters.push({ id: "use", subject: "How common it is", title: `${shareText(use.latest.share)} of the fills pay priority on a median day`, text: `Over the latest ${use.latest.days} full days with a count, a median day has ${shareText(use.latest.share)} of the fills paying an order priority and ${countText(use.latest.payers)} addresses.${use.first ? ` Over the first ${use.first.days} days counted, from ${formatUtcDay(use.days[0].day)}, it was ${shareText(use.first.share)} and ${countText(use.first.payers)}.` : ""} The highest share is ${shareText(use.highest.share)}, on ${formatUtcDay(use.highest.day)}.${use.notCounted > 0 ? ` ${use.notCounted} ${use.notCounted === 1 ? "day has" : "days have"} no count and are in no figure.` : ""} Source ${n}.`,
+        figure: (
+          <ReportFigure label="Figure 4" caption={`Fills and addresses that pay, ${formatUtcDay(use.days[0].day)} to ${formatUtcDay(use.last.day)}`} note={`One value per full UTC day.${use.notCounted > 0 ? " The lines are broken where a day has no count." : ""}`}>
+            <UseCharts use={use} height={140} />
           </ReportFigure>
         ),
       });

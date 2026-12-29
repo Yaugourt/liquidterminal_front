@@ -25,6 +25,110 @@ export function dailyRows(daily: RevenueDaily, range: DailyRange, start: string 
   return Number.isFinite(DAYS[range]) ? known.slice(-DAYS[range]) : known;
 }
 
+/* ---- the income of a day in HYPE ---- */
+
+export type HypeRange = "90d" | "52w" | "all";
+/** The line behind the days: the median of 30 days, given when at least 20 of them are known. */
+const MEDIAN_DAYS = 30;
+const MEDIAN_NEEDS = 20;
+
+export interface IncomeHypeDay {
+  day: string;
+  /** Income of the day without the reserve payments, and the close of HYPE that day; null when not known. */
+  usd: number | null;
+  closeUsd: number | null;
+  /** The first over the second: how much HYPE the day's income would buy. Null when either is missing, never 0. */
+  hype: number | null;
+  /** Median of the 30 days that end on this one. */
+  median: number | null;
+  /** The part of `usd` that is worked out rather than counted. */
+  estimatedUsd: number;
+}
+
+export function medianOf(values: readonly number[]): number | null {
+  if (values.length === 0) return null;
+  const sorted = [...values].sort((a, b) => a - b);
+  const half = sorted.length >> 1;
+  return sorted.length % 2 ? sorted[half] : (sorted[half - 1] + sorted[half]) / 2;
+}
+const knownHype = (rows: readonly IncomeHypeDay[]) => rows.flatMap((row) => row.hype ?? []);
+
+/** Every day from the first one that has both an income and a close. */
+export function incomeInHype(daily: RevenueDaily): IncomeHypeDay[] {
+  const all = daily.days.map((day, i) => {
+    const usd = daily.totalExcludingReserve[i];
+    const closeUsd = daily.closeUsd[i];
+    return { day, usd, closeUsd, hype: usd !== null && closeUsd !== null && closeUsd > 0 ? usd / closeUsd : null, median: null, estimatedUsd: daily.estimated[i] ?? 0 };
+  });
+  const first = all.findIndex((row) => row.hype !== null);
+  const rows: IncomeHypeDay[] = first === -1 ? [] : all.slice(first);
+  return rows.map((row, i) => {
+    const known = knownHype(rows.slice(Math.max(0, i + 1 - MEDIAN_DAYS), i + 1));
+    return { ...row, median: known.length >= MEDIAN_NEEDS ? medianOf(known) : null };
+  });
+}
+export const hypeRange = (rows: readonly IncomeHypeDay[], range: HypeRange) => (range === "all" ? rows : rows.slice(-DAYS[range]));
+
+/** The scale stops just above the highest hundredth of the days when they stand apart; the days over it are held on the top edge: they would flatten the others. */
+export function heldTop(values: readonly number[]): { cap: number; held: number } | null {
+  const sorted = [...values].sort((a, b) => b - a);
+  const k = Math.floor(sorted.length / 100);
+  if (k === 0 || sorted[0] <= sorted[k] * 1.25) return null;
+  const cap = sorted[k] * 1.04;
+  return { cap, held: sorted.filter((value) => value > cap).length };
+}
+
+export interface IncomeHypeSummary {
+  /** Median of the last 30 days of the answer, and of the same 30 days one year before. */
+  last: { from: string; to: string; median: number };
+  yearBefore: { from: string; to: string; median: number } | null;
+  highest: IncomeHypeDay & { hype: number };
+  lowest: IncomeHypeDay & { hype: number };
+  /** The estimated part of the income of the days shown. */
+  estimatedShare: number | null;
+  notKnown: number;
+}
+/** The figures of a range. Null when no day of it can be divided. */
+export function incomeHypeSummary(all: readonly IncomeHypeDay[], shown: readonly IncomeHypeDay[]): IncomeHypeSummary | null {
+  const known = shown.filter((row): row is IncomeHypeDay & { hype: number } => row.hype !== null);
+  const span = (rows: readonly IncomeHypeDay[]) => {
+    const values = knownHype(rows);
+    return values.length >= MEDIAN_NEEDS ? { from: rows[0].day, to: rows[rows.length - 1].day, median: medianOf(values) ?? 0 } : null;
+  };
+  const last = span(all.slice(-MEDIAN_DAYS));
+  if (known.length === 0 || last === null) return null;
+  const usd = known.reduce((sum, row) => sum + (row.usd ?? 0), 0);
+  return {
+    last,
+    yearBefore: all.length >= 365 + MEDIAN_DAYS ? span(all.slice(-365 - MEDIAN_DAYS, -365)) : null,
+    highest: known.reduce((best, row) => (row.hype > best.hype ? row : best)),
+    lowest: known.reduce((best, row) => (row.hype < best.hype ? row : best)),
+    estimatedShare: usd > 0 ? known.reduce((sum, row) => sum + row.estimatedUsd, 0) / usd : null,
+    notKnown: shown.length - known.length,
+  };
+}
+
+export interface IncomeHypeQuarter {
+  /** "2026-Q4". */
+  quarter: string;
+  /** Days of the quarter with an income and a close. */
+  days: number;
+  medianHype: number;
+  medianUsd: number;
+  medianCloseUsd: number;
+}
+/** The median day of each calendar quarter, oldest first: is it the income that moved, or the price of HYPE? */
+export function incomeHypeQuarters(rows: readonly IncomeHypeDay[]): IncomeHypeQuarter[] {
+  const groups = new Map<string, IncomeHypeDay[]>();
+  for (const row of rows) {
+    if (row.hype === null) continue;
+    const quarter = `${row.day.slice(0, 4)}-Q${Math.ceil(Number(row.day.slice(5, 7)) / 3)}`;
+    groups.set(quarter, [...(groups.get(quarter) ?? []), row]);
+  }
+  const median = (days: readonly IncomeHypeDay[], of: (row: IncomeHypeDay) => number | null) => medianOf(days.flatMap((row) => of(row) ?? [])) ?? 0;
+  return [...groups].map(([quarter, days]) => ({ quarter, days: days.length, medianHype: median(days, (row) => row.hype), medianUsd: median(days, (row) => row.usd), medianCloseUsd: median(days, (row) => row.closeUsd) }));
+}
+
 export type Quarter = RevenueQuarters["quarters"][number];
 export const knownQuarters = (quarters: readonly Quarter[], start: string | null) => (start === null ? quarters : quarters.filter((row) => row.to >= start));
 /** "Q4 2026", or "Q4 '26" on an axis. */

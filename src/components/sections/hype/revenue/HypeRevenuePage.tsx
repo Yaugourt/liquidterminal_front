@@ -5,13 +5,14 @@ import { ViewModeProvider } from "@/components/socle/ViewMode";
 import type { ViewMode } from "@/components/socle/view-mode";
 import { useHypeRevenue } from "@/services/hype";
 import { useReadState } from "../../perpetuals/shared/read";
-import { dayText, usdText } from "../shared/format";
+import { dayText, hypeText, usdText } from "../shared/format";
 import { HypeShell, type PanelRowEntry } from "../shared/HypeShell";
 import { useHypePanel } from "../shared/panel";
 import { nextPaymentText } from "../shared/reserve";
 import { REVENUE_FAQ } from "./faq";
-import { quarterText } from "./model";
+import { incomeHypeSummary, incomeInHype, quarterText } from "./model";
 import { DailyPanel } from "./panels/DailyPanel";
+import { IncomeInHypePanel } from "./panels/IncomeInHypePanel";
 import { QuartersPanel } from "./panels/QuartersPanel";
 import { RecipientsPanel } from "./panels/RecipientsPanel";
 import { ReservePanel } from "./panels/ReservePanel";
@@ -35,10 +36,13 @@ function Content() {
   const mean = d?.daily.data?.stats.find((row) => row.key === "30d")?.meanExcludingReserveUsd;
   const quarter = d?.quarters.data?.quarters.at(-1);
   const fund = d?.recipients.data?.rows.find((row) => row.key === "assistanceFund");
+  const inHype = d?.daily.data ? incomeInHype(d.daily.data) : [];
+  const hypeDay = incomeHypeSummary(inHype, inHype)?.last.median;
   const wait = "Loading";
   const rows: PanelRowEntry[] = [
     { variant: "full", panels: [{ block: "windows", title: "Protocol income at a glance", summary: wait, node: <WindowsPanel block={d?.windows ?? null} state={windows} /> }] },
     { variant: "full", panels: [{ block: "daily", title: "Protocol income by origin", summary: mean != null ? `${usdText(mean)} a day without the reserve payments` : d ? "Per day" : wait, node: <DailyPanel block={d?.daily ?? null} origins={origins} state={daily} /> }] },
+    { variant: "full", panels: [{ block: "daily", id: "inHype", title: "Income in HYPE", summary: hypeDay != null ? `A day buys ${hypeText(hypeDay)} HYPE, median of 30 days` : d ? "No day can be divided" : wait, node: <IncomeInHypePanel block={d?.daily ?? null} state={daily} /> }] },
     { variant: "full", panels: [{ block: "statement", title: "Income statement", summary: d?.windows.data ? `By origin, to ${dayText(d.windows.data.lastDay)}` : wait, node: <StatementPanel block={d?.statement ?? null} state={statement} /> }] },
     {
       variant: "halves",
