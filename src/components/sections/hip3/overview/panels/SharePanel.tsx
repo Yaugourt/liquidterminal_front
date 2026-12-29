@@ -14,7 +14,7 @@ import type { ReadState } from "../../../perpetuals/shared/read";
 import { DexSwatch } from "../../shared/DexSwatch";
 import { perpetualsDoor } from "../../shared/doors";
 import { dateText, pctText } from "../../shared/labels";
-import { axisShare, gapCounts, gapNotes, SHARE_GAP_TEXT, shareChange, shareView, type SharePoint } from "../shareModel";
+import { axisShare, gapCounts, gapNotes, ROLLING_NOTE, SHARE_GAP_TEXT, shareChange, shareView, type SharePoint } from "../shareModel";
 
 const pick = (answer: Hip3Share) => answer.share;
 const EXPECTED = ["liquidterminal"] as const;
@@ -89,6 +89,7 @@ export function SharePanel({ read }: { read: ReadState<Hip3Share> }) {
             </span>
             <Legend
               items={[
+                { label: ROLLING_NOTE },
                 ...(data.days.length > 0 ? [{ label: `From ${dateText(data.days[0])}` }] : []),
                 ...notes.map((label) => ({ label })),
                 ...(drawn ? [] : [{ label: `The lines are drawn from ${MIN_POINTS} recorded days` }]),
@@ -116,9 +117,9 @@ export function SharePanel({ read }: { read: ReadState<Hip3Share> }) {
             const oiGap = data.openInterest.gap[index];
             return (
               <>
-                <TipTitle>{dateText(view.days[index])}, UTC day</TipTitle>
+                <TipTitle>{dateText(view.days[index])}, last hour UTC</TipTitle>
                 <TipLine>
-                  <TipFigure label="Volume" value={view.volume[index] === null ? "no data" : pctText(view.volume[index])} />
+                  <TipFigure label="Volume, rolling 24h" value={view.volume[index] === null ? "no data" : pctText(view.volume[index])} />
                   <TipFigure label="Open interest" value={view.oi[index] === null ? "no data" : pctText(view.oi[index])} />
                 </TipLine>
                 {(volumeGap ?? oiGap) && <TipLine>{SHARE_GAP_TEXT[(volumeGap ?? oiGap) as keyof typeof SHARE_GAP_TEXT]}</TipLine>}
