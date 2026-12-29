@@ -28,6 +28,7 @@ import { MovesPanel } from "./panels/MovesPanel";
 import { OrderCostPanel } from "./panels/OrderCostPanel";
 import { RevenuePanel } from "./panels/RevenuePanel";
 import { RibbonPanel } from "./panels/RibbonPanel";
+import { SpotSharePanel } from "./panels/SpotSharePanel";
 import { TwapFlowPanel } from "./panels/TwapFlowPanel";
 import { OverviewReport } from "./report/OverviewReport";
 import { newestReadAt, type OverviewRead } from "./useBlockPanel";
@@ -98,6 +99,7 @@ function OverviewBody() {
       ],
     },
     { variant: "full", panels: [{ key: "fees", kind: "chart", node: <PhoneFold title="Fees paid" summary="Fees paid, 24 hours and by day"><RevenuePanel read={read} /></PhoneFold> }] },
+    { variant: "full", panels: [{ key: "spot-share", kind: "chart", node: <PhoneFold title="Spot share of fees" summary="Spot part of the fees of each day"><SpotSharePanel read={read} /></PhoneFold> }] },
   ];
 
   return (

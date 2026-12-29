@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { PerpetualsMarketsPage } from "@/components/sections/perpetuals/markets/PerpetualsMarketsPage";
+import { parsePanelView } from "@/components/socle/panel-view";
 import { parseViewMode } from "@/components/socle/view-mode";
 import { HL_SECTIONS, isPublic } from "@/lib/sidebar-config";
 
@@ -14,10 +15,10 @@ export const metadata: Metadata = {
 };
 
 /**
- * The Markets tab of the Perpetuals section. A server component that reads `?view=` and hands it to the
+ * The Markets tab of the Perpetuals section. A server component that reads `?view=` and `?show=` and hands them to the
  * page, so a link to the Report opens on the Report with no Screen paint first.
  */
-export default async function PerpetualsMarketsRoute({ searchParams }: { searchParams: Promise<{ view?: string | string[] }> }) {
-  const { view } = await searchParams;
-  return <PerpetualsMarketsPage initialView={parseViewMode(view)} />;
+export default async function PerpetualsMarketsRoute({ searchParams }: { searchParams: Promise<{ view?: string | string[]; show?: string | string[] }> }) {
+  const { view, show } = await searchParams;
+  return <PerpetualsMarketsPage initialView={parseViewMode(view)} initialShow={parsePanelView(show)} />;
 }
