@@ -38,6 +38,24 @@ export const spotMarketsDaysSchema = z.object({
 export type SpotMarketsDays = z.infer<typeof spotMarketsDaysSchema>;
 export type SpotMarketsDayPoint = SpotMarketsDays["points"][number];
 
+/**
+ * `breadth`: per complete UTC day, the pairs with at least `minVolumeUsd` of volume and the share of the day's volume in
+ * its `topPairs` largest pairs. Same days and pairs as `days`, so only the pairs listed today: one delisted since is
+ * missing from the past. Both null on a day with no volume at all. With `pairsRead` under `pairsTotal`, a count is a
+ * floor and a share is of the pairs read.
+ */
+export const spotMarketsBreadthSchema = z.object({
+  minVolumeUsd: z.number(),
+  topPairs: count,
+  points: z.array(z.object({ at: time, pairsAbove: z.nullable(count), topShare: nullableNumber })),
+  pairsRead: count,
+  pairsTotal: count,
+});
+export type SpotMarketsBreadth = z.infer<typeof spotMarketsBreadthSchema>;
+export type SpotMarketsBreadthPoint = SpotMarketsBreadth["points"][number];
+/** Apart from `SPOT_MARKETS_BLOCK_SCHEMAS`: an older back does not send it, and its panel is then not drawn. */
+export const spotMarketsBreadthBlockSchema = blockSchema(spotMarketsBreadthSchema);
+
 const bracketRowSchema = z.object({ minUsd: z.number(), maxUsd: nullableNumber, pairs: count, volume24h: z.number(), share: nullableNumber });
 export type SpotBracketRow = z.infer<typeof bracketRowSchema>;
 
@@ -154,6 +172,8 @@ export interface SpotMarkets {
   asOf: number;
   glance: Block<SpotMarketsGlance>;
   days: Block<SpotMarketsDays>;
+  /** Absent from an older back. */
+  breadth?: Block<SpotMarketsBreadth>;
   brackets: Block<SpotMarketsBrackets>;
   books: Block<SpotMarketsBooks>;
   pairs: Block<SpotMarketsPairs>;

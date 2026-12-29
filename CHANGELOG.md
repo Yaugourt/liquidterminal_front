@@ -12,11 +12,22 @@ How to use it: every pull request whose change is visible to a user adds one lin
 
 - HLP: "HLP on liquidation days" sets HLP's result of each day against what was liquidated that day, and "HLP followers and value" shows whether many depositors leave or a few large ones. The first says how far back the stored liquidations go; the second says "Not collected yet" until the service collects the follower counts.
 - Portfolio margin: "HYPE funding against the USDC loan" shows day by day whether the funding of a HYPE short pays the USDC loan, fees not counted. It says "Not collected yet" until the service collects its data.
+- HIP-4 Markets: "Odds by strike" shows where the quotes put BTC, HYPE and other prices at a closing time: the odds of ending above each level, the price at even odds and the range that holds four chances in five.
+- Perpetuals Open interest: "Positions or price" splits the change of open interest over 1 hour, 24 hours or 7 days between the positions opened or closed and the move of the price, for all markets and for the ten largest changes.
+- Perpetuals Overview: "Hours of activity" shows at what time of the day a market trades the most, one dot a day for each UTC hour over 7 days, in estimated dollars.
+- Spot, Markets: "Breadth by day" shows, for each of the last 60 days, how many pairs traded $10K or more and the share of the five largest.
+- Spot, Launches: "Trading by price paid" shows, for each price band of the deploy auction, how many of the tokens sold traded in the last 24 hours.
+- HIP-3, Overview: the share of HIP-3 in all perp volume and open interest day by day, and perp volume by category over the last five weeks, on screen and in the Report.
+- HIP-4 Activity: the Users view of the history shows distinct users and fills per user one under the other, to see whether fills rise with more addresses or with more fills by each. The Report says it too.
 - Search (Ctrl K): the HIP-3 markets still open and the HIP-3 DEXs can be found, by ticker ("TSLA"), full name ("xyz:TSLA") or DEX.
 - Priority fees: "Burn when BTC moves" sets the HYPE burned each day against how far BTC moved that day.
 - Priority fees: the payers show a longer bar, the first payer gives its share, and the median label no longer sits on the bars.
 - Priority fees at `/priority-fees` (preview): HYPE burned by order priority over 24 hours or 7 days, the burn day by day, the addresses that paid most, the last fills that paid with their rate, the gossip auctions running now and the nodes that won them, with a Report.
 - Portfolio margin: each borrower shows how much of its collateral it has borrowed, with a mark at its limit.
+- Portfolio margin: "If HYPE falls" shows how much of the debt found would pass its liquidation line as the price of HYPE drops, up to 50%. It is an estimate, and the panel says what part of all the debt it covers. Where one large account crosses close to a round fall, it gives a range instead of one figure.
+- Traders Exposure: "Paid or paying to hold" shows, by market, what the open positions of the top traders would pay or receive in funding in one hour at the current rate. It is not the funding they paid.
+- Vaults, Overview: "Which vaults paid for their risk?", one dot per vault read, sets the return of 30 days against the deepest fall on the way.
+- Portfolio margin: "HYPE supplied and its price" shows the HYPE posted as collateral, in units, under its price, with the days the price fell 5% or more shaded.
 - A preview of the rebuilt Portfolio margin page at `/portfolio-margin`: what is borrowed, lent and posted as collateral, every reserve with its caps, rates and utilization over time, and the accounts found with their debt, collateral and hedges. Not in the menu yet.
 - Portfolio margin, Report: the tables fit a phone. The reserve names ran into the next column; a phone now shows fewer columns, a computer shows them all.
 - Traders Exposure: "In profit since entry", one dot for each open position of the top traders in the largest markets, by how far the price moved since they entered.
@@ -45,6 +56,7 @@ How to use it: every pull request whose change is visible to a user adds one lin
 
 ### Fixed
 
+- HIP-4, Report of the Activity tab: the table of the most traded markets fits the sheet on a phone and on a small laptop. A long title now takes two lines instead of pushing the figures out.
 - Dashboard and HYPE charts: the dollar scale names the real value of each line. Lines at $1.35M and $1.8M were labelled $1M and $2M.
 - Dashboard, Explorer, Wallet tracker, HyperEVM, Elysium, Yields, Export and Learn: when a figure cannot be read, the page shows a dash and says it is unavailable, instead of "$0.00", "0 markets", "No recent deploys" or a loader that never ends. A real zero still shows as zero.
 - Spot and perp deploy auctions: while the auction cannot be read, the price is a dash. The site showed 500 HYPE, and "MONEY, 526 HYPE" as the last sale when the past auctions were missing.
@@ -82,8 +94,9 @@ How to use it: every pull request whose change is visible to a user adds one lin
 
 - HYPE Supply: the largest holders show a bar of their balance.
 - HYPE, four pages at `/hype/overview`, `/hype/supply`, `/hype/buybacks` and `/hype/revenue` (still a preview, not linked from the menu; the current HYPE pages do not change): price and supply, the walk from the maximum to the circulating supply, holders, what the Assistance Fund buys per day and per hour, the protocol income by origin with its estimated parts hatched, and the reserve yield with its next expected date, each as a Screen and as a Report. A day that was not read is hatched, never drawn as 0, and old figures say when they were read.
-- Vaults, Overview: "Gains or deposits" shows, for each of the largest vaults, whether its own result or the money of depositors moved it over 30 days.
+- Vaults, Overview: "Do deposits follow results?" sets the net flow of 30 days against the return, one dot per vault read; its second view shows, for each of the ten largest, whether its own result or the money of depositors moved it.
 - Vaults: the depositors show a bar of their value.
+- Vaults, User vaults: "What became of the vaults" shows, for the vaults opened each quarter, how many are closed, open with less than $1K or open with $1K or more.
 - Vaults, four new pages (still a preview, not linked from the menu): Overview at `/vaults/overview`, HLP at `/vaults/hlp`, User vaults at `/vaults/user-vaults` and the page of one vault at `/vaults/vault?address=<address>`. They give value, net flow, gain and return as separate figures with their window, the positions, the depositors listed, the withdrawals, and every open user vault in one table you can search, sort and filter. Each page also reads as a Report. The current vaults pages do not change.
 - Stablecoins: the spot balances are a line, so their changes can be seen, and the largest credits show a bar of their amount.
 - Stablecoins, a section of its own (still a preview, not linked from the menu): how many dollars sit on Hyperliquid and how that is established, where the USDC reserve is held, the order books of USDT0 and USDE against USDC with their closes hour by hour, the USDC credited to HyperCore over the last 24 hours, the payments of the USDC reserve yield with the next expected day, and a page for each of the three stablecoins, as a Screen and as a Report.

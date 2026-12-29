@@ -10,7 +10,7 @@ import { ReportOnly, ScreenOnly, ViewModeProvider } from "@/components/socle/Vie
 import type { ViewMode } from "@/components/socle/view-mode";
 import { formatCount, formatUsdFigure } from "@/lib/formatters/numberFormatting";
 import { HL_SECTIONS, rebuiltGroup } from "@/lib/sidebar-config";
-import { useHip3Overview, type Block, type Hip3Overview } from "@/services/hip3";
+import { useHip3Overview, useHip3Share, type Block, type Hip3Overview } from "@/services/hip3";
 import { PhoneFold, useIsPhone } from "../../perpetuals/shared/checkup/PhoneFold";
 import { StatusLine } from "../../perpetuals/shared/checkup/StatusLine";
 import { ReportWaiting } from "../../perpetuals/shared/report-parts";
@@ -18,8 +18,9 @@ import { useReadState } from "../../perpetuals/shared/read";
 import { useTopOnViewSwitch } from "../../perpetuals/shared/useTopOnViewSwitch";
 import { bpText, changeText, pctText, spanText } from "../shared/labels";
 import { activeDexOrder } from "../shared/palette";
-import { HIP3_FAQ } from "./faq";
+import { hip3Faq } from "./faq";
 import { activeRows, historyFigures, historyWords, paletteFor } from "./model";
+import { notServed } from "./shareModel";
 import { AuctionPanel } from "./panels/AuctionPanel";
 import { DexPanel } from "./panels/DexPanel";
 import { GlancePanel } from "./panels/GlancePanel";
@@ -27,6 +28,7 @@ import { HaltedPanel } from "./panels/HaltedPanel";
 import { HistoryPanel } from "./panels/HistoryPanel";
 import { OraclePanel } from "./panels/OraclePanel";
 import { RegistrationsPanel } from "./panels/RegistrationsPanel";
+import { ShareRows } from "./panels/ShareRows";
 import { Hip3Report } from "./report/Hip3Report";
 import { newestReadAt } from "./report/model";
 
@@ -56,9 +58,10 @@ function summaries(data: Hip3Overview | null) {
 }
 
 /**
- * The HIP-3 Overview. One read (`/hip3/overview`, every 15 s while mounted, a 304 when nothing changed) feeds every
- * panel and the Report, so switching view never reads again; the 7 and 90 day windows of the history are the only thing
- * that asks for another answer, once, when picked. A block the back could not read is one line, not an empty box, and
+ * The HIP-3 Overview. One read (`/hip3/overview`, every 15 s while mounted, a 304 when nothing changed) feeds the
+ * panels and the Report; a second one (`/hip3/share`, once on opening) feeds the share over time and the volume by
+ * category. Switching view never reads again; the 7 and 90 day windows of the history are the only thing that asks for
+ * another answer, once, when picked. A block the back could not read is one line, not an empty box, and
  * the row it was in gives its width to its neighbour. On a phone the ribbon comes first and every other panel is folded.
  */
 function Hip3Body() {
@@ -67,6 +70,9 @@ function Hip3Body() {
   const hook = useHip3Overview();
   const read = useReadState(hook);
   const data = read.data;
+  const shareHook = useHip3Share();
+  const shareRead = useReadState(shareHook);
+  const share = shareRead.data;
 
   const order = useMemo(() => (data ? activeDexOrder(data) : []), [data]);
   const palette = useMemo(() => paletteFor(order, data?.history.data ?? null), [order, data]);
@@ -75,7 +81,7 @@ function Hip3Body() {
   const words = data ? historyWords(data.history) : null;
   const summary = summaries(data);
 
-  useReportReadTime(data ? pageReadAt(data) : null);
+  useReportReadTime(data ? pageReadAt(data, share) : null);
   const section = HIP3 ? rebuiltGroup(HIP3) : undefined;
   if (!section) return null;
 
@@ -123,6 +129,7 @@ function Hip3Body() {
           ) : (
             alone(glanceNode, glanceLine)
           )}
+          <ShareRows read={shareRead} phone={phone} />
           {failed ? null : phone ? (
             <>
               {historyLine ?? (
@@ -173,11 +180,11 @@ function Hip3Body() {
               )}
             </>
           )}
-          <Faq items={HIP3_FAQ} />
+          <Faq items={hip3Faq(share !== null && !notServed(share.share))} />
         </PanelStack>
       </ScreenOnly>
       <ReportOnly>
-        <PanelStack>{data ? <Hip3Report data={data} onRetry={read.refetch} /> : <ReportWaiting failed={read.hasError && !read.isLoading} onRetry={read.refetch} loadingText="Reading the figures" />}</PanelStack>
+        <PanelStack>{data ? <Hip3Report data={data} share={share} onRetry={read.refetch} /> : <ReportWaiting failed={read.hasError && !read.isLoading} onRetry={read.refetch} loadingText="Reading the figures" />}</PanelStack>
       </ReportOnly>
     </>
   );

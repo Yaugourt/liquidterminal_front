@@ -9,7 +9,7 @@ import { SectionHeader } from "@/components/socle/SectionHeader";
 import { ReportOnly, ScreenOnly, useViewMode, ViewModeProvider } from "@/components/socle/ViewMode";
 import type { ViewMode } from "@/components/socle/view-mode";
 import { HL_SECTIONS, rebuiltGroup } from "@/lib/sidebar-config";
-import { HIP4_MARKETS_DEFAULT_QUERY, hip4MarketsKey, useHip4Markets, type Block, type Hip4Markets, type Hip4MarketsQuery } from "@/services/hip4";
+import { CONTRACT_MISMATCH, HIP4_MARKETS_DEFAULT_QUERY, hip4MarketsKey, useHip4Markets, type Block, type Hip4Markets, type Hip4MarketsQuery } from "@/services/hip4";
 import { PhoneFold, useIsPhone } from "../../perpetuals/shared/checkup/PhoneFold";
 import { StatusLine } from "../../perpetuals/shared/checkup/StatusLine";
 import { useReadState } from "../../perpetuals/shared/read";
@@ -22,6 +22,7 @@ import { marketsText } from "./labels";
 import { newestReadAt, NO_FILTERS, scheduleFacts } from "./model";
 import { GlancePanel } from "./panels/GlancePanel";
 import { MarketsTablePanel } from "./panels/MarketsTablePanel";
+import { OddsPanel } from "./panels/OddsPanel";
 import { SchedulePanel } from "./panels/SchedulePanel";
 import { Hip4MarketsReport } from "./report/Hip4MarketsReport";
 
@@ -120,6 +121,8 @@ function MarketsBody() {
                 </PanelRow>
               )}
               {panel("Closing schedule", summary.schedule, last?.schedule, "The closing schedule", <SchedulePanel read={read} />)}
+              {/* An answer from before this block has none, and nothing is missing then. */}
+              {last?.odds.reasons.includes(CONTRACT_MISMATCH) ? null : panel("Odds by strike", "Where the quotes put a price at the close", last?.odds, "The odds by strike", <OddsPanel read={read} />)}
               {panel(
                 "All markets",
                 summary.list,

@@ -7,7 +7,7 @@ import { MarketName } from "@/components/socle/DexTag";
 import { RankBar } from "@/components/socle/RankBar";
 import { ReportChapter, ReportSheet } from "@/components/socle/ReportSheet";
 import { formatCount, formatRatio, formatShare, formatShareFine, formatUsdFigure } from "@/lib/formatters/numberFormatting";
-import type { OiCapRow, OiMarketRow, OiMoverRow, PerpsOi, PerpsOiHistory } from "@/services/perps";
+import type { OiCapRow, OiMarketRow, OiMoverRow, OiSplitRow, PerpsOi, PerpsOiHistory } from "@/services/perps";
 import { capUsedCell, changeCell } from "../../shared/cells";
 import { hourText } from "../../shared/labels";
 import { createSourceList, marketColumn, NATIVE_HIP3_LEGEND, nativeHip3, ReportFigure, readNote, ReportTable, ReportWaiting } from "../../shared/report-parts";
@@ -32,7 +32,7 @@ export function OpenInterestReport({ data, history, onRetry }: { data: PerpsOi; 
   // Source numbers are given in the order the sources are first cited, so the list never has a gap.
   const sources = createSourceList();
   const live = (key: "ribbon" | "byDex" | "byCategory" | "concentration" | "atCap" | "markets", what: string) => sources.cite(key, `Hyperliquid, ${what}${readNote(data[key].readAt)}.`);
-  const hourly = (key: "movers" | "history", what: string, at: number | null) => sources.cite(key, `Liquid Terminal, hourly table of open interest, ${what}, with the markets from Hyperliquid${readNote(at)}.`);
+  const hourly = (key: "movers" | "split" | "history", what: string, at: number | null) => sources.cite(key, `Liquid Terminal, hourly table of open interest, ${what}, with the markets from Hyperliquid${readNote(at)}.`);
   const counters = { figure: 1, table: 0 };
   const label = (kind: "figure" | "table") => `${kind === "figure" ? "Figure" : "Table"} ${++counters[kind]}`;
 
@@ -148,6 +148,23 @@ export function OpenInterestReport({ data, history, onRetry }: { data: PerpsOi; 
               ]}
             />
           ),
+        };
+      }
+      case "split": {
+        const s = facts.split;
+        if (!s) return null;
+        const money = (value: number) => formatUsdFigure(value, { signed: true });
+        const columns: DataTableColumn<OiSplitRow>[] = [
+          marketColumn<OiSplitRow>(),
+          { id: "positions", header: "Positions", width: "minmax(72px,auto)", numeric: true, cell: (row) => money(row.positionsUsd) },
+          { id: "price", header: "Price", width: "minmax(72px,auto)", numeric: true, cell: (row) => money(row.priceUsd) },
+          { id: "delta", header: "Change · $", width: "minmax(72px,auto)", numeric: true, cell: (row) => money(row.deltaUsd) },
+        ];
+        return {
+          label: label("table"),
+          caption: "Largest changes of open interest over 24 hours, split into positions and price",
+          note: `Largest changes in dollars first. Source ${hourly("split", "units and mark prices a day back", data.split?.readAt ?? null)}.`,
+          figure: <ReportTable caption="Change of open interest from positions and from price" columns={columns} rows={s.rows} rowId={(row) => row.id} />,
         };
       }
       case "movers": {
