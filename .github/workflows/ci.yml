@@ -55,6 +55,10 @@ jobs:
       - name: Section switch
         run: pnpm run check:section-switch
 
+      # Every Report of the site, on recorded answers with a list emptied or a figure missing: none may crash.
+      - name: Reports on odd answers
+        run: pnpm run check:reports-odd-answers
+
       # src/lib/env.ts refuses to load without these two variables. They are
       # placeholders: the API address points at nothing, so the build never
       # reads the production backend and its result does not depend on it.

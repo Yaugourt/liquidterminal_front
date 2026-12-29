@@ -206,7 +206,7 @@ function MarketBody({ market }: { market: string }) {
       </ScreenOnly>
       <ReportOnly>
         <PanelStack>
-          {answer ? <MarketReport market={market} answer={answer} /> : <ReportWaiting failed={read.hasError && !read.isLoading} onRetry={read.refetch} loadingText="Reading the market" />}
+          {answer ? <MarketReport market={market} answer={answer} onRetry={read.refetch} /> : <ReportWaiting failed={read.hasError && !read.isLoading} onRetry={read.refetch} loadingText="Reading the market" />}
         </PanelStack>
       </ReportOnly>
     </>

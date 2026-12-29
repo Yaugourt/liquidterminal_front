@@ -20,7 +20,7 @@ import { formatUtcClock, formatUtcDay } from "@/lib/formatters/dateFormatting";
 import { NoData } from "../../shared/checkup/NoData";
 import { hourText, marketText } from "../../shared/labels";
 import { feedLabel } from "../../shared/liquidation-feed";
-import { createSourceList, readNote, ReportFigure, ReportTable } from "../../shared/report-parts";
+import { createSourceList, readNote, ReportFigure, ReportTable, ReportWaiting } from "../../shared/report-parts";
 import { costCell, depthCell, spreadCell } from "../../liquidity/cells";
 import { bpText, COST_SIZES } from "../../liquidity/model";
 import { fillClass, largeFigures, DEFAULT_FLOOR, floorWords } from "../../order-flow/model";
@@ -85,17 +85,17 @@ const historyFacts = (id: string, label: string, figures: SeriesFigures | null, 
  * history (seven days), of the cost of trading, of the liquidations of the day and, for a native market, of the top
  * traders. A part that was not read leaves its chapter unwritten; the title is the market's price and move.
  */
-export function MarketReport({ market, answer }: { market: string; answer: PerpsMarket }) {
-  return market.includes(":") ? <ReportBody market={market} answer={answer} traders={null} /> : <NativeReport market={market} answer={answer} />;
+export function MarketReport({ market, answer, onRetry }: { market: string; answer: PerpsMarket; onRetry: () => void }) {
+  return market.includes(":") ? <ReportBody market={market} answer={answer} traders={null} onRetry={onRetry} /> : <NativeReport market={market} answer={answer} onRetry={onRetry} />;
 }
 
 /** A native market also reads the top traders; a HIP-3 market never asks (the cohort covers no HIP-3 market). */
-function NativeReport({ market, answer }: { market: string; answer: PerpsMarket }) {
+function NativeReport({ market, answer, onRetry }: { market: string; answer: PerpsMarket; onRetry: () => void }) {
   const { data } = usePerpsPositioningMarket(market);
-  return <ReportBody market={market} answer={answer} traders={data?.market.toLowerCase() === market.toLowerCase() ? data : null} />;
+  return <ReportBody market={market} answer={answer} traders={data?.market.toLowerCase() === market.toLowerCase() ? data : null} onRetry={onRetry} />;
 }
 
-function ReportBody({ market, answer, traders }: { market: string; answer: PerpsMarket; traders: PerpsPositioningMarket | null }) {
+function ReportBody({ market, answer, traders, onRetry }: { market: string; answer: PerpsMarket; traders: PerpsPositioningMarket | null; onRetry: () => void }) {
   const price = usePerpsPriceHistory(market, REPORT_HOURS);
   const funding = usePerpsFundingHistory(market, REPORT_FUNDING_DAYS);
   const oi = usePerpsOiMarketHistory(market, REPORT_HOURS);
@@ -110,7 +110,7 @@ function ReportBody({ market, answer, traders }: { market: string; answer: Perps
   const priceFigures = useMemo(() => (priceSeries ? seriesFigures(priceSeries.times, priceSeries.markPx) : null), [priceSeries]);
   const fundingFigures = useMemo(() => (fundingSeries ? seriesFigures(fundingSeries.times, fundingYearValues(fundingSeries)) : null), [fundingSeries]);
   const oiFigures = useMemo(() => (oiSeries ? seriesFigures(oiSeries.times, oiSeries.oiUsd) : null), [oiSeries]);
-  if (!facts || !rowData) return null;
+  if (!facts || !rowData) return <ReportWaiting failed onRetry={onRetry} />;
 
   const name = marketText(market);
   const sources = createSourceList();
