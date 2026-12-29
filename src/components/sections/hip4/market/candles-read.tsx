@@ -5,24 +5,25 @@ import { useHip4MarketCandles, type Hip4MarketRef } from "@/services/hip4";
 import { useOnScreen } from "./hooks";
 
 /**
- * The one read of the hourly trades of the chosen outcome, shared by the panels that draw it. It is asked when the first of
- * them is mounted (a closed fold of a phone asks for nothing) and polled while one of them is on screen.
+ * The one read of the hourly trades of the chosen outcome, shared by the panels that draw it. It is asked while one of them
+ * is mounted and not put away (a closed fold of a phone, or Tables, asks for nothing, even when another outcome is chosen) and
+ * polled while one of them is on screen.
  */
 interface SharedCandles {
   read: ReturnType<typeof useHip4MarketCandles>;
-  report: (panel: string, onScreen: boolean) => void;
+  /** Where a panel stands: on screen, off screen, or null when it is unmounted or put away. */
+  report: (panel: string, onScreen: boolean | null) => void;
 }
 
 const CandlesContext = createContext<SharedCandles | null>(null);
 
 export function CandlesProvider({ market, outcomeId, children }: { market: Hip4MarketRef; outcomeId: number; children: ReactNode }) {
-  const [wanted, setWanted] = useState(false);
-  const [seen, setSeen] = useState<Readonly<Record<string, boolean>>>({});
-  const report = useCallback((panel: string, onScreen: boolean) => {
-    setWanted(true);
-    setSeen((held) => (held[panel] === onScreen ? held : { ...held, [panel]: onScreen }));
+  const [seen, setSeen] = useState<Readonly<Record<string, boolean | null>>>({});
+  const report = useCallback((panel: string, onScreen: boolean | null) => {
+    setSeen((held) => ((held[panel] ?? null) === onScreen ? held : { ...held, [panel]: onScreen }));
   }, []);
-  const read = useHip4MarketCandles(market, outcomeId, Object.values(seen).some(Boolean), wanted);
+  const panels = Object.values(seen);
+  const read = useHip4MarketCandles(market, outcomeId, panels.includes(true), panels.some((onScreen) => onScreen !== null));
   return <CandlesContext.Provider value={{ read, report }}>{children}</CandlesContext.Provider>;
 }
 
@@ -35,7 +36,7 @@ export function useSharedCandles(panel: string) {
   useEffect(() => {
     report(panel, onScreen);
     // A panel put away by a change of view stops counting.
-    return () => report(panel, false);
+    return () => report(panel, null);
   }, [report, panel, onScreen]);
   return [ref, read] as const;
 }

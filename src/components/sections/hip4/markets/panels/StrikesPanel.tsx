@@ -46,22 +46,24 @@ export function StrikesPanel({ read, choice, own }: { read: Hip4MarketsTabRead; 
   const facts = ladder ? strikeFacts(ladder) : null;
   const name = ladder ? assetText(ladder.asset) : "";
   const closes = ladder ? `${closesText(ladder.closesAt, readAt)} UTC` : "";
+  // The back sends no contracts for a strike without a quote: a share is then of the quoted ones only.
+  const whole = ladder !== null && ladder.unquoted > 0 ? "the quoted strikes" : "the ladder";
   const nothing = facts !== null && facts.top === null;
-  const status = nothing && (state.status === "ready" || state.status === "stale") ? "empty" : state.status;
+  const status = nothing && state.status !== "loading" && state.status !== "error" ? "empty" : state.status;
 
   return (
     <Panel
       id="hip4-markets-strikes"
       title="Contracts by strike"
       suffix={ladder ? `${name} at ${closes}` : "one ladder"}
-      capture={{ filename: "hip4-contracts-by-strike", claim: ladder && facts?.top ? `The strike ${strikeText(facts.top.strike)} holds ${pctText(facts.top.share)} of the 24 hour contracts on the ${name} ladder closing ${closes}.` : undefined }}
+      capture={{ filename: "hip4-contracts-by-strike", claim: ladder && facts?.top ? `The strike ${strikeText(facts.top.strike)} holds ${pctText(facts.top.share)} of the 24 hour contracts of ${whole} on ${name}, closing ${closes}.` : undefined }}
       control={own && ladder ? <LadderSelects ladders={ladders} ladder={ladder} readAt={readAt} choice={choice} /> : undefined}
       controlWraps
       figures={
         ladder &&
         facts?.top && (
           <Figures>
-            <Figure label="Busiest strike" value={strikeText(facts.top.strike)} sub={`${pctText(facts.top.share)} of the ladder's contracts`} />
+            <Figure label="Busiest strike" value={strikeText(facts.top.strike)} sub={`${pctText(facts.top.share)} of the contracts of ${whole}`} />
             <Figure label="Strikes traded" size="sm" value={`${formatCount(facts.traded)} of ${formatCount(ladder.points.length)}`} sub="quoted strikes, 24h" />
           </Figures>
         )

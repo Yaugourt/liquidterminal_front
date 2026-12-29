@@ -44,11 +44,14 @@ export interface CollateralFacts {
 
 export function collateralFacts(days: readonly CollateralDay[]): CollateralFacts {
   const read = days.filter((day) => day.usdc !== null);
+  const known = days.reduce((sum, day) => sum + day.known, 0);
+  const markets = days.reduce((sum, day) => sum + day.markets, 0);
   return {
-    total: read.length === 0 ? null : read.reduce((sum, day) => sum + (day.usdc ?? 0), 0),
+    // A day with no market is a real 0, but days of 0 beside days that are all unread do not make a total.
+    total: read.length === 0 || (known === 0 && markets > 0) ? null : read.reduce((sum, day) => sum + (day.usdc ?? 0), 0),
     largest: read.reduce<CollateralDay | null>((best, day) => ((day.usdc ?? 0) > (best?.usdc ?? 0) ? day : best), null),
-    markets: days.reduce((sum, day) => sum + day.markets, 0),
-    known: days.reduce((sum, day) => sum + day.known, 0),
+    markets,
+    known,
   };
 }
 

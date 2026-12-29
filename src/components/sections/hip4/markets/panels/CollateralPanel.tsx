@@ -46,7 +46,7 @@ export function CollateralPanel({ read }: { read: Hip4MarketsTabRead }) {
   const span = `${formatCount(days.length)} days`;
   // Every day at 0 or unread draws nothing.
   const empty = schedule !== null && facts.largest === null;
-  const status = empty && (state.status === "ready" || state.status === "stale") ? "empty" : state.status;
+  const status = empty && state.status !== "loading" && state.status !== "error" ? "empty" : state.status;
   const part = facts.known < facts.markets;
 
   return (
@@ -54,7 +54,7 @@ export function CollateralPanel({ read }: { read: Hip4MarketsTabRead }) {
       id="hip4-markets-collateral"
       title="Collateral by closing day"
       suffix={days.length > 0 ? `next ${span}` : "live markets"}
-      capture={{ filename: "hip4-collateral-by-closing-day", claim: facts.largest ? `HIP-4 markets closing on ${formatUtcDay(facts.largest.at)} (UTC) hold ${collateralText(facts.largest.usdc ?? 0)} of USDC collateral.` : undefined }}
+      capture={{ filename: "hip4-collateral-by-closing-day", claim: facts.largest ? `HIP-4 markets closing on ${formatUtcDay(facts.largest.at)} (UTC) hold ${isPartDay(facts.largest) ? "at least " : ""}${collateralText(facts.largest.usdc ?? 0)} of USDC collateral.` : undefined }}
       figures={
         facts.total !== null && (
           <Figures>

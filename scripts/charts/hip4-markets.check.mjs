@@ -46,6 +46,8 @@ assert.equal(none.usdc, null, "no figure is not a 0");
 assert.ok(!isPartDay(none));
 assert.equal(zero.usdc, 0);
 assert.deepEqual(collateralFacts([part, none, zero]), { total: 500, largest: part, markets: 20, known: 7 });
+// Days with no market beside days whose markets are all unread: no total, never a 0.
+assert.equal(collateralFacts([none, { at: 0, usdc: 0, markets: 0, known: 0 }]).total, null);
 assert.deepEqual(collateralFacts([none]), { total: null, largest: null, markets: 10, known: 0 });
 assert.equal(collateralFacts([zero]).largest, null);
 assert.deepEqual(collateralFacts([]), { total: null, largest: null, markets: 0, known: 0 });

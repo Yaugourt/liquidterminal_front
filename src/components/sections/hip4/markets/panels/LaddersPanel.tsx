@@ -23,6 +23,8 @@ const EXPECTED = ["hyperliquid"] as const;
 export function LaddersPanel({ read }: { read: Hip4MarketsTabRead }) {
   const state = useBlockPanel(read, pick, { expected: EXPECTED, isEmpty });
   const ladders = orderedLadders(read.data?.odds.data?.rows ?? []);
+  // A block read in part is not "ok", so "no ladder" is said here too, whatever the block's own state.
+  const nothing = read.data?.odds.data != null && ladders.length === 0;
   const readAt = read.data?.odds.readAt ?? null;
   const apart = ladders.reduce((sum, ladder) => sum + oddsFacts(ladder).apart, 0);
   const unquoted = ladders.reduce((sum, ladder) => sum + ladder.unquoted, 0);
@@ -49,6 +51,7 @@ export function LaddersPanel({ read }: { read: Hip4MarketsTabRead }) {
       skeleton="block"
       reserveHeight={520}
       {...state}
+      status={nothing ? "empty" : state.status}
     >
       {ladders.length > 0 && (
         <ul className="grid grid-cols-1 gap-x-8 gap-y-5 min-[761px]:grid-cols-2 min-[1280px]:grid-cols-3">
