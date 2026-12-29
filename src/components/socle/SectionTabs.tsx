@@ -4,6 +4,8 @@ import { useEffect, useRef } from "react";
 import Link from "next/link";
 import type { SectionTab } from "@/lib/sidebar-config";
 import { cn } from "@/lib/utils";
+import { withPanelView } from "./panel-view";
+import { useAddressPanelView } from "./PanelView";
 
 interface SectionTabsProps {
   /** Accessible name of the navigation, e.g. "Perpetuals pages". */
@@ -26,6 +28,8 @@ const TAB_CLASS = "relative flex h-full shrink-0 items-center gap-1.5 whitespace
  * inside itself, without a scrollbar, and opens on the current tab.
  */
 export function SectionTabs({ label, tabs, activeHref, counts, className }: SectionTabsProps) {
+  // Charts or Tables holds from one page of the section to the next.
+  const show = useAddressPanelView();
   const stripRef = useRef<HTMLElement>(null);
   const activeRef = useRef<HTMLAnchorElement>(null);
 
@@ -58,7 +62,7 @@ export function SectionTabs({ label, tabs, activeHref, counts, className }: Sect
         return (
           <Link
             key={tab.href}
-            href={tab.href}
+            href={withPanelView(tab.href, show)}
             ref={active ? activeRef : undefined}
             aria-current={active ? "page" : undefined}
             // The outline sits inside the strip: the strip clips anything drawn outside it.

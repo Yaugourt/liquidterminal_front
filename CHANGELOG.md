@@ -10,6 +10,7 @@ How to use it: every pull request whose change is visible to a user adds one lin
 
 ### Added
 
+- Perpetuals Overview: "All", "Charts" and "Tables" under the title show every panel, the charts only or the tables only. The page fills the space each time, and the choice is kept in the link and from tab to tab.
 - HLP: "HLP on liquidation days" sets HLP's result of each day against what was liquidated that day, and "HLP followers and value" shows whether many depositors leave or a few large ones. The first says how far back the stored liquidations go; the second says "Not collected yet" until the service collects the follower counts.
 - Portfolio margin: "HYPE funding against the USDC loan" shows day by day whether the funding of a HYPE short pays the USDC loan, fees not counted. It says "Not collected yet" until the service collects its data.
 - HIP-4 Markets: "Odds by strike" shows where the quotes put BTC, HYPE and other prices at a closing time: the odds of ending above each level, the price at even odds and the range that holds four chances in five.

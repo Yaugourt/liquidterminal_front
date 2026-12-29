@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 /**
@@ -23,8 +23,8 @@ const VARIANT_CLASS: Record<PanelRowVariant, string> = {
 };
 
 /** One row of a rebuilt page: the panels of the row side by side, as `variant` says. */
-export function PanelRow({ variant = "full", align = "stretch", className, children }: { variant?: PanelRowVariant; align?: "stretch" | "start"; className?: string; children: ReactNode }) {
-  return <div className={cn("grid gap-[var(--page-gut)]", align === "start" ? "items-start" : "items-stretch", VARIANT_CLASS[variant], className)}>{children}</div>;
+export function PanelRow({ variant = "full", align = "stretch", className, style, children }: { variant?: PanelRowVariant; align?: "stretch" | "start"; className?: string; style?: CSSProperties; children: ReactNode }) {
+  return <div style={style} className={cn("grid gap-[var(--page-gut)]", align === "start" ? "items-start" : "items-stretch", VARIANT_CLASS[variant], className)}>{children}</div>;
 }
 
 /**

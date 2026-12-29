@@ -5,6 +5,7 @@ import { MarketName } from "@/components/socle/DexTag";
 import { Figure, Figures } from "@/components/socle/Figure";
 import { Legend } from "@/components/socle/Legend";
 import { Panel } from "@/components/socle/Panel";
+import { ChartFill } from "@/components/socle/PanelView";
 import { TipFigure, TipLine, TipTitle } from "@/components/socle/RowTip";
 import type { SourceId } from "@/components/socle/sources";
 import { formatCount, formatUsdFigure } from "@/lib/formatters/numberFormatting";
@@ -54,26 +55,31 @@ export function TwapFlowPanel({ read }: { read: OverviewRead }) {
       {...state}
     >
       {block && (
-        <FlowBars
-          caption="TWAP flow by market"
-          rows={rows.map((row) => ({ id: row.id, sold: row.soldUsd, bought: row.boughtUsd }))}
-          name={(row) => <MarketName id={row.id} href={marketHref(row.id)} />}
-          tip={(row) => {
-            const source = rows.find((candidate) => candidate.id === row.id);
-            return (
-              <>
-                <TipTitle>
-                  {marketText(row.id)}
-                  {source ? ` · ${formatCount(source.orders)} orders` : ""}
-                </TipTitle>
-                <TipLine>
-                  <TipFigure label="Bought" value={formatUsdFigure(row.bought)} tone="up" />
-                  <TipFigure label="Sold" value={formatUsdFigure(row.sold)} tone="down" />
-                </TipLine>
-              </>
-            );
-          }}
-        />
+        <ChartFill height={24 + rows.length * 28}>
+          {(height) => (
+            <FlowBars
+              caption="TWAP flow by market"
+              height={height}
+              rows={rows.map((row) => ({ id: row.id, sold: row.soldUsd, bought: row.boughtUsd }))}
+              name={(row) => <MarketName id={row.id} href={marketHref(row.id)} />}
+              tip={(row) => {
+                const source = rows.find((candidate) => candidate.id === row.id);
+                return (
+                  <>
+                    <TipTitle>
+                      {marketText(row.id)}
+                      {source ? ` · ${formatCount(source.orders)} orders` : ""}
+                    </TipTitle>
+                    <TipLine>
+                      <TipFigure label="Bought" value={formatUsdFigure(row.bought)} tone="up" />
+                      <TipFigure label="Sold" value={formatUsdFigure(row.sold)} tone="down" />
+                    </TipLine>
+                  </>
+                );
+              }}
+            />
+          )}
+        </ChartFill>
       )}
     </Panel>
   );
