@@ -48,6 +48,7 @@ const fillsTypes = await import(pathToFileURL(path.join(dir, "fills-types.ts")).
 const settledTypes = await import(pathToFileURL(path.join(dir, "settled-types.ts")).href);
 const marketsTypes = await import(pathToFileURL(path.join(dir, "markets-types.ts")).href);
 const marketTypes = await import(pathToFileURL(path.join(dir, "market-types.ts")).href);
+const oddsModel = await import(pathToFileURL(path.resolve("src/components/sections/hip4/markets/odds.ts")).href);
 const { parseHip4Overview, parseHip4Deployers, parseHip4Deployer, parseHip4Activity, parseHip4ActivityHistory, parseHip4Fills, parseHip4Settled, parseHip4Markets, parseHip4Market, parseHip4Candles, CONTRACT_MISMATCH } = await import(pathToFileURL(path.join(dir, "parse.ts")).href);
 
 const fixtureDir = path.resolve("scripts/fixtures/hip4");
@@ -616,12 +617,38 @@ check("settled: a block that drifts becomes unavailable, the others stay; a bad 
 // ---------------------------------------------------------------- GET /hip4/markets
 
 const markets = (name) => recording(name, "markets").response.body.data;
-const listedNames = ["normal", "stale", "contexts-missing", "prices", "prices-none", "feed-off", "filter-category", "filter-deployer", "filter-deployer-none", "filter-awaiting", "filter-combined", "page-2", "sort-closes", "sort-title", "search-hit", "search-miss", "empty"];
+const listedNames = ["normal", "odds", "stale", "contexts-missing", "prices", "prices-none", "feed-off", "filter-category", "filter-deployer", "filter-deployer-none", "filter-awaiting", "filter-combined", "page-2", "sort-closes", "sort-title", "search-hit", "search-miss", "empty"];
 for (const name of listedNames) {
   const raw = markets(name);
   check(`markets ${name}: envelope fits`, () => marketsTypes.hip4MarketsEnvelopeSchema.parse(raw));
-  blocksFit(`markets ${name}`, raw, marketsTypes.HIP4_MARKETS_BLOCK_SCHEMAS, parseHip4Markets);
+  // The recordings of 2026-12-08 are from before `odds`: they stand for a back that does not send it yet.
+  const { odds, ...before } = marketsTypes.HIP4_MARKETS_BLOCK_SCHEMAS;
+  blocksFit(`markets ${name}`, raw, raw.odds ? { ...before, odds } : before, parseHip4Markets);
 }
+check("markets: an answer without `odds` reads as a block that does not fit, and the others are kept", () => {
+  const parsed = parseHip4Markets(markets("normal"));
+  assert.deepEqual(parsed.odds.reasons, [CONTRACT_MISMATCH]);
+  assert.equal(parsed.table.status, "ok");
+});
+check("markets odds: five strikes that agree in every ladder, strikes rising, no odds of an empty book", () => {
+  const { rows } = markets("odds").odds.data;
+  assert.ok(rows.length > 0);
+  for (const { asset, points } of rows) {
+    const line = points.filter((point) => point.inOrder);
+    assert.ok(line.length >= 5, asset);
+    points.forEach((point, index) => assert.ok(index === 0 || point.strike > points[index - 1].strike, asset));
+    line.forEach((point, index) => assert.ok(index === 0 || point.mid <= line[index - 1].mid + 0.01, `${asset} ${point.strike}`));
+    assert.ok(points.every((point) => point.mid !== 0.5), asset);
+  }
+});
+check("markets odds: even odds and four chances in five, worked out again by hand on BTC", () => {
+  const btc = markets("odds").odds.data.rows.find((row) => row.asset === "BTC");
+  const at = (strike) => btc.points.find((point) => point.strike === strike).mid;
+  const [low, high] = [at(48500), at(49500)];
+  assert.ok(Math.abs(oddsModel.priceAtOdds(btc.points, 0.5) - (48500 + (1000 * (low - 0.5)) / (low - high))) < 1e-6);
+  assert.equal(oddsModel.priceAtOdds(btc.points, 0.999), null);
+  assert.deepEqual([oddsModel.betweenText(48642.4), oddsModel.betweenText(68.4837), oddsModel.betweenText(1557.4), oddsModel.betweenText(0.28248)], ["48,640", "68.48", "1,557", "0.2825"]);
+});
 check("markets: what the back does not build yet carries no data (the quotes, the sum of a question's prices)", () => {
   for (const name of listedNames) {
     const raw = markets(name);
