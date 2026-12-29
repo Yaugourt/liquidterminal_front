@@ -125,6 +125,8 @@ export const ENDPOINTS = {
   // HIP-3 Overview (docs/DATA_BUDGET.md FR-171, FR-172)
   HIP3_OVERVIEW: '/hip3/overview',
   HIP3_HISTORY: '/hip3/history',
+  // HIP-3 share of all perps and volume by category (docs/DATA_BUDGET.md FR-295)
+  HIP3_SHARE: '/hip3/share',
   // HIP-3 DEXs tab (docs/DATA_BUDGET.md FR-173)
   HIP3_DEXS: '/hip3/dexs',
   // HIP-3 DEX page: `/hip3/dexs/<dex>` (+ `/history`, `/traders`), the journal and the registrations feed (docs/DATA_BUDGET.md FR-174 to FR-178)
