@@ -7,11 +7,11 @@ import { useReadState } from "../../perpetuals/shared/read";
 import { nameText, PAGE } from "../shared/bits";
 import { ENOUGH_DAYS } from "../shared/days";
 import { countText, hypeWords, pctText, plural } from "../shared/format";
-import { DAYS_SOURCE, MIXED_SOURCE, panelOf } from "../shared/panel";
+import { daysSource, MIXED_SOURCE, panelOf } from "../shared/panel";
 import { ValidatorsShell, type PanelRowEntry } from "../shared/ValidatorsShell";
 import { OVERVIEW_FAQ } from "./faq";
 import { OverviewReport } from "./OverviewReport";
-import { ConcentrationPanel, GlancePanel, HistoryPanel, isNotStarted, KnownPanel, LargestPanel, OutsidePanel, QueuePanel } from "./panels";
+import { ConcentrationDaysPanel, ConcentrationPanel, GlancePanel, HistoryPanel, isNotStarted, KnownPanel, LargestPanel, OutsidePanel, QueuePanel } from "./panels";
 
 const WAIT = "Loading";
 
@@ -25,6 +25,8 @@ function Content() {
   const queue = d?.queue.data ?? null;
   const outside = d?.outside.data ?? null;
   const history = d?.history.data ?? null;
+  const spread = d?.concentrationByDay.data ?? null;
+  const spreadNow = spread?.points[spread.points.length - 1];
   const rows: PanelRowEntry[] = [
     { variant: "full", panels: [{ block: "glance", title: "Staking at a glance", summary: WAIT, node: <GlancePanel {...panelOf(read, d?.glance)} /> }] },
     { variant: "full", panels: [{ block: "largest", title: "Stake by validator", summary: first ? `Largest: ${nameText(first.validator)}, ${pctText(first.share)}` : WAIT, node: <LargestPanel {...panelOf(read, d?.largest)} /> }] },
@@ -52,7 +54,8 @@ function Content() {
         },
       ],
     },
-    { variant: "full", panels: [{ block: "history", title: "Staked HYPE by day", isLine: history !== null && history.points.length < ENOUGH_DAYS, summary: history ? `Since the first reading kept` : WAIT, node: <HistoryPanel {...panelOf(read, d?.history, DAYS_SOURCE)} /> }] },
+    { variant: "full", panels: [{ block: "history", title: "Staked HYPE by day", isLine: history !== null && history.points.length < ENOUGH_DAYS, summary: history ? `Since the first reading kept` : WAIT, node: <HistoryPanel {...panelOf(read, d?.history, daysSource(history?.backfilled))} /> }] },
+    { variant: "full", panels: [{ block: "concentrationByDay", title: "Concentration by day", isLine: spread !== null && spread.points.length < ENOUGH_DAYS, summary: spreadNow ? `${spread?.group}: ${pctText(spreadNow.groupShare)} of the stake` : WAIT, node: <ConcentrationDaysPanel {...panelOf(read, d?.concentrationByDay, daysSource(spread?.backfilled))} /> }] },
   ];
   return <ValidatorsShell read={read} notReady={hook.notReady} isOff={hook.isOff} href={PAGE.overview} subject="The staking overview" rows={rows} faq={OVERVIEW_FAQ} report={(data) => <OverviewReport data={data} onRetry={read.refetch} />} />;
 }

@@ -1,0 +1,556 @@
+{
+ "comment": "SAMPLE DATA, invented for local screenshots. Not a reading of anything.",
+ "data": {
+  "collecting": true,
+  "block": {
+   "status": "ok",
+   "readAt": 1797552710901,
+   "source": [
+    "hypedexer",
+    "liquidterminal"
+   ],
+   "reasons": [],
+   "data": {
+    "limit": 100,
+    "days": [
+     {
+      "day": "2026-10-31",
+      "readAt": 1793491909090,
+      "hype": 361.7548411299906,
+      "payers": 309,
+      "ranked": 100,
+      "first": 0.151011,
+      "topTen": 0.497728,
+      "fresh": null,
+      "comparedDays": 0
+     },
+     {
+      "day": "2026-11-01",
+      "readAt": 1793578262557,
+      "hype": 369.96319480000227,
+      "payers": 313,
+      "ranked": 100,
+      "first": 0.14426,
+      "topTen": 0.514784,
+      "fresh": null,
+      "comparedDays": 1
+     },
+     {
+      "day": "2026-11-02",
+      "readAt": 1793664710969,
+      "hype": 1597.03188366999,
+      "payers": 349,
+      "ranked": 100,
+      "first": 0.157986,
+      "topTen": 0.53143,
+      "fresh": null,
+      "comparedDays": 2
+     },
+     {
+      "day": "2026-11-03",
+      "readAt": 1793751082174,
+      "hype": 1118.2073960400003,
+      "payers": 343,
+      "ranked": 100,
+      "first": 0.157558,
+      "topTen": 0.50948,
+      "fresh": null,
+      "comparedDays": 3
+     },
+     {
+      "day": "2026-11-04",
+      "readAt": 1793837513674,
+      "hype": 2803.8820319899583,
+      "payers": 353,
+      "ranked": 100,
+      "first": 0.153431,
+      "topTen": 0.526024,
+      "fresh": null,
+      "comparedDays": 4
+     },
+     {
+      "day": "2026-11-05",
+      "readAt": 1793923875207,
+      "hype": 6142.906703339988,
+      "payers": 360,
+      "ranked": 100,
+      "first": 0.1617,
+      "topTen": 0.53726,
+      "fresh": null,
+      "comparedDays": 5
+     },
+     {
+      "day": "2026-11-06",
+      "readAt": 1794010292114,
+      "hype": 3554.8384864599752,
+      "payers": 352,
+      "ranked": 100,
+      "first": 0.203069,
+      "topTen": 0.574215,
+      "fresh": null,
+      "comparedDays": 6
+     },
+     {
+      "day": "2026-11-07",
+      "readAt": 1794096685600,
+      "hype": 245.34746611999947,
+      "payers": 274,
+      "ranked": 100,
+      "first": 0.170208,
+      "topTen": 0.565932,
+      "fresh": 4,
+      "comparedDays": 7
+     },
+     {
+      "day": "2026-11-08",
+      "readAt": 1794183119836,
+      "hype": 2077.057228679959,
+      "payers": 293,
+      "ranked": 100,
+      "first": 0.152494,
+      "topTen": 0.54577,
+      "fresh": 4,
+      "comparedDays": 8
+     },
+     {
+      "day": "2026-11-09",
+      "readAt": 1794269497416,
+      "hype": 3697.6664772200675,
+      "payers": 290,
+      "ranked": 100,
+      "first": 0.213641,
+      "topTen": 0.592248,
+      "fresh": 4,
+      "comparedDays": 9
+     },
+     {
+      "day": "2026-11-10",
+      "readAt": 1794355884283,
+      "hype": 4301.336787940074,
+      "payers": 339,
+      "ranked": 100,
+      "first": 0.168299,
+      "topTen": 0.575649,
+      "fresh": 0,
+      "comparedDays": 10
+     },
+     {
+      "day": "2026-11-11",
+      "readAt": 1794442298990,
+      "hype": 2383.2230044200232,
+      "payers": 326,
+      "ranked": 100,
+      "first": 0.178035,
+      "topTen": 0.574012,
+      "fresh": 1,
+      "comparedDays": 11
+     },
+     {
+      "day": "2026-11-12",
+      "readAt": 1794528715124,
+      "hype": 3644.034041500022,
+      "payers": 333,
+      "ranked": 100,
+      "first": 0.15357,
+      "topTen": 0.569046,
+      "fresh": 10,
+      "comparedDays": 12
+     },
+     {
+      "day": "2026-11-13",
+      "readAt": 1794615076717,
+      "hype": 3797.362554290065,
+      "payers": 345,
+      "ranked": 100,
+      "first": 0.169964,
+      "topTen": 0.555647,
+      "fresh": 7,
+      "comparedDays": 13
+     },
+     {
+      "day": "2026-11-14",
+      "readAt": 1794701517446,
+      "hype": 3495.690504380014,
+      "payers": 320,
+      "ranked": 100,
+      "first": 0.154978,
+      "topTen": 0.560862,
+      "fresh": 8,
+      "comparedDays": 14
+     },
+     {
+      "day": "2026-11-15",
+      "readAt": 1794787885143,
+      "hype": 2165.3760856600006,
+      "payers": 318,
+      "ranked": 100,
+      "first": 0.189347,
+      "topTen": 0.544599,
+      "fresh": 6,
+      "comparedDays": 15
+     },
+     {
+      "day": "2026-11-16",
+      "readAt": 1794874295374,
+      "hype": 1919.5411432100152,
+      "payers": 344,
+      "ranked": 100,
+      "first": 0.147173,
+      "topTen": 0.53675,
+      "fresh": 8,
+      "comparedDays": 16
+     },
+     {
+      "day": "2026-11-17",
+      "readAt": 1794960678209,
+      "hype": 2805.7070379900606,
+      "payers": 336,
+      "ranked": 100,
+      "first": 0.162554,
+      "topTen": 0.539108,
+      "fresh": 4,
+      "comparedDays": 17
+     },
+     {
+      "day": "2026-11-18",
+      "readAt": 1795047062694,
+      "hype": 1847.1706351400096,
+      "payers": 334,
+      "ranked": 100,
+      "first": 0.169488,
+      "topTen": 0.540036,
+      "fresh": 6,
+      "comparedDays": 18
+     },
+     {
+      "day": "2026-11-19",
+      "readAt": 1795133513866,
+      "hype": 3964.992565170007,
+      "payers": 342,
+      "ranked": 100,
+      "first": 0.154023,
+      "topTen": 0.519047,
+      "fresh": 7,
+      "comparedDays": 19
+     },
+     {
+      "day": "2026-11-20",
+      "readAt": null,
+      "hype": null,
+      "payers": null,
+      "ranked": null,
+      "first": null,
+      "topTen": null,
+      "fresh": null,
+      "comparedDays": 20
+     },
+     {
+      "day": "2026-11-21",
+      "readAt": null,
+      "hype": null,
+      "payers": null,
+      "ranked": null,
+      "first": null,
+      "topTen": null,
+      "fresh": null,
+      "comparedDays": 20
+     },
+     {
+      "day": "2026-11-22",
+      "readAt": 1795392695745,
+      "hype": 1529.4767335700162,
+      "payers": 280,
+      "ranked": 100,
+      "first": 0.150939,
+      "topTen": 0.506307,
+      "fresh": 8,
+      "comparedDays": 20
+     },
+     {
+      "day": "2026-11-23",
+      "readAt": 1795479073561,
+      "hype": 9742.76660261977,
+      "payers": 335,
+      "ranked": 100,
+      "first": 0.149443,
+      "topTen": 0.490802,
+      "fresh": 7,
+      "comparedDays": 21
+     },
+     {
+      "day": "2026-11-24",
+      "readAt": 1795565509276,
+      "hype": 3377.034136220199,
+      "payers": 335,
+      "ranked": 100,
+      "first": 0.106243,
+      "topTen": 0.466463,
+      "fresh": 9,
+      "comparedDays": 22
+     },
+     {
+      "day": "2026-11-25",
+      "readAt": 1795651874655,
+      "hype": 4182.731022340376,
+      "payers": 345,
+      "ranked": 100,
+      "first": 0.113609,
+      "topTen": 0.458234,
+      "fresh": 7,
+      "comparedDays": 23
+     },
+     {
+      "day": "2026-11-26",
+      "readAt": 1795738287497,
+      "hype": 1243.2923491999502,
+      "payers": null,
+      "ranked": 100,
+      "first": 0.133486,
+      "topTen": 0.480914,
+      "fresh": 3,
+      "comparedDays": 24
+     },
+     {
+      "day": "2026-11-27",
+      "readAt": 1795824669661,
+      "hype": 2430.4207058800143,
+      "payers": null,
+      "ranked": 100,
+      "first": 0.142933,
+      "topTen": 0.450057,
+      "fresh": 8,
+      "comparedDays": 25
+     },
+     {
+      "day": "2026-11-28",
+      "readAt": 1795911067349,
+      "hype": 769.5125326300039,
+      "payers": null,
+      "ranked": 100,
+      "first": 0.116047,
+      "topTen": 0.444059,
+      "fresh": 10,
+      "comparedDays": 26
+     },
+     {
+      "day": "2026-11-29",
+      "readAt": 1795997461791,
+      "hype": 1645.0437266400168,
+      "payers": null,
+      "ranked": 100,
+      "first": 0.115825,
+      "topTen": 0.448869,
+      "fresh": 10,
+      "comparedDays": 27
+     },
+     {
+      "day": "2026-11-30",
+      "readAt": 1796083890520,
+      "hype": 2846.144282790072,
+      "payers": null,
+      "ranked": 100,
+      "first": 0.104444,
+      "topTen": 0.449935,
+      "fresh": 6,
+      "comparedDays": 28
+     },
+     {
+      "day": "2026-12-01",
+      "readAt": 1796170311316,
+      "hype": 2333.007994579947,
+      "payers": null,
+      "ranked": 100,
+      "first": 0.089413,
+      "topTen": 0.429231,
+      "fresh": 2,
+      "comparedDays": 28
+     },
+     {
+      "day": "2026-12-02",
+      "readAt": 1796256679284,
+      "hype": 1435.4032646200112,
+      "payers": null,
+      "ranked": 100,
+      "first": 0.115646,
+      "topTen": 0.469568,
+      "fresh": 6,
+      "comparedDays": 28
+     },
+     {
+      "day": "2026-12-03",
+      "readAt": 1796343095613,
+      "hype": 7854.734374280839,
+      "payers": null,
+      "ranked": 100,
+      "first": 0.110085,
+      "topTen": 0.441529,
+      "fresh": 19,
+      "comparedDays": 28
+     },
+     {
+      "day": "2026-12-04",
+      "readAt": 1796429494774,
+      "hype": 14024.3932687292,
+      "payers": null,
+      "ranked": 100,
+      "first": 0.174589,
+      "topTen": 0.50115,
+      "fresh": 3,
+      "comparedDays": 28
+     },
+     {
+      "day": "2026-12-05",
+      "readAt": 1796515874036,
+      "hype": 6910.819755820194,
+      "payers": null,
+      "ranked": 100,
+      "first": 0.15914,
+      "topTen": 0.48752,
+      "fresh": 8,
+      "comparedDays": 28
+     },
+     {
+      "day": "2026-12-06",
+      "readAt": null,
+      "hype": null,
+      "payers": null,
+      "ranked": null,
+      "first": null,
+      "topTen": null,
+      "fresh": null,
+      "comparedDays": 28
+     },
+     {
+      "day": "2026-12-07",
+      "readAt": 1796688700454,
+      "hype": 3654.752156950127,
+      "payers": null,
+      "ranked": 100,
+      "first": 0.161356,
+      "topTen": 0.515417,
+      "fresh": 6,
+      "comparedDays": 27
+     },
+     {
+      "day": "2026-12-08",
+      "readAt": 1796775062903,
+      "hype": 2010.9818838700558,
+      "payers": null,
+      "ranked": 100,
+      "first": 0.150902,
+      "topTen": 0.510726,
+      "fresh": 3,
+      "comparedDays": 27
+     },
+     {
+      "day": "2026-12-09",
+      "readAt": 1796861513534,
+      "hype": 4387.07357491012,
+      "payers": null,
+      "ranked": 100,
+      "first": 0.171905,
+      "topTen": 0.540909,
+      "fresh": 8,
+      "comparedDays": 27
+     },
+     {
+      "day": "2026-12-10",
+      "readAt": 1796947879720,
+      "hype": 2248.993176140029,
+      "payers": null,
+      "ranked": 100,
+      "first": 0.165193,
+      "topTen": 0.552956,
+      "fresh": 1,
+      "comparedDays": 27
+     },
+     {
+      "day": "2026-12-11",
+      "readAt": 1797034318420,
+      "hype": 2033.5260264600088,
+      "payers": null,
+      "ranked": 100,
+      "first": 0.156608,
+      "topTen": 0.545265,
+      "fresh": 6,
+      "comparedDays": 27
+     },
+     {
+      "day": "2026-12-12",
+      "readAt": 1797120695953,
+      "hype": 316.3675999800016,
+      "payers": null,
+      "ranked": 100,
+      "first": 0.156816,
+      "topTen": 0.542202,
+      "fresh": 4,
+      "comparedDays": 27
+     },
+     {
+      "day": "2026-12-13",
+      "readAt": 1797207105271,
+      "hype": 444.67885100000296,
+      "payers": 271,
+      "ranked": 100,
+      "first": 0.178188,
+      "topTen": 0.563968,
+      "fresh": 7,
+      "comparedDays": 27
+     },
+     {
+      "day": "2026-12-14",
+      "readAt": 1797293485405,
+      "hype": 3056.249903040033,
+      "payers": 347,
+      "ranked": 100,
+      "first": 0.193207,
+      "topTen": 0.568024,
+      "fresh": 4,
+      "comparedDays": 27
+     },
+     {
+      "day": "2026-12-15",
+      "readAt": 1797379885638,
+      "hype": 2766.9600917700573,
+      "payers": 384,
+      "ranked": 100,
+      "first": 0.157941,
+      "topTen": 0.555933,
+      "fresh": 7,
+      "comparedDays": 27
+     },
+     {
+      "day": "2026-12-16",
+      "readAt": 1797466275286,
+      "hype": 2209.8616401300314,
+      "payers": 374,
+      "ranked": 100,
+      "first": 0.141182,
+      "topTen": 0.560271,
+      "fresh": 13,
+      "comparedDays": 27
+     },
+     {
+      "day": "2026-12-17",
+      "readAt": 1797552710901,
+      "hype": 3243.4834650200546,
+      "payers": 403,
+      "ranked": 100,
+      "first": 0.180283,
+      "topTen": 0.570953,
+      "fresh": 11,
+      "comparedDays": 27
+     }
+    ],
+    "summary": {
+     "days": 45,
+     "first": 0.156608,
+     "topTen": 0.53675,
+     "fresh": 6.5,
+     "freshDays": 38
+    },
+    "daysMissing": 3
+   }
+  }
+ }
+}

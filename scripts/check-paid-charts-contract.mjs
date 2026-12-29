@@ -1,5 +1,6 @@
 // Parses the answers of the charts that need a paid read, off by default (the followers of GET /vaults/hlp/daily, whose daily
-// results are free, and /portfolio-margin/funding-vs-loan), with the front's own copy of their contracts, and works their figures out a second time
+// results are free, /portfolio-margin/funding-vs-loan, /priority-fees/payers/daily, and the days of the validators from before
+// our own record), and the one built beside them that costs nothing (/traders/win-rate), with the front's own copy of their contracts, and works their figures out a second time
 // from the days. The `*.off.json` files are what the service answers with the switch off. Those and the `*.sample.json` files hold
 // SAMPLE DATA: invented figures in the shape of the answer, for this check and local screenshots, never shown as real.
 // No test runner in the repo: run it with `pnpm run check:paid-charts-contract`.
@@ -44,8 +45,16 @@ const { hlpDailySchema } = await load("services/vaults/hlp-daily.ts");
 const { fundingLoanSchema } = await load("services/portfolio-margin/funding-loan.ts");
 const { changeLines, DAILY_EMPTY, logMarks, resultDots, storedText } = await load("components/sections/vaults/hlp/daily.ts");
 
+const { payersDailySchema } = await load("services/priority-fees/payers-daily.ts");
+const { payersDailyLine } = await load("components/sections/priority-fees/overview/payers-daily.ts");
+const { tradersWinRateSchema } = await load("services/traders/win-rate.ts");
+const { winRateClaim, winRateDots } = await load("components/sections/traders/leaderboard/win-rate.ts");
+const { parseOverview, parseValidator } = await load("services/validators/parse.ts");
+const { byDay, pastDays, pastText } = await load("components/sections/validators/shared/days.ts");
+
 const DAY = 86_400_000;
-const body = (file) => JSON.parse(readFileSync(path.resolve("scripts/fixtures/paid-a", file), "utf8"));
+const body = (file, folder = "paid-a") => JSON.parse(readFileSync(path.resolve("scripts/fixtures", folder, file), "utf8"));
+const later = (file) => body(file, "paid-d");
 const near = (a, b, within, what) => assert.ok(Math.abs(a - b) <= within, `${what}: ${a} against ${b}`);
 const failures = [];
 const check = (label, fn) => {
@@ -69,6 +78,7 @@ const middle = (values) => {
 
 check("a sample says it is one", () => {
   for (const file of ["hlp-daily.sample.json", "hlp-daily.off.json", "hlp-daily.not-stored.json", "hlp-daily.not-covered.json", "funding-loan.sample.json"]) assert.match(body(file).comment, /SAMPLE DATA/);
+  for (const file of ["payers.sample.json", "payers.few.json", "win-rate.sample.json", "validators-overview.sample.json", "validators-overview.weekly.json", "validators-overview.own.json", "validators-validator.sample.json"]) assert.match(later(file).comment, /SAMPLE DATA/);
 });
 
 check("switched off: no figure, and words for it", () => {
@@ -146,5 +156,90 @@ check("funding against loan: the summary from the days, one row per closed day",
   assert.ok(days.some((row) => row.funding < 0), "the sample has a day the short pays");
 });
 
-console.log(failures.length === 0 ? "\nThe two paid charts read their answers." : `\n${failures.length} failed`);
+const payers = payersDailySchema.parse(later("payers.sample.json").data);
+check("payers: switched off, or with too few days, a line and no chart", () => {
+  const off = payersDailySchema.parse(later("payers.off.json").data);
+  assert.equal(off.collecting, false);
+  assert.equal(off.block.data, null);
+  assert.match(payersDailyLine(off), /^Not collected yet/);
+  assert.match(payersDailyLine(payersDailySchema.parse(later("payers.few.json").data)), /^Not collected every day yet: 3 days kept, the last one 17 Dec/);
+  assert.equal(payersDailyLine(payers), null);
+  assert.equal(payersDailyLine(null), null);
+});
+check("payers: one entry a day, a day not kept has no figure, and the medians come from the days", () => {
+  const { days, summary, daysMissing, limit } = payers.block.data;
+  for (const [i, row] of days.entries()) {
+    if (i > 0) assert.equal(Date.parse(row.day) - Date.parse(days[i - 1].day), DAY);
+    if (row.readAt === null) for (const key of ["first", "topTen", "fresh", "ranked"]) assert.equal(row[key], null, `${row.day} ${key}`);
+    else {
+      // Read once the day is over, within the hour.
+      const after = row.readAt - Date.parse(row.day) - DAY;
+      assert.ok(after >= 0 && after <= 3_600_000, `${row.day} read ${after} ms after its end`);
+      assert.ok(row.first > 0 && row.first <= row.topTen && row.topTen <= 1 && row.ranked <= limit && row.ranked <= Math.max(limit, row.payers));
+    }
+    // New against at least seven days kept of the thirty before, counted here from the days themselves.
+    const before = days.slice(Math.max(0, i - 30), i).filter((one) => one.readAt !== null).length;
+    assert.equal(row.comparedDays, before, row.day);
+    assert.equal(row.fresh !== null, row.readAt !== null && before >= 7, row.day);
+  }
+  const kept = days.filter((row) => row.topTen !== null);
+  assert.deepEqual([kept.length, days.length - kept.length], [summary.days, daysMissing]);
+  near(middle(kept.map((row) => row.topTen)), summary.topTen, 1e-6, "ten largest");
+  near(middle(kept.map((row) => row.first)), summary.first, 1e-6, "largest");
+  near(middle(kept.flatMap((row) => row.fresh ?? [])), summary.fresh, 1e-6, "new");
+});
+
+const winRate = tradersWinRateSchema.parse(later("win-rate.sample.json").data).block.data;
+check("win rate: both groups counted again from the dots", () => {
+  const { dots, bound } = winRateDots(winRate);
+  assert.equal(dots.length + winRate.tooFewTrades, winRate.listed);
+  assert.equal(new Set(dots.map((dot) => dot.address)).size, dots.length);
+  for (const [group, side] of [[dots.filter((dot) => dot.winRate > 0.5), winRate.often], [dots.filter((dot) => !(dot.winRate > 0.5)), winRate.others]]) {
+    assert.deepEqual([group.length, group.filter((dot) => dot.result > 0).length], [side.traders, side.gained]);
+    near(middle(group.map((dot) => dot.result)), side.medianResult, 0.011, "median result");
+  }
+  for (const dot of dots) {
+    assert.ok(dot.trades >= winRate.minTrades);
+    assert.equal(dot.held, Math.abs(dot.result) > bound);
+  }
+  assert.ok(dots.filter((dot) => dot.held).length <= Math.ceil(dots.length * 0.1));
+  assert.match(winRateClaim(winRate), new RegExp(`^${winRate.often.gained} of the ${winRate.often.traders} `));
+  assert.equal(winRateClaim({ ...winRate, often: { traders: 0, gained: 0, medianResult: null } }), null);
+});
+
+check("validators: the past from the data source has no status, and joins our own days without hiding a hole", () => {
+  for (const [file, step] of [["validators-overview.sample.json", 1], ["validators-overview.weekly.json", 7]]) {
+    const { history, concentrationByDay } = parseOverview(later(file).data);
+    const past = (point) => point.active === null;
+    assert.equal(history.data.points.filter(past).length, history.data.backfilled, file);
+    assert.equal(concentrationByDay.data.points.filter((point) => point.backfilled).length, concentrationByDay.data.backfilled, file);
+    const { points } = concentrationByDay.data;
+    assert.deepEqual(points.map((point) => point.at), history.data.points.map((point) => point.at));
+    const { between, count, step: pace } = pastDays(points, (point) => point.backfilled);
+    assert.deepEqual([pace, count], [step, concentrationByDay.data.backfilled]);
+    const days = byDay(points, (point) => point.groupShare);
+    assert.ok(days.values.some((value, index) => value === null && !between(index)), "the sample has a hole, and it shows");
+    for (const [i, point] of points.entries()) {
+      assert.ok(point.groupShare > 0 && point.groupShare < 1 && point.third >= 1 && point.third < point.validators);
+      if (i > 0 && point.at - points[i - 1].at > (step + 0.9) * DAY) {
+        const slot = Math.floor(point.at / DAY) - Math.floor(points[0].at / DAY) - 1;
+        assert.equal(between(slot), false, `the hole before ${new Date(point.at).toISOString()}`);
+      }
+    }
+    assert.match(pastText(points, (point) => point.backfilled), step === 1 ? /^Before 3 Dec: each day, from the data source$/ : /^Before 3 Dec: one day in 7, from the data source$/);
+  }
+  const own = parseOverview(later("validators-overview.own.json").data).concentrationByDay.data;
+  assert.match(pastText(own.points, (point) => point.backfilled), /The days before are not collected yet$/);
+});
+check("validators: a service older than these figures loses the new panel alone", () => {
+  const { concentrationByDay, ...old } = later("validators-overview.own.json").data;
+  delete old.history.data.backfilled;
+  const answer = parseOverview(old);
+  assert.equal(answer.history.status, "ok");
+  assert.deepEqual(answer.concentrationByDay.reasons, ["CONTRACT_MISMATCH"]);
+  assert.ok(concentrationByDay.data);
+  assert.equal(parseValidator(later("validators-validator.sample.json").data).history.status, "ok");
+});
+
+console.log(failures.length === 0 ? "\nThe charts of a paid read, and the free one beside them, read their answers." : `\n${failures.length} failed`);
 process.exit(failures.length === 0 ? 0 : 1);

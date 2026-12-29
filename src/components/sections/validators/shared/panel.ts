@@ -32,3 +32,5 @@ export function panelOf<A, T>(read: ReadState<A>, block: ValidatorsBlock<T> | nu
 /** The register of now against a day Liquid Terminal keeps. */
 export const MIXED_SOURCE: readonly SourceId[] = ["hyperliquid", "liquidterminal"];
 export const DAYS_SOURCE: SourceId = "liquidterminal";
+/** The stored days, and the data source when some of them come from its history. */
+export const daysSource = (past: number | undefined): ValidatorsPanelProps["source"] => (past ? ["liquidterminal", "hypedexer"] : DAYS_SOURCE);
