@@ -1,6 +1,11 @@
+"use client";
+
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
+import { withPanelView } from "./panel-view";
 import { ArrowIcon } from "./panel-icons";
+import { useAddressPanelView } from "./PanelView";
 
 /** Where a door leads: the exact name of the detail tab, and its address. */
 export interface DoorTarget {
@@ -17,9 +22,12 @@ export interface DoorTarget {
 /**
  * The door of a panel: its way to the detail tab. It sits last in the legend
  * row, right aligned, named after the tab it opens, with an arrow that moves
- * 2 px on hover. It is not drawn in a Capture.
+ * 2 px on hover. It is not drawn in a Capture. Inside its section it keeps the
+ * choice of Charts or Tables, as the tabs do.
  */
 export function DoorLink({ label, href, off, className }: DoorTarget & { className?: string }) {
+  const section = usePathname().split("/")[1];
+  const show = useAddressPanelView();
   if (off) {
     return (
       <span data-capture-hide aria-disabled="true" className={cn("inline-flex items-center whitespace-nowrap text-[12px] font-medium leading-4 text-[color:var(--text-disabled)]", className)}>
@@ -29,7 +37,7 @@ export function DoorLink({ label, href, off, className }: DoorTarget & { classNa
   }
   return (
     <Link
-      href={href}
+      href={href.split(/[/?#]/)[1] === section ? withPanelView(href, show) : href}
       data-capture-hide
       className={cn(
         "focus-ring group inline-flex items-center gap-1 whitespace-nowrap rounded-[2px] text-[12px] font-medium leading-4 text-text-primary transition-colors hover:text-brand",

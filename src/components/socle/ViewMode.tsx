@@ -3,12 +3,12 @@
 import { catchError, type ErrorInfo } from "next/error";
 import { createContext, Suspense, useContext, useEffect, useSyncExternalStore, type ReactNode } from "react";
 import { useDeclareReport } from "./page-chrome";
+import type { PanelView } from "./panel-view";
 import { PanelStack } from "./PanelRow";
 import { PanelFailure } from "./PanelStates";
+import { PanelViewProvider } from "./PanelView";
+import { readAddress, subscribeToAddress, VIEW_CHANGE_EVENT, writeAddress } from "./view-address";
 import { VIEW_PARAM, parseViewMode, type ViewMode } from "./view-mode";
-
-/** Fired after the address bar changed by our own doing, so every reader looks at it again. */
-const VIEW_CHANGE_EVENT = "lt:viewmode";
 
 /**
  * Mode the server rendered, for the first client render to agree with it.
@@ -16,16 +16,7 @@ const VIEW_CHANGE_EVENT = "lt:viewmode";
  */
 const ServerViewContext = createContext<ViewMode | null>(null);
 
-function subscribe(onChange: () => void): () => void {
-  window.addEventListener("popstate", onChange);
-  window.addEventListener(VIEW_CHANGE_EVENT, onChange);
-  return () => {
-    window.removeEventListener("popstate", onChange);
-    window.removeEventListener(VIEW_CHANGE_EVENT, onChange);
-  };
-}
-
-const readUrlMode = (): ViewMode => parseViewMode(new URLSearchParams(window.location.search).get(VIEW_PARAM) ?? undefined);
+const readUrlMode = (): ViewMode => parseViewMode(readAddress(VIEW_PARAM));
 
 /**
  * The mode of the page, from the address bar (`?view=report`), so a link to a
@@ -33,22 +24,12 @@ const readUrlMode = (): ViewMode => parseViewMode(new URLSearchParams(window.loc
  */
 export function useViewMode(): ViewMode {
   const serverMode = useContext(ServerViewContext) ?? "screen";
-  return useSyncExternalStore(subscribe, readUrlMode, () => serverMode);
+  return useSyncExternalStore(subscribeToAddress, readUrlMode, () => serverMode);
 }
 
-/**
- * Switches mode by adding a history entry, without a navigation: the page
- * stays mounted, so no request goes out and the Back button undoes the switch.
- * Next's router wraps `history.pushState`, so the address stays in step with
- * `usePathname` and the router's own state.
- */
+/** Switches mode without a navigation (see `writeAddress`): no request goes out and the Back button undoes the switch. */
 export function setViewMode(mode: ViewMode): void {
-  if (mode === readUrlMode()) return;
-  const url = new URL(window.location.href);
-  if (mode === "report") url.searchParams.set(VIEW_PARAM, "report");
-  else url.searchParams.delete(VIEW_PARAM);
-  window.history.pushState(null, "", url);
-  window.dispatchEvent(new Event(VIEW_CHANGE_EVENT));
+  if (mode !== readUrlMode()) writeAddress(VIEW_PARAM, mode === "report" ? "report" : null);
 }
 
 /** True inside a `ViewModeProvider`: the page has a Report. */
@@ -64,16 +45,24 @@ export function useHasReport(): boolean {
  * `initial` is the mode the server read from `searchParams`: the page is a
  * server component that awaits `searchParams` and passes `parseViewMode(view)`.
  * Without it a link straight to a Report would paint Screen first.
+ *
+ * `show` gives the page its three views (all panels, charts, tables): it is
+ * `parsePanelView(show)`, read by the same server component. The page then
+ * draws its panels with `PanelBoard`. Without it the page keeps one view.
  */
-export function ViewModeProvider({ initial, children }: { initial: ViewMode; children: ReactNode }) {
+export function ViewModeProvider({ initial, show, children }: { initial: ViewMode; show?: PanelView; children: ReactNode }) {
   useDeclareReport();
-  // A client-side navigation to the same page with another `?view=` re-renders
-  // the page with a new `initial` before the address has changed: tell the
+  // A client-side navigation to the same page with another `?view=` or `?show=` re-renders
+  // the page with a new value before the address has changed: tell the
   // readers to look at the address again once it has.
   useEffect(() => {
     window.dispatchEvent(new Event(VIEW_CHANGE_EVENT));
-  }, [initial]);
-  return <ServerViewContext.Provider value={initial}>{children}</ServerViewContext.Provider>;
+  }, [initial, show]);
+  return (
+    <ServerViewContext.Provider value={initial}>
+      <PanelViewProvider value={show ?? null}>{children}</PanelViewProvider>
+    </ServerViewContext.Provider>
+  );
 }
 
 /** Children shown in Screen only. They are not mounted in Report, so they fetch nothing there. */

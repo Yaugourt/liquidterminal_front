@@ -23,6 +23,8 @@ interface FlowBarsProps {
   tip?: (row: FlowRow) => ReactNode;
   /** Height of a row in px (28 on screen, 22 in a Capture). */
   rowHeight?: number;
+  /** Height the whole drawing may take: the rows share it, between `rowHeight` and 44 px each. */
+  height?: number;
 }
 
 /**
@@ -31,7 +33,9 @@ interface FlowBarsProps {
  * and the net at the end. Sold and bought use the DS direction colours, the
  * net is signed and coloured by its direction.
  */
-export function FlowBars({ rows, caption, name, tip, rowHeight = 28 }: FlowBarsProps) {
+export function FlowBars({ rows, caption, name, tip, rowHeight: least = 28, height }: FlowBarsProps) {
+  // 24 px of column names above the rows.
+  const rowHeight = height === undefined || rows.length === 0 ? least : Math.min(44, Math.max(least, Math.floor((height - 24) / rows.length)));
   const rowTip = useRowTip();
   const max = Math.max(1, ...rows.flatMap((row) => [row.sold, row.bought]));
   const active = tip && rowTip.anchor ? rows.find((row) => row.id === rowTip.anchor?.key) : undefined;

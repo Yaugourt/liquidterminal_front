@@ -5,6 +5,7 @@ import { DayBars, type DaySlot } from "@/components/socle/charts/DayBars";
 import { Figure, Figures } from "@/components/socle/Figure";
 import { Legend } from "@/components/socle/Legend";
 import { Panel } from "@/components/socle/Panel";
+import { ChartFill } from "@/components/socle/PanelView";
 import { TipFigure, TipTitle } from "@/components/socle/RowTip";
 import type { SourceId } from "@/components/socle/sources";
 import { formatUtcDay } from "@/lib/formatters/dateFormatting";
@@ -78,34 +79,38 @@ export function RevenuePanel({ read }: { read: OverviewRead }) {
         <p className="text-[13px] text-text-secondary">No UTC day stored yet: the daily bars appear once a full day of readings is kept.</p>
       )}
       {block && days && block.daily.length > 0 && (
-        <DayBars
-          label="Hyperliquid fees paid by UTC day over the last 30 days"
-          slots={days.slots}
-          height={200}
-          tip={(slot) => {
-            const day = days.byDay.get(slot.day);
-            return (
-              <>
-                <TipTitle>{formatUtcDay(slot.day)}</TipTitle>
-                {day ? (
+        <ChartFill height={200}>
+          {(height) => (
+            <DayBars
+              label="Hyperliquid fees paid by UTC day over the last 30 days"
+              slots={days.slots}
+              height={height}
+              tip={(slot) => {
+                const day = days.byDay.get(slot.day);
+                return (
                   <>
-                    <TipFigure label="Fees" value={formatUsdFigure(day.fees)} />
-                    <br />
-                    <TipFigure label="Perps" value={formatUsdFigure(day.perp)} /> <TipFigure label="Spot" value={formatUsdFigure(day.spot)} />
-                    {day.hip3 !== null && (
+                    <TipTitle>{formatUtcDay(slot.day)}</TipTitle>
+                    {day ? (
                       <>
-                        {" "}
-                        <TipFigure label="HIP-3" value={formatUsdFigure(day.hip3)} />
+                        <TipFigure label="Fees" value={formatUsdFigure(day.fees)} />
+                        <br />
+                        <TipFigure label="Perps" value={formatUsdFigure(day.perp)} /> <TipFigure label="Spot" value={formatUsdFigure(day.spot)} />
+                        {day.hip3 !== null && (
+                          <>
+                            {" "}
+                            <TipFigure label="HIP-3" value={formatUsdFigure(day.hip3)} />
+                          </>
+                        )}
                       </>
+                    ) : (
+                      <span className="text-text-secondary">No reading</span>
                     )}
                   </>
-                ) : (
-                  <span className="text-text-secondary">No reading</span>
-                )}
-              </>
-            );
-          }}
-        />
+                );
+              }}
+            />
+          )}
+        </ChartFill>
       )}
     </Panel>
   );

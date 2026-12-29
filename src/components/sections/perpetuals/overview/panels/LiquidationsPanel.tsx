@@ -5,6 +5,7 @@ import { bucketSpan, StackedBars } from "@/components/socle/charts/StackedBars";
 import { Figure, Figures } from "@/components/socle/Figure";
 import { Legend } from "@/components/socle/Legend";
 import { Panel } from "@/components/socle/Panel";
+import { ChartFill } from "@/components/socle/PanelView";
 import { WarnIcon } from "@/components/socle/panel-icons";
 import { TipFigure } from "@/components/socle/RowTip";
 import type { SourceId } from "@/components/socle/sources";
@@ -25,6 +26,7 @@ const isPartial = (data: Liquidations) => data.buckets === null;
 export function LiquidationsPanel({ read }: { read: OverviewRead }) {
   const state = useBlockPanel(read, pick, { expected: EXPECTED, isEmpty, isPartial });
   const block = read.data?.liquidations.data ?? null;
+  const buckets = block?.buckets ?? null;
   const total = block ? block.long.volumeUsd + block.short.volumeUsd : 0;
   const events = block ? block.long.count + block.short.count : 0;
   const bucketMinutes = block?.bucketMinutes ?? 30;
@@ -76,23 +78,27 @@ export function LiquidationsPanel({ read }: { read: OverviewRead }) {
       reserveHeight={220}
       {...withFeedState(state, events === 0, block?.lastEventAt)}
     >
-      {block?.buckets && (
-        <StackedBars
-          label={`Liquidations by ${bucketMinutes} minutes over 24 hours, longs and shorts stacked`}
-          buckets={block.buckets.map((bucket) => ({ t: bucket.t, below: bucket.longUsd, above: bucket.shortUsd }))}
-          height={220}
-          tip={(bucket) => {
-            const source = block.buckets?.find((candidate) => candidate.t === bucket.t);
-            return (
-              <>
-                <span className="block text-text-secondary">{bucketSpan(bucket.t, bucketMinutes * 60_000)}</span>
-                <TipFigure label="Longs" value={`${formatUsdFigure(bucket.below)} · ${formatCount(source?.longCount ?? null)}`} tone="down" />
-                <br />
-                <TipFigure label="Shorts" value={`${formatUsdFigure(bucket.above)} · ${formatCount(source?.shortCount ?? null)}`} tone="up" />
-              </>
-            );
-          }}
-        />
+      {buckets && (
+        <ChartFill height={220}>
+          {(height) => (
+            <StackedBars
+              label={`Liquidations by ${bucketMinutes} minutes over 24 hours, longs and shorts stacked`}
+              buckets={buckets.map((bucket) => ({ t: bucket.t, below: bucket.longUsd, above: bucket.shortUsd }))}
+              height={height}
+              tip={(bucket) => {
+                const source = buckets.find((candidate) => candidate.t === bucket.t);
+                return (
+                  <>
+                    <span className="block text-text-secondary">{bucketSpan(bucket.t, bucketMinutes * 60_000)}</span>
+                    <TipFigure label="Longs" value={`${formatUsdFigure(bucket.below)} · ${formatCount(source?.longCount ?? null)}`} tone="down" />
+                    <br />
+                    <TipFigure label="Shorts" value={`${formatUsdFigure(bucket.above)} · ${formatCount(source?.shortCount ?? null)}`} tone="up" />
+                  </>
+                );
+              }}
+            />
+          )}
+        </ChartFill>
       )}
     </Panel>
   );

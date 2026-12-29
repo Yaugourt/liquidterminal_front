@@ -7,7 +7,9 @@ import { cn } from "@/lib/utils";
 import { useDottedPhoto } from "./dot-raster/useDottedPhoto";
 import type { SectionPhoto } from "./dot-raster/types";
 import { SectionTabs } from "./SectionTabs";
-import { useHasReport } from "./ViewMode";
+import { useHasPanelViews } from "./PanelView";
+import { PanelViewSwitch } from "./PanelViewSwitch";
+import { useHasReport, useViewMode } from "./ViewMode";
 import { TutorialButton } from "./tutorial/TutorialButton";
 import { useAutoOpenTutorial } from "./tutorial/useSectionTutorial";
 import { ViewModeSwitch } from "./ViewModeSwitch";
@@ -43,11 +45,14 @@ export interface SectionHeaderProps {
  * the dotted photograph on the right, then the tab bar with the photo credit.
  * Compact (no `title`): the tab bar alone, aligned with the page content. On a
  * page that has a Report (inside a `ViewModeProvider`) the Screen / Report
- * switch sits under the title on a phone; on a desktop it is in the top bar.
+ * switch sits under the title on a phone; on a desktop it is in the top bar. The
+ * choice of panels (`show` on the provider) sits under the title everywhere.
  */
 export function SectionHeader({ section, title, onHelp, photo, activeHref, counts, className }: SectionHeaderProps) {
   const pathname = usePathname();
   const hasReport = useHasReport();
+  const report = useViewMode() === "report";
+  const hasViews = useHasPanelViews() && !report;
   const bar = barForPath(pathname);
   const current = activeHref ?? (bar?.group.id === section.id ? bar.tab.href : undefined);
   const titled = title !== undefined;
@@ -68,7 +73,8 @@ export function SectionHeader({ section, title, onHelp, photo, activeHref, count
         "grid gap-3",
         photo
           ? "absolute left-5 top-[60px] z-[3] max-[1180px]:left-4 max-[760px]:inset-x-3 max-[760px]:top-[112px]"
-          : "px-5 pb-6 pt-8 max-[1180px]:px-4 max-[760px]:px-3 max-[760px]:pt-6"
+          : "px-5 pb-6 pt-8 max-[1180px]:px-4 max-[760px]:px-3 max-[760px]:pt-6",
+        photo && hasViews && "min-[761px]:top-[34px]"
       )}
     >
       <div data-raster-guard className="flex items-center gap-3">
@@ -81,9 +87,10 @@ export function SectionHeader({ section, title, onHelp, photo, activeHref, count
         </h1>
         <TutorialButton sectionId={section.id} onClick={onHelp} />
       </div>
-      {hasReport && (
-        <div data-raster-guard className="justify-self-start min-[761px]:hidden">
-          <ViewModeSwitch placement="band" />
+      {(hasReport || hasViews) && (
+        <div data-raster-guard className={cn("flex items-center gap-2 justify-self-start", !hasViews && "min-[761px]:hidden")}>
+          {hasReport && <ViewModeSwitch placement="band" />}
+          <PanelViewSwitch />
         </div>
       )}
     </div>
@@ -94,7 +101,7 @@ export function SectionHeader({ section, title, onHelp, photo, activeHref, count
       {titled && (
         <div
           ref={artRef}
-          className={cn("group relative overflow-hidden bg-base", photo && "h-[152px] max-[760px]:h-[204px]")}
+          className={cn("group relative overflow-hidden bg-base", photo && "h-[152px] max-[760px]:h-[204px]", photo && hasViews && "max-[760px]:h-[212px]")}
         >
           {photo && (
             <>
