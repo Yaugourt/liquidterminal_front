@@ -66,7 +66,7 @@ export function BuilderCodesBuildersReport({ data, onRetry }: { data: BuilderCod
     id: "ranking",
     subject: "Ranking",
     title: HEADLINE[sort](rows[0], window),
-    text: `${ranking.activeBuilders === null ? "" : `${fullCountText(ranking.activeBuilders)} builders were active. `}The ranking is the data source's own, sorted by ${words}. Volume counts the buyer side. A user of two builders is in both rows, so users are never added up.`,
+    text: `${ranking.activeBuilders === null ? "" : `${fullCountText(ranking.activeBuilders)} builders were active. `}The ranking is the data source's own, sorted by ${words}. Volume counts every fill that carries the builder's code, buys and sells. A user of two builders is in both rows, so users are never added up.`,
     caption: rankCaption,
     note: `A builder with no registered code shows its address. ${ranking.activeBuilders === null ? `Source ${rankSource()}` : `Sources ${rankSource()} and ${statsSource()}`}.`,
     figure: <ReportTable caption={rankCaption} columns={rankColumns} rows={listed} rowId={(row) => row.address} />,

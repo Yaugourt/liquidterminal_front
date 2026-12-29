@@ -75,7 +75,7 @@ function RankingPanel({ read, window, sort, onWindow, onSort }: { read: Builders
       { id: "bar", header: "", width: track(80, true), need: 80, fold: 9, captureHide: true, cell: (row) => <BarCell segments={[{ value: row[sort] ?? 0, tone: "hip3" }]} max={longest} /> },
       { id: "fees", header: "Builder fees", width: track(96), need: 96, fold: 0, numeric: true, cell: (row) => usdText(row.builderFees) },
       { id: "feeShare", header: "Share of fees", width: track(88), need: 88, fold: 2, numeric: true, cell: (row) => share(row.shareOfFees) },
-      { id: "volume", header: "Volume, buyer side", width: track(120), need: 120, fold: 0, numeric: true, cell: (row) => usdText(row.volume) },
+      { id: "volume", header: "Volume", width: track(120), need: 120, fold: 0, numeric: true, cell: (row) => usdText(row.volume) },
       { id: "users", header: "Users", width: track(72), need: 72, fold: 1, numeric: true, cell: (row) => fullCountText(row.users) },
       { id: "fills", header: "Fills", width: track(72), need: 72, fold: 3, numeric: true, cell: (row) => countText(row.fills) },
       { id: "total", header: "Total fees", width: track(88), need: 88, fold: 4, numeric: true, cell: (row) => usdText(row.totalFees) },
@@ -102,6 +102,7 @@ function RankingPanel({ read, window, sort, onWindow, onSort }: { read: Builders
   const first = rows[0] ?? null;
   const claim = first ? `${builderLabel(first)} leads Hyperliquid builders by ${words} over ${WINDOW_TEXT[window]}.` : undefined;
 
+  // On a phone a list with no row is not drawn: it has no height, and the message of a failed read would run over the title.
   return (
     <Panel
       id="builder-codes-ranking"
@@ -121,13 +122,13 @@ function RankingPanel({ read, window, sort, onWindow, onSort }: { read: Builders
           </Figures>
         )
       }
-      legend={<Legend items={[{ label: "Sorted by the data source" }, { label: "Name: the builder code registered for the address" }, { label: "Users are counted per builder, never added up" }, { label: "Volume is buyer side" }]} />}
+      legend={<Legend items={[{ label: "Sorted by the data source" }, { label: "Name: the builder code registered for the address" }, { label: "Users are counted per builder, never added up" }, { label: "Volume: buys and sells" }]} />}
       emptyLabel={`No builder in the last ${WINDOW_TEXT[window]}`}
       skeletonSize={12}
-      reserveHeight={600}
+      reserveHeight={phone && state.status === "error" ? 160 : 600}
       {...state}
     >
-      {phone ? (
+      {phone && rows.length === 0 ? null : phone ? (
         <>
           <div className="mb-3">{sortSegment}</div>
           <PhoneCards

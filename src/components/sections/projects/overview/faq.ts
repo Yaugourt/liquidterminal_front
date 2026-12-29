@@ -30,6 +30,14 @@ export const PROJECTS_FAQ: readonly FaqEntry[] = [
     a: "From a third-party index of protocols, public and free, read through Liquid Terminal. They are not measured by Liquid Terminal, they are labelled as such with their read time, and they are never added up across projects. Both figures are on Hyperliquid only.",
   },
   {
+    q: "Why compare a project with HYPE?",
+    a: "TVL is written in dollars. A project that holds HYPE gains value when HYPE rises, with no new deposit. The change of HYPE over the same 30 days says how much of a change the price alone explains. A project that holds stablecoins does not follow HYPE: compare it with zero. The page does not know what each project holds.",
+  },
+  {
+    q: "Which projects are in the 30 day comparison?",
+    a: "The rows linked to the index with value on Hyperliquid now and at least $100,000 there 30 days earlier. Both ends are 00:00 UTC. The histories are read once a day; a project whose figure is missing on one of the two days is counted, not drawn.",
+  },
+  {
     q: "How is a project linked to the index?",
     a: "By a key a moderator typed on the row, never by its name. When the index groups several products of one parent, the row says how many products its figure adds up.",
   },

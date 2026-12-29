@@ -8,8 +8,11 @@ import { SOURCES } from "@/components/socle/sources";
 import { formatUtcClock, formatUtcDay } from "@/lib/formatters/dateFormatting";
 import type { PriorityFeesOverview } from "@/services/priority-fees";
 import { createSourceList, ReportFigure, ReportWaiting } from "../../../perpetuals/shared/report-parts";
+import { GossipCostsChart, slotInk } from "../panels/GossipCostsChart";
 import { MovesChart } from "../panels/MovesChart";
-import { burnAndMoves, countText, dailyMedian, hypeText, MOVE_RECENT, newestReadAt, payerSplit, shareText, usdText } from "../model";
+import { UseCharts } from "../panels/UseCharts";
+import { Key } from "../../../hype/shared/ink";
+import { burnAndMoves, countText, dailyMedian, gossipPrices, hypeText, MOVE_RECENT, newestReadAt, payerSplit, priorityUse, shareText, unpricedWords, usdText } from "../model";
 import { spanWords } from "../panels/GlancePanel";
 
 const at = (ms: number | null) => (ms === null ? "" : `, read ${formatUtcDay(ms)} ${formatUtcClock(ms)} UTC`);
@@ -99,10 +102,30 @@ export function PriorityFeesReport({ data, onRetry }: { data: PriorityFeesOvervi
         ),
       });
     }
+    const use = priorityUse(daily.days);
+    if (use) {
+      chapters.push({ id: "use", subject: "How common it is", title: `${shareText(use.latest.share)} of the fills pay priority on a median day`, text: `Over the latest ${use.latest.days} full days with a count, a median day has ${shareText(use.latest.share)} of the fills paying an order priority and ${countText(use.latest.payers)} addresses.${use.first ? ` Over the first ${use.first.days} days counted, from ${formatUtcDay(use.days[0].day)}, it was ${shareText(use.first.share)} and ${countText(use.first.payers)}.` : ""} The highest share is ${shareText(use.highest.share)}, on ${formatUtcDay(use.highest.day)}.${use.notCounted > 0 ? ` ${use.notCounted} ${use.notCounted === 1 ? "day has" : "days have"} no count and are in no figure.` : ""} Source ${n}.`,
+        figure: (
+          <ReportFigure label="Figure 4" caption={`Fills and addresses that pay, ${formatUtcDay(use.days[0].day)} to ${formatUtcDay(use.last.day)}`} note={`One value per full UTC day.${use.notCounted > 0 ? " The lines are broken where a day has no count." : ""}`}>
+            <UseCharts use={use} height={140} />
+          </ReportFigure>
+        ),
+      });
+    }
   }
   if (gossip) {
     const n = sources.cite("gossip", `${indexer}, stored readings of the gossip auctions${at(data.gossipCycles.readAt)}.`);
-    chapters.push({ id: "gossip", subject: "Gossip priority", title: `Gossip auctions burned at least ${hypeText(gossip.burned)} HYPE`, text: `${countText(gossip.auctions)} gossip auctions started ${spanWords(gossip.from, gossip.to)} and ended. ${countText(gossip.unpriced)} have no stored closing price and add nothing, so the figure is a floor. It is another mechanism than the order priority and is never added to it. Source ${n}.` });
+    const prices = gossipPrices(gossip.costs);
+    const without = prices ? unpricedWords(prices) : [];
+    const perSlot = prices ? ` ${prices.slots.map((slot) => `The median auction of slot ${slot.slot} cost ${hypeText(slot.median)} HYPE, from ${hypeText(slot.lowest)} to ${hypeText(slot.highest)}.`).join(" ")}` : "";
+    chapters.push({ id: "gossip", subject: "Gossip priority", title: `Gossip auctions burned at least ${hypeText(gossip.burned)} HYPE`, text: `${countText(gossip.auctions)} gossip auctions started ${spanWords(gossip.from, gossip.to)} and ended. ${countText(gossip.unpriced)} have no stored closing price and add nothing, so the figure is a floor.${perSlot} It is another mechanism than the order priority and is never added to it. Source ${n}.`,
+      figure: prices && (
+        <ReportFigure label="Figure 5" caption={`Price of each gossip auction started ${spanWords(prices.from, prices.to)}, in HYPE`} note={`One dot per auction, on a scale that grows by ratio. ${countText(prices.stored)} prices were stored by the source; ${countText(prices.recovered)} are a tenth of the start of the next auction of the slot, the rule of Hyperliquid.${without.length > 0 ? ` ${without.join(". ")}.` : ""}`}>
+          <GossipCostsChart view={prices} height={260} />
+          <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] leading-5 text-text-secondary">{prices.slots.map((slot) => <Key key={slot.slot} ink={slotInk(slot.slot)}>{`Slot ${slot.slot}`}</Key>)}</div>
+        </ReportFigure>
+      ),
+    });
   }
   if (chapters.length === 0) return <ReportWaiting failed={false} onRetry={onRetry} loadingText="No figure to report" />;
 
@@ -119,7 +142,7 @@ export function PriorityFeesReport({ data, onRetry }: { data: PriorityFeesOvervi
           <h3 className="mb-1 text-[15px] font-semibold leading-6">Method</h3>
           <div className="max-w-[72ch] space-y-3 text-[14px] leading-[22px] text-text-secondary">
             <p>Order priority: the HYPE paid by the fills that paid a priority fee, summed by the data source. Whether a resting order that paid without filling is counted is to verify. Dollar figures are estimates at the HYPE price of the read or the close of the day.</p>
-            <p>Gossip priority: each auction is priced once, at the closing price the source stored; its winner is the IP the next auction of the same slot names. IPs are masked.</p>
+            <p>Gossip priority: the burn adds each auction once, at the closing price the source stored. The price of the others is a tenth of the start of the next auction of the slot, since Hyperliquid starts each one at 10 times the previous winning price; an auction sold to nobody has none. The winner is the IP the next auction names. IPs are masked.</p>
           </div>
         </section>
       </ReportSheet>

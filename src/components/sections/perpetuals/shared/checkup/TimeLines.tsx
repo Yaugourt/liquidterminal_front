@@ -8,8 +8,6 @@ import { formatUtcDay } from "@/lib/formatters/dateFormatting";
 export interface TimePoint {
   at: number;
   value: number;
-  /** A period still running: its segment is lighter and its dot is a ring. */
-  running?: boolean;
 }
 export interface TimeLine {
   id: string;
@@ -118,10 +116,9 @@ export function TimeLines({ lines, stops, axis, label, tip, describe, height = 2
                 const joined = before !== undefined && point.at - before.at <= line.joinWithin;
                 const lone = !joined && !(after !== undefined && after.at - point.at <= line.joinWithin);
                 return (
-                  <g key={point.at} opacity={point.running ? 0.55 : 1}>
+                  <g key={point.at}>
                     {joined && <line x1={x(before.at)} y1={y(before.value)} x2={x(point.at)} y2={y(point.value)} strokeWidth={line.dashed ? 2 : 1.75} strokeLinecap="round" strokeDasharray={line.dashed ? "0.1 4.5" : undefined} className={line.stroke} />}
-                    {point.running && <circle cx={x(point.at)} cy={y(point.value)} r={3} strokeWidth={1.5} className={`${line.stroke} fill-surface`} />}
-                    {lone && !point.running && <circle cx={x(point.at)} cy={y(point.value)} r={2} className={line.fill} />}
+                    {lone && <circle cx={x(point.at)} cy={y(point.value)} r={2} className={line.fill} />}
                   </g>
                 );
               })}

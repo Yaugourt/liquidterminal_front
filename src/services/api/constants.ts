@@ -216,6 +216,9 @@ export const ENDPOINTS = {
   SPOT_LAUNCHES: '/spot/launches',
   // Spot Order flow tab (docs/DATA_BUDGET.md FR-237)
   SPOT_ORDER_FLOW: '/spot/order-flow',
+  // Two readings of the backend's hourly records (docs/DATA_BUDGET.md FR-303, FR-304).
+  SPOT_BOOK_HOURS: '/spot/book-hours',
+  HIP4_ODDS_MOVES: '/hip4/odds-moves',
 } as const;
 
 // Helper functions pour construire les URLs complètes

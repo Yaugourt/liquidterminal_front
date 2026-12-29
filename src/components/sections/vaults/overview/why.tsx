@@ -1,11 +1,12 @@
 "use client";
 
+import { useMeasuredWidth } from "@/components/socle/charts/useMeasuredWidth";
 import { useIsPhone } from "../../perpetuals/shared/checkup/PhoneFold";
 import type { LargestVault } from "@/services/vaults";
 import { cn } from "@/lib/utils";
 import { VaultName } from "../shared/bits";
 import { FoldTable, type FoldColumn } from "../shared/FoldTable";
-import { countText, signedUsdText } from "../shared/format";
+import { signedUsdText } from "../shared/format";
 import { INK, type InkId } from "../shared/ink";
 
 type ReadVault = LargestVault & { netFlow30dUsd: number };
@@ -42,9 +43,6 @@ export function whyMoved(all: readonly LargestVault[]): WhyMoved | null {
   };
 }
 
-/** "4 of the 10 largest vaults lost money while deposits came in". */
-export const whyTitle = (why: WhyMoved) => `Over 30 days ${countText(why.lostAndFilled)} of the ${countText(why.rows.length)} largest vaults read lost money while deposits came in, and ${countText(why.gainedAndLeft)} gained while money left.`;
-
 /** Two bars from one zero, on the scale of the whole table: the gain above, the net flow under it. The figures are in the row, so the drawing is silent. */
 function TwinBars({ row, low, high }: { row: ReadVault; low: number; high: number }) {
   const span = high - low || 1;
@@ -62,14 +60,31 @@ function TwinBars({ row, low, high }: { row: ReadVault; low: number; high: numbe
   );
 }
 
+const FIGURE_WIDTH = 68;
+
 export function WhyTable({ why, caption }: { why: WhyMoved; caption: string }) {
   const phone = useIsPhone();
+  const [ref, width] = useMeasuredWidth<HTMLDivElement>();
+  // Two of four columns share what the figures and the three gaps leave. In pixels: under 1101 px the kit's table gives a
+  // shared track the width of its content, and a drawn bar has none.
+  const free = Math.max(0, Math.floor(width) - 2 * FIGURE_WIDTH - 3 * 12);
+  const name = Math.round(free * 0.42);
   const bars = (row: ReadVault) => <TwinBars row={row} low={why.low} high={why.high} />;
+  // Two lines rather than a cut: two vaults of one leader can start with the same words.
+  const vault = (row: ReadVault) => (
+    <span className="flex min-w-0 flex-1 leading-4 min-[761px]:[&_a]:line-clamp-2 min-[761px]:[&_a]:whitespace-normal">
+      <VaultName address={row.address} name={row.name} />
+    </span>
+  );
   const columns: FoldColumn<ReadVault>[] = [
-    { id: "vault", header: "Vault", width: "minmax(0,1fr)", cell: (row) => <VaultName address={row.address} name={row.name} /> },
-    { id: "bars", header: "", width: "minmax(0,1.5fr)", desktopOnly: true, cell: bars },
-    { id: "gain", header: "Gain", width: "minmax(64px,auto)", numeric: true, phone: true, cell: (row) => signedUsdText(row.gain30dUsd) },
-    { id: "flow", header: "Net flow", width: "minmax(64px,auto)", numeric: true, phone: true, cell: (row) => signedUsdText(row.netFlow30dUsd) },
+    { id: "vault", header: "Vault", width: `${name}px`, cell: vault },
+    { id: "bars", header: "", width: `${free - name}px`, desktopOnly: true, cell: bars },
+    { id: "gain", header: "Gain", width: `${FIGURE_WIDTH}px`, numeric: true, phone: true, cell: (row) => signedUsdText(row.gain30dUsd) },
+    { id: "flow", header: "Net flow", width: `${FIGURE_WIDTH}px`, numeric: true, phone: true, cell: (row) => signedUsdText(row.netFlow30dUsd) },
   ];
-  return <FoldTable caption={caption} columns={columns} rows={why.rows} rowId={(row) => row.address} rowHeight={38} under={phone ? bars : undefined} />;
+  return (
+    <div ref={ref}>
+      {width > 0 && <FoldTable caption={caption} columns={columns} rows={why.rows} rowId={(row) => row.address} rowHeight={38} under={phone ? bars : undefined} />}
+    </div>
+  );
 }

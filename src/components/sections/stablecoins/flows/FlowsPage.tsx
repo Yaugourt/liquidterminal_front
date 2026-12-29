@@ -6,7 +6,7 @@ import { useStableFlows } from "@/services/stable";
 import { StatusLine } from "../../perpetuals/shared/checkup/StatusLine";
 import { useReadState } from "../../perpetuals/shared/read";
 import { PAGE } from "../shared/bits";
-import { clockText, dayText, plural, usdText } from "../shared/format";
+import { plural, signedUsdText, usdText } from "../shared/format";
 import { panelOf } from "../shared/panel";
 import { StableShell, type PanelRowEntry } from "../shared/StableShell";
 import { FLOWS_FAQ } from "./faq";
@@ -23,9 +23,9 @@ function Content() {
   const missing = d ? (["glance", "hours", "largest"] as const).filter((name) => d[name].data === null) : [];
   const waiting = hook.reading && missing.length > 0;
   const rows: PanelRowEntry[] = [
-    { variant: "full", panels: [{ block: "glance", title: "USDC credited to HyperCore", summary: WAIT, node: <FlowsGlancePanel {...panelOf(read, d?.glance)} /> }] },
-    ...(glance ? [{ variant: "full" as const, panels: [{ block: "glance", key: "notRead", title: "Not read", summary: "Withdrawals and net flow", isLine: true, node: <NotReadLine {...panelOf(read, d?.glance)} /> }] }] : []),
-    { variant: "full", panels: [{ block: "hours", title: "By hour", summary: glance?.busiestHour ? `Busiest: ${usdText(glance.busiestHour.usd)}, ${dayText(glance.busiestHour.at)} ${clockText(glance.busiestHour.at)}` : WAIT, node: <HoursPanel {...panelOf(read, d?.hours)} glance={glance} /> }] },
+    { variant: "full", panels: [{ block: "glance", title: "USDC over the HyperEVM route", summary: WAIT, node: <FlowsGlancePanel {...panelOf(read, d?.glance)} /> }] },
+    ...(glance ? [{ variant: "full" as const, panels: [{ block: "glance", key: "notRead", title: "One route only", summary: "HyperEVM", isLine: true, node: <NotReadLine {...panelOf(read, d?.glance)} /> }] }] : []),
+    { variant: "full", panels: [{ block: "hours", title: "Is USDC entering or leaving HyperCore?", summary: glance ? `Net ${signedUsdText(glance.netUsd)} in ${glance.window.hours} hours` : WAIT, node: <HoursPanel {...panelOf(read, d?.hours)} /> }] },
     { variant: "full", panels: [{ block: "largest", title: "Largest credits", summary: d?.largest.data ? `${plural(d.largest.data.total, "credit")} of ${usdText(d.largest.data.fromUsd)} or more` : WAIT, node: <LargestPanel {...panelOf(read, d?.largest)} /> }] },
   ];
   return (

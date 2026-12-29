@@ -9,7 +9,7 @@
  "response": {
   "status": 200,
   "headers": {
-   "etag": "W/\"projects-overview-124d781927bbe722\"",
+   "etag": "W/\"projects-overview-09d5fecb0010b47e\"",
    "cache-control": "no-cache",
    "content-type": "application/json; charset=utf-8"
   },
@@ -77,6 +77,15 @@
       "withFees": 0,
       "floorUsd": 1000
      }
+    },
+    "moves": {
+     "status": "unavailable",
+     "readAt": null,
+     "source": [],
+     "reasons": [
+      "PROJECTS_MOVES_NO_COPY"
+     ],
+     "data": null
     }
    }
   }

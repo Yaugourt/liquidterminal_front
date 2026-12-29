@@ -7,8 +7,8 @@ import { vaultsBlock } from "./types";
 
 /**
  * `GET /vaults/hlp/daily` (API repo: `src/contracts/vaults/hlp-daily.ts`): what HLP earned each day against what was
- * liquidated that day, and its followers against its value. The follower counts are a paid read of the data source, so the
- * service collects nothing until its switch is on: both blocks are then `unavailable`, with the reason `OFF`.
+ * liquidated that day, and its followers against its value. The results cost nothing and are always kept. The follower counts
+ * are a paid read of the data source, not collected until a switch is on: their block is then `unavailable`, reason `OFF`.
  */
 export const HLP_DAILY_REASON = {
   OFF: "VAULTS_HLP_DAILY_OFF",
@@ -19,7 +19,7 @@ export const HLP_DAILY_REASON = {
 
 const time = z.int();
 const day = z.string().check(z.regex(/^\d{4}-\d{2}-\d{2}$/));
-/** A closed UTC day, between two readings of HLP (`from`, `to`). `liquidatedUsd` is null when the table of liquidations does not cover it. */
+/** A closed UTC day, between two readings of HLP (`from`, `to`). `resultUsd`: its own gain, inner vaults included, deposits out. `liquidatedUsd` is null when the table of liquidations does not cover it. */
 const resultDaySchema = z.object({ day, from: time, to: time, resultUsd: z.number(), liquidatedUsd: z.nullable(z.number()) });
 export type HlpResultDay = z.infer<typeof resultDaySchema>;
 
@@ -28,6 +28,8 @@ const resultsSchema = z.object({
   days: z.array(resultDaySchema),
   daysWithoutLiquidations: z.int(),
   daysMissing: z.int(),
+  /** The oldest stored liquidation (`at` null: none is stored); null when the service has not read its table yet. */
+  liquidationsSince: z.nullable(z.object({ at: z.nullable(time) })),
   /** The quarter of the days with most liquidations (`fromUsd` or more) against the others; null under 20 days. */
   compare: z.nullable(z.object({ heavy: z.object({ ...group, fromUsd: z.number() }), others: z.object(group) })),
 });

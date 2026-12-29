@@ -45,7 +45,7 @@ export function parseBuilderCodesBuilder(raw: unknown): BuilderCodesBuilder {
   const envelope = builderCodesBuilderEnvelopeSchema.parse(raw);
   const read = blockReader(raw);
   const s = BUILDER_CODES_BUILDER_BLOCK_SCHEMAS;
-  return { ...envelope, profile: read(s.profile, "profile"), markets: read(s.markets, "markets"), users: read(s.users, "users") };
+  return { ...envelope, profile: read(s.profile, "profile"), markets: read(s.markets, "markets"), users: read(s.users, "users"), history: read(s.history, "history") };
 }
 
 /** Reads the `data` of a `GET /builder-codes/trends` answer, block by block like the Overview. */
@@ -60,6 +60,7 @@ export function parseBuilderCodesTrends(raw: unknown): BuilderCodesTrends {
     pairs: read(s.pairs, "pairs"),
     active: read(s.active, "active"),
     concentration: read(s.concentration, "concentration"),
+    rates: read(s.rates, "rates"),
     weeks: read(s.weeks, "weeks"),
     recent: read(s.recent, "recent"),
   };

@@ -11,7 +11,7 @@ import { TimeLines } from "../../perpetuals/shared/checkup/TimeLines";
 import type { ReadState } from "../../perpetuals/shared/read";
 import { countText, DAY_MS, dayText, plural, returnText, signedUsdText, usdText } from "../shared/format";
 import { Key } from "../shared/ink";
-import { changeLines, DAILY_EMPTY, resultDots } from "./daily";
+import { changeLines, DAILY_EMPTY, resultDots, storedText } from "./daily";
 import { DayDots } from "./DayDots";
 
 /** What a panel takes from its block. A block that says why it holds nothing is empty and gives that reason; it is not a failed read. */
@@ -32,6 +32,8 @@ export function LiquidationDaysPanel({ read }: { read: ReadState<HlpDaily> }) {
   const block = read.data?.results;
   const data = block?.data ?? null;
   const { dots, bound } = data ? resultDots(data) : { dots: [], bound: 1 };
+  // Null, not false, with nothing to draw: the panel then keeps the height of its one line.
+  const drawn = dots.length > 0 ? data : null;
   const compare = data?.compare ?? null;
   const held = dots.filter((dot) => dot.held).length;
   const state = stateOf(read, block);
@@ -42,8 +44,8 @@ export function LiquidationDaysPanel({ read }: { read: ReadState<HlpDaily> }) {
       suffix="one dot per day"
       source={["hyperliquid", "liquidterminal"]}
       {...state}
-      status={state.status === "ready" && dots.length === 0 ? "empty" : state.status}
-      emptyLabel={state.emptyLabel ?? "No day with both figures yet"}
+      status={data && dots.length === 0 ? "empty" : state.status}
+      emptyLabel={state.emptyLabel ?? (data && data.liquidationsSince?.at == null ? storedText(data) : "No day with both figures yet")}
       skeleton="block"
       reserveHeight={330}
       capture={{ filename: "hlp-liquidation-days", claim: compare ? `HLP gained on ${compare.heavy.up} of the ${compare.heavy.days} days with most liquidations, and on ${compare.others.up} of the ${compare.others.days} others.` : undefined }}
@@ -56,19 +58,20 @@ export function LiquidationDaysPanel({ read }: { read: ReadState<HlpDaily> }) {
         )
       }
       legend={
-        data && (
+        drawn && (
           <>
-            <Key>{"Up and down: HLP's result, deposits out. Across: liquidated that day, log scale"}</Key>
+            <Key>{"Up and down: HLP's own result, inner vaults included, deposits out. Across: liquidated that day, log scale"}</Key>
             {compare && <Key ink="amber">{`The quarter of the days with most liquidations, ${usdText(compare.heavy.fromUsd)} or more`}</Key>}
             <Key ink="blue">{compare ? "The other days" : "A day"}</Key>
             {held > 0 && <Key>{`Ring: ${plural(held, "day")} past the scale, held at its edge`}</Key>}
-            {data.daysWithoutLiquidations > 0 && <Key>{`${plural(data.daysWithoutLiquidations, "day")} left out: liquidations not stored whole`}</Key>}
-            {data.daysMissing > 0 && <Key>{`${plural(data.daysMissing, "day")} without a result`}</Key>}
+            {drawn.daysWithoutLiquidations > 0 && <Key>{`${plural(drawn.daysWithoutLiquidations, "day")} left out: liquidations not stored whole`}</Key>}
+            {drawn.daysMissing > 0 && <Key>{`${plural(drawn.daysMissing, "day")} without a result`}</Key>}
+            <Key>{storedText(drawn)}</Key>
           </>
         )
       }
     >
-      {data && dots.length > 0 && <DayDots dots={dots} bound={bound} height={phone ? 230 : 270} label={`HLP's daily result against the value liquidated, ${plural(dots.length, "day")}`} />}
+      {drawn && <DayDots dots={dots} bound={bound} height={phone ? 230 : 270} label={`HLP's daily result against the value liquidated, ${plural(dots.length, "day")}`} />}
     </Panel>
   );
 }

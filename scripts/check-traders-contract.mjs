@@ -442,7 +442,7 @@ check("distribution: stale keeps the figures, no vault list leaves the vault cou
 // are built on those states: stale, marks missing, no member read, no copy, nothing readable, section off).
 const expoAnswer = (name) => recording(name, "exposure").response.body.data;
 const expoBlocks = Object.keys(expo.TRADERS_EXPOSURE_BLOCK_SCHEMAS);
-for (const name of ["normal", "stale", "marks-missing", "empty", "positions-missing"]) {
+for (const name of ["normal", "stale", "marks-missing", "rates-missing", "empty", "positions-missing"]) {
   const raw = expoAnswer(name);
   check(`exposure ${name}: every block fits, the parser keeps it, data null exactly when unavailable, every reason is known`, () => {
     const parsed = parseTradersExposure(raw);
@@ -508,7 +508,10 @@ check("exposure: stale keeps the figures, no marks leave null marks and a partia
   assert.deepEqual(empty.positions.data.rows, []);
   assert.equal(empty.glance.data.largest, null);
   const none = expoAnswer("positions-missing");
-  for (const block of ["glance", "leverage", "margin", "distance", "positions", "markets"]) {
+  const unrated = expoAnswer("rates-missing");
+  assert.deepEqual([unrated.funding.data, unrated.funding.reasons], [null, [types.TRADERS_REASON.ratesNoCopy]]);
+  assert.equal(unrated.markets.status, "ok");
+  for (const block of ["glance", "leverage", "margin", "distance", "positions", "markets", "funding"]) {
     assert.equal(none[block].status, "unavailable", block);
     assert.deepEqual(none[block].reasons, [types.TRADERS_REASON.positionsNoCopy], block);
   }

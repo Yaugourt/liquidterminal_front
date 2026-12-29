@@ -9,7 +9,7 @@
  "response": {
   "status": 200,
   "headers": {
-   "etag": "W/\"traders-exposure-f48b583bc6e92f3a\"",
+   "etag": "W/\"traders-exposure-e0785f8a16501c3b\"",
    "cache-control": "no-cache",
    "content-type": "application/json; charset=utf-8"
   },
@@ -62,6 +62,15 @@
      "data": null
     },
     "markets": {
+     "status": "unavailable",
+     "readAt": null,
+     "source": [],
+     "reasons": [
+      "TRADERS_POSITIONS_NO_COPY"
+     ],
+     "data": null
+    },
+    "funding": {
      "status": "unavailable",
      "readAt": null,
      "source": [],
