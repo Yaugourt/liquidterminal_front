@@ -11,6 +11,7 @@ import type { ViewMode } from "@/components/socle/view-mode";
 import { formatCount } from "@/lib/formatters/numberFormatting";
 import { HL_SECTIONS, rebuiltGroup } from "@/lib/sidebar-config";
 import { useHip4Overview, type Block, type Hip4Overview } from "@/services/hip4";
+import { HIP4_ODDS_REASON, useHip4OddsMoves } from "@/services/hip4/odds-moves";
 import { BlockLine } from "../../hip3/shared/BlockLine";
 import { pctText } from "../../hip3/shared/labels";
 import { useMinWidth } from "../../perpetuals/shared/useMinWidth";
@@ -20,10 +21,12 @@ import { useReadState } from "../../perpetuals/shared/read";
 import { ReportWaiting } from "../../perpetuals/shared/report-parts";
 import { useTopOnViewSwitch } from "../../perpetuals/shared/useTopOnViewSwitch";
 import { categoryText, contractsText } from "../shared/labels";
-import { HIP4_FAQ } from "./faq";
+import { hip4Faq } from "./faq";
 import { newestReadAt, topCategory } from "./model";
+import { oddsSummary } from "./odds-model";
 import { ClosingPanel } from "./panels/ClosingPanel";
 import { MostTradedPanel } from "./panels/MostTradedPanel";
+import { OddsPanel } from "./panels/OddsPanel";
 import { RibbonPanel } from "./panels/RibbonPanel";
 import { WherePanel } from "./panels/WherePanel";
 import { Hip4Report } from "./report/Hip4Report";
@@ -49,7 +52,8 @@ function summaries(data: Hip4Overview | null) {
 
 /**
  * The HIP-4 Overview. One read (`/hip4/overview`, every 60 s while mounted, a 304 when nothing changed) feeds every panel
- * and the Report, so the switches and the Screen / Report toggle never read again. A block the back could not read is one
+ * and the Report, so the switches and the Screen / Report toggle never read again. The odds that moved have their own
+ * read, every 10 minutes, and are not drawn with a back that has no such route. A block the back could not read is one
  * line, never an empty box, and a failure of the whole read is one line with a Retry. On a phone the ribbon comes first
  * and every other panel is folded.
  */
@@ -59,6 +63,9 @@ function Hip4Body() {
   const paired = useMinWidth(PAIR_FROM);
   const hook = useHip4Overview();
   const read = useReadState(hook);
+  const oddsRead = useReadState(useHip4OddsMoves());
+  const oddsBlock = oddsRead.data?.block;
+  const hasOdds = oddsBlock !== null;
   const data = read.data;
   const summary = summaries(data);
 
@@ -77,6 +84,8 @@ function Hip4Body() {
 
   const glanceNode = glanceLine ? <BlockLine name="The glance figures" block={data?.glance} onRetry={retry} /> : <RibbonPanel read={read} />;
   const tradedNode = tradedLine ? <BlockLine name="The most traded markets" block={data?.mostTraded} onRetry={retry} /> : <MostTradedPanel read={read} />;
+  const oddsNode = <OddsPanel read={oddsRead} />;
+  const oddsText = oddsSummary(oddsBlock?.data ?? null, oddsBlock?.reasons[0] === HIP4_ODDS_REASON.OFF);
   const whereNode = whereLine ? <BlockLine name="The markets by category and deployer" block={data?.byCategory} onRetry={retry} /> : <WherePanel read={read} />;
   const closingNode = closingLine ? <BlockLine name="The closing times" block={data?.closingSoon} onRetry={retry} /> : <ClosingPanel read={read} />;
 
@@ -105,12 +114,14 @@ function Hip4Body() {
               {phone ? (
                 <>
                   {folded("Most traded", summary?.traded ?? "The most traded markets", tradedNode, tradedLine)}
+                  {hasOdds && folded("Whose odds moved", oddsText, oddsNode, false)}
                   {folded("Where", summary?.where ?? "By category and by deployer", whereNode, whereLine)}
                   {folded("Closing soon", summary?.closing ?? "The next closing times", closingNode, closingLine)}
                 </>
               ) : (
                 <>
                   {alone(tradedNode, tradedLine)}
+                  {hasOdds && alone(oddsNode, false)}
                   {whereLine || closingLine || !paired ? (
                     <>
                       {alone(whereNode, whereLine)}
@@ -126,11 +137,11 @@ function Hip4Body() {
               )}
             </>
           )}
-          <Faq items={HIP4_FAQ} />
+          <Faq items={hip4Faq(Object.values(oddsBlock?.data?.windows ?? {}).some((window) => window.lines.length > 0))} />
         </PanelStack>
       </ScreenOnly>
       <ReportOnly>
-        <PanelStack>{data ? <Hip4Report data={data} onRetry={retry} /> : <ReportWaiting failed={read.hasError && !read.isLoading} onRetry={retry} loadingText="Reading the figures" />}</PanelStack>
+        <PanelStack>{data ? <Hip4Report data={data} odds={oddsBlock ?? null} onRetry={retry} /> : <ReportWaiting failed={read.hasError && !read.isLoading} onRetry={retry} loadingText="Reading the figures" />}</PanelStack>
       </ReportOnly>
     </>
   );

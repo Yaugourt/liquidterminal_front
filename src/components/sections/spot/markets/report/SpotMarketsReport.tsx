@@ -7,6 +7,7 @@ import { ReportChapter, ReportSheet } from "@/components/socle/ReportSheet";
 import { formatUtcDay } from "@/lib/formatters/dateFormatting";
 import { formatCount, formatUsdAxis } from "@/lib/formatters/numberFormatting";
 import type { Block, SpotBookRow, SpotBracketRow, SpotMarkets, SpotMarketsBooks, SpotMarketsDayPoint, SpotPairRow } from "@/services/spot";
+import type { SpotBookHoursData } from "@/services/spot/book-hours";
 import { NoData } from "../../../perpetuals/shared/checkup/NoData";
 import { useIsPhone } from "../../../perpetuals/shared/checkup/PhoneFold";
 import { createSourceList, ReportFigure, ReportWaiting } from "../../../perpetuals/shared/report-parts";
@@ -17,6 +18,7 @@ import { noted, ReportMethod, sourceText } from "../../shared/report-parts";
 import { FitTable, LinesTable, type Line } from "../../shared/report-tables";
 import { changeValue, PairName, priceValue, volumeValue } from "../cells";
 import { bracketLabel, bridgedTotals, colouredPairs, dayTotal, oldestReadAt, otherVolume, quoteTotals, type PairSeries, type QuoteTotal } from "../model";
+import { hoursChapter } from "./HoursChapter";
 import { BreadthCharts } from "../panels/BreadthPanel";
 import { buildSpotMarketsReport, FIGURE_PAIRS, REPORT_PAIRS, type SpotMarketsChapter } from "./model";
 import { PairLinks, TokenLink } from "../../shared/TokenLink";
@@ -68,7 +70,7 @@ const QUOTE_COLUMNS: ReadonlyArray<FitColumn<QuoteTotal>> = [
  * read). The title is the strongest finding, Figure 1 the largest pairs, then one chapter per subject with its table, the
  * method and the numbered sources with their read times. A block that was not read leaves its chapter unwritten.
  */
-export function SpotMarketsReport({ data, onRetry }: { data: SpotMarkets; onRetry: () => void }) {
+export function SpotMarketsReport({ data, hours, onRetry }: { data: SpotMarkets; hours: Block<SpotBookHoursData> | null; onRetry: () => void }) {
   const phone = useIsPhone();
   const model = useMemo(() => buildSpotMarketsReport(data), [data]);
   const readAt = oldestReadAt(data);
@@ -199,7 +201,11 @@ export function SpotMarketsReport({ data, onRetry }: { data: SpotMarkets; onRetr
   };
 
   // Figure 1 is drawn before the chapters, so its source is the first one cited; the chapters come before the list too.
-  const drawn = model.chapters.map((chapter) => ({ chapter, figure: draw(chapter) })).filter((entry) => entry.figure !== null);
+  const drawn: Array<{ chapter: Pick<SpotMarketsChapter, "subject" | "title" | "text" | "part"> & { id: string }; figure: ReturnType<typeof draw> }> = model.chapters.map((chapter) => ({ chapter, figure: draw(chapter) })).filter((entry) => entry.figure !== null);
+  const byHour = hoursChapter(hours);
+  if (byHour) {
+    drawn.push({ chapter: { id: "hours", subject: byHour.subject, title: byHour.title, text: byHour.text }, figure: { label: label(), caption: byHour.caption, note: byHour.note(sources.cite("hours", byHour.source)), figure: byHour.figure } });
+  }
 
   return (
     <PageSection className="space-y-0">

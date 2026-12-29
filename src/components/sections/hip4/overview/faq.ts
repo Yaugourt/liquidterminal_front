@@ -51,3 +51,19 @@ export const HIP4_FAQ: readonly FaqEntry[] = [
     a: "The service renews its list of markets once a minute and the page asks again every minute. Every figure is the one of its last read, dated in the foot of its panel, and nothing on the page runs a clock of its own.",
   },
 ];
+
+const PRICE_QUESTION = "Why is there no price?";
+
+const WITH_ODDS: readonly FaqEntry[] = [
+  {
+    q: "What are the odds in \"Whose odds moved\"?",
+    a: "The mid price of an outcome's Yes side, or of the side named, between 0 and 100%. The service records it once an hour. It is what the book quoted at that moment, not a result and not advice. An empty book has no mid and its hour is left empty.",
+  },
+  {
+    q: PRICE_QUESTION,
+    a: "The lists and rankings of markets carry no price: they are ranked by contracts or by collateral. Prices appear only where the odds that moved are drawn, from the hourly record.",
+  },
+];
+
+/** The answers on prices change once the panel of the odds has lines to draw. */
+export const hip4Faq = (withOdds: boolean): readonly FaqEntry[] => (withOdds ? HIP4_FAQ.flatMap((entry) => (entry.q === PRICE_QUESTION ? WITH_ODDS : [entry])) : HIP4_FAQ);
