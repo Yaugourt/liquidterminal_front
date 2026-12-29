@@ -17,6 +17,8 @@ import { groupName } from "../panels/DexPanel";
 import { HistoryProbe } from "../panels/HistoryPanel";
 import { bandOf, bpText, costOf, COST_SIZES, DEFAULT_BAND, DEFAULT_COST_SIZE, historyFigures, historyValues, rankLists, REPORT_ROWS, sortCards, type HistoryFigures, type LiquidityMarket } from "../model";
 import { buildLiquidityReport, REPORT_HISTORY_HOURS, reportFacts, type ChapterText } from "./model";
+import { STOP_BOOK_ANCHOR, StopBookChapter, stopBookFinding, stopBookSource } from "./StopBookChapter";
+import type { ReadBook } from "../stop-book";
 
 const marketColumn = (): DataTableColumn<LiquidityMarket> => ({ id: "market", header: "Market", width: "minmax(112px,1fr)", cell: (m) => <MarketName id={m.id} href={marketHref(m.id)} /> });
 
@@ -41,17 +43,17 @@ interface HistoryRow {
  * contents list the findings, each chapter has its table, then the method and the numbered sources with their read
  * times. A block that was not read, or a cost that is read for fewer than two markets, leaves its chapter unwritten.
  */
-export function LiquidityReport({ data, market, onRetry }: { data: PerpsLiquidity; market: string | null; onRetry: () => void }) {
-  if (market === null) return <ReportBody data={data} history={null} onRetry={onRetry} />;
+export function LiquidityReport({ data, market, books, onRetry }: { data: PerpsLiquidity; market: string | null; books: readonly ReadBook[]; onRetry: () => void }) {
+  if (market === null) return <ReportBody data={data} history={null} books={books} onRetry={onRetry} />;
   return (
     <HistoryProbe market={market} hours={REPORT_HISTORY_HOURS}>
-      {(read) => <ReportBody data={data} history={{ market, series: read.data?.series.data ?? null, readAt: read.data?.series.readAt ?? null }} onRetry={onRetry} />}
+      {(read) => <ReportBody data={data} history={{ market, series: read.data?.series.data ?? null, readAt: read.data?.series.readAt ?? null }} books={books} onRetry={onRetry} />}
     </HistoryProbe>
   );
 }
 
 /** The sheet itself, once the history of the market is known (or known to be missing). */
-function ReportBody({ data, history, onRetry }: { data: PerpsLiquidity; history: { market: string; series: LiquiditySeries | null; readAt: number | null } | null; onRetry: () => void }) {
+function ReportBody({ data, history, books, onRetry }: { data: PerpsLiquidity; history: { market: string; series: LiquiditySeries | null; readAt: number | null } | null; books: readonly ReadBook[]; onRetry: () => void }) {
   const market = history?.market ?? null;
   const series = history?.series ?? null;
   const facts = useMemo(() => reportFacts(data, market !== null && series !== null ? { market, series } : null), [data, market, series]);
@@ -171,6 +173,12 @@ function ReportBody({ data, history, onRetry }: { data: PerpsLiquidity; history:
       </ReportFigure>
     ) : undefined;
 
+  // The stop orders: a chapter only when a market has a book to speak of.
+  const finding = stopBookFinding(books);
+  const stops = finding ? { source: sources.cite("stops", stopBookSource(books)), table: ++counters.table } : null;
+  const findings = drawn.map(({ chapter }) => ({ id: `report-${chapter.id}`, text: chapter.title }));
+  if (finding) findings.push({ id: STOP_BOOK_ANCHOR, text: finding });
+
   return (
     <PageSection className="space-y-0">
       <ReportSheet
@@ -178,7 +186,7 @@ function ReportBody({ data, history, onRetry }: { data: PerpsLiquidity; history:
         title={model.title}
         deck={model.deck}
         readAt={new Date(readAt)}
-        findings={drawn.map(({ chapter }) => ({ id: `report-${chapter.id}`, text: chapter.title }))}
+        findings={findings}
         figure={titleFigure}
         sources={sources.list()}
       >
@@ -189,6 +197,7 @@ function ReportBody({ data, history, onRetry }: { data: PerpsLiquidity; history:
             </ReportChapter>
           </div>
         ))}
+        {stops && <StopBookChapter books={books} source={stops.source} n={drawn.length + 1} table={stops.table} />}
         <section aria-label="Method" className="mt-10 grid grid-cols-[56px_minmax(0,1fr)] gap-x-10 border-t-2 border-text-primary pt-5 max-[900px]:grid-cols-1">
           <h3 className="col-start-2 mb-1 text-[15px] font-semibold leading-6 max-[900px]:col-start-1">Method</h3>
           <div className="col-start-2 max-w-[72ch] space-y-3 text-[14px] leading-[22px] text-text-secondary max-[900px]:col-start-1">

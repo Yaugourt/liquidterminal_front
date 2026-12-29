@@ -1,0 +1,104 @@
+{
+ "comment": "SAMPLE DATA: invented figures in the shape of the answer, for the contract check and local screenshots, never shown as real.",
+ "data": {
+  "block": {
+   "status": "ok",
+   "readAt": 1798524300000,
+   "source": [
+    "hypedexer",
+    "hyperliquid"
+   ],
+   "reasons": [],
+   "data": {
+    "markMs": 3600000,
+    "lookbackMs": 3600000,
+    "minPerPoint": 20,
+    "questions": 953,
+    "buckets": [
+     {
+      "from": 0,
+      "to": 0.1,
+      "questions": 431,
+      "cameTrue": 9,
+      "meanOdds": 0.05133
+     },
+     {
+      "from": 0.1,
+      "to": 0.2,
+      "questions": 62,
+      "cameTrue": 9,
+      "meanOdds": 0.150983
+     },
+     {
+      "from": 0.2,
+      "to": 0.3,
+      "questions": 41,
+      "cameTrue": 11,
+      "meanOdds": 0.250316
+     },
+     {
+      "from": 0.3,
+      "to": 0.4,
+      "questions": 33,
+      "cameTrue": 10,
+      "meanOdds": 0.352426
+     },
+     {
+      "from": 0.4,
+      "to": 0.5,
+      "questions": 14,
+      "cameTrue": 7,
+      "meanOdds": 0.44541
+     },
+     {
+      "from": 0.5,
+      "to": 0.6,
+      "questions": 29,
+      "cameTrue": 16,
+      "meanOdds": 0.553667
+     },
+     {
+      "from": 0.6,
+      "to": 0.7,
+      "questions": 35,
+      "cameTrue": 24,
+      "meanOdds": 0.651904
+     },
+     {
+      "from": 0.7,
+      "to": 0.8,
+      "questions": 48,
+      "cameTrue": 34,
+      "meanOdds": 0.748724
+     },
+     {
+      "from": 0.8,
+      "to": 0.9,
+      "questions": 57,
+      "cameTrue": 50,
+      "meanOdds": 0.847388
+     },
+     {
+      "from": 0.9,
+      "to": 1,
+      "questions": 203,
+      "cameTrue": 197,
+      "meanOdds": 0.951056
+     }
+    ],
+    "closes": {
+     "from": 1777788000000,
+     "to": 1798178400000
+    },
+    "left": {
+     "noTrade": 31,
+     "unread": 0,
+     "fraction": 0,
+     "noClosingTime": 4,
+     "settledBefore": 6
+    },
+    "pending": 0
+   }
+  }
+ }
+}

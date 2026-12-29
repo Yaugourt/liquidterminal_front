@@ -14,3 +14,9 @@ export const HIP4_SETTLED_FAQ: readonly FaqEntry[] = [
   { q: "Why is a deployer sometimes not known?", a: "Nothing says who ran a market that was never seen listed. Such a result is counted apart, not as the protocol's." },
   { q: "Where do the figures come from?", a: "The open markets, the departures and the results of the markets seen leaving come from Hyperliquid. The older history of the recurring markets, the instants given to the second and their settlement prices come from HypeDexer, a data indexer. Where HypeDexer holds several records of one result, the instant shown is that of the last one." },
 ];
+
+/** Asked only when the panel has figures. */
+export const HIP4_CALIBRATION_FAQ: FaqEntry = {
+  q: "How are the odds compared with the results?",
+  a: "For each settled outcome we take the last trade of the hour that ends one hour before its closing time, read as the odds of Yes, and group the outcomes in bands of 10 points. The point of a band is the share of its outcomes that settled to Yes. Yes and No of one outcome are one question. The outcomes of a question with several names are counted each on its own, though only one of them can come true. Most results held are the protocol's recurring markets. The trades come from HypeDexer, a data indexer.",
+};

@@ -11,17 +11,20 @@ import type { ViewMode } from "@/components/socle/view-mode";
 import { formatCount } from "@/lib/formatters/numberFormatting";
 import { HL_SECTIONS, rebuiltGroup } from "@/lib/sidebar-config";
 import { HIP4_SETTLED_DEFAULT_QUERY, useHip4Settled, type Block, type Hip4Settled, type Hip4SettledQuery } from "@/services/hip4";
+import { useCalibration } from "@/services/hip4/calibration";
 import { PhoneFold, useIsPhone } from "../../perpetuals/shared/checkup/PhoneFold";
 import { StatusLine } from "../../perpetuals/shared/checkup/StatusLine";
 import { useReadState } from "../../perpetuals/shared/read";
 import { ReportWaiting } from "../../perpetuals/shared/report-parts";
 import { useTopOnViewSwitch } from "../../perpetuals/shared/useTopOnViewSwitch";
 import { MissingLine } from "../shared/MissingLine";
-import { HIP4_SETTLED_FAQ } from "./faq";
+import { calibrationData } from "./calibration";
+import { HIP4_CALIBRATION_FAQ, HIP4_SETTLED_FAQ } from "./faq";
 import { categoryName, resultsText, spanText } from "./labels";
 import { daysFacts, historyLine, newestReadAt, NO_FILTERS, noResults, rangeDays, searchOf } from "./model";
 import { AwaitingPanel } from "./panels/AwaitingPanel";
 import { BreakdownPanel } from "./panels/BreakdownPanel";
+import { CalibrationPanel } from "./panels/CalibrationPanel";
 import { DaysPanel } from "./panels/DaysPanel";
 import { GlancePanel } from "./panels/GlancePanel";
 import { SettledTablePanel } from "./panels/SettledTablePanel";
@@ -80,6 +83,9 @@ function SettledBody() {
     isStale: last !== null && (hook.isStale || hook.error !== null),
     refetch,
   });
+
+  const calibration = useReadState(useCalibration());
+  const figures = calibrationData(calibration.data);
 
   useReportReadTime(newestReadAt(last));
   const section = HIP4 ? rebuiltGroup(HIP4) : undefined;
@@ -143,6 +149,8 @@ function SettledBody() {
               {awaiting}
               {panel("Results by day", summary.days, last?.days, "The days", true, <DaysPanel read={read} />)}
               {panel("Breakdown", summary.breakdown, last?.breakdown, "The breakdown", false, <BreakdownPanel read={read} />)}
+              {/* A backend without the route: no panel. */}
+              {calibration.data?.route !== false && panel("Odds against results", figures ? "Does 70% happen 70% of the time?" : "Odds 1 h before the close", undefined, "The odds", true, <CalibrationPanel read={calibration} />)}
               {panel(
                 "Settled markets",
                 summary.list,
@@ -153,13 +161,13 @@ function SettledBody() {
               )}
             </>
           )}
-          <Faq items={HIP4_SETTLED_FAQ} />
+          <Faq items={figures ? [...HIP4_SETTLED_FAQ, HIP4_CALIBRATION_FAQ] : HIP4_SETTLED_FAQ} />
         </PanelStack>
       </ScreenOnly>
       <ReportOnly>
         <PanelStack>
           {last ? (
-            <Hip4SettledReport answer={last} onRetry={refetch} />
+            <Hip4SettledReport answer={last} calibration={calibration.data?.route ? calibration.data : null} onRetry={refetch} />
           ) : (
             <ReportWaiting failed={failed} onRetry={refetch} loadingText="Reading the results" />
           )}

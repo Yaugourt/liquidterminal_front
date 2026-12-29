@@ -25,7 +25,7 @@ const plural = (n: number, one: string, many: string) => `${formatCount(n)} ${n 
  * A market title is third-party data: it appears in the tables only, never in a finding, a title or a sentence of the
  * Report. Tables are drawn by the component from the same data.
  */
-export function buildHip4Report(data: Hip4Overview): Hip4ReportModel {
+export function buildHip4Report(data: Hip4Overview, withOdds = false): Hip4ReportModel {
   const chapters: Hip4Chapter[] = [];
   const g = data.glance.data;
   const traded = data.mostTraded.data;
@@ -105,7 +105,9 @@ export function buildHip4Report(data: Hip4Overview): Hip4ReportModel {
     method: [
       "The markets, their templates, and the 24 hour volume and tokens in circulation of every outcome are Hyperliquid's, read by Liquid Terminal about once a minute (the templates once an hour) and dated in the sources. Contracts are never dollars; collateral is in USDC and is Liquid Terminal's own method, not a figure Hyperliquid publishes.",
       "A closing time is read from the market's description, and the closing counts are cumulative windows. A figure that was not read is an en dash with its reason, never 0, and a real 0 stays 0.",
-      "Not shown: the daily activity (fills, fees and users), the biggest price moves, the latest results, and any price or implied probability, because the service does not read them.",
+      withOdds
+        ? "Not shown: the daily activity (fills, fees and users), the latest results and the order books. The only prices here are the mids of the outcomes whose odds moved, recorded once an hour."
+        : "Not shown: the daily activity (fills, fees and users), the biggest price moves, the latest results, and any price or implied probability, because the service does not read them.",
     ],
   };
 }

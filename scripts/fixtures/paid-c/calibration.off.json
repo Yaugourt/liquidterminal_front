@@ -1,0 +1,14 @@
+{
+ "comment": "What the service answers with HIP4_CALIBRATION_ENABLED off, which is the default.",
+ "data": {
+  "block": {
+   "status": "unavailable",
+   "readAt": null,
+   "source": [],
+   "reasons": [
+    "HIP4_CALIBRATION_OFF"
+   ],
+   "data": null
+  }
+ }
+}

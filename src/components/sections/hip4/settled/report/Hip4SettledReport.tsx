@@ -7,6 +7,7 @@ import { ReportChapter, ReportSheet } from "@/components/socle/ReportSheet";
 import { useMeasuredWidth } from "@/components/socle/charts/useMeasuredWidth";
 import { formatUtcDay } from "@/lib/formatters/dateFormatting";
 import { formatCount } from "@/lib/formatters/numberFormatting";
+import type { Calibration } from "@/services/hip4/calibration";
 import { HIP4_RESULT_KINDS, type Hip4AwaitingRow, type Hip4Settled, type Hip4SettledDay } from "@/services/hip4";
 import { NoData } from "../../../perpetuals/shared/checkup/NoData";
 import { createSourceList, readNote, ReportFigure, ReportWaiting } from "../../../perpetuals/shared/report-parts";
@@ -17,6 +18,7 @@ import { KIND_TEXT, spanText } from "../labels";
 import { dayTotal, oldestReadAt, rangeDays, recurringOnlyNote } from "../model";
 import { delayCell, groupRows, GROUPING_HEADER, nameCell, shareText, type Grouping, type GroupRow } from "../panels/BreakdownPanel";
 import { DayResultsBars, KindKeys } from "../panels/DaysPanel";
+import { CALIBRATION_ANCHOR, CalibrationChapter, calibrationFinding, calibrationSource } from "./CalibrationChapter";
 import { buildHip4SettledReport, REPORT_ANCHORS, type Hip4SettledChapterId } from "./model";
 
 /** The days of the table of the second chapter, and the markets of the last one. */
@@ -77,7 +79,7 @@ const FACT_COLUMNS: Array<FitColumn<Fact>> = [
  * The Report of the HIP-4 Settled tab: the page written on paper, from the answer the screen already holds. It is about
  * every result held, so the filters of the list play no part in it.
  */
-export function Hip4SettledReport({ answer, onRetry }: { answer: Hip4Settled; onRetry: () => void }) {
+export function Hip4SettledReport({ answer, calibration, onRetry }: { answer: Hip4Settled; calibration: Calibration | null; onRetry: () => void }) {
   const model = useMemo(() => buildHip4SettledReport(answer), [answer]);
   const readAt = oldestReadAt(answer);
   if (model === null || readAt === null) return <ReportWaiting failed={false} onRetry={onRetry} loadingText="No settled result to report" />;
@@ -170,15 +172,20 @@ export function Hip4SettledReport({ answer, onRetry }: { answer: Hip4Settled; on
 
   // The chapters are drawn in order, so the tables and the sources are numbered as they are met.
   const drawn = model.chapters.map((chapter) => ({ chapter, figure: bodies[chapter.id]() }));
+  // The odds against the results: a chapter only when a band of odds holds enough questions.
+  const finding = calibrationFinding(calibration);
+  const odds = calibration && finding ? { calibration, source: sources.cite("odds", calibrationSource(calibration)), table: ++table } : null;
+  const findings = odds && finding ? [...model.findings, { id: CALIBRATION_ANCHOR, text: finding }] : model.findings;
 
   return (
     <PageSection className="space-y-0">
-      <ReportSheet kicker="HIP-4 · Settled" title={model.title} deck={model.deck} readAt={new Date(readAt)} findings={model.findings} figure={figure} sources={sources.list()}>
+      <ReportSheet kicker="HIP-4 · Settled" title={model.title} deck={model.deck} readAt={new Date(readAt)} findings={findings} figure={figure} sources={sources.list()}>
         {drawn.map(({ chapter, figure: body }, index) => (
           <ReportChapter key={chapter.id} id={REPORT_ANCHORS[chapter.id]} n={index + 1} subject={chapter.subject} title={chapter.title} figure={body}>
             <p>{chapter.text}</p>
           </ReportChapter>
         ))}
+        {odds && <CalibrationChapter calibration={odds.calibration} source={odds.source} n={drawn.length + 1} table={odds.table} />}
         <section id={REPORT_ANCHORS.method} aria-label="Method" className="mt-10 grid scroll-mt-24 grid-cols-[56px_minmax(0,1fr)] gap-x-10 border-t-2 border-text-primary pt-5 max-[900px]:grid-cols-1">
           <h3 className="col-start-2 mb-1 text-[15px] font-semibold leading-6 max-[900px]:col-start-1">Method</h3>
           <div className="col-start-2 max-w-[72ch] space-y-3 text-[14px] leading-[22px] text-text-secondary max-[900px]:col-start-1">

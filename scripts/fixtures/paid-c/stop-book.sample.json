@@ -1,0 +1,1447 @@
+{
+ "comment": "SAMPLE DATA: invented figures in the shape of the answer, for the contract check and local screenshots, never shown as real.",
+ "data": {
+  "markets": [
+   {
+    "coin": "BTC",
+    "block": {
+     "status": "ok",
+     "readAt": 1798524300000,
+     "source": [
+      "hypedexer",
+      "hyperliquid"
+     ],
+     "reasons": [],
+     "data": {
+      "price": 64000,
+      "stops": 2837,
+      "noSize": 37,
+      "beyond": {
+       "sell": {
+        "count": 14,
+        "usd": 372888.01
+       },
+       "buy": {
+        "count": 12,
+        "usd": 294309.59
+       }
+      },
+      "levels": [
+       {
+        "offset": -0.2,
+        "sell": {
+         "count": 4,
+         "usd": 95134.8
+        },
+        "buy": {
+         "count": 0,
+         "usd": 0
+        }
+       },
+       {
+        "offset": -0.19,
+        "sell": {
+         "count": 7,
+         "usd": 192772.24
+        },
+        "buy": {
+         "count": 0,
+         "usd": 0
+        }
+       },
+       {
+        "offset": -0.18,
+        "sell": {
+         "count": 19,
+         "usd": 433904.01
+        },
+        "buy": {
+         "count": 0,
+         "usd": 0
+        }
+       },
+       {
+        "offset": -0.17,
+        "sell": {
+         "count": 14,
+         "usd": 388495.38
+        },
+        "buy": {
+         "count": 0,
+         "usd": 0
+        }
+       },
+       {
+        "offset": -0.16,
+        "sell": {
+         "count": 13,
+         "usd": 329268.06
+        },
+        "buy": {
+         "count": 0,
+         "usd": 0
+        }
+       },
+       {
+        "offset": -0.15,
+        "sell": {
+         "count": 17,
+         "usd": 419287.97
+        },
+        "buy": {
+         "count": 0,
+         "usd": 0
+        }
+       },
+       {
+        "offset": -0.14,
+        "sell": {
+         "count": 20,
+         "usd": 432703.59
+        },
+        "buy": {
+         "count": 0,
+         "usd": 0
+        }
+       },
+       {
+        "offset": -0.13,
+        "sell": {
+         "count": 16,
+         "usd": 394671.7
+        },
+        "buy": {
+         "count": 0,
+         "usd": 0
+        }
+       },
+       {
+        "offset": -0.12,
+        "sell": {
+         "count": 22,
+         "usd": 509884.67
+        },
+        "buy": {
+         "count": 0,
+         "usd": 0
+        }
+       },
+       {
+        "offset": -0.11,
+        "sell": {
+         "count": 31,
+         "usd": 751648.82
+        },
+        "buy": {
+         "count": 0,
+         "usd": 0
+        }
+       },
+       {
+        "offset": -0.1,
+        "sell": {
+         "count": 206,
+         "usd": 5189917.75
+        },
+        "buy": {
+         "count": 0,
+         "usd": 0
+        }
+       },
+       {
+        "offset": -0.09,
+        "sell": {
+         "count": 32,
+         "usd": 829745.35
+        },
+        "buy": {
+         "count": 0,
+         "usd": 0
+        }
+       },
+       {
+        "offset": -0.08,
+        "sell": {
+         "count": 45,
+         "usd": 1222295.74
+        },
+        "buy": {
+         "count": 0,
+         "usd": 0
+        }
+       },
+       {
+        "offset": -0.07,
+        "sell": {
+         "count": 48,
+         "usd": 1203299.43
+        },
+        "buy": {
+         "count": 0,
+         "usd": 0
+        }
+       },
+       {
+        "offset": -0.06,
+        "sell": {
+         "count": 57,
+         "usd": 1437093.94
+        },
+        "buy": {
+         "count": 0,
+         "usd": 0
+        }
+       },
+       {
+        "offset": -0.05,
+        "sell": {
+         "count": 213,
+         "usd": 5582033.14
+        },
+        "buy": {
+         "count": 0,
+         "usd": 0
+        }
+       },
+       {
+        "offset": -0.04,
+        "sell": {
+         "count": 79,
+         "usd": 1923459.95
+        },
+        "buy": {
+         "count": 0,
+         "usd": 0
+        }
+       },
+       {
+        "offset": -0.03,
+        "sell": {
+         "count": 77,
+         "usd": 2023115.32
+        },
+        "buy": {
+         "count": 0,
+         "usd": 0
+        }
+       },
+       {
+        "offset": -0.02,
+        "sell": {
+         "count": 253,
+         "usd": 6383075.22
+        },
+        "buy": {
+         "count": 0,
+         "usd": 0
+        }
+       },
+       {
+        "offset": -0.01,
+        "sell": {
+         "count": 118,
+         "usd": 2924993.47
+        },
+        "buy": {
+         "count": 0,
+         "usd": 0
+        }
+       },
+       {
+        "offset": 0,
+        "sell": {
+         "count": 95,
+         "usd": 2231532.58
+        },
+        "buy": {
+         "count": 108,
+         "usd": 2756355.54
+        }
+       },
+       {
+        "offset": 0.01,
+        "sell": {
+         "count": 0,
+         "usd": 0
+        },
+        "buy": {
+         "count": 116,
+         "usd": 2945808.02
+        }
+       },
+       {
+        "offset": 0.02,
+        "sell": {
+         "count": 0,
+         "usd": 0
+        },
+        "buy": {
+         "count": 256,
+         "usd": 6173823.45
+        }
+       },
+       {
+        "offset": 0.03,
+        "sell": {
+         "count": 0,
+         "usd": 0
+        },
+        "buy": {
+         "count": 69,
+         "usd": 1740124.16
+        }
+       },
+       {
+        "offset": 0.04,
+        "sell": {
+         "count": 0,
+         "usd": 0
+        },
+        "buy": {
+         "count": 65,
+         "usd": 1727210.69
+        }
+       },
+       {
+        "offset": 0.05,
+        "sell": {
+         "count": 0,
+         "usd": 0
+        },
+        "buy": {
+         "count": 222,
+         "usd": 5463224.73
+        }
+       },
+       {
+        "offset": 0.06,
+        "sell": {
+         "count": 0,
+         "usd": 0
+        },
+        "buy": {
+         "count": 60,
+         "usd": 1280592.29
+        }
+       },
+       {
+        "offset": 0.07,
+        "sell": {
+         "count": 0,
+         "usd": 0
+        },
+        "buy": {
+         "count": 41,
+         "usd": 1046257.47
+        }
+       },
+       {
+        "offset": 0.08,
+        "sell": {
+         "count": 0,
+         "usd": 0
+        },
+        "buy": {
+         "count": 37,
+         "usd": 944787.02
+        }
+       },
+       {
+        "offset": 0.09,
+        "sell": {
+         "count": 0,
+         "usd": 0
+        },
+        "buy": {
+         "count": 38,
+         "usd": 885874.28
+        }
+       },
+       {
+        "offset": 0.1,
+        "sell": {
+         "count": 0,
+         "usd": 0
+        },
+        "buy": {
+         "count": 197,
+         "usd": 5095004.18
+        }
+       },
+       {
+        "offset": 0.11,
+        "sell": {
+         "count": 0,
+         "usd": 0
+        },
+        "buy": {
+         "count": 35,
+         "usd": 782804.81
+        }
+       },
+       {
+        "offset": 0.12,
+        "sell": {
+         "count": 0,
+         "usd": 0
+        },
+        "buy": {
+         "count": 27,
+         "usd": 691761.59
+        }
+       },
+       {
+        "offset": 0.13,
+        "sell": {
+         "count": 0,
+         "usd": 0
+        },
+        "buy": {
+         "count": 23,
+         "usd": 582265.42
+        }
+       },
+       {
+        "offset": 0.14,
+        "sell": {
+         "count": 0,
+         "usd": 0
+        },
+        "buy": {
+         "count": 20,
+         "usd": 523611.27
+        }
+       },
+       {
+        "offset": 0.15,
+        "sell": {
+         "count": 0,
+         "usd": 0
+        },
+        "buy": {
+         "count": 22,
+         "usd": 553667.21
+        }
+       },
+       {
+        "offset": 0.16,
+        "sell": {
+         "count": 0,
+         "usd": 0
+        },
+        "buy": {
+         "count": 16,
+         "usd": 421838.08
+        }
+       },
+       {
+        "offset": 0.17,
+        "sell": {
+         "count": 0,
+         "usd": 0
+        },
+        "buy": {
+         "count": 10,
+         "usd": 256986.92
+        }
+       },
+       {
+        "offset": 0.18,
+        "sell": {
+         "count": 0,
+         "usd": 0
+        },
+        "buy": {
+         "count": 9,
+         "usd": 209826.36
+        }
+       },
+       {
+        "offset": 0.19,
+        "sell": {
+         "count": 0,
+         "usd": 0
+        },
+        "buy": {
+         "count": 14,
+         "usd": 367348.32
+        }
+       },
+       {
+        "offset": 0.2,
+        "sell": {
+         "count": 0,
+         "usd": 0
+        },
+        "buy": {
+         "count": 3,
+         "usd": 40598.86
+        }
+       }
+      ]
+     }
+    }
+   },
+   {
+    "coin": "ETH",
+    "block": {
+     "status": "ok",
+     "readAt": 1798524300000,
+     "source": [
+      "hypedexer",
+      "hyperliquid"
+     ],
+     "reasons": [],
+     "data": {
+      "price": 3100,
+      "stops": 1437,
+      "noSize": 37,
+      "beyond": {
+       "sell": {
+        "count": 8,
+        "usd": 97500.99
+       },
+       "buy": {
+        "count": 10,
+        "usd": 113145.88
+       }
+      },
+      "levels": [
+       {
+        "offset": -0.2,
+        "sell": {
+         "count": 0,
+         "usd": 0
+        },
+        "buy": {
+         "count": 0,
+         "usd": 0
+        }
+       },
+       {
+        "offset": -0.19,
+        "sell": {
+         "count": 5,
+         "usd": 64634.95
+        },
+        "buy": {
+         "count": 0,
+         "usd": 0
+        }
+       },
+       {
+        "offset": -0.18,
+        "sell": {
+         "count": 8,
+         "usd": 96376.56
+        },
+        "buy": {
+         "count": 0,
+         "usd": 0
+        }
+       },
+       {
+        "offset": -0.17,
+        "sell": {
+         "count": 4,
+         "usd": 46299.44
+        },
+        "buy": {
+         "count": 0,
+         "usd": 0
+        }
+       },
+       {
+        "offset": -0.16,
+        "sell": {
+         "count": 8,
+         "usd": 78738.96
+        },
+        "buy": {
+         "count": 0,
+         "usd": 0
+        }
+       },
+       {
+        "offset": -0.15,
+        "sell": {
+         "count": 7,
+         "usd": 68819.74
+        },
+        "buy": {
+         "count": 0,
+         "usd": 0
+        }
+       },
+       {
+        "offset": -0.14,
+        "sell": {
+         "count": 9,
+         "usd": 93119.97
+        },
+        "buy": {
+         "count": 0,
+         "usd": 0
+        }
+       },
+       {
+        "offset": -0.13,
+        "sell": {
+         "count": 15,
+         "usd": 142959.08
+        },
+        "buy": {
+         "count": 0,
+         "usd": 0
+        }
+       },
+       {
+        "offset": -0.12,
+        "sell": {
+         "count": 14,
+         "usd": 118350.96
+        },
+        "buy": {
+         "count": 0,
+         "usd": 0
+        }
+       },
+       {
+        "offset": -0.11,
+        "sell": {
+         "count": 11,
+         "usd": 111836.27
+        },
+        "buy": {
+         "count": 0,
+         "usd": 0
+        }
+       },
+       {
+        "offset": -0.1,
+        "sell": {
+         "count": 89,
+         "usd": 956078.76
+        },
+        "buy": {
+         "count": 0,
+         "usd": 0
+        }
+       },
+       {
+        "offset": -0.09,
+        "sell": {
+         "count": 23,
+         "usd": 230779.2
+        },
+        "buy": {
+         "count": 0,
+         "usd": 0
+        }
+       },
+       {
+        "offset": -0.08,
+        "sell": {
+         "count": 14,
+         "usd": 152776.03
+        },
+        "buy": {
+         "count": 0,
+         "usd": 0
+        }
+       },
+       {
+        "offset": -0.07,
+        "sell": {
+         "count": 24,
+         "usd": 296880.79
+        },
+        "buy": {
+         "count": 0,
+         "usd": 0
+        }
+       },
+       {
+        "offset": -0.06,
+        "sell": {
+         "count": 28,
+         "usd": 296813.78
+        },
+        "buy": {
+         "count": 0,
+         "usd": 0
+        }
+       },
+       {
+        "offset": -0.05,
+        "sell": {
+         "count": 115,
+         "usd": 1188008.91
+        },
+        "buy": {
+         "count": 0,
+         "usd": 0
+        }
+       },
+       {
+        "offset": -0.04,
+        "sell": {
+         "count": 38,
+         "usd": 455078.78
+        },
+        "buy": {
+         "count": 0,
+         "usd": 0
+        }
+       },
+       {
+        "offset": -0.03,
+        "sell": {
+         "count": 47,
+         "usd": 492257.82
+        },
+        "buy": {
+         "count": 0,
+         "usd": 0
+        }
+       },
+       {
+        "offset": -0.02,
+        "sell": {
+         "count": 118,
+         "usd": 1224683.35
+        },
+        "buy": {
+         "count": 0,
+         "usd": 0
+        }
+       },
+       {
+        "offset": -0.01,
+        "sell": {
+         "count": 64,
+         "usd": 705085.56
+        },
+        "buy": {
+         "count": 0,
+         "usd": 0
+        }
+       },
+       {
+        "offset": 0,
+        "sell": {
+         "count": 51,
+         "usd": 561058.73
+        },
+        "buy": {
+         "count": 42,
+         "usd": 429429.97
+        }
+       },
+       {
+        "offset": 0.01,
+        "sell": {
+         "count": 0,
+         "usd": 0
+        },
+        "buy": {
+         "count": 55,
+         "usd": 609121.79
+        }
+       },
+       {
+        "offset": 0.02,
+        "sell": {
+         "count": 0,
+         "usd": 0
+        },
+        "buy": {
+         "count": 125,
+         "usd": 1332532.79
+        }
+       },
+       {
+        "offset": 0.03,
+        "sell": {
+         "count": 0,
+         "usd": 0
+        },
+        "buy": {
+         "count": 36,
+         "usd": 374389.42
+        }
+       },
+       {
+        "offset": 0.04,
+        "sell": {
+         "count": 0,
+         "usd": 0
+        },
+        "buy": {
+         "count": 41,
+         "usd": 466144.18
+        }
+       },
+       {
+        "offset": 0.05,
+        "sell": {
+         "count": 0,
+         "usd": 0
+        },
+        "buy": {
+         "count": 119,
+         "usd": 1275852.58
+        }
+       },
+       {
+        "offset": 0.06,
+        "sell": {
+         "count": 0,
+         "usd": 0
+        },
+        "buy": {
+         "count": 29,
+         "usd": 266798.95
+        }
+       },
+       {
+        "offset": 0.07,
+        "sell": {
+         "count": 0,
+         "usd": 0
+        },
+        "buy": {
+         "count": 19,
+         "usd": 207352.49
+        }
+       },
+       {
+        "offset": 0.08,
+        "sell": {
+         "count": 0,
+         "usd": 0
+        },
+        "buy": {
+         "count": 16,
+         "usd": 183286.46
+        }
+       },
+       {
+        "offset": 0.09,
+        "sell": {
+         "count": 0,
+         "usd": 0
+        },
+        "buy": {
+         "count": 27,
+         "usd": 292022.58
+        }
+       },
+       {
+        "offset": 0.1,
+        "sell": {
+         "count": 0,
+         "usd": 0
+        },
+        "buy": {
+         "count": 90,
+         "usd": 1038295.65
+        }
+       },
+       {
+        "offset": 0.11,
+        "sell": {
+         "count": 0,
+         "usd": 0
+        },
+        "buy": {
+         "count": 16,
+         "usd": 161727.58
+        }
+       },
+       {
+        "offset": 0.12,
+        "sell": {
+         "count": 0,
+         "usd": 0
+        },
+        "buy": {
+         "count": 15,
+         "usd": 127346.2
+        }
+       },
+       {
+        "offset": 0.13,
+        "sell": {
+         "count": 0,
+         "usd": 0
+        },
+        "buy": {
+         "count": 20,
+         "usd": 157639.05
+        }
+       },
+       {
+        "offset": 0.14,
+        "sell": {
+         "count": 0,
+         "usd": 0
+        },
+        "buy": {
+         "count": 6,
+         "usd": 62834.8
+        }
+       },
+       {
+        "offset": 0.15,
+        "sell": {
+         "count": 0,
+         "usd": 0
+        },
+        "buy": {
+         "count": 13,
+         "usd": 146263.84
+        }
+       },
+       {
+        "offset": 0.16,
+        "sell": {
+         "count": 0,
+         "usd": 0
+        },
+        "buy": {
+         "count": 8,
+         "usd": 52617.53
+        }
+       },
+       {
+        "offset": 0.17,
+        "sell": {
+         "count": 0,
+         "usd": 0
+        },
+        "buy": {
+         "count": 4,
+         "usd": 43694.46
+        }
+       },
+       {
+        "offset": 0.18,
+        "sell": {
+         "count": 0,
+         "usd": 0
+        },
+        "buy": {
+         "count": 3,
+         "usd": 38320.48
+        }
+       },
+       {
+        "offset": 0.19,
+        "sell": {
+         "count": 0,
+         "usd": 0
+        },
+        "buy": {
+         "count": 4,
+         "usd": 57554.97
+        }
+       },
+       {
+        "offset": 0.2,
+        "sell": {
+         "count": 0,
+         "usd": 0
+        },
+        "buy": {
+         "count": 2,
+         "usd": 22321.08
+        }
+       }
+      ]
+     }
+    }
+   },
+   {
+    "coin": "HYPE",
+    "block": {
+     "status": "ok",
+     "readAt": 1798524300000,
+     "source": [
+      "hypedexer",
+      "hyperliquid"
+     ],
+     "reasons": [],
+     "data": {
+      "price": 41.5,
+      "stops": 877,
+      "noSize": 37,
+      "beyond": {
+       "sell": {
+        "count": 4,
+        "usd": 15288.78
+       },
+       "buy": {
+        "count": 3,
+        "usd": 12733.18
+       }
+      },
+      "levels": [
+       {
+        "offset": -0.2,
+        "sell": {
+         "count": 1,
+         "usd": 7209.61
+        },
+        "buy": {
+         "count": 0,
+         "usd": 0
+        }
+       },
+       {
+        "offset": -0.19,
+        "sell": {
+         "count": 3,
+         "usd": 11225.83
+        },
+        "buy": {
+         "count": 0,
+         "usd": 0
+        }
+       },
+       {
+        "offset": -0.18,
+        "sell": {
+         "count": 3,
+         "usd": 7655.92
+        },
+        "buy": {
+         "count": 0,
+         "usd": 0
+        }
+       },
+       {
+        "offset": -0.17,
+        "sell": {
+         "count": 6,
+         "usd": 23967.75
+        },
+        "buy": {
+         "count": 0,
+         "usd": 0
+        }
+       },
+       {
+        "offset": -0.16,
+        "sell": {
+         "count": 7,
+         "usd": 23184.49
+        },
+        "buy": {
+         "count": 0,
+         "usd": 0
+        }
+       },
+       {
+        "offset": -0.15,
+        "sell": {
+         "count": 3,
+         "usd": 9745.96
+        },
+        "buy": {
+         "count": 0,
+         "usd": 0
+        }
+       },
+       {
+        "offset": -0.14,
+        "sell": {
+         "count": 3,
+         "usd": 13373.39
+        },
+        "buy": {
+         "count": 0,
+         "usd": 0
+        }
+       },
+       {
+        "offset": -0.13,
+        "sell": {
+         "count": 8,
+         "usd": 49136.57
+        },
+        "buy": {
+         "count": 0,
+         "usd": 0
+        }
+       },
+       {
+        "offset": -0.12,
+        "sell": {
+         "count": 7,
+         "usd": 19109.42
+        },
+        "buy": {
+         "count": 0,
+         "usd": 0
+        }
+       },
+       {
+        "offset": -0.11,
+        "sell": {
+         "count": 8,
+         "usd": 20937.83
+        },
+        "buy": {
+         "count": 0,
+         "usd": 0
+        }
+       },
+       {
+        "offset": -0.1,
+        "sell": {
+         "count": 64,
+         "usd": 276861.52
+        },
+        "buy": {
+         "count": 0,
+         "usd": 0
+        }
+       },
+       {
+        "offset": -0.09,
+        "sell": {
+         "count": 12,
+         "usd": 43928.93
+        },
+        "buy": {
+         "count": 0,
+         "usd": 0
+        }
+       },
+       {
+        "offset": -0.08,
+        "sell": {
+         "count": 12,
+         "usd": 59975.24
+        },
+        "buy": {
+         "count": 0,
+         "usd": 0
+        }
+       },
+       {
+        "offset": -0.07,
+        "sell": {
+         "count": 11,
+         "usd": 41382.39
+        },
+        "buy": {
+         "count": 0,
+         "usd": 0
+        }
+       },
+       {
+        "offset": -0.06,
+        "sell": {
+         "count": 15,
+         "usd": 55733.29
+        },
+        "buy": {
+         "count": 0,
+         "usd": 0
+        }
+       },
+       {
+        "offset": -0.05,
+        "sell": {
+         "count": 82,
+         "usd": 343383.5
+        },
+        "buy": {
+         "count": 0,
+         "usd": 0
+        }
+       },
+       {
+        "offset": -0.04,
+        "sell": {
+         "count": 17,
+         "usd": 69771.91
+        },
+        "buy": {
+         "count": 0,
+         "usd": 0
+        }
+       },
+       {
+        "offset": -0.03,
+        "sell": {
+         "count": 21,
+         "usd": 92673.29
+        },
+        "buy": {
+         "count": 0,
+         "usd": 0
+        }
+       },
+       {
+        "offset": -0.02,
+        "sell": {
+         "count": 62,
+         "usd": 261997.86
+        },
+        "buy": {
+         "count": 0,
+         "usd": 0
+        }
+       },
+       {
+        "offset": -0.01,
+        "sell": {
+         "count": 42,
+         "usd": 159152.76
+        },
+        "buy": {
+         "count": 0,
+         "usd": 0
+        }
+       },
+       {
+        "offset": 0,
+        "sell": {
+         "count": 29,
+         "usd": 100111.39
+        },
+        "buy": {
+         "count": 36,
+         "usd": 148879.29
+        }
+       },
+       {
+        "offset": 0.01,
+        "sell": {
+         "count": 0,
+         "usd": 0
+        },
+        "buy": {
+         "count": 40,
+         "usd": 155267.44
+        }
+       },
+       {
+        "offset": 0.02,
+        "sell": {
+         "count": 0,
+         "usd": 0
+        },
+        "buy": {
+         "count": 73,
+         "usd": 310619.29
+        }
+       },
+       {
+        "offset": 0.03,
+        "sell": {
+         "count": 0,
+         "usd": 0
+        },
+        "buy": {
+         "count": 24,
+         "usd": 104122.9
+        }
+       },
+       {
+        "offset": 0.04,
+        "sell": {
+         "count": 0,
+         "usd": 0
+        },
+        "buy": {
+         "count": 19,
+         "usd": 80514.06
+        }
+       },
+       {
+        "offset": 0.05,
+        "sell": {
+         "count": 0,
+         "usd": 0
+        },
+        "buy": {
+         "count": 60,
+         "usd": 257888.4
+        }
+       },
+       {
+        "offset": 0.06,
+        "sell": {
+         "count": 0,
+         "usd": 0
+        },
+        "buy": {
+         "count": 10,
+         "usd": 35690.88
+        }
+       },
+       {
+        "offset": 0.07,
+        "sell": {
+         "count": 0,
+         "usd": 0
+        },
+        "buy": {
+         "count": 14,
+         "usd": 51749.98
+        }
+       },
+       {
+        "offset": 0.08,
+        "sell": {
+         "count": 0,
+         "usd": 0
+        },
+        "buy": {
+         "count": 12,
+         "usd": 50172.85
+        }
+       },
+       {
+        "offset": 0.09,
+        "sell": {
+         "count": 0,
+         "usd": 0
+        },
+        "buy": {
+         "count": 10,
+         "usd": 51237
+        }
+       },
+       {
+        "offset": 0.1,
+        "sell": {
+         "count": 0,
+         "usd": 0
+        },
+        "buy": {
+         "count": 73,
+         "usd": 309210.83
+        }
+       },
+       {
+        "offset": 0.11,
+        "sell": {
+         "count": 0,
+         "usd": 0
+        },
+        "buy": {
+         "count": 9,
+         "usd": 31317.87
+        }
+       },
+       {
+        "offset": 0.12,
+        "sell": {
+         "count": 0,
+         "usd": 0
+        },
+        "buy": {
+         "count": 5,
+         "usd": 13263.77
+        }
+       },
+       {
+        "offset": 0.13,
+        "sell": {
+         "count": 0,
+         "usd": 0
+        },
+        "buy": {
+         "count": 6,
+         "usd": 17888.96
+        }
+       },
+       {
+        "offset": 0.14,
+        "sell": {
+         "count": 0,
+         "usd": 0
+        },
+        "buy": {
+         "count": 6,
+         "usd": 27065.12
+        }
+       },
+       {
+        "offset": 0.15,
+        "sell": {
+         "count": 0,
+         "usd": 0
+        },
+        "buy": {
+         "count": 6,
+         "usd": 21696.09
+        }
+       },
+       {
+        "offset": 0.16,
+        "sell": {
+         "count": 0,
+         "usd": 0
+        },
+        "buy": {
+         "count": 4,
+         "usd": 24981.36
+        }
+       },
+       {
+        "offset": 0.17,
+        "sell": {
+         "count": 0,
+         "usd": 0
+        },
+        "buy": {
+         "count": 2,
+         "usd": 8826.89
+        }
+       },
+       {
+        "offset": 0.18,
+        "sell": {
+         "count": 0,
+         "usd": 0
+        },
+        "buy": {
+         "count": 1,
+         "usd": 2672.76
+        }
+       },
+       {
+        "offset": 0.19,
+        "sell": {
+         "count": 0,
+         "usd": 0
+        },
+        "buy": {
+         "count": 3,
+         "usd": 11860.87
+        }
+       },
+       {
+        "offset": 0.2,
+        "sell": {
+         "count": 0,
+         "usd": 0
+        },
+        "buy": {
+         "count": 4,
+         "usd": 21290.48
+        }
+       }
+      ]
+     }
+    }
+   }
+  ]
+ }
+}
