@@ -134,7 +134,7 @@ export const SignalRow = memo(function SignalRow() {
       <Signal
         icon={<TrendingUp size={12} />}
         label="Top mover · perp"
-        href={perpMover ? `/market/perp/${encodeURIComponent(perpMover.name)}` : currentHref("/market/perp")}
+        href={perpMover ? `/market/perp/${encodeURIComponent(perpMover.name)}` : "/perpetuals/markets"}
         value={perpMover ? <span className="inline-flex items-center gap-1.5"><TokenAvatar assetName={perpMover.name} src={perpMover.logo} size="sm" />{perpMover.name}</span> : EMPTY}
         sub={perpMover ? <span className={perpChange.up ? "text-success" : "text-danger"}>{perpChange.text} <span className="text-text-tertiary">· {compactUsd(perpMover.volume)} vol</span></span> : undefined}
       />

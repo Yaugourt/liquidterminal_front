@@ -1,6 +1,5 @@
 import { useMemo } from "react";
 import { useSpotGlobalStats } from "@/services/market/spot/hooks/useSpotGlobalStats";
-import { usePerpGlobalStats } from "@/services/market/perp/hooks/usePerpGlobalStats";
 import { useHypeDayChange } from "@/services/market/hype/hooks/useHypePrice";
 import { useVaults } from "@/services/explorer/vault/hooks/useVaults";
 import { useValidators } from "@/services/explorer/validator/hooks/validator/useValidators";
@@ -46,7 +45,6 @@ const PROJECT_COUNT_REFRESH_MS = 5 * 60_000;
 
 export function useSidebarBadges(): Record<string, SidebarBadgeValue> {
   const { stats: spot } = useSpotGlobalStats(BADGE_REFRESH_MS);
-  const { stats: perp } = usePerpGlobalStats(BADGE_REFRESH_MS);
   const hype = useHypeDayChange();
   const { totalCount: vaultsTotal } = useVaults({ limit: 1 });
   const { stats: validatorStats } = useValidators();
@@ -57,9 +55,7 @@ export function useSidebarBadges(): Record<string, SidebarBadgeValue> {
     const out: Record<string, SidebarBadgeValue> = {};
 
     const spotPairs = spot?.totalPairs ?? null;
-    const perpPairs = perp?.totalPairs ?? null;
     if (spotPairs !== null) out["/market/spot"] = { text: compactCount(spotPairs), tone: "muted" };
-    if (perpPairs !== null) out["/market/perp"] = { text: compactCount(perpPairs), tone: "muted" };
 
     if (vaultsTotal > 0) {
       out["/explorer/vaults"] = { text: compactCount(vaultsTotal), tone: "muted" };
@@ -86,5 +82,5 @@ export function useSidebarBadges(): Record<string, SidebarBadgeValue> {
     }
 
     return out;
-  }, [spot, perp, hype, vaultsTotal, validatorStats, projectsPage, format]);
+  }, [spot, hype, vaultsTotal, validatorStats, projectsPage, format]);
 }

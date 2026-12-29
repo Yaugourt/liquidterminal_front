@@ -33,7 +33,7 @@ export default function DashboardMarket() {
           title="Perpetuals & HIP-3"
           subtitle="Trending perpetuals · HIP-3 markets · auctions & deployers"
           linkLabel="All perpetuals →"
-          linkHref={currentHref("/market/perp")}
+          linkHref="/perpetuals/markets"
         />
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <MoversCard market="perp" />
@@ -75,7 +75,7 @@ export default function DashboardMarket() {
           title="Live Activity"
           subtitle="Liquidations, TWAPs & orderflow pressure"
           linkLabel="All liquidations →"
-          linkHref={currentHref("/explorer/liquidations")}
+          linkHref="/perpetuals/liquidations"
         />
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <LiquidationsPanel />

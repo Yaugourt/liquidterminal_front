@@ -6,7 +6,6 @@ import { Card } from "@/components/ui/card";
 import { CardHead, DataStatus, ModuleTable, ModuleTableRow, SideBadge, TokenAvatar, type ModuleColumn } from "@/components/common";
 import { compactUsd } from "@/lib/formatters/numberFormatting";
 import { useLiveLiquidations } from "@/services/dashboard/live/useLiveLiquidations";
-import { currentHref } from "@/lib/moved-pages";
 
 // The wallet column shows while the card spans the row (sm to xl); from 2xl the
 // card is a third of the row and the market name needs the room.
@@ -50,7 +49,7 @@ export const LiveLiquidationsCard = memo(function LiveLiquidationsCard() {
       <CardHead
         title="Liquidations"
         actions={<DataStatus variant="live" connected={connected} />}
-        href={currentHref("/explorer/liquidations")}
+        href="/perpetuals/liquidations"
         viewAllLabel="All"
       />
       <div className="h-[364px] overflow-y-auto scrollbar-brand">

@@ -26,7 +26,7 @@ let inflight: Promise<SearchResult[]> | null = null;
 const PAGES: SearchResult[] = [
   { id: "page-market", kind: "page", label: "Market overview", sublabel: "/market/spot", href: "/market/spot" },
   { id: "page-spot", kind: "page", label: "Spot markets", sublabel: "/market/spot", href: "/market/spot" },
-  { id: "page-perp", kind: "page", label: "Perpetuals", sublabel: "/market/perp", href: "/market/perp" },
+  { id: "page-perp", kind: "page", label: "Perpetuals", sublabel: "/perpetuals/markets", href: "/perpetuals/markets" },
   { id: "page-spot-auctions", kind: "page", label: "Spot auctions", sublabel: "/market/spot/auction", href: "/market/spot/auction" },
   { id: "page-perpdex", kind: "page", label: "Perp DEXs (HIP-3)", sublabel: "/market/perpdex", href: "/market/perpdex" },
   { id: "page-builders", kind: "page", label: "Builders", sublabel: "/market/builders", href: "/market/builders" },
@@ -37,7 +37,7 @@ const PAGES: SearchResult[] = [
   { id: "page-explorer", kind: "page", label: "Explorer", sublabel: "/explorer", href: "/explorer" },
   { id: "page-vaults", kind: "page", label: "Vaults", sublabel: "/explorer/vaults", href: "/explorer/vaults" },
   { id: "page-validators", kind: "page", label: "Validators", sublabel: "/explorer/validator", href: "/explorer/validator" },
-  { id: "page-liquidations", kind: "page", label: "Liquidations", sublabel: "/explorer/liquidations", href: "/explorer/liquidations" },
+  { id: "page-liquidations", kind: "page", label: "Liquidations", sublabel: "/perpetuals/liquidations", href: "/perpetuals/liquidations" },
   { id: "page-priority-fees", kind: "page", label: "Priority fees", sublabel: "/explorer/priority-fees", href: "/explorer/priority-fees" },
   { id: "page-hype", kind: "page", label: "HYPE", sublabel: "/hype", href: "/hype" },
   { id: "page-hype-reserve-yield", kind: "page", label: "Reserve Yield (USDC, AQAv2)", sublabel: "/hype/reserve-yield", href: "/hype/reserve-yield" },
