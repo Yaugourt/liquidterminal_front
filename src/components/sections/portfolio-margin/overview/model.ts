@@ -183,10 +183,11 @@ export interface FallDay {
 }
 
 /**
- * The UTC days the price fell by `FALL_DAY` or more, from the last sample of one day to the last of the next. A day still
- * running, or next to a day with no sample or no price, is left out: it is not compared with anything else.
+ * The UTC days the price fell by `FALL_DAY` or more, from the last sample of one day to the last of the next. A day not over
+ * when the samples were read (its 20:00 sample can already be there), or next to a day with no sample or no price, is left
+ * out: it is not compared with anything else.
  */
-export function fallDays(points: readonly PmHistoryPoint[]): FallDay[] {
+export function fallDays(points: readonly PmHistoryPoint[], readAt: number): FallDay[] {
   const closes: Array<{ day: number; index: number }> = [];
   points.forEach((point, index) => {
     const day = Math.floor(point.t / DAY_MS);
@@ -195,7 +196,7 @@ export function fallDays(points: readonly PmHistoryPoint[]): FallDay[] {
   });
   return closes.flatMap(({ day, index }, i) => {
     const before = closes[i - 1];
-    if (!before || before.day !== day - 1 || points[index].t + SAMPLE_MS < (day + 1) * DAY_MS) return [];
+    if (!before || before.day !== day - 1 || points[index].t + SAMPLE_MS < (day + 1) * DAY_MS || (day + 1) * DAY_MS > readAt) return [];
     const [a, b] = [points[before.index], points[index]];
     if (a.oraclePx === null || b.oraclePx === null || a.oraclePx <= 0 || a.supplied <= 0) return [];
     const price = b.oraclePx / a.oraclePx - 1;

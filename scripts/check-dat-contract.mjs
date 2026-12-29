@@ -16,6 +16,7 @@ const hooks = `
     const base = specifier.startsWith("@/")
       ? ${JSON.stringify(root)} + specifier.slice(2)
       : specifier.startsWith(".") && context.parentURL ? new URL(specifier, context.parentURL).href : null;
+    if (base?.endsWith(".json")) return next(base, context);
     if (base) {
       for (const ext of [".ts", ".tsx", "/index.ts"]) {
         if (existsSync(fileURLToPath(base + ext))) return next(base + ext, context);
@@ -28,6 +29,8 @@ const hooks = `
   import { readFileSync } from "node:fs";
   import ts from ${JSON.stringify(import.meta.resolve("typescript"))};
   export async function load(url, context, next) {
+    // Next reads a JSON file from a bare import; Node asks for an import attribute.
+    if (url.endsWith(".json")) return { format: "module", source: "export default " + readFileSync(fileURLToPath(url), "utf8"), shortCircuit: true };
     if (!/\\.tsx?$/.test(url)) return next(url, context);
     const source = ts.transpileModule(readFileSync(fileURLToPath(url), "utf8"), { fileName: fileURLToPath(url), compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX } }).outputText;
     return { format: "module", source, shortCircuit: true };
@@ -43,6 +46,9 @@ const { datOverviewSchema } = await load("services/dat/types.ts");
 const { amountText, changeWords, daySpanText, shareText, signedDigits } = await load("components/sections/dat/format.ts");
 
 const { closeOverCost, costChart } = await load("components/sections/dat/costs.ts");
+const { DatReport } = await load("components/sections/dat/DatReport.tsx");
+const { createElement } = await import("react");
+const { renderToStaticMarkup } = await import("react-dom/server");
 
 const dir = path.resolve("scripts/fixtures/dat");
 const body = (file) => JSON.parse(readFileSync(path.join(dir, file), "utf8"));
@@ -121,6 +127,18 @@ check("without the closes, or in an answer of before they were served, there is 
   const before = structuredClone(data);
   delete before.closes;
   assert.equal(costChart(datOverviewSchema.parse(before)), null);
+});
+
+check("the Report is written with any list empty or cut to one row, and says so when no statement is left", () => {
+  const report = (answer) => renderToStaticMarkup(createElement(DatReport, { data: datOverviewSchema.parse(answer), onRetry: () => {} }));
+  assert.match(report(data), /HYPE declared by/);
+  for (const key of ["companies", "statements"]) {
+    assert.match(report({ ...data, [key]: [] }), /No statement to report/, key);
+    assert.match(report({ ...data, [key]: data[key].slice(0, 1) }), /What is declared/, key);
+  }
+  // A company whose only statement repeats a day has no bar to draw: the sheet goes without its figure.
+  const repeated = { ...data.statements[0], change: { kind: "sameDay" } };
+  assert.doesNotMatch(report({ ...data, statements: [repeated] }), /HYPE declared by/);
 });
 
 if (failures.length > 0) {

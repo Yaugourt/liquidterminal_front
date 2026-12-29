@@ -41,9 +41,9 @@ const load = (file) => import(pathToFileURL(path.resolve("src", file)).href);
 process.env.NEXT_PUBLIC_API ??= "http://localhost";
 process.env.NEXT_PUBLIC_PRIVY_AUDIENCE ??= "contract-check";
 
-const { hlpDailySchema } = await load("services/vaults/hlp-daily.ts");
-const { fundingLoanSchema } = await load("services/portfolio-margin/funding-loan.ts");
-const { changeLines, DAILY_EMPTY, logMarks, resultDots, storedText } = await load("components/sections/vaults/hlp/daily.ts");
+const { HLP_DAILY_REASON, hlpDailySchema } = await load("services/vaults/hlp-daily.ts");
+const { FUNDING_LOAN_REASON, fundingLoanSchema } = await load("services/portfolio-margin/funding-loan.ts");
+const { changeLines, DAILY_EMPTY, daySpanText, hoursOf, logMarks, resultDots, storedText } = await load("components/sections/vaults/hlp/daily.ts");
 
 const { payersDailySchema } = await load("services/priority-fees/payers-daily.ts");
 const { payersDailyLine, noShareReason, withoutShare } = await load("components/sections/priority-fees/overview/payers-daily.ts");
@@ -125,6 +125,21 @@ check("HLP: every day with both figures is a dot, and only days past the scale a
   for (const dot of dots) assert.equal(dot.held, Math.abs(dot.resultUsd) > bound);
   assert.ok(dots.filter((dot) => dot.held).length <= Math.ceil(dots.length * 0.1));
   for (const [low, high] of [[2e7, 3e9], [4e7, 6e7], [1.1e6, 1.9e6]]) for (const most of [2, 4, 9]) assert.ok(logMarks(low, high, most).length <= most);
+});
+check("HLP: a day is the hours between two readings, and the words say how many", () => {
+  const { dots } = resultDots(daily.results.data);
+  const hours = dots.map((dot) => {
+    const row = daily.results.data.days.find((one) => one.day === dot.day);
+    assert.equal(hoursOf(dot), Math.round((row.to - row.from) / 3_600_000), dot.day);
+    return hoursOf(dot);
+  });
+  assert.equal(daySpanText(dots), `A day runs between two readings of HLP: ${Math.min(...hours)} to ${Math.max(...hours)} hours`);
+  assert.equal(daySpanText([{ from: 0, to: 24 * 3_600_000 }]), "A day runs between two readings of HLP: 24 hours");
+  assert.equal(daySpanText([]), null);
+});
+check("the reasons of a source that covers nothing have words", () => {
+  assert.equal(DAILY_EMPTY[HLP_DAILY_REASON.NOT_COVERED], "The data source does not cover HLP");
+  assert.equal(FUNDING_LOAN_REASON.NOT_COVERED, "PM_FUNDING_LOAN_NOT_COVERED");
 });
 check("HLP: both lines start at no change and end at the change given", () => {
   const { change } = daily.followers.data;

@@ -75,6 +75,10 @@ How to use it: every pull request whose change is visible to a user adds one lin
 - A Report that fails to draw no longer takes the whole page: a short message stands in its place, with "Try again" and "Back to Screen".
 - Every section: when one read fails, the message and its Retry button have their own place. They sat on the buttons or on the source line of the panel.
 - On a tablet held upright, the Connect button is no longer cut at the right of the top bar. The donation card has no text under 12 px.
+- Reports of DAT and of Vaults Overview: an answer with an empty list no longer breaks the page. The Report leaves out what it cannot write, or says there is nothing to report.
+- HLP on liquidation days: the panel and the Report say that a day runs between two readings of HLP, with its number of hours, and that the liquidations are counted over the same hours.
+- Projects: "Gained more than HYPE" now reads "Did better than HYPE". When HYPE falls, a project can do better and still lose value.
+- Portfolio margin, HYPE supplied and its price: a day is counted as a fall only once it is over.
 - HIP-4, Report of the Activity tab: the table of the most traded markets fits the sheet on a phone and on a small laptop. A long title now takes two lines instead of pushing the figures out.
 - Dashboard and HYPE charts: the dollar scale names the real value of each line. Lines at $1.35M and $1.8M were labelled $1M and $2M.
 - Dashboard, Explorer, Wallet tracker, HyperEVM, Elysium, Yields, Export and Learn: when a figure cannot be read, the page shows a dash and says it is unavailable, instead of "$0.00", "0 markets", "No recent deploys" or a loader that never ends. A real zero still shows as zero.

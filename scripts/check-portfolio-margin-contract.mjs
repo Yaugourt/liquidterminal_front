@@ -201,18 +201,23 @@ check("normal: the estimate of a fall covers the borrowers of the page, each at 
 });
 check("history-hype: the days the price fell 5% or more, and what the supply did, counted day by day another way", () => {
   const points = answer("history-hype").history.data.points;
-  const days = fallDays(points);
+  const readAt = answer("history-hype").history.readAt;
+  const days = fallDays(points, readAt);
   // The 20:00 UTC samples are the last ones of a day: compare each with the one 24 hours before.
   const at20 = points.filter((p) => new Date(p.t).getUTCHours() === 20);
   const expected = at20.flatMap((p) => {
     const before = at20.find((q) => q.t === p.t - 86_400_000);
-    return before && p.oraclePx / before.oraclePx <= 0.95 ? [[new Date(p.t).toISOString().slice(0, 10), p.supplied < before.supplied]] : [];
+    return before && Date.parse(new Date(p.t).toISOString().slice(0, 10)) + 86_400_000 <= readAt && p.oraclePx / before.oraclePx <= 0.95 ? [[new Date(p.t).toISOString().slice(0, 10), p.supplied < before.supplied]] : [];
   });
   assert.deepEqual(days.map((d) => [new Date(d.day).toISOString().slice(0, 10), d.supplied < 0]), expected);
-  assert.deepEqual([days.length, days.filter((d) => d.supplied < 0).length], [8, 4]);
+  assert.deepEqual([days.length, days.filter((d) => d.supplied < 0).length], [7, 3]);
   // A day still running, a missing price and a missing day are not compared.
-  assert.equal(fallDays(points.slice(0, -1)).length, 7);
-  assert.equal(fallDays(points.map((p) => ({ ...p, oraclePx: null }))).length, 0);
+  assert.equal(fallDays(points.map((p) => ({ ...p, oraclePx: null })), readAt).length, 0);
+  // The samples were read at 22:14 on 7 December: the 20:00 one is there and 5% down, but that day is not over.
+  const today = Date.parse("2026-12-07");
+  assert.ok(readAt < today + 86_400_000);
+  assert.equal(fallDays(points, today + 86_400_000).length, 8);
+  assert.equal(fallDays(points.slice(0, -1), today + 86_400_000).length, 7);
 });
 
 console.log(failures.length === 0 ? "\nall checks pass" : `\n${failures.length} check(s) failed`);
