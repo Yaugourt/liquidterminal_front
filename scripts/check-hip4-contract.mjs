@@ -519,6 +519,43 @@ check("activity history normal: days ascend with no repeat, each step sits on a 
   }
 });
 
+const { fillsPerUser, splitSeries, splitFacts, axisSlots, daySlots } = await import(pathToFileURL(path.resolve("src/components/sections/hip4/activity/model.ts")).href);
+check("activity history normal: users and fills per user, recomputed from the recording", () => {
+  const { points, steps } = activityHistory("normal").days.data;
+  const DAY = 86_400_000;
+  const series = splitSeries(daySlots(points));
+  assert.equal(series.users.length, (points.at(-1).at - points[0].at) / DAY + 1);
+  points.forEach((point) => {
+    const index = (point.at - points[0].at) / DAY;
+    assert.equal(series.users[index], point.users);
+    assert.equal(series.perUser[index], point.users > 0 ? point.fills / point.users : null);
+  });
+  // The two control figures are the values of 1 July and 6 December, not the ends of a range.
+  const on = (day) => points.find((point) => point.at === day);
+  const [july, december] = [on(Date.UTC(2026, 6, 1)), on(Date.UTC(2026, 11, 6))];
+  assert.deepEqual([july.users, Math.round(fillsPerUser(july)), december.users, Math.round(fillsPerUser(december))], [1844, 49, 1953, 563]);
+  const facts = splitFacts(daySlots(points));
+  const users = points.map((point) => point.users);
+  const ratios = points.map((point) => point.fills / point.users);
+  assert.deepEqual([facts.days, facts.withoutUsers], [points.length, 0]);
+  assert.deepEqual([facts.users.lowest.value, facts.users.highest.value], [Math.min(...users), Math.max(...users)]);
+  assert.deepEqual([facts.perUser.lowest.value, facts.perUser.highest.value], [Math.min(...ratios), Math.max(...ratios)]);
+  // At each step of the recording the fills per user rise far more than the users do.
+  assert.ok(steps.length > 0);
+  for (const step of steps) assert.ok(fillsPerUser(step.on) / fillsPerUser(step.before) > 2 && step.on.users / step.before.users < 1.2, "step");
+});
+check("activity: a day with no user or no reading has no fills per user, never 0", () => {
+  const day = (index, fills, users) => ({ at: Date.UTC(2026, 0, 1 + index), fills, users, buyNotionalUsdc: 0, feesUsdc: 0 });
+  const slots = daySlots([day(0, 10, 4), day(2, 5, 0), day(3, 9, 3)]);
+  assert.deepEqual(splitSeries(slots), { users: [4, null, 0, 3], perUser: [2.5, null, null, 3] });
+  const facts = splitFacts(slots);
+  assert.deepEqual([facts.days, facts.withoutUsers, facts.users.lowest.value, facts.perUser.lowest.value], [3, 1, 0, 2.5]);
+  assert.equal(splitFacts(daySlots([day(0, 5, 0)])).perUser, null);
+  assert.equal(splitFacts([]), null);
+  assert.deepEqual([axisSlots(0, 6), axisSlots(1, 6), axisSlots(7, 3), axisSlots(90, 6).at(-1)], [[], [0], [0, 3, 6], 89]);
+  assert.ok(axisSlots(219, 6).length <= 6);
+});
+
 const fills = (name) => recording(name, "fills").response.body.data;
 for (const name of ["normal", "empty", "stream-gap", "stream-down", "all-kinds-min", "deployer-out", "market"]) {
   const raw = fills(name);

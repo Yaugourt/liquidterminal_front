@@ -18,7 +18,8 @@ import { DeployerName } from "../../shared/DeployerName";
 import { contractsText } from "../../shared/labels";
 import { MarketTitle } from "../../shared/MarketCell";
 import { hourText, MEASURES, sizeText, WHY } from "../labels";
-import { dayBefore, oldestReadAt, partOf, sizeClassId } from "../model";
+import { dayBefore, daySlots, oldestReadAt, partOf, sizeClassId } from "../model";
+import { UsersSplit } from "../panels/UsersSplit";
 import { whereRows, type Grouping, type WhereRow } from "../panels/WherePanel";
 import { buildHip4ActivityReport, REPORT_ANCHORS, windowSums, type Hip4ActivityChapterId } from "./model";
 
@@ -205,6 +206,15 @@ export function Hip4ActivityReport({ activity, history, onRetry }: { activity: H
           <Fitted caption="The two days of each step" columns={DAY_COLUMNS} rows={stepRows(days.steps)} rowId={(row) => row.id} />
         </ReportFigure>
       ) : undefined,
+    users: () => {
+      if (!days || days.points.length === 0) return undefined;
+      const slots = daySlots(days.points);
+      return (
+        <ReportFigure label="Figure 2" caption="Distinct users and fills per user, every complete day of the series" note={chapterNote("Each chart has its own scale, from zero. A dashed line is a day the fills step up.", [seriesSource()])}>
+          <UsersSplit slots={slots} steps={days.steps} rangeText={`all ${formatCount(slots.length)} days`} />
+        </ReportFigure>
+      );
+    },
     where: () => {
       if (!where) return undefined;
       const cited = [listSource(), contextsSource()];
