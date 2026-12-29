@@ -18,6 +18,7 @@ import { StatusLine } from "../../perpetuals/shared/checkup/StatusLine";
 import { useReadState } from "../../perpetuals/shared/read";
 import { ReportWaiting } from "../../perpetuals/shared/report-parts";
 import { useTopOnViewSwitch } from "../../perpetuals/shared/useTopOnViewSwitch";
+import { changeText } from "../../hip3/shared/labels";
 import { dayText, projectsText } from "../shared/labels";
 import { PROJECTS_FAQ } from "./faq";
 import { newestReadAt } from "./model";
@@ -25,6 +26,7 @@ import { BatchesPanel } from "./panels/BatchesPanel";
 import { ByValuePanel } from "./panels/ByValuePanel";
 import { CategoriesPanel } from "./panels/CategoriesPanel";
 import { GlancePanel } from "./panels/GlancePanel";
+import { MovesPanel } from "./panels/MovesPanel";
 import { ProjectsReport } from "./report/ProjectsReport";
 
 const PROJECTS = HL_SECTIONS.find((section) => section.id === "projects");
@@ -37,7 +39,9 @@ function summaries(data: ProjectsOverview | null) {
   const cats = data?.byCategory.data;
   const batches = data?.batches.data;
   const index = data?.byValue.data;
+  const moves = data?.moves.data;
   return {
+    moves: moves ? `HYPE ${changeText(moves.hype.change)} in ${moves.days} days, ${projectsText(moves.rows.length)} compared` : "TVL against HYPE, 30 days",
     categories: cats && cats.rows[0] ? `${cats.rows[0].label} first, ${formatCount(cats.rows.length)} categories` : "Rows by category",
     batches: batches && batches.rows[0] ? `Last batch ${dayText(batches.rows[0].day)}, ${projectsText(batches.rows[0].added)}` : "Rows by creation day",
     byValue: index ? `Third-party index, ${formatCount(index.withTvl)} with a TVL` : "Third-party index",
@@ -69,11 +73,13 @@ function ProjectsBody() {
   const categoriesLine = lineOf(data?.byCategory);
   const batchesLine = lineOf(data?.batches);
   const valueLine = lineOf(data?.byValue);
+  const movesLine = lineOf(data?.moves);
 
   const glanceNode = glanceLine ? <BlockLine name="The directory figures" block={data?.glance} onRetry={retry} /> : <GlancePanel read={read} />;
   const categoriesNode = categoriesLine ? <BlockLine name="The categories" block={data?.byCategory} onRetry={retry} /> : <CategoriesPanel read={read} />;
   const batchesNode = batchesLine ? <BlockLine name="The creation days" block={data?.batches} onRetry={retry} /> : <BatchesPanel read={read} />;
   const valueNode = valueLine ? <BlockLine name="The third-party index" block={data?.byValue} onRetry={retry} /> : <ByValuePanel read={read} />;
+  const movesNode = movesLine ? <BlockLine name="The 30 day changes" block={data?.moves} onRetry={retry} /> : <MovesPanel read={read} />;
 
   const folded = (title: string, summaryText: string, node: ReactNode, isLine: boolean) =>
     isLine ? node : (
@@ -97,12 +103,14 @@ function ProjectsBody() {
               {alone(glanceNode, glanceLine)}
               {phone ? (
                 <>
+                  {folded("Did deposits move, or only HYPE's price?", summary.moves, movesNode, movesLine)}
                   {folded("By value deposited", summary.byValue, valueNode, valueLine)}
                   {folded("Projects by category", summary.categories, categoriesNode, categoriesLine)}
                   {folded("Added to the directory", summary.batches, batchesNode, batchesLine)}
                 </>
               ) : (
                 <>
+                  {alone(movesNode, movesLine)}
                   {alone(categoriesNode, categoriesLine)}
                   {valueLine || batchesLine || !paired ? (
                     <>

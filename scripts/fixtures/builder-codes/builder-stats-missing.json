@@ -1,5 +1,5 @@
 {
-  "scenario": "The totals could not be read: the profile stands without its share of all builders (partial).",
+  "scenario": "The totals could not be read: the profile stands without its share of all builders (partial). The daily table could not be read either.",
   "request": {
     "method": "GET",
     "path": "/builder-codes/builders/0x5af1b5f44207784dcb850bbb4143c5dcd1885f71?window=30d",
@@ -9,7 +9,7 @@
   "response": {
     "status": 200,
     "headers": {
-      "etag": "W/\"builder-codes-builder-0x5af1b5f44207784dcb850bbb4143c5dcd1885f71:30d-50c629c24ca024c3\"",
+      "etag": "W/\"builder-codes-builder-0x5af1b5f44207784dcb850bbb4143c5dcd1885f71:30d-af2577762bdb372d\"",
       "cache-control": "no-cache",
       "content-type": "application/json; charset=utf-8"
     },
@@ -296,6 +296,15 @@
             ],
             "limit": 10
           }
+        },
+        "history": {
+          "status": "unavailable",
+          "readAt": null,
+          "source": [],
+          "reasons": [
+            "BUILDER_CODES_HISTORY_NOT_READ"
+          ],
+          "data": null
         }
       }
     }

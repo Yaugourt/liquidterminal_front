@@ -1,9 +1,9 @@
 "use client";
 
-import type { CreditHour, CreditRow, FlowsGlance } from "@/services/stable";
+import type { CreditRow, FlowHour, FlowsGlance } from "@/services/stable";
 import { Address, RowBar, Val } from "../shared/bits";
 import type { FoldColumn } from "../shared/FoldTable";
-import { clockText, countText, dayText, exactText, shareText, usdText } from "../shared/format";
+import { clockText, countText, dayText, exactText, shareText, signedUsdText, usdText } from "../shared/format";
 
 export const creditColumns: readonly FoldColumn<CreditRow>[] = [
   { id: "at", header: "Time, UTC", width: "auto", cell: (row) => `${dayText(row.at)} ${clockText(row.at)}` },
@@ -28,11 +28,18 @@ export const creditBarColumns = (max: number): FoldColumn<CreditRow>[] => {
   return [at, { ...to, width: "auto" }, { id: "bar", header: "", width: "minmax(0,1fr)", desktopOnly: true, cell: (row) => <RowBar value={row.usd} max={max} className="min-w-[80px]" /> }, ...figures];
 };
 
-export const hourColumns = (total: number): readonly FoldColumn<CreditHour>[] => [
+/** The hour the net was the furthest above zero and the one it was the furthest under it, and how many hours were under it. */
+export function netHours(rows: readonly FlowHour[]): { mostIn: FlowHour | null; mostOut: FlowHour | null; out: number } {
+  const byNet = [...rows].sort((a, b) => a.netUsd - b.netUsd);
+  const [low, high] = [byNet[0], byNet[byNet.length - 1]];
+  return { mostIn: high && high.netUsd > 0 ? high : null, mostOut: low && low.netUsd < 0 ? low : null, out: rows.filter((row) => row.netUsd < 0).length };
+}
+
+export const HOUR_COLUMNS: readonly FoldColumn<FlowHour>[] = [
   { id: "at", header: "Hour, UTC", width: "minmax(0,1fr)", cell: (row) => `${dayText(row.at)} ${clockText(row.at)}` },
-  { id: "usd", header: "Credited", width: "auto", numeric: true, phone: true, cell: (row) => usdText(row.usd) },
-  { id: "credits", header: "Credits", width: "auto", numeric: true, phone: true, cell: (row) => countText(row.credits) },
-  { id: "share", header: "Of the window", width: "auto", numeric: true, cell: (row) => <Val text={total > 0 ? shareText(row.usd / total) : ""} reason="Nothing credited" /> },
+  { id: "in", header: "In", width: "auto", numeric: true, phone: true, cell: (row) => usdText(row.usd) },
+  { id: "out", header: "Out", width: "auto", numeric: true, phone: true, cell: (row) => usdText(row.outUsd) },
+  { id: "net", header: "Net", width: "auto", numeric: true, phone: true, cell: (row) => signedUsdText(row.netUsd) },
 ];
 
 export interface ReceiverRow {

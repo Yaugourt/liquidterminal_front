@@ -2,7 +2,7 @@
 // the real router, service and pure code of the API repo called in process, with copies made from the upstream answers
 // read on 2026-12-18 between 19:12 and 19:18 UTC, a fake store and a fixed clock) with the front's own copy of the
 // contract (src/services/priority-fees/types.ts), so a drift between the two repos fails loudly.
-// Run it with `node scripts/check-priority-fees-contract.mjs` (Node 22 strips types).
+// Run it with `node scripts/check-priority-fees-contract.mjs`.
 import { register } from "node:module";
 import { pathToFileURL } from "node:url";
 import { readFileSync } from "node:fs";
@@ -23,12 +23,22 @@ const hooks = `
       }
     }
     return next(specifier, context);
+  }
+  // Compiled rather than stripped: some shared formatters import types without the \`type\` word.
+  import { readFileSync } from "node:fs";
+  import ts from ${JSON.stringify(import.meta.resolve("typescript"))};
+  export async function load(url, context, next) {
+    if (!/\\.tsx?$/.test(url)) return next(url, context);
+    const source = ts.transpileModule(readFileSync(fileURLToPath(url), "utf8"), { fileName: fileURLToPath(url), compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX } }).outputText;
+    return { format: "module", source, shortCircuit: true };
   }`;
 register("data:text/javascript," + encodeURIComponent(hooks));
 
 const dir = path.resolve("src/services/priority-fees");
 const types = await import(pathToFileURL(path.join(dir, "types.ts")).href);
 const { parsePriorityFeesOverview, CONTRACT_MISMATCH } = await import(pathToFileURL(path.join(dir, "parse.ts")).href);
+
+const { gossipPrices, priorityUse, unpricedWords, USE_DAYS } = await import(pathToFileURL(path.resolve("src/components/sections/priority-fees/overview/model.ts")).href);
 
 const fixtureDir = path.resolve("scripts/fixtures/priority-fees");
 /** The recording: the request, the clock, and the response the route gave (status, headers, body). */
@@ -106,6 +116,36 @@ check("normal: a live slot with no previous winner is null, never an empty strin
   for (const s of normal.gossipLive.data.slots) assert.ok(s.previousWinner === null || s.previousWinner.length > 0);
 });
 
+// The figures of "Fills and addresses that pay" are worked out again from the raw days, by another way than the page's.
+const counted = normal.daily.data.days.filter((d) => !d.partial && d.fills !== null && d.allFills);
+const nearestRank = (values) => values.find((value) => values.filter((other) => other < value).length < values.length / 2 && values.filter((other) => other <= value).length >= values.length / 2);
+check("use: a share is the fills that paid over every fill, and a day without its counts is a hole, never a zero", () => {
+  const use = priorityUse(normal.daily.data.days);
+  const raw = new Map(normal.daily.data.days.map((d) => [d.day, d]));
+  for (const d of use.days) {
+    const { fills, allFills, payers } = raw.get(d.day);
+    if (fills === null) assert.deepEqual([d.share, d.payers], [null, null], d.day);
+    else assert.ok(Math.abs(d.share * allFills - fills) < 1e-3 && d.payers === payers && d.share > 0 && d.share < 1, d.day);
+  }
+  assert.deepEqual([use.days.length, use.notCounted, use.days.length - use.notCounted], [249, 17, counted.length]);
+  assert.deepEqual(use.days.filter((d) => d.share === null).map((d) => d.day).filter((_, i, all) => i === 0 || i === all.length - 1), ["2026-11-26", "2026-12-12"]);
+});
+check("use: the medians, the highest day and the last one", () => {
+  const use = priorityUse(normal.daily.data.days);
+  const latest = counted.slice(-USE_DAYS);
+  const first = counted.slice(0, USE_DAYS);
+  for (const [median, days] of [[use.latest, latest], [use.first, first]]) {
+    assert.equal(median.share, nearestRank(days.map((d) => d.fills / d.allFills)));
+    assert.equal(median.payers, nearestRank(days.map((d) => d.payers)));
+  }
+  assert.equal(use.highest.share, Math.max(...counted.map((d) => d.fills / d.allFills)));
+  assert.equal(use.last.day, "2026-12-17");
+  console.log(`     latest ${(use.latest.share * 100).toFixed(2)}% and ${use.latest.payers} addresses, first ${(use.first.share * 100).toFixed(2)}% and ${use.first.payers}, highest ${(use.highest.share * 100).toFixed(2)}% on ${use.highest.day}`);
+});
+check("use: an answer without the counts gives no chart", () => {
+  assert.equal(priorityUse(normal.daily.data.days.map(({ day, hype, partial, closeUsd, btcRange }) => ({ day, hype, partial, closeUsd, btcRange }))), null);
+});
+
 const stale = answer("stale");
 check("stale: the copies past three cadences are stale with PF_COPY_STALE and keep their data", () => {
   for (const block of ["window24h", "window7d", "hourly", "payers24h", "payers7d", "fills", "gossipLive"]) {
@@ -114,6 +154,32 @@ check("stale: the copies past three cadences are stale with PF_COPY_STALE and ke
     assert.deepEqual(stale[block].data, normal[block].data, block);
   }
   assert.equal(stale.daily.status, "ok", "hourly cadence: not stale after 51 minutes");
+});
+
+check("gossip prices: every stored price is the one of the recent auctions, and the panel adds up", () => {
+  const g = normal.gossipCycles.data;
+  const view = gossipPrices(g.costs);
+  const recent = new Map(g.recent.map((c) => [`${c.slot}|${c.start}`, c.price]));
+  for (const row of view.rows) {
+    const kept = recent.get(`${row.slot}|${row.start}`);
+    assert.equal(row.stored, kept !== null);
+    if (kept !== null) assert.equal(row.price, kept);
+    assert.ok(row.price >= view.floor);
+  }
+  assert.deepEqual([view.auctions, view.rows.length, view.stored, view.recovered], [g.auctions, 40, g.priced, g.unpriced]);
+  for (const slot of view.slots) {
+    const prices = view.rows.filter((row) => row.slot === slot.slot).map((row) => row.price);
+    assert.equal(slot.median, nearestRank(prices));
+    assert.deepEqual([slot.lowest, slot.highest], [Math.min(...prices), Math.max(...prices)]);
+  }
+  assert.deepEqual(unpricedWords(view), []);
+  console.log(`     ${view.slots.map((s) => `slot ${s.slot}: median ${s.median}, ${s.lowest} to ${s.highest}`).join("; ")}`);
+});
+check("gossip prices: an auction that waits for the next one has no price, and an older back gives no panel", () => {
+  const view = gossipPrices(stale.gossipCycles.data.costs);
+  assert.deepEqual([view.auctions, view.rows.length, view.waiting], [42, 40, 2]);
+  assert.deepEqual(unpricedWords(view), ["2 auctions waiting for the next one: no price yet"]);
+  assert.equal(gossipPrices(undefined), null);
 });
 
 const partial = answer("partial");

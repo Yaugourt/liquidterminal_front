@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { PageSection } from "@/components/common";
 import type { DataTableColumn } from "@/components/socle/DataTable";
 import { ReportChapter, ReportSheet } from "@/components/socle/ReportSheet";
-import type { BuilderCodesFeeSeries, BuilderCodesRecentRow, BuilderCodesTrends, BuilderCodesTrendsRange, BuilderCodesWeek, Reasoned } from "@/services/builder-codes";
+import type { BuilderCodesFeeSeries, BuilderCodesRateSeries, BuilderCodesRecentRow, BuilderCodesTrends, BuilderCodesTrendsRange, BuilderCodesWeek, Reasoned } from "@/services/builder-codes";
 import { NoData } from "../../../perpetuals/shared/checkup/NoData";
 import { useIsPhone } from "../../../perpetuals/shared/checkup/PhoneFold";
 import { createSourceList, readNote, ReportFigure, ReportTable, ReportWaiting } from "../../../perpetuals/shared/report-parts";
@@ -12,6 +12,7 @@ import { changeText, pctText } from "../../../hip3/shared/labels";
 import { builderLabel } from "../../shared/BuilderCell";
 import { fullCountText, reasonText, usdText, WINDOW_TEXT } from "../../shared/labels";
 import { oldestReadAt, rangeWords, sumOf } from "../model";
+import { bpText, ratesView } from "../rates";
 import { weekText } from "../panels/WeeksPanel";
 
 const reasoned = (figure: Reasoned, text: (value: number) => string) => (figure.value === null ? <NoData reason={reasonText(figure.reason)} /> : text(figure.value));
@@ -112,11 +113,32 @@ export function BuilderCodesTrendsReport({ data, range, onRetry }: { data: Build
     }
   }
 
+  const rates = data.rates.data;
+  const view = rates && rates.builders.length > 0 ? ratesView(rates) : null;
+  if (rates && view?.lowest && view.highest) {
+    const columns: DataTableColumn<BuilderCodesRateSeries & { low: number; high: number }>[] = [
+      { id: "b", header: "Builder", width: "minmax(0,1fr)", cell: (row) => <span className={row.name.text ? undefined : "mono"}>{builderLabel(row)}</span> },
+      { id: "m", header: "Median day", width: "minmax(84px,auto)", numeric: true, cell: (row) => bpText(row.medianBp, 2) },
+      { id: "l", header: "Lowest day", width: "minmax(84px,auto)", numeric: true, cell: (row) => bpText(row.low, 2) },
+      { id: "h", header: "Highest day", width: "minmax(84px,auto)", numeric: true, cell: (row) => bpText(row.high, 2) },
+    ];
+    chapters.push({
+      id: "rates",
+      subject: "Rates",
+      title: `The ${view.rows.length} largest builders charge between ${bpText(view.lowest.medianBp)} and ${bpText(view.highest.medianBp)}`,
+      text: `1 basis point is $1 on a $10,000 trade. The rate of a day is the builder fees over the volume of the same fills, over the last ${rates.days.length} days whatever the range of the page. ${view.flat} of the ${view.rows.length} kept one rate every day. Perpetuals, spot and outcome markets are in one figure; the most a builder may charge is ${rates.limitsBp.perps} bp on perpetuals and ${rates.limitsBp.spot} on spot. The exchange's own fee is not in it.`,
+      label: label(),
+      caption: "Builder fee rate, by day",
+      note: `The largest builders by fees over those days, in that order. Source ${filesSource()}.`,
+      figure: <ReportTable caption="Builder fee rate, by day" columns={phone ? columns.filter((column) => column.id !== "l") : columns} rows={view.rows} rowId={(row) => row.address} />,
+    });
+  }
+
   if (chapters.length === 0) return <ReportWaiting failed={false} onRetry={onRetry} loadingText="Nothing to report yet" />;
 
   return (
     <PageSection className="space-y-0">
-      <ReportSheet kicker="Builder codes · Trends" title={chapters[0].title} deck="The daily history of builder fees on Hyperliquid, by builder and by week, and the most recent windows." readAt={new Date(readAt)} findings={chapters.map((chapter) => ({ id: `report-${chapter.id}`, text: chapter.title }))} sources={sources.list()}>
+      <ReportSheet kicker="Builder codes · Trends" title={chapters[0].title} deck="The daily history of builder fees on Hyperliquid, by builder and by week, what the largest builders charge, and the most recent windows." readAt={new Date(readAt)} findings={chapters.map((chapter) => ({ id: `report-${chapter.id}`, text: chapter.title }))} sources={sources.list()}>
         {chapters.map((chapter, index) => (
           <div key={chapter.id}>
             <ReportChapter id={`report-${chapter.id}`} n={index + 1} subject={chapter.subject} title={chapter.title} figure={<ReportFigure label={chapter.label} caption={chapter.caption} note={chapter.note}>{chapter.figure}</ReportFigure>}>

@@ -19,7 +19,7 @@ export function parsePmOverview(raw: unknown): PmOverview {
     return parsed.success ? parsed.data : mismatch<T>();
   };
   const s = PM_OVERVIEW_BLOCK_SCHEMAS;
-  return { asOf: envelope.asOf, glance: read(s.glance, "glance"), reserves: read(s.reserves, "reserves"), accounts: read(s.accounts, "accounts") };
+  return { asOf: envelope.asOf, glance: read(s.glance, "glance"), reserves: read(s.reserves, "reserves"), accounts: read(s.accounts, "accounts"), stress: read(s.stress, "stress") };
 }
 
 /** Reads the `data` of a `GET /portfolio-margin/accounts` answer; throws when it does not fit. */

@@ -47,6 +47,7 @@ export function reasonText(reasons: readonly string[], fallback = "This figure w
   if (reasons.includes(r.activeListNotRead)) return "The list of the most active addresses could not be read from the data source";
   if (reasons.includes(r.liquidationsNotRead)) return "The liquidations of the window are not stored";
   if (reasons.includes(r.positionsNoCopy)) return "The positioning loop has not left the open positions yet";
+  if (reasons.includes(r.ratesNoCopy)) return "The current funding rates could not be read";
   if (reasons.includes(r.cohortNoCopy)) return "The positioning cohort has not been read yet";
   return fallback;
 }

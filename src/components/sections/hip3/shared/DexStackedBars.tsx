@@ -26,10 +26,9 @@ interface DexStackedBarsProps {
   label: string;
   /** What the tip says about a day. */
   tip: (index: number) => ReactNode;
-  /** A value on the scale and on the tallest bar; dollars by default. */
+  /** A value on the scale; dollars by default. */
   formatTick?: (value: number) => string;
-  formatPeak?: (value: number) => string;
-  /** The top of the scale, when it is not the tallest bar (1 for stacks of shares). */
+  /** The top of the scale, when it is not the tallest bar (1 for stacks of shares): it goes on the scale, and no bar is named the tallest. */
   domainMax?: number;
 }
 
@@ -48,7 +47,7 @@ const GUTTER_PAD = 10;
  * split of a daily total (the volume by category draws shares, with its own formats and a fixed top).
  * To move into the kit.
  */
-export function DexStackedBars({ days, stacks, runningIndex = null, height = 220, label, tip, formatTick = formatUsdAxis, formatPeak = formatUsdFigure, domainMax }: DexStackedBarsProps) {
+export function DexStackedBars({ days, stacks, runningIndex = null, height = 220, label, tip, formatTick = formatUsdAxis, domainMax }: DexStackedBarsProps) {
   const [boxRef, width] = useMeasuredWidth<HTMLDivElement>();
   const [anchor, setAnchor] = useState<(TipAnchor & { index: number }) | null>(null);
 
@@ -58,7 +57,7 @@ export function DexStackedBars({ days, stacks, runningIndex = null, height = 220
   const tallest = totals.indexOf(Math.max(...totals));
   const plot = height - TOP - BOTTOM;
   const y = (value: number) => TOP + plot * (1 - value / max);
-  const ticks = niceTicks(0, max, 3).filter((tick) => tick > 0 && y(tick) - TOP > 16);
+  const ticks = niceTicks(0, max, 3).filter((tick) => tick > 0 && (domainMax !== undefined || y(tick) - TOP > 16));
   const gutter = ticks.length > 0 ? Math.ceil(Math.max(...ticks.map((tick) => formatTick(tick).length)) * CHAR) + GUTTER_PAD : 0;
   const span = Math.max(0, width - gutter);
   const step = count > 0 ? span / count : 0;
@@ -111,9 +110,11 @@ export function DexStackedBars({ days, stacks, runningIndex = null, height = 220
               {formatTick(tick)}
             </text>
           ))}
-          <text x={maxX} y={TOP - 8} textAnchor="middle" data-axis-label className="mono fill-text-primary text-[12px] [paint-order:stroke] [stroke-linejoin:round] [stroke-width:5px] stroke-surface">
-            {formatPeak(max)}
-          </text>
+          {domainMax === undefined && (
+            <text x={maxX} y={TOP - 8} textAnchor="middle" data-axis-label className="mono fill-text-primary text-[12px] [paint-order:stroke] [stroke-linejoin:round] [stroke-width:5px] stroke-surface">
+              {formatUsdFigure(max)}
+            </text>
+          )}
           {days.map((day, index) => {
             if ((count - 1 - index) % every !== 0) return null;
             const x = gutter + index * step + step / 2;

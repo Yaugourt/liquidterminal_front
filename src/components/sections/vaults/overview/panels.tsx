@@ -3,15 +3,17 @@
 import { useState } from "react";
 import { Panel } from "@/components/socle/Panel";
 import { PanelSegment } from "@/components/socle/PanelSegment";
-import type { LargestVaults, OverviewGlance, VaultFlows, VaultGains, VaultSizes, VaultWindow } from "@/services/vaults";
+import type { LargestVaults, OverviewGlance, VaultFlows, VaultGains, VaultResults, VaultSizes, VaultWindow } from "@/services/vaults";
 import { Fig, Figs, PartsStrip, ReadNotes, Tile, Tiles, USER_VAULTS_DOOR, Val } from "../shared/bits";
 import { FoldTable } from "../shared/FoldTable";
-import { countText, plural, shareText, signedUsdText, usdText, WINDOW_LABEL, WINDOW_OPTIONS } from "../shared/format";
+import { countText, plural, returnText, shareText, signedUsdText, usdText, WINDOW_LABEL, WINDOW_OPTIONS } from "../shared/format";
 import { Key } from "../shared/ink";
 import { MoveLists } from "../shared/MoveList";
 import type { PanelOf } from "../shared/panel";
 import { largestColumns, sizeColumns } from "./columns";
+import { FlowDots, FlowKeys, paidShare, RiskDots, RiskKeys } from "./dots";
 import { setScope, setText } from "./labels";
+import { flowOf, HARD_FALL, riskOf } from "./results";
 import { whyMoved, WhyTable } from "./why";
 
 const NO_BASE = "No value to compare with";
@@ -156,43 +158,112 @@ export function GainRankPanel({ block, state }: PanelOf<VaultGains>) {
   );
 }
 
-/** Gains or deposits: what moved each of the largest vaults over 30 days. Drawn from the rows of the next panel, no request of its own. */
-export function WhyPanel({ block, state }: PanelOf<LargestVaults>) {
-  const why = block?.data ? whyMoved(block.data.rows) : null;
+const DOTS_HEIGHT = 360;
+const WHO_OPTIONS = [
+  { value: "all", label: "All read" },
+  { value: "largest", label: "Ten largest" },
+] as const;
+
+/** Which vaults paid for their risk: the return of 30 days against the deepest fall on the way, one dot per vault read. */
+export function RiskPanel({ block, state }: PanelOf<VaultResults>) {
+  const risk = block?.data ? riskOf(block.data) : null;
   return (
     <Panel
-      id="vaults-why"
-      title="Gains or deposits"
-      suffix="the largest vaults, 30 days"
+      id="vaults-risk"
+      title="Which vaults paid for their risk?"
+      suffix="30 days"
       {...state}
-      status={block?.data && !why ? "empty" : state.status}
-      emptyLabel="Too few vaults read one by one"
-      skeletonSize={10}
+      status={block?.data && !risk ? "empty" : state.status}
+      emptyLabel="The falls of the vaults are being read, one vault after the other"
+      skeleton="block"
+      reserveHeight={DOTS_HEIGHT}
       figures={
-        why && (
+        risk && (
           <Figs>
-            <Fig lead label="Lost money, deposits came in" value={plural(why.lostAndFilled, "vault")} sub={`of the ${countText(why.rows.length)} drawn`} />
-            <Fig label="Gained, money left" value={plural(why.gainedAndLeft, "vault")} />
-            <Fig label="Gain, all" value={signedUsdText(why.gainUsd)} sub="deposits left out" />
-            <Fig label="Net flow, all" value={signedUsdText(why.flowUsd)} sub="deposits minus withdrawals" />
+            <Fig lead label="Gained more than their deepest fall" value={plural(risk.paid, "vault")} sub={`of the ${countText(risk.rows.length)} drawn, ${paidShare(risk)}`} />
+            <Fig label="Median deepest fall" value={returnText(risk.medianFall, true)} />
+            <Fig label={`Fell ${shareText(HARD_FALL).replace(".0", "")} or more`} value={plural(risk.hard, "vault")} sub={`${countText(risk.hardAndUp)} ended higher`} />
           </Figs>
         )
       }
       legend={
-        why && (
+        risk &&
+        block?.data && (
           <>
-            <Key ink="blue">Gain</Key>
-            <Key ink="amber">Net flow</Key>
-            <Key>Left of the line is negative. Best gain first</Key>
-            <Key>Net flow counts the deposits of the leader too</Key>
-            {why.left > 0 && <Key>{`${plural(why.left, "vault")} not read one by one, not drawn`}</Key>}
+            <RiskKeys risk={risk} hours={block.data.hoursBetweenPoints} />
             <ReadNotes block={block} />
           </>
         )
       }
       door={USER_VAULTS_DOOR}
     >
-      {why && <WhyTable why={why} caption="Gain and net flow of the largest user vaults over 30 days" />}
+      {risk && <RiskDots risk={risk} height={DOTS_HEIGHT} />}
+    </Panel>
+  );
+}
+
+/**
+ * Do deposits follow results: the net flow of 30 days against the result, one dot per vault read, or the two in dollars
+ * for each of the largest vaults. No request of its own: the second view is drawn from the rows of the next panel, and it is
+ * the only one when the service does not give the first.
+ */
+export function WhyPanel({ all, largest }: { all: PanelOf<VaultResults>; largest: PanelOf<LargestVaults> }) {
+  const [chosen, setChosen] = useState<(typeof WHO_OPTIONS)[number]["value"]>("all");
+  const flow = all.block?.data ? flowOf(all.block.data) : null;
+  const why = largest.block?.data ? whyMoved(largest.block.data.rows) : null;
+  const view = flow && chosen === "all" ? "all" : "largest";
+  const { block, state } = view === "all" ? all : largest;
+  return (
+    <Panel
+      id="vaults-why"
+      title="Do deposits follow results?"
+      suffix="30 days"
+      control={flow && why ? <PanelSegment label="Vaults" options={WHO_OPTIONS} value={view} onChange={setChosen} /> : undefined}
+      {...state}
+      status={block?.data && !flow && !why ? "empty" : state.status}
+      emptyLabel="Too few vaults read one by one"
+      skeleton="block"
+      reserveHeight={DOTS_HEIGHT}
+      figures={
+        view === "all" && flow ? (
+          <Figs>
+            <Fig lead label="Money moved with the result" value={plural(flow.withResult, "vault")} sub={`of ${countText(flow.moved)} where money moved`} />
+            <Fig label="Lost money, deposits came in" value={plural(flow.lostIn, "vault")} sub={`of ${countText(flow.lost)} that lost`} />
+            <Fig label="Gained, money left" value={plural(flow.gainedOut, "vault")} sub={`of ${countText(flow.gained)} that gained`} />
+          </Figs>
+        ) : (
+          why && (
+            <Figs>
+              <Fig lead label="Lost money, deposits came in" value={plural(why.lostAndFilled, "vault")} sub={`of the ${countText(why.rows.length)} drawn`} />
+              <Fig label="Gained, money left" value={plural(why.gainedAndLeft, "vault")} />
+              <Fig label="Gain, all" value={signedUsdText(why.gainUsd)} />
+              <Fig label="Net flow, all" value={signedUsdText(why.flowUsd)} />
+            </Figs>
+          )
+        )
+      }
+      legend={
+        view === "all" && flow ? (
+          <>
+            <FlowKeys flow={flow} />
+            <ReadNotes block={block} />
+          </>
+        ) : (
+          why && (
+            <>
+              <Key ink="blue">Gain</Key>
+              <Key ink="amber">Net flow</Key>
+              <Key>Left of the line is negative. Best gain first</Key>
+              <Key>Net flow: deposits minus withdrawals, those of the leader too</Key>
+              {why.left > 0 && <Key>{`${plural(why.left, "vault")} not read one by one, not drawn`}</Key>}
+              <ReadNotes block={block} />
+            </>
+          )
+        )
+      }
+      door={USER_VAULTS_DOOR}
+    >
+      {view === "all" && flow ? <FlowDots flow={flow} height={DOTS_HEIGHT} /> : why && <WhyTable why={why} caption="Gain and net flow of the largest user vaults over 30 days" />}
     </Panel>
   );
 }

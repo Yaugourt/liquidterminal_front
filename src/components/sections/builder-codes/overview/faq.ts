@@ -11,8 +11,8 @@ export const BUILDER_CODES_FAQ: readonly FaqEntry[] = [
     a: "From a data source that reads every fill of Hyperliquid and keeps the ones that carried a builder code. Liquid Terminal reads its totals and rankings once a minute, when someone has the page open.",
   },
   {
-    q: "Why is volume counted on one side?",
-    a: "A fill has a buyer and a seller. The builder volume counts the buyer side of each fill once, so it is not the double counted figure some pages give. Fills count both sides.",
+    q: "How is volume counted?",
+    a: "Every fill that carries a builder code counts for its full value, price times size, whether the user bought or sold. A trade where both users came through a builder is therefore counted once for each of them.",
   },
   {
     q: "Why is the share of Hyperliquid volume a dash?",

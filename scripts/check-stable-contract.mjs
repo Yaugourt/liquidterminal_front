@@ -28,6 +28,8 @@ const hooks = `
   import { readFileSync } from "node:fs";
   import ts from ${JSON.stringify(import.meta.resolve("typescript"))};
   export async function load(url, context, next) {
+    // The app imports JSON the way its bundler allows; Node wants an attribute on the import, so it is given as a module.
+    if (url.endsWith(".json")) return { format: "module", source: "export default " + readFileSync(fileURLToPath(url), "utf8"), shortCircuit: true };
     if (!/\\.tsx?$/.test(url)) return next(url, context);
     const source = ts.transpileModule(readFileSync(fileURLToPath(url), "utf8"), { fileName: fileURLToPath(url), compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX } }).outputText;
     return { format: "module", source, shortCircuit: true };
@@ -45,6 +47,8 @@ const { usdText, amountAxis, shareText, gapText } = await load("components/secti
 const { timeMarks, valueTicks } = await load("components/sections/stablecoins/shared/chart-frame.ts");
 const { reasonText } = await load("components/sections/stablecoins/shared/labels.ts");
 const { nextSentence } = await load("components/sections/stablecoins/shared/yield-bits.tsx");
+const { netHours } = await load("components/sections/stablecoins/flows/columns.tsx");
+const { hoursScale, tradingHours } = await load("components/sections/stablecoins/peg/hours.ts");
 const { sliceHistory } = await load("components/sections/stablecoins/shared/history.ts");
 
 const dir = path.resolve("scripts/fixtures/stable");
@@ -138,10 +142,23 @@ check("the real supply and the spot balances of a stablecoin are the ones of the
   for (const row of supply.realSupply.data.rows) assert.equal(coins[row.symbol].realSupply.data.units, row.units);
   for (const symbol of Object.keys(coins)) assert.deepEqual(coins[symbol].spotBalances.data.windows, supply.history.data[symbol].windows);
 });
-check("the hours of the flows add up to the glance, and match the overview", () => {
-  near(flows.hours.data.rows.reduce((sum, row) => sum + row.usd, 0), flows.glance.data.usd, 0.05, "dollars");
-  assert.equal(flows.hours.data.rows.reduce((sum, row) => sum + row.credits, 0), flows.glance.data.credits);
-  assert.equal(overview.credited.data.usd, flows.glance.data.usd);
+check("the hours of the flows add up to the glance, both ways, and each net is in less out", () => {
+  const { rows } = flows.hours.data;
+  const glance = flows.glance.data;
+  const sum = (pick) => rows.reduce((total, row) => total + pick(row), 0);
+  near(sum((row) => row.usd), glance.usd, 0.2, "in");
+  near(sum((row) => row.outUsd), glance.out.usd, 0.2, "out");
+  near(sum((row) => row.linkedUsd), glance.toLinkedContract.usd, 0.2, "linked contract");
+  near(glance.usd - glance.out.usd, glance.netUsd, 0.02, "net");
+  assert.equal(sum((row) => row.credits), glance.credits);
+  assert.equal(sum((row) => row.sends), glance.out.sends);
+  for (const row of rows) {
+    near(row.usd - row.outUsd, row.netUsd, 0.02, "net of an hour");
+    assert.ok(row.linkedUsd <= row.usd + 0.01, "the linked contract is a part of what came in");
+  }
+  const { mostIn, mostOut, out } = netHours(rows);
+  assert.equal(out, rows.filter((row) => row.usd < row.outUsd).length);
+  assert.ok(rows.every((row) => row.netUsd <= mostIn.netUsd && row.netUsd >= mostOut.netUsd));
 });
 check("the payments add up to what was paid in all, on the three pages that give it", () => {
   for (const block of [overview.reserveYield, reserveYield.yield, coins.USDC.reserveYield]) {
@@ -164,6 +181,33 @@ check("a payment that is late is said not received, never due in the past", () =
   assert.equal(late.data.next.state, "late");
   assert.match(nextSentence(late.data.next, late.readTo), /not received yet/);
   assert.doesNotMatch(nextSentence(late.data.next, late.readTo), /ago|in -/);
+});
+check("USDT0 by hour of the UTC day: every hour of the 90 days is in one lane, and each median is the one counted by hand", () => {
+  const row = body("peg.90d.json").data.deviation.data.rows.find((one) => one.symbol === "USDT0");
+  const window = row.windows["90d"];
+  const view = tradingHours(row);
+  assert.equal(view.slots, 2160);
+  assert.ok(view.hours.length === 24 && view.hours.every((one) => one.slots.length === 90));
+  assert.equal(view.withoutTrade, window.withoutTrade);
+  near(view.usd, window.volumeUsd, 0.5, "volume of the window");
+  // By hand: a list a hour, a zero for each hour of the window the series does not hold, the middle of the sorted list.
+  const lists = Array.from({ length: 24 }, () => []);
+  for (const [at, , usd] of row.series.points) lists[Math.floor(at / 3_600_000) % 24].push(usd);
+  for (const [hour, list] of lists.entries()) {
+    while (list.length < 90) list.push(0);
+    list.sort((a, b) => a - b);
+    near(view.hours[hour].medianUsd, (list[44] + list[45]) / 2, 0.01, `median at ${hour}`);
+    assert.ok(view.hours[hour].lowUsd <= view.hours[hour].medianUsd && view.hours[hour].medianUsd <= view.hours[hour].highUsd);
+  }
+  assert.deepEqual([view.busiest.hour, view.quietest.hour], [20, 4]);
+  // Without the days that had no trade in that hour the two would read $52K and $5.2K: a silent hour is a $0, not a gap.
+  assert.deepEqual([view.busiest, view.quietest].map((one) => Math.round(one.medianUsd)), [49490, 4561]);
+  const scale = hoursScale(view);
+  assert.deepEqual(scale.domain, [2, 6]);
+  assert.equal(scale.under, row.series.points.filter(([, , usd]) => usd < 100).length);
+  assert.equal(scale.over, row.series.points.filter(([, , usd]) => usd > 1_000_000).length);
+  // Another window than 90 hourly days gives no chart, never a partial one under the same title.
+  assert.equal(tradingHours(peg.deviation.data.rows[0]), null);
 });
 check("an amount under a dollar is <$1, and an absent one is empty", () => {
   assert.equal(usdText(0.4), "<$1");

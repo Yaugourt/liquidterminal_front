@@ -22,10 +22,12 @@ import { useTopOnViewSwitch } from "../../perpetuals/shared/useTopOnViewSwitch";
 import { fullCountText, usdText } from "../shared/labels";
 import { BUILDER_CODES_TRENDS_FAQ } from "./faq";
 import { lastIndexWith, newestReadAt } from "./model";
+import { bpText, ratesView } from "./rates";
 import { ActivePanel, PairsPanel } from "./panels/DailyCountPanel";
 import { ConcentrationPanel } from "./panels/ConcentrationPanel";
 import { CoveragePanel } from "./panels/CoveragePanel";
 import { FeesPanel } from "./panels/FeesPanel";
+import { RatesPanel } from "./panels/RatesPanel";
 import { RecentPanel } from "./panels/RecentPanel";
 import { WeeksPanel } from "./panels/WeeksPanel";
 import { BuilderCodesTrendsReport } from "./report/BuilderCodesTrendsReport";
@@ -41,9 +43,11 @@ function summaries(data: BuilderCodesTrends | null) {
   const pairs = data?.pairs.data ? lastIndexWith(data.pairs.data.pairs) : -1;
   const active = data?.active.data ? lastIndexWith(data.active.data.active) : -1;
   const top10Index = data?.concentration.data ? lastIndexWith(data.concentration.data.top10) : -1;
+  const rates = data?.rates.data && data.rates.data.builders.length > 0 ? ratesView(data.rates.data) : null;
   const latestWeek = data?.weeks.data?.rows.find((row) => row.complete) ?? null;
   return {
     recent: day ? `${usdText(day.builderFees)} in builder fees over 24 hours` : "24 hours, 7 days, 30 days",
+    rates: rates?.lowest && rates.highest ? `${bpText(rates.lowest.medianBp)} to ${bpText(rates.highest.medianBp)}, median day` : "Builder fee rate, by day",
     pairs: pairs >= 0 && data?.pairs.data ? `${fullCountText(data.pairs.data.pairs[pairs] as number)} pairs on ${dateText(data.pairs.data.days[pairs])}` : "Builder-user pairs a day",
     active: active >= 0 && data?.active.data ? `${fullCountText(data.active.data.active[active] as number)} builders on ${dateText(data.active.data.days[active])}` : "Builders with a fill, by day",
     concentration: top10Index >= 0 && data?.concentration.data ? `Largest 10 held ${pctText(data.concentration.data.top10[top10Index] as number)} on ${dateText(data.concentration.data.days[top10Index])}` : "Share held by the largest builders",
@@ -94,7 +98,7 @@ function TrendsBody({ initialRange }: { initialRange: BuilderCodesTrendsRange })
   const retry = read.refetch;
   const lineOf = (block: Block<unknown> | undefined) => data !== null && block !== undefined && block.data === null;
   const failed = data === null && read.hasError && !read.isLoading;
-  const lines = { coverage: lineOf(data?.coverage), recent: lineOf(data?.recent), fees: lineOf(data?.fees), pairs: lineOf(data?.pairs), active: lineOf(data?.active), concentration: lineOf(data?.concentration), weeks: lineOf(data?.weeks) };
+  const lines = { coverage: lineOf(data?.coverage), recent: lineOf(data?.recent), fees: lineOf(data?.fees), pairs: lineOf(data?.pairs), active: lineOf(data?.active), concentration: lineOf(data?.concentration), rates: lineOf(data?.rates), weeks: lineOf(data?.weeks) };
   // The same count every day read is one sentence, not a wall of equal bars.
   const everyDay = data?.active.data ? sameEveryDay(data.active.data.active) : null;
   if (everyDay) lines.active = true;
@@ -102,6 +106,7 @@ function TrendsBody({ initialRange }: { initialRange: BuilderCodesTrendsRange })
     coverage: lines.coverage ? <BlockLine name="The days read" block={data?.coverage} onRetry={retry} /> : <CoveragePanel read={read} range={range} onRange={onRange} />,
     recent: lines.recent ? <BlockLine name="The recent windows" block={data?.recent} onRetry={retry} /> : <RecentPanel read={read} />,
     fees: lines.fees ? <BlockLine name="The builder fees by day" block={data?.fees} onRetry={retry} /> : <FeesPanel read={read} range={range} onRange={onRange} />,
+    rates: lines.rates ? <BlockLine name="The fee rates" block={data?.rates} onRetry={retry} /> : <RatesPanel read={read} />,
     pairs: lines.pairs ? <BlockLine name="The builder-user pairs" block={data?.pairs} onRetry={retry} /> : <PairsPanel read={read} range={range} />,
     active: everyDay ? (
       <StatusLine title="Active builders per day">{`${everyDay.value} tracked builders had at least one fill on each of the ${everyDay.days} days read.`}</StatusLine>
@@ -133,6 +138,7 @@ function TrendsBody({ initialRange }: { initialRange: BuilderCodesTrendsRange })
                 <>
                   {alone(nodes.coverage, lines.coverage)}
                   {alone(nodes.fees, lines.fees)}
+                  {folded("What does each app charge me?", summary.rates, nodes.rates, lines.rates)}
                   {folded("Recent windows", summary.recent, nodes.recent, lines.recent)}
                   {folded("Pairs per day", summary.pairs, nodes.pairs, lines.pairs)}
                   {folded("Active builders", summary.active, nodes.active, lines.active)}
@@ -153,6 +159,7 @@ function TrendsBody({ initialRange }: { initialRange: BuilderCodesTrendsRange })
                     </PanelRow>
                   )}
                   {alone(nodes.fees, lines.fees)}
+                  {alone(nodes.rates, lines.rates)}
                   {lines.pairs || lines.active || !paired ? (
                     <>
                       {alone(nodes.pairs, lines.pairs)}
