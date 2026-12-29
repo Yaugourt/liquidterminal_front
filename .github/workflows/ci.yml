@@ -59,6 +59,10 @@ jobs:
       - name: Panel board
         run: pnpm run check:panel-board
 
+      # What the charts of a section compute, on recorded answers, each figure worked out another way.
+      - name: Charts
+        run: pnpm run check:charts
+
       # src/lib/env.ts refuses to load without these two variables. They are
       # placeholders: the API address points at nothing, so the build never
       # reads the production backend and its result does not depend on it.
