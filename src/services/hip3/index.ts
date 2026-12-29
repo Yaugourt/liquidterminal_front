@@ -1,4 +1,5 @@
 export * from "./types";
+export * from "./share-types";
 export * from "./dexs-types";
 export { CONTRACT_MISMATCH, parseHip3Dexs, parseHip3History, parseHip3Overview } from "./parse";
 export { fetchHip3Dexs, fetchHip3History, fetchHip3Overview, HIP3_HISTORY_OFF, HIP3_HISTORY_WARMING } from "./api";
@@ -18,3 +19,6 @@ export { parseHip3Auctions } from "./parse";
 export { fetchHip3Auctions, fetchHip3Registrations } from "./api";
 export { HIP3_AUCTIONS_POLL_MS, useHip3Auctions } from "./hooks/useHip3Auctions";
 export { useHip3Registrations } from "./hooks/useHip3Registrations";
+export { parseHip3Share } from "./parse";
+export { fetchHip3Share, HIP3_SHARE_NOT_SERVED, HIP3_SHARE_UNREAD } from "./api";
+export { useHip3Share } from "./hooks/useHip3Share";
