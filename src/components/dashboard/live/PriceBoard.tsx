@@ -7,6 +7,7 @@ import { CardHead, DataStatus, TokenAvatar } from "@/components/common";
 import { formatPrice } from "@/lib/formatters/numberFormatting";
 import { useNumberFormat } from "@/store/number-format.store";
 import type { PerpMarketData } from "@/services/market/perp/types";
+import { currentHref } from "@/lib/moved-pages";
 
 const FLASH_MS = 900;
 
@@ -47,7 +48,7 @@ export const PriceBoard = memo(function PriceBoard({
         title="Price board"
         tag="most traded perps"
         actions={<DataStatus variant="live" connected={connected} />}
-        href="/market/perp"
+        href={currentHref("/market/perp")}
         viewAllLabel="All perps"
       />
       <div className="p-3 grid grid-cols-2 sm:grid-cols-4 gap-1.5">

@@ -130,14 +130,14 @@ export const SignalRow = memo(function SignalRow() {
       <Signal
         icon={<TrendingUp size={12} />}
         label="Top mover · perp"
-        href={perpMover ? `/market/perp/${encodeURIComponent(perpMover.name)}` : "/market/perp"}
+        href={perpMover ? `/market/perp/${encodeURIComponent(perpMover.name)}` : currentHref("/market/perp")}
         value={perpMover ? <span className="inline-flex items-center gap-1.5"><TokenAvatar assetName={perpMover.name} src={perpMover.logo} size="sm" />{perpMover.name}</span> : EMPTY}
         sub={perpMover ? <span className={perpChange.up ? "text-success" : "text-danger"}>{perpChange.text} <span className="text-text-tertiary">· {compactUsd(perpMover.volume)} vol</span></span> : undefined}
       />
       <Signal
         icon={<TrendingUp size={12} />}
         label="Top mover · spot"
-        href={spotMover ? `/market/spot/${encodeURIComponent(spotMover.name)}` : "/market/spot"}
+        href={spotMover ? `/market/spot/${encodeURIComponent(spotMover.name)}` : currentHref("/market/spot")}
         value={spotMover ? <span className="inline-flex items-center gap-1.5"><TokenAvatar assetName={spotMover.name} src={spotMover.logo} kind="spot" size="sm" />{spotMover.name}</span> : EMPTY}
         sub={spotMover ? <span className={spotChange.up ? "text-success" : "text-danger"}>{spotChange.text} <span className="text-text-tertiary">· {compactUsd(spotMover.volume)} vol</span></span> : undefined}
       />
@@ -167,7 +167,7 @@ export const SignalRow = memo(function SignalRow() {
       <Signal
         icon={<Gavel size={12} />}
         label={auctionActive ? "Auction · live" : "Next auction"}
-        href="/market/spot/auction"
+        href={currentHref("/market/spot/auction")}
         value={auctionState ? `${formatNumber(auctionState.currentPrice, format)} HYPE` : EMPTY}
         sub={
           auctionState ? (

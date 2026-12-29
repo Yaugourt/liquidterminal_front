@@ -15,6 +15,7 @@ import type { SpotToken } from "@/services/market/spot/types";
 import type { PerpMarketData } from "@/services/market/perp/types";
 import { compactUsd, formatNumber } from "@/lib/formatters/numberFormatting";
 import { useNumberFormat, type NumberFormatType } from "@/store/number-format.store";
+import { currentHref } from "@/lib/moved-pages";
 
 /**
  * MoversCard — top tokens d'un marché (spot OU perp) sur le Dashboard.
@@ -101,7 +102,7 @@ export const MoversCard = memo(function MoversCard({ market }: { market: Market 
       title={isSpot ? "Trending Spot" : "Trending Perpetuals"}
       tag={`${rows.length} markets`}
       viewAllLabel={isSpot ? "All spot" : "All perp"}
-      href={`/market/${market}`}
+      href={currentHref(`/market/${market}`)}
       actions={
         isLive ? (
           <DataStatus variant="live" />

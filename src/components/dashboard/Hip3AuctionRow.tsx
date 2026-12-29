@@ -19,6 +19,7 @@ import {
 import type { PastAuctionPerp } from "@/services/market/perpDex/types";
 import { compactUsd, compactHype } from "@/lib/formatters/numberFormatting";
 import { timeAgo } from "@/lib/formatters/dateFormatting";
+import { currentHref } from "@/lib/moved-pages";
 
 /**
  * Companion cards for the HIP-3 auction row, sourced from the same hook the
@@ -51,7 +52,7 @@ export const Hip3PastAuctionsCard = memo(function Hip3PastAuctionsCard() {
       title="Past HIP-3 Auctions"
       tag={<HypeMark size="xs" />}
       viewAllLabel="View all"
-      href="/market/perp/auction"
+      href={currentHref("/market/perp/auction")}
       actions={<SourceBadge source="hypurrscan" status={sourceStatus(error, isLoading, isStale)} />}
     >
       <ModuleTable
@@ -113,7 +114,7 @@ export const Hip3TopDeployersCard = memo(function Hip3TopDeployersCard() {
       title="Top Deployers"
       tag="by 24h vol"
       viewAllLabel="View all"
-      href="/market/perpdex"
+      href={currentHref("/market/perpdex")}
       actions={<DataStatus variant="live" connected={wsConnected} />}
     >
       <ModuleTable
@@ -136,7 +137,7 @@ export const Hip3TopDeployersCard = memo(function Hip3TopDeployersCard() {
         {top.map((dex, i) => (
           <ModuleTableRow
             key={dex.name}
-            href={`/market/perpdex/${dex.name}`}
+            href={currentHref(`/market/perpdex/${dex.name}`)}
             cells={[
               <ModuleAsset
                 key="dep"

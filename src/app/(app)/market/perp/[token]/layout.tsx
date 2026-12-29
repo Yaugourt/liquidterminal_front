@@ -2,6 +2,7 @@ import { Metadata } from "next";
 import { generateMetadata as buildMetadata, decodeEntityParam } from "@/lib/seo";
 import { JsonLd, breadcrumbSchema } from "@/components/JsonLd";
 import { perpFacts } from "@/lib/seo-entity-facts";
+import { currentHref } from "@/lib/moved-pages";
 
 export async function generateMetadata({
   params,
@@ -34,7 +35,7 @@ export default async function PerpMarketLayout({
         data={breadcrumbSchema([
           { name: "Liquid Terminal", path: "" },
           { name: "Market", path: "/market" },
-          { name: "Perpetuals", path: "/market/perp" },
+          { name: "Perpetuals", path: currentHref("/market/perp") },
           { name, path: `/market/perp/${encodeURIComponent(name)}` },
         ])}
       />

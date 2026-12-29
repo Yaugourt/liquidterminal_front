@@ -1,7 +1,8 @@
-import { HL_SECTIONS } from "@/lib/sidebar-config";
+import { HL_SECTIONS, menuHref } from "@/lib/sidebar-config";
 import type { DoorTarget } from "@/components/socle/DoorLink";
 import { splitMarketId } from "@/components/socle/DexTag";
 import { formatUtcClock, formatUtcDay } from "@/lib/formatters/dateFormatting";
+import { currentHref } from "@/lib/moved-pages";
 
 /** The names the backend's lower-case category keys are written with. */
 const CATEGORY_LABELS: Record<string, string> = {
@@ -33,8 +34,8 @@ export function marketText(id: string): string {
 }
 
 /**
- * Where a market's own page is today. The rebuilt market page (`/perpetuals/[coin]`) is not built:
- * the rows lead to the pages that exist, native markets and HIP-3 markets each on theirs.
+ * Where a row of this section leads: today's page of the market, native and HIP-3 each on theirs. It has the live chart,
+ * order book and trade tape, which `/perpetuals/[coin]` does not, so no row of `moved-pages.json` replaces it.
  */
 export function marketHref(id: string): string {
   const { name, dex } = splitMarketId(id);
@@ -54,9 +55,9 @@ export function doorToTab(label: string): DoorTarget {
   return { label, href: tab.href, off: tab.off };
 }
 
-/** The door to the HIP-3 section: its pages of today until the section is rebuilt. */
+/** The door to the HIP-3 section: its pages of today until the section is public. */
 export function doorToHip3(): DoorTarget {
-  return { label: "HIP-3", href: HIP3?.href ?? "/market/perpdex" };
+  return { label: "HIP-3", href: HIP3 ? menuHref(HIP3) : currentHref("/market/perpdex") };
 }
 
 /** An hour of a history as a tip writes it: `7 Dec, 09:00 UTC`. */
