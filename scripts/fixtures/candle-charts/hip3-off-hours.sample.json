@@ -1,0 +1,345 @@
+{
+ "comment": "SAMPLE DATA: invented figures in the shape of the answer, for the contract check and local screenshots. Never shown as real, never shipped to a visitor.",
+ "success": true,
+ "data": {
+  "block": {
+   "status": "ok",
+   "readAt": 1798524600000,
+   "source": [
+    "hyperliquid"
+   ],
+   "reasons": [],
+   "data": {
+    "days": [
+     {
+      "day": "2026-11-14",
+      "kind": "weekend",
+      "volumeUsd": 151651867.33,
+      "closedUsd": 151651867.33,
+      "markets": 9
+     },
+     {
+      "day": "2026-11-15",
+      "kind": "weekend",
+      "volumeUsd": 166058398.69,
+      "closedUsd": 166058398.69,
+      "markets": 9
+     },
+     {
+      "day": "2026-11-16",
+      "kind": "trading",
+      "volumeUsd": 877228922.27,
+      "closedUsd": 332400406.66,
+      "markets": 10
+     },
+     {
+      "day": "2026-11-17",
+      "kind": "trading",
+      "volumeUsd": 736845642.3,
+      "closedUsd": 251777720.38,
+      "markets": 10
+     },
+     {
+      "day": "2026-11-18",
+      "kind": "trading",
+      "volumeUsd": 864402130.72,
+      "closedUsd": 366725104.29,
+      "markets": 10
+     },
+     {
+      "day": "2026-11-19",
+      "kind": "trading",
+      "volumeUsd": 445863754.42,
+      "closedUsd": 203332036.2,
+      "markets": 10
+     },
+     {
+      "day": "2026-11-20",
+      "kind": "trading",
+      "volumeUsd": 663029595.36,
+      "closedUsd": 224879098.16,
+      "markets": 10
+     },
+     {
+      "day": "2026-11-21",
+      "kind": "weekend",
+      "volumeUsd": 76460160.92,
+      "closedUsd": 76460160.92,
+      "markets": 9
+     },
+     {
+      "day": "2026-11-22",
+      "kind": "weekend",
+      "volumeUsd": 79133682.54,
+      "closedUsd": 79133682.54,
+      "markets": 9
+     },
+     {
+      "day": "2026-11-23",
+      "kind": "trading",
+      "volumeUsd": 710148450.13,
+      "closedUsd": 336588285.54,
+      "markets": 10
+     },
+     {
+      "day": "2026-11-24",
+      "kind": "trading",
+      "volumeUsd": 628915128.14,
+      "closedUsd": 213650957.82,
+      "markets": 10
+     },
+     {
+      "day": "2026-11-25",
+      "kind": "trading",
+      "volumeUsd": 583826264.38,
+      "closedUsd": 229412354.64,
+      "markets": 10
+     },
+     {
+      "day": "2026-11-26",
+      "kind": "holiday",
+      "volumeUsd": 134649927.23,
+      "closedUsd": 134649927.23,
+      "markets": 10
+     },
+     {
+      "day": "2026-11-27",
+      "kind": "early",
+      "volumeUsd": 256831886.2,
+      "closedUsd": 127500339.52,
+      "markets": 10
+     },
+     {
+      "day": "2026-11-28",
+      "kind": "weekend",
+      "volumeUsd": 142918981.72,
+      "closedUsd": 142918981.72,
+      "markets": 9
+     },
+     {
+      "day": "2026-11-29",
+      "kind": "weekend",
+      "volumeUsd": 117110611.07,
+      "closedUsd": 117110611.07,
+      "markets": 9
+     },
+     {
+      "day": "2026-11-30",
+      "kind": "trading",
+      "volumeUsd": 619285948.41,
+      "closedUsd": 261411390.64,
+      "markets": 10
+     },
+     {
+      "day": "2026-12-01",
+      "kind": "trading",
+      "volumeUsd": 420493499.63,
+      "closedUsd": 144825001.73,
+      "markets": 10
+     },
+     {
+      "day": "2026-12-02",
+      "kind": "trading",
+      "volumeUsd": 770459960.76,
+      "closedUsd": 366892516.49,
+      "markets": 10
+     },
+     {
+      "day": "2026-12-03",
+      "kind": "trading",
+      "volumeUsd": 439476183.76,
+      "closedUsd": 183591166.5,
+      "markets": 10
+     },
+     {
+      "day": "2026-12-04",
+      "kind": "trading",
+      "volumeUsd": 586284799.34,
+      "closedUsd": 220489028.55,
+      "markets": 10
+     },
+     {
+      "day": "2026-12-05",
+      "kind": "weekend",
+      "volumeUsd": 140304948.24,
+      "closedUsd": 140304948.24,
+      "markets": 9
+     },
+     {
+      "day": "2026-12-06",
+      "kind": "weekend",
+      "volumeUsd": 172282072.72,
+      "closedUsd": 172282072.72,
+      "markets": 9
+     },
+     {
+      "day": "2026-12-07",
+      "kind": "trading",
+      "volumeUsd": 845264688.88,
+      "closedUsd": 400534334.52,
+      "markets": 10
+     },
+     {
+      "day": "2026-12-08",
+      "kind": "trading",
+      "volumeUsd": 729070549.17,
+      "closedUsd": 266449206.09,
+      "markets": 10
+     },
+     {
+      "day": "2026-12-09",
+      "kind": "trading",
+      "volumeUsd": 459451262.38,
+      "closedUsd": 178549155.63,
+      "markets": 10
+     },
+     {
+      "day": "2026-12-10",
+      "kind": "trading",
+      "volumeUsd": 522887789.74,
+      "closedUsd": 167880495.38,
+      "markets": 10
+     },
+     {
+      "day": "2026-12-11",
+      "kind": "trading",
+      "volumeUsd": 728535322.38,
+      "closedUsd": 342460691.42,
+      "markets": 10
+     },
+     {
+      "day": "2026-12-12",
+      "kind": "weekend",
+      "volumeUsd": 160092410.84,
+      "closedUsd": 160092410.84,
+      "markets": 9
+     },
+     {
+      "day": "2026-12-13",
+      "kind": "weekend",
+      "volumeUsd": 152227459.67,
+      "closedUsd": 152227459.67,
+      "markets": 9
+     },
+     {
+      "day": "2026-12-14",
+      "kind": "trading",
+      "volumeUsd": 496484701.48,
+      "closedUsd": 230264398.51,
+      "markets": 10
+     },
+     {
+      "day": "2026-12-15",
+      "kind": "trading",
+      "volumeUsd": 381387742.08,
+      "closedUsd": 156741893.96,
+      "markets": 10
+     },
+     {
+      "day": "2026-12-16",
+      "kind": "trading",
+      "volumeUsd": 790869807.34,
+      "closedUsd": 316218160.41,
+      "markets": 10
+     },
+     {
+      "day": "2026-12-17",
+      "kind": "trading",
+      "volumeUsd": 667174540.28,
+      "closedUsd": 297007126.03,
+      "markets": 10
+     },
+     {
+      "day": "2026-12-18",
+      "kind": "trading",
+      "volumeUsd": 794524745.57,
+      "closedUsd": 261451691.2,
+      "markets": 10
+     },
+     {
+      "day": "2026-12-19",
+      "kind": "weekend",
+      "volumeUsd": 76794617.31,
+      "closedUsd": 76794617.31,
+      "markets": 9
+     },
+     {
+      "day": "2026-12-20",
+      "kind": "weekend",
+      "volumeUsd": 105852742.01,
+      "closedUsd": 105852742.01,
+      "markets": 9
+     },
+     {
+      "day": "2026-12-21",
+      "kind": "trading",
+      "volumeUsd": 515169290.93,
+      "closedUsd": 222402662.16,
+      "markets": 10
+     },
+     {
+      "day": "2026-12-22",
+      "kind": "trading",
+      "volumeUsd": 568184766.38,
+      "closedUsd": 244257105.05,
+      "markets": 10
+     },
+     {
+      "day": "2026-12-23",
+      "kind": "trading",
+      "volumeUsd": 738651284.2,
+      "closedUsd": 309833102.96,
+      "markets": 10
+     },
+     {
+      "day": "2026-12-24",
+      "kind": "early",
+      "volumeUsd": 508512023.57,
+      "closedUsd": 336046331.1,
+      "markets": 10
+     },
+     {
+      "day": "2026-12-25",
+      "kind": "holiday",
+      "volumeUsd": 162152241.33,
+      "closedUsd": 162152241.33,
+      "markets": 10
+     },
+     {
+      "day": "2026-12-26",
+      "kind": "weekend",
+      "volumeUsd": 83647337.6,
+      "closedUsd": 83647337.6,
+      "markets": 9
+     },
+     {
+      "day": "2026-12-27",
+      "kind": "weekend",
+      "volumeUsd": 132623748.29,
+      "closedUsd": 132623748.29,
+      "markets": 9
+     },
+     {
+      "day": "2026-12-28",
+      "kind": "trading",
+      "volumeUsd": 810317368.74,
+      "closedUsd": 393818302.12,
+      "markets": 10
+     }
+    ],
+    "markets": [
+     "xyz:XYZ100",
+     "xyz:NVDA",
+     "xyz:TSLA",
+     "flx:TSLA",
+     "xyz:GOOGL",
+     "xyz:AAPL",
+     "xyz:MSFT",
+     "xyz:AMZN",
+     "xyz:META",
+     "xyz:PLTR"
+    ]
+   }
+  }
+ }
+}

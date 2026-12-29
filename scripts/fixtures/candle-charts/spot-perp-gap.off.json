@@ -1,0 +1,15 @@
+{
+ "comment": "What the service answers with SPOT_PERP_GAP_ENABLED off, which is the default.",
+ "success": true,
+ "data": {
+  "block": {
+   "status": "unavailable",
+   "readAt": null,
+   "source": [],
+   "reasons": [
+    "SPOT_PERP_GAP_OFF"
+   ],
+   "data": null
+  }
+ }
+}

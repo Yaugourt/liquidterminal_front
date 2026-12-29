@@ -51,3 +51,9 @@ export const SPOT_FAQ: readonly FaqEntry[] = [
     a: "The page asks again every minute. The market figures are those of the service's last read of Hyperliquid, and the fees, the daily volumes and the holder lists are renewed less often. Each panel carries the time of its read.",
   },
 ];
+
+/** Asked only once the spot against perp panel has figures. */
+export const PERP_GAP_FAQ: FaqEntry = {
+  q: "What does spot against perp show?",
+  a: "For each hour, the closing price of a spot pair over the closing price of the perp of the same asset, less 1, in basis points. UBTC, UETH and USOL are bridged tokens set against the BTC, ETH and SOL perps. Under 0 spot is cheaper. It is not the cost of a trade: fees, funding and the spread are not counted.",
+};

@@ -32,6 +32,17 @@ const HIP3_FAQ: readonly FaqEntry[] = [
   },
 ];
 
+/** The questions of the two charts drawn from candles: each is asked only once its panel has figures. */
+export const OFF_HOURS_FAQ: FaqEntry = {
+  q: "When is volume counted as traded while New York is closed?",
+  a: "Outside 9:30 to 16:00 in New York on the days the New York Stock Exchange opens, after 13:00 on its early closes, and all of a weekend or an exchange holiday. The candles are hourly and cannot split 9:30, so the whole 9:00 hour is counted as open: the closed share is never too high.",
+};
+
+export const NEW_MARKET_FAQ: FaqEntry = {
+  q: "How is the volume after listing measured?",
+  a: "Day 1 is the first whole UTC day after the market's registration, and day 7, 30 and 90 are counted from the listing day the same way. A day comes from the service's own hourly record when it covers it, else from a daily candle, whose volume in units is multiplied by its closing price.",
+};
+
 const SHARE_FAQ: readonly FaqEntry[] = [
   {
     q: "How is the share of HIP-3 over time computed?",

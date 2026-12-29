@@ -1,0 +1,46 @@
+{
+ "comment": "SAMPLE DATA: invented figures in the shape of the answer, for the contract check and local screenshots. Never shown as real, never shipped to a visitor. Too few markets to say anything.",
+ "success": true,
+ "data": {
+  "block": {
+   "status": "ok",
+   "readAt": 1798527600000,
+   "source": [
+    "hyperliquid",
+    "liquidterminal"
+   ],
+   "reasons": [],
+   "data": {
+    "markets": [
+     {
+      "id": "xyz:SAMPLE000",
+      "listed": "2026-12-01",
+      "d1": 400000,
+      "d7": 134978.06,
+      "d30": null,
+      "d90": null
+     },
+     {
+      "id": "flx:SAMPLE001",
+      "listed": "2026-12-05",
+      "d1": 490000,
+      "d7": 606790.2,
+      "d30": null,
+      "d90": null
+     },
+     {
+      "id": "vntl:SAMPLE002",
+      "listed": "2026-12-09",
+      "d1": 580000,
+      "d7": 575026.76,
+      "d30": null,
+      "d90": null
+     }
+    ],
+    "pending": 0,
+    "fromTable": 6,
+    "fromCandles": 0
+   }
+  }
+ }
+}

@@ -8,9 +8,11 @@ import { PanelRow, PanelStack } from "@/components/socle/PanelRow";
 import { SectionHeader } from "@/components/socle/SectionHeader";
 import { ReportOnly, ScreenOnly, ViewModeProvider } from "@/components/socle/ViewMode";
 import type { ViewMode } from "@/components/socle/view-mode";
-import { formatCount, formatUsdFigure } from "@/lib/formatters/numberFormatting";
+import { formatCount, formatPct, formatUsdFigure } from "@/lib/formatters/numberFormatting";
 import { HL_SECTIONS, rebuiltGroup } from "@/lib/sidebar-config";
 import { useHip3Overview, useHip3Share, type Block, type Hip3Overview } from "@/services/hip3";
+import { useNewMarketVolume } from "@/services/hip3/new-market-volume";
+import { useOffHours } from "@/services/hip3/off-hours";
 import { PhoneFold, useIsPhone } from "../../perpetuals/shared/checkup/PhoneFold";
 import { StatusLine } from "../../perpetuals/shared/checkup/StatusLine";
 import { ReportWaiting } from "../../perpetuals/shared/report-parts";
@@ -18,8 +20,11 @@ import { useReadState } from "../../perpetuals/shared/read";
 import { useTopOnViewSwitch } from "../../perpetuals/shared/useTopOnViewSwitch";
 import { bpText, changeText, pctText, spanText } from "../shared/labels";
 import { activeDexOrder } from "../shared/palette";
-import { hip3Faq } from "./faq";
+import { hip3Faq, NEW_MARKET_FAQ, OFF_HOURS_FAQ } from "./faq";
 import { activeRows, historyFigures, historyWords, paletteFor } from "./model";
+import { headlineKept, keptFigures, offHoursSummary, CANDLE_EMPTY } from "./candles/model";
+import { NewMarketPanel } from "./candles/NewMarketPanel";
+import { OffHoursPanel } from "./candles/OffHoursPanel";
 import { notServed } from "./shareModel";
 import { AuctionPanel } from "./panels/AuctionPanel";
 import { DexPanel } from "./panels/DexPanel";
@@ -80,6 +85,9 @@ function Hip3Body() {
   const historyRead = useMemo(() => ({ ...read, data: overviewHistory }), [read, overviewHistory]);
   const words = data ? historyWords(data.history) : null;
   const summary = summaries(data);
+  // The two charts drawn from candles have their own reads; a back without their route answers `block: null`.
+  const offHours = useReadState(useOffHours());
+  const newMarket = useReadState(useNewMarketVolume());
 
   useReportReadTime(data ? pageReadAt(data, share) : null);
   const section = HIP3 ? rebuiltGroup(HIP3) : undefined;
@@ -117,6 +125,15 @@ function Hip3Body() {
   /** A panel alone on its row. A line already spans the page, so it is not wrapped. */
   const alone = (node: ReactNode, isLine: boolean) => (isLine ? node : <PanelRow variant="full">{node}</PanelRow>);
 
+  const hasOffHours = offHours.data?.block !== null;
+  const hasNewMarket = newMarket.data?.block !== null;
+  const closed = offHours.data?.block?.data ? offHoursSummary(offHours.data.block.data.days) : null;
+  const kept = newMarket.data?.block?.data ? headlineKept(keptFigures(newMarket.data.block.data.markets)) : null;
+  const offHoursNode = hasOffHours ? <OffHoursPanel read={offHours} /> : null;
+  const newMarketNode = hasNewMarket ? <NewMarketPanel read={newMarket} /> : null;
+  const faq = [...hip3Faq(share !== null && !notServed(share.share)), ...(closed ? [OFF_HOURS_FAQ] : []), ...(kept ? [NEW_MARKET_FAQ] : [])];
+  const emptyWord = (reason: string | undefined, fallback: string) => (reason && CANDLE_EMPTY[reason]) || fallback;
+
   return (
     <>
       <SectionHeader section={section} title="HIP-3" photo={PERPETUALS_PHOTO} activeHref="/hip3" />
@@ -142,6 +159,8 @@ function Hip3Body() {
               {folded("Deploy auction", summary?.auction ?? "The deploy auction", auctionNode, auctionLine)}
               {folded("Halted DEXs", summary?.halted ?? "The halted DEXs", haltedNode, haltedLine)}
               {folded("Latest registrations", summary?.registrations ?? "The latest registered markets", registrationsNode, registrationsLine)}
+              {hasOffHours && folded("Stocks while New York is closed", closed ? `${formatPct(closed.share, { decimals: 0 })} of volume while closed` : emptyWord(offHours.data?.block?.reasons[0], "Share of volume by day"), offHoursNode, false)}
+              {hasNewMarket && folded("Volume after listing", kept ? `Day ${kept.age}: ${formatPct(kept.median!, { decimals: 0 })} of day 1` : emptyWord(newMarket.data?.block?.reasons[0], "Does a new market keep it?"), newMarketNode, false)}
             </>
           ) : (
             <>
@@ -178,13 +197,16 @@ function Hip3Body() {
                   {registrationsNode}
                 </PanelRow>
               )}
+              {/* One row each: a day or a market is a dot, they need the width. */}
+              {offHoursNode && <PanelRow variant="full">{offHoursNode}</PanelRow>}
+              {newMarketNode && <PanelRow variant="full">{newMarketNode}</PanelRow>}
             </>
           )}
-          <Faq items={hip3Faq(share !== null && !notServed(share.share))} />
+          <Faq items={faq} />
         </PanelStack>
       </ScreenOnly>
       <ReportOnly>
-        <PanelStack>{data ? <Hip3Report data={data} share={share} onRetry={read.refetch} /> : <ReportWaiting failed={read.hasError && !read.isLoading} onRetry={read.refetch} loadingText="Reading the figures" />}</PanelStack>
+        <PanelStack>{data ? <Hip3Report data={data} share={share} offHours={offHours.data} newMarket={newMarket.data} onRetry={read.refetch} /> : <ReportWaiting failed={read.hasError && !read.isLoading} onRetry={read.refetch} loadingText="Reading the figures" />}</PanelStack>
       </ReportOnly>
     </>
   );

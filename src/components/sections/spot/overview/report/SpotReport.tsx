@@ -6,6 +6,8 @@ import { RankBar } from "@/components/socle/RankBar";
 import { ReportChapter, ReportSheet } from "@/components/socle/ReportSheet";
 import { formatReadTime, formatUtcDay } from "@/lib/formatters/dateFormatting";
 import { formatCount, formatUsdFigure } from "@/lib/formatters/numberFormatting";
+import type { PerpGap } from "@/services/spot/perp-gap";
+import { perpGapChapter } from "../candles/chapter";
 import type { SpotDayPoint, SpotDeployRow, SpotMover, SpotOverview, SpotQuoteRow, SpotTokenRow } from "@/services/spot";
 import { NoData } from "../../../perpetuals/shared/checkup/NoData";
 import { createSourceList, ReportFigure, ReportWaiting } from "../../../perpetuals/shared/report-parts";
@@ -82,7 +84,7 @@ const deployColumns = (readAt: number | null): ReadonlyArray<FitColumn<SpotDeplo
  * read). The title is the strongest finding, Figure 1 the largest tokens, then one chapter per subject with its table,
  * the method and the numbered sources with their read times. A block that was not read leaves its chapter unwritten.
  */
-export function SpotReport({ data, onRetry }: { data: SpotOverview; onRetry: () => void }) {
+export function SpotReport({ data, perpGap, onRetry }: { data: SpotOverview; perpGap: PerpGap | null; onRetry: () => void }) {
   const model = useMemo(() => buildSpotReport(data), [data]);
   const readAt = oldestReadAt(data);
   if (model.chapters.length === 0 || readAt === null) return <ReportWaiting failed={false} onRetry={onRetry} loadingText="Nothing to report yet" />;
@@ -232,7 +234,8 @@ export function SpotReport({ data, onRetry }: { data: SpotOverview; onRetry: () 
   };
 
   // Figure 1 is drawn before the chapters, so its source is the first one cited; the chapters come before the list too.
-  const drawn = model.chapters.map((chapter) => ({ chapter, figure: draw(chapter) })).filter((entry) => entry.figure !== null);
+  const drawn: { chapter: { id: string; subject: string; title: string; text: string; part?: string }; figure: ReturnType<typeof draw> }[] = model.chapters.map((chapter) => ({ chapter, figure: draw(chapter) })).filter((entry) => entry.figure !== null);
+  drawn.push(...perpGapChapter(perpGap, sources.cite, label));
 
   return (
     <PageSection className="space-y-0">

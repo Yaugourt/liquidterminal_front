@@ -1,0 +1,15 @@
+{
+ "comment": "What the service answers with HIP3_OFF_HOURS_ENABLED off, which is the default.",
+ "success": true,
+ "data": {
+  "block": {
+   "status": "unavailable",
+   "readAt": null,
+   "source": [],
+   "reasons": [
+    "HIP3_OFF_HOURS_OFF"
+   ],
+   "data": null
+  }
+ }
+}

@@ -11,6 +11,7 @@ How to use it: every pull request whose change is visible to a user adds one lin
 ### Added
 
 - HLP: "HLP on liquidation days" sets HLP's result of each day against what was liquidated that day, and "HLP followers and value" shows whether many depositors leave or a few large ones. The first says how far back the stored liquidations go; the second says "Not collected yet" until the service collects the follower counts.
+- HIP-3: "Stocks while New York is closed" shows day by day how much of the volume of the largest stock markets is traded outside New York's session, and "Volume after listing" shows whether a new market keeps its volume. Spot: "Spot against perp" shows whether HYPE, UBTC, UETH and USOL are cheaper spot than perp, hour by hour. All three say "Not collected yet" until the owner turns their data on.
 - Portfolio margin: "HYPE funding against the USDC loan" shows day by day whether the funding of a HYPE short pays the USDC loan, fees not counted. It says "Not collected yet" until the service collects its data.
 - HIP-4 Markets: "Odds by strike" shows where the quotes put BTC, HYPE and other prices at a closing time: the odds of ending above each level, the price at even odds and the range that holds four chances in five.
 - Perpetuals Open interest: "Positions or price" splits the change of open interest over 1 hour, 24 hours or 7 days between the positions opened or closed and the move of the price, for all markets and for the ten largest changes.
