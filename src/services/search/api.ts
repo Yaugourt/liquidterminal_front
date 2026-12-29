@@ -24,10 +24,10 @@ let inflight: Promise<SearchResult[]> | null = null;
 
 /** Curated static destinations, always available even if every API is down. */
 const PAGES: SearchResult[] = [
-  { id: "page-market", kind: "page", label: "Market overview", sublabel: "/market/spot", href: "/market/spot" },
-  { id: "page-spot", kind: "page", label: "Spot markets", sublabel: "/market/spot", href: "/market/spot" },
+  { id: "page-market", kind: "page", label: "Market overview", sublabel: "/spot/markets", href: "/spot/markets" },
+  { id: "page-spot", kind: "page", label: "Spot markets", sublabel: "/spot/markets", href: "/spot/markets" },
   { id: "page-perp", kind: "page", label: "Perpetuals", sublabel: "/market/perp", href: "/market/perp" },
-  { id: "page-spot-auctions", kind: "page", label: "Spot auctions", sublabel: "/market/spot/auction", href: "/market/spot/auction" },
+  { id: "page-spot-auctions", kind: "page", label: "Spot auctions", sublabel: "/spot/launches", href: "/spot/launches" },
   { id: "page-perpdex", kind: "page", label: "Perp DEXs (HIP-3)", sublabel: "/market/perpdex", href: "/market/perpdex" },
   { id: "page-builders", kind: "page", label: "Builders", sublabel: "/market/builders", href: "/market/builders" },
   { id: "page-hip4", kind: "page", label: "HIP-4 prediction markets", sublabel: "/market/hip4", href: "/market/hip4" },

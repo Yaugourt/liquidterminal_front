@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { generateMetadata as buildMetadata, decodeEntityParam } from "@/lib/seo";
 import { JsonLd, breadcrumbSchema } from "@/components/JsonLd";
 import { spotFacts } from "@/lib/seo-entity-facts";
-import { currentHref, hasMoved } from "@/lib/moved-pages";
+import { hasMoved } from "@/lib/moved-pages";
 import { rebuiltSpotToken } from "@/lib/moved-lookups.server";
 
 export async function generateMetadata({
@@ -52,7 +52,7 @@ export default async function SpotTokenLayout({
         data={breadcrumbSchema([
           { name: "Liquid Terminal", path: "" },
           { name: "Market", path: "/market" },
-          { name: "Spot", path: currentHref("/market/spot") },
+          { name: "Spot", path: "/spot/markets" },
           { name, path: `/market/spot/${encodeURIComponent(name)}` },
         ])}
       />

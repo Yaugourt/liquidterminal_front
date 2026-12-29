@@ -41,9 +41,7 @@ const STATIC_ROUTES: Array<{ path: string; changeFrequency: MetadataRoute.Sitema
   { path: '/explorer/priority-fees', changeFrequency: 'daily', priority: 0.6 },
   // Market
   { path: '/market', changeFrequency: 'hourly', priority: 0.9 },
-  { path: '/market/spot', changeFrequency: 'hourly', priority: 0.8 },
   { path: '/market/perp', changeFrequency: 'hourly', priority: 0.8 },
-  { path: '/market/spot/auction', changeFrequency: 'daily', priority: 0.7 },
   { path: '/market/perp/auction', changeFrequency: 'daily', priority: 0.7 },
   { path: '/market/tracker', changeFrequency: 'daily', priority: 0.8 },
   { path: '/alerts', changeFrequency: 'weekly', priority: 0.7 },

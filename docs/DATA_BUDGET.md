@@ -599,7 +599,7 @@ How to read the tables:
 
 | ID | Widget | Source | Cadence | Backend | Worst | Hidden |
 |---|---|---|---|---|---|---|
-| FR-01 | Sidebar spot / perp badges | `/market/spot/globalstats`, `/market/perp/globalstats` | 60 s (`src/hooks/useSidebarBadges.ts:41`, `:44-45`) | pollers 10 s (BK-P-08 `back:src/clients/hyperliquid/spot/spot.stats.client.ts:9`, BK-P-02 `perp.assetcontext.client.ts:21`), BK-R-03 | 70 s | P |
+| FR-01 | Sidebar perp badge (the spot badge was removed 2026-12-29 with `/market/spot`) | `/market/perp/globalstats` | 60 s (`src/hooks/useSidebarBadges.ts:43`, `:47`) | poller 10 s (BK-P-02 `back:src/clients/hyperliquid/perp/perp.assetcontext.client.ts:21`), BK-R-03 | 70 s | P |
 | FR-02 | Sidebar HYPE price + 24h change (also `/hype` price pill, dashboard HYPE price) | HL WS `wss://api.hyperliquid.xyz/ws`: `trades` + `activeAssetCtx` on `@107` (`src/services/market/hype/websocket.service.ts:6`, `:50`, `:56`) | push | — | push | S60 (`:42`) |
 | FR-03 | Sidebar vault count | `/market/vaults?limit=1` | 30 s (`src/services/explorer/vault/hooks/useVaults.ts:40`) | poller 30 s + 15 s in-process copy (BK-P-07, BK-R-12) | 75 s | P |
 | FR-04 | Sidebar validator count | `/staking/validators` | 10 s (`src/services/explorer/validator/hooks/validator/useValidators.ts:8`) | poller 10 s through HypeDexer `/info`, 30 s while it reads Hyperliquid (BK-P-04) | 20 s | P |
@@ -623,7 +623,7 @@ How to read the tables:
 | FR-17 | ChainHeartbeat (blocks/s, tx mix, 60 s window) | HL RPC WS `wss://rpc.hyperliquid.xyz/ws` `explorerBlock` + `explorerTxs` (`src/services/dashboard/live/useChainPulse.ts:6`, `:8`, `:82-83`); closed after 60 s in a background tab and reopened when shown, every open starting the window over (`:77`, `:80-81`) | push, 1 s render (`:9`) | — | ≤ 1 s (≤ 2 s after a background tab is shown) | ON |
 | FR-18 | Movers (MoversCard, SignalRow) | `/market/perp`, `/market/spot`; on `/dashboard/market` the perp card overlays price, 24h change and volume from the native perps of the page's `allDexsAssetCtxs` socket (FR-27; `src/components/dashboard/MoversCard.tsx:86`, `src/services/market/perpDex/hooks/useNativePerpLive.ts`) | 5 s (`usePerpMarket.ts:47`, `src/services/market/spot/hooks/useSpotMarket.ts:72`); perp overlay with each socket frame (every ~5–16 s, measured 2026-10-30) | pollers' copies ~2 s old (BK-S-11) | ~7 s | P |
 | FR-19 | TWAP cards (SignalRow, TwapFlowCard, HypeTwapCard, `/dashboard/market` TwapPanel, token TWAP tab, wallet TWAPs) | `/indexer/twaps/source` every poll (`src/services/market/order/twap-source.ts:98`), `/indexer/twaps/source/deep` only when its walk (`deepAt`) changes, about once a minute (`:87`), merged by `twapId` with the deep rows under the fresher ones; the backend's live TWAP feed `/ws twap` (BK-S-10, `src/services/market/order/twap-live.store.ts`) merged over them (`twap-source.ts:250`, `:316`); HL UI `allMids` per dex, browser-direct (FR-D-12); fallback `/market/twap`, without the live feed | 15 s (`src/services/market/order/hooks/useTwapOrders.ts:68`) on a 12 s module memo (`twap-source.ts:52`); live deltas ≤ 1/s; time-based values tick every second (`src/services/dashboard/live/useTwapBoard.ts:113`) | source 15 s, deep rows walked once a minute (BK-R-43); live book flushed every second (BK-P-28); fallback 15 s (`back:src/services/twap/twap.service.ts:50`, BK-R-10) | new or ended TWAP ~3–6 s; executed amounts ~3–6 s after each slice; without the live feed 30 s, deeper rows ~95 s | S60 (live socket); P |
-| FR-20 | Spot auction signal (SignalRow, AuctionsPanel, SpotAuctionBand, AuctionStrip) | `/market/auction/timing` + `/market/auction` | 10 s (`src/services/market/auction/hooks/useAuctionTiming.ts:82`; `useAuctions.ts:38`, `:96`); the running auction's price is computed every second from its start, duration and start price (`useAuctionTiming.ts:19-37`, `:93-97`) | spot deploy state 5 s through HypeDexer `/info` (BK-P-05 `back:src/clients/hyperliquid/spot/spot.deploy.client.ts:23`), past auctions 20 s (BK-P-13 `back:src/clients/hypurrscan/auction.client.ts:14`), BK-R-11 | price live; end or sale of an auction 15 s | P |
+| FR-20 | Spot auction signal (SignalRow, AuctionsPanel, AuctionStrip) | `/market/auction/timing` + `/market/auction` | 10 s (`src/services/market/auction/hooks/useAuctionTiming.ts:82`; `useAuctions.ts:38`, `:96`); the running auction's price is computed every second from its start, duration and start price (`useAuctionTiming.ts:19-37`, `:93-97`) | spot deploy state 5 s through HypeDexer `/info` (BK-P-05 `back:src/clients/hyperliquid/spot/spot.deploy.client.ts:23`), past auctions 20 s (BK-P-13 `back:src/clients/hypurrscan/auction.client.ts:14`), BK-R-11 | price live; end or sale of an auction 15 s | P |
 | FR-21 | Builders 24h (SignalRow, BuildersConcentrationCard, NetworkPulse) | `/indexer/builders/stats` | 15 s (`src/services/indexer/builders/hooks/useBuildersGlobalStats.ts:9`) | 15 s (`hypedexer.cache.ts:58`, BK-R-26) | 30 s | P |
 | FR-22 | Fees 7d sparkline (SignalRow), NetworkGrowthSection | `/market/metrics/history` | 300 s (`src/services/market/metrics/index.ts:43`) | snapshot 5 min, 1 point/h (BK-P-21 `back:src/clients/metrics/metrics-snapshot.client.ts:12`) | 10 min | P |
 | FR-23 | Biggest trade 24h (SignalRow, hub BiggestTradesCard) | `/indexer/completed-trades/` | 15 s (`src/services/market/biggest-trades/index.ts:46`) | 15 s (`hypedexer.cache.ts:121`, BK-R-29) | 30 s | P |
@@ -647,7 +647,7 @@ Also on the page: FR-02, FR-18, FR-19, FR-20, FR-22.
 | ID | Widget | Source | Cadence | Backend | Worst | Hidden |
 |---|---|---|---|---|---|---|
 | FR-31 | FeesRevenuePanel, landing section tiles (`window=30d`) | `/market/revenue/history` | 60 s (`useRevenueBreakdown.ts:20`) | 300 s (BK-R-14) | 6 min | P |
-| FR-32 | StablecoinsCard (also `/market`, `/market/spot`) | `/market/stablecoins/history` | 60 s (`src/services/market/stablecoins/hooks/useSpotStablecoins.ts:25`); flagged stale past 30 min (`:17`) | poller 60 s (BK-P-15 `back:src/clients/hypurrscan/spotUSDC.client.ts:18`); Hypurrscan rewrites the file ~every 10 min (CODEMAP) | 120 s (+ upstream) | P |
+| FR-32 | StablecoinsCard (also `/market`) | `/market/stablecoins/history` | 60 s (`src/services/market/stablecoins/hooks/useSpotStablecoins.ts:25`); flagged stale past 30 min (`:17`) | poller 60 s (BK-P-15 `back:src/clients/hypurrscan/spotUSDC.client.ts:18`); Hypurrscan rewrites the file ~every 10 min (CODEMAP) | 120 s (+ upstream) | P |
 | FR-33 | VaultsModule | `/market/vaults` | 30 s (`useVaults.ts:40`) | 30 s + 15 s copy (BK-R-12) | 75 s | P |
 | FR-34 | ValidatorsModule | `/staking/validators` | 10 s (`useValidators.ts:8`) | poller 10 s (BK-P-04) | 20 s | P |
 | FR-35 | TopYieldsModule (also project page yields) | `/hyperfolio/yield` | 300 s (`src/services/market/yields/hooks/useTopYields.ts:25`, `useProtocolYields.ts:51`) | 120 s (`back:src/constants/hyperfolio.cache.ts:39`, BK-R-36) | 7 min | P |
@@ -672,12 +672,12 @@ Also on the page: FR-23, FR-32.
 
 | ID | Widget | Source | Cadence | Backend | Worst | Hidden |
 |---|---|---|---|---|---|---|
-| FR-45 | SpotKpiStrip | spot globalstats; `/market/fees` | 10 s; 30 s (`src/services/market/fees/hooks/useFeesStats.ts:18`) | 10 s; poller 30 s (BK-P-14 `back:src/clients/hypurrscan/fees.client.ts:16`) | 20 s; 60 s | P |
-| FR-46 | SpotDirectoryTable, SpotLeaderboards, SpotMarketShape | `/market/spot` | 5 s (`useSpotMarket.ts:72`) | the poller's copy ~2 s old (BK-P-01, BK-S-11) | ~7 s | P |
-| FR-47 | Fee flow (also `/hype/operations` FeeRunRateCard) | `/market/fees/raw` | 300 s (`src/services/market/fees/hooks/useFeesHistory.ts:16`) | poller 30 s | 330 s | P |
-| FR-48 | HYPE chart | HL `candleSnapshot`, browser-direct (FR-D-18) | once (`src/services/market/token/hooks/useTokenCandles.ts:34`) | — | page age | — |
+| FR-45 | **Removed 2026-12-29.** SpotKpiStrip of `/market/spot` (now `/spot/markets`). | — | — | — | — | — |
+| FR-46 | **Removed 2026-12-29.** SpotDirectoryTable, SpotLeaderboards, SpotMarketShape of `/market/spot`. | — | — | — | — | — |
+| FR-47 | Fee flow (`/hype/operations` FeeRunRateCard) | `/market/fees/raw` | 300 s (`src/services/market/fees/hooks/useFeesHistory.ts:16`) | poller 30 s | 330 s | P |
+| FR-48 | **Removed 2026-12-29.** HYPE chart of `/market/spot`. | — | — | — | — | — |
 
-Also on the page: FR-20 (SpotAuctionBand), FR-32.
+The page `/market/spot` was removed 2026-12-29.
 
 #### Token pages: `/market/spot/[token]`, `/market/perp/[token]`, `/market/perpdex/[dex]/[asset]`, `/market/hip4/[coin]`
 

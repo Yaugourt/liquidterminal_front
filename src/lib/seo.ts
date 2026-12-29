@@ -205,27 +205,11 @@ export const seoConfig = {
     image: "/og/market.png",
   },
 
-  spot: {
-    title: "Hyperliquid Spot Market - Live Token Prices & Volume",
-    description: "Real-time Hyperliquid spot market data: token prices, 24h volume, stablecoin liquidity, marketcaps and deploy auctions. Free, no account needed.",
-    keywords: ["hyperliquid spot market", "spot trading", "token prices", "Hyperliquid tokens", "trading volume"],
-    path: "/market/spot",
-    image: "/og/market.png",
-  },
-
   perp: {
     title: "Hyperliquid Perpetuals - Funding Rates, Open Interest & Volume",
     description: "Track every Hyperliquid perpetual market: real-time funding rates, open interest, liquidations, and trading volumes across 170+ pairs.",
     keywords: ["hyperliquid perpetuals", "perpetual futures", "funding rates", "open interest", "crypto derivatives"],
     path: "/market/perp",
-    image: "/og/market.png",
-  },
-
-  spotAuction: {
-    title: "Hyperliquid Ticker Auctions - Live HIP-1 Auction Tracker",
-    description: "Follow the live Hyperliquid ticker auction: current Dutch auction price, countdown to the next one, and the full history of past HIP-1 ticker sales.",
-    keywords: ["Hyperliquid auction", "ticker auction", "HIP-1", "token auctions", "Hyperliquid auctions", "spot auction"],
-    path: "/market/spot/auction",
     image: "/og/market.png",
   },
   perpAuction: {

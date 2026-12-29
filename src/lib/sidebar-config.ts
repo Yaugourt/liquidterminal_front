@@ -163,7 +163,7 @@ export const HL_SECTIONS: NavSection[] = [
     ],
   },
   {
-    id: 'spot', name: 'Spot', href: '/market/spot', v2Href: '/spot', status: STATUS.spot, IconComponent: SpotIcon,
+    id: 'spot', name: 'Spot', href: '/spot', v2Href: '/spot', status: STATUS.spot, IconComponent: SpotIcon,
     v2Tabs: [
       { label: 'Overview', href: '/spot', exact: true },
       { label: 'Markets', href: '/spot/markets' },
@@ -171,10 +171,7 @@ export const HL_SECTIONS: NavSection[] = [
       { label: 'Launches', href: '/spot/launches' },
       { label: 'Order flow', href: '/spot/order-flow' },
     ],
-    tabs: [
-      { label: 'Spot', href: '/market/spot' },
-      { label: 'Auctions', href: '/market/spot/auction' },
-    ],
+    tabs: [],
   },
   {
     id: 'hip4', name: 'HIP-4', href: '/market/hip4', v2Href: '/hip4', status: STATUS.hip4, IconComponent: Hip4Icon,

@@ -141,7 +141,7 @@ export const SignalRow = memo(function SignalRow() {
       <Signal
         icon={<TrendingUp size={12} />}
         label="Top mover · spot"
-        href={spotMover ? `/market/spot/${encodeURIComponent(spotMover.name)}` : currentHref("/market/spot")}
+        href={spotMover ? `/market/spot/${encodeURIComponent(spotMover.name)}` : "/spot/markets"}
         value={spotMover ? <span className="inline-flex items-center gap-1.5"><TokenAvatar assetName={spotMover.name} src={spotMover.logo} kind="spot" size="sm" />{spotMover.name}</span> : EMPTY}
         sub={spotMover ? <span className={spotChange.up ? "text-success" : "text-danger"}>{spotChange.text} <span className="text-text-tertiary">· {compactUsd(spotMover.volume)} vol</span></span> : undefined}
       />
@@ -171,7 +171,7 @@ export const SignalRow = memo(function SignalRow() {
       <Signal
         icon={<Gavel size={12} />}
         label={auctionActive ? "Auction · live" : "Next auction"}
-        href={currentHref("/market/spot/auction")}
+        href="/spot/launches"
         value={auctionState ? `${formatNumber(auctionState.currentPrice, format)} HYPE` : EMPTY}
         sub={
           auctionState ? (

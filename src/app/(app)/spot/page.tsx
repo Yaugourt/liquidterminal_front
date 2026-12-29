@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 
 /**
  * The Overview tab of the Spot section, at `/spot`. A server component that reads `?view=` and hands it to the page, so a
- * link to the Report opens on the Report with no Screen paint first. The pages under `/market/spot` stay as they are.
+ * link to the Report opens on the Report with no Screen paint first. The token pages under `/market/spot` stay as they are.
  */
 export default async function SpotOverviewRoute({ searchParams }: { searchParams: Promise<{ view?: string | string[] }> }) {
   const { view } = await searchParams;

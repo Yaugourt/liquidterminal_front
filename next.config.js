@@ -55,8 +55,8 @@ const nextConfig = {
             { source: '/wiki/learn', destination: '/wiki', permanent: true },
             // USDH is no longer issued (2026-12-07): its swap page and its wiki sub-chapter are gone. Old links land on
             // the stablecoins of the spot overview and on the renamed Stablecoins chapter.
-            { source: '/usdh', destination: '/market/spot', permanent: true },
-            { source: '/usdh/:path*', destination: '/market/spot', permanent: true },
+            { source: '/usdh', destination: '/spot/markets', permanent: true },
+            { source: '/usdh/:path*', destination: '/spot/markets', permanent: true },
             { source: '/wiki/learn/stablecoins-usdh', destination: '/wiki/learn/stablecoins', permanent: true },
             { source: '/wiki/learn/stablecoins-usdh/:sub', destination: '/wiki/learn/stablecoins/:sub', permanent: true },
             { source: '/wiki/learn/stablecoins/usdh', destination: '/wiki/learn/stablecoins', permanent: true },

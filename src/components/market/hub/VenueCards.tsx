@@ -101,7 +101,7 @@ export function SpotVenueCard({
       title="Spot"
       subtitle={stats ? `${stats.totalPairs} tokens · HIP-1` : "HIP-1"}
       openLabel="Open Spot"
-      openHref={currentHref("/market/spot")}
+      openHref="/spot/markets"
       stats={[
         { label: "Volume 24h", value: stats ? compactUsd(stats.totalVolume24h) : "…" },
         { label: "Spot USDC", value: stats ? compactUsd(stats.totalSpotUSDC) : "…" },

@@ -25,21 +25,6 @@ export const MARKET_FAQ: FaqItem[] = [
   },
 ];
 
-export const SPOT_FAQ: FaqItem[] = [
-  {
-    q: "What is the Hyperliquid spot market?",
-    a: "It is HyperCore's native order book for HIP-1 tokens, the token standard of the Hyperliquid L1. Orders rest in a central limit order book and match on-chain, so spot trading behaves like a centralised exchange while settling on the chain itself.",
-  },
-  {
-    q: "How does a token get listed on Hyperliquid spot?",
-    a: "Through the HIP-1 ticker auction. A deployer wins a ticker in a Dutch auction that runs 31 hours, where the deployment gas decays linearly down to a floor of 500 HYPE. Each auction opens at twice the price the previous auction settled at.",
-  },
-  {
-    q: "Which figures does this page track?",
-    a: "Every spot market with its price, 24h volume, marketcap and change, plus stablecoin liquidity on the venue and the state of the live ticker auction. Sort any column to rank the market by what you care about.",
-  },
-];
-
 export const PERP_FAQ: FaqItem[] = [
   {
     q: "How does funding work on Hyperliquid perpetuals?",
@@ -168,17 +153,6 @@ export const LIQUIDATIONS_FAQ: FaqItem[] = [
   {
     q: "Why watch the liquidation feed?",
     a: "Clusters of liquidations mark where leverage was concentrated and often coincide with the sharpest moves. The feed shows each forced closure with its size and notional value, so you can see which markets carried the risk.",
-  },
-];
-
-export const SPOT_AUCTION_FAQ: FaqItem[] = [
-  {
-    q: "How does the Hyperliquid ticker auction work?",
-    a: "It is a Dutch auction over 31 hours. The deployment gas starts high and decays linearly to a floor of 500 HYPE, and the first deployer to accept the current price wins the ticker. The next auction opens at twice the price the last one settled at.",
-  },
-  {
-    q: "What do you actually buy?",
-    a: "The right to deploy a HIP-1 token under that ticker on the Hyperliquid spot order book. The auction sells the name and the deployment slot, not any supply of the token itself.",
   },
 ];
 
