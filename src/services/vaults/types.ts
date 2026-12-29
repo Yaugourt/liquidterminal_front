@@ -315,6 +315,14 @@ export type UserRead = z.infer<typeof userReadSchema>;
 const userAgesSchema = z.object({ classes: z.array(z.object({ ...countAndUsd, share: nullableNumber, key: z.enum(AGE_KEYS) })), underOneYear: withShareSchema });
 export type UserAges = z.infer<typeof userAgesSchema>;
 
+/** The vaults opened each UTC quarter, none missing, and what they are today. The only block that counts the closed ones. */
+const userCohortsSchema = z.object({
+  /** An open vault worth this or more is in `openLarge`, else in `openSmall`. */
+  floorUsd: num,
+  quarters: z.array(z.object({ from: time, closed: count, openSmall: count, openLarge: count })),
+});
+export type UserCohorts = z.infer<typeof userCohortsSchema>;
+
 const leaderSharesSchema = z.object({
   read: count,
   classes: z.array(z.object({ ...countAndUsd, share: nullableNumber, key: z.enum(["under10", "10to25", "25to50", "50to99", "over99"]) })),
@@ -376,6 +384,7 @@ export const VAULTS_USER_BLOCKS = {
   glance: vaultsBlock(userGlanceSchema),
   read: vaultsBlock(userReadSchema),
   ages: vaultsBlock(userAgesSchema),
+  cohorts: vaultsBlock(userCohortsSchema),
   leaderShares: vaultsBlock(leaderSharesSchema),
   /** The only block the parameters of the request change. */
   table: vaultsBlock(userTableSchema),

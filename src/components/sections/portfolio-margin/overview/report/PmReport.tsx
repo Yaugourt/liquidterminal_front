@@ -3,14 +3,14 @@
 import { PageSection } from "@/components/common";
 import type { DataTableColumn } from "@/components/socle/DataTable";
 import { ReportChapter, ReportSheet } from "@/components/socle/ReportSheet";
-import { formatCount, truncateAddress } from "@/lib/formatters/numberFormatting";
+import { formatCount, formatUsdExact, truncateAddress } from "@/lib/formatters/numberFormatting";
 import { formatUtcDay } from "@/lib/formatters/dateFormatting";
-import type { PmAccountRow, PmOverview, PmReserveRow } from "@/services/portfolio-margin";
+import type { PmAccountRow, PmOverview, PmReserveRow, PmStress } from "@/services/portfolio-margin";
 import { NoData } from "../../../perpetuals/shared/checkup/NoData";
 import { useIsPhone } from "../../../perpetuals/shared/checkup/PhoneFold";
 import { createSourceList, readNote, ReportFigure, ReportTable } from "../../../perpetuals/shared/report-parts";
 import { BlockLine } from "../../../hip3/shared/BlockLine";
-import { debtRoom, nearLimit, oldestReadAt, pctText, ratioText, REASON, reservesByRole, usdText } from "../model";
+import { debtRoom, fallText, nearLimit, oldestReadAt, pastAt, pctText, ratioText, REASON, reservesByRole, usdText } from "../model";
 
 const lentOnly = (row: PmReserveRow, value: number | null) => (row.role === "collateral" ? <NoData reason={REASON.collateralNotBorrowed} /> : value === null ? <NoData reason={REASON.noPrice} /> : pctText(value));
 
@@ -30,15 +30,31 @@ const accountColumns = (rows: readonly PmAccountRow[], reserves: readonly PmRese
   ...(rows.some((row) => row.marginRatio !== null) ? [{ id: "ratio", header: "Margin ratio", width: "96px", numeric: true, cell: (row: PmAccountRow) => (row.marginRatio === null ? <NoData reason={REASON.ratioNotRead} /> : ratioText(row.marginRatio)) }] : []),
 ];
 
+const stressTitle = (stress: PmStress) => {
+  const past = pastAt(stress, 0.2);
+  return `If ${stress.token} lost 20%, ${usdText(past.usd)} of the debt found would pass its liquidation line`;
+};
+
+/** The falls the table of the estimate gives, from the price of the read to the deepest one followed. */
+const REPORT_FALLS = [0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.4, 0.5];
+
+const stressColumns = (stress: PmStress): DataTableColumn<number>[] => [
+  { id: "fall", header: `Fall of ${stress.token}`, width: "minmax(0,1fr)", cell: (fall) => <span className="mono">{fallText(fall)}</span> },
+  { id: "debt", header: "Debt past", width: "80px", numeric: true, cell: (fall) => usdText(pastAt(stress, fall).usd) },
+  { id: "price", header: `${stress.token} at`, width: "72px", numeric: true, cell: (fall) => formatUsdExact(stress.oraclePx * (1 - fall), 2) },
+  { id: "accounts", header: "Accounts", width: "76px", numeric: true, cell: (fall) => formatCount(pastAt(stress, fall).accounts) },
+];
+
 /**
- * The Report of the Portfolio margin page: the same figures on paper, in three chapters (what is borrowed against what is
- * lent, the reserves, the accounts found) and the method. A chapter whose block is not read is one line, never a blank.
+ * The Report of the Portfolio margin page: the same figures on paper, in four chapters (what is borrowed against what is
+ * lent, the reserves, the accounts found, a fall of HYPE) and the method. A chapter whose block is not read is one line, never a blank.
  */
 export function PmReport({ data, onRetry }: { data: PmOverview; onRetry: () => void }) {
   const phone = useIsPhone();
   const g = data.glance.data;
   const reserves = data.reserves.data;
   const accounts = data.accounts.data;
+  const stress = data.stress.data;
   const readAt = oldestReadAt(data) ?? Date.now();
   const sources = createSourceList();
   const reservesSource = sources.cite("reserves", `Hyperliquid, the portfolio margin reserves${readNote(data.reserves.readAt)}.`);
@@ -51,6 +67,7 @@ export function PmReport({ data, onRetry }: { data: PmOverview; onRetry: () => v
     g && g.borrowed.usd !== null && g.lent.borrowedShare !== null ? `${usdText(g.borrowed.usd)} is borrowed through portfolio margin, ${pctText(g.lent.borrowedShare)} of what is supplied to lend` : "Portfolio margin borrowing and lending";
   const deck = usdc && usdc.borrowRate !== null && usdc.utilization !== null ? `${usdc.name} is ${pctText(usdc.utilization)} borrowed at ${pctText(usdc.borrowRate)} a year.` : undefined;
   const near = accounts && reserves ? nearLimit(accounts.borrowers, reserves.rows) : null;
+  const largest = stress ? [...stress.crossings].sort((a, b) => b.debtUsd - a.debtUsd).slice(0, 2).sort((a, b) => a.fall - b.fall) : [];
   const topBorrowers = accounts ? accounts.borrowers.slice(0, 10) : [];
 
   return (
@@ -64,6 +81,7 @@ export function PmReport({ data, onRetry }: { data: PmOverview; onRetry: () => v
           ...(g ? [{ id: "report-glance", text: "What is borrowed, lent and posted" }] : []),
           ...(reserves ? [{ id: "report-reserves", text: "Every reserve, its rates and its caps" }] : []),
           ...(accounts ? [{ id: "report-accounts", text: "The accounts found" }] : []),
+          ...(stress ? [{ id: "report-stress", text: stressTitle(stress) }] : []),
         ]}
         sources={sources.list()}
       >
@@ -115,11 +133,30 @@ export function PmReport({ data, onRetry }: { data: PmOverview; onRetry: () => v
         ) : (
           <BlockLine name="The accounts" block={data.accounts} onRetry={onRetry} />
         )}
+        {stress && accountsSource !== null && (
+          <ReportChapter
+            id="report-stress"
+            n={4}
+            subject={`If ${stress.token} falls`}
+            title={stressTitle(stress)}
+            figure={
+              <ReportFigure label="Table 3" caption={`Debt past its liquidation line as ${stress.token} falls, estimate`} note={`An estimate from the readings of sources ${reservesSource} and ${accountsSource}.`}>
+                <ReportTable caption={`Debt past its liquidation line as ${stress.token} falls, estimate`} columns={stressColumns(stress)} rows={REPORT_FALLS.filter((fall) => fall <= stress.maxFall)} rowId={(fall) => String(fall)} />
+              </ReportFigure>
+            }
+          >
+            <p>
+              {`An account is past its line when its estimated margin ratio goes above ${stress.line}. The estimate covers the ${formatCount(stress.borrowers)} accounts with debt the scan found, ${usdText(stress.debtUsd)}${stress.coverage === null ? "" : `, ${pctText(stress.coverage)} of all that is borrowed`}. Only the ${stress.token} price moves: every other price, position and margin stays as read. HIP-3 positions and idle balances are not counted.`}
+            </p>
+            {largest.length > 0 && <p>{`The total rises in steps, one account at a time. The largest ${largest.length === 1 ? "step is" : "steps are"} ${largest.map((entry) => `${usdText(entry.debtUsd)} at ${fallText(entry.fall)}`).join(" and ")}.`}</p>}
+          </ReportChapter>
+        )}
         <section aria-label="Method" className="mt-10 grid grid-cols-[56px_minmax(0,1fr)] gap-x-10 border-t-2 border-text-primary pt-5 max-[900px]:grid-cols-1">
           <h3 className="col-start-2 mb-1 text-[15px] font-semibold leading-6 max-[900px]:col-start-1">Method</h3>
           <div className="col-start-2 max-w-[72ch] space-y-3 text-[14px] leading-[22px] text-text-secondary max-[900px]:col-start-1">
             <p>The reserves are Hyperliquid&apos;s own reading. A reserve with a loan-to-value above 0 is collateral; at 0 it is lent and borrowed. Dollars are the token amounts at the oracle price of the read.</p>
             <p>The caps are the global caps of Hyperliquid&apos;s documentation, on the date given. The liquidation threshold of a collateral is 0.5 + 0.5 × its loan-to-value, as the documentation gives it.</p>
+            <p>The effect of a fall of HYPE follows the documentation&apos;s formula, with the equity of the perpetual positions set against the debt first. The HYPE posted loses value with the price; long and short HYPE positions lose and gain.</p>
             <p>The accounts are the ones the scan found among the accounts the documented eligibility allows. Their figures are a floor of the whole, never presented as all of it. The liquidations of borrowers are not stored yet and are not shown.</p>
           </div>
         </section>

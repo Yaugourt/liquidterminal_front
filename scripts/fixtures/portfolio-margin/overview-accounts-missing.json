@@ -9,7 +9,7 @@
   "response": {
     "status": 200,
     "headers": {
-      "etag": "W/\"pm-overview-3f32f49f3a46983e\"",
+      "etag": "W/\"pm-overview-affb6576632a638c\"",
       "cache-control": "no-cache",
       "content-type": "application/json; charset=utf-8"
     },
@@ -216,6 +216,15 @@
           }
         },
         "accounts": {
+          "status": "unavailable",
+          "readAt": null,
+          "source": [],
+          "reasons": [
+            "PM_ACCOUNTS_NO_COPY"
+          ],
+          "data": null
+        },
+        "stress": {
           "status": "unavailable",
           "readAt": null,
           "source": [],

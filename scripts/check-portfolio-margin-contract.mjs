@@ -3,7 +3,7 @@
 // with PM_RECORD_DIR set: the real router and services called in process; the inputs are Hyperliquid's own answers of
 // 2026-12-18 for the reserves and the accounts, and the relay's reserve samples as read on 2026-12-07) with the front's
 // own copy of the contract (src/services/portfolio-margin/types.ts), so a drift between the two repos fails loudly.
-// No test runner in the repo: run it with `node scripts/check-portfolio-margin-contract.mjs` (Node 22 strips types).
+// No test runner in the repo: run it with `node scripts/check-portfolio-margin-contract.mjs`.
 import { register } from "node:module";
 import { pathToFileURL } from "node:url";
 import { readFileSync } from "node:fs";
@@ -23,13 +23,28 @@ const hooks = `
         if (existsSync(fileURLToPath(base + ext))) return next(base + ext, context);
       }
     }
-    return next(specifier, context);
+    // Next resolves its own entry points without their extension; Node does not.
+    return next(/^next\\/[a-z]+$/.test(specifier) ? specifier + ".js" : specifier, context);
+  }
+  // Compiled rather than stripped: some shared formatters import types without the \`type\` word.
+  import { readFileSync } from "node:fs";
+  import ts from ${JSON.stringify(import.meta.resolve("typescript"))};
+  export async function load(url, context, next) {
+    if (!/\\.tsx?$/.test(url)) return next(url, context);
+    const source = ts.transpileModule(readFileSync(fileURLToPath(url), "utf8"), { fileName: fileURLToPath(url), compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX } }).outputText;
+    return { format: "module", source, shortCircuit: true };
   }`;
 register("data:text/javascript," + encodeURIComponent(hooks));
+
+// The modules read their environment when they load; nothing here calls the API.
+process.env.NEXT_PUBLIC_API ??= "http://localhost";
+process.env.NEXT_PUBLIC_PRIVY_AUDIENCE ??= "contract-check";
 
 const dir = path.resolve("src/services/portfolio-margin");
 const types = await import(pathToFileURL(path.join(dir, "types.ts")).href);
 const { parsePmOverview, parsePmAccountsPage, parsePmHistory, CONTRACT_MISMATCH } = await import(pathToFileURL(path.join(dir, "parse.ts")).href);
+
+const { fallDays, pastAt } = await import(pathToFileURL(path.resolve("src/components/sections/portfolio-margin/overview/model.ts")).href);
 
 const fixtureDir = path.resolve("scripts/fixtures/portfolio-margin");
 const recording = (name) => JSON.parse(readFileSync(path.join(fixtureDir, `${name}.json`), "utf8"));
@@ -160,6 +175,40 @@ for (const name of ["history-usdc", "history-hype"]) {
     if (h.role === "collateral") assert.equal(h.history.data.caps.borrow, null);
   });
 }
+
+check("normal: the estimate of a fall covers the borrowers of the page, each at most once, the first to pass first", () => {
+  const d = normal.stress.data;
+  assert.equal(d.borrowers, normal.accounts.data.stats.withDebt);
+  near(d.debtUsd, normal.accounts.data.stats.debtUsd, "debt");
+  near(d.coverage, normal.glance.data.accounts.coverage, "coverage");
+  near(d.oraclePx, normal.reserves.data.rows.find((r) => r.name === d.token).oraclePx, "price");
+  assert.equal(new Set(d.crossings.map((c) => c.address)).size, d.crossings.length);
+  for (let i = 1; i < d.crossings.length; i += 1) assert.ok(d.crossings[i].fall >= d.crossings[i - 1].fall);
+  for (const c of d.crossings) {
+    assert.ok(c.fall >= 0 && c.fall <= d.maxFall, c.address);
+    const row = normal.accounts.data.borrowers.find((r) => r.address === c.address);
+    if (row) near(c.debtUsd, row.debtUsd, c.address);
+  }
+  const { usd, accounts } = pastAt(d, 0.2);
+  // Worked out apart, from the recorded accounts and the documentation's formula.
+  assert.deepEqual([accounts, (usd / 1e6).toFixed(1)], [7, "33.8"]);
+  assert.equal(pastAt(d, 0).usd, 0);
+});
+check("history-hype: the days the price fell 5% or more, and what the supply did, counted day by day another way", () => {
+  const points = answer("history-hype").history.data.points;
+  const days = fallDays(points);
+  // The 20:00 UTC samples are the last ones of a day: compare each with the one 24 hours before.
+  const at20 = points.filter((p) => new Date(p.t).getUTCHours() === 20);
+  const expected = at20.flatMap((p) => {
+    const before = at20.find((q) => q.t === p.t - 86_400_000);
+    return before && p.oraclePx / before.oraclePx <= 0.95 ? [[new Date(p.t).toISOString().slice(0, 10), p.supplied < before.supplied]] : [];
+  });
+  assert.deepEqual(days.map((d) => [new Date(d.day).toISOString().slice(0, 10), d.supplied < 0]), expected);
+  assert.deepEqual([days.length, days.filter((d) => d.supplied < 0).length], [8, 4]);
+  // A day still running, a missing price and a missing day are not compared.
+  assert.equal(fallDays(points.slice(0, -1)).length, 7);
+  assert.equal(fallDays(points.map((p) => ({ ...p, oraclePx: null }))).length, 0);
+});
 
 console.log(failures.length === 0 ? "\nall checks pass" : `\n${failures.length} check(s) failed`);
 process.exit(failures.length === 0 ? 0 : 1);
