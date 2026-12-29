@@ -1,31 +1,17 @@
 "use client";
 
 import { catchError, type ErrorInfo } from "next/error";
-import { createContext, Suspense, useContext, useEffect, useSyncExternalStore, type ReactNode } from "react";
+import { Suspense, useContext, useEffect, type ReactNode } from "react";
 import { useDeclareReport } from "./page-chrome";
 import type { PanelView } from "./panel-view";
 import { PanelStack } from "./PanelRow";
 import { PanelFailure } from "./PanelStates";
 import { PanelViewProvider } from "./PanelView";
-import { readAddress, subscribeToAddress, VIEW_CHANGE_EVENT, writeAddress } from "./view-address";
-import { VIEW_PARAM, parseViewMode, type ViewMode } from "./view-mode";
+import { readUrlMode, ServerViewContext, useViewMode } from "./useViewMode";
+import { VIEW_CHANGE_EVENT, writeAddress } from "./view-address";
+import { VIEW_PARAM, type ViewMode } from "./view-mode";
 
-/**
- * Mode the server rendered, for the first client render to agree with it.
- * Absent (a component outside a `ViewModeProvider`) means Screen.
- */
-const ServerViewContext = createContext<ViewMode | null>(null);
-
-const readUrlMode = (): ViewMode => parseViewMode(readAddress(VIEW_PARAM));
-
-/**
- * The mode of the page, from the address bar (`?view=report`), so a link to a
- * Report opens in Report and the Back button returns to Screen.
- */
-export function useViewMode(): ViewMode {
-  const serverMode = useContext(ServerViewContext) ?? "screen";
-  return useSyncExternalStore(subscribeToAddress, readUrlMode, () => serverMode);
-}
+export { useViewMode };
 
 /** Switches mode without a navigation (see `writeAddress`): no request goes out and the Back button undoes the switch. */
 export function setViewMode(mode: ViewMode): void {

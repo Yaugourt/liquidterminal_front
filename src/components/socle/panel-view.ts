@@ -1,3 +1,5 @@
+import type { ViewMode } from "./view-mode";
+
 /** What a section page shows: every panel, its charts only, or its tables only. */
 export type PanelView = "both" | "charts" | "tables";
 
@@ -28,4 +30,9 @@ export function withPanelView(href: string, view: PanelView): string {
 /** True when a panel of this kind is on screen in this view. The figures stay in all three. */
 export function kindInView(kind: PanelKind, view: PanelView): boolean {
   return view === "both" || kind === "figures" || kind === "mixed" || (kind === "chart") === (view === "charts");
+}
+
+/** True when what a panel of this kind shows is needed: the Report tells all of it, whatever view the address keeps. */
+export function kindShown(kind: PanelKind, view: PanelView, mode: ViewMode): boolean {
+  return mode === "report" || kindInView(kind, view);
 }
