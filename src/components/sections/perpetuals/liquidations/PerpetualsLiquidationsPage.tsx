@@ -23,7 +23,6 @@ import { CountPanel } from "./panels/CountPanel";
 import { LargestPanel } from "./panels/LargestPanel";
 import { MarketsPanel } from "./panels/MarketsPanel";
 import { RibbonPanel } from "./panels/RibbonPanel";
-import { SizeMirrorPanel } from "./panels/SizeMirrorPanel";
 import { SizesPanel } from "./panels/SizesPanel";
 import { TimelinePanel } from "./panels/TimelinePanel";
 import { LiquidationsReport } from "./report/LiquidationsReport";
@@ -57,19 +56,13 @@ function LiquidationsBody({ initial }: { initial: LiquidationsParams }) {
         { key: "busiest", kind: "table", size: "medium", node: <PhoneFold title="Busiest periods" summary="The busiest periods against the median"><BusiestPanel read={read} /></PhoneFold> },
       ],
     },
-    {
-      variant: "halves",
-      panels: [
-        { key: "count", kind: "chart", node: <PhoneFold title="Number of liquidations" summary="Events over time, longs and shorts"><CountPanel read={read} /></PhoneFold> },
-        { key: "size-shares", kind: "chart", node: <PhoneFold title="Events against dollars" summary="Share of events and of dollars by size"><SizeMirrorPanel read={read} /></PhoneFold> },
-      ],
-    },
+    { variant: "full", panels: [{ key: "count", kind: "chart", node: <PhoneFold title="Number of liquidations" summary="Events over time, longs and shorts"><CountPanel read={read} /></PhoneFold> }] },
     {
       align: "start",
       variant: "halves",
       panels: [
         { key: "markets", kind: "table", node: <PhoneFold title="By market" summary="Liquidated amount of each market"><MarketsPanel read={read} /></PhoneFold> },
-        { key: "sizes", kind: "table", node: <PhoneFold title="By size" summary="Events and dollars by size of event"><SizesPanel read={read} /></PhoneFold> },
+        { key: "sizes", kind: "mixed", size: "medium", node: <PhoneFold title="By size" summary="Events and dollars by size of event"><SizesPanel read={read} /></PhoneFold> },
       ],
     },
     { variant: "full", panels: [{ key: "largest", kind: "table", node: <PhoneFold title="Largest liquidations" summary="The largest single liquidations"><LargestPanel read={read} /></PhoneFold> }] },
