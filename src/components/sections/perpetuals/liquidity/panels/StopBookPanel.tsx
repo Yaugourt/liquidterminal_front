@@ -24,7 +24,7 @@ const PICK: Readonly<Record<StopBookCoin, (answer: StopBookRead) => ReturnType<t
 const EMPTY: Readonly<Record<string, string>> = {
   [STOP_BOOK_REASON.OFF]: "Not collected yet",
   [STOP_BOOK_REASON.WAITING]: "The first reading is not made yet",
-  [STOP_BOOK_REASON.CEILING]: "Held back by the daily credit ceiling",
+  [STOP_BOOK_REASON.CEILING]: "Held back by the credit limits",
   [STOP_BOOK_REASON.UNREADABLE]: "The source's answer could not be read",
 };
 const OPTIONS = STOP_BOOK_COINS.map((coin) => ({ value: coin, label: coin }));
@@ -119,7 +119,7 @@ export function StopBookPanel({ read }: { read: ReadState<StopBookRead> }) {
           <Legend>
             <StopKeys />
             <span>One bar: stop orders in a band of 1% of the price, size at the trigger price</span>
-            <span data-capture-hide>Read every 6 hours (UTC). Take profit orders are not counted</span>
+            <span data-capture-hide>Orders placed in the last 7 days, read every 6 hours (UTC). Take profit orders are not counted</span>
             {data.noSize > 0 && <span data-capture-hide>{`${formatCount(data.noSize)} close a whole position: no size, not drawn`}</span>}
             {beyond > 0 && <span data-capture-hide>{`${formatCount(beyond)} further than ${reachText(data)}, not drawn`}</span>}
           </Legend>

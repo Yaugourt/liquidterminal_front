@@ -37,7 +37,7 @@ export function stopBookFinding(books: readonly ReadBook[]): string | null {
 /** The oldest of the reads: the books of the three markets are not read at one moment. */
 const oldestRead = (books: readonly ReadBook[]) => books.reduce<number | null>((oldest, book) => (book.readAt === null || (oldest !== null && oldest <= book.readAt) ? oldest : book.readAt), null);
 
-export const stopBookSource = (books: readonly ReadBook[]) => `${SOURCES.hypedexer.label}, the stop orders not yet triggered of ${books.map((book) => book.coin).join(", ")}, set around Hyperliquid's mark price${readNote(oldestRead(books))}.`;
+export const stopBookSource = (books: readonly ReadBook[]) => `${SOURCES.hypedexer.label}, the stop orders placed in the last 7 days and not yet triggered of ${books.map((book) => book.coin).join(", ")}, set around Hyperliquid's mark price${readNote(oldestRead(books))}.`;
 
 /** `source` is its number in the list. Where the stop orders of each market read wait. */
 export function StopBookChapter({ books, source, n, table }: { books: readonly ReadBook[]; source: number; n: number; table: number }) {
