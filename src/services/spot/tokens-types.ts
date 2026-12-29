@@ -77,6 +77,8 @@ export type SpotTokensGlance = z.infer<typeof spotTokensGlanceSchema>;
 
 /** `bridged`: the bridged assets together; their rows are those of `tokens` with `bridged` true. */
 export const spotTokensBridgedSchema = z.object({
+  /** False on a cold start: no bridged figure and no share of the deployers is shown. See `bridgedSchema`. */
+  figuresReady: z.optional(z.boolean()),
   volume24h: z.number(),
   share: nullableNumber,
   /** The smallest and the largest share of the largest holder over the lists read; null without one. */

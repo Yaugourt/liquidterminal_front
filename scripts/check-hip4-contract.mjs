@@ -48,6 +48,7 @@ const fillsTypes = await import(pathToFileURL(path.join(dir, "fills-types.ts")).
 const settledTypes = await import(pathToFileURL(path.join(dir, "settled-types.ts")).href);
 const marketsTypes = await import(pathToFileURL(path.join(dir, "markets-types.ts")).href);
 const marketTypes = await import(pathToFileURL(path.join(dir, "market-types.ts")).href);
+const oddsModel = await import(pathToFileURL(path.resolve("src/components/sections/hip4/markets/odds.ts")).href);
 const { parseHip4Overview, parseHip4Deployers, parseHip4Deployer, parseHip4Activity, parseHip4ActivityHistory, parseHip4Fills, parseHip4Settled, parseHip4Markets, parseHip4Market, parseHip4Candles, CONTRACT_MISMATCH } = await import(pathToFileURL(path.join(dir, "parse.ts")).href);
 
 const fixtureDir = path.resolve("scripts/fixtures/hip4");
@@ -519,6 +520,43 @@ check("activity history normal: days ascend with no repeat, each step sits on a 
   }
 });
 
+const { fillsPerUser, splitSeries, splitFacts, axisSlots, daySlots } = await import(pathToFileURL(path.resolve("src/components/sections/hip4/activity/model.ts")).href);
+check("activity history normal: users and fills per user, recomputed from the recording", () => {
+  const { points, steps } = activityHistory("normal").days.data;
+  const DAY = 86_400_000;
+  const series = splitSeries(daySlots(points));
+  assert.equal(series.users.length, (points.at(-1).at - points[0].at) / DAY + 1);
+  points.forEach((point) => {
+    const index = (point.at - points[0].at) / DAY;
+    assert.equal(series.users[index], point.users);
+    assert.equal(series.perUser[index], point.users > 0 ? point.fills / point.users : null);
+  });
+  // The two control figures are the values of 1 July and 6 December, not the ends of a range.
+  const on = (day) => points.find((point) => point.at === day);
+  const [july, december] = [on(Date.UTC(2026, 6, 1)), on(Date.UTC(2026, 11, 6))];
+  assert.deepEqual([july.users, Math.round(fillsPerUser(july)), december.users, Math.round(fillsPerUser(december))], [1844, 49, 1953, 563]);
+  const facts = splitFacts(daySlots(points));
+  const users = points.map((point) => point.users);
+  const ratios = points.map((point) => point.fills / point.users);
+  assert.deepEqual([facts.days, facts.withoutUsers], [points.length, 0]);
+  assert.deepEqual([facts.users.lowest.value, facts.users.highest.value], [Math.min(...users), Math.max(...users)]);
+  assert.deepEqual([facts.perUser.lowest.value, facts.perUser.highest.value], [Math.min(...ratios), Math.max(...ratios)]);
+  // At each step of the recording the fills per user rise far more than the users do.
+  assert.ok(steps.length > 0);
+  for (const step of steps) assert.ok(fillsPerUser(step.on) / fillsPerUser(step.before) > 2 && step.on.users / step.before.users < 1.2, "step");
+});
+check("activity: a day with no user or no reading has no fills per user, never 0", () => {
+  const day = (index, fills, users) => ({ at: Date.UTC(2026, 0, 1 + index), fills, users, buyNotionalUsdc: 0, feesUsdc: 0 });
+  const slots = daySlots([day(0, 10, 4), day(2, 5, 0), day(3, 9, 3)]);
+  assert.deepEqual(splitSeries(slots), { users: [4, null, 0, 3], perUser: [2.5, null, null, 3] });
+  const facts = splitFacts(slots);
+  assert.deepEqual([facts.days, facts.withoutUsers, facts.users.lowest.value, facts.perUser.lowest.value], [3, 1, 0, 2.5]);
+  assert.equal(splitFacts(daySlots([day(0, 5, 0)])).perUser, null);
+  assert.equal(splitFacts([]), null);
+  assert.deepEqual([axisSlots(0, 6), axisSlots(1, 6), axisSlots(7, 3), axisSlots(90, 6).at(-1)], [[], [0], [0, 3, 6], 89]);
+  assert.ok(axisSlots(219, 6).length <= 6);
+});
+
 const fills = (name) => recording(name, "fills").response.body.data;
 for (const name of ["normal", "empty", "stream-gap", "stream-down", "all-kinds-min", "deployer-out", "market"]) {
   const raw = fills(name);
@@ -616,12 +654,38 @@ check("settled: a block that drifts becomes unavailable, the others stay; a bad 
 // ---------------------------------------------------------------- GET /hip4/markets
 
 const markets = (name) => recording(name, "markets").response.body.data;
-const listedNames = ["normal", "stale", "contexts-missing", "prices", "prices-none", "feed-off", "filter-category", "filter-deployer", "filter-deployer-none", "filter-awaiting", "filter-combined", "page-2", "sort-closes", "sort-title", "search-hit", "search-miss", "empty"];
+const listedNames = ["normal", "odds", "stale", "contexts-missing", "prices", "prices-none", "feed-off", "filter-category", "filter-deployer", "filter-deployer-none", "filter-awaiting", "filter-combined", "page-2", "sort-closes", "sort-title", "search-hit", "search-miss", "empty"];
 for (const name of listedNames) {
   const raw = markets(name);
   check(`markets ${name}: envelope fits`, () => marketsTypes.hip4MarketsEnvelopeSchema.parse(raw));
-  blocksFit(`markets ${name}`, raw, marketsTypes.HIP4_MARKETS_BLOCK_SCHEMAS, parseHip4Markets);
+  // The recordings of 2026-12-08 are from before `odds`: they stand for a back that does not send it yet.
+  const { odds, ...before } = marketsTypes.HIP4_MARKETS_BLOCK_SCHEMAS;
+  blocksFit(`markets ${name}`, raw, raw.odds ? { ...before, odds } : before, parseHip4Markets);
 }
+check("markets: an answer without `odds` reads as a block that does not fit, and the others are kept", () => {
+  const parsed = parseHip4Markets(markets("normal"));
+  assert.deepEqual(parsed.odds.reasons, [CONTRACT_MISMATCH]);
+  assert.equal(parsed.table.status, "ok");
+});
+check("markets odds: five strikes that agree in every ladder, strikes rising, no odds of an empty book", () => {
+  const { rows } = markets("odds").odds.data;
+  assert.ok(rows.length > 0);
+  for (const { asset, points } of rows) {
+    const line = points.filter((point) => point.inOrder);
+    assert.ok(line.length >= 5, asset);
+    points.forEach((point, index) => assert.ok(index === 0 || point.strike > points[index - 1].strike, asset));
+    line.forEach((point, index) => assert.ok(index === 0 || point.mid <= line[index - 1].mid + 0.01, `${asset} ${point.strike}`));
+    assert.ok(points.every((point) => point.mid !== 0.5), asset);
+  }
+});
+check("markets odds: even odds and four chances in five, worked out again by hand on BTC", () => {
+  const btc = markets("odds").odds.data.rows.find((row) => row.asset === "BTC");
+  const at = (strike) => btc.points.find((point) => point.strike === strike).mid;
+  const [low, high] = [at(48500), at(49500)];
+  assert.ok(Math.abs(oddsModel.priceAtOdds(btc.points, 0.5) - (48500 + (1000 * (low - 0.5)) / (low - high))) < 1e-6);
+  assert.equal(oddsModel.priceAtOdds(btc.points, 0.999), null);
+  assert.deepEqual([oddsModel.betweenText(48642.4), oddsModel.betweenText(68.4837), oddsModel.betweenText(1557.4), oddsModel.betweenText(0.28248)], ["48,640", "68.48", "1,557", "0.2825"]);
+});
 check("markets: what the back does not build yet carries no data (the quotes, the sum of a question's prices)", () => {
   for (const name of listedNames) {
     const raw = markets(name);

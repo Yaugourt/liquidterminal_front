@@ -18,6 +18,7 @@ import { pairCell, refToken, SaleToken, supplyCell, volumeValue } from "../cells
 import { agoText, CAUSE_TEXT, endedSlots, holdsRule, minuteText, monthText, OUTCOMES, offRuleSales, stampText, WINDOW_LABEL } from "../model";
 import { bandMedian, bandRows, bandShare, type BandRow } from "../panels/BandsPanel";
 import { PaidChart } from "../panels/PaidChart";
+import { priceRows, tradedShare, tradedText, type PriceRow } from "../panels/PriceOutcomePanel";
 import { refusedDays } from "../panels/RefusedPanel";
 import { buildSpotLaunchesReport, figureSales, reportSales, type LaunchChapter } from "./model";
 
@@ -57,6 +58,12 @@ const BAND_COLUMNS: ReadonlyArray<FitColumn<BandRow>> = [
   { id: "sales", header: "Sales", width: track(44), need: 44, fold: 0, numeric: true, cell: (row) => formatCount(row.band.sales) },
   { id: "share", header: "Share", width: track(52), need: 52, fold: 1, numeric: true, cell: bandShare },
   { id: "median", header: "Median", width: track(56), need: 56, fold: 2, numeric: true, cell: bandMedian },
+];
+
+const PRICE_COLUMNS = (unit: string): ReadonlyArray<FitColumn<PriceRow>> => [
+  { id: "band", header: `Paid, ${unit}`, width: track(132, true), need: 132, fold: 0, cell: (row) => row.name },
+  { id: "traded", header: "Traded in 24h", width: track(104), need: 104, fold: 0, numeric: true, cell: tradedText },
+  { id: "share", header: "Share", width: track(52), need: 52, fold: 1, numeric: true, cell: tradedShare },
 ];
 
 interface OutcomeLine {
@@ -235,6 +242,21 @@ export function SpotLaunchesReport({ data, onRetry }: { data: SpotLaunches; onRe
             [cite(data.outcomes, "the spot pairs and their 24 hour volumes, and the past sales")]
           ),
           figure: <FitTable caption="What became of the tokens sold" columns={OUTCOME_COLUMNS} rows={list} rowId={(row) => row.id} />,
+        };
+      }
+      case "price": {
+        const units = (["HYPE", "USDC"] as const).map((unit) => ({ unit, list: priceRows(data, unit) })).filter(({ list }) => list.some((row) => row.tokens > 0));
+        return {
+          label: label(),
+          caption: "Tokens trading at the read, by the price paid at the auction",
+          note: noted("Each count is out of the tokens sold in the band. The two units are never added.", data.sales, [cite(data.sales, "the past sales with the tokens and their pairs")]),
+          figure: (
+            <div className="space-y-4">
+              {units.map(({ unit, list }) => (
+                <FitTable key={unit} caption={`Tokens trading, by price paid in ${unit}`} columns={PRICE_COLUMNS(unit)} rows={list} rowId={(row) => row.name} />
+              ))}
+            </div>
+          ),
         };
       }
       case "unpaired": {

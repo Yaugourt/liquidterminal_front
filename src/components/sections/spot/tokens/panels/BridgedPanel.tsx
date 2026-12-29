@@ -17,6 +17,7 @@ import { spotDoor } from "../../shared/doors";
 import { shareText } from "../../shared/labels";
 import { blockNote } from "../../shared/reasons";
 import { bridgedList, bridgeValue, heldOutsideValue, holderRange, holderShareValue, largestHolderValue, listAgeValue, type BridgedRow } from "../bridged";
+import { BRIDGED_WAIT, bridgedReady } from "../../shared/figures";
 import { TokenCell, volumeValue } from "../cells";
 import { listFloor } from "../model";
 import type { SpotTokensRead } from "../read";
@@ -43,7 +44,8 @@ function columns(floor: number | null, asOf: number, withLists: boolean): Readon
 /** The bridged assets: what they trade, and who holds them. Facts only: no market cap and no estimate. */
 export const BridgedPanel = memo(function BridgedPanel({ read }: { read: SpotTokensRead }) {
   const phone = useIsPhone();
-  const state = useBlockPanel(read, pick, { expected: EXPECTED, isEmpty: (data) => data.deployers.length === 0 });
+  // On a cold start the API has counted no deployer yet: that is not an empty list.
+  const state = useBlockPanel(read, pick, { expected: EXPECTED, isEmpty: (data) => bridgedReady(data) && data.deployers.length === 0 });
   const data = read.data;
   const block = data?.bridged ?? null;
   const bridged = block?.data ?? null;
@@ -56,10 +58,12 @@ export const BridgedPanel = memo(function BridgedPanel({ read }: { read: SpotTok
   const [boxRef, boxWidth] = useMeasuredWidth<HTMLDivElement>();
   const table = useMemo(() => fitColumns(columns(floor, asOf, withLists), boxWidth), [floor, asOf, withLists, boxWidth]);
   const note = block ? blockNote(block) : null;
-  const claim = bridged && bridged.share !== null ? `Bridged assets carry ${shareText(bridged.share)} of the Hyperliquid spot volume in 24 hours.` : undefined;
+  const ready = bridgedReady(bridged);
+  const wait = <NoData reason={BRIDGED_WAIT.reason} />;
+  const claim = ready && bridged && bridged.share !== null ? `Bridged assets carry ${shareText(bridged.share)} of the Hyperliquid spot volume in 24 hours.` : undefined;
   const legend = [
-    ...(bridged ? [{ label: `A bridged asset is a token of ${bridged.deployers.map((deployer) => deployer.name).join(" or ")}` }] : []),
-    ...(withLists ? [{ label: "Largest holder: its share of all the balances held" }] : []),
+    ...(bridged && ready ? [{ label: `A bridged asset is a token of ${bridged.deployers.map((deployer) => deployer.name).join(" or ")}` }, { label: "Whether a reserve covers it is not checked" }] : []),
+    ...(withLists && ready ? [{ label: "Largest holder: its share of all the balances held" }] : []),
     ...(note ? [{ label: note }] : []),
   ];
 
@@ -72,13 +76,13 @@ export const BridgedPanel = memo(function BridgedPanel({ read }: { read: SpotTok
       figures={
         bridged && (
           <Figures>
-            <Figure label="Share of spot volume" value={bridged.share === null ? <NoData reason="There is no volume to take a share of" /> : shareText(bridged.share)} sub={`${formatUsdFigure(bridged.volume24h)} in 24h`} />
+            <Figure label="Share of spot volume" value={!ready ? wait : bridged.share === null ? <NoData reason="There is no volume to take a share of" /> : shareText(bridged.share)} sub={ready ? `${formatUsdFigure(bridged.volume24h)} in 24h` : BRIDGED_WAIT.words} />
             {listsOn && (
               <Figure
                 label="Largest holder's share"
                 size="sm"
-                value={bridged.holderShare === null ? <NoData reason="No holder list of a bridged token is read" /> : holderRange(bridged.holderShare)}
-                sub={bridged.holderShare === null ? "no list read" : `on ${formatCount(bridged.holderShare.lists)} ${bridged.holderShare.lists === 1 ? "list" : "lists"} read`}
+                value={!ready ? wait : bridged.holderShare === null ? <NoData reason="No holder list of a bridged token is read" /> : holderRange(bridged.holderShare)}
+                sub={!ready ? BRIDGED_WAIT.words : bridged.holderShare === null ? "no list read" : `on ${formatCount(bridged.holderShare.lists)} ${bridged.holderShare.lists === 1 ? "list" : "lists"} read`}
               />
             )}
           </Figures>
@@ -91,7 +95,9 @@ export const BridgedPanel = memo(function BridgedPanel({ read }: { read: SpotTok
       emptyLabel="No bridged asset listed"
       {...state}
     >
-      {rows.length === 0 ? (
+      {!ready ? (
+        <p className="text-[13px] leading-5 text-text-secondary">{`${BRIDGED_WAIT.reason}: the bridged assets are not counted yet.`}</p>
+      ) : rows.length === 0 ? (
         <p className="text-[13px] leading-5 text-text-secondary">{data?.tokens.data ? "No bridged asset listed" : "The list of tokens is not read"}</p>
       ) : phone ? (
           <PhoneCards

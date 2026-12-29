@@ -8,7 +8,7 @@ import { asOfSchema, marketRowShape, type Hip4AsOf, type Hip4Category } from "./
  * (`src/contracts/hip4/markets-tab.ts` and `price.ts` in the API repo). `scripts/check-hip4-contract.mjs` parses the
  * recorded answers with it.
  *
- * `glance`, `schedule` and `awaiting` are about every listed market; only `table` follows the filters. Every state and
+ * `glance`, `schedule`, `awaiting` and `odds` are about every listed market; only `table` follows the filters. Every state and
  * every window is judged at the reading of the market list (`asOf.marketsAt`), never at the request. Units are those of
  * the Overview: contracts, never dollars; collateral in USDC by our own method; times in epoch milliseconds.
  *
@@ -67,6 +67,24 @@ export const marketsAwaitingSchema = z.object({
 });
 export type Hip4MarketsAwaiting = z.infer<typeof marketsAwaitingSchema>;
 
+/** One strike of a ladder: the probability that the price is above it at the close, as the middle of its book gives it. */
+export const oddsPointSchema = z.object({
+  strike: z.number(),
+  outcomeId: count,
+  mid: z.number(),
+  contracts24h: nullableNumber,
+  /** False: likelier than a lower strike, which cannot be. Shown apart, never joined. */
+  inOrder: z.boolean(),
+});
+export type Hip4OddsPoint = z.infer<typeof oddsPointSchema>;
+
+/** `odds`: the "above X at T?" markets of one asset, closing time and deployer, the next to close first; only with five strikes that agree. */
+export const marketsOddsSchema = z.object({
+  rows: z.array(z.object({ asset: z.string(), closesAt: time, deployer: z.string(), /** Strikes listed and not quoted. */ unquoted: count, /** By rising strike. */ points: z.array(oddsPointSchema) })),
+});
+export type Hip4MarketsOdds = z.infer<typeof marketsOddsSchema>;
+export type Hip4Ladder = Hip4MarketsOdds["rows"][number];
+
 /**
  * A row of the list: the market's figures, the last price seen, and the sum of the prices of a question's outcomes (null
  * for a market that is one outcome; its value is null until the books are read).
@@ -102,6 +120,7 @@ export const HIP4_MARKETS_BLOCK_SCHEMAS = {
   glance: blockSchema(marketsGlanceSchema),
   schedule: blockSchema(marketsScheduleSchema),
   awaiting: blockSchema(marketsAwaitingSchema),
+  odds: blockSchema(marketsOddsSchema),
   table: blockSchema(marketsTableSchema),
 } as const;
 
@@ -117,6 +136,8 @@ export interface Hip4Markets {
   glance: Block<Hip4MarketsGlance>;
   schedule: Block<Hip4MarketsSchedule>;
   awaiting: Block<Hip4MarketsAwaiting>;
+  /** An answer from before this block has none: the page then draws nothing for it. */
+  odds: Block<Hip4MarketsOdds>;
   table: Block<Hip4MarketsTable>;
 }
 

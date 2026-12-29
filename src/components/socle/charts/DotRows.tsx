@@ -97,7 +97,7 @@ function place(lanes: readonly DotLane[], domain: readonly [number, number], lef
  * for "is this a habit or one exception?", which an average alone hides. Dots that would cover each other are moved
  * up and down inside the lane (the height says nothing). Drawn at the real pixel size of its box, 12 px text. The tip
  * follows the nearest dot; with the focus on the chart, left and right walk the dots of a lane by value and up and down
- * change lane. To move into the kit if a second section draws groups this way.
+ * change lane.
  */
 export function DotRows({ lanes, domain, formatTick, reference, labelWidth, valueWidth, valueHead, laneHeight = 32, tip, describe, label }: DotRowsProps) {
   const [boxRef, width] = useMeasuredWidth<HTMLDivElement>();

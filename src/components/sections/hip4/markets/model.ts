@@ -9,7 +9,7 @@ import { CATEGORY_ORDER } from "./labels";
 
 const readTimes = (answer: Hip4Markets | null): number[] => {
   if (!answer) return [];
-  const blocks: Block<unknown>[] = [answer.glance, answer.schedule, answer.awaiting, answer.table];
+  const blocks: Block<unknown>[] = [answer.glance, answer.schedule, answer.awaiting, answer.odds, answer.table];
   return blocks.flatMap((block) => (block.data !== null && block.readAt !== null ? [block.readAt] : []));
 };
 

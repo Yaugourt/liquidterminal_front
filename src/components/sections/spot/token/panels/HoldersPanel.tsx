@@ -41,7 +41,7 @@ export function HoldersPanel({ head, holders: read }: { head: SpotTokenHead; hol
       <span className="flex min-w-0 flex-col">
         <span className="flex min-w-0 items-center gap-1.5 leading-[18px]">
           <AddressLink address={row.address} />
-          {isSystemAddress(row.address, head) && <Tag title="Where the token crosses to HyperEVM: a balance held there is the token's reserve">system address</Tag>}
+          {isSystemAddress(row.address, head) && <Tag title="Where the token crosses to HyperEVM: a balance held there is kept for that crossing">system address</Tag>}
         </span>
         {phone && <span className="mono text-[12px] leading-4 text-text-secondary">{`${amountText(row.amount)} ${unit}`}</span>}
       </span>

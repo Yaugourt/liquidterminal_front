@@ -27,6 +27,7 @@ import { GlancePanel } from "./panels/GlancePanel";
 import { TokensPanel } from "./panels/TokensPanel";
 import { SpotTokensReport } from "./report/SpotTokensReport";
 import { useTokenList } from "./useTokenList";
+import { BRIDGED_WAIT, bridgedReady } from "../shared/figures";
 
 const SPOT = HL_SECTIONS.find((section) => section.id === "spot");
 const LIST_ID = "spot-tokens-list";
@@ -36,9 +37,10 @@ function summaries(data: SpotTokensAnswer | null) {
   const bridged = data?.bridged.data;
   const top = data?.deployers.data;
   const without = data?.basis.data ? shareWithoutCap(data.basis.data) : null;
+  const waiting = !bridgedReady(bridged);
   return {
-    bridged: bridged && bridged.share !== null ? `${shareText(bridged.share)} of the spot volume` : "Who holds them",
-    deployers: top && top.topShare !== null ? `Top ${formatCount(top.rows.length)}: ${shareText(top.topShare)} of the tokens` : "Who deployed the tokens",
+    bridged: waiting ? `Share: ${BRIDGED_WAIT.words}` : bridged && bridged.share !== null ? `${shareText(bridged.share)} of the spot volume` : "Who holds them",
+    deployers: waiting ? `Shares: ${BRIDGED_WAIT.words}` : top && top.topShare !== null ? `Top ${formatCount(top.rows.length)}: ${shareText(top.topShare)} of the tokens` : "Who deployed the tokens",
     basis: without ? `No market cap: ${shareText(without.share)} of the volume` : "What a market cap stands on",
   };
 }

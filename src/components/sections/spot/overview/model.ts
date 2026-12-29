@@ -1,4 +1,5 @@
 import { SPOT_OVERVIEW_BLOCK_SCHEMAS, type SpotBridged, type SpotDayPoint, type SpotDays, type SpotDeployRow, type SpotOverview, type SpotQuoteRow } from "@/services/spot";
+import { bridgedReady } from "../shared/figures";
 import { newestRead, oldestRead } from "../shared/read-times";
 
 /** The blocks of the answer, by name. */
@@ -64,4 +65,4 @@ export const lastDeploy = (rows: readonly SpotDeployRow[]): SpotDeployRow | null
  * How far the bridged figures can be trusted: `whole` when every deployer is read, `floor` while some are not, `unread`
  * while none that is read is a bridge (a 0 would then say something nobody checked).
  */
-export const bridgedState = (data: SpotBridged): "whole" | "floor" | "unread" => (data.deployerUnread === 0 ? "whole" : data.tokens === 0 ? "unread" : "floor");
+export const bridgedState = (data: SpotBridged): "whole" | "floor" | "unread" => (!bridgedReady(data) ? "unread" : data.deployerUnread === 0 ? "whole" : data.tokens === 0 ? "unread" : "floor");

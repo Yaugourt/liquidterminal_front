@@ -10,7 +10,7 @@ import { TipFigure, TipLine, TipTitle } from "@/components/socle/RowTip";
 import { formatUtcDay } from "@/lib/formatters/dateFormatting";
 import type { ActivitySeries, ActivitySeriesWindow, TradersActivity } from "@/services/traders";
 import { useBlockPanel } from "../../../perpetuals/shared/useBlockPanel";
-import { DotKey, TickKey } from "../../shared/DotRows";
+import { DotKey, TickKey } from "@/components/socle/charts/DotRows";
 import { changePercentText, compactCountText, countText, pctSignedText, stampText } from "../../shared/labels";
 import { useIsPhone } from "../../../perpetuals/shared/checkup/PhoneFold";
 import { dayCounts, lastAgainstUsual, missingDays, SERIES_OPTIONS, seriesSlots, WEEKDAYS, weekdayHabits } from "../model";

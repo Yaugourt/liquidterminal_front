@@ -42,6 +42,10 @@ export function launchesFaq(ruleHolds: boolean): FaqEntry[] {
       a: "Deployments were paid in USDC at first and are paid in HYPE since. The page keeps the two apart: the amounts are never added and never converted into each other.",
     },
     {
+      q: "Does a token bought at a high price trade more?",
+      a: "The page counts, for each price band, how many of the tokens sold in it had volume on one of their pairs in the 24 hours before the read, out of how many sold. It is a count of what happened, not a cause. A band holds sales of different dates, and the page does not correct for the age of a token. Some bands are small: read the counts beside the share.",
+    },
+    {
       q: "What does Sold, no pair yet mean?",
       a: "The token was bought in the last 30 days and Hyperliquid lists no pair for it when read. It does not say the deployer is still at work: nothing in the data tells whether they will go on.",
     },

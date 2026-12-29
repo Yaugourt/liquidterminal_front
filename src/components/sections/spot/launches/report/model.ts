@@ -7,9 +7,10 @@ import { dayText, hypeAmount, shareText } from "../../shared/labels";
 import { saleName } from "../cells";
 import { agoText, CAUSE_TEXT, emptiestMonth, endedSlots, holdsRule, minuteText, monthText, offRuleSales, paidText, stampText, windowSales } from "../model";
 import { bandRows } from "../panels/BandsPanel";
+import { priceRows, priceSentence, untiedText } from "../panels/PriceOutcomePanel";
 import { refusedDays } from "../panels/RefusedPanel";
 
-export type LaunchChapterId = "auction" | "slots" | "months" | "bands" | "usdc" | "outcomes" | "unpaired" | "refused" | "latest" | "offrule";
+export type LaunchChapterId = "auction" | "slots" | "months" | "bands" | "usdc" | "outcomes" | "price" | "unpaired" | "refused" | "latest" | "offrule";
 export type LaunchChapter = ChapterText<LaunchChapterId>;
 
 /** The rows of the Report's table of the latest sales. */
@@ -143,6 +144,19 @@ export function buildSpotLaunchesReport(data: SpotLaunches): LaunchesReportModel
           ? `Of the ${formatCount(month.tokens)} tokens sold in 30 days, ${formatCount(got)} ${plural(got, "has", "have")} a pair and ${formatCount(month.noPair)} ${plural(month.noPair, "has", "have")} none.`
           : "No token was sold in the last 30 days.",
       text: "A token has a pair when Hyperliquid lists it on one; it trades when its pairs had volume in the 24 hours before the read.",
+    });
+  }
+
+  const hypeByPrice = priceRows(data, "HYPE");
+  const byPrice = priceSentence(hypeByPrice, "HYPE");
+  if (byPrice) {
+    const untied = untiedText(hypeByPrice, "HYPE");
+    chapters.push({
+      id: "price",
+      part: "What became of the tokens",
+      subject: "Trading by price paid",
+      title: byPrice,
+      text: `A token trades when one of its pairs had volume in the 24 hours before the read. This counts what happened and does not show that the price paid is why: a band holds sales of different dates, and no correction is made for the age of a token.${untied ? ` ${untied}.` : ""}`,
     });
   }
 

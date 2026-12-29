@@ -13,7 +13,8 @@ import type {
   Hip3DexTraders,
   Hip3RegistrationStatusFilter,
 } from "./dex-types";
-import { parseHip3Auctions, parseHip3Dex, parseHip3DexEvents, parseHip3DexHistory, parseHip3DexRegistrations, parseHip3DexTraders, parseHip3Dexs, parseHip3History, parseHip3Overview, unavailableBlock } from "./parse";
+import type { Hip3Share } from "./share-types";
+import { parseHip3Auctions, parseHip3Dex, parseHip3DexEvents, parseHip3DexHistory, parseHip3DexRegistrations, parseHip3DexTraders, parseHip3Dexs, parseHip3History, parseHip3Overview, parseHip3Share, unavailableBlock } from "./parse";
 import type { Hip3History, Hip3HistoryRange, Hip3Overview } from "./types";
 
 /** The standard envelope of the backend: `{ success: true, data }`. */
@@ -24,6 +25,9 @@ interface Envelope {
 /** Reasons the history block carries when the backend answers 503 instead of a block. */
 export const HIP3_HISTORY_WARMING = "HIP3_HISTORY_WARMING";
 export const HIP3_HISTORY_OFF = "HIP3_HISTORY_OFF";
+/** Reasons the two blocks of `/hip3/share` carry when there is no answer: the table was not read, or the back has no such route. */
+export const HIP3_SHARE_UNREAD = "HIP3_SHARE_UNAVAILABLE";
+export const HIP3_SHARE_NOT_SERVED = "HIP3_SHARE_NOT_SERVED";
 
 /**
  * The figures of the HIP-3 Overview, one block per panel (glance, byDex, history, oracleGap, auction, halted,
@@ -259,4 +263,32 @@ export const fetchHip3Registrations = async (status: Hip3RegistrationStatusFilte
       throw error;
     }
   }, "fetching the HIP-3 registrations");
+};
+
+/** The reason a failed `/hip3/share` stands for when it is an answer (503 with its code, or an older back without the route), or null. */
+function shareUnavailableReason(error: unknown): string | null {
+  const { status, code } = failureOf(error);
+  if (status === 404) return HIP3_SHARE_NOT_SERVED;
+  if (status !== 503) return null;
+  if (code === "HIP3_SHARE_UNAVAILABLE") return HIP3_SHARE_UNREAD;
+  return code === "HIP3_HISTORY_DISABLED" ? HIP3_HISTORY_OFF : null;
+}
+
+/**
+ * HIP-3 against all perpetuals day by day, and the volume by category, from the backend's own hourly table: nothing is
+ * read upstream. An older back without the route (404), a history switched off and a table that could not be read come
+ * back as unavailable blocks carrying the reason.
+ * @param signal Cancels the request.
+ */
+export const fetchHip3Share = async (signal?: AbortSignal): Promise<Hip3Share> => {
+  return withErrorHandling(async () => {
+    try {
+      const response = await get<Envelope>(ENDPOINTS.HIP3_SHARE, undefined, { signal });
+      return parseHip3Share(response.data);
+    } catch (error) {
+      const reason = shareUnavailableReason(error);
+      if (reason === null) throw error;
+      return { updatedAt: Date.now(), share: unavailableBlock(reason), mix: unavailableBlock(reason) };
+    }
+  }, "fetching the HIP-3 share");
 };

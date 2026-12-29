@@ -13,8 +13,10 @@ import { formatReadTime } from "@/lib/formatters/dateFormatting";
 import { formatBasisPoints, formatCount, formatFundingYearPercent, formatMarketPrice, formatPct, formatShare, formatUsdAxis, formatUsdFigure } from "@/lib/formatters/numberFormatting";
 import type { MarketRow, PerpsOverview, PerpsSeries } from "@/services/perps";
 import { changeCell } from "../../shared/cells";
-import { categoryLabel, hasOtherCategory, OTHER_CATEGORY_NOTE } from "../../shared/labels";
+import { categoryLabel, hasOtherCategory, marketText, OTHER_CATEGORY_NOTE } from "../../shared/labels";
 import { createSourceList, marketColumn, NATIVE_HIP3_LEGEND, readNote, ReportFigure, ReportRanking, ReportTable } from "../../shared/report-parts";
+import { hourMarkets, hoursOfMarket } from "../hours";
+import { HoursDots, HoursLegend } from "../panels/HoursDots";
 import { daySlots } from "../panels/RevenuePanel";
 import { oldestReadAt } from "../useBlockPanel";
 import { buildReportModel, type ChapterText } from "./model";
@@ -97,6 +99,24 @@ export function OverviewReport({ overview, series }: { overview: PerpsOverview; 
             </>
           ),
         };
+      case "hours": {
+        const id = hourMarkets(series)[0];
+        const hours = id ? hoursOfMarket(series, id) : null;
+        if (!hours) return null;
+        return {
+          label: label("figure"),
+          caption: `${marketText(id)}: dollar volume by UTC hour, one dot a day, last 7 days`,
+          note: `Source ${sourceNumber("hc", `HypeDexer hourly candles, or Hyperliquid's for a market it has none for${readNote(hours.readAt)}.`)}.`,
+          figure: (
+            <>
+              <HoursDots name={marketText(id)} hours={hours} />
+              <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] leading-5 text-text-secondary">
+                <HoursLegend hours={hours} />
+              </div>
+            </>
+          ),
+        };
+      }
       case "prices":
         if (!moves) return null;
         return {

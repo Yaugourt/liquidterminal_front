@@ -1,7 +1,10 @@
 import { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { generateMetadata as buildMetadata, decodeEntityParam } from "@/lib/seo";
 import { JsonLd, breadcrumbSchema } from "@/components/JsonLd";
 import { spotFacts } from "@/lib/seo-entity-facts";
+import { currentHref, hasMoved } from "@/lib/moved-pages";
+import { rebuiltSpotToken } from "@/lib/moved-lookups.server";
 
 export async function generateMetadata({
   params,
@@ -18,6 +21,15 @@ export async function generateMetadata({
   });
 }
 
+/** The name the page looks its token up by: the address segment decoded. Null for a malformed one. */
+function lookedUpName(segment: string): string | null {
+  try {
+    return decodeURIComponent(segment);
+  } catch {
+    return null;
+  }
+}
+
 export default async function SpotTokenLayout({
   children,
   params,
@@ -26,6 +38,12 @@ export default async function SpotTokenLayout({
   params: Promise<{ token: string }>;
 }) {
   const { token } = await params;
+  // Once Spot is public this page only answers for a name with no token page to send it to (307 otherwise).
+  const asked = lookedUpName(token);
+  if (asked && hasMoved("/market/spot")) {
+    const address = await rebuiltSpotToken(asked);
+    if (address) redirect(address);
+  }
   const name = decodeEntityParam(token);
   const facts = await spotFacts(name);
   return (
@@ -34,7 +52,7 @@ export default async function SpotTokenLayout({
         data={breadcrumbSchema([
           { name: "Liquid Terminal", path: "" },
           { name: "Market", path: "/market" },
-          { name: "Spot", path: "/market/spot" },
+          { name: "Spot", path: currentHref("/market/spot") },
           { name, path: `/market/spot/${encodeURIComponent(name)}` },
         ])}
       />

@@ -6,7 +6,7 @@ import { Legend } from "@/components/socle/Legend";
 import { Panel } from "@/components/socle/Panel";
 import type { ExposurePositions, TradersExposure } from "@/services/traders";
 import { useBlockPanel } from "../../../perpetuals/shared/useBlockPanel";
-import { ArrowKey, DotKey, TickKey } from "../../shared/DotRows";
+import { ArrowKey, DotKey, TickKey } from "@/components/socle/charts/DotRows";
 import { countText, pctText, signedUsdText } from "../../shared/labels";
 import { bookResult } from "../model";
 import type { ExposureRead } from "../read";
