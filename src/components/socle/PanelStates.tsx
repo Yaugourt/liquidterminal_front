@@ -77,23 +77,28 @@ export function PanelEmpty({ label }: { label: string }) {
   );
 }
 
-/** The failure message of a panel whose read failed, with the way to try again. */
-export function PanelFailure({ onRetry }: { onRetry?: () => void }) {
+/**
+ * The failure message of a panel whose read failed, with the way to try again.
+ * A failed Report reads the same, with its own words and a second way out
+ * (`children`, under the button).
+ */
+export function PanelFailure({ onRetry, title = "Could not load", retryLabel = "Retry", children }: { onRetry?: () => void; title?: string; retryLabel?: string; children?: React.ReactNode }) {
   return (
     <div role="alert" className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-4 text-center">
       <span className="text-error">
         <ErrorIcon />
       </span>
-      <b className="text-[16px] font-semibold leading-6 text-text-primary">Could not load</b>
+      <b className="text-[16px] font-semibold leading-6 text-text-primary">{title}</b>
       {onRetry && (
         <button
           type="button"
           onClick={onRetry}
           className="focus-ring inline-flex h-9 items-center rounded-control border border-border-strong px-3 text-sm font-medium text-text-secondary hover:text-text-primary max-[760px]:h-11"
         >
-          Retry
+          {retryLabel}
         </button>
       )}
+      {children}
     </div>
   );
 }

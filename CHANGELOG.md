@@ -50,6 +50,7 @@ How to use it: every pull request whose change is visible to a user adds one lin
 
 ### Fixed
 
+- A Report that fails to draw no longer takes the whole page: a short message stands in its place, with "Try again" and "Back to Screen".
 - Every section: when one read fails, the message and its Retry button have their own place. They sat on the buttons or on the source line of the panel.
 - On a tablet held upright, the Connect button is no longer cut at the right of the top bar. The donation card has no text under 12 px.
 - HIP-4, Report of the Activity tab: the table of the most traded markets fits the sheet on a phone and on a small laptop. A long title now takes two lines instead of pushing the figures out.
