@@ -128,6 +128,8 @@ export const ENDPOINTS = {
   HIP3_OFF_HOURS: '/hip3/off-hours',
   HIP3_NEW_MARKET_VOLUME: '/hip3/new-market-volume',
   HIP3_HISTORY: '/hip3/history',
+  // HIP-3 share of all perps and volume by category (docs/DATA_BUDGET.md FR-295)
+  HIP3_SHARE: '/hip3/share',
   // HIP-3 DEXs tab (docs/DATA_BUDGET.md FR-173)
   HIP3_DEXS: '/hip3/dexs',
   // HIP-3 DEX page: `/hip3/dexs/<dex>` (+ `/history`, `/traders`), the journal and the registrations feed (docs/DATA_BUDGET.md FR-174 to FR-178)

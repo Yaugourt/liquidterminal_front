@@ -23,7 +23,7 @@ export const SPOT_TOKENS_FAQ: readonly FaqEntry[] = [
   },
   {
     q: "What is a bridged asset?",
-    a: "A token deployed by the deployer of a known bridge. It mirrors an asset of another chain or market, so the supply it declares is that of this asset. The page gives no market cap for it, and writes who holds it when its holder list is read.",
+    a: "A token deployed by the deployer of a known bridge. It is meant to follow an asset of another chain or market, and this page does not check that a reserve covers it. The supply it declares is that of this asset, not what circulates on Hyperliquid: the page gives no market cap for it, and writes who holds it when its holder list is read.",
   },
   {
     q: "Who is the deployer of a token?",

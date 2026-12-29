@@ -5,7 +5,7 @@ import type { FaqEntry } from "@/components/socle/Faq";
  * panel does not do: the history is the service's own daily table, a dash is a figure not read, the auction price is the
  * rule of the auction applied at the time of the read.
  */
-export const HIP3_FAQ: readonly FaqEntry[] = [
+const HIP3_FAQ: readonly FaqEntry[] = [
   {
     q: "What is a HIP-3 DEX?",
     a: "A set of perpetual markets run by a builder on Hyperliquid, with its own order books, margin and settings. The builder wins the deploy auction to open it and sets the oracle price, the open interest caps and the fee scale.",
@@ -42,3 +42,21 @@ export const NEW_MARKET_FAQ: FaqEntry = {
   q: "How is the volume after listing measured?",
   a: "Day 1 is the first whole UTC day after the market's registration, and day 7, 30 and 90 are counted from the listing day the same way. A day comes from the service's own hourly record when it covers it, else from a daily candle, whose volume in units is multiplied by its closing price.",
 };
+
+const SHARE_FAQ: readonly FaqEntry[] = [
+  {
+    q: "How is the share of HIP-3 over time computed?",
+    a: "Once a UTC day, from the last hourly record of the day: the rolling 24 hour volume of each perp market at that moment, and its open interest. The share is the HIP-3 markets over all perp markets, native and HIP-3. A day the service did not record, or one where markets that trade on the days around it are missing and hold too much of the native or HIP-3 total to leave out, has no point: it is not a zero. A market that really stops trading is accepted as gone once it has been away from the record for a week.",
+  },
+  {
+    q: "Which categories are used for past days?",
+    a: "Today's. The service applies the current category list of Hyperliquid to every day shown, so a market that was filed differently in the past appears under its category of today. Native markets count as crypto, and a HIP-3 market that has no category in the list, including one that is no longer listed, counts as Other.",
+  },
+];
+
+/** The questions of the page; those about the share over time only when the back serves it. */
+export function hip3Faq(withShare: boolean): FaqEntry[] {
+  if (!withShare) return [...HIP3_FAQ];
+  const after = HIP3_FAQ.findIndex((entry) => entry.q === "How is the volume history built?") + 1;
+  return [...HIP3_FAQ.slice(0, after), ...SHARE_FAQ, ...HIP3_FAQ.slice(after)];
+}

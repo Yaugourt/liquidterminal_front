@@ -8,7 +8,7 @@ import { Legend } from "@/components/socle/Legend";
 import { RankBar } from "@/components/socle/RankBar";
 import { ReportChapter, ReportSheet } from "@/components/socle/ReportSheet";
 import { formatCount, formatUsdFigure, truncateAddress } from "@/lib/formatters/numberFormatting";
-import type { Hip3ByDexRow, Hip3HaltedRow, Hip3Overview } from "@/services/hip3";
+import type { Hip3ByDexRow, Hip3HaltedRow, Hip3Overview, Hip3Share } from "@/services/hip3";
 import type { NewMarketVolume } from "@/services/hip3/new-market-volume";
 import type { OffHours } from "@/services/hip3/off-hours";
 import { NoData } from "../../../perpetuals/shared/checkup/NoData";
@@ -19,6 +19,7 @@ import { CollateralValue } from "../../shared/CollateralValue";
 import { activeRows, auctionReadMs, dexTitle, haltedHas, recordedSince, windowWords } from "../model";
 import { paidChapters } from "../paid/chapters";
 import { buildHip3Report, reportReadAt, type Hip3Chapter } from "./model";
+import { mixRows, mixView, SHARE_GAP_TEXT, shareView } from "../shareModel";
 
 const hype = (value: number) => (Number.isInteger(value) ? formatCount(value) : value.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
 
@@ -37,9 +38,9 @@ const share = (value: number | null) => (value === null ? <NoData reason="There 
  * read). The title is the strongest finding, the contents list the findings, each chapter has its table, then the
  * method and the numbered sources with their read times. A block that was not read leaves its chapter unwritten.
  */
-export function Hip3Report({ data, offHours, newMarket, onRetry }: { data: Hip3Overview; offHours: OffHours | null; newMarket: NewMarketVolume | null; onRetry: () => void }) {
-  const model = useMemo(() => buildHip3Report(data), [data]);
-  const readAt = reportReadAt(data);
+export function Hip3Report({ data, share: overTime = null, offHours, newMarket, onRetry }: { data: Hip3Overview; share?: Hip3Share | null; offHours: OffHours | null; newMarket: NewMarketVolume | null; onRetry: () => void }) {
+  const model = useMemo(() => buildHip3Report(data, overTime), [data, overTime]);
+  const readAt = reportReadAt(data, overTime);
   if (model.chapters.length === 0 || readAt === null) return <ReportWaiting failed={false} onRetry={onRetry} loadingText="No HIP-3 figure to report" />;
 
   const sources = createSourceList();
@@ -48,6 +49,8 @@ export function Hip3Report({ data, offHours, newMarket, onRetry }: { data: Hip3O
   const historySource = () => sources.cite("history", `Liquid Terminal, daily history of volume and open interest stored by the service${readNote(data.history.readAt)}.`);
   const auctionSource = () => sources.cite("auction", `Hyperliquid, deploy auction status${readNote(data.auction.readAt)}.`);
   const regsSource = () => sources.cite("registrations", `Liquid Terminal, registrations of HIP-3 markets${readNote(data.registrations.readAt)}.`);
+  const hourlySource = () => sources.cite("hourly", `Liquid Terminal, hourly record of every perp market, last hour of each UTC day${readNote(overTime?.share.readAt ?? null)}.`);
+  const categorySource = () => sources.cite("categories", `Hyperliquid, category list of the perp markets${readNote(overTime?.mix.readAt ?? null)}.`);
   const counters = { figure: 1, table: 0 };
   const label = (kind: "figure" | "table") => `${kind === "figure" ? "Figure" : "Table"} ${++counters[kind]}`;
 
@@ -84,6 +87,48 @@ export function Hip3Report({ data, offHours, newMarket, onRetry }: { data: Hip3O
           caption: "Volume and open interest, HIP-3 and native markets",
           note: `Live markets only. The shares are of all perps. Source ${liveSource()}.`,
           figure: <ReportTable caption="Volume and open interest, HIP-3 and native markets" columns={columns} rows={lines} rowId={(l) => l.id} />,
+        };
+      }
+      case "share": {
+        const block = overTime?.share.data;
+        if (!block) return null;
+        const view = shareView(block);
+        // The last day and the same weekday of each week before it, latest first.
+        const lines = view.days.map((day, i) => ({ day, i })).filter(({ i }) => (view.days.length - 1 - i) % 7 === 0).reverse();
+        const cell = (value: number | null, i: number, measure: "volume" | "openInterest") =>
+          value === null ? <NoData reason={SHARE_GAP_TEXT[block[measure].gap[i] ?? "not_sampled"]} /> : pctText(value);
+        const columns: DataTableColumn<(typeof lines)[number]>[] = [
+          { id: "day", header: "UTC day", width: "minmax(100px,1fr)", cell: (l) => dateText(l.day) },
+          { id: "volume", header: "Share of volume", width: "minmax(112px,auto)", numeric: true, cell: (l) => cell(view.volume[l.i], l.i, "volume") },
+          { id: "oi", header: "Share of open interest", width: "minmax(148px,auto)", numeric: true, cell: (l) => cell(view.oi[l.i], l.i, "openInterest") },
+        ];
+        return {
+          label: label("table"),
+          caption: "HIP-3 share of all perps, week by week",
+          note: `The same weekday of each week. Source ${hourlySource()}.`,
+          figure: <ReportTable caption="HIP-3 share of all perps, week by week" columns={columns} rows={lines} rowId={(l) => l.day} />,
+        };
+      }
+      case "mix": {
+        const block = overTime?.mix.data;
+        if (!block) return null;
+        const view = mixView(block);
+        const lines = mixRows(view);
+        if (view.last === null) return null;
+        const before = view.before === null ? null : view.days[view.before];
+        const columns: DataTableColumn<(typeof lines)[number]>[] = [
+          { id: "category", header: "Category", width: "minmax(96px,1fr)", cell: (l) => l.label },
+          { id: "volume", header: "24h volume", width: "minmax(84px,auto)", numeric: true, cell: (l) => formatUsdFigure(l.volumeUsd) },
+          { id: "share", header: "Share", width: "minmax(56px,auto)", numeric: true, cell: (l) => pctText(l.share) },
+          ...(before
+            ? [{ id: "before", header: `Share on ${dateText(before)}`, width: "minmax(132px,auto)", numeric: true, cell: (l: (typeof lines)[number]) => (l.shareBefore === null ? <NoData reason="That day cannot be compared" /> : pctText(l.shareBefore)) }]
+            : []),
+        ];
+        return {
+          label: label("table"),
+          caption: `Perp volume by category, ${dateText(view.days[view.last])}`,
+          note: `Today's category list, also for the earlier day.${lines.some((l) => l.key === "other") ? " Other: HIP-3 markets Hyperliquid lists in no category." : ""} Sources ${hourlySource()} and ${categorySource()}.`,
+          figure: <ReportTable caption="Perp volume by category" columns={columns} rows={lines} rowId={(l) => l.key} />,
         };
       }
       case "history": {

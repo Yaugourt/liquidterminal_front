@@ -12,6 +12,7 @@ import { Key } from "../shared/ink";
 import { reasonText } from "../shared/labels";
 import type { PanelOf } from "../shared/panel";
 import { pairColumns, tradingColumns, type Side } from "./columns";
+import { currentHref } from "@/lib/moved-pages";
 
 export function PegGlancePanel({ block, state }: PanelOf<PegGlance>) {
   const d = block?.data ?? null;
@@ -71,7 +72,7 @@ export function PairsPanel({ block, state }: PanelOf<{ rows: PegBook[] }>) {
           </>
         )
       }
-      door={{ label: "Spot", href: "/market/spot" }}
+      door={{ label: "Spot", href: currentHref("/market/spot") }}
     >
       {rows.length > 0 && <FoldTable caption={`The pairs against USDC, and what it costs to ${side}`} columns={pairColumns(side, orders)} rows={rows} rowId={(row) => row.coin} rowHeight={38} />}
     </Panel>

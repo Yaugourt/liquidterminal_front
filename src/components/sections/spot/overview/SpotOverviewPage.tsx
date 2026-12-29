@@ -34,6 +34,7 @@ import { MoversPanel } from "./panels/MoversPanel";
 import { QuotesPanel } from "./panels/QuotesPanel";
 import { TokensPanel } from "./panels/TokensPanel";
 import { SpotReport } from "./report/SpotReport";
+import { BRIDGED_WAIT, bridgedReady } from "../shared/figures";
 
 const SPOT = HL_SECTIONS.find((section) => section.id === "spot");
 
@@ -52,7 +53,7 @@ function summaries(data: SpotOverview | null) {
     movers: mover ? `${pairText(mover)} rose most` : "Largest rises and falls",
     tokens: token && token.share !== null ? `${token.token.name} ${shareText(token.share)} of volume` : "The most traded tokens",
     quotes: quote && quote.share !== null ? `${quote.token.name} ${shareText(quote.share)} of volume` : "What the pairs are quoted in",
-    bridged: bridged && bridged.share !== null && bridgedState(bridged) !== "unread" ? `${bridgedState(bridged) === "floor" ? "At least " : ""}${shareText(bridged.share)} of volume` : "The bridged tokens",
+    bridged: bridged && bridged.share !== null && bridgedState(bridged) !== "unread" ? `${bridgedState(bridged) === "floor" ? "At least " : ""}${shareText(bridged.share)} of volume` : bridged && !bridgedReady(bridged) ? `Share: ${BRIDGED_WAIT.words}` : "The bridged tokens",
     deploys: deploy ? `Newest: ${deploy.token.name}, ${formatCount(data?.deploys.data?.rows.length ?? 0)} listed` : "The newest tokens",
     auction: price && price.value !== null ? `${price.label} ${hypeAmount(price.value)} HYPE` : "The current slot",
   };

@@ -27,6 +27,7 @@ import { MarketsPanel } from "./panels/MarketsPanel";
 import { MoversPanel } from "./panels/MoversPanel";
 import { PressurePanel } from "./panels/PressurePanel";
 import { RibbonPanel } from "./panels/RibbonPanel";
+import { SplitPanel } from "./panels/SplitPanel";
 import { OpenInterestReport } from "./report/OpenInterestReport";
 import type { OiRead } from "./useOiPanel";
 
@@ -70,6 +71,14 @@ function OpenInterestBody() {
               <ConcentrationPanel read={read} />
             </PhoneFold>
           </PanelRow>
+          {/* Not drawn for a backend that does not send the block. */}
+          {(!answer || answer.split) && (
+            <PanelRow variant="full">
+              <PhoneFold title="Positions or price" summary="Is open interest moving by positions or by price">
+                <SplitPanel read={read} />
+              </PhoneFold>
+            </PanelRow>
+          )}
           <PanelRow variant="full">
             <PhoneFold title="Moves" summary="Largest rises and falls over 24 hours">
               <MoversPanel read={read} />

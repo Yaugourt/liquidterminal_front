@@ -28,7 +28,7 @@ export const SPOT_FAQ: readonly FaqEntry[] = [
   },
   {
     q: "Why is there no market cap for the whole spot market?",
-    a: "Adding the market caps of the tokens gives a figure that means nothing: a bridged asset carries the supply of the asset it mirrors, and some tokens carry the technical maximum as their supply. A market cap is a token's, and it is shown only when it is verified.",
+    a: "Adding the market caps of the tokens gives a figure that means nothing: a bridged asset declares the supply of the asset it is meant to follow, and some tokens carry the technical maximum as their supply. A market cap is a token's, and it is shown only when it is verified.",
   },
   {
     q: "When is a market cap shown?",
@@ -36,7 +36,7 @@ export const SPOT_FAQ: readonly FaqEntry[] = [
   },
   {
     q: "What is a bridged asset?",
-    a: "A token deployed by the deployer of a known bridge. Its declared supply is that of the asset it mirrors, so most of it is not in circulation on Hyperliquid.",
+    a: "A token deployed by the deployer of a known bridge, meant to follow an asset of another chain or market. This page does not check that a reserve covers it. Its declared supply is that of this asset, so most of it is not in circulation on Hyperliquid.",
   },
   {
     q: "What are the latest deploys?",

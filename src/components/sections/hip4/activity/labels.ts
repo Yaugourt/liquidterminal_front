@@ -25,6 +25,9 @@ export const MEASURES: readonly MeasureWords[] = [
 
 export const measureWords = (measure: Measure): MeasureWords => MEASURES.find((entry) => entry.value === measure) ?? MEASURES[0];
 
+/** `6.1`, `563`: a mean number of fills per user; under 10 the decimal is what tells two days apart. */
+export const perUserText = (value: number): string => (value < 10 ? value.toFixed(1) : formatCount(Math.round(value)));
+
 /** `6 Dec 2026`: a day of the series, with its year since the series will run over more than one. */
 export const dayWithYear = (at: number): string => `${formatUtcDay(at)} ${new Date(at).getUTCFullYear()}`;
 

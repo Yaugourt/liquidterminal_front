@@ -6,7 +6,7 @@ import { Figure, Figures } from "@/components/socle/Figure";
 import { Legend } from "@/components/socle/Legend";
 import { Panel } from "@/components/socle/Panel";
 import { useMeasuredWidth } from "@/components/socle/charts/useMeasuredWidth";
-import { formatCount } from "@/lib/formatters/numberFormatting";
+import { formatCount, formatUsdAxis } from "@/lib/formatters/numberFormatting";
 import type { Block, SpotOrderFlow } from "@/services/spot";
 import { fitColumns, track, type FitColumn } from "../../../hip3/shared/fitColumns";
 import { NoData } from "../../../perpetuals/shared/checkup/NoData";
@@ -14,6 +14,7 @@ import { CardValue, PhoneCard, PhoneCards } from "../../../perpetuals/shared/che
 import { useIsPhone } from "../../../perpetuals/shared/checkup/PhoneFold";
 import { useBlockPanel } from "../../../perpetuals/shared/useBlockPanel";
 import { spotDoor } from "../../shared/doors";
+import { VOLUME_FLOOR_USD } from "../../shared/figures";
 import { FILL_ROWS } from "../../shared/fill-rows";
 import { pairText, shareText, volumeText } from "../../shared/labels";
 import { blockNote } from "../../shared/reasons";
@@ -24,6 +25,7 @@ import { useLiveOrders, type SpotFlowRead } from "../read";
 const pick = (answer: SpotOrderFlow): Block<unknown> => answer.pairs;
 const EXPECTED = ["hyperliquid", "hypedexer"] as const;
 const ROW_HEIGHT = 32;
+const floorText = formatUsdAxis(VOLUME_FLOOR_USD);
 
 /** What is left on one side of a pair: its bar and figure, or why there is none. */
 function leftCell(line: PairLine, side: "B" | "A", max: number) {
@@ -76,7 +78,7 @@ export const PairsPanel = memo(function PairsPanel({ read }: { read: SpotFlowRea
               label="Largest against volume"
               size="sm"
               word
-              value={heaviest ? pairText(heaviest.pair) : <NoData reason="No pair has both a price and a volume" />}
+              value={heaviest ? pairText(heaviest.pair) : <NoData reason={`No pair with a running order has a price and ${floorText} or more of 24h volume`} />}
               sub={heaviest ? `${ofVolumeText(heaviest.ofVolume)} of its 24h volume` : undefined}
             />
           </Figures>
@@ -89,7 +91,8 @@ export const PairsPanel = memo(function PairsPanel({ read }: { read: SpotFlowRea
             items={[
               { label: `One scale for sell and buy, from zero to ${volumeText(max)}` },
               { label: "Estimate: the size left by the time elapsed, at the price of the read" },
-              ...(volumeShown ? [{ label: "Of volume: both sides ordered on the pair, over its 24h volume" }] : []),
+              // One line with the floor of the pair put forward: a line more would leave a void under the panel beside this one.
+              { label: volumeShown ? `Of volume: ordered over 24h volume; largest skips thin pairs (<${floorText})` : `Largest against volume skips thin pairs (<${floorText} in 24h)` },
               ...(countShown && !phone ? [{ label: "Buy / sell: the orders of each side" }] : []),
               ...(note ? [{ label: note }] : []),
             ]}

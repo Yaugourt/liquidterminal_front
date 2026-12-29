@@ -1,7 +1,7 @@
 // Parses the answers the backend recorded (scripts/fixtures/hip3/*.json, copied from the API repo's recordings of
 // 2026-12-07 and 2026-12-08: the overview and DEXs ones are real, the history ones are SYNTHETIC because the daily sampler
 // is not deployed in production yet; the DEX page's history, events, halted-since and empty-traders ones are SYNTHETIC too,
-// the traders and DEX pages of 2026-12-07 and 2026-12-08 are real) with the front's own copy of the contract (src/services/hip3/types.ts), so a drift
+// the traders and DEX pages of 2026-12-07 and 2026-12-08 are real; the share ones, named -SYNTHETIC, are built from invented days) with the front's own copy of the contract (src/services/hip3/types.ts), so a drift
 // between the two repos fails loudly.
 // No test runner in the repo: run it with `pnpm run check:hip3-contract` (Node 22 strips types).
 import { register } from "node:module";
@@ -454,6 +454,88 @@ check("auctions: a bad answer becomes unavailable blocks, a bad envelope throws"
   assert.deepEqual(parsed.history.reasons, [CONTRACT_MISMATCH]);
   assert.equal(parsed.current.status, "ok");
   assert.throws(() => parseHip3Auctions({ ...base, updatedAt: "now" }));
+});
+
+// `GET /hip3/share`: every fixture is SYNTHETIC (built by the API repo's own builders from invented days: the hourly
+// table behind it holds no recording here), so these checks hold the contract and the arithmetic, not any figure.
+const shareTypes = await import(pathToFileURL(path.join(dir, "share-types.ts")).href);
+const { parseHip3Share } = await import(pathToFileURL(path.join(dir, "parse.ts")).href);
+const shareMath = await import(pathToFileURL(path.resolve("src/components/sections/hip3/overview/shareMath.ts")).href);
+
+const shareFiles = files.filter((file) => file.startsWith("hip3-share-"));
+for (const name of shareFiles) {
+  const raw = fixture(name);
+  check(`${name}: named and noted as synthetic`, () => {
+    assert.ok(name.endsWith("-SYNTHETIC.json"));
+    assert.match(JSON.parse(readFileSync(path.join(fixtureDir, name), "utf8")).note, /^SYNTHETIC/);
+  });
+  check(`${name}: parseHip3Share keeps both blocks as the back sent them`, () => {
+    shareTypes.hip3ShareEnvelopeSchema.parse(raw);
+    const parsed = parseHip3Share(raw);
+    for (const block of ["share", "mix"]) {
+      assert.notEqual(parsed[block].reasons[0], CONTRACT_MISMATCH, `${block} was replaced by a mismatch block`);
+      assert.deepEqual(parsed[block], raw[block], block);
+      assert.equal(raw[block].data === null, raw[block].status === "unavailable", block);
+    }
+  });
+  check(`${name}: a day is one UTC day, aligned on every series, and a gap is null on both sides, never 0`, () => {
+    const share = raw.share.data;
+    if (share) {
+      for (let i = 1; i < share.days.length; i += 1) assert.equal(Date.parse(share.days[i]) - Date.parse(share.days[i - 1]), 86_400_000, share.days[i]);
+      for (const measure of [share.volume, share.openInterest]) {
+        for (const key of ["hip3Usd", "totalUsd", "gap"]) assert.equal(measure[key].length, share.days.length, key);
+        share.days.forEach((day, i) => {
+          const gap = measure.gap[i] !== null;
+          assert.equal(measure.hip3Usd[i] === null, gap, day);
+          assert.equal(measure.totalUsd[i] === null, gap, day);
+          if (!gap) assert.ok(measure.hip3Usd[i] > 0 && measure.hip3Usd[i] < measure.totalUsd[i], day);
+        });
+      }
+    }
+    const mix = raw.mix.data;
+    if (mix) {
+      assert.deepEqual(mix.days, share.days.slice(-mix.days.length), "the mix days are the last days of the share");
+      mix.days.forEach((day, i) => {
+        const gap = mix.gap[i] !== null;
+        assert.equal(mix.totalUsd[i] === null, gap, day);
+        for (const category of mix.categories) assert.equal(category.volumeUsd[i] === null, gap, `${day} ${category.key}`);
+        if (!gap) assert.ok(Math.abs(mix.categories.reduce((sum, category) => sum + category.volumeUsd[i], 0) - mix.totalUsd[i]) < 1, `${day}: the categories add up to the total`);
+      });
+      // The same volume, counted by category and by side, one day.
+      const offset = share.days.length - mix.days.length;
+      mix.totalUsd.forEach((total, i) => assert.equal(total, share.volume.totalUsd[offset + i], mix.days[i]));
+    }
+  });
+}
+check("share: the day compared with is the same weekday, four weeks before when there is one", () => {
+  const all = Array.from({ length: 40 }, (_, i) => i);
+  assert.equal(shareMath.compareIndex(all, 39), 39 - 28);
+  // A young record: the oldest same weekday there is.
+  assert.equal(shareMath.compareIndex(all.slice(0, 20), 19), 5);
+  // A hole four weeks back: the nearest same weekday, the older one on a tie.
+  assert.equal(shareMath.compareIndex(all.map((v) => (v === 11 ? null : v)), 39), 4);
+  assert.equal(shareMath.compareIndex(all.slice(0, 7), 6), null);
+  assert.equal(shareMath.compareIndex([null, 1, 1, 1, 1, 1, 1, 1], 7), null);
+});
+check("share: the lines of the full fixture have no point exactly on its two bad days, and the legend counts them", () => {
+  const data = fixture("hip3-share-full-SYNTHETIC.json").share.data;
+  const view = shareMath.shareView(data);
+  assert.equal(view.volume.filter((value) => value === null).length, 2);
+  assert.deepEqual(shareMath.gapCounts(data.volume.gap, data.openInterest.gap), { notSampled: 1, missing: 1 });
+  const { last, before } = shareMath.shareChange(view.days, view.volume);
+  assert.equal(Date.parse(last.day) - Date.parse(before.day), 28 * 86_400_000);
+  assert.equal(shareMath.shareOf(1, 0), null);
+  assert.equal(shareMath.shareOf(null, 10), null);
+  assert.equal(shareMath.axisShare(0.025), "2.5%");
+});
+check("share: an empty table is two unavailable blocks, a bad block leaves the other", () => {
+  assert.equal(parseHip3Share(fixture("hip3-share-empty-table-SYNTHETIC.json")).share.status, "unavailable");
+  const base = fixture("hip3-share-full-SYNTHETIC.json");
+  const parsed = parseHip3Share({ ...base, mix: { ...base.mix, data: { nonsense: true } } });
+  assert.deepEqual(parsed.mix.reasons, [CONTRACT_MISMATCH]);
+  assert.equal(parsed.share.status, base.share.status);
+  assert.deepEqual(parseHip3Share({ updatedAt: 1 }).share.reasons, [CONTRACT_MISMATCH]);
+  assert.throws(() => parseHip3Share({ ...base, updatedAt: "now" }));
 });
 
 if (failures.length > 0) {

@@ -5,11 +5,11 @@ import { pctText } from "../../../hip3/shared/labels";
 import type { ChapterText } from "../../../perpetuals/shared/report-parts";
 import { categoryText, contractsText } from "../../shared/labels";
 import { periodText } from "../panels/HoursPanel";
-import { dayWithYear, hourText, MEASURES, sizesWindowText, sizeText } from "../labels";
-import { coversWindow, dayBefore, heldByFirst, hourFacts, partOf } from "../model";
+import { dayWithYear, hourText, MEASURES, perUserText, sizesWindowText, sizeText } from "../labels";
+import { coversWindow, dayBefore, daySlots, fillsPerUser, heldByFirst, hourFacts, partOf, splitFacts } from "../model";
 
 /** The chapters of the Report, in the order of the screen. */
-export type Hip4ActivityChapterId = "days" | "steps" | "where" | "hours" | "sizes";
+export type Hip4ActivityChapterId = "days" | "steps" | "users" | "where" | "hours" | "sizes";
 
 export interface Hip4ActivityReportModel {
   title: string;
@@ -23,6 +23,7 @@ export interface Hip4ActivityReportModel {
 export const REPORT_ANCHORS = {
   days: "report-days",
   steps: "report-steps",
+  users: "report-users",
   where: "report-where",
   hours: "report-hours",
   sizes: "report-sizes",
@@ -93,6 +94,24 @@ export function buildHip4ActivityReport(activity: Hip4Activity | null, history: 
       subject: "Steps",
       title: `On ${dayWithYear(step.at)} the fills were ${fills(step.on.fills)}, against ${fills(step.before.fills)} on ${formatUtcDay(dayBefore(step.at))}, while the buy notional went from ${formatUsdFigure(step.before.buyNotionalUsdc)} to ${formatUsdFigure(step.on.buyNotionalUsdc)}; the cause is not read.`,
       text: "A step is a day the fills at least double and then, over seven days, rise much faster than the buy notional. Figures on the two sides of a step do not count the same kind of day: the hours below are never averaged across one.",
+    });
+  }
+
+  const split = splitFacts(daySlots(days?.points ?? []));
+  if (split && split.perUser) {
+    const spread = `distinct users ran from ${formatCount(split.users.lowest.value)} to ${formatCount(split.users.highest.value)} a day and fills per user from ${perUserText(split.perUser.lowest.value)} to ${perUserText(split.perUser.highest.value)}`;
+    const period = `from ${dayWithYear(split.first)} to ${dayWithYear(split.last.at)}`;
+    const before = step ? fillsPerUser(step.before) : null;
+    const on = step ? fillsPerUser(step.on) : null;
+    const atStep =
+      step && before !== null && on !== null
+        ? `On ${dayWithYear(step.at)}, a day the fills stepped up, distinct users went from ${formatCount(step.before.users)} to ${formatCount(step.on.users)} and fills per user from ${perUserText(before)} to ${perUserText(on)}, against the day before.`
+        : null;
+    add({
+      id: "users",
+      subject: "Users",
+      title: atStep ?? `Over ${formatCount(split.days)} complete days ${period}, ${spread}.`,
+      text: `The fills of a day are its distinct users times its fills per user.${atStep ? ` Over ${formatCount(split.days)} complete days ${period}, ${spread}.` : ""} Fills per user is an average over the addresses with a fill that day: it does not say how the fills are spread among them, and one person can hold several addresses.`,
     });
   }
 

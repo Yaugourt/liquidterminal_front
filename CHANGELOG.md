@@ -13,6 +13,13 @@ How to use it: every pull request whose change is visible to a user adds one lin
 - HIP-3: "Stocks while New York is closed" shows day by day how much of the volume of the largest stock markets is traded outside New York's session, and "Volume after listing" shows whether a new market keeps its volume. Spot: "Spot against perp" shows whether HYPE, UBTC, UETH and USOL are cheaper spot than perp, hour by hour. All three say "Not collected yet" until the owner turns their data on.
 - HLP: "HLP on liquidation days" sets HLP's result of each day against what was liquidated that day, and "HLP followers and value" shows whether many depositors leave or a few large ones. Both say "Not collected yet" until the service collects their data.
 - Portfolio margin: "HYPE funding against the USDC loan" shows day by day whether the funding of a HYPE short pays the USDC loan, fees not counted. It says "Not collected yet" until the service collects its data.
+- HIP-4 Markets: "Odds by strike" shows where the quotes put BTC, HYPE and other prices at a closing time: the odds of ending above each level, the price at even odds and the range that holds four chances in five.
+- Perpetuals Open interest: "Positions or price" splits the change of open interest over 1 hour, 24 hours or 7 days between the positions opened or closed and the move of the price, for all markets and for the ten largest changes.
+- Perpetuals Overview: "Hours of activity" shows at what time of the day a market trades the most, one dot a day for each UTC hour over 7 days, in estimated dollars.
+- Spot, Markets: "Breadth by day" shows, for each of the last 60 days, how many pairs traded $10K or more and the share of the five largest.
+- Spot, Launches: "Trading by price paid" shows, for each price band of the deploy auction, how many of the tokens sold traded in the last 24 hours.
+- HIP-3, Overview: the share of HIP-3 in all perp volume and open interest day by day, and perp volume by category over the last five weeks, on screen and in the Report.
+- HIP-4 Activity: the Users view of the history shows distinct users and fills per user one under the other, to see whether fills rise with more addresses or with more fills by each. The Report says it too.
 - Search (Ctrl K): the HIP-3 markets still open and the HIP-3 DEXs can be found, by ticker ("TSLA"), full name ("xyz:TSLA") or DEX.
 - Priority fees: "Burn when BTC moves" sets the HYPE burned each day against how far BTC moved that day.
 - Priority fees: the payers show a longer bar, the first payer gives its share, and the median label no longer sits on the bars.
@@ -46,6 +53,7 @@ How to use it: every pull request whose change is visible to a user adds one lin
 
 ### Fixed
 
+- HIP-4, Report of the Activity tab: the table of the most traded markets fits the sheet on a phone and on a small laptop. A long title now takes two lines instead of pushing the figures out.
 - Dashboard and HYPE charts: the dollar scale names the real value of each line. Lines at $1.35M and $1.8M were labelled $1M and $2M.
 - Dashboard, Explorer, Wallet tracker, HyperEVM, Elysium, Yields, Export and Learn: when a figure cannot be read, the page shows a dash and says it is unavailable, instead of "$0.00", "0 markets", "No recent deploys" or a loader that never ends. A real zero still shows as zero.
 - Spot and perp deploy auctions: while the auction cannot be read, the price is a dash. The site showed 500 HYPE, and "MONEY, 526 HYPE" as the last sale when the past auctions were missing.
@@ -54,6 +62,16 @@ How to use it: every pull request whose change is visible to a user adds one lin
 - Wallet pages: the net worth and the positions count every HIP-3 DEX, which were not read at all (one wallet holding $56M on a HIP-3 DEX came to $15). On a unified or portfolio margin account, the money behind the perps is no longer counted twice, and the margin and leverage figures use the balances that really back the positions.
 - Wallet pages: a perp position shows its value at the mark price (it was its size at the entry price), and a dash when it has no liquidation price.
 - Wallet pages: when an account or a part of it cannot be read, the page says so instead of showing $0.00 or "no open position". The total names what it leaves out, HyperEVM included. On a phone, the chart's tabs and periods no longer overlap.
+- Spot, Launches and Order flow on a phone: an open panel no longer writes its title twice.
+- Spot, Order flow: "Largest against volume" names a pair only if it traded $10K or more in 24 hours; a pair that traded a few dollars no longer leads with a ratio of thousands of percent.
+- Spot, on a phone: the small lines under a figure no longer run into each other on a token's page (market cap) or in the deploy auction (slot times, "none at the read").
+- Spot, the page of one token, and HIP-4, the page of one market: the notes under the first figures no longer touch the lines between them.
+- Spot, Tokens: on a wide screen "Holder list not available for this token yet" stays on one line instead of touching the lines of the table.
+- Spot: the texts on bridged assets say a bridged token is meant to follow an asset of another chain or market, and that the page does not check that a reserve covers it.
+- HIP-4, the page of one market: beside the rules, when the template that words them was read.
+- Live order books: when the feed behind a book cannot be reached, the page says so with a Retry instead of saying there is no book, and the book comes back by itself.
+- Spot, right after a restart of the API: while the deployers of the tokens are being read, the bridged figures and the shares of the deployers show a dash that says so, instead of 0.0 %, "No bridged asset listed" or a top five of 100 %.
+- Perpetuals, Positioning: the "Account" columns are gone (the figure covered the main perps account only and was often 0 or wrong), and "Unrealized" reads "Unrealized, main perps", with a dash when unknown: HIP-3 is not counted.
 
 ### Changed
 

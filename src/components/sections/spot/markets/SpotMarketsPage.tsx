@@ -8,7 +8,8 @@ import { PanelRow, PanelStack } from "@/components/socle/PanelRow";
 import { SectionHeader } from "@/components/socle/SectionHeader";
 import { ReportOnly, ScreenOnly, ViewModeProvider } from "@/components/socle/ViewMode";
 import type { ViewMode } from "@/components/socle/view-mode";
-import { formatCount, formatUsdFigure } from "@/lib/formatters/numberFormatting";
+import { formatUtcDay } from "@/lib/formatters/dateFormatting";
+import { formatCount, formatUsdAxis, formatUsdFigure } from "@/lib/formatters/numberFormatting";
 import { HL_SECTIONS, rebuiltGroup } from "@/lib/sidebar-config";
 import { useSpotMarkets, type Block, type SpotMarkets } from "@/services/spot";
 import { MissingLine } from "../../hip4/shared/MissingLine";
@@ -19,10 +20,12 @@ import { ReportWaiting } from "../../perpetuals/shared/report-parts";
 import { useTopOnViewSwitch } from "../../perpetuals/shared/useTopOnViewSwitch";
 import { pairText } from "../shared/labels";
 import { SPOT_REASON_TEXT } from "../shared/reasons";
-import { SPOT_MARKETS_FAQ } from "./faq";
+import { breadthFacts } from "./breadth";
+import { spotMarketsFaq } from "./faq";
 import { dayTotal, daysDrawable, newestReadAt } from "./model";
 import { BooksPanel } from "./panels/BooksPanel";
 import { BracketsPanel } from "./panels/BracketsPanel";
+import { BreadthPanel } from "./panels/BreadthPanel";
 import { DaysPanel } from "./panels/DaysPanel";
 import { GlancePanel } from "./panels/GlancePanel";
 import { PairsPanel } from "./panels/PairsPanel";
@@ -33,11 +36,14 @@ const SPOT = HL_SECTIONS.find((section) => section.id === "spot");
 /** The summary line a phone shows on a collapsed panel (one short line of figures). */
 function summaries(data: SpotMarkets | null) {
   const last = data?.days.data?.points.at(-1);
+  const breadth = data?.breadth?.data;
+  const broad = breadth ? breadthFacts(breadth).last : null;
   const half = data?.brackets.data?.halfPairs;
   const tightest = data?.books.data?.summary.tightest;
   const pairs = data?.pairs.data?.rows.length;
   return {
     days: last ? `Last full day ${formatUsdFigure(dayTotal(last))}` : "Volume per UTC day",
+    breadth: breadth && broad ? `${breadth.pairsRead < breadth.pairsTotal ? "At least " : ""}${formatCount(broad.pairsAbove)} pairs at ${formatUsdAxis(breadth.minVolumeUsd)} or more on ${formatUtcDay(broad.at)}` : "Pairs traded per day",
     brackets: typeof half === "number" ? `${formatCount(half)} ${half === 1 ? "pair makes" : "pairs make"} half of the volume` : "Where the volume sits",
     books: tightest ? `Tightest: ${pairText(tightest)}` : "Spread, depth and cost",
     pairs: pairs === undefined ? "Every spot pair" : `${formatCount(pairs)} pairs listed`,
@@ -77,6 +83,9 @@ function SpotMarketsBody() {
   const days = data?.days.data ?? null;
   const daysCold = days !== null && !daysDrawable(days);
   const daysLine = lineOf(data?.days) || daysCold;
+  // An older back does not send the breadth: the page is then as it was.
+  const breadthSent = data === null || data.breadth !== undefined;
+  const breadthLine = lineOf(data?.breadth);
   const bracketsLine = lineOf(data?.brackets);
   const booksLine = lineOf(data?.books);
   const pairsLine = lineOf(data?.pairs);
@@ -89,6 +98,7 @@ function SpotMarketsBody() {
   ) : (
     <DaysPanel read={read} />
   );
+  const breadthNode = breadthLine ? offOr("Breadth by day is not read", data?.breadth, "SPOT_DAYS_OFF", line("Breadth by day", data?.breadth)) : <BreadthPanel read={read} />;
   const bracketsNode = bracketsLine ? line("The pairs by volume", data?.brackets, true) : <BracketsPanel read={read} />;
   const booksNode = booksLine ? offOr("Book cost is not read", data?.books, "SPOT_BOOKS_OFF", line("Book cost", data?.books)) : <BooksPanel read={read} />;
   const pairsNode = pairsLine ? line("The list of pairs", data?.pairs) : <PairsPanel read={read} />;
@@ -118,6 +128,7 @@ function SpotMarketsBody() {
               {phone ? (
                 <>
                   {folded("Volume by pair", summary.days, daysNode, daysLine)}
+                  {breadthSent && folded("Breadth by day", summary.breadth, breadthNode, breadthLine)}
                   {folded("Pairs by volume", summary.brackets, bracketsNode, bracketsLine)}
                   {folded("Book cost", summary.books, booksNode, booksLine)}
                   {folded("All pairs", summary.pairs, pairsNode, pairsLine)}
@@ -135,13 +146,14 @@ function SpotMarketsBody() {
                       {bracketsNode}
                     </PanelRow>
                   )}
+                  {breadthSent && alone(breadthNode, breadthLine)}
                   {alone(booksNode, booksLine)}
                   {alone(pairsNode, pairsLine)}
                 </>
               )}
             </>
           )}
-          <Faq items={SPOT_MARKETS_FAQ} />
+          <Faq items={spotMarketsFaq(data?.breadth !== undefined)} />
         </PanelStack>
       </ScreenOnly>
       <ReportOnly>

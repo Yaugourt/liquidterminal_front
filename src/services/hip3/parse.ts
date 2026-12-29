@@ -16,6 +16,7 @@ import {
   type Hip3DexTraders,
 } from "./dex-types";
 import { HIP3_AUCTIONS_BLOCK_SCHEMAS, hip3AuctionsEnvelopeSchema, type Hip3Auctions } from "./auctions-types";
+import { HIP3_SHARE_BLOCK_SCHEMAS, hip3ShareEnvelopeSchema, type Hip3Share } from "./share-types";
 import { HIP3_DEXS_BLOCK_SCHEMAS, hip3DexsEnvelopeSchema, type Hip3Dexs } from "./dexs-types";
 import { HIP3_HISTORY_BLOCK_SCHEMA, HIP3_OVERVIEW_BLOCK_SCHEMAS, hip3HistoryEnvelopeSchema, hip3OverviewEnvelopeSchema, type Block, type Hip3History, type Hip3Overview } from "./types";
 
@@ -52,6 +53,13 @@ export function parseHip3Overview(raw: unknown): Hip3Overview {
     halted: read(s.halted, "halted"),
     registrations: read(s.registrations, "registrations"),
   };
+}
+
+/** Reads the `data` of a `GET /hip3/share` answer: the envelope strictly, the share and the mix block each on its own. */
+export function parseHip3Share(raw: unknown): Hip3Share {
+  const envelope = hip3ShareEnvelopeSchema.parse(raw);
+  const read = blockReader(raw);
+  return { ...envelope, share: read(HIP3_SHARE_BLOCK_SCHEMAS.share, "share"), mix: read(HIP3_SHARE_BLOCK_SCHEMAS.mix, "mix") };
 }
 
 /** Reads the `data` of a `GET /hip3/history?range=` answer: the envelope strictly, the history block on its own. */

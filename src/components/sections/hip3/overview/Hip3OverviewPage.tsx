@@ -10,7 +10,7 @@ import { ReportOnly, ScreenOnly, ViewModeProvider } from "@/components/socle/Vie
 import type { ViewMode } from "@/components/socle/view-mode";
 import { formatCount, formatPct, formatUsdFigure } from "@/lib/formatters/numberFormatting";
 import { HL_SECTIONS, rebuiltGroup } from "@/lib/sidebar-config";
-import { useHip3Overview, type Block, type Hip3Overview } from "@/services/hip3";
+import { useHip3Overview, useHip3Share, type Block, type Hip3Overview } from "@/services/hip3";
 import { useNewMarketVolume } from "@/services/hip3/new-market-volume";
 import { useOffHours } from "@/services/hip3/off-hours";
 import { PhoneFold, useIsPhone } from "../../perpetuals/shared/checkup/PhoneFold";
@@ -20,11 +20,12 @@ import { useReadState } from "../../perpetuals/shared/read";
 import { useTopOnViewSwitch } from "../../perpetuals/shared/useTopOnViewSwitch";
 import { bpText, changeText, pctText, spanText } from "../shared/labels";
 import { activeDexOrder } from "../shared/palette";
-import { HIP3_FAQ, NEW_MARKET_FAQ, OFF_HOURS_FAQ } from "./faq";
+import { hip3Faq, NEW_MARKET_FAQ, OFF_HOURS_FAQ } from "./faq";
 import { activeRows, historyFigures, historyWords, paletteFor } from "./model";
 import { headlineKept, keptFigures, offHoursSummary, PAID_EMPTY } from "./paid/model";
 import { NewMarketPanel } from "./paid/NewMarketPanel";
 import { OffHoursPanel } from "./paid/OffHoursPanel";
+import { notServed } from "./shareModel";
 import { AuctionPanel } from "./panels/AuctionPanel";
 import { DexPanel } from "./panels/DexPanel";
 import { GlancePanel } from "./panels/GlancePanel";
@@ -32,6 +33,7 @@ import { HaltedPanel } from "./panels/HaltedPanel";
 import { HistoryPanel } from "./panels/HistoryPanel";
 import { OraclePanel } from "./panels/OraclePanel";
 import { RegistrationsPanel } from "./panels/RegistrationsPanel";
+import { ShareRows } from "./panels/ShareRows";
 import { Hip3Report } from "./report/Hip3Report";
 import { newestReadAt } from "./report/model";
 
@@ -61,9 +63,10 @@ function summaries(data: Hip3Overview | null) {
 }
 
 /**
- * The HIP-3 Overview. One read (`/hip3/overview`, every 15 s while mounted, a 304 when nothing changed) feeds every
- * panel and the Report, so switching view never reads again; the 7 and 90 day windows of the history are the only thing
- * that asks for another answer, once, when picked. A block the back could not read is one line, not an empty box, and
+ * The HIP-3 Overview. One read (`/hip3/overview`, every 15 s while mounted, a 304 when nothing changed) feeds the
+ * panels and the Report; a second one (`/hip3/share`, once on opening) feeds the share over time and the volume by
+ * category. Switching view never reads again; the 7 and 90 day windows of the history are the only thing that asks for
+ * another answer, once, when picked. A block the back could not read is one line, not an empty box, and
  * the row it was in gives its width to its neighbour. On a phone the ribbon comes first and every other panel is folded.
  */
 function Hip3Body() {
@@ -72,6 +75,9 @@ function Hip3Body() {
   const hook = useHip3Overview();
   const read = useReadState(hook);
   const data = read.data;
+  const shareHook = useHip3Share();
+  const shareRead = useReadState(shareHook);
+  const share = shareRead.data;
 
   const order = useMemo(() => (data ? activeDexOrder(data) : []), [data]);
   const palette = useMemo(() => paletteFor(order, data?.history.data ?? null), [order, data]);
@@ -83,7 +89,7 @@ function Hip3Body() {
   const offHours = useReadState(useOffHours());
   const newMarket = useReadState(useNewMarketVolume());
 
-  useReportReadTime(data ? pageReadAt(data) : null);
+  useReportReadTime(data ? pageReadAt(data, share) : null);
   const section = HIP3 ? rebuiltGroup(HIP3) : undefined;
   if (!section) return null;
 
@@ -125,7 +131,7 @@ function Hip3Body() {
   const kept = newMarket.data?.block?.data ? headlineKept(keptFigures(newMarket.data.block.data.markets)) : null;
   const offHoursNode = hasOffHours ? <OffHoursPanel read={offHours} /> : null;
   const newMarketNode = hasNewMarket ? <NewMarketPanel read={newMarket} /> : null;
-  const faq = [...HIP3_FAQ, ...(closed ? [OFF_HOURS_FAQ] : []), ...(kept ? [NEW_MARKET_FAQ] : [])];
+  const faq = [...hip3Faq(share !== null && !notServed(share.share)), ...(closed ? [OFF_HOURS_FAQ] : []), ...(kept ? [NEW_MARKET_FAQ] : [])];
   const emptyWord = (reason: string | undefined, fallback: string) => (reason && PAID_EMPTY[reason]) || fallback;
 
   return (
@@ -140,6 +146,7 @@ function Hip3Body() {
           ) : (
             alone(glanceNode, glanceLine)
           )}
+          <ShareRows read={shareRead} phone={phone} />
           {failed ? null : phone ? (
             <>
               {historyLine ?? (
@@ -199,7 +206,7 @@ function Hip3Body() {
         </PanelStack>
       </ScreenOnly>
       <ReportOnly>
-        <PanelStack>{data ? <Hip3Report data={data} offHours={offHours.data} newMarket={newMarket.data} onRetry={read.refetch} /> : <ReportWaiting failed={read.hasError && !read.isLoading} onRetry={read.refetch} loadingText="Reading the figures" />}</PanelStack>
+        <PanelStack>{data ? <Hip3Report data={data} share={share} offHours={offHours.data} newMarket={newMarket.data} onRetry={read.refetch} /> : <ReportWaiting failed={read.hasError && !read.isLoading} onRetry={read.refetch} loadingText="Reading the figures" />}</PanelStack>
       </ReportOnly>
     </>
   );

@@ -129,6 +129,11 @@ export function RulesPanel({ read }: { read: ReadState<Hip4MarketPage> }) {
           </div>
           <dl data-rules-facts className="min-w-0">
             <Fact label="Template">{rules.template ? <span title={rules.template.id}>{rules.template.label}</span> : "None"}</Fact>
+            {rules.templatesReadAt != null && (
+              <Fact label="Template read">
+                <span className="mono">{fullDate(rules.templatesReadAt)}</span>
+              </Fact>
+            )}
             {rules.times.map((time) => (
               <Fact key={time.key} label={time.label}>
                 <span className="mono" title={time.key}>

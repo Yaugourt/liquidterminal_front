@@ -6,6 +6,7 @@ import type { Hip4MarketEnrichedRow } from "@/services/indexer/hip4";
 import type { Hip4EffectiveStatus } from "@/lib/hip4/market-formatter";
 import { formatMarketTitle } from "@/lib/hip4/market-formatter";
 import { SourceBadge, type SourceBadgeStatus } from "@/components/common";
+import { currentHref } from "@/lib/moved-pages";
 
 interface Hip4MarketDetailHeaderProps {
   market: Hip4MarketEnrichedRow;
@@ -63,7 +64,7 @@ export function Hip4MarketDetailHeader({
   return (
     <div className="space-y-3">
       <Link
-        href="/market/hip4"
+        href={currentHref("/market/hip4")}
         className="inline-flex items-center gap-1.5 text-[11px] text-text-secondary transition-colors hover:text-text-primary"
       >
         <ArrowLeft className="h-3 w-3" />

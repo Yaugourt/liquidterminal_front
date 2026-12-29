@@ -2,18 +2,21 @@ import { formatCount } from "@/lib/formatters/numberFormatting";
 import type { Hip4Markets } from "@/services/hip4";
 import type { ChapterText } from "../../../perpetuals/shared/report-parts";
 import { pctText } from "../../../hip3/shared/labels";
-import { collateralText, contractsText } from "../../shared/labels";
+import { deployerLabel } from "../../shared/DeployerName";
+import { closesText, collateralText, contractsText } from "../../shared/labels";
 import { spanText } from "../../settled/labels";
 import { marketsText } from "../labels";
 import { fraction, scheduleFacts } from "../model";
+import { assetText, betweenText, oddsFacts, pickLadder } from "../odds";
 
 /** The words of the Report of the Markets tab, from the unfiltered answer. A chapter is written only when its block was read. */
 
-export type Hip4MarketsChapterId = "markets" | "closing" | "traded" | "awaiting";
+export type Hip4MarketsChapterId = "markets" | "closing" | "odds" | "traded" | "awaiting";
 
 export const REPORT_ANCHORS: Readonly<Record<Hip4MarketsChapterId | "method", string>> = {
   markets: "hip4-markets-report-markets",
   closing: "hip4-markets-report-closing",
+  odds: "hip4-markets-report-odds",
   traded: "hip4-markets-report-traded",
   awaiting: "hip4-markets-report-awaiting",
   method: "hip4-markets-report-method",
@@ -60,6 +63,19 @@ export function buildHip4MarketsReport(answer: Hip4Markets): Hip4MarketsReportMo
       subject: "Closing",
       title: `${formatCount(facts.within)} of the ${formatCount(live.total)} live markets close in the next ${formatCount(days.length)} UTC days`,
       text: `${counted(closes.h1, "live market closes", "live markets close")} within an hour and ${formatCount(closes.h24)} within 24 hours. ${counted(later.total, "closes", "close")} later than these days, and ${counted(noKey.total, "writes", "write")} no closing time. For a match the closing time is its start.`,
+    });
+  }
+
+  const ladder = pickLadder(answer.odds.data?.rows ?? [], null, null);
+  if (ladder) {
+    const { even, range } = oddsFacts(ladder);
+    const name = assetText(ladder.asset);
+    const when = `${closesText(ladder.closesAt, answer.odds.readAt)} UTC`;
+    chapters.push({
+      id: "odds",
+      subject: "Odds",
+      title: even === null ? `What the quotes say of ${name} on ${when}` : `The quotes put even odds on ${name} ending above ${betweenText(even)} on ${when}`,
+      text: `${range === null ? "" : `They give four chances in five of a price between ${betweenText(range.low)} and ${betweenText(range.high)}. `}The markets are those of ${deployerLabel(ladder.deployer)}, which ask whether ${name} is above a level at that time. The odds are the middle of each order book: a quote, not a trade.`,
     });
   }
 

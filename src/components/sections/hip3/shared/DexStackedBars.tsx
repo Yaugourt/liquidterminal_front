@@ -26,6 +26,11 @@ interface DexStackedBarsProps {
   label: string;
   /** What the tip says about a day. */
   tip: (index: number) => ReactNode;
+  /** A value on the scale and on the tallest bar; dollars by default. */
+  formatTick?: (value: number) => string;
+  formatPeak?: (value: number) => string;
+  /** The top of the scale, when it is not the tallest bar (1 for stacks of shares). */
+  domainMax?: number;
 }
 
 const TOP = 24;
@@ -39,21 +44,22 @@ const GUTTER_PAD = 10;
  * the tallest bar, which carries its value; the day axis marks about one day in `ceil(64 / bar width)`, counted back
  * from the last bar; the tip follows the pointer along the bars. A day with no reading has no bar and says so in its
  * tip; a part of zero is not drawn. The scale labels sit in a left gutter as wide as the widest one, so a label is
- * beside the plot and never over a bar. Drawn at the real pixel size of its box.
+ * beside the plot and never over a bar. Drawn at the real pixel size of its box. The stacks are DEXs, or any other
+ * split of a daily total (the volume by category draws shares, with its own formats and a fixed top).
  * To move into the kit.
  */
-export function DexStackedBars({ days, stacks, runningIndex = null, height = 220, label, tip }: DexStackedBarsProps) {
+export function DexStackedBars({ days, stacks, runningIndex = null, height = 220, label, tip, formatTick = formatUsdAxis, formatPeak = formatUsdFigure, domainMax }: DexStackedBarsProps) {
   const [boxRef, width] = useMeasuredWidth<HTMLDivElement>();
   const [anchor, setAnchor] = useState<(TipAnchor & { index: number }) | null>(null);
 
   const count = days.length;
   const totals = days.map((_, index) => stacks.reduce((sum, stack) => sum + (stack.values[index] ?? 0), 0));
-  const max = Math.max(1, ...totals);
+  const max = domainMax ?? Math.max(1, ...totals);
   const tallest = totals.indexOf(Math.max(...totals));
   const plot = height - TOP - BOTTOM;
   const y = (value: number) => TOP + plot * (1 - value / max);
   const ticks = niceTicks(0, max, 3).filter((tick) => tick > 0 && y(tick) - TOP > 16);
-  const gutter = ticks.length > 0 ? Math.ceil(Math.max(...ticks.map((tick) => formatUsdAxis(tick).length)) * CHAR) + GUTTER_PAD : 0;
+  const gutter = ticks.length > 0 ? Math.ceil(Math.max(...ticks.map((tick) => formatTick(tick).length)) * CHAR) + GUTTER_PAD : 0;
   const span = Math.max(0, width - gutter);
   const step = count > 0 ? span / count : 0;
   const gap = step >= 8 ? 2 : 1;
@@ -102,11 +108,11 @@ export function DexStackedBars({ days, stacks, runningIndex = null, height = 220
           <line x1={gutter} x2={width} y1={y(0)} y2={y(0)} className="stroke-border-strong" strokeWidth={1} />
           {ticks.map((tick) => (
             <text key={tick} x={gutter - GUTTER_PAD + 4} y={y(tick) + 4} textAnchor="end" data-axis-label className="mono fill-text-secondary text-[12px]">
-              {formatUsdAxis(tick)}
+              {formatTick(tick)}
             </text>
           ))}
           <text x={maxX} y={TOP - 8} textAnchor="middle" data-axis-label className="mono fill-text-primary text-[12px] [paint-order:stroke] [stroke-linejoin:round] [stroke-width:5px] stroke-surface">
-            {formatUsdFigure(max)}
+            {formatPeak(max)}
           </text>
           {days.map((day, index) => {
             if ((count - 1 - index) % every !== 0) return null;

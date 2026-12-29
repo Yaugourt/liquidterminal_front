@@ -41,7 +41,8 @@ function columns(floor: number | null, capColumn: boolean): ReadonlyArray<FitCol
     { id: "price", header: "Price", width: track(96), need: 96, fold: 1, numeric: true, cell: priceValue },
     { id: "supply", header: "Circulating supply", width: track(112), need: 112, fold: 2, numeric: true, cell: supplyValue },
     capColumn && { id: "cap", header: "Market cap", width: track(88), need: 88, fold: 0, numeric: true, cell: capValue },
-    { id: "basis", header: "Supply basis", width: "minmax(164px,1.4fr)", need: 164, fold: 0, cell: (row) => basisValue(row, floor, capColumn) },
+    // Wide enough on a desktop for "Holder list not available for this token yet" to stay on one line.
+    { id: "basis", header: "Supply basis", width: "minmax(164px,1.8fr)", need: 164, fold: 0, cell: (row) => basisValue(row, floor, capColumn) },
     { id: "pairs", header: "Pairs", width: track(40), need: 40, fold: 3, numeric: true, cell: (row) => formatCount(row.pairs) },
     { id: "deployer", header: "Deployer", width: track(104), need: 104, fold: 4, cell: deployerValue },
     { id: "deployed", header: "Deployed", width: track(88), need: 88, fold: 5, numeric: true, captureHide: true, cell: deployedValue },
@@ -104,7 +105,7 @@ export const TokensPanel = memo(function TokensPanel({ read, list }: { read: Spo
           items={[
             ...(drawn("price") ? [{ label: "Price: the mid of the USDC pair; grey without a trade in 24h" }] : []),
             { label: "Market cap: circulating supply x price" },
-            ...(drawn("supply") ? [{ label: "A bridged token's supply, in grey, is that of the asset it mirrors" }] : []),
+            ...(drawn("supply") ? [{ label: "A bridged token's supply, in grey, is that of the asset it is meant to follow" }] : []),
             ...(floor !== null ? [{ label: `Holder lists are read from ${formatUsdAxis(floor)} of 24h volume` }] : []),
             ...(note ? [{ label: note }] : []),
           ]}

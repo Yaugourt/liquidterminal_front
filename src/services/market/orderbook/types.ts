@@ -49,14 +49,16 @@ export type L4BookMessage =
   | { type: 'unsubscribed'; data: { type: string } }
   | { type: 'l4book_snapshot'; data: L4BookSnapshotPayload }
   | { type: 'l4book_delta'; data: L4BookDeltaPayload }
-  | { type: 'l4book_unavailable'; data: { coin: string; reason: string } }
+  /** `no_book`: the coin has none. `unreachable`: the backend's own feed is down; the book is sent when it comes back. */
+  | { type: 'l4book_unavailable'; data: { coin: string; reason: 'no_book' | 'unreachable' } }
   | { type: 'heartbeat' }
   | { type: 'error'; error: string; code?: string };
 
 /**
  * `unavailable` is an answer, not a failure: the coin has no live book
  * (delisted HIP-3 asset, settled HIP-4 outcome). `error` means the L4 feed
- * itself is down and callers should fall back to the L2 book.
+ * itself is down and callers should fall back to the L2 book; it is not final,
+ * a later snapshot brings the book back to `live`.
  */
 export type L4BookStatus = 'idle' | 'connecting' | 'live' | 'unavailable' | 'error';
 
