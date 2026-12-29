@@ -5,11 +5,12 @@ import { PageSection } from "@/components/common";
 import { RankBar } from "@/components/socle/RankBar";
 import { ReportChapter, ReportSheet } from "@/components/socle/ReportSheet";
 import { formatDuration, formatReadTime } from "@/lib/formatters/dateFormatting";
-import { formatCount } from "@/lib/formatters/numberFormatting";
+import { formatCount, formatUsdAxis } from "@/lib/formatters/numberFormatting";
 import type { Block, SpotFlowLargeClass, SpotFlowStatusRow, SpotOrderFlow } from "@/services/spot";
 import { track, type FitColumn } from "../../../hip3/shared/fitColumns";
 import { NoData } from "../../../perpetuals/shared/checkup/NoData";
 import { createSourceList, ReportFigure, ReportWaiting } from "../../../perpetuals/shared/report-parts";
+import { VOLUME_FLOOR_USD } from "../../shared/figures";
 import { pairText, volumeText } from "../../shared/labels";
 import { oldestRead } from "../../shared/read-times";
 import { noted, ReportMethod, sourceText } from "../../shared/report-parts";
@@ -17,7 +18,7 @@ import { FitTable } from "../../shared/report-tables";
 import { sortBy } from "../../shared/sort";
 import { listeningItems, sideCell } from "../../shared/trade-cells";
 import { ofVolumeCell, OrderSide, PairCell, priceReasonText } from "../cells";
-import { latestRows, minuteStamp, pairLeft, RUNNING_SORTS, secondStamp, STATUS_ORDER, STATUS_WORDS, spanOf, shortSpan, windowWords, type LatestRow, type LiveOrder, type PairLine } from "../model";
+import { enoughVolume, latestRows, minuteStamp, pairLeft, RUNNING_SORTS, secondStamp, STATUS_ORDER, STATUS_WORDS, spanOf, shortSpan, windowWords, type LatestRow, type LiveOrder, type PairLine } from "../model";
 import { floorText, tradePrice } from "../panels/LargePanel";
 import { executedCell } from "../panels/StatusPanel";
 import { useLiveOrders, type SpotFlowRead } from "../read";
@@ -153,11 +154,13 @@ export function SpotOrderFlowReport({ read, onRetry }: { read: SpotFlowRead; onR
           figure: <FitTable caption="Left to sell and to buy by pair" columns={PAIR_COLUMNS} rows={lines} rowId={(row) => row.pair.coin} />,
         };
       case "volume": {
-        const list = sortBy(lines, (row) => row.ofVolume, "desc");
+        // The pairs under the floor close the table: the ratio of a pair that hardly trades says little.
+        const ranked = sortBy(lines, (row) => row.ofVolume, "desc");
+        const list = [...ranked.filter(enoughVolume), ...ranked.filter((row) => !enoughVolume(row))];
         return {
           label: label(),
           caption: "The orders against the 24 hour volume of their pair",
-          note: noted("Both sides of the running orders, at the price of the read, over what the pair traded in 24 hours.", data.pairs, [cite(data.pairs, "the running orders and the 24 hour volume of each pair")]),
+          note: noted(`Both sides of the running orders, at the price of the read, over what the pair traded in 24 hours. Pairs under ${formatUsdAxis(VOLUME_FLOOR_USD)} of 24 hour volume are listed last: a few trades make their ratio.`, data.pairs, [cite(data.pairs, "the running orders and the 24 hour volume of each pair")]),
           figure: <FitTable caption="Ordered against the 24 hour volume by pair" columns={VOLUME_COLUMNS} rows={list} rowId={(row) => row.pair.coin} />,
         };
       }

@@ -16,7 +16,7 @@ export const SPOT_TOKEN_FAQ: readonly FaqEntry[] = [
   },
   {
     q: "What is the system address?",
-    a: "The address a token crosses to HyperEVM through. A balance held there is the token's reserve, not a person's, so the holders list marks it.",
+    a: "The address a token crosses to HyperEVM through. A balance held there is kept for that crossing, it is not a person's, so the holders list marks it.",
   },
   {
     q: "Why is the difference between spot and perpetual missing?",

@@ -11,6 +11,7 @@ import { formatCount, formatPct, formatUsdFigure } from "@/lib/formatters/number
 import type { LeaderboardBy, LeaderboardData, LeaderboardRow, LeaderboardWindow, PerpsPositioningLeaderboard } from "@/services/perps";
 import { doorToTab } from "../../shared/labels";
 import { resultCell } from "../../shared/cells";
+import { NoData } from "../../shared/checkup/NoData";
 import { CohortTag, RankedWallet } from "../cells";
 import { DEFAULT_RANKING, RANKING_BYS, RANKING_PAGE_SIZE, RANKING_WINDOWS, rankingByWords, rankingFigures, rankingWindowWords } from "../model";
 import { RANKING_SOURCES, type RankingRead } from "../usePositioningPanel";
@@ -57,8 +58,15 @@ export function LeaderboardPanel({ read, selection, onSelect }: { read: Leaderbo
       { id: "win", header: "Win rate", width: "auto", numeric: true, sortValue: (row) => row.winRate, cell: (row) => (row.winRate === null ? null : formatPct(row.winRate, { decimals: 0 })) },
       { id: "trades", header: "Trades", width: "auto", numeric: true, captureHide: true, sortValue: (row) => row.trades, cell: (row) => formatCount(row.trades) },
       { id: "fees", header: "Fees", width: "auto", numeric: true, captureHide: true, sortValue: (row) => row.feesUsd, cell: (row) => formatUsdFigure(row.feesUsd) },
-      { id: "unrealized", header: "Unrealized", width: "auto", numeric: true, captureHide: true, sortValue: (row) => row.unrealizedPnlUsd, cell: (row) => resultCell(row.unrealizedPnlUsd) },
-      { id: "account", header: "Account", width: "auto", numeric: true, captureHide: true, sortValue: (row) => row.accountValueUsd, cell: (row) => formatUsdFigure(row.accountValueUsd) },
+      {
+        id: "unrealized",
+        header: "Unrealized, main perps",
+        width: "auto",
+        numeric: true,
+        captureHide: true,
+        sortValue: (row) => row.unrealizedPnlUsd,
+        cell: (row) => (row.unrealizedPnlUsd === null ? <NoData reason="No open result on the main perps is known for this address" /> : resultCell(row.unrealizedPnlUsd)),
+      },
     ];
     // Between a phone and 1280 px the unrealized result gives way, so the table fits its panel.
     return desk || phone ? all : all.filter((column) => !["unrealized"].includes(column.id));
@@ -99,8 +107,8 @@ export function LeaderboardPanel({ read, selection, onSelect }: { read: Leaderbo
             <span>Net result: realized result minus fees</span>
             {/* Hyperliquid pays makers a rebate at the higher maker volume tiers: such a wallet's fees add up below zero. */}
             {data?.rows.some((row) => row.feesUsd !== null && row.feesUsd < 0) && <span>Fees below zero: maker rebates received</span>}
-            {/* The two columns it speaks of are not in a Capture, so the note is not either. A plain span, not a legend item, so it wraps on a phone. */}
-            <span data-capture-hide>Unrealized and Account are of the moment the ranking was made</span>
+            {/* The column it speaks of is not in a Capture, so the note is not either. A plain span, not a legend item, so it wraps on a phone. */}
+            <span data-capture-hide>Unrealized is of the moment the ranking was made, on the main perps: HIP-3 is not counted</span>
           </Legend>
         )
       }
