@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { Faq } from "@/components/socle/Faq";
 import { PERPETUALS_PHOTO } from "@/components/socle/photos/perpetuals";
+import { PanelBoard, type BoardPanel, type BoardRow } from "@/components/socle/PanelBoard";
+import type { PanelKind, PanelView } from "@/components/socle/panel-view";
 import { PanelRow, PanelStack } from "@/components/socle/PanelRow";
 import { SectionHeader } from "@/components/socle/SectionHeader";
 import { ReportOnly, ScreenOnly, ViewModeProvider } from "@/components/socle/ViewMode";
@@ -20,12 +22,15 @@ import { useMinWidth } from "../../perpetuals/shared/useMinWidth";
 import { useTopOnViewSwitch } from "../../perpetuals/shared/useTopOnViewSwitch";
 import { BlockLine } from "../shared/BlockLine";
 import { pctText } from "../shared/labels";
+import { concentration, marketLanes } from "./charts-model";
 import { DexBar } from "./DexBar";
 import { HIP3_DEX_FAQ } from "./faq";
 import { newestReadAt } from "./model";
 import { CapsPanel } from "./panels/CapsPanel";
+import { ConcentrationPanel } from "./panels/ConcentrationPanel";
 import { EventsPanel } from "./panels/EventsPanel";
 import { HistoryPanel } from "./panels/HistoryPanel";
+import { FundingDotsPanel, GapDotsPanel } from "./panels/MarketDotsPanel";
 import { MarketsPanel } from "./panels/MarketsPanel";
 import { OraclePanel } from "./panels/OraclePanel";
 import { RegistrationsPanel } from "./panels/RegistrationsPanel";
@@ -63,7 +68,7 @@ function summaries(page: DexPage | null) {
 
 /**
  * The page of one HIP-3 DEX. One read (`/hip3/dexs/<dex>`, every 60 s while mounted, a 304 when nothing changed) feeds the
- * ribbon, the caps, the markets, the oracle gap, the settings and roles and the Report. The history, the top traders, the
+ * ribbon, the caps, the markets, the oracle gap, the charts of the markets, the settings and roles and the Report. The history, the top traders, the
  * journal of changes and the registrations read their own route, only when their place nears the screen (a phone asks
  * when a panel is opened); the history is read again when a window is picked, never on a timer. A block that cannot be
  * read is one line, not an empty box, and a DEX the registry does not list is one line and reads nothing else.
@@ -160,16 +165,52 @@ function Hip3DexBody({ dex }: { dex: string }) {
   const eventsNode = <EventsPanel dex={code} />;
   const registrationsNode = <RegistrationsPanel dex={code} />;
 
-  const lazy = (node: ReactNode, height: number) => <WhenVisible height={height}>{node}</WhenVisible>;
-  /** A phone folds a panel under its summary; a line is shown as it is. */
-  const folded = (title: string, summaryText: string, node: ReactNode, line: boolean) =>
-    line ? node : (
+  // The three charts of the markets: each is drawn from 5 live markets with the figure it needs.
+  const gapDrawn = marketLanes(marketsRows, "gapBp") !== null;
+  const fundingDrawn = marketLanes(marketsRows, "fundingYr") !== null;
+  const ranks = concentration(marketsRows);
+
+  /** A lazy panel reads when its place nears the screen; a phone reads when the panel is opened. */
+  const lazy = (node: ReactNode, height: number) => (phone ? node : <WhenVisible height={height}>{node}</WhenVisible>);
+  /** A panel of the board: a phone folds it under its summary, a line is shown as it is. */
+  const panel = (key: string, kind: PanelKind, title: string, summaryText: string, node: ReactNode, line = false, size?: BoardPanel["size"]): BoardPanel => ({
+    key,
+    kind,
+    size,
+    node: line ? (
+      node
+    ) : (
       <PhoneFold title={title} summary={summaryText}>
         {node}
       </PhoneFold>
-    );
-  /** A panel alone on its row. */
-  const alone = (node: ReactNode) => <PanelRow variant="full">{node}</PanelRow>;
+    ),
+  });
+  /** Two panels in one row, or one a row on a phone, whose panels are folded. */
+  const together = (panels: BoardPanel[], variant: BoardRow["variant"]): BoardRow[] => (panels.length === 0 ? [] : phone ? panels.map((one) => ({ panels: [one] })) : [{ variant, align: "start", panels }]);
+
+  const dots = [
+    ...(gapDrawn ? [panel("gap-markets", "chart", "Oracle gap, every market", "A dot a live market, by category", <GapDotsPanel read={read} dex={code} />)] : []),
+    ...(fundingDrawn ? [panel("funding-markets", "chart", "Funding, every market", "A dot a live market, by category", <FundingDotsPanel read={read} dex={code} />)] : []),
+  ];
+
+  const rows: BoardRow[] = [
+    { panels: [{ key: "ribbon", kind: "figures", node: ribbonNode }] },
+    // One row whatever the layout: a lazy panel that changes row would be unmounted, lose its read and wait for the screen again.
+    ...together(
+      [panel("history", "chart", "History", summary.history, lazy(historyNode, HEIGHT.history), false, "wide"), panel("caps", "table", "Nearest their cap", summary.caps, capsNode, capsLine, "medium")],
+      lines.history || capsLine ? "full" : "main-side"
+    ),
+    { panels: [panel("markets", "table", "Markets", summary.markets, marketsNode, marketsLine)] },
+    ...together(
+      [panel("oracle", "table", "Gap to the oracle", summary.oracle, oracleNode, oracleLine, "medium"), panel("traders", "table", "Top traders", summary.traders, lazy(tradersNode, HEIGHT.traders))],
+      oracleLine || lines.traders || !paired ? "full" : "halves"
+    ),
+    ...together(dots, dots.length === 2 ? "halves" : "full"),
+    ...(ranks ? [{ panels: [panel("concentration", "chart", "Concentration", `${formatCount(ranks.volume.half)} markets make half of the volume`, <ConcentrationPanel read={read} dex={code} />, false, "wide")] }] : []),
+    { panels: [panel("settings", "table", "Settings and roles", summary.settings, settingsNode, settingsLine)] },
+    { panels: [panel("events", "table", "Changes", summary.events, lazy(eventsNode, HEIGHT.events))] },
+    { panels: [panel("registrations", "table", "Registrations", summary.registrations, lazy(registrationsNode, HEIGHT.registrations))] },
+  ];
 
   return (
     <>
@@ -177,35 +218,7 @@ function Hip3DexBody({ dex }: { dex: string }) {
       <DexBar code={dex} identity={identity} />
       <ScreenOnly>
         <PanelStack>
-          {alone(ribbonNode)}
-          {phone ? (
-            <>
-              {folded("History", summary.history, historyNode, false)}
-              {folded("Nearest their cap", summary.caps, capsNode, capsLine)}
-              {folded("Markets", summary.markets, marketsNode, marketsLine)}
-              {folded("Gap to the oracle", summary.oracle, oracleNode, oracleLine)}
-              {folded("Top traders", summary.traders, tradersNode, false)}
-              {folded("Settings and roles", summary.settings, settingsNode, settingsLine)}
-              {folded("Changes", summary.events, eventsNode, false)}
-              {folded("Registrations", summary.registrations, registrationsNode, false)}
-            </>
-          ) : (
-            <>
-              {/* One row element whatever the layout: a lazy panel that changes row would be unmounted, lose its read and wait for the screen again. */}
-              <PanelRow variant={lines.history || capsLine ? "full" : "main-side"} className="items-start">
-                {lazy(historyNode, HEIGHT.history)}
-                {capsNode}
-              </PanelRow>
-              {alone(marketsNode)}
-              <PanelRow variant={oracleLine || lines.traders || !paired ? "full" : "halves"} className="items-start">
-                {oracleNode}
-                {lazy(tradersNode, HEIGHT.traders)}
-              </PanelRow>
-              {alone(settingsNode)}
-              {alone(lazy(eventsNode, HEIGHT.events))}
-              {alone(lazy(registrationsNode, HEIGHT.registrations))}
-            </>
-          )}
+          <PanelBoard rows={rows} />
           <Faq items={HIP3_DEX_FAQ} />
         </PanelStack>
       </ScreenOnly>
@@ -219,9 +232,9 @@ function Hip3DexBody({ dex }: { dex: string }) {
 }
 
 /** The page of `/hip3/dexs/<dex>`: one DEX of the HIP-3 section, under its DEXs tab, in a view mode the server read from the address. */
-export function Hip3DexPage({ dex, initialView }: { dex: string; initialView: ViewMode }) {
+export function Hip3DexPage({ dex, initialView, initialShow }: { dex: string; initialView: ViewMode; initialShow: PanelView }) {
   return (
-    <ViewModeProvider initial={initialView}>
+    <ViewModeProvider initial={initialView} show={initialShow}>
       <ReadsProvider>
         {/* Keyed by the code: another DEX is a fresh page, never the old figures under a new name. */}
         <Hip3DexBody key={dex.toLowerCase()} dex={dex} />
