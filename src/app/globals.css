@@ -612,13 +612,6 @@ html {
   to { transform: translateX(100%); }
 }
 
-/* A panel that loads holds the height of its drawing, so a normal load moves nothing. A load that lasts gives it back:
-   after 3 s the body falls to a short height, or a slow source would leave a hole of several hundred pixels. */
-.socle-wait { animation: socle-wait 0s 3s forwards; }
-@keyframes socle-wait {
-  to { min-height: var(--wait); }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .socle-grow-x,
   .socle-grow-y { animation: none; }

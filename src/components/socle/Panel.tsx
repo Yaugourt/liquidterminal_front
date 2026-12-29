@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useMemo, useState, type CSSProperties, type ReactNode } from "react";
+import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
 import { formatReadTime } from "@/lib/formatters/dateFormatting";
 import { cn } from "@/lib/utils";
 import { CaptureButton, type CaptureOptions } from "./capture/CaptureButton";
@@ -60,8 +60,7 @@ export interface PanelProps {
   skeletonSize?: number;
   /**
    * Height in px of the body when `children` are not rendered yet (the data is not there), so the panel does not jump on
-   * arrival. Held for the first seconds of a load only: a slow one falls to a short height. An empty or failed panel
-   * takes the height of its message.
+   * arrival. Held for as long as the data loads. An empty or failed panel takes the height of its message.
    */
   reserveHeight?: number;
   className?: string;
@@ -86,8 +85,8 @@ export function usePanelContext(): PanelContextValue | null {
   return useContext(PanelContext);
 }
 
-/** Body height of a panel whose load lasts (see `.socle-wait` in globals.css, which waits before it applies). */
-const WAIT_BODY = 120;
+/** Body height of a panel that is asked again after a failure or an empty answer. */
+const RETRY_BODY = 120;
 
 const MESSAGE_STATES: ReadonlySet<PanelStatus> = new Set(["loading", "empty", "error"]);
 
@@ -123,11 +122,11 @@ function ReadStamp({ status, readAt, live }: { status: PanelStatus; readAt: numb
  * data comes from and when it was read, and nothing else.
  *
  * One `status` drives every state: `loading` hides the drawing under a
- * placeholder of its final height, and gives that height back when the load
- * lasts; `empty` and `error` replace the drawing, its figures and its legend
- * with one short message, and take no more room than it; `stale` dims the
- * drawing and dates the foot, `partial` keeps it and says so in the foot. A
- * backend block maps to the props with `blockToPanelState`.
+ * placeholder of its final height, for as long as it lasts; `empty` and
+ * `error` replace the drawing, its figures and its legend with one short
+ * message, and take no more room than it; `stale` dims the drawing and dates
+ * the foot, `partial` keeps it and says so in the foot. A backend block maps
+ * to the props with `blockToPanelState`.
  */
 export function Panel({
   id,
@@ -165,12 +164,12 @@ export function Panel({
   const reserve = reserveHeight ?? 160;
   // `answer && rows.length > 0 && <Chart />` gives null or false: neither draws anything.
   const drawn = children != null && children !== false;
-  // A panel that shows its data takes the height of what it draws, and nothing for a child that is false.
-  const bodyMinHeight = loading ? (drawn ? undefined : reserve) : !covered && children == null ? reserve : undefined;
-  // After a failure or an empty answer, a new try starts at the short height: the panel does not grow for the time of a Retry.
+  // After a failure or an empty answer, a new try starts at a short height: the panel does not grow for the time of a Retry.
   const [missed, setMissed] = useState(false);
   if (!loading && missed !== replaced) setMissed(replaced);
-  const waits = loading && !drawn && reserve > WAIT_BODY;
+  const waiting = missed ? Math.min(reserve, RETRY_BODY) : reserve;
+  // A panel that shows its data takes the height of what it draws, and nothing for a child that is false.
+  const bodyMinHeight = loading ? (drawn ? undefined : waiting) : !covered && children == null ? reserve : undefined;
 
   return (
     <PanelContext.Provider value={context}>
@@ -215,8 +214,8 @@ export function Panel({
         <div
           data-panel-body
           data-flush={flush || undefined}
-          className={cn("relative flex min-w-0 flex-1 flex-col", flush && !replaced ? "p-0" : "px-[var(--pin)] py-4", waits && !missed && "socle-wait", status === "stale" && "opacity-70")}
-          style={bodyMinHeight ? ({ minHeight: waits && missed ? WAIT_BODY : bodyMinHeight, "--wait": `${WAIT_BODY}px` } as CSSProperties) : undefined}
+          className={cn("relative flex min-w-0 flex-1 flex-col", flush && !replaced ? "p-0" : "px-[var(--pin)] py-4", status === "stale" && "opacity-70")}
+          style={bodyMinHeight ? { minHeight: bodyMinHeight } : undefined}
         >
           <div className={away} inert={covered} aria-hidden={covered || undefined}>
             {children}
