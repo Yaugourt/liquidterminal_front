@@ -47,7 +47,7 @@ const { usdAxis, eventDayText, shareText } = await load("components/sections/vau
 const { timeMarks, valueTicks } = await load("components/sections/vaults/shared/chart-frame.ts");
 const { listText } = await load("components/sections/vaults/shared/columns.tsx");
 const { cohortTotals, openedIn, quarterText } = await load("components/sections/vaults/user-vaults/cohorts.ts");
-const { flowAxis, flowOf, riskOf } = await load("components/sections/vaults/overview/results.ts");
+const { flowAxis, flowOf, flowWindow, gainWindow, riskOf } = await load("components/sections/vaults/overview/results.ts");
 const { sidesOf, spreadOf } = await load("components/sections/vaults/shared/spread.ts");
 const { dayGains, dayHoursText, daySlots } = await load("components/sections/vaults/shared/days.ts");
 const { fallsOf, leaversOf, partGains } = await load("components/sections/vaults/hlp/money.ts");
@@ -192,6 +192,16 @@ check("return against the deepest fall, on the series of 59 vaults read on 29 De
   assert.deepEqual([risk.returnReach, risk.fallReach, risk.outside], [0.4, 0.6, 3]);
   // A reading kept before the falls were written has none: nothing is drawn, no fall is taken for zero.
   assert.equal(riskOf(body("overview.ok.json").data.results.data), null);
+});
+check("a ranking opens on a window that has rows, and on none when nothing moved", () => {
+  const { flows, gains } = body("overview.ok.json").data;
+  assert.deepEqual([flowWindow(flows.data), gainWindow(gains.data)], ["week", "month"]);
+  // 29 Dec: nothing over 24 hours and 7 days, ten vaults over 30 days.
+  const late = body("overview.results.json").data.flows.data;
+  assert.equal(late.windows.week.largestIn.length + late.windows.week.largestOut.length, 0);
+  assert.equal(flowWindow(late), "month");
+  const still = Object.fromEntries(Object.entries(late.windows).map(([key, window]) => [key, { ...window, largestIn: [], largestOut: [] }]));
+  assert.equal(flowWindow({ ...late, windows: still }), null);
 });
 check("net flow against the return: the four sides, and the axis holds every flow", () => {
   const sides = (file) => {

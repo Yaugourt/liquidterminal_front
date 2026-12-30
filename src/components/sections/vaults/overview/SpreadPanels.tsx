@@ -12,6 +12,7 @@ import { Key } from "../shared/ink";
 import type { PanelOf } from "../shared/panel";
 import { sidesOf, spreadOf, type Side, type Spread } from "../shared/spread";
 import { VaultTip } from "./dots";
+import { NOTHING } from "./labels";
 import { returnAxis, valueAxis } from "./results";
 
 const HEIGHT = 320;
@@ -60,7 +61,7 @@ export function SizeReturnPanel({ block, state }: PanelOf<VaultResults>) {
       suffix="30 days"
       {...state}
       status={d && !spread ? "empty" : state.status}
-      emptyLabel="Too few vaults read one by one"
+      emptyLabel={NOTHING.few}
       skeleton="block"
       reserveHeight={HEIGHT}
       figures={
@@ -118,7 +119,7 @@ export function MonthPanel({ block, state }: PanelOf<VaultResults>) {
       suffix="30 days"
       {...state}
       status={d && !spread ? "empty" : state.status}
-      emptyLabel="Too few vaults read one by one"
+      emptyLabel={NOTHING.few}
       skeleton="block"
       reserveHeight={HEIGHT}
       figures={

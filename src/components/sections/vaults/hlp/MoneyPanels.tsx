@@ -144,6 +144,10 @@ export function FallPanel({ block, state }: PanelOf<ValueHistory>) {
   );
 }
 
+/** What the next two panels say with nothing to draw; the page then gives their place to the neighbour. */
+export const NO_PART_GAINS = "The gain of the parts is not read";
+export const NO_LEAVERS = "No withdrawal over 30 days";
+
 /** Which part of HLP earned over 30 days: its own account and each inner vault, from one zero. */
 export function PartGainsPanel({ block, state, hlpGainUsd }: PanelOf<HlpComposition> & { hlpGainUsd: number | null }) {
   const gains = block?.data ? partGains(block.data) : null;
@@ -154,7 +158,7 @@ export function PartGainsPanel({ block, state, hlpGainUsd }: PanelOf<HlpComposit
       suffix="30 days"
       {...state}
       status={block?.data && !gains ? "empty" : state.status}
-      emptyLabel="The gain of the parts is not read"
+      emptyLabel={NO_PART_GAINS}
       skeletonSize={8}
       figures={
         gains && (
@@ -223,7 +227,7 @@ export function LeaversPanel({ block, state, windows }: PanelOf<unknown> & { win
       suffix="withdrawals, 30 days"
       {...state}
       status={windows && !leavers ? "empty" : state.status}
-      emptyLabel="No withdrawal over 30 days"
+      emptyLabel={NO_LEAVERS}
       skeleton="block"
       reserveHeight={HEIGHT}
       figures={

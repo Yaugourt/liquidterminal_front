@@ -1,5 +1,5 @@
 import { formatPct } from "@/lib/formatters/numberFormatting";
-import type { VaultResult, VaultResults } from "@/services/vaults";
+import type { VaultFlows, VaultGains, VaultResult, VaultResults, VaultWindow } from "@/services/vaults";
 import type { FieldAxis } from "../shared/DotField";
 import { usdAxis } from "../shared/format";
 import { FEW, middle, reachOf } from "../shared/spread";
@@ -106,6 +106,13 @@ export function flowOf(results: VaultResults): FlowRead | null {
     outside: rows.filter((row) => Math.abs(row.return) > returnReach).length,
   };
 }
+
+/* ---- the window a ranking opens on ---- */
+
+/** The window asked when it has a row, else the longest one that has any. Null when none has: there is nothing to rank. */
+const openingWindow = (rowsIn: (window: VaultWindow) => number, asked: VaultWindow): VaultWindow | null => ([asked, "month", "week", "day"] as const).find((window) => rowsIn(window) > 0) ?? null;
+export const flowWindow = ({ windows }: VaultFlows) => openingWindow((window) => windows[window].largestIn.length + windows[window].largestOut.length, "week");
+export const gainWindow = ({ windows }: VaultGains) => openingWindow((window) => windows[window].largestGains.length + windows[window].largestLosses.length, "month");
 
 /* ---- axes ---- */
 

@@ -39,8 +39,8 @@ export function FundingLoanPanel() {
   const days = data?.days ?? [];
   const summary = data?.summary ?? null;
 
-  // The switch is off: one line, not a box as tall as a chart.
-  if (read.data?.block.reasons[0] === FUNDING_LOAN_REASON.OFF) return <StatusLine title="HYPE funding against the USDC loan: not collected yet">The daily funding of HYPE is not read. The rate of the loan is in the charts of the page.</StatusLine>;
+  // The switch is off: one line, not a box as tall as a chart. On a phone the header of the fold is the title.
+  if (read.data?.block.reasons[0] === FUNDING_LOAN_REASON.OFF) return <StatusLine title={phone ? "Not collected yet" : "HYPE funding against the USDC loan: not collected yet"}>The daily funding of HYPE is not read. The rate of the loan is in the charts of the page.</StatusLine>;
 
   return (
     <Panel
