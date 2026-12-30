@@ -152,7 +152,6 @@ export function useDataFetching<T>({
   const limitTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   /** True from the limit to the end of the cycle: the failure is shown and the read is still being asked. */
   const [isOverdue, setIsOverdue] = useState(false);
-  useOverdueRead(isOverdue && enabled);
   /** Latest `initialData`: what `data` falls back to when a cycle for new
    * dependencies fails (a ref, so an inline literal doesn't rebuild fetchData). */
   const initialDataRef = useRef(initialData);
@@ -415,6 +414,7 @@ export function useDataFetching<T>({
 
   // Stable identity: safe in effect / memo dependency lists.
   const refetch = useCallback(() => fetchDataRef.current('manual'), []);
+  useOverdueRead(isOverdue && enabled, refetch);
 
   return {
     data,

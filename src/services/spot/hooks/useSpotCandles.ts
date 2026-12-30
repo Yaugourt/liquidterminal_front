@@ -49,7 +49,7 @@ export function useSpotCandles(index: number, pair: string | null, interval: Spo
   const current = isOf(data, pair, interval) ? data : null;
   const answer: SpotTokenCandles | null = current?.known ? current.answer : null;
   const notRead = answer?.candles.reasons.includes(SPOT_TOKEN_CODE.candlesNotRead) ?? false;
-  const isLate = usePastLoadingLimit(notRead);
+  const isLate = usePastLoadingLimit(notRead, refetch);
   const key = `${pair}:${interval}`;
   /** The short asks made for this pair and interval, and when it was last asked. */
   const asked = useRef({ key, tries: 0, at: 0 });
