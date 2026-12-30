@@ -3,6 +3,7 @@ import { Address, Name, RowBar, Tag, Val } from "../shared/bits";
 import type { FoldColumn } from "../shared/FoldTable";
 import { countText, hypeText, pctText, roundPctText } from "../shared/format";
 import type { BarRow } from "../shared/HeadFigures";
+import type { SpreadSlot } from "./charts-model";
 
 export const TIER_LABEL: Record<TierKey, string> = { diamond: "Diamond", platinum: "Platinum", gold: "Gold", silver: "Silver", bronze: "Bronze", wood: "Wood" };
 const NOTHING = "These addresses delegate nothing";
@@ -52,3 +53,13 @@ export const hasAll = (rows: readonly Tier[]) => rows.some((row) => row.all !== 
 
 export const topBars = (top: readonly TopShare[]): BarRow[] =>
   top.filter((row) => row.share !== null).map((row) => ({ id: String(row.top), label: row.top === 1 ? "Largest" : `${countText(row.top)} largest`, parts: [{ value: row.share as number, ink: row.top === 1 ? "indigo" : "blue" }], value: pctText(row.share) }));
+
+/** The addresses read by the number of validators they use; the last of `slots` holds that number and more. */
+export function spreadColumns(slots: number): FoldColumn<SpreadSlot>[] {
+  return [
+    { id: "validators", header: "Validators used", width: "minmax(0,1fr)", cell: (row) => `${countText(row.validators)}${row.validators === slots ? " or more" : ""}` },
+    { id: "addresses", header: "Addresses", width: "auto", numeric: true, phone: true, cell: (row) => countText(row.addresses) },
+    { id: "hype", header: "Delegated, HYPE", width: "auto", numeric: true, cell: (row) => hypeText(row.hype) },
+    { id: "share", header: "Of their HYPE", width: "auto", numeric: true, phone: true, cell: (row) => pctText(row.shareOfHype) },
+  ];
+}

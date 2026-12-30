@@ -29,3 +29,32 @@ for (const id of ["queueAll", "queue"]) {
   assert.ok(close(total(queue.days, (day) => day.hype), queue.hype), `${id}: HYPE by day`);
 }
 assert.equal(queueWeight({ rows: [], hype: 0, withdrawals: 0 }), null);
+
+/* ---- stakers ---- */
+
+const { spread, backingLanes } = await load("src/components/sections/validators/stakers/charts-model.ts");
+const stakers = answer("validators/stakers.ok.json");
+const listed = stakers.list.data.rows;
+const of = spread(listed);
+assert.equal(of.delegating + of.none, listed.length);
+assert.equal(of.none, listed.filter((row) => row.validators === 0).length);
+assert.equal(of.slots[0].addresses, listed.filter((row) => row.validators === 1).length);
+assert.ok(close(of.slots[0].hype, total(listed.filter((row) => row.validators === 1), (row) => row.hype)));
+assert.ok(close(of.slots.at(-1).hype, total(listed.filter((row) => row.validators >= 8), (row) => row.hype)));
+assert.ok(close(total(of.slots, (slot) => slot.shareOfHype), 1));
+// The back adds what the same addresses delegate.
+assert.ok(close(total(of.slots, (slot) => slot.hype), stakers.glance.data.delegatedHype, 1e-5), "the HYPE of the slots is what they delegate");
+assert.equal(spread([]), null);
+
+for (const name of ["ok", "partial"]) {
+  const { backing } = answer(`validators/stakers.${name}.json`);
+  const lanes = backingLanes(backing.data.rows);
+  assert.equal(total(lanes, (lane) => lane.rows.length), backing.data.rows.length, `${name}: every active validator in one lane`);
+  const bounds = { none: [0, 0], few: [1, 5], some: [6, 10], more: [11, 20], many: [21, Infinity] };
+  for (const lane of lanes) {
+    assert.ok(lane.rows.every((row) => row.addresses >= bounds[lane.id][0] && row.addresses <= bounds[lane.id][1]), `${name}: ${lane.id}`);
+    const shares = lane.rows.map((row) => row.shareOfItsStake);
+    assert.ok(shares.filter((share) => share < lane.median).length <= shares.length / 2 && shares.filter((share) => share > lane.median).length <= shares.length / 2, `${name}: ${lane.id} median`);
+  }
+  assert.equal(total(lanes, (lane) => lane.rows.filter((row) => row.shareOfItsStake > 0.5).length), backing.data.overHalf, `${name}: the back's own count over half`);
+}
