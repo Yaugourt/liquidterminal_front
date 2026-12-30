@@ -5,7 +5,7 @@ import { Panel } from "@/components/socle/Panel";
 import { PanelSearch } from "@/components/socle/PanelSearch";
 import { PanelSegment } from "@/components/socle/PanelSegment";
 import { usePanelShows, usePanelView, useViewRows } from "@/components/socle/PanelView";
-import type { AllStakers, Backing, Scope, StakerRow, StakersGlance, Tier } from "@/services/validators";
+import type { AllStakers, Backing, Scope, StakerRow, StakerSizes, StakersGlance, Tier } from "@/services/validators";
 import { Address, Fig, Figs, PartsStrip, ReadNotes, underBar, SET_DOOR, SubHead, Tile, Tiles, Val } from "../shared/bits";
 import { FoldTable } from "../shared/FoldTable";
 import { countText, hypeText, newcomerText, pctText, plural, scopeLine, scopeText, stampText } from "../shared/format";
@@ -14,9 +14,9 @@ import { Key } from "../shared/ink";
 import { tierSplit } from "../shared/charts-model";
 import { MixedBody } from "../shared/MixedBody";
 import type { PanelOf } from "../shared/panel";
-import { backingLanes, sizeLanes, spread } from "./charts-model";
-import { BackingDots, SizeDots, sizeUnder, SpreadCharts, TierShares } from "./charts";
-import { backingColumns, hasAll, NOT_COUNTED_NOTE, stakerColumns, TIER_LABEL, tierColumns, tierRows, topBars } from "./columns";
+import { backingLanes, sizeFacts, sizeLanes, spread } from "./charts-model";
+import { BackingDots, SizeDots, SizeSteps, sizeUnder, SpreadCharts, TierShares } from "./charts";
+import { backingColumns, hasAll, nearColumns, NOT_COUNTED_NOTE, stakerColumns, TIER_LABEL, tierColumns, tierRows, topBars } from "./columns";
 
 const NOTHING = "These addresses delegate nothing";
 
@@ -284,6 +284,52 @@ export function SizePanel({ block, state }: PanelOf<{ scope: Scope; rows: Staker
       }
     >
       {lanes.length > 0 && <SizeDots lanes={lanes} />}
+    </Panel>
+  );
+}
+
+export const NEAR_TITLE = "Do stakers stop just over a fee tier?";
+
+/** How many addresses hold just enough for a fee discount, against how many just miss it. Every staker is counted; an address is not a person. */
+export function NearPanel({ block, state }: PanelOf<StakerSizes>) {
+  const d = block?.data ?? null;
+  const facts = d ? sizeFacts(d) : null;
+  const drawing = usePanelShows("chart");
+  return (
+    <Panel
+      id="stakers-near"
+      title={NEAR_TITLE}
+      suffix="every staker"
+      {...state}
+      reserveHeight={260}
+      figures={
+        facts && (
+          <Figs>
+            <Fig label="Just over a tier" value={countText(facts.over)} sub="addresses, up to 10% over" />
+            <Fig label="Just under" value={countText(facts.under)} sub="addresses, up to 10% under" />
+          </Figs>
+        )
+      }
+      legend={
+        d &&
+        facts && (
+          <>
+            {drawing && <Key ink="blue">The step that starts at a tier: just enough for its discount. The scale is even in powers of ten</Key>}
+            {drawing && <Key>{`${plural(facts.dust, "address", "addresses")} at 1 HYPE or less ${facts.dust === 1 ? "is" : "are"} not drawn. The 500,000 of Diamond falls inside a step`}</Key>}
+            <Key>A tier starts strictly above its amount: exactly the amount counts as just under. These amounts are round numbers too, which people choose for themselves</Key>
+            <Key>{`From a public explorer’s list of ${plural(d.stakers, "address", "addresses")}, written ${stampText(d.writtenAt)}: an address is not a person`}</Key>
+            <ReadNotes block={block} />
+          </>
+        )
+      }
+    >
+      {d && facts && (
+        <MixedBody
+          beside="narrowTable"
+          chart={<SizeSteps steps={facts.steps} />}
+          table={<FoldTable caption="Addresses just under and just over each staking tier" columns={nearColumns} rows={d.near} rowId={(row) => row.key} />}
+        />
+      )}
     </Panel>
   );
 }

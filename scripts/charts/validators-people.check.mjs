@@ -143,3 +143,15 @@ for (const values of [[0, -480_123.4, -1_520_000.7, -2_263_912.18], [0, 12.4, 31
   assert.equal(new Set(written).size, marks.length, written.join(" "));
 }
 assert.ok(netTicks([0, -480_123.4, -2_263_912.18]).map(amountAxis(netTicks([0, -480_123.4, -2_263_912.18]))).includes("-1.5M"));
+
+// Every staker by size: nobody is lost between the drawing and the sentence, and a tier is where the back says it starts.
+const { sizeFacts } = await load("src/components/sections/validators/stakers/charts-model.ts");
+for (const file of ["stakers.ok", "stakers.sizes-2026-12-30"]) {
+  const { sizes } = answer(`validators/${file}.json`);
+  const facts = sizeFacts(sizes.data);
+  assert.equal(facts.dust + total(facts.steps, (step) => step.addresses), sizes.data.stakers);
+  assert.deepEqual(facts.steps.filter((step) => step.tier).map((step) => step.fromHype), [10, 100, 1_000, 10_000, 100_000], "Diamond has no step of its own");
+  assert.equal(facts.over + facts.under, total(sizes.data.near, (tier) => tier.under + tier.exact + tier.over));
+  // Just over a tier is part of the step that starts there, which is wider.
+  for (const step of facts.steps.filter((one) => one.tier)) assert.ok(sizes.data.near.find((tier) => tier.label === step.tier).over <= step.addresses);
+}

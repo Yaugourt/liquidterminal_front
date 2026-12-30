@@ -7,9 +7,9 @@ import { TipFigure, TipLine, TipTitle } from "@/components/socle/RowTip";
 import { truncateAddress } from "@/lib/formatters/numberFormatting";
 import { nameText, SubHead } from "../shared/bits";
 import type { TierSplit } from "../shared/charts-model";
-import { countText, hypeText, pctText, plural } from "../shared/format";
+import { countText, hypeText, pctText, plural, roundHypeText } from "../shared/format";
 import { INK, type InkId } from "../shared/ink";
-import type { BackingLane, SizeLane, Spread } from "./charts-model";
+import type { BackingLane, SizeFacts, SizeLane, Spread } from "./charts-model";
 
 const percent = (share: number) => `${Math.round(share * 100)}%`;
 /** What is not zero is never written "0%". */
@@ -193,6 +193,40 @@ export function SizeDots({ lanes }: { lanes: readonly SizeLane[] }) {
                   </TipLine>
                 </>
               )
+            );
+          }}
+        />
+      )}
+    </ChartFill>
+  );
+}
+
+/** Every staker by what it delegates, ten steps for each power of ten. The step that starts at a tier stands out. */
+export function SizeSteps({ steps }: { steps: SizeFacts["steps"] }) {
+  return (
+    <ChartFill height={240}>
+      {(height) => (
+        <Bars
+          bars={steps.map((step) => ({ key: String(step.fromHype), value: step.addresses, parts: [{ value: step.addresses, className: INK[step.tier ? "blue" : "grey"].fill }] }))}
+          label="Addresses by the HYPE they delegate, on even steps of ten for each power of ten"
+          axisText={countText}
+          slotText={(index) => roundHypeText(steps[index].fromHype)}
+          // Every tenth step starts at a power of ten: 1, 10, 100...
+          minEvery={10}
+          from="start"
+          whole
+          height={height}
+          marks={steps.flatMap((step, index) => (step.tier ? [{ index, text: step.tier }] : []))}
+          tip={(index) => {
+            const { fromHype, toHype, addresses, hype, tier } = steps[index];
+            return (
+              <>
+                <TipTitle>{`Over ${roundHypeText(fromHype)}${toHype === null ? "" : `, up to ${roundHypeText(toHype)}`} HYPE${tier ? `: just enough for ${tier}` : ""}`}</TipTitle>
+                <TipLine>
+                  <TipFigure label="Addresses" value={countText(addresses)} />
+                  <TipFigure label="Their HYPE" value={hypeText(hype)} />
+                </TipLine>
+              </>
             );
           }}
         />

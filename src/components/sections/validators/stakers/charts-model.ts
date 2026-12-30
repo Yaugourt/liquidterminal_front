@@ -1,4 +1,4 @@
-import type { BackingRow, StakerRow } from "@/services/validators";
+import type { BackingRow, StakerRow, StakerSizes } from "@/services/validators";
 import { validatorsPerAddress } from "../shared/charts-model";
 
 /*
@@ -84,4 +84,34 @@ export function sizeLanes(rows: readonly StakerRow[]): SizeLane[] {
     const held = rows.filter((row) => row.hype > 0 && row.validators >= least && row.validators < under);
     return { id, label, rows: held, medianHype: held.length > 0 ? median(held.map((row) => row.hype)) : 0 };
   }).filter((lane) => lane.rows.length > 0);
+}
+
+export interface SizeStep {
+  fromHype: number;
+  toHype: number | null;
+  addresses: number;
+  hype: number;
+  /** The tier this step starts at: its addresses hold just enough for it. */
+  tier: string | null;
+}
+export interface SizeFacts {
+  /** From 1 HYPE up. */
+  steps: readonly SizeStep[];
+  /** Addresses at 1 HYPE or less, which the drawing leaves out. */
+  dust: number;
+  /** Over the six tiers: those just over the amount, and those just under it or at exactly it. */
+  over: number;
+  under: number;
+}
+
+/** Do addresses stop just over a tier: the steps of the list, those that start at a tier marked, and the two sides of every tier added up. */
+export function sizeFacts({ steps, near }: StakerSizes): SizeFacts {
+  const tiers = new Map(near.map((tier) => [tier.aboveHype, tier.label]));
+  const drawn = steps.filter((step) => step.fromHype >= 1);
+  return {
+    steps: drawn.map((step) => ({ ...step, tier: tiers.get(step.fromHype) ?? null })),
+    dust: steps.reduce((sum, step) => sum + (step.fromHype < 1 ? step.addresses : 0), 0),
+    over: near.reduce((sum, tier) => sum + tier.over, 0),
+    under: near.reduce((sum, tier) => sum + tier.under + tier.exact, 0),
+  };
 }

@@ -1,4 +1,4 @@
-import type { AllStakers, BackingRow, StakerRow, Tier, TierKey, TopShare } from "@/services/validators";
+import type { AllStakers, BackingRow, NearTier, StakerRow, Tier, TierKey, TopShare } from "@/services/validators";
 import { Address, Name, RowBar, Tag, Val } from "../shared/bits";
 import type { FoldColumn } from "../shared/FoldTable";
 import { countText, hypeText, pctText, roundPctText } from "../shared/format";
@@ -63,3 +63,11 @@ export function spreadColumns(slots: number): FoldColumn<SpreadSlot>[] {
     { id: "share", header: "Of their HYPE", width: "auto", numeric: true, phone: true, cell: (row) => pctText(row.shareOfHype) },
   ];
 }
+
+/** The two sides of the amount a tier asks for, on the same width: 10% of it. */
+export const nearColumns: readonly FoldColumn<NearTier>[] = [
+  { id: "label", header: "Tier", width: "minmax(0,1fr)", cell: (row) => row.label },
+  { id: "above", header: "Above, HYPE", width: "auto", numeric: true, phone: true, cell: (row) => countText(row.aboveHype) },
+  { id: "under", header: "Just under", width: "auto", numeric: true, phone: true, cell: (row) => countText(row.under + row.exact) },
+  { id: "over", header: "Just over", width: "auto", numeric: true, phone: true, cell: (row) => countText(row.over) },
+];

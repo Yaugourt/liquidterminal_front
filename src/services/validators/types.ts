@@ -236,6 +236,13 @@ const allStakers = z.object({
   top: z.array(topShare),
 });
 export type AllStakers = z.infer<typeof allStakers>;
+/** `under` and `over`: the addresses within `withinHype` of the amount, on each side; `exact` is not in the tier, which is strictly above. */
+const nearTier = z.object({ key: tierKey, label: text, aboveHype: num, withinHype: num, under: count, exact: count, over: count });
+export type NearTier = z.infer<typeof nearTier>;
+const sizeStep = z.object({ fromHype: num, toHype: nullableNumber, addresses: count, hype: num });
+/** Every staker by the HYPE it delegates. A step is strictly over `fromHype`, up to `toHype` included. */
+const stakerSizes = z.object({ writtenAt: time, stakers: count, steps: z.array(sizeStep), near: z.array(nearTier) });
+export type StakerSizes = z.infer<typeof stakerSizes>;
 
 /* ---- flows ---- */
 
@@ -362,6 +369,7 @@ export const STAKERS_BLOCKS = {
   backing: block(backing),
   tiers: block(z.object({ rows: z.array(tier) })),
   all: block(allStakers),
+  sizes: block(stakerSizes),
 };
 export const FLOWS_BLOCKS = {
   change: block(stakeChange),
