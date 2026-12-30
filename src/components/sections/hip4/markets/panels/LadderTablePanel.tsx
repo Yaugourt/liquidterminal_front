@@ -40,7 +40,7 @@ const columns = (readAt: number | null, phone: boolean): Array<DataTableColumn<L
     sortValue: (row) => assetText(row.asset),
   },
   ...(phone ? [{ id: "deployer", header: "Deployer", width: "auto", foldOnly: true, cell: (row: LadderRow) => deployerLabel(row.deployer) }] : []),
-  { id: "closes", header: "Closes, UTC", width: "minmax(96px,1fr)", numeric: true, cell: (row) => closesText(row.closesAt, phone ? null : readAt), sortValue: (row) => row.closesAt, firstDirection: "asc" },
+  { id: "closes", header: "Closes, UTC", width: phone ? "minmax(96px,1fr)" : "minmax(132px,1fr)", numeric: true, cell: (row) => closesText(row.closesAt, phone ? null : readAt), sortValue: (row) => row.closesAt, firstDirection: "asc" },
   { id: "even", header: "Even odds", width: "minmax(84px,1fr)", numeric: true, absent: NO_EVEN, cell: (row) => (row.even === null ? null : betweenText(row.even)) },
   { id: "contracts", header: "Contracts, 24h", width: "minmax(100px,0.8fr)", numeric: true, absent: REASON.contracts, cell: contracts, sortValue: (row) => row.contracts },
 ];
