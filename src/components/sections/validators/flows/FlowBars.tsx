@@ -15,7 +15,7 @@ const FOOT = 24;
  * Bars on both sides of zero, one slot an hour or a day: delegated above, undelegated under. What was moved between
  * validators is hatched at the end of both, on the same scale: it left one and joined another. Local to the section.
  */
-export function FlowBars({ of, height = 240 }: { of: FlowWindow; height?: number }) {
+export function FlowBars({ of, height = 240, moved: withMoved = true }: { of: Pick<FlowWindow, "buckets" | "step">; height?: number; /** False where the moves are already counted in the two sides: the tip then has no line for them. */ moved?: boolean }) {
   const [ref, width] = useMeasuredWidth<HTMLDivElement>();
   const [anchor, setAnchor] = useState<(TipAnchor & { index: number }) | null>(null);
   const hatch = `moved${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
@@ -94,7 +94,7 @@ export function FlowBars({ of, height = 240 }: { of: FlowWindow; height?: number
             <TipLine>
               <TipFigure label="Delegated" value={hypeText(bar.delegatedHype)} />
               <TipFigure label="Undelegated" value={hypeText(bar.undelegatedHype)} />
-              <TipFigure label="Moved" value={hypeText(bar.movedHype)} />
+              {withMoved && <TipFigure label="Moved" value={hypeText(bar.movedHype)} />}
             </TipLine>
           </>
         )}

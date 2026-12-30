@@ -207,7 +207,7 @@ const percent = (share: number) => `${Math.round(share * 100)}%`;
 /** One bar a rank: what the largest withdrawals down to that rank hold of all the HYPE waiting, the rank's own part bright. */
 function Weight({ of }: { of: QueueWeight }) {
   return (
-    <ChartFill height={300}>
+    <ChartFill height={380}>
       {(height) => (
         <Bars
           bars={of.ranks.map((row) => ({ key: row.id, value: row.cumulative, parts: [{ value: row.cumulative - row.share, className: "fill-series-3 opacity-35" }, { value: row.share, className: "fill-series-3" }] }))}

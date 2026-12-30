@@ -53,10 +53,11 @@ export function FlowsReport({ data, onRetry }: { data: ValidatorsFlows; onRetry:
   }
   if (waiting && waiting.withdrawals > 0) {
     const isAll = queueAll.data !== null;
+    const top = waiting.days.reduce((most, day) => (day.hype > most.hype ? day : most), waiting.days[0]);
     chapters.push({
       id: "release-days",
       subject: "Release days",
-      title: `${countText(waiting.days.filter((day) => day.withdrawals > 0).length)} of the ${countText(waiting.days.length)} days from ${dayText(waiting.days[0]?.at ?? waiting.asOf)} release part of the queue.`,
+      title: `The most HYPE is released on ${dayText(top.at)}: ${hypeText(top.hype)}, in ${plural(top.withdrawals, "withdrawal")}.`,
       text: "The first day counts what is released after the reading, the last only withdrawals started before it.",
       figure: <ChapterTable n={++n} caption={`HYPE and withdrawals by release day, ${isAll ? "every address" : `the ${countText(scope?.read)} addresses read`}`} note={`* Part of a day. ${isAll ? citeAll() : cite(queue)}`} columns={releaseColumns} rows={waiting.days} rowId={(row) => String(row.at)} />,
     });
