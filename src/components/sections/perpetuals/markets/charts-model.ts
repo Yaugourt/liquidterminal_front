@@ -1,8 +1,9 @@
 import type { MarketRow } from "@/services/perps";
 
 /**
- * The spread of one figure (24 h move, funding rate) over the markets of each category, one dot a market. Pure: the
- * rows come from the answer the page already holds.
+ * The charts of the Markets tab: the spread of one figure (24 h move, funding rate) over the markets of each category,
+ * one dot a market, and how much of the volume a few markets make. Pure: the rows come from the answer the page already
+ * holds.
  */
 
 /** A category with fewer markets than this gets no lane of its own: it joins the other small ones. */
@@ -116,4 +117,78 @@ export function categorySpread(rows: readonly MarketRow[], pick: (row: MarketRow
   const values = lanes.flatMap((lane) => lane.points.map((point) => point.value));
   const domain = dotDomain(values);
   return { lanes, markets: values.length, under: rows.length - above.length, missing, median: median(values), domain, past: pastScale(values, domain) };
+}
+
+export interface Bracket {
+  label: string;
+  markets: MarketRow[];
+  volumeUsd: number | null;
+}
+
+const BRACKETS: ReadonlyArray<readonly [number, number, string]> = [
+  [1e9, Infinity, "$1B or more"],
+  [1e8, 1e9, "$100M to $1B"],
+  [1e7, 1e8, "$10M to $100M"],
+  [1e6, 1e7, "$1M to $10M"],
+  [0, 1e6, "Under $1M"],
+];
+
+const volumeSum = (rows: readonly MarketRow[]) => rows.reduce((sum, row) => sum + (row.volume24hUsd ?? 0), 0);
+
+/** The markets by size of 24 h volume, in five brackets; each market counts once. A market with no volume is in none. */
+export function brackets(rows: readonly MarketRow[]): Bracket[] {
+  return BRACKETS.map(([low, high, label]) => {
+    const markets = rows.filter((row) => row.volume24hUsd !== null && row.volume24hUsd >= low && row.volume24hUsd < high).sort((a, b) => (b.volume24hUsd as number) - (a.volume24hUsd as number));
+    return { label, markets, volumeUsd: markets.length > 0 ? volumeSum(markets) : null };
+  });
+}
+
+export interface VolumeBracket {
+  label: string;
+  markets: number;
+  /** Its part of the markets that have a 24 h volume, 0 to 1. */
+  marketShare: number;
+  volumeUsd: number;
+  /** Its part of the 24 h volume, 0 to 1. */
+  volumeShare: number;
+  /** Its three largest markets by volume. */
+  largest: string[];
+}
+
+export interface VolumeSpread {
+  /** The largest bracket first, the five of them. */
+  brackets: VolumeBracket[];
+  /** Markets with a 24 h volume, and those with none, left out. */
+  markets: number;
+  missing: number;
+  totalUsd: number;
+  /** The fewest markets, largest first, that make half of the volume. */
+  half: number;
+  /** The part of the volume the ten largest markets make. */
+  tenShare: number;
+}
+
+/** How the 24 h volume is split between the markets. `null` when no market traded. */
+export function volumeSpread(rows: readonly MarketRow[]): VolumeSpread | null {
+  const sorted = rows.filter((row) => row.volume24hUsd !== null).sort((a, b) => (b.volume24hUsd as number) - (a.volume24hUsd as number));
+  const volumes = sorted.map((row) => row.volume24hUsd as number);
+  const totalUsd = volumeSum(sorted);
+  if (!(totalUsd > 0)) return null;
+  let half = 0;
+  for (let held = 0; held < totalUsd / 2; half += 1) held += volumes[half];
+  return {
+    brackets: brackets(rows).map((bracket) => ({
+      label: bracket.label,
+      markets: bracket.markets.length,
+      marketShare: bracket.markets.length / sorted.length,
+      volumeUsd: bracket.volumeUsd ?? 0,
+      volumeShare: (bracket.volumeUsd ?? 0) / totalUsd,
+      largest: bracket.markets.slice(0, 3).map((row) => row.id),
+    })),
+    markets: sorted.length,
+    missing: rows.length - sorted.length,
+    totalUsd,
+    half,
+    tenShare: volumes.slice(0, 10).reduce((sum, value) => sum + value, 0) / totalUsd,
+  };
 }

@@ -2,6 +2,8 @@ import { formatCount } from "@/lib/formatters/numberFormatting";
 import type { Hip3Auctions } from "@/services/hip3";
 import type { ChapterText } from "../../../perpetuals/shared/report-parts";
 import { pctText, spanText } from "../../shared/labels";
+import { monthName } from "../../shared/months";
+import { dexTimeline } from "../charts-model";
 import { FLOOR_HYPE, causeText, groupText, hypeFigure, windowWords } from "../labels";
 import { nowView } from "../model";
 
@@ -16,6 +18,16 @@ export interface AuctionsReportModel {
   /** The chapters the blocks read allow; the latest registrations are added by the component, which reads them. */
   chapters: AuctionsChapter[];
   method: string[];
+}
+
+/** Who registered in the last full month on record, all time, or nothing without the monthly block. */
+function lastMonthSentence(data: Hip3Auctions): string {
+  const block = data.registrationsByMonth;
+  const timeline = block?.data ? dexTimeline(block.data, block.readAt) : null;
+  if (!timeline || timeline.lastFull === null) return "";
+  const month = monthName(timeline.months[timeline.lastFull]);
+  const names = timeline.inLastFull.map((dex) => dex ?? "a market that names no DEX");
+  return names.length === 0 ? ` No market was registered in ${month}.` : ` In ${month}, the last full month, registrations came from ${names.join(", ")}.`;
 }
 
 /**
@@ -69,7 +81,7 @@ export function buildAuctionsReport(data: Hip3Auctions): AuctionsReportModel {
       id: "dex",
       subject: "Registrations by DEX",
       title: `${formatCount(byDex.total)} ${byDex.total === 1 ? "market was" : "markets were"} registered in ${windowWords(byDex.window)}; ${top.dex ?? "the markets that name no DEX"} ${top.dex === null ? "make" : "holds"} ${formatCount(top.registered)}${top.share !== null ? `, ${pctText(top.share)}` : ""}.`,
-      text: "A registration is the purchase of a market slot on a DEX.",
+      text: `A registration is the purchase of a market slot on a DEX.${lastMonthSentence(data)}`,
     });
   }
   const causes = data.causes.data;

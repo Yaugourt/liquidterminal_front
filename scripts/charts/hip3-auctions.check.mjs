@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import { load, answer } from "./load.mjs";
 
-const { attemptsByMonth } = await load("src/components/sections/hip3/auctions/charts-model.ts");
+const { attemptsByMonth, dexTimeline, latestMonths, DEX_LANES } = await load("src/components/sections/hip3/auctions/charts-model.ts");
 const { parseHip3Auctions } = await load("src/services/hip3/parse.ts");
 
 const made = answer("hip3/hip3-auctions-by-month-derived.json");
@@ -33,3 +33,28 @@ assert.equal(attemptsByMonth({ months: [], registered: [], failed: [], byDex: []
 const one = attemptsByMonth({ months: ["2026-01"], registered: [0], failed: [0], byDex: [], firstAt: null }, null);
 assert.deepEqual([one.failedShare, one.running, one.firstPartial, one.lastFull], [null, null, false, 0]);
 assert.equal("registrationsByMonth" in parseHip3Auctions(answer("hip3/hip3-auctions-default.json")), false);
+
+// Which DEX registered when, against the counts by DEX of the same answer (all time) and the monthly totals.
+const timeline = dexTimeline(block.data, block.readAt);
+const registeredBy = new Map(made.byDex.data.rows.map((row) => [row.dex, row.registered]));
+assert.equal(timeline.dexes, made.byDex.data.rows.filter((row) => row.dex !== null).length);
+for (const lane of timeline.lanes) {
+  const expected = lane.others.length > 0 ? lane.others.reduce((sum, dex) => sum + registeredBy.get(dex), 0) : registeredBy.get(lane.dex);
+  assert.equal(lane.total, expected, `${lane.dex ?? "others"}: all months`);
+}
+assert.equal(timeline.lanes.length, Math.min(registeredBy.size, DEX_LANES + 1));
+view.months.forEach((month, i) => assert.equal(timeline.lanes.reduce((sum, lane) => sum + lane.counts[i], 0), view.registered[i], `${month}: all DEXs`));
+assert.equal(timeline.lastFull, view.lastFull);
+const inMonth = block.data.byDex.filter((entry) => entry.registered[view.lastFull] > 0).map((entry) => entry.dex);
+assert.deepEqual([...timeline.inLastFull].sort(), inMonth.sort());
+const latestOf = latestMonths(block.data);
+for (const entry of block.data.byDex) {
+  const own = block.data.months.filter((_, i) => entry.registered[i] > 0);
+  assert.equal(latestOf.get(entry.dex), own.at(-1), `${entry.dex}: latest month`);
+}
+assert.equal(dexTimeline({ months: [], registered: [], failed: [], byDex: [], firstAt: null }, null), null);
+// One DEX over the lanes keeps its name; two share a lane.
+const dexes = (n) => ({ months: ["2026-01"], registered: [n], failed: [0], byDex: Array.from({ length: n }, (_, i) => ({ dex: `d${i}`, registered: [1] })), firstAt: null });
+assert.equal(dexTimeline(dexes(DEX_LANES + 1), null).lanes.length, DEX_LANES + 1);
+assert.deepEqual(dexTimeline(dexes(DEX_LANES + 1), null).lanes.at(-1).others, []);
+assert.equal(dexTimeline(dexes(DEX_LANES + 3), null).lanes.at(-1).total, 3);

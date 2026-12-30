@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import { answer, load } from "./load.mjs";
 
-const { vintages, ageShares, vintagesDrawable, agesDrawable, quarterStart, stateOf, AGE_CLASSES } = await load("src/components/sections/spot/tokens/charts-model.ts");
+const { vintages, ageShares, vintagesDrawable, agesDrawable, quarterStart, stateOf, AGE_CLASSES, volumeSpread, NO_TRADE } = await load("src/components/sections/spot/tokens/charts-model.ts");
 
 const close = (a, b) => Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(b));
 const data = answer("spot/tokens.json");
@@ -68,3 +68,23 @@ assert.deepEqual(bound.classes.map((c) => c.tokens), AGE_CLASSES.map((c) => (c.m
 const dark = ageShares([token({ deployedAt: null, volume24h: 9 }), ...Array.from({ length: 6 }, () => token({}))], at);
 assert.equal(agesDrawable(dark), false, "most of the volume has no date: not drawn");
 assert.equal(ageShares([token({ volume24h: 0 })], at).classes[0].share, null);
+
+// The base tokens by their 24 hour volume, against the glance block of the same answer and filters over the raw rows.
+const spread = volumeSpread(rows);
+assert.equal(spread.tokens + spread.unknown, data.glance.data.base.total);
+assert.equal(spread.traded, data.glance.data.base.traded);
+assert.equal(spread.classes.reduce((sum, entry) => sum + entry.tokens, 0), spread.tokens);
+assert.equal(spread.classes.at(-1).label, NO_TRADE);
+assert.equal(spread.classes.at(-1).tokens, rows.filter((row) => row.basePairs > 0 && row.volume24h === 0).length);
+const sizes = rows.filter((row) => row.basePairs > 0 && row.volume24h !== null).map((row) => row.volume24h).sort((a, b) => b - a);
+const whole = sizes.reduce((sum, value) => sum + value, 0);
+assert.ok(close(whole, data.basis.data.rows.reduce((sum, row) => sum + row.volume24h, 0)), "the volume of the bases");
+for (const [index, [min, max]] of [[1e6, Infinity], [1e5, 1e6], [1e4, 1e5], [1e3, 1e4], [Number.MIN_VALUE, 1e3]].entries()) {
+  const own = sizes.filter((value) => value >= min && value < max);
+  assert.equal(spread.classes[index].tokens, own.length, spread.classes[index].label);
+  assert.ok(close(spread.classes[index].volumeShare, own.reduce((sum, value) => sum + value, 0) / whole));
+}
+const held = (k) => sizes.slice(0, k).reduce((sum, value) => sum + value, 0) / whole;
+assert.ok(held(spread.half) >= 0.5 && held(spread.half - 1) < 0.5);
+assert.ok(close(spread.tenShare, held(10)));
+assert.equal(volumeSpread([]), null);

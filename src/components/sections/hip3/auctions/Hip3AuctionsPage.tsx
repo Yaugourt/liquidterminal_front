@@ -23,13 +23,14 @@ import { useTopOnViewSwitch } from "../../perpetuals/shared/useTopOnViewSwitch";
 import { BlockLine } from "../shared/BlockLine";
 import { pctText } from "../shared/labels";
 import { HIP3_AUCTIONS_FAQ } from "./faq";
-import { attemptsByMonth } from "./charts-model";
+import { attemptsByMonth, dexTimeline } from "./charts-model";
 import { hypeFigure, windowWords } from "./labels";
 import { historyWords, newestReadAt, tabUnavailable } from "./model";
 import { AttemptsPanel } from "./panels/AttemptsPanel";
 import { ByDexPanel } from "./panels/ByDexPanel";
 import { CausesPanel } from "./panels/CausesPanel";
 import { ChartPanel } from "./panels/ChartPanel";
+import { DexMonthsPanel } from "./panels/DexMonthsPanel";
 import { HistoryPanel } from "./panels/HistoryPanel";
 import { RegistrationsPanel } from "./panels/RegistrationsPanel";
 import { RibbonPanel } from "./panels/RibbonPanel";
@@ -119,6 +120,7 @@ function Hip3AuctionsBody() {
   // Absent from an older back: nothing is drawn, not even a line. No window applies to it.
   const months = data?.registrationsByMonth;
   const attempts = months?.data ? attemptsByMonth(months.data, months.readAt) : null;
+  const timeline = months?.data ? dexTimeline(months.data, months.readAt) : null;
 
   /** A panel of the board: a phone folds it under its summary, a line is shown as it is. */
   const panel = (key: string, kind: PanelKind, title: string, summaryText: string, node: ReactNode, isLine = false, size?: BoardPanel["size"]): BoardPanel => ({
@@ -141,7 +143,16 @@ function Hip3AuctionsBody() {
   const attemptsRows: BoardRow[] = lineOf(months)
     ? [{ panels: [panel("attempts", "chart", "Attempts by month", "", <BlockLine name="The monthly attempts" block={months} onRetry={retry} />, true, "wide")] }]
     : attempts
-      ? [{ panels: [panel("attempts", "chart", "Attempts by month", `${formatCount(attempts.totalFailed)} of ${formatCount(attempts.totalRegistered + attempts.totalFailed)} failed`, <AttemptsPanel read={read} />, false, "wide")] }]
+      ? [
+          {
+            variant: timeline ? ("halves" as const) : ("full" as const),
+            panels: [
+              panel("attempts", "chart", "Attempts by month", `${formatCount(attempts.totalFailed)} of ${formatCount(attempts.totalRegistered + attempts.totalFailed)} failed`, <AttemptsPanel read={read} />, false, timeline ? "medium" : "wide"),
+              // The same block, split by DEX.
+              ...(timeline ? [panel("dex-months", "chart", "DEX registrations by month", `${formatCount(timeline.dexes)} DEXs registered a market`, <DexMonthsPanel read={read} />, false, "medium")] : []),
+            ],
+          },
+        ]
       : [];
   // Until the answer is held the panels above are short, so the place would be near the screen: it waits for them.
   const lazyRegistrations = data === null ? <div aria-hidden style={{ minHeight: REGISTRATIONS_HEIGHT }} /> : <WhenVisible height={REGISTRATIONS_HEIGHT}>{registrationsNode}</WhenVisible>;

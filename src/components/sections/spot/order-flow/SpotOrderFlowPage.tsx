@@ -34,6 +34,7 @@ import { PairsPanel } from "./panels/PairsPanel";
 import { RunOffPanel } from "./panels/RunOffPanel";
 import { SizePanel } from "./panels/SizePanel";
 import { StatusPanel } from "./panels/StatusPanel";
+import { WalletsPanel } from "./panels/WalletsPanel";
 import type { SpotFlowRead } from "./read";
 import { SpotOrderFlowReport } from "./report/SpotOrderFlowReport";
 import { useOrderList } from "./useOrderList";
@@ -60,6 +61,7 @@ function summaries(data: SpotOrderFlow | null) {
     orders: orders ? `${formatCount(orders.rows.length)} running at the read` : "Every running order",
     runoff: left ? `About ${volumeText(left.buy)} left to buy, ${volumeText(left.sell)} to sell` : "What is left to buy and sell, by end time",
     sizes: orders ? `${formatCount(sizeByLength(orders.rows).drawn)} running orders, size against length` : "Size against length",
+    wallets: orders ? `The wallets with the most left, of ${formatCount(new Set(orders.rows.map((row) => row.wallet)).size)}` : "Who holds what is left",
     large: large && class0 ? (class0.trades > 0 ? `${formatCount(class0.trades)} of ${floorText(class0.floorUsd)} or more, ${volumeText(class0.volumeUsd)}` : noLargeText(large, class0.floorUsd)) : "Fills of $10,000 and more",
     latest: latest ? `The ${formatCount(latest.pairs.length)} busiest pairs` : "The latest trades",
   };
@@ -161,6 +163,7 @@ function SpotOrderFlowBody() {
     ...fromOrders(panel("sizes", "chart", { line: false, node: <SizePanel read={read} /> }, "Order size by length", summary.sizes), "The size by length"),
   ];
 
+  const wallets = fromOrders(panel("wallets", "chart", { line: false, node: <WalletsPanel read={read} /> }, "TWAP left by wallet", summary.wallets), "The wallets of the running orders");
   const orderRows: BoardRow[] = orderLine
     ? [{ panels: [{ key: "twaps", kind: "figures", node: orderLine }] }]
     : [
@@ -168,6 +171,7 @@ function SpotOrderFlowBody() {
         { panels: [{ key: "now", kind: "figures", node: parts.now.node }] },
         ...(paired && wide ? [{ variant: "halves" as const, panels: [pairsPanel, statusesPanel] }] : [{ panels: [pairsPanel] }, { panels: [statusesPanel] }]),
         { variant: charts.length > 1 ? "halves" : "full", panels: charts },
+        { panels: wallets },
         { panels: [panel("orders", "table", parts.orders, "Running TWAP orders", summary.orders)] },
       ];
   const tradeRows: BoardRow[] = tradeLine
