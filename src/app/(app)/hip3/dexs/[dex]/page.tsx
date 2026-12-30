@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { dexFromSegment } from "@/components/sections/hip3/dex/model";
 import { Hip3DexPage } from "@/components/sections/hip3/dex/Hip3DexPage";
+import { parsePanelView } from "@/components/socle/panel-view";
 import { parseViewMode } from "@/components/socle/view-mode";
 import { HL_SECTIONS, isPublic } from "@/lib/sidebar-config";
 
@@ -22,9 +23,9 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 
 /**
  * The page of one HIP-3 DEX, under the DEXs tab of the HIP-3 section. The code is accepted in any case. A server
- * component that reads `?view=` and hands it to the page, so a link to the Report opens on the Report.
+ * component that reads `?view=` and `?show=` and hands them to the page, so a link to the Report opens on the Report.
  */
-export default async function Hip3DexRoute({ params, searchParams }: { params: Params; searchParams: Promise<{ view?: string | string[] }> }) {
-  const [{ dex }, { view }] = await Promise.all([params, searchParams]);
-  return <Hip3DexPage dex={dexFromSegment(dex)} initialView={parseViewMode(view)} />;
+export default async function Hip3DexRoute({ params, searchParams }: { params: Params; searchParams: Promise<{ view?: string | string[]; show?: string | string[] }> }) {
+  const [{ dex }, { view, show }] = await Promise.all([params, searchParams]);
+  return <Hip3DexPage dex={dexFromSegment(dex)} initialView={parseViewMode(view)} initialShow={parsePanelView(show)} />;
 }

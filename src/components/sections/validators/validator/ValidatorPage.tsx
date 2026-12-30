@@ -11,7 +11,7 @@ import { PAGE } from "../shared/bits";
 import { ENOUGH_DAYS } from "../shared/days";
 import { countText, hypeText, hypeWords, pctText, plural } from "../shared/format";
 import { WITHHELD } from "../shared/labels";
-import { DAYS_SOURCE, MIXED_SOURCE, panelOf } from "../shared/panel";
+import { daysSource, MIXED_SOURCE, panelOf } from "../shared/panel";
 import { ValidatorsHeader, ValidatorsShell, type PanelRowEntry } from "../shared/ValidatorsShell";
 import { VALIDATOR_FAQ } from "./faq";
 import { AboutPanel, DelegatorsPanel, EventsPanel, GlancePanel, HistoryPanel, OwnPanel } from "./panels";
@@ -68,7 +68,7 @@ function Content({ address }: { address: string }) {
       : { variant: "halves", panels: [ownEntry, { block: "about", title: "About", summary: "Written by the validator", node: <AboutPanel {...panelOf(read, d?.about)} /> }] },
     { variant: "full", panels: [{ block: "delegators", isLine: delegators?.rows.length === 0, title: "Known delegators", summary: delegators ? `${countText(delegators.rows.length)} addresses, ${hypeText(delegators.hype)} HYPE` : WAIT, node: <DelegatorsPanel {...panelOf(read, d?.delegators)} /> }] },
     { variant: "full", panels: [{ block: "events", isLine: events?.total === 0, title: "Delegation events", summary: events ? `${plural(events.total, "event")} over 30 days` : WAIT, node: <EventsPanel {...panelOf(read, d?.events)} /> }] },
-    { variant: "full", panels: [{ block: "history", isLine: history !== null && history.points.length < ENOUGH_DAYS, title: "Its stake by day", summary: glance ? `${hypeText(glance.hype)}, ${pctText(glance.share) || "outside the active group"}` : WAIT, node: <HistoryPanel {...panelOf(read, d?.history, DAYS_SOURCE)} /> }] },
+    { variant: "full", panels: [{ block: "history", isLine: history !== null && history.points.length < ENOUGH_DAYS, title: "Its stake by day", summary: glance ? `${hypeText(glance.hype)}, ${pctText(glance.share) || "outside the active group"}` : WAIT, node: <HistoryPanel {...panelOf(read, d?.history, daysSource(history?.points.filter((point) => point.status === null).length))} /> }] },
   ];
   return <ValidatorsShell read={read} notReady={hook.notReady} isOff={hook.isOff} href={PAGE.set} subject="This validator" lead={<ValidatorLead identity={identity} />} rows={rows} faq={VALIDATOR_FAQ} report={(data) => <ValidatorReport data={data} onRetry={read.refetch} />} />;
 }

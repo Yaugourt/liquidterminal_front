@@ -189,6 +189,8 @@ export function Panel({
         id={id}
         data-panel
         data-state={status}
+        // Only a message to show, or a new try after it: the row does not stretch it to its neighbour (`SHORT_PANEL`).
+        data-short={replaced || (loading && missed) || undefined}
         aria-labelledby={`${id}-title`}
         aria-busy={loading || undefined}
         className={cn("relative flex min-w-0 flex-col rounded-panel bg-surface [--pin:20px] max-[760px]:[--pin:16px]", className)}

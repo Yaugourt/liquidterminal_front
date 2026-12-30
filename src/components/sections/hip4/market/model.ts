@@ -69,11 +69,14 @@ export function tradesOf(rows: readonly Hip4FillRow[]): Hip4Trade[] {
 
 export type CandleRange = "24h" | "7d" | "all";
 
+/** The first hour a range holds: the one its start falls in, so that the hours of the panels drawn from it agree. */
+export const rangeStart = (range: Exclude<CandleRange, "all">, readAt: number): number => Math.floor((readAt - (range === "24h" ? DAY_MS : 7 * DAY_MS)) / HOUR_MS) * HOUR_MS;
+
 /** The candles of the range, counted back from the reading. */
 export function rangeCandles(rows: readonly Hip4Candle[], range: CandleRange, readAt: number): Hip4Candle[] {
   if (range === "all") return [...rows];
-  const from = readAt - (range === "24h" ? DAY_MS : 7 * DAY_MS);
-  return rows.filter((candle) => candle.t + HOUR_MS > from);
+  const from = rangeStart(range, readAt);
+  return rows.filter((candle) => candle.t >= from);
 }
 
 export interface CandleFacts {

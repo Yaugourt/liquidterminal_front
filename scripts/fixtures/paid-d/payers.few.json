@@ -1,0 +1,96 @@
+{
+ "comment": "SAMPLE DATA, invented for local screenshots. Not a reading of anything. The paid read is off: three days kept from the ranking the page itself read just after midnight.",
+ "data": {
+  "collecting": false,
+  "block": {
+   "status": "ok",
+   "readAt": 1797552710901,
+   "source": [
+    "hypedexer",
+    "liquidterminal"
+   ],
+   "reasons": [
+    "PRIORITY_FEES_PAYERS_DAILY_OFF"
+   ],
+   "data": {
+    "limit": 100,
+    "days": [
+     {
+      "day": "2026-12-12",
+      "readAt": 1797120695953,
+      "hype": 316.3675999800016,
+      "payers": null,
+      "ranked": 100,
+      "first": 0.156816,
+      "topTen": 0.542202,
+      "fresh": null,
+      "comparedDays": 0
+     },
+     {
+      "day": "2026-12-13",
+      "readAt": 1797207105271,
+      "hype": 444.67885100000296,
+      "payers": 271,
+      "ranked": 100,
+      "first": 0.178188,
+      "topTen": 0.563968,
+      "fresh": null,
+      "comparedDays": 1
+     },
+     {
+      "day": "2026-12-14",
+      "readAt": null,
+      "hype": null,
+      "payers": null,
+      "ranked": null,
+      "first": null,
+      "topTen": null,
+      "fresh": null,
+      "comparedDays": 2
+     },
+     {
+      "day": "2026-12-15",
+      "readAt": null,
+      "hype": null,
+      "payers": null,
+      "ranked": null,
+      "first": null,
+      "topTen": null,
+      "fresh": null,
+      "comparedDays": 2
+     },
+     {
+      "day": "2026-12-16",
+      "readAt": null,
+      "hype": null,
+      "payers": null,
+      "ranked": null,
+      "first": null,
+      "topTen": null,
+      "fresh": null,
+      "comparedDays": 2
+     },
+     {
+      "day": "2026-12-17",
+      "readAt": 1797552710901,
+      "hype": 3243.4834650200546,
+      "payers": 403,
+      "ranked": 100,
+      "first": 0.180283,
+      "topTen": 0.570953,
+      "fresh": null,
+      "comparedDays": 2
+     }
+    ],
+    "summary": {
+     "days": 3,
+     "first": 0.178188,
+     "topTen": 0.563968,
+     "fresh": null,
+     "freshDays": 0
+    },
+    "daysMissing": 3
+   }
+  }
+ }
+}

@@ -2,9 +2,12 @@
 
 import { useMemo, useState } from "react";
 import { AlertBell } from "@/components/socle/AlertBell";
+import { LineChart } from "@/components/socle/charts/LineChart";
+import { splitMarketId } from "@/components/socle/DexTag";
 import { Figure, Figures } from "@/components/socle/Figure";
 import { Legend } from "@/components/socle/Legend";
 import { PanelSegment } from "@/components/socle/PanelSegment";
+import { TipFigure, TipLine, TipTitle } from "@/components/socle/RowTip";
 import { formatCount, formatFundingYearPercent, formatPct, formatShare, formatUsdAxis, formatUsdFigure } from "@/lib/formatters/numberFormatting";
 import {
   usePerpsFundingHistory,
@@ -20,8 +23,10 @@ import { doorToTab, hourText, marketText } from "../../shared/labels";
 import { useMatchedReadState } from "../../shared/read";
 import { useBlockPanel } from "../../shared/useBlockPanel";
 import { settleBlock } from "../../shared/useBlocksPanel";
-import { changeOver, DEFAULT_FUNDING_DAYS, DEFAULT_OI_HOURS, FUNDING_WINDOWS, fundingYearValues, longsPaid, OI_WINDOWS, seriesFigures, wordsOf } from "../model";
+import { coinFigures } from "../charts-model";
+import { axisMarksOf, changeOver, DEFAULT_FUNDING_DAYS, DEFAULT_OI_HOURS, FUNDING_WINDOWS, fundingYearValues, longsPaid, OI_WINDOWS, seriesFigures, wordsOf, type SeriesFigures } from "../model";
 import { useReportedRead } from "../reads";
+import { formatUtcClock, formatUtcDay } from "@/lib/formatters/dateFormatting";
 import { HistoryChart, HistoryShell } from "./HistoryChart";
 import { lineView, sinceText } from "./lineView";
 
@@ -39,6 +44,8 @@ const fundingPick = (answer: PerpsFundingHistory) => settleBlock(answer.series, 
 const oiPick = (answer: PerpsOiHistory) => settleBlock(answer.series, OI_ROUTINE);
 const FUNDING_SOURCES = ["liquidterminal", "hyperliquid"] as const;
 const OI_SOURCES = ["liquidterminal"] as const;
+/** The coins line under the dollar one: lower, it is read for its shape beside the other. */
+const COINS_HEIGHT = 160;
 
 /** A tick of the funding scale: whole percent, one decimal when the scale is narrow. */
 const fundingTick = (value: number) => (value === 0 ? "0%" : formatPct(value, { from: "percent", signed: true, decimals: Math.abs(value) < 10 && !Number.isInteger(value) ? 1 : 0 }));
@@ -122,6 +129,8 @@ function OiChart({ market, measureControl }: { market: string; measureControl: R
   const view = lineView({ block, failed: read.hasError && !read.isLoading, market, subject: "Open interest history", warmingReason: "OI_HISTORY_WARMING", recording: "The open interest is stored hour by hour by the service, from its hourly table." });
   const series: OiSeries | null = view.kind === "chart" ? view.series : null;
   const figures = useMemo(() => (series ? seriesFigures(series.times, series.oiUsd) : null), [series]);
+  const coins = useMemo(() => (series ? coinFigures(series) : null), [series]);
+  const unit = splitMarketId(market).name;
   const control = (
     <>
       {measureControl}
@@ -132,6 +141,7 @@ function OiChart({ market, measureControl }: { market: string; measureControl: R
 
   const words = wordsOf(OI_WINDOWS, hours);
   const change = changeOver(figures);
+  const coinChange = coins ? changeOver(coins) : null;
   const missing = series.coverage.missingHours;
   const first = series.coverage.firstHourMs;
   const startsLate = first !== null && first > series.times[0];
@@ -153,22 +163,56 @@ function OiChart({ market, measureControl }: { market: string; measureControl: R
       measure="Open interest"
       windowWords={words}
       state={state}
+      below={coins && <CoinsChart figures={coins} hours={hours} unit={unit} windowWords={words} />}
       figureRow={
         <Figures>
           <Figure label="Last hour" value={formatUsdFigure(figures.last?.value)} sub={figures.last ? hourText(figures.last.time) : ""} />
           <Figure size="sm" label={`Change, ${words}`} value={formatPct(change, { signed: true, decimals: 1 })} sub="first hour to last" tone={change === null || change === 0 ? "neutral" : change > 0 ? "up" : "down"} />
+          {coins && <Figure size="sm" label={`Change in ${unit}`} value={formatPct(coinChange, { signed: true, decimals: 1 })} sub="positions, price aside" tone={coinChange === null || coinChange === 0 ? "neutral" : coinChange > 0 ? "up" : "down"} />}
           <Figure size="sm" label="Highest" value={formatUsdFigure(figures.highest?.value)} sub={figures.highest ? hourText(figures.highest.time) : ""} />
           <Figure size="sm" label="Lowest" value={formatUsdFigure(figures.lowest?.value)} sub={figures.lowest ? hourText(figures.lowest.time) : ""} />
         </Figures>
       }
       legend={
         <Legend>
-          <span>Dollars at the mark of each hour</span>
+          <span>{coins ? `Dollars at the mark of each hour; ${unit} as open at each hourly sample` : "Dollars at the mark of each hour"}</span>
           <span>{`${formatCount(figures.present)} of ${formatCount(figures.windowHours)} hours${startsLate && first !== null ? `, recorded since ${sinceText(first)}` : ""}${missing > 0 ? `, ${formatCount(missing)} missing` : ""}`}</span>
           <span>Scale fitted to the window</span>
           {state.status === "stale" && <span>The copy of the history is older than expected</span>}
         </Legend>
       }
     />
+  );
+}
+
+/** The same hours in the market's own unit: a line that stays flat while the dollar one moves says the move was the price. */
+function CoinsChart({ figures, hours, unit, windowWords }: { figures: SeriesFigures; hours: number; unit: string; windowWords: string }) {
+  const marks = useMemo(() => axisMarksOf(figures.times, hours).map((mark) => ({ index: mark.index, label: mark.clock ? formatUtcClock(mark.time) : formatUtcDay(mark.time) })), [figures.times, hours]);
+  const amount = (value: number) => formatUsdFigure(value).replace("$", "");
+  const reading = (index: number) => {
+    const value = figures.values[index];
+    return value === null ? "no figure" : `${amount(value)} ${unit}`;
+  };
+  return (
+    <div className="mt-2 grid gap-1">
+      <h3 className="text-[12px] font-medium leading-4 text-text-secondary">{`Open interest in ${unit}`}</h3>
+      <LineChart
+        values={figures.values}
+        marks={marks}
+        height={COINS_HEIGHT}
+        scale="fit"
+        formatValue={(value) => formatUsdAxis(value).replace("$", "")}
+        label={`Open interest in ${unit}, hourly, over ${windowWords}`}
+        describe={(index) => `${hourText(figures.times[index])}, ${reading(index)}`}
+        tip={(index) => (
+          <>
+            <TipTitle>{hourText(figures.times[index])}</TipTitle>
+            <TipLine>
+              <TipFigure label="Open interest" value={reading(index)} />
+            </TipLine>
+          </>
+        )}
+      />
+    </div>
   );
 }

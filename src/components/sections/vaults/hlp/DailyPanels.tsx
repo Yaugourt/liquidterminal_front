@@ -11,7 +11,7 @@ import { TimeLines } from "../../perpetuals/shared/checkup/TimeLines";
 import type { ReadState } from "../../perpetuals/shared/read";
 import { countText, DAY_MS, dayText, plural, returnText, signedUsdText, usdText } from "../shared/format";
 import { Key } from "../shared/ink";
-import { changeLines, DAILY_EMPTY, resultDots, storedText } from "./daily";
+import { changeLines, DAILY_EMPTY, daySpanText, resultDots, storedText } from "./daily";
 import { DayDots } from "./DayDots";
 
 /** What a panel takes from its block. A block that says why it holds nothing is empty and gives that reason; it is not a failed read. */
@@ -60,7 +60,8 @@ export function LiquidationDaysPanel({ read }: { read: ReadState<HlpDaily> }) {
       legend={
         drawn && (
           <>
-            <Key>{"Up and down: HLP's own result, inner vaults included, deposits out. Across: liquidated that day, log scale"}</Key>
+            <Key>{"Up and down: HLP's own result, inner vaults included, deposits out. Across: liquidated over the same hours, log scale"}</Key>
+            <Key>{daySpanText(dots)}</Key>
             {compare && <Key ink="amber">{`The quarter of the days with most liquidations, ${usdText(compare.heavy.fromUsd)} or more`}</Key>}
             <Key ink="blue">{compare ? "The other days" : "A day"}</Key>
             {held > 0 && <Key>{`Ring: ${plural(held, "day")} past the scale, held at its edge`}</Key>}

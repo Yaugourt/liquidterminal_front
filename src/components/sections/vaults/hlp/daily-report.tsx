@@ -2,7 +2,7 @@ import { SOURCES } from "@/components/socle/sources";
 import type { HlpDaily } from "@/services/vaults/hlp-daily";
 import { countText, dayText, plural, returnText, signedUsdText, usdText } from "../shared/format";
 import type { FoldColumn } from "../shared/FoldTable";
-import { storedText } from "./daily";
+import { daySpanText, storedText } from "./daily";
 import { ChapterTable, type VaultsChapter, type vaultsSources } from "../shared/report";
 
 interface GroupRow {
@@ -37,11 +37,12 @@ export function dailyChapters(daily: HlpDaily | null, sources: ReturnType<typeof
   const provider = SOURCES.hypedexer.label;
   const compare = daily?.results.data?.compare;
   if (daily && compare) {
+    const span = daySpanText(daily.results.data!.days.filter((row) => row.liquidatedUsd !== null));
     chapters.push({
       id: "liquidation-days",
       subject: "HLP on liquidation days",
       title: `HLP gained on ${countText(compare.heavy.up)} of the ${plural(compare.heavy.days, "day")} with most liquidations, and on ${countText(compare.others.up)} of the ${countText(compare.others.days)} others.`,
-      text: `A day counts among those with most liquidations from ${usdText(compare.heavy.fromUsd)} liquidated: the top quarter. The result is that of HLP itself, inner vaults included, without the deposits and withdrawals. ${storedText(daily.results.data!)}. Two things on the same day are not a cause.`,
+      text: `A day counts among those with most liquidations from ${usdText(compare.heavy.fromUsd)} liquidated: the top quarter. The result is that of HLP itself, inner vaults included, without the deposits and withdrawals. ${span ? `${span}, and both figures cover the same ones. ` : ""}${storedText(daily.results.data!)}. Two things on the same day are not a cause.`,
       figure: (
         <ChapterTable
           n={nextTable()}

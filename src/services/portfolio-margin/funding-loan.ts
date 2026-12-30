@@ -10,7 +10,7 @@ import { blockSchema } from "@/services/perps/types";
  * funding of a HYPE short and the USDC borrow rate, both as a yearly fraction on one dollar. The funding is a paid read of
  * the data source, so the service collects nothing until its switch is on: the block is then `unavailable`, reason `OFF`.
  */
-export const FUNDING_LOAN_REASON = { OFF: "PM_FUNDING_LOAN_OFF", WAITING: "PM_FUNDING_LOAN_WAITING" } as const;
+export const FUNDING_LOAN_REASON = { OFF: "PM_FUNDING_LOAN_OFF", WAITING: "PM_FUNDING_LOAN_WAITING", NOT_COVERED: "PM_FUNDING_LOAN_NOT_COVERED" } as const;
 
 const daySchema = z.object({
   day: z.string().check(z.regex(/^\d{4}-\d{2}-\d{2}$/)),

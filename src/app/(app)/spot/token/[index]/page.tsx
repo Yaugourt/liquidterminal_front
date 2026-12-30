@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { SpotTokenPage } from "@/components/sections/spot/token/SpotTokenPage";
+import { parsePanelView } from "@/components/socle/panel-view";
 import { parseViewMode } from "@/components/socle/view-mode";
 import { HL_SECTIONS, isPublic } from "@/lib/sidebar-config";
 
@@ -9,7 +10,7 @@ const indexable = SECTION !== undefined && isPublic(SECTION);
 
 interface SpotTokenRouteProps {
   params: Promise<{ index: string }>;
-  searchParams: Promise<{ view?: string | string[] }>;
+  searchParams: Promise<{ view?: string | string[]; show?: string | string[] }>;
 }
 
 /** The title names the token by its number only: a name is not a key, and the server reads nothing to build it. */
@@ -23,8 +24,8 @@ export async function generateMetadata({ params }: { params: Promise<{ index: st
   };
 }
 
-/** The page of one Spot token, at `/spot/token/:index`. `?view=` is read on the server so the Report opens at once. */
+/** The page of one Spot token, at `/spot/token/:index`. `?view=` and `?show=` are read on the server so the view asked for opens at once. */
 export default async function SpotTokenRoute({ searchParams }: SpotTokenRouteProps) {
-  const { view } = await searchParams;
-  return <SpotTokenPage initialView={parseViewMode(view)} />;
+  const { view, show } = await searchParams;
+  return <SpotTokenPage initialView={parseViewMode(view)} initialShow={parsePanelView(show)} />;
 }

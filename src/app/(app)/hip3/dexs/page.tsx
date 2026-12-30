@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Hip3DexsPage } from "@/components/sections/hip3/dexs/Hip3DexsPage";
+import { parsePanelView } from "@/components/socle/panel-view";
 import { parseViewMode } from "@/components/socle/view-mode";
 import { HL_SECTIONS, isPublic } from "@/lib/sidebar-config";
 
@@ -14,10 +15,10 @@ export const metadata: Metadata = {
 };
 
 /**
- * The DEXs tab of the HIP-3 section. A server component that reads `?view=` and hands it to the page, so a link to the
- * Report opens on the Report with no Screen paint first.
+ * The DEXs tab of the HIP-3 section. A server component that reads `?view=` and `?show=` and hands them to the page, so a
+ * link to the Report opens on the Report with no Screen paint first.
  */
-export default async function Hip3DexsRoute({ searchParams }: { searchParams: Promise<{ view?: string | string[] }> }) {
-  const { view } = await searchParams;
-  return <Hip3DexsPage initialView={parseViewMode(view)} />;
+export default async function Hip3DexsRoute({ searchParams }: { searchParams: Promise<{ view?: string | string[]; show?: string | string[] }> }) {
+  const { view, show } = await searchParams;
+  return <Hip3DexsPage initialView={parseViewMode(view)} initialShow={parsePanelView(show)} />;
 }

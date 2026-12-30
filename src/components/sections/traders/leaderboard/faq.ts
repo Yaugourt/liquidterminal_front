@@ -27,6 +27,10 @@ export const LEADERBOARD_FAQ: readonly FaqEntry[] = [
     a: "One winning round trip would read 100 %. The win rate is shown from 10 closed round trips; under that the cell says so. Trades are executions (fills), a different count: an address can have thousands of fills and no round trip closed.",
   },
   {
+    q: "Does winning often mean earning?",
+    a: "Not always: many small wins can be worth less than one large loss. The chart sets the share of trades won against the net result of the last 24 hours, one dot per address. The addresses are the 50 with the most volume and the 50 with the most trades, chosen by activity and not by result: the largest gains alone would only show winners. The data source does not say, for these lists, what it counts as a trade nor whether the fees are taken off.",
+  },
+  {
     q: "What are the no-volume accounts?",
     a: "Listed accounts with no volume in the window. Their result comes from a position held or from funding, not from trading in the window, so they are never ranked with the others: the switch shows them apart.",
   },

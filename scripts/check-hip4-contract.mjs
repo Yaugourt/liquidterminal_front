@@ -654,7 +654,7 @@ check("settled: a block that drifts becomes unavailable, the others stay; a bad 
 // ---------------------------------------------------------------- GET /hip4/markets
 
 const markets = (name) => recording(name, "markets").response.body.data;
-const listedNames = ["normal", "odds", "stale", "contexts-missing", "prices", "prices-none", "feed-off", "filter-category", "filter-deployer", "filter-deployer-none", "filter-awaiting", "filter-combined", "page-2", "sort-closes", "sort-title", "search-hit", "search-miss", "empty"];
+const listedNames = ["normal", "collateral", "odds", "stale", "contexts-missing", "prices", "prices-none", "feed-off", "filter-category", "filter-deployer", "filter-deployer-none", "filter-awaiting", "filter-combined", "page-2", "sort-closes", "sort-title", "search-hit", "search-miss", "empty"];
 for (const name of listedNames) {
   const raw = markets(name);
   check(`markets ${name}: envelope fits`, () => marketsTypes.hip4MarketsEnvelopeSchema.parse(raw));
@@ -662,6 +662,13 @@ for (const name of listedNames) {
   const { odds, ...before } = marketsTypes.HIP4_MARKETS_BLOCK_SCHEMAS;
   blocksFit(`markets ${name}`, raw, raw.odds ? { ...before, odds } : before, parseHip4Markets);
 }
+check("markets: the collateral of each day is optional: an older answer reads without it, a newer one keeps it", () => {
+  const older = parseHip4Markets(markets("normal")).schedule;
+  assert.equal(older.status, "ok");
+  assert.ok(older.data.days.every((day) => day.collateralUsdc === undefined && day.collateralUnknown === undefined));
+  const newer = parseHip4Markets(markets("collateral")).schedule.data;
+  assert.ok(newer.days.every((day) => (day.collateralUsdc === null || typeof day.collateralUsdc === "number") && Number.isInteger(day.collateralUnknown) && day.collateralUnknown <= day.total));
+});
 check("markets: an answer without `odds` reads as a block that does not fit, and the others are kept", () => {
   const parsed = parseHip4Markets(markets("normal"));
   assert.deepEqual(parsed.odds.reasons, [CONTRACT_MISMATCH]);

@@ -10,9 +10,10 @@ const FLAT_BP = 0.05;
 
 /** What the rates panel says of its builders: each one's lowest and highest day, how many never move, and the end of the scale. */
 export function ratesView(data: BuilderCodesRates) {
-  const rows = data.builders.map((builder) => {
+  const rows = data.builders.flatMap((builder) => {
     const read = builder.bp.filter((value): value is number => value !== null);
-    return { ...builder, days: read.length, low: Math.min(...read), high: Math.max(...read) };
+    // Without one day read there is no lowest nor highest to write.
+    return read.length === 0 ? [] : [{ ...builder, days: read.length, low: Math.min(...read), high: Math.max(...read) }];
   });
   const byMedian = [...rows].sort((a, b) => a.medianBp - b.medianBp);
   // The scale holds the most a perpetual may be charged and nearly every day; the few spot days past it are held at the edge.
