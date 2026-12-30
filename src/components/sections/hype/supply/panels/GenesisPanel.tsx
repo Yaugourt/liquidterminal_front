@@ -30,7 +30,7 @@ export function GenesisPanel({ block, state }: { block: HypeBlock<SupplyGenesis>
       skeletonSize={10}
       reserveHeight={360}
     >
-      {d && <FoldTable caption="Largest balances at launch" columns={GENESIS_COLUMNS} rows={genesisRows(d)} rowId={(row) => row.id} />}
+      {d && <FoldTable caption="Largest balances at launch" columns={GENESIS_COLUMNS} rows={genesisRows(d)} rowId={(row) => row.id} fill />}
     </Panel>
   );
 }

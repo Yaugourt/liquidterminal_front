@@ -52,6 +52,8 @@ interface LinesChartProps {
   height?: number;
   /** `zero`: the scale starts at zero. `fit` (default): it is fitted to the lines, and the caller says so. */
   scale?: "fit" | "zero";
+  /** What the axis writes under a slot, when the slots are not days (a number of days since a start). */
+  slotText?: (index: number) => string;
   /** The top of the scale: a day above it is an open mark on the top edge. The caller counts those days in its legend. */
   cap?: number;
 }
@@ -60,7 +62,7 @@ interface LinesChartProps {
  * One to four daily lines on one scale, with an optional level (dashed, named). Used by the HYPE section, the DAT page
  * and Priority fees: the kit's `LineChart` draws one series. The arrow keys move the cursor.
  */
-export function LinesChart({ days, series, level, label, axisText, tip, describe, height = 250, scale = "fit", cap }: LinesChartProps) {
+export function LinesChart({ days, series, level, label, axisText, tip, describe, height = 250, scale = "fit", cap, slotText }: LinesChartProps) {
   const [ref, width] = useMeasuredWidth<HTMLDivElement>();
   const [anchor, setAnchor] = useState<(TipAnchor & { index: number }) | null>(null);
   const [spoken, setSpoken] = useState("");
@@ -78,7 +80,7 @@ export function LinesChart({ days, series, level, label, axisText, tip, describe
   const x = (index: number) => GUTTER + index * step;
   const y = (value: number) => TOP + (base - TOP) * (1 - (Math.min(value, high) - low) / (high - low));
   const long = count > 370;
-  const textOf = (day: string) => (long ? monthYearText(day) : dayText(day));
+  const textOf = (day: string, index: number) => (slotText ? slotText(index) : long ? monthYearText(day) : dayText(day));
   // The last mark ends at the edge, so the one before needs a mark and a half of room.
   const markPx = long ? 96 : 76;
   const every = step > 0 ? Math.max(1, Math.ceil(markPx / step)) : 1;
@@ -131,7 +133,7 @@ export function LinesChart({ days, series, level, label, axisText, tip, describe
           {days.map((day, index) => {
             if ((count - 1 - index) % every !== 0 || x(index) - 33 < GUTTER - 16) return null;
             const last = index === count - 1;
-            return <text key={day} x={last ? right : x(index)} y={height - 5} textAnchor={last ? "end" : "middle"} className="mono fill-text-secondary text-[12px]">{textOf(day)}</text>;
+            return <text key={day} x={last ? right : x(index)} y={height - 5} textAnchor={last ? "end" : "middle"} className="mono fill-text-secondary text-[12px]">{textOf(day, index)}</text>;
           })}
         </svg>
       )}

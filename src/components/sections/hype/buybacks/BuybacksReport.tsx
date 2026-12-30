@@ -11,7 +11,9 @@ import { FundBars, FundLegend } from "../shared/fund";
 import type { HeadFigure } from "../shared/HeadFigures";
 import { LinesChart } from "../shared/LinesChart";
 import { buybackSlots, halvesText, hoursOfDay, hourText, lowestDay } from "./model";
+import { EVERY_DAY_COLUMNS, everyDay } from "./columns";
 import { SIZE_COLUMNS } from "./panels/ExecutionsPanel";
+import { DAYS_NEEDED, dips, placeInRange, priceBins } from "./prices";
 import { HoursChart } from "./panels/HoursChart";
 import { ShareBars } from "./panels/ShareBars";
 
@@ -26,6 +28,9 @@ const DAY_COLUMNS: readonly FoldColumn<BuybackWindow>[] = [
   { id: "median", header: "Median day", width: "auto", numeric: true, cell: (row) => none(usdText(row.medianDayUsd), "No full day was read") },
   { id: "price", header: "Price paid", width: "auto", numeric: true, cell: (row) => none(priceText(row.averagePriceUsd), "Nothing bought") },
 ];
+/** The days of the table of prices, the newest first: the Screen has them all. */
+const PRICE_DAYS = 14;
+const PRICE_COLUMNS = ["day", "paid", "low", "high", "place"];
 const PACE_COLUMNS: readonly FoldColumn<BuybackPace["windows"][number]>[] = [
   { id: "window", header: "Window", width: "minmax(0,1fr)", cell: (row) => WINDOW_NAME[row.key] },
   { id: "mean", header: "Average an hour", width: "auto", numeric: true, phone: true, cell: (row) => none(usdText(row.meanHourUsd), "No closed hour was read") },
@@ -39,7 +44,7 @@ export function BuybacksReport({ data, onRetry }: { data: HypeBuybacks; onRetry:
   const sources = hypeSources();
   const chapters: HypeChapter[] = [];
   const n = () => chapters.length + 1;
-  const { glance, days, shareOfVolume, pace, besideIncome, executions } = data;
+  const { glance, days, shareOfVolume, pace, besideIncome, executions, prices } = data;
 
   if (glance.data) {
     const g = glance.data;
@@ -101,6 +106,21 @@ export function BuybacksReport({ data, onRetry }: { data: HypeBuybacks; onRetry:
           ]}
         />
       ),
+    });
+  }
+  if (days.data && prices.data && prices.data.days.length >= DAYS_NEEDED) {
+    const p = prices.data;
+    const hype = p.days.reduce((sum, row) => sum + row.boughtHype, 0);
+    const usd = p.days.reduce((sum, row) => sum + row.boughtUsd, 0);
+    const under = p.days.filter((row) => (placeInRange(row) ?? 1) < 0.5).length;
+    const most = priceBins(p.days).reduce((top, bin) => (bin.hype > top.hype ? bin : top));
+    const falling = dips(p);
+    chapters.push({
+      id: "prices",
+      subject: "Prices paid",
+      title: `The fund paid ${priceText(usd / hype)} on average, ${p.meanPlaceInRange === null ? "over the days read" : `at ${shareText(p.meanPlaceInRange)} of the range of the day`}`,
+      text: <>Over {plural(p.days.length, "day")} from {dayText(p.days[0].day)} to {dayText(p.days[p.days.length - 1].day)}, 0% being the lowest price of {p.pair} that day and 100% the highest. It paid under the middle of the day on {countText(under)} of them. The largest part of the HYPE, {shareText(most.hype / hype)}, came on days with an average price of ${most.from} to ${most.to}.{falling && falling.fell.hype !== null && falling.rose.hype !== null && <> On the {plural(falling.fell.days, "day")} HYPE closed lower it bought {hypeText(falling.fell.hype)} HYPE on the median, against {hypeText(falling.rose.hype)} on the others.</>}{p.daysLeftOut.length > 0 && <> {plural(p.daysLeftOut.length, "day")} without the prices of the day {p.daysLeftOut.length === 1 ? "is" : "are"} left out.</>} {sources.cite("prices", "Purchases of the fund and daily prices of HYPE", prices)}</>,
+      figure: <ChapterTable n={n()} caption={`Price paid and prices of the day, the last ${Math.min(PRICE_DAYS, days.data.days.length)} days`} note="Place: 0% is the lowest price of the day, 100% the highest." columns={EVERY_DAY_COLUMNS.filter((column) => PRICE_COLUMNS.includes(column.id))} rows={everyDay(days.data, p).slice(0, PRICE_DAYS)} rowId={(row) => row.day} />,
     });
   }
   if (pace.data && pace.data.windows.length > 0 && pace.data.windows[0].closedHours > 0) {

@@ -21,6 +21,8 @@ interface FoldTableProps<T> {
   rowHeight?: 28 | 30 | 32 | 38;
   /** A line drawn under every row on a phone (a bar). */
   under?: (row: T) => ReactNode;
+  /** The rows share the height a taller neighbour gives the panel (the kit's `fill`): for a short table that is the direct child of its `Panel`. */
+  fill?: boolean;
 }
 
 /**
@@ -28,12 +30,12 @@ interface FoldTableProps<T> {
  * `phone` ones stay in the row and the others open under it, so nothing scrolls sideways and nothing is lost. To move into
  * the kit (`phoneColumns` / `foldOnly`).
  */
-export function FoldTable<T>({ caption, columns, rows, rowId, rowHeight = 32, under }: FoldTableProps<T>) {
+export function FoldTable<T>({ caption, columns, rows, rowId, rowHeight = 32, under, fill }: FoldTableProps<T>) {
   const phone = useIsPhone();
   const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
   // Numbers get room to breathe, never less than their text.
   const roomy = columns.map((column) => (column.numeric && column.width === "auto" ? { ...column, width: "minmax(max-content,0.3fr)" } : column));
-  if (!phone) return <DataTable caption={caption} columns={roomy} rows={rows} rowId={rowId} rowHeight={rowHeight} captureRows={rows.length} />;
+  if (!phone) return <DataTable caption={caption} columns={roomy} rows={rows} rowId={rowId} rowHeight={rowHeight} captureRows={rows.length} fill={fill} />;
 
   const shown = columns.filter((column, index) => index === 0 || column.phone);
   const folded = columns.filter((column, index) => index > 0 && !column.phone && !column.desktopOnly);

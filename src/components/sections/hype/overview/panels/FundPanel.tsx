@@ -7,6 +7,7 @@ import { dayText, hypeText, priceText, shareText, usdText } from "../../shared/f
 import { FundBars, FundLegend } from "../../shared/fund";
 import { Key } from "../../shared/ink";
 import type { HypePanelProps } from "../../shared/panel";
+import { RowFill } from "../../shared/RowFill";
 import { overviewFundSlots } from "../model";
 
 export function FundPanel({ block, state }: { block: HypeBlock<HypeFund> | null; state: HypePanelProps }) {
@@ -16,8 +17,7 @@ export function FundPanel({ block, state }: { block: HypeBlock<HypeFund> | null;
   return (
     <Panel
       id="hype-fund"
-      title="Assistance Fund"
-      suffix={buybacks ? `${dayText(buybacks.from)} to ${dayText(buybacks.to)}` : undefined}
+      title="How much does the fund buy a day?"
       {...state}
       capture={{ filename: "hype-assistance-fund" }}
       figures={
@@ -32,6 +32,7 @@ export function FundPanel({ block, state }: { block: HypeBlock<HypeFund> | null;
       legend={
         <>
           {slots.length > 0 && <FundLegend slots={slots} />}
+          {buybacks && <Key>{`Assistance Fund, ${dayText(buybacks.from)} to ${dayText(buybacks.to)}`}</Key>}
           {data?.averageEntry && <Key>Average entry: computed by Hyperliquid, not recomputed</Key>}
           <ReadNotes block={block} />
         </>
@@ -40,7 +41,7 @@ export function FundPanel({ block, state }: { block: HypeBlock<HypeFund> | null;
       skeleton="block"
       reserveHeight={200}
     >
-      {data && slots.length > 0 && <div className="mt-auto"><FundBars slots={slots} measure="usd" label="HYPE bought by the Assistance Fund per UTC day, in dollars" height={200} /></div>}
+      {data && slots.length > 0 && <RowFill height={200}>{(height) => <FundBars slots={slots} measure="usd" label="HYPE bought by the Assistance Fund per UTC day, in dollars" height={height} />}</RowFill>}
     </Panel>
   );
 }

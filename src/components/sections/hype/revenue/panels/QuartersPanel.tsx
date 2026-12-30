@@ -13,6 +13,7 @@ import { OriginLegend, originsNotRead, originStack } from "../../shared/income";
 import { Key } from "../../shared/ink";
 import { ORIGIN_LABEL } from "../../shared/labels";
 import type { HypePanelProps } from "../../shared/panel";
+import { RowFill } from "../../shared/RowFill";
 import { feesStart, knownQuarters, quarterText } from "../model";
 
 export function QuartersPanel({ block, origins, state }: { block: HypeBlock<RevenueQuarters> | null; origins: readonly OriginMeta[]; state: HypePanelProps }) {
@@ -26,7 +27,8 @@ export function QuartersPanel({ block, origins, state }: { block: HypeBlock<Reve
   return (
     <Panel
       id="revenue-quarters"
-      title="Mix by quarter"
+      title="Where does the income come from?"
+      suffix="by quarter"
       {...state}
       control={<PanelSegment label="Measure" options={[{ value: "share", label: "Share" }, { value: "usd", label: "Amount" }]} value={measure} onChange={setMeasure} />}
       capture={{ filename: "hype-income-by-quarter" }}
@@ -47,29 +49,33 @@ export function QuartersPanel({ block, origins, state }: { block: HypeBlock<Reve
         </>
       }
       skeleton="block"
-      reserveHeight={190}
+      reserveHeight={230}
     >
       {data && (
-        <BarChart
-          slots={quarters.map((q) => ({ key: q.quarter, mark: quarterText(q.quarter, true), running: !share && !q.whole && q === last, stacks: [originStack(q.byOrigin).map((part) => (share ? { ...part, value: q.totalUsd > 0 ? part.value / q.totalUsd : 0 } : part))] }))}
-          label={share ? "Share of each origin in the income of each quarter" : "Income of each quarter by origin, in dollars"}
-          axisText={share ? (v) => `${Math.round(v * 100)}%` : formatUsdAxis}
-          totalText={usdText}
-          top={share ? 1 : undefined}
-          height={190}
-          tip={(i) => {
-            const q = quarters[i];
-            return (
-              <>
-                <TipTitle>{quarterText(q.quarter)}{q.whole ? "" : `, ${dayText(q.from)} to ${dayText(q.to)}`}</TipTitle>
-                <TipLine><TipFigure label="Total" value={usdText(q.totalUsd)} /></TipLine>
-                {INCOME_ORIGINS.filter((origin) => (q.byOrigin[origin] ?? 0) > 0).map((origin) => (
-                  <TipLine key={origin}><TipFigure label={ORIGIN_LABEL[origin]} value={`${usdText(q.byOrigin[origin])}, ${shareText((q.byOrigin[origin] ?? 0) / q.totalUsd)}`} /></TipLine>
-                ))}
-              </>
-            );
-          }}
-        />
+        <RowFill height={230}>
+          {(height) => (
+            <BarChart
+              slots={quarters.map((q) => ({ key: q.quarter, mark: quarterText(q.quarter, true), running: !share && !q.whole && q === last, stacks: [originStack(q.byOrigin).map((part) => (share ? { ...part, value: q.totalUsd > 0 ? part.value / q.totalUsd : 0 } : part))] }))}
+              label={share ? "Share of each origin in the income of each quarter" : "Income of each quarter by origin, in dollars"}
+              axisText={share ? (v) => `${Math.round(v * 100)}%` : formatUsdAxis}
+              totalText={usdText}
+              top={share ? 1 : undefined}
+              height={height}
+              tip={(i) => {
+                const q = quarters[i];
+                return (
+                  <>
+                    <TipTitle>{quarterText(q.quarter)}{q.whole ? "" : `, ${dayText(q.from)} to ${dayText(q.to)}`}</TipTitle>
+                    <TipLine><TipFigure label="Total" value={usdText(q.totalUsd)} /></TipLine>
+                    {INCOME_ORIGINS.filter((origin) => (q.byOrigin[origin] ?? 0) > 0).map((origin) => (
+                      <TipLine key={origin}><TipFigure label={ORIGIN_LABEL[origin]} value={`${usdText(q.byOrigin[origin])}, ${shareText((q.byOrigin[origin] ?? 0) / q.totalUsd)}`} /></TipLine>
+                    ))}
+                  </>
+                );
+              }}
+            />
+          )}
+        </RowFill>
       )}
     </Panel>
   );

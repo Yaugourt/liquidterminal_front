@@ -34,6 +34,8 @@ interface BarChartProps {
   height?: number;
   /** A fixed top (1 for shares): the scale is never cut. */
   top?: number;
+  /** Amounts the bars are compared to: dashed lines over them, always inside the scale. The legend names them: a text on the line would sit on the bars. */
+  levels?: readonly { value: number; ink: InkId }[];
 }
 
 const FOOT = 22;
@@ -49,14 +51,16 @@ const sum = (stack: readonly BarSegmentSpec[]) => stack.reduce((s, part) => s + 
  * broken with its true total above when it stands apart from the rest (`chartCap`). Local to the section: the kit's
  * `DayBars` and `StackedBars` have neither hatched parts nor broken bars. The arrow keys move the tip.
  */
-export function BarChart({ slots, label, axisText, totalText, tip, height = 210, top }: BarChartProps) {
+export function BarChart({ slots, label, axisText, totalText, tip, height = 210, top, levels = [] }: BarChartProps) {
   const [ref, width] = useMeasuredWidth<HTMLDivElement>();
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
   const [anchor, setAnchor] = useState<(TipAnchor & { index: number }) | null>(null);
 
   const count = slots.length;
   const totals = slots.flatMap((slot) => (slot.gap ? [] : slot.stacks.map(sum)));
-  const scale = top !== undefined ? { cap: top, broken: false } : chartCap(totals);
+  const fitted = chartCap(totals);
+  const highest = Math.max(0, ...levels.map((level) => level.value)) * 1.12;
+  const scale = top !== undefined ? { cap: top, broken: false } : { ...fitted, cap: Math.max(fitted.cap, highest) };
   const inner = Math.max(0, width - GUTTER);
   const step = count > 0 ? inner / count : 0;
   const pad = step >= 8 ? 2 : step >= 3 ? 1 : 0;
@@ -162,6 +166,12 @@ export function BarChart({ slots, label, axisText, totalText, tip, height = 210,
                 })
           )}
           <line x1={GUTTER} x2={width} y1={base} y2={base} strokeWidth={1} className="stroke-border-strong" />
+          {levels.map((level) => (
+            <g key={level.value}>
+              <line x1={GUTTER} x2={width} y1={y(level.value)} y2={y(level.value)} strokeWidth={4} className="stroke-surface" />
+              <line x1={GUTTER} x2={width} y1={y(level.value)} y2={y(level.value)} strokeWidth={1.5} strokeDasharray="5 3" className={INK[level.ink].stroke} />
+            </g>
+          ))}
           {labels.map((l, i) => (
             <text key={i} x={l.x} y={TOP - 6 - l.row * 14} textAnchor="middle" className="mono fill-text-primary text-[12px]">
               {l.text}

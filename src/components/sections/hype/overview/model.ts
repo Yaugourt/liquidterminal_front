@@ -2,7 +2,7 @@ import type { HypeFund, HypeOverviewIncome, HypePrice, HypeSupplyParts } from "@
 import { daysBetween } from "../shared/format";
 import type { FundSlot } from "../shared/fund";
 import type { InkId } from "../shared/ink";
-import { heldTop, medianOf } from "../revenue/model";
+import { heldTop, medianOf } from "../shared/stats";
 
 export type CoinId = keyof Omit<HypePrice["closes"], "days">;
 export const COINS: ReadonlyArray<{ id: CoinId; label: string }> = [

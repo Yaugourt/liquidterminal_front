@@ -3,14 +3,20 @@
 import { INCOME_ORIGINS, type HypeRevenue } from "@/services/hype";
 import { NoData } from "../../perpetuals/shared/checkup/NoData";
 import type { FoldColumn } from "../shared/FoldTable";
-import { countText, dayText, dayYearText, hypeText, plural, priceText, shareText, usdText } from "../shared/format";
+import { changeText, countText, dayText, dayYearText, hypeText, plural, shareText, usdText } from "../shared/format";
 import { BarRows, type HeadFigure } from "../shared/HeadFigures";
 import { ORIGIN_INK, ORIGIN_LABEL } from "../shared/labels";
 import { ChapterTable, HypeReport, hypeSources, type HypeChapter } from "../shared/report";
 import { nextPayment, nextPaymentText } from "../shared/reserve";
-import { PAYMENT_COLUMNS, paymentRows, RECIPIENT_COLUMNS, statementColumns, statementRows } from "./columns";
-import { feesStart, heldTop, incomeHypeQuarters, incomeHypeSummary, incomeInHype, knownQuarters, quarterText, type IncomeHypeQuarter, type Quarter } from "./model";
+import { HYPE_COLUMNS, MONTH_COLUMNS, PAYMENT_COLUMNS, paymentRows, RECIPIENT_COLUMNS, statementColumns, statementRows } from "./columns";
+import { feesStart, heldTop, incomeHypeQuarters, incomeHypeSummary, incomeInHype, knownQuarters, quarterText, type Quarter } from "./model";
 import { IncomeHypeChart } from "./panels/IncomeHypeChart";
+import { THIRDS } from "./panels/WildDaysPanel";
+import { incomeMonths, twoYears, wildDays } from "./trends";
+
+/** The months of the table, the newest first: the Screen has them all. */
+const MONTHS = 13;
+const MONTH_REPORT = ["month", "usd", "perDay", "change", "days"];
 
 const QUARTER_COLUMNS: readonly FoldColumn<Quarter>[] = [
   { id: "quarter", header: "Quarter", width: "minmax(0,1fr)", cell: (row) => (row.whole ? quarterText(row.quarter) : `${quarterText(row.quarter)}, ${dayText(row.from)} to ${dayText(row.to)}`) },
@@ -18,14 +24,6 @@ const QUARTER_COLUMNS: readonly FoldColumn<Quarter>[] = [
   { id: "ex", header: "Without reserve", width: "auto", numeric: true, cell: (row) => usdText(row.totalExcludingReserveUsd) },
   { id: "estimated", header: "Estimated", width: "auto", numeric: true, cell: (row) => usdText(row.estimatedUsd) },
   { id: "perps", header: "Perps", width: "auto", numeric: true, cell: (row) => (row.byOrigin.perp === null || row.totalUsd <= 0 ? <NoData reason="Not read" /> : shareText(row.byOrigin.perp / row.totalUsd)) },
-];
-
-const HYPE_COLUMNS: readonly FoldColumn<IncomeHypeQuarter>[] = [
-  { id: "quarter", header: "Quarter", width: "minmax(0,1fr)", cell: (row) => quarterText(row.quarter) },
-  { id: "hype", header: "Median day, HYPE", width: "auto", numeric: true, phone: true, cell: (row) => hypeText(row.medianHype) },
-  { id: "usd", header: "Median income", width: "auto", numeric: true, cell: (row) => usdText(row.medianUsd) },
-  { id: "close", header: "Median close", width: "auto", numeric: true, cell: (row) => priceText(row.medianCloseUsd) },
-  { id: "days", header: "Days", width: "auto", numeric: true, cell: (row) => countText(row.days) },
 ];
 
 export function RevenueReport({ data, onRetry }: { data: HypeRevenue; onRetry: () => void }) {
@@ -67,6 +65,37 @@ export function RevenueReport({ data, onRetry }: { data: HypeRevenue; onRetry: (
         figure: <ChapterTable n={n()} caption="Income by calendar quarter" note="Perps: share of the income of the quarter." columns={QUARTER_COLUMNS} rows={[...known].reverse()} rowId={(row) => row.quarter} />,
       });
     }
+  }
+  const months = daily.data ? incomeMonths(daily.data) : [];
+  if (daily.data && months.length > 1) {
+    const years = twoYears(daily.data);
+    chapters.push({
+      id: "months",
+      subject: "By month",
+      title: years ? `${usdText(years.lastTotal)} in the last 365 days, ${changeText(years.lastTotal / years.beforeTotal - 1)} on the year before` : `${plural(months.length, "month")} of income`,
+      text: <>{years && <>The 365 days before brought in {usdText(years.beforeTotal)}. Both totals leave the reserve payments out{years.notRead > 0 && <>, and the {plural(years.notRead, "day")} not read</>}. </>}Months are compared by their average day, so one that is not over compares with a whole one. {sources.cite("in-hype", "Income per day and closes of HYPE", daily)}</>,
+      figure: <ChapterTable n={n()} caption={`Income by month, the last ${Math.min(MONTHS, months.length)}`} note="Without the reserve payments." columns={MONTH_COLUMNS.filter((column) => MONTH_REPORT.includes(column.id))} rows={[...months].reverse().slice(0, MONTHS)} rowId={(row) => row.month} />,
+    });
+  }
+  const wild = daily.data ? wildDays(daily.data) : null;
+  if (wild) {
+    const ratio = wild.wild.medianUsd / wild.calm.medianUsd;
+    chapters.push({
+      id: "wild-days",
+      subject: "Income and the swings of BTC",
+      title: `The wildest days of BTC bring in ${ratio.toFixed(1)} times the calmest`,
+      text: <>The last {plural(wild.dots.length, "day")} with an income and a price range of BTC, cut in three. On the wildest third, where BTC moved {shareText(wild.wild.from)} or more between its lowest and its highest price, the median day took in {usdText(wild.wild.medianUsd)}; on the calmest, {usdText(wild.calm.medianUsd)}. The two go together; that does not say one causes the other.{wild.notKnown > 0 && <> {plural(wild.notKnown, "day")} without the range of BTC {wild.notKnown === 1 ? "is" : "are"} left out.</>} {sources.cite("in-hype", "Income per day and closes of HYPE", daily)}</>,
+      figure: (
+        <ChapterTable n={n()} caption="Median income of a day, by the range of BTC" note="Range: highest over lowest price of BTC in the UTC day." rows={[...THIRDS].reverse()} rowId={(row) => row.id}
+          columns={[
+            { id: "third", header: "Days", width: "minmax(0,1fr)", cell: (row) => row.label },
+            { id: "range", header: "Range of BTC", width: "auto", numeric: true, cell: (row) => `${shareText(wild[row.id].from)} to ${shareText(wild[row.id].to)}` },
+            { id: "median", header: "Median income", width: "auto", numeric: true, phone: true, cell: (row) => usdText(wild[row.id].medianUsd) },
+            { id: "days", header: "Number", width: "auto", numeric: true, cell: (row) => countText(wild[row.id].days) },
+          ]}
+        />
+      ),
+    });
   }
   const inHype = daily.data ? incomeInHype(daily.data) : [];
   const s = incomeHypeSummary(inHype, inHype);

@@ -10,6 +10,7 @@ import { changeText, dayText, dayYearText, priceText } from "../../shared/format
 import { Key, type InkId } from "../../shared/ink";
 import { LinesChart } from "../../shared/LinesChart";
 import type { HypePanelProps } from "../../shared/panel";
+import { RowFill } from "../../shared/RowFill";
 import { COINS, priceRange, type CoinId, type PriceRangeKey } from "../model";
 
 const RANGES: ReadonlyArray<{ value: PriceRangeKey; label: string }> = [
@@ -30,7 +31,7 @@ export function PricePanel({ block, state }: { block: HypeBlock<HypePrice> | nul
   return (
     <Panel
       id="hype-price"
-      title="Price"
+      title="How has the price of HYPE moved?"
       suffix="daily close, UTC"
       {...state}
       controlWraps
@@ -68,23 +69,28 @@ export function PricePanel({ block, state }: { block: HypeBlock<HypePrice> | nul
       reserveHeight={260}
     >
       {data && view && (
-        <LinesChart
-          days={view.days}
-          label={against ? "Change of HYPE, BTC, ETH and SOL since the start of the range" : "Daily close of HYPE in dollars"}
-          axisText={against ? (v) => `${v > 0 ? "+" : ""}${Math.round(v * 100)}%` : (v) => `$${v}`}
-          level={!against && highShown ? { value: data.highestClose.usd, text: `Highest close ${priceText(data.highestClose.usd)}` } : undefined}
-          series={against ? COINS.map((coin) => ({ id: coin.id, ink: COIN_INK[coin.id], values: view.rebased[coin.id] })) : [{ id: "hype", ink: "white", values: view.closes.hype }]}
-          tip={(i) => (
-            <>
-              <TipTitle>{dayYearText(view.days[i])}</TipTitle>
-              {(against ? COINS : COINS.slice(0, 1)).map((coin) => (
-                <TipLine key={coin.id}>
-                  <TipFigure label={coin.label} value={(against ? changeText(view.rebased[coin.id][i]) : priceText(view.closes[coin.id][i])) || "no close"} />
-                </TipLine>
-              ))}
-            </>
+        <RowFill height={260}>
+          {(height) => (
+            <LinesChart
+              days={view.days}
+              height={height}
+              label={against ? "Change of HYPE, BTC, ETH and SOL since the start of the range" : "Daily close of HYPE in dollars"}
+              axisText={against ? (v) => `${v > 0 ? "+" : ""}${Math.round(v * 100)}%` : (v) => `$${v}`}
+              level={!against && highShown ? { value: data.highestClose.usd, text: `Highest close ${priceText(data.highestClose.usd)}` } : undefined}
+              series={against ? COINS.map((coin) => ({ id: coin.id, ink: COIN_INK[coin.id], values: view.rebased[coin.id] })) : [{ id: "hype", ink: "white", values: view.closes.hype }]}
+              tip={(i) => (
+                <>
+                  <TipTitle>{dayYearText(view.days[i])}</TipTitle>
+                  {(against ? COINS : COINS.slice(0, 1)).map((coin) => (
+                    <TipLine key={coin.id}>
+                      <TipFigure label={coin.label} value={(against ? changeText(view.rebased[coin.id][i]) : priceText(view.closes[coin.id][i])) || "no close"} />
+                    </TipLine>
+                  ))}
+                </>
+              )}
+            />
           )}
-        />
+        </RowFill>
       )}
     </Panel>
   );

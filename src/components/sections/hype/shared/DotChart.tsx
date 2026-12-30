@@ -22,12 +22,12 @@ export interface DotAxis {
   /** What it measures, written at its end. */
   name?: string;
 }
-/** A straight mark in the units of the axes: the median of a column, a zero, a dashed reference with its name. */
+/** A straight mark in the units of the axes: the median of a column, a zero, a dashed reference with its name, or the span a dot sits in (`range`, a wide pale bar). */
 export interface DotRule {
   id: string;
   from: readonly [x: number, y: number];
   to: readonly [x: number, y: number];
-  look: "median" | "zero" | "reference";
+  look: "median" | "zero" | "reference" | "range";
   text?: string;
   /** The name goes under the line instead of over it. */
   under?: boolean;
@@ -36,6 +36,7 @@ const RULE: Record<DotRule["look"], { className: string; width: number; dash?: s
   median: { className: "stroke-text-primary", width: 2.5 },
   zero: { className: "stroke-border-strong", width: 1 },
   reference: { className: "stroke-text-secondary", width: 1, dash: "4 3" },
+  range: { className: "stroke-border-strong", width: 7 },
 };
 
 const GUTTER = 50;
@@ -61,8 +62,16 @@ function thin(spots: readonly number[], px: number): number {
   return gaps.length === 0 ? 1 : Math.max(1, Math.ceil(px / Math.max(1, Math.min(...gaps))));
 }
 
+/** Readings joined in order, under the dots: a curve that is read at a few places only. */
+export interface DotLine {
+  id: string;
+  ink: InkId;
+  points: readonly (readonly [x: number, y: number])[];
+}
+
 interface DotChartProps {
   dots: readonly ChartDot[];
+  lines?: readonly DotLine[];
   x: DotAxis;
   y: DotAxis;
   rules?: readonly DotRule[];
@@ -78,10 +87,10 @@ interface DotChartProps {
 
 /**
  * Many readings as dots on two scales, with straight marks over them. Used by the HYPE section and Priority fees. The
- * arrow keys walk from left to right. Keep `dots`, the axes and `rules` stable between renders: the drawing is kept while
+ * arrow keys walk from left to right. Keep `dots`, `lines`, the axes and `rules` stable between renders: the drawing is kept while
  * the pointer moves.
  */
-export function DotChart({ dots, x, y, rules, columns, tip, describe, label, height = 260, radius = 3.5 }: DotChartProps) {
+export function DotChart({ dots, lines, x, y, rules, columns, tip, describe, label, height = 260, radius = 3.5 }: DotChartProps) {
   const [ref, width] = useMeasuredWidth<HTMLDivElement>();
   const [active, setActive] = useState<number | null>(null);
   const [anchor, setAnchor] = useState<TipAnchor | null>(null);
@@ -117,6 +126,7 @@ export function DotChart({ dots, x, y, rules, columns, tip, describe, label, hei
         ))}
         <line x1={GUTTER} x2={right} y1={base} y2={base} strokeWidth={1} className="stroke-border-strong" />
         {rules?.filter((rule) => rule.look !== "median").map((rule) => <line key={rule.id} x1={px(rule.from[0])} y1={py(rule.from[1])} x2={px(rule.to[0])} y2={py(rule.to[1])} strokeWidth={RULE[rule.look].width} strokeDasharray={RULE[rule.look].dash} className={RULE[rule.look].className} />)}
+        {lines?.map((line) => <path key={line.id} d={`M${line.points.map(([a, b]) => `${px(a).toFixed(1)},${py(b).toFixed(1)}`).join("L")}`} fill="none" strokeWidth={1.5} strokeLinejoin="round" className={INK[line.ink].stroke} />)}
         {dots.map((dot) => {
           const held = isHeld(x, dot.x) || isHeld(y, dot.y);
           return <circle key={dot.id} data-held={held || undefined} cx={px(dot.x)} cy={py(dot.y)} r={radius} fillOpacity={held || dots.length <= MANY ? 1 : 0.75} strokeWidth={held ? 1.5 : 0} className={held ? cn("fill-surface", INK[dot.ink].stroke) : INK[dot.ink].fill} />;
@@ -130,7 +140,7 @@ export function DotChart({ dots, x, y, rules, columns, tip, describe, label, hei
         {rules?.map((rule) => rule.text && <text key={rule.id} x={px(rule.to[0])} y={py(rule.to[1]) + (rule.under ? 16 : -7)} textAnchor="end" className="fill-text-primary stroke-surface [paint-order:stroke] [stroke-linejoin:round] [stroke-width:4px]">{rule.text}</text>)}
       </>
     );
-  }, [dots, x, y, rules, width, height, right, top, base, radius]);
+  }, [dots, lines, x, y, rules, width, height, right, top, base, radius]);
 
   const show = (index: number | null, rect: DOMRect) => {
     setActive(index);

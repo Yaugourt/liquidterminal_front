@@ -2,17 +2,22 @@
 
 import type { HypeSupply } from "@/services/hype";
 import { NoData } from "../../perpetuals/shared/checkup/NoData";
-import { countText, hypeText, priceText, shareText, stampText, usdText } from "../shared/format";
+import { countText, dayText, hypeText, plural, priceText, shareText, stampText, usdText } from "../shared/format";
 import { ChapterTable, HypeReport, hypeSources, PAIR_COLUMNS, type HypeChapter } from "../shared/report";
-import { COHORT_COLUMNS, cohortRows, GENESIS_COLUMNS, genesisRows, HOLDER_COLUMNS, VALUE_COLUMNS, WALK_REPORT_COLUMNS } from "./columns";
+import { COHORT_COLUMNS, cohortRows, GENESIS_COLUMNS, genesisRows, HOLDER_COLUMNS, LAUNCH_COLUMNS, VALUE_COLUMNS, WALK_REPORT_COLUMNS } from "./columns";
 import { BarRows, type HeadFigure } from "../shared/HeadFigures";
-import { STEP, walkSteps } from "./model";
+import { keptWallets, launchRows, shareAtRank, STEP, walkSteps } from "./model";
+import { launchCoverage } from "./panels/LaunchPanel";
+
+/** The ranks of the table of the largest addresses. */
+const RANKS = [1, 10, 100, 1000, 10000];
+const LAUNCH_REPORT = ["range", "wallets", "then", "now", "none"];
 
 export function SupplyReport({ data, onRetry }: { data: HypeSupply; onRetry: () => void }) {
   const sources = hypeSources();
   const chapters: HypeChapter[] = [];
   const n = () => chapters.length + 1;
-  const { glance, walk, values, staking, genesis, cohorts, topHolders } = data;
+  const { glance, walk, values, staking, genesis, cohorts, topHolders, concentration, launch, buysVsRewards } = data;
 
   if (walk.data) {
     const rows = walkSteps(walk.data);
@@ -62,6 +67,28 @@ export function SupplyReport({ data, onRetry }: { data: HypeSupply; onRetry: () 
       ),
     });
   }
+  if (buysVsRewards.data) {
+    const b = buysVsRewards.data;
+    const r = b.rewards;
+    const over = b.days.filter((row) => row.boughtHype > r.perDayHype).length;
+    const more = b.meanBoughtHype > r.perDayHype;
+    chapters.push({
+      id: "buys-rewards",
+      subject: "Buys and staking rewards",
+      title: `The fund bought ${more ? "more" : "less"} HYPE a day than staking creates`,
+      text: <>Over {plural(b.days.length, "day")} read from {dayText(b.from)} to {dayText(b.to)}, the Assistance Fund bought {hypeText(b.meanBoughtHype)} HYPE a day on average, and more than one day of rewards on {countText(over)} of them. The rewards are an estimate: {hypeText(r.activeStakeHype)} HYPE staked at the rate of {shareText(r.rewardYearEstimate)} a year read {stampText(r.readAt)}, held the same for every day because past rates are not kept. They come out of the emissions reserve.{b.missingDays.length > 0 && <> {plural(b.missingDays.length, "day")} of the window {b.missingDays.length === 1 ? "was" : "were"} not read.</>} {sources.cite("buys-rewards", "Purchases of the fund and rate of the validators", buysVsRewards)}</>,
+      figure: (
+        <ChapterTable n={n()} caption="HYPE bought and HYPE created, per day" note="Rewards: estimated at the rate of the reading." columns={PAIR_COLUMNS} rowId={(row) => row.label}
+          rows={[
+            { label: "Bought by the fund, average", value: hypeText(b.meanBoughtHype) },
+            { label: "Staking rewards, estimate", value: hypeText(r.perDayHype) },
+            { label: "Of which outside the non-circulating address", value: hypeText(r.outsidePerDayHype) || <NoData reason="The delegations of that address were not read" /> },
+            { label: "Days the fund bought more", value: `${countText(over)} of ${countText(b.days.length)}` },
+          ]}
+        />
+      ),
+    });
+  }
   if (cohorts.data) {
     const c = cohorts.data;
     const top = c.cohorts[0];
@@ -74,6 +101,25 @@ export function SupplyReport({ data, onRetry }: { data: HypeSupply; onRetry: () 
       figure: <ChapterTable n={n()} caption="Holders by size" note="Share: of the HYPE held by the listed addresses." columns={COHORT_COLUMNS} rows={cohortRows(c)} rowId={(row) => row.key} twoLines />,
     });
   }
+  if (concentration.data) {
+    const c = concentration.data;
+    const rows = RANKS.flatMap((rank) => (shareAtRank(c.all, rank) === null ? [] : [{ rank, all: shareAtRank(c.all, rank), others: shareAtRank(c.others, rank) }]));
+    chapters.push({
+      id: "concentration",
+      subject: "Concentration",
+      title: `The 10 largest addresses hold ${shareText(shareAtRank(c.others, 10))}, three special ones left out`,
+      text: <>Of the {hypeText(c.all.hype)} HYPE at {countText(c.all.holders)} addresses, spot plus staked, the 10 largest hold {shareText(shareAtRank(c.all, 10))}. The HyperEVM system address, the Assistance Fund and the non-circulating address are among them; without these three the share is {shareText(shareAtRank(c.others, 10))}. One person can hold several addresses, and one address can hold for many. {sources.cite("concentration", "Largest addresses", concentration)}</>,
+      figure: (
+        <ChapterTable n={n()} caption="Share held by the largest addresses together" note="Left out in the last column: HyperEVM, the fund and the non-circulating address." rows={rows} rowId={(row) => String(row.rank)}
+          columns={[
+            { id: "rank", header: "Addresses", width: "minmax(0,1fr)", cell: (row) => (row.rank === 1 ? "The largest" : `The ${countText(row.rank)} largest`) },
+            { id: "all", header: "Every address", width: "auto", numeric: true, cell: (row) => shareText(row.all) },
+            { id: "others", header: "Three left out", width: "auto", numeric: true, phone: true, cell: (row) => shareText(row.others) || <NoData reason="Fewer addresses than that" /> },
+          ]}
+        />
+      ),
+    });
+  }
   if (genesis.data) {
     const g = genesis.data;
     chapters.push({
@@ -82,6 +128,17 @@ export function SupplyReport({ data, onRetry }: { data: HypeSupply; onRetry: () 
       title: `${countText(g.recipients)} addresses had a balance at launch`,
       text: <>The {g.largest.length} largest had {shareText(g.largestTotal.shareOfMax)} of the maximum supply, {hypeText(g.largestTotal.hype)} HYPE; the {countText(g.others.recipients)} others shared {hypeText(g.others.hype)}. These are launch balances, not present ones. {sources.cite("genesis", "Launch balances", genesis)}</>,
       figure: <ChapterTable n={n()} caption="Largest balances at launch" note="HYPE at launch." columns={GENESIS_COLUMNS} rows={genesisRows(g)} rowId={(row) => row.id} />,
+    });
+  }
+  if (launch.data) {
+    const l = launch.data;
+    const t = l.totals;
+    chapters.push({
+      id: "launch",
+      subject: "Launch wallets now",
+      title: `The launch wallets hold ${hypeText(t.hype)} of their ${hypeText(t.launchHype)} HYPE`,
+      text: <>{launchCoverage(l)}. {countText(t.states.none.wallets)} of those checked hold under 1% of what they got, {countText(keptWallets(t.states))} as much or more.{l.largestNow && <> The largest one holds {hypeText(l.largestNow.hype)} HYPE by itself.</>} Only HyperCore is read, spot plus staked: HYPE moved to HyperEVM or to another wallet of the same owner is not seen, so moved does not mean sold. {sources.cite("launch", "Launch balances and present balances", launch)}</>,
+      figure: <ChapterTable n={n()} caption="Launch wallets, then and now" note="Under 1%: share of the wallets of the class with under 1% of their launch balance." columns={LAUNCH_COLUMNS.filter((column) => LAUNCH_REPORT.includes(column.id))} rows={launchRows(l)} rowId={(row) => String(row.minHype)} />,
     });
   }
   if (topHolders.data && topHolders.data.rows.length > 0) {
@@ -110,6 +167,7 @@ export function SupplyReport({ data, onRetry }: { data: HypeSupply; onRetry: () 
       method={[
         "The circulating supply is Hyperliquid's own figure. The walk takes from the maximum each part Hyperliquid names and ends on it.",
         "Holders come from the list of a public block explorer, by address, spot plus staked. An address is not a person.",
+        "The rewards of a day are the active stake times the yearly rate the validators predict, over 365. It is an estimate for today, not a record of past days.",
         "The staked share is of the total supply, because part of the staked HYPE is outside the circulating supply.",
       ]}
     />

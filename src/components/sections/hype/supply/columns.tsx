@@ -7,7 +7,7 @@ import { Address } from "../shared/bits";
 import { RowName, type FoldColumn } from "../shared/FoldTable";
 import { countText, hypeText, plural, shareText, usdText } from "../shared/format";
 import { INK, Swatch } from "../shared/ink";
-import { COHORT, cohortRange, ROLE, STEP, VALUE, type WalkStep } from "./model";
+import { COHORT, cohortRange, LAUNCH_STATE, ROLE, STEP, VALUE, type LaunchRow, type WalkStep } from "./model";
 
 /* The columns of the tables of the page, used by the Screen and by the Report. */
 
@@ -70,6 +70,16 @@ export const GENESIS_COLUMNS: readonly FoldColumn<GenesisRow>[] = [
   { id: "address", header: "Address", width: "minmax(0,1fr)", cell: (row) => (row.address ? <Address address={row.address} /> : row.label) },
   { id: "hype", header: "At launch, HYPE", width: "auto", numeric: true, phone: true, cell: (row) => hypeText(row.hype) },
   { id: "share", header: "Of max", width: "auto", numeric: true, cell: (row) => shareText(row.share) },
+];
+
+/** The launch wallets by launch balance: what they had, what they hold, and what is left of it. */
+export const LAUNCH_COLUMNS: readonly FoldColumn<LaunchRow>[] = [
+  { id: "range", header: "HYPE at launch", width: "minmax(0,1fr)", cell: (row) => row.range },
+  { id: "wallets", header: "Wallets", width: "auto", numeric: true, cell: (row) => countText(row.wallets) },
+  { id: "then", header: "At launch", width: "auto", numeric: true, cell: (row) => hypeText(row.launchHype) },
+  { id: "now", header: "Now", width: "auto", numeric: true, phone: true, cell: (row) => hypeText(row.hype) },
+  { id: "staked", header: "Of which staked", width: "auto", numeric: true, cell: (row) => hypeText(row.stakedHype) },
+  ...LAUNCH_STATE.map((state): FoldColumn<LaunchRow> => ({ id: state.id, header: state.short, width: "auto", numeric: true, phone: state.id === "none", cell: (row) => shareText(row.states[state.id].wallets / row.wallets) })),
 ];
 
 type Holder = SupplyTopHolders["rows"][number];

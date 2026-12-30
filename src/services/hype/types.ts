@@ -184,6 +184,8 @@ export const hypePriceSchema = z.object({
   highestClose: z.object({ day, usd: num }),
   fromHighestClose: num,
   closes: z.object({ days: z.array(day), hype: closes, btc: closes, eth: closes, sol: closes }),
+  /** The rest of the HYPE/USDC candle of the same `days`: null for a day without it. An older answer has none of it. */
+  candles: z.optional(z.object({ high: closes, low: closes, volumeHype: closes })),
 });
 export type HypePrice = z.infer<typeof hypePriceSchema>;
 
@@ -294,6 +296,37 @@ export const supplyTopHoldersSchema = z.object({
 });
 export type SupplyTopHolders = z.infer<typeof supplyTopHoldersSchema>;
 
+const curveSchema = z.object({ holders: count, hype: num, points: z.array(z.object({ rank: count, hype: num, share: num })) });
+/** What the largest addresses hold together, rank by rank: every address, then without the ones of `leftOut` (HyperEVM, the fund, the address that does not circulate). */
+export const supplyConcentrationSchema = z.object({ all: curveSchema, others: curveSchema, leftOut: z.array(z.object({ address, hype: num })) });
+export type SupplyConcentration = z.infer<typeof supplyConcentrationSchema>;
+
+const launchStateSchema = z.object({ wallets: count, launchHype: num });
+/** What is left of a launch balance: `none` under 1 %, `part` under 90 %, `same` 90 % to 110 %, `more` over. */
+const launchStatesSchema = z.object({ none: launchStateSchema, part: launchStateSchema, same: launchStateSchema, more: launchStateSchema });
+/** What the wallets of the launch hold today on HyperCore, spot and staked. MOVED IS NOT SOLD: HYPE sent to HyperEVM or to another wallet of the same person reads as gone. */
+export const supplyLaunchSchema = z.object({
+  recipients: count,
+  checked: count,
+  leftOut: z.array(z.object({ address, launchHype: num })),
+  classes: z.array(z.object({ minHype: num, wallets: count, launchHype: num, hype: num, stakedHype: num, states: launchStatesSchema })),
+  totals: z.object({ launchHype: num, hype: num, stakedHype: num, states: launchStatesSchema }),
+  largestNow: z.nullable(z.object({ address, launchHype: num, hype: num })),
+  tokenReadAt: time,
+});
+export type SupplyLaunch = z.infer<typeof supplyLaunchSchema>;
+
+/** The fund's buys by day beside an ESTIMATE of one day of staking rewards, at the rate of the reading: the past rates are not kept. */
+export const supplyBuysVsRewardsSchema = z.object({
+  from: day,
+  to: day,
+  days: z.array(z.object({ day, boughtHype: num })),
+  missingDays: z.array(day),
+  meanBoughtHype: num,
+  rewards: z.object({ perDayHype: num, outsidePerDayHype: nullableNumber, activeStakeHype: num, rewardYearEstimate: num, readAt: time }),
+});
+export type SupplyBuysVsRewards = z.infer<typeof supplyBuysVsRewardsSchema>;
+
 export const HYPE_SUPPLY_BLOCKS = {
   glance: hypeBlock(supplyGlanceSchema),
   walk: hypeBlock(supplyWalkSchema),
@@ -302,6 +335,9 @@ export const HYPE_SUPPLY_BLOCKS = {
   genesis: hypeBlock(supplyGenesisSchema),
   cohorts: hypeBlock(supplyCohortsSchema),
   topHolders: hypeBlock(supplyTopHoldersSchema),
+  concentration: hypeBlock(supplyConcentrationSchema),
+  launch: hypeBlock(supplyLaunchSchema),
+  buysVsRewards: hypeBlock(supplyBuysVsRewardsSchema),
 } as const;
 
 /* ---- GET /hype/buybacks ---- */
@@ -424,6 +460,16 @@ export type BuybackExecutions = z.infer<typeof buybackExecutionsSchema>;
 export const buybackLatestSchema = z.object({ fills: z.array(z.object({ at: time, hype: num, priceUsd: num, usd: num })) });
 export type BuybackLatest = z.infer<typeof buybackLatestSchema>;
 
+/** What the fund paid beside the prices of the day on HYPE/USDC, by UTC day read whole, oldest first. */
+export const buybackPricesSchema = z.object({
+  pair: z.literal("HYPE/USDC"),
+  days: z.array(z.object({ day, boughtHype: num, boughtUsd: num, averagePriceUsd: num, highUsd: num, lowUsd: num, closeUsd: num, change: nullableNumber })),
+  daysLeftOut: z.array(day),
+  /** Mean place of the average price between the day's lowest (0) and highest (1), each day counting once. */
+  meanPlaceInRange: nullableNumber,
+});
+export type BuybackPrices = z.infer<typeof buybackPricesSchema>;
+
 export const HYPE_BUYBACKS_BLOCKS = {
   glance: hypeBlock(buybacksGlanceSchema),
   days: hypeBlock(buybackDaysSchema),
@@ -432,6 +478,7 @@ export const HYPE_BUYBACKS_BLOCKS = {
   besideIncome: hypeBlock(buybacksBesideIncomeSchema),
   executions: hypeBlock(buybackExecutionsSchema),
   latest: hypeBlock(buybackLatestSchema),
+  prices: hypeBlock(buybackPricesSchema),
 } as const;
 
 /* ---- GET /hype/revenue ---- */
@@ -446,6 +493,8 @@ const revenueDailyShape = z.object({
   usd: z.object(originShape(column)),
   hype: z.object({ hip1: column, hip3: column, priority: column }),
   closeUsd: column,
+  /** The day's range of BTC: highest less lowest price over the lowest. An older answer has none of it. */
+  btcRange: z.optional(column),
   measured: column,
   estimated: column,
   total: column,
@@ -467,7 +516,7 @@ export type RevenueDaily = z.infer<typeof revenueDailyShape>;
 export const revenueDailySchema = revenueDailyShape.check(
   z.refine((raw) => {
     const d = raw as RevenueDaily;
-    return [...Object.values(d.usd), ...Object.values(d.hype), d.closeUsd, d.measured, d.estimated, d.total, d.totalExcludingReserve].every((values) => values.length === d.days.length);
+    return [...Object.values(d.usd), ...Object.values(d.hype), d.closeUsd, ...(d.btcRange ? [d.btcRange] : []), d.measured, d.estimated, d.total, d.totalExcludingReserve].every((values) => values.length === d.days.length);
   }, { message: "every column has one value per day" })
 );
 

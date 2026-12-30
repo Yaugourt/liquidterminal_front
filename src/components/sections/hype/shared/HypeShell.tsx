@@ -4,17 +4,22 @@ import type { ReactNode } from "react";
 import { Faq, type FaqEntry } from "@/components/socle/Faq";
 import { useReportReadTime } from "@/components/socle/page-chrome";
 import { PERPETUALS_PHOTO } from "@/components/socle/photos/perpetuals";
-import { PanelRow, PanelStack, type PanelRowVariant } from "@/components/socle/PanelRow";
+import { PanelBoard, type BoardRow } from "@/components/socle/PanelBoard";
+import type { PanelSize } from "@/components/socle/panel-board-layout";
+import { kindInView, type PanelKind } from "@/components/socle/panel-view";
+import { PanelStack, type PanelRowVariant } from "@/components/socle/PanelRow";
+import { usePanelView } from "@/components/socle/PanelView";
+import { PhoneFold } from "@/components/socle/PhoneFold";
 import { SectionHeader } from "@/components/socle/SectionHeader";
 import { ReportOnly, ScreenOnly } from "@/components/socle/ViewMode";
 import { HL_SECTIONS, rebuiltGroup } from "@/lib/sidebar-config";
 import { CONTRACT_MISMATCH, type HypeBlock, type HypePage } from "@/services/hype";
-import { PhoneFold, useIsPhone } from "../../perpetuals/shared/checkup/PhoneFold";
 import { StatusLine } from "../../perpetuals/shared/checkup/StatusLine";
 import type { ReadState } from "../../perpetuals/shared/read";
 import { ReportWaiting } from "../../perpetuals/shared/report-parts";
 import { useTopOnViewSwitch } from "../../perpetuals/shared/useTopOnViewSwitch";
 import { stampText } from "./format";
+import { OwnHeight } from "./Twin";
 
 const SECTION = HL_SECTIONS.find((section) => section.id === "hype");
 
@@ -24,14 +29,24 @@ export interface PanelEntry {
   /** Its own key, for a second panel drawn from the same block: the page names the block after the first one. */
   id?: string;
   title: string;
+  /** What it is in the three views: see `BoardPanel`. */
+  kind: PanelKind;
+  size?: PanelSize;
   /** The one line a phone shows while the panel is folded. */
   summary: string;
   node: ReactNode;
+  /** In Tables, beside a taller neighbour, it keeps its own height (see `OwnHeight`). */
+  ownHeight?: boolean;
 }
 export interface PanelRowEntry {
   variant: PanelRowVariant;
+  align?: "stretch" | "start";
   panels: readonly PanelEntry[];
 }
+
+const keyOf = (entry: PanelEntry) => entry.id ?? entry.block;
+/** The title of a panel inside a sentence: a question loses its mark. */
+const nameOf = (entry: PanelEntry) => entry.title.replace(/\?$/, "");
 
 /** True when the top bar may say "updated": nothing stale, nothing missing, no failed refresh, and the oldest reading is of the current UTC day (the bar prints an hour without its day, so an older one would pass for today). */
 export function mayClaimFresh(page: HypePage, refreshFailed: boolean, now: number): boolean {
@@ -59,6 +74,14 @@ function FreshnessLine({ page, refreshFailed, titles, onRetry }: { page: HypePag
   );
 }
 
+/** Why a block has nothing, in one sentence. */
+const missingText = (reasons: readonly string[]) =>
+  reasons.includes(CONTRACT_MISMATCH)
+    ? "The answer has a shape this page cannot read."
+    : reasons.includes("HYPE_LAUNCH_NO_DATA")
+      ? "Not collected yet: the wallets are checked once a day."
+      : "The service has no reading of it. It is asked again by itself.";
+
 interface HypeShellProps<A extends { page: HypePage }> {
   read: ReadState<A>;
   /** Address of the page's tab. */
@@ -71,13 +94,14 @@ interface HypeShellProps<A extends { page: HypePage }> {
 }
 
 /**
- * The frame the four HYPE pages share: header, freshness, rows of panels, FAQ, Report. On a phone the first panel is open
- * and every other one is folded under its summary. A block the back could not read is one line that says so, never an empty
- * box, and the panels left in its row take the width.
+ * The frame the four HYPE pages share: header, freshness, the board of panels in its three views, FAQ, Report. On a phone the
+ * first panel is open and every other one is folded under its summary (open in Charts and in Tables). A block the back could
+ * not read is one line that says so, in the views its panel is in, never an empty box; the board gives its room to the panels
+ * left.
  */
 export function HypeShell<A extends { page: HypePage }>({ read, href, subject, rows, faq, report }: HypeShellProps<A>) {
   useTopOnViewSwitch();
-  const phone = useIsPhone();
+  const view = usePanelView();
   const { data, hasError, isLoading, isStale, refetch } = read;
   const failed = data === null && hasError && !isLoading;
   const fresh = data !== null && mayClaimFresh(data.page, isStale, Date.now());
@@ -85,33 +109,29 @@ export function HypeShell<A extends { page: HypePage }>({ read, href, subject, r
   if (!SECTION) return null;
 
   const entries = rows.flatMap((row) => row.panels);
-  const titles = Object.fromEntries(entries.filter((entry) => entry.id === undefined).map((entry) => [entry.block, entry.title]));
-  const keyOf = (entry: PanelEntry) => entry.id ?? entry.block;
+  const titles = Object.fromEntries(entries.filter((entry) => entry.id === undefined).map((entry) => [entry.block, nameOf(entry)]));
   const blockOf = (name: string) => (data ? ((data as unknown as Record<string, HypeBlock<unknown>>)[name] ?? null) : null);
   const missing = (entry: PanelEntry) => data !== null && blockOf(entry.block)?.data === null;
-  const line = (entry: PanelEntry) => (
-    <StatusLine key={keyOf(entry)} title={`${entry.title}: not read`} action={{ label: "Retry", onClick: refetch }}>
-      {blockOf(entry.block)?.reasons.includes(CONTRACT_MISMATCH) ? "The answer has a shape this page cannot read." : "The service has no reading of it. It is asked again by itself."}
-    </StatusLine>
-  );
-
-  const screen = phone
-    ? entries.map((entry, index) => (missing(entry) ? line(entry) : index === 0 ? <PanelRow key={keyOf(entry)}>{entry.node}</PanelRow> : <PhoneFold key={keyOf(entry)} title={entry.title} summary={entry.summary}>{entry.node}</PhoneFold>))
-    : rows.flatMap((row) => {
-        const kept = row.panels.filter((entry) => !missing(entry));
-        const lines = row.panels.filter(missing).map(line);
-        if (kept.length === 0) return lines;
-        return [
-          <PanelRow key={keyOf(kept[0])} variant={kept.length === row.panels.length ? row.variant : "full"} className="[&>*]:min-w-0">
-            {kept.map((entry) => (
-              <div key={keyOf(entry)} className="flex min-w-0 [&>section]:flex-1">
-                {entry.node}
-              </div>
-            ))}
-          </PanelRow>,
-          ...lines,
-        ];
-      });
+  const first = entries[0];
+  const board: BoardRow[] = rows.map((row) => ({
+    variant: row.variant,
+    align: row.align,
+    panels: row.panels
+      .filter((entry) => !missing(entry))
+      .map((entry) => {
+        const node = entry === first ? entry.node : <PhoneFold title={entry.title} summary={entry.summary}>{entry.node}</PhoneFold>;
+        return { key: keyOf(entry), kind: entry.kind, size: entry.size, node: entry.ownHeight ? <OwnHeight>{node}</OwnHeight> : node };
+      }),
+  }));
+  // Two panels of one missing block are one line: the block is what is missing.
+  const said = new Set<string>();
+  const lines = entries
+    .filter((entry) => missing(entry) && kindInView(entry.kind, view) && !said.has(entry.block) && said.add(entry.block))
+    .map((entry) => (
+      <StatusLine key={keyOf(entry)} title={`${nameOf(entry)}: not read`} action={{ label: "Retry", onClick: refetch }}>
+        {missingText(blockOf(entry.block)?.reasons ?? [])}
+      </StatusLine>
+    ));
   const freshness = data !== null && !fresh && <FreshnessLine page={data.page} refreshFailed={isStale} titles={titles} onRetry={refetch} />;
 
   return (
@@ -126,7 +146,10 @@ export function HypeShell<A extends { page: HypePage }>({ read, href, subject, r
               The service did not answer. It is asked again by itself.
             </StatusLine>
           ) : (
-            screen
+            <>
+              <PanelBoard rows={board} />
+              {lines}
+            </>
           )}
           <Faq items={faq} />
         </PanelStack>

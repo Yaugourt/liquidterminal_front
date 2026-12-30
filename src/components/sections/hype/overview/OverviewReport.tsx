@@ -3,10 +3,12 @@
 import { TipFigure, TipLine, TipTitle } from "@/components/socle/RowTip";
 import { BarRows, type HeadFigure } from "../shared/HeadFigures";
 import { LinesChart } from "../shared/LinesChart";
+import { MONTH_COLUMNS, FALL_COLUMNS } from "./columns";
 import { btcFalls, COINS, incomeWindow, PART, priceRange } from "./model";
 import { FallsChart } from "./panels/FallsChart";
 import { COIN_INK } from "./panels/PricePanel";
 import { PART_COLUMNS } from "./panels/SupplyPartsPanel";
+import { correlation, CORRELATION_DAYS, drawdown, priceMonths, VOLATILITY_DAYS, volatility } from "./trends";
 import { INCOME_ORIGINS, type HypeOverview } from "@/services/hype";
 import { changeText, countText, dayText, dayYearText, hypeText, plural, priceText, shareText, usdText } from "../shared/format";
 import { ORIGIN_INK, ORIGIN_LABEL } from "../shared/labels";
@@ -17,6 +19,9 @@ import { nextPaymentText } from "../shared/reserve";
 import { NoData } from "../../perpetuals/shared/checkup/NoData";
 import { ReportFigure } from "../../perpetuals/shared/report-parts";
 
+/** The months of the table, the newest first: the Screen has them all. */
+const MONTHS = 13;
+const MONTH_REPORT = ["month", "close", "change", "btc", "volume"];
 const pairs = (n: number, caption: string, note: React.ReactNode, rows: readonly PairRow[]) => <ChapterTable n={n} caption={caption} note={note} columns={PAIR_COLUMNS} rows={rows} rowId={(row) => row.label} />;
 
 /** The Report of the Overview: the figures of the Screen, one chapter a block, each beside its table. */
@@ -71,6 +76,30 @@ export function OverviewReport({ data, onRetry }: { data: HypeOverview; onRetry:
         { label: "HYPE, median of those days", value: changeText(hype) },
         ...(falls.big.days > 0 ? [{ label: "BTC down 3% or more, HYPE fell more", value: `${countText(falls.big.more)} of ${countText(falls.big.days)}` }] : []),
       ]),
+    });
+  }
+  const months = price.data ? priceMonths(price.data) : [];
+  const changes = months.flatMap((row) => (row.change === null ? [] : [row.change]));
+  if (price.data && changes.length > 0) {
+    const linked = correlation(price.data);
+    const spread = volatility(price.data);
+    const up = changes.filter((change) => change > 0).length;
+    chapters.push({
+      id: "months",
+      subject: "Month by month",
+      title: `HYPE gained in ${up} of ${plural(changes.length, "month")}`,
+      text: <>A month goes from the last close of the one before to its own last close.{spread && <> Over the last {VOLATILITY_DAYS} days HYPE was {(spread.now.hype / spread.now.btc).toFixed(2)} times as volatile as BTC: {shareText(spread.now.hype)} a year against {shareText(spread.now.btc)}.</>}{linked && <> Their daily changes had a correlation of {linked.now.toFixed(2)} over {CORRELATION_DAYS} days, where 1 is moving together every day and 0 is no link.</>} {sources.cite("price", "Daily closes", price)}</>,
+      figure: <ChapterTable n={n()} caption={`HYPE by calendar month, the last ${Math.min(MONTHS, months.length)}`} note="Traded: on HYPE/USDC spot only." columns={MONTH_COLUMNS.filter((column) => MONTH_REPORT.includes(column.id))} rows={[...months].reverse().slice(0, MONTHS)} rowId={(row) => row.month} />,
+    });
+  }
+  const under = price.data ? drawdown(price.data) : null;
+  if (under && under.falls.length > 0) {
+    chapters.push({
+      id: "past-falls",
+      subject: "Past falls",
+      title: under.now === 0 ? "HYPE is at its highest close" : `HYPE is ${shareText(-under.now)} under its highest close`,
+      text: <>HYPE fell by 20% or more from a highest close {plural(under.falls.length, "time")}. The deepest point was {changeText(under.deepest.depth)}, on {dayYearText(under.deepest.day)}. It closed within 5% of its peak on {shareText(under.near.days / under.near.of)} of the {plural(under.near.of, "day")} known. {sources.cite("price", "Daily closes", price)}</>,
+      figure: <ChapterTable n={n()} caption="Falls of 20% and more" note="Close to close. Days: from the peak until HYPE closes there again, or until now." columns={FALL_COLUMNS} rows={[...under.falls].reverse()} rowId={(row) => row.peakDay} twoLines />,
     });
   }
   if (supplyParts.data) {

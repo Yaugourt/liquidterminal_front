@@ -11,6 +11,7 @@ import { FundBars, FundLegend } from "../../shared/fund";
 import { Key } from "../../shared/ink";
 import { LinesChart } from "../../shared/LinesChart";
 import type { HypePanelProps } from "../../shared/panel";
+import { RowFill } from "../../shared/RowFill";
 import { buybackSlots } from "../model";
 
 type Measure = "usd" | "hype" | "price";
@@ -24,7 +25,7 @@ export function DaysPanel({ block, today, state }: { block: HypeBlock<BuybackDay
   return (
     <Panel
       id="buybacks-days"
-      title="Buybacks per day"
+      title="How much does the fund buy a day?"
       suffix={data ? `${data.coverage.daysRead} of ${data.coverage.daysExpected} full days read` : undefined}
       {...state}
       controlWraps
@@ -59,27 +60,32 @@ export function DaysPanel({ block, today, state }: { block: HypeBlock<BuybackDay
       skeleton="block"
       reserveHeight={240}
     >
-      {data &&
-        (measure === "price" ? (
-          <LinesChart
-            days={slots.map((slot) => slot.day)}
-            series={[{ id: "price", ink: "violet", values: slots.map((slot) => (slot.read && slot.read.hype > 0 ? slot.read.usd / slot.read.hype : null)) }]}
-            label="Average price the fund paid per UTC day"
-            axisText={(v) => `$${v}`}
-            height={240}
-            tip={(i) => {
-              const read = slots[i].read;
-              return (
-                <>
-                  <TipTitle>{dayYearText(slots[i].day)}{slots[i].running ? ", in progress" : ""}</TipTitle>
-                  <TipLine>{read && read.hype > 0 ? <TipFigure label="Average price" value={priceText(read.usd / read.hype)} /> : slots[i].reason ?? "No purchase"}</TipLine>
-                </>
-              );
-            }}
-          />
-        ) : (
-          <FundBars slots={slots} measure={measure} label={`Bought by the Assistance Fund per UTC day, in ${measure === "usd" ? "dollars" : "HYPE"}`} height={240} />
-        ))}
+      {data && (
+        <RowFill height={240}>
+          {(height) =>
+            measure === "price" ? (
+              <LinesChart
+                days={slots.map((slot) => slot.day)}
+                series={[{ id: "price", ink: "violet", values: slots.map((slot) => (slot.read && slot.read.hype > 0 ? slot.read.usd / slot.read.hype : null)) }]}
+                label="Average price the fund paid per UTC day"
+                axisText={(v) => `$${v}`}
+                height={height}
+                tip={(i) => {
+                  const read = slots[i].read;
+                  return (
+                    <>
+                      <TipTitle>{dayYearText(slots[i].day)}{slots[i].running ? ", in progress" : ""}</TipTitle>
+                      <TipLine>{read && read.hype > 0 ? <TipFigure label="Average price" value={priceText(read.usd / read.hype)} /> : slots[i].reason ?? "No purchase"}</TipLine>
+                    </>
+                  );
+                }}
+              />
+            ) : (
+              <FundBars slots={slots} measure={measure} label={`Bought by the Assistance Fund per UTC day, in ${measure === "usd" ? "dollars" : "HYPE"}`} height={height} />
+            )
+          }
+        </RowFill>
+      )}
     </Panel>
   );
 }

@@ -10,6 +10,9 @@ How to use it: every pull request whose change is visible to a user adds one lin
 
 ### Added
 
+- HYPE, every page: "All", "Charts" and "Tables" under the title show every panel, the charts only or the tables only. The page fills the space each time, and what you sorted or opened stays.
+- HYPE, new charts. Overview: how far HYPE is under its peak, its change month by month, whether it moves with BTC and how much wilder it is, how far it moves in a day, and the spot volume by day and by weekday. Supply: whether the fund buys more HYPE than staking creates, what the launch wallets hold now (with how many were checked and which two were left out), how much the largest addresses hold together, and where the circulating HYPE sits. Buybacks: what the fund paid within the range of each day, whether it buys more when HYPE falls, at what prices it bought, and its running total. Revenue: whether Hyperliquid earns more when BTC is wild, this year against the one before, the months, the weekdays, the newer sources and the best days.
+- HYPE, new tables: every day and every month of the price, past falls of 20% and more, every day of the buybacks with the price paid, buys hour by hour, and every day and month of the income. The Report has a chapter for each new subject.
 - Priority fees: "Who pays, day by day" shows the share of the HYPE paid by the ten largest payers and by the largest one, and how many of the 100 largest are new against the 30 days before. It says "Not collected yet" until the service keeps a ranking every day.
 - Traders Leaderboard: "Winning often against earning" sets the share of trades won against the result over 24 hours, one dot per address, for the most active addresses.
 - Validators: "Concentration by day" shows the share of the stake held by the Hyper Foundation validators and how few validators hold more than a third. It is drawn from seven daily readings on; the days before our first reading are said to be not collected.
