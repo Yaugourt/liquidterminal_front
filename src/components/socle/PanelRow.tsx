@@ -19,6 +19,11 @@ export type PanelRowVariant = RowVariant;
 /** In a third of a page under 1181 px, the foot of a panel is written on two lines. */
 export const THIRDS_FOOT = "max-[1180px]:[&_[data-panel-foot]]:flex-col max-[1180px]:[&_[data-panel-foot]]:items-start max-[1180px]:[&_[data-panel-foot]]:gap-0";
 
+/** In a row, the box of a panel that failed or is empty keeps the height of its message, at the top, whatever its neighbour. */
+export const SHORT_PANEL = "has-[[data-short]]:self-start";
+/** The same for the direct children of a `PanelRow`. */
+const SHORT_CHILD = "[&>[data-short]]:self-start [&>:has([data-short])]:self-start";
+
 const VARIANT_CLASS: Record<PanelRowVariant, string> = {
   full: "grid-cols-1",
   halves: "grid-cols-2 max-[900px]:grid-cols-1",
@@ -28,7 +33,7 @@ const VARIANT_CLASS: Record<PanelRowVariant, string> = {
 
 /** One row of a rebuilt page: the panels of the row side by side, as `variant` says. */
 export function PanelRow({ variant = "full", align = "stretch", className, style, children }: { variant?: PanelRowVariant; align?: "stretch" | "start"; className?: string; style?: CSSProperties; children: ReactNode }) {
-  return <div style={style} className={cn("grid gap-[var(--page-gut)]", align === "start" ? "items-start" : "items-stretch", VARIANT_CLASS[variant], className)}>{children}</div>;
+  return <div style={style} className={cn("grid gap-[var(--page-gut)]", align === "start" ? "items-start" : "items-stretch", SHORT_CHILD, VARIANT_CLASS[variant], className)}>{children}</div>;
 }
 
 /**
