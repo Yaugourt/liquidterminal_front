@@ -2,21 +2,27 @@
 
 import Link from "next/link";
 import { useReportReadTime } from "@/components/socle/page-chrome";
+import { PanelBoard, type BoardPanel, type BoardRow } from "@/components/socle/PanelBoard";
+import type { PanelView } from "@/components/socle/panel-view";
+import { usePanelView } from "@/components/socle/PanelView";
 import { PanelRow, PanelStack } from "@/components/socle/PanelRow";
 import { PERPETUALS_PHOTO } from "@/components/socle/photos/perpetuals";
 import { SectionHeader } from "@/components/socle/SectionHeader";
 import { HL_SECTIONS, rebuiltGroup } from "@/lib/sidebar-config";
 import { PROJECT_NOT_FOUND_MESSAGE, useProjectPage, type ProjectPage } from "@/services/projects";
 import { BlockLine } from "../../hip3/shared/BlockLine";
-import { PhoneFold, useIsPhone } from "../../perpetuals/shared/checkup/PhoneFold";
+import { PhoneFold, useIsPhone } from "@/components/socle/PhoneFold";
 import { StatusLine } from "../../perpetuals/shared/checkup/StatusLine";
 import { useReadState } from "../../perpetuals/shared/read";
 import { useMinWidth } from "../../perpetuals/shared/useMinWidth";
 import { STATE_TEXT } from "../shared/IndexCell";
 import { usdText } from "../shared/labels";
+import { Views } from "../shared/Views";
 import { FactsPanel } from "./FactsPanel";
+import { HISTORY_TITLE, HistoryPanel } from "./HistoryPanel";
 import { IndexPanel } from "./IndexPanel";
 import { NeighboursPanel } from "./NeighboursPanel";
+import { PEERS_TITLE, PeersPanel } from "./PeersPanel";
 
 const PROJECTS = HL_SECTIONS.find((section) => section.id === "projects");
 const PAIR_FROM = 1180;
@@ -30,11 +36,38 @@ function indexSummary(page: ProjectPage | null): string {
   return index.state === "figures" ? `TVL on Hyperliquid ${usdText(index.hlTvl)}` : STATE_TEXT[index.state].text;
 }
 
+interface ProjectPanels {
+  index: BoardPanel;
+  history: BoardPanel | null;
+  peers: BoardPanel | null;
+  facts: BoardPanel;
+  neighbours: BoardPanel;
+}
+
+/** The panels of a project with a chart. Each one stands beside the panel of its own height: another one in Tables than in Both. */
+function ProjectBoard({ panels: { index, history, peers, facts, neighbours } }: { panels: ProjectPanels }) {
+  const phone = useIsPhone();
+  const tables = usePanelView() === "tables";
+  const some = (...list: Array<BoardPanel | null>) => list.filter((panel): panel is BoardPanel => panel !== null);
+  const rows: BoardRow[] =
+    tables || phone || !history
+      ? [{ panels: [index] }, { variant: "halves", align: "start", panels: some(history, peers, facts, neighbours) }]
+      : [
+          { panels: [index] },
+          { variant: "main-side", align: "start", panels: [history, neighbours] },
+          { variant: "halves", align: "start", panels: some(peers, facts) },
+        ];
+  return <PanelBoard rows={rows} />;
+}
+
 /**
  * The page of one directory row (`/projects/[slug]`): what the directory records, what a third-party index gives it,
- * and the newest rows of its category. One read, every 5 minutes. On a phone the facts come first, the rest folded.
+ * and the newest rows of its category. One read, every 5 minutes. On a phone the figures come first, or the facts when it
+ * has none, and the rest is folded.
+ * A project with figures has two charts (its stored days, its category) and the three views; one without has facts alone:
+ * a view would be empty, so there is no control.
  */
-export function ProjectPageView({ slug }: { slug: string }) {
+export function ProjectPageView({ slug, initialShow }: { slug: string; initialShow: PanelView }) {
   const phone = useIsPhone();
   const paired = useMinWidth(PAIR_FROM);
   const hook = useProjectPage(slug);
@@ -49,9 +82,21 @@ export function ProjectPageView({ slug }: { slug: string }) {
   const failed = data === null && read.hasError && !read.isLoading && !missing;
   const indexNode = data && data.index.data === null ? <BlockLine name="The third-party index" block={data.index} onRetry={read.refetch} /> : <IndexPanel read={read} />;
   const neighbours = <NeighboursPanel read={read} />;
+  const peers = (data?.peers.data?.rows.length ?? 0) > 1;
+  const history = (data?.history.data?.days.length ?? 0) > 1;
+  const charts = peers || history;
+  const same = data?.neighbours.data?.category ?? "Other rows of its category";
+  const panels: ProjectPanels = {
+    index: { key: "index", kind: "figures", node: data && data.index.data === null ? indexNode : <IndexPanel read={read} wide /> },
+    history: history ? { key: "history", kind: "mixed", size: "medium", node: <PhoneFold title={HISTORY_TITLE} summary="Its deposits in dollars and counted in HYPE"><HistoryPanel read={read} /></PhoneFold> } : null,
+    peers: peers ? { key: "peers", kind: "mixed", size: "medium", node: <PhoneFold title={PEERS_TITLE} summary={`Among ${data?.peers.data?.category ?? "its category"}, by TVL`}><PeersPanel read={read} /></PhoneFold> } : null,
+    facts: { key: "facts", kind: "table", size: "medium", node: <PhoneFold title="What the directory records" summary="Category, links and import day"><FactsPanel read={read} /></PhoneFold> },
+    neighbours: { key: "neighbours", kind: "table", size: "medium", node: <PhoneFold title="Same category" summary={same}><NeighboursPanel read={read} most={phone ? 5 : 10} /></PhoneFold> },
+  };
 
   return (
-    <>
+    // Before the answer the control stands only if the address asked for a view: it never appears to leave a moment later.
+    <Views show={charts || (data === null && initialShow !== "both") ? initialShow : null}>
       <SectionHeader section={section} title={row?.title ?? "Projects"} photo={PERPETUALS_PHOTO} activeHref="/projects/directory" />
       <PanelStack>
         <nav aria-label="Breadcrumb" className="text-[12px] leading-4 text-text-secondary">
@@ -73,6 +118,8 @@ export function ProjectPageView({ slug }: { slug: string }) {
           <StatusLine title="The project could not be read" action={{ label: "Retry", onClick: read.refetch }}>
             It did not come back. It is asked again by itself.
           </StatusLine>
+        ) : charts ? (
+          <ProjectBoard panels={panels} />
         ) : phone ? (
           <>
             <PanelRow variant="full">
@@ -81,7 +128,7 @@ export function ProjectPageView({ slug }: { slug: string }) {
             <PhoneFold title="In a third-party index" summary={indexSummary(data)}>
               {indexNode}
             </PhoneFold>
-            <PhoneFold title="Same category" summary={data?.neighbours.data?.category ?? "Other rows of its category"}>
+            <PhoneFold title="Same category" summary={same}>
               {neighbours}
             </PhoneFold>
           </>
@@ -97,6 +144,6 @@ export function ProjectPageView({ slug }: { slug: string }) {
           </>
         )}
       </PanelStack>
-    </>
+    </Views>
   );
 }

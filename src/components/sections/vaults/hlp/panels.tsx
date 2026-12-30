@@ -3,7 +3,7 @@
 import { Panel } from "@/components/socle/Panel";
 import { HL_SECTIONS, menuHref } from "@/lib/sidebar-config";
 import type { HlpBook, HlpComposition, HlpGlance } from "@/services/vaults";
-import { Fig, Figs, PartsStrip, QuietButton, ReadNotes, Return, Signed, Tile, Tiles } from "../shared/bits";
+import { Fig, Figs, hasNotes, PartsStrip, QuietButton, ReadNotes, Return, Signed, Tile, Tiles } from "../shared/bits";
 import { positionColumns } from "../shared/columns";
 import { FoldTable } from "../shared/FoldTable";
 import { countText, plural, shareText, usdText } from "../shared/format";
@@ -17,7 +17,7 @@ const STABLECOINS = HL_SECTIONS.find((section) => section.id === "stablecoins");
 export function HlpGlancePanel({ block, state }: PanelOf<HlpGlance>) {
   const d = block?.data ?? null;
   return (
-    <Panel id="hlp-glance" title="HLP at a glance" suffix={d ? `${plural(d.innerVaults, "inner vault")} included` : undefined} {...state} flush skeleton="kpis" skeletonSize={3} reserveHeight={140} legend={d && block?.reasons.length ? <ReadNotes block={block} /> : undefined}>
+    <Panel id="hlp-glance" title="HLP at a glance" suffix={d ? `${plural(d.innerVaults, "inner vault")} included` : undefined} {...state} flush skeleton="kpis" skeletonSize={3} reserveHeight={140} legend={d && hasNotes(block) ? <ReadNotes block={block} /> : undefined}>
       {d && (
         <Tiles columns={3}>
           <Tile
@@ -68,7 +68,7 @@ export function CompositionPanel({ block, state }: PanelOf<HlpComposition>) {
                 <Key ink="violet">{"HLP's own account"}</Key>
               </>
             )}
-            {own && own.gainReason && <Key>{"The parent's own account has no gain of its own: the gain is HLP's"}</Key>}
+            {own && own.gainReason && <Key>Since creation the parts do not add up to HLP: its own account has a gain over 30 days only</Key>}
             <ReadNotes block={block} />
           </>
         )

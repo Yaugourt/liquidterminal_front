@@ -158,7 +158,7 @@ export function MissionsWidget() {
         <ProgressRing percent={progress.percent} size={28} />
         <span className="flex flex-col items-start leading-none gap-0.5 max-[760px]:hidden">
           <span className="text-[12px] font-semibold text-text-primary">Missions</span>
-          <span className="mono text-[11px] text-text-tertiary">
+          <span className="mono text-[12px] text-text-tertiary">
             {progress.completedCount}/{progress.total}
           </span>
         </span>

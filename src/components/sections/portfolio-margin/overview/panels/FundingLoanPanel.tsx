@@ -3,7 +3,9 @@
 import { Figure, Figures } from "@/components/socle/Figure";
 import { Legend } from "@/components/socle/Legend";
 import { Panel } from "@/components/socle/Panel";
+import { ChartFill } from "@/components/socle/PanelView";
 import { TipFigure, TipLine, TipTitle } from "@/components/socle/RowTip";
+import { StatusLine } from "@/components/socle/StatusLine";
 import { formatUtcDay } from "@/lib/formatters/dateFormatting";
 import { formatCount, formatPct } from "@/lib/formatters/numberFormatting";
 import { FUNDING_LOAN_REASON, useFundingLoan, type FundingLoan, type FundingLoanDay } from "@/services/portfolio-margin/funding-loan";
@@ -36,6 +38,9 @@ export function FundingLoanPanel() {
   const nothing = read.data ? EMPTY[read.data.block.reasons[0]] : undefined;
   const days = data?.days ?? [];
   const summary = data?.summary ?? null;
+
+  // The switch is off: one line, not a box as tall as a chart.
+  if (read.data?.block.reasons[0] === FUNDING_LOAN_REASON.OFF) return <StatusLine title="HYPE funding against the USDC loan: not collected yet">The daily funding of HYPE is not read. The rate of the loan is in the charts of the page.</StatusLine>;
 
   return (
     <Panel
@@ -72,6 +77,8 @@ export function FundingLoanPanel() {
       emptyLabel={nothing}
     >
       {data && (
+        <ChartFill height={phone ? 230 : 280}>
+          {(height) => (
         <TimeLines
           lines={[
             { id: "funding", stroke: "stroke-series-1", fill: "fill-series-1", points: pointsOf(days, "funding"), joinWithin: DAY_MS },
@@ -79,7 +86,7 @@ export function FundingLoanPanel() {
           ]}
           stops={days.map((row) => Date.parse(row.day))}
           axis={(value) => `${Number((value * 100).toFixed(1))}%`}
-          height={phone ? 230 : 280}
+          height={height}
           label="Funding of a HYPE short and USDC borrow rate per year, by day"
           describe={(index) => `${dayText(days[index])}: funding ${rateText(days[index].funding)}, loan ${rateText(days[index].loan)}`}
           tip={(index) => {
@@ -101,6 +108,8 @@ export function FundingLoanPanel() {
             );
           }}
         />
+          )}
+        </ChartFill>
       )}
     </Panel>
   );

@@ -74,9 +74,9 @@ HyperEVM is NOT a separate chain. It's embedded inside HyperCore. The EVM can re
     → markets open ~50/50
 
 [2] TRADE
-    Standard CLOB order book in USDH
+    Standard CLOB order book in the quote stablecoin
     → pair minting: BUY YES @ 0.40 = mirror ASK NO @ 0.60
-    → 250 tokens each side, 250 USDH total collateral
+    → 250 tokens each side, 250 of the quote stablecoin total collateral
     → trade anytime until expiry
 
 [3] SETTLE
@@ -93,13 +93,13 @@ HyperEVM is NOT a separate chain. It's embedded inside HyperCore. The EVM can re
 
 When you place a buy order on a prediction market, the system doesn't look for a seller. It creates one.
 
-**Example:** Buy YES at 0.40 for 100 USDH.
+**Example:** Buy YES at 0.40 for 100 of the quote stablecoin.
 
 1. Protocol mirrors a NO order at 0.60 (YES + NO = 1.00)
-2. 100 USDH / 0.40 = 250 tokens
-3. Mirror: 250 tokens × 0.60 = 150 USDH on NO side
+2. 100 of the quote stablecoin / 0.40 = 250 tokens
+3. Mirror: 250 tokens × 0.60 = 150 of the quote stablecoin on NO side
 4. Someone takes NO → pair minted: 1 YES + 1 NO
-5. Total collateral: 100 + 150 = 250 USDH = 250 tokens × 1.00
+5. Total collateral: 100 + 150 = 250 of the quote stablecoin = 250 tokens × 1.00
 6. Settlement: winner takes 1.00/token, loser gets 0
 
 **Observed on-chain:**
@@ -111,7 +111,7 @@ Same order, mirrored. Same size (835), same price (0.5). This is the native pair
 
 **Minimum order formula:**
 ```
-size × min(markPrice, 1-markPrice) ≥ $10 USDH
+size × min(markPrice, 1-markPrice) ≥ $10
 ```
 The real minimum depends on limit price vs mark price:
 ```
@@ -578,32 +578,32 @@ Example: L1 shows `User: 0x946b...` but the EVM tx inside is signed by `0xe21c..
 ### Tweet 4 — First Live Test
 **URL:** https://x.com/Yaugourt/status/2036925934947725798
 
-> This prediction market restarts every 15 minutes on testnet. I spotted an open order, took the other side, and waited to see what happens at settlement. HYPE above 97.194 on Mar 25 at 10:45 PM? — YES at 0.50 for 15 USDH. https://app.hyperliquid-testnet.xyz/trade/hype-above-97194-yes-mar-25-2215
+> This prediction market restarts every 15 minutes on testnet. I spotted an open order, took the other side, and waited to see what happens at settlement. HYPE above 97.194 on Mar 25 at 10:45 PM? — YES at 0.50 for 15 [quote stablecoin]. https://app.hyperliquid-testnet.xyz/trade/hype-above-97194-yes-mar-25-2215
 
 ### Tweet 5 — VoteGlobalAction Discovery
 **URL:** https://x.com/Yaugourt/status/2036925934947725798 (thread)
 
-> HIP-4. Something new was found. I bought a YES position on 'HYPE above 97.194 on Mar 25 at 10:45 PM' at 0.50 for 15 USDH. The market runs on a 15-minute cycle. When the market closed, the settlement happened automatically on HyperCore. No claim, no manual action. Here's the L1 transaction: type: 'VoteGlobalAction' settleOutcome: 2221 settleFraction: 0 details: 'price:97.194'. settleFraction: 0 means the YES outcome lost. HYPE was below 97.194 at expiry. My 15 USDH position settled to 0. This answers one of the biggest open questions from our research: how does the CLOB side settle? It's not a Merkle claim like the EVM parimutuel contracts. It's not manual. It's a native L1 action called VoteGlobalAction that auto-settles every position at expiry. The system reads the price, determines the outcome, and closes all positions in one block. No oracle dispute, no admin intervention. This is the HyperCore side of HIP-4 in action. Settlement is built into the L1 consensus layer itself. TX: https://app.hyperliquid-testnet.xyz/explorer/tx/0xe3e78e3d72eabe68e561041f8bbfbe000022a6230deddd3a87b0399031ee9853
+> HIP-4. Something new was found. I bought a YES position on 'HYPE above 97.194 on Mar 25 at 10:45 PM' at 0.50 for 15 [quote stablecoin]. The market runs on a 15-minute cycle. When the market closed, the settlement happened automatically on HyperCore. No claim, no manual action. Here's the L1 transaction: type: 'VoteGlobalAction' settleOutcome: 2221 settleFraction: 0 details: 'price:97.194'. settleFraction: 0 means the YES outcome lost. HYPE was below 97.194 at expiry. My 15 [quote stablecoin] position settled to 0. This answers one of the biggest open questions from our research: how does the CLOB side settle? It's not a Merkle claim like the EVM parimutuel contracts. It's not manual. It's a native L1 action called VoteGlobalAction that auto-settles every position at expiry. The system reads the price, determines the outcome, and closes all positions in one block. No oracle dispute, no admin intervention. This is the HyperCore side of HIP-4 in action. Settlement is built into the L1 consensus layer itself. TX: https://app.hyperliquid-testnet.xyz/explorer/tx/0xe3e78e3d72eabe68e561041f8bbfbe000022a6230deddd3a87b0399031ee9853
 
 ### Tweet 6 — First Winning Prediction
 **URL:** (March 26 thread)
 
-> HIP-4. My first winning prediction on Hyperliquid testnet. BTC above 70,836 on Mar 26 at 4:00 AM? YES at 0.75. Settled at 1.00. +33.3%. Bought at 23:01. Settled at 04:00. Paid instantly. No Merkle proof. No claim button. No UMA dispute window. No waiting. The position settled automatically at expiry. 200 YES, 150 USDH in, 200 USDH out, 50 USDH profit. Settlement tx: https://app.hyperliquid-testnet.xyz/explorer/address/0xc25c4a1e3872f4d601d70b5db85604f7039ece56. Interesting: the settler is a new address (0xc25c...) different from the one we tracked yesterday (0xe92d...). Multiple system wallets rotating settlement duties. On Polymarket you wait for UMA oracle resolution. On Kalshi you wait for the platform to confirm. On Hyperliquid the L1 reads the price and pays you immediately. This is what native settlement looks like. Testnet. Not financial advice. Just a nerd betting on BTC with fake money and winning.
+> HIP-4. My first winning prediction on Hyperliquid testnet. BTC above 70,836 on Mar 26 at 4:00 AM? YES at 0.75. Settled at 1.00. +33.3%. Bought at 23:01. Settled at 04:00. Paid instantly. No Merkle proof. No claim button. No UMA dispute window. No waiting. The position settled automatically at expiry. 200 YES, 150 [quote stablecoin] in, 200 [quote stablecoin] out, 50 [quote stablecoin] profit. Settlement tx: https://app.hyperliquid-testnet.xyz/explorer/address/0xc25c4a1e3872f4d601d70b5db85604f7039ece56. Interesting: the settler is a new address (0xc25c...) different from the one we tracked yesterday (0xe92d...). Multiple system wallets rotating settlement duties. On Polymarket you wait for UMA oracle resolution. On Kalshi you wait for the platform to confirm. On Hyperliquid the L1 reads the price and pays you immediately. This is what native settlement looks like. Testnet. Not financial advice. Just a nerd betting on BTC with fake money and winning.
 
 ### Tweet 7 — Creation TX Found
 **URL:** https://x.com/Yaugourt/status/2037010387959247090
 
-> HIP-4. Found the creation transaction for prediction markets on HyperCore. tx: https://app.hyperliquid-testnet.xyz/explorer/tx/0x077110ad6b1a4d2808ea041f8e483a010f002893061d6bfaab39bc002a1e2712. type: registerTokensAndStandaloneOutcome quoteToken: 1452 name: Recurring description: class:priceBinary | underlying:BTC | expiry:20260327-0300 | targetPrice:71169 | period:1d. The full lifecycle is now mapped, entirely on L1: Create: registerTokensAndStandaloneOutcome (mints YES/NO tokens, sets strike). Trade: standard CLOB order book in USDH. Settle: VoteGlobalAction (reads price, closes all positions in one block). No EVM contract involved at any step. No Merkle proof. No manual claim. Pure HyperCore from creation to settlement. targetPrice is 71,169, almost certainly the BTC markPx at creation time. Markets open at ~50/50 by design. Important caveat: right now the team controls everything. Creation, price feeds, and settlement all go through system wallets. That's expected for testnet. The flow makes sense, the architecture is clean, but nothing is decentralized yet. How this transitions to mainnet (validators settling? permissionless creation?) is still an open question.
+> HIP-4. Found the creation transaction for prediction markets on HyperCore. tx: https://app.hyperliquid-testnet.xyz/explorer/tx/0x077110ad6b1a4d2808ea041f8e483a010f002893061d6bfaab39bc002a1e2712. type: registerTokensAndStandaloneOutcome quoteToken: 1452 name: Recurring description: class:priceBinary | underlying:BTC | expiry:20260327-0300 | targetPrice:71169 | period:1d. The full lifecycle is now mapped, entirely on L1: Create: registerTokensAndStandaloneOutcome (mints YES/NO tokens, sets strike). Trade: standard CLOB order book in [quote stablecoin]. Settle: VoteGlobalAction (reads price, closes all positions in one block). No EVM contract involved at any step. No Merkle proof. No manual claim. Pure HyperCore from creation to settlement. targetPrice is 71,169, almost certainly the BTC markPx at creation time. Markets open at ~50/50 by design. Important caveat: right now the team controls everything. Creation, price feeds, and settlement all go through system wallets. That's expected for testnet. The flow makes sense, the architecture is clean, but nothing is decentralized yet. How this transitions to mainnet (validators settling? permissionless creation?) is still an open question.
 
 ### Tweet 8 — Pair Minting Mechanics
 **URL:** https://x.com/Yaugourt/status/2037029899249004683
 
-> HIP-4 mechanics decoded for short time and recurring market prediction. Last one for today. When you place a buy order on a prediction market, the system doesn't look for a seller. It creates one. Example: I buy YES at 0.40 for 100 USDH. The protocol automatically mirrors a NO order at 0.60 (because YES + NO = 1.00 always). My 100 USDH buys 250 tokens at 0.40 each. The mirror NO side: same 250 tokens at 0.60 = 150 USDH. When someone takes the NO side, a pair is minted: 1 YES + 1 NO. I get the YES, they get the NO. Total collateral locked: 100 + 150 = 250 USDH = 250 tokens x 1.00. At settlement the winner takes 1.00 per token, the loser gets 0. All collateral goes to the winning side. Same pair minting as Polymarket's Conditional Token Framework, but native to HyperCore L1. No smart contract, no ERC1155, no Polygon. Just the matching engine doing it natively in 0.07s blocks. The cheaper you buy (0.40 = you think 40% chance), the more the other side puts up (0.60). Your risk is your price. Their risk is theirs. The protocol just makes sure it always adds up to 1.00. Thank you all for the support, the feedback, and the engagement on this research. This community is something else. More digging soon.
+> HIP-4 mechanics decoded for short time and recurring market prediction. Last one for today. When you place a buy order on a prediction market, the system doesn't look for a seller. It creates one. Example: I buy YES at 0.40 for 100 [quote stablecoin]. The protocol automatically mirrors a NO order at 0.60 (because YES + NO = 1.00 always). My 100 [quote stablecoin] buys 250 tokens at 0.40 each. The mirror NO side: same 250 tokens at 0.60 = 150 [quote stablecoin]. When someone takes the NO side, a pair is minted: 1 YES + 1 NO. I get the YES, they get the NO. Total collateral locked: 100 + 150 = 250 [quote stablecoin] = 250 tokens x 1.00. At settlement the winner takes 1.00 per token, the loser gets 0. All collateral goes to the winning side. Same pair minting as Polymarket's Conditional Token Framework, but native to HyperCore L1. No smart contract, no ERC1155, no Polygon. Just the matching engine doing it natively in 0.07s blocks. The cheaper you buy (0.40 = you think 40% chance), the more the other side puts up (0.60). Your risk is your price. Their risk is theirs. The protocol just makes sure it always adds up to 1.00. Thank you all for the support, the feedback, and the engagement on this research. This community is something else. More digging soon.
 
 ### Tweet 9 — Minimum Order Deep Dive (by EnigmaValidator)
 **URL:** (EnigmaValidator's post)
 
-> HIP-4 minimum order deep dive. Hyperliquid prediction markets require: size × min(markPrice, 1-markPrice) ≥ $10. The UI says "$10 minimum" every time but the real minimum depends on where your limit price sits vs mark price. API error (always the same): "Order must have minimum value of 10 USDH. asset=100000100". The formula: min_cost = 10 × limitPrice / min(markPrice, 1-markPrice). Market orders sweep asks using IOC (Immediate-or-Cancel) with a limit price above mark, and the wider that gap, the higher your real minimum. I hit this building http://liquidiction.xyz on testnet. Entered $28 -> UI said minimum $10 -> API rejected it. Follow @Yaugourt for all things Hyperliquid, as he's motivating me to dig into this stuff as I build out Liquidiction.
+> HIP-4 minimum order deep dive. Hyperliquid prediction markets require: size × min(markPrice, 1-markPrice) ≥ $10. The UI says "$10 minimum" every time but the real minimum depends on where your limit price sits vs mark price. API error (always the same): "Order must have minimum value of 10 [quote stablecoin]. asset=100000100". The formula: min_cost = 10 × limitPrice / min(markPrice, 1-markPrice). Market orders sweep asks using IOC (Immediate-or-Cancel) with a limit price above mark, and the wider that gap, the higher your real minimum. I hit this building http://liquidiction.xyz on testnet. Entered $28 -> UI said minimum $10 -> API rejected it. Follow @Yaugourt for all things Hyperliquid, as he's motivating me to dig into this stuff as I build out Liquidiction.
 
 ### Tweet 10 — Correction + New Findings
 **URL:** https://x.com/Yaugourt/status/2037193257210331467

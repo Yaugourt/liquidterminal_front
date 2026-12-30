@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { TradersActivityPage } from "@/components/sections/traders/activity/TradersActivityPage";
+import { parsePanelView } from "@/components/socle/panel-view";
 import { parseViewMode } from "@/components/socle/view-mode";
 import { HL_SECTIONS, isPublic } from "@/lib/sidebar-config";
 
@@ -14,7 +15,7 @@ export const metadata: Metadata = {
 };
 
 /** The Activity tab of the Traders section, at `/traders/activity`. */
-export default async function TradersActivityRoute({ searchParams }: { searchParams: Promise<{ view?: string | string[] }> }) {
-  const { view } = await searchParams;
-  return <TradersActivityPage initialView={parseViewMode(view)} />;
+export default async function TradersActivityRoute({ searchParams }: { searchParams: Promise<{ view?: string | string[]; show?: string | string[] }> }) {
+  const { view, show } = await searchParams;
+  return <TradersActivityPage initialView={parseViewMode(view)} initialShow={parsePanelView(show)} />;
 }

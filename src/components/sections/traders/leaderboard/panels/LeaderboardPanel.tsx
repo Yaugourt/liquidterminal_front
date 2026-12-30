@@ -15,7 +15,9 @@ import { useBlockPanel } from "../../../perpetuals/shared/useBlockPanel";
 import { AddressCell } from "../../shared/AddressCell";
 import { ChoiceSegment } from "../../shared/ChoiceSegment";
 import { clockText, countText, pctSignedText, pctText, signedUsdText, stampText, usdText, vaultsMissing, WINDOW_SHORT, WINDOW_TEXT } from "../../shared/labels";
-import { SEARCH_PATTERN, SORT_TEXT, SOURCE_TEXT, sortReason, windowReason } from "../model";
+import { Twin, useTwin } from "../../shared/Twin";
+import { measureOf, RANK_QUESTION, SEARCH_PATTERN, SORT_TEXT, SOURCE_TEXT, sortReason, windowReason } from "../model";
+import { RankColumns } from "./RankColumns";
 import type { LeaderboardRead } from "../read";
 
 const pick = (answer: TradersLeaderboard) => answer.table;
@@ -26,15 +28,8 @@ const isEmpty = () => false;
 const NOT_LISTED = "This address is not in Hyperliquid's ranking file";
 const SIGNED = (value: number) => <span className={value >= 0 ? "text-up" : "text-down"}>{signedUsdText(value)}</span>;
 
-/** The measure the rows are sorted by, as a bar: the length of a row against the longest one shown. */
-function measureOf(row: LeaderboardRow, sort: LeaderboardTable["sort"]): number {
-  if (sort === "volume") return row.volume;
-  if (sort === "value") return row.account ?? 0;
-  if (sort === "roi") return row.roi ?? 0;
-  return row.result;
-}
-
-function columns(table: LeaderboardTable): DataTableColumn<LeaderboardRow>[] {
+/** The columns of a ranking, the measure it is sorted by drawn as a bar against the longest row shown. On a phone, the address alone. */
+export function leaderboardColumns(table: LeaderboardTable, phone = false): DataTableColumn<LeaderboardRow>[] {
   const w = WINDOW_SHORT[table.window];
   const account = `Account, ${clockText(table.accountReadAt)}`;
   const accountCell = (row: LeaderboardRow) => (row.account === null ? <NoData reason={NOT_LISTED} /> : usdText(row.account));
@@ -46,7 +41,7 @@ function columns(table: LeaderboardTable): DataTableColumn<LeaderboardRow>[] {
   };
   const head: DataTableColumn<LeaderboardRow>[] = [
     { id: "rank", header: "#", width: "36px", numeric: true, cell: (row) => String(row.rank) },
-    { id: "address", header: "Address", width: "minmax(150px,auto)", cell: (row) => <AddressCell address={row.address} name={row.name} vault={row.vault} /> },
+    { id: "address", header: "Address", width: phone ? "minmax(104px,1fr)" : "minmax(150px,auto)", cell: (row) => <AddressCell address={row.address} name={row.name} vault={phone ? null : row.vault} showName={!phone} /> },
     { id: "bar", header: SORT_TEXT[table.sort], width: "minmax(80px,1fr)", captureHide: true, cell: bar },
   ];
   if (table.source === "listed") {
@@ -74,9 +69,11 @@ function columns(table: LeaderboardTable): DataTableColumn<LeaderboardRow>[] {
  * file, sorted and searched by the API (gains and losses alike, ROI above its floor only). "All addresses" is the data
  * source's ranking of every address that traded, its first 100 of a window, by net result or volume. Each row has one
  * account value, the file's, with the time the file was read in the column head. The address is the link to the wallet
- * tracker; a name is shown only from the file, with its source.
+ * tracker; a name is shown only from the file, with its source. In Charts the same rows are drawn as columns, under the
+ * same choices.
  */
 export function LeaderboardPanel({ read, query, onQuery, step, phone }: { read: LeaderboardRead; query: LeaderboardQuery; onQuery: (change: Partial<LeaderboardQuery>) => void; step: number; phone: boolean }) {
+  const form = useTwin("table");
   const state = useBlockPanel(read, pick, { expected: EXPECTED, isEmpty });
   const block = read.data?.table ?? null;
   const table = block?.data ?? null;
@@ -169,7 +166,7 @@ export function LeaderboardPanel({ read, query, onQuery, step, phone }: { read: 
   return (
     <Panel
       id="traders-leaderboard"
-      title="Leaderboard"
+      title={form === "chart" ? RANK_QUESTION[query.sort] : "Leaderboard"}
       suffix={`${SOURCE_TEXT[query.source].toLowerCase()}, ${w}`}
       capture={{ filename: "traders-leaderboard" }}
       legend={
@@ -192,34 +189,42 @@ export function LeaderboardPanel({ read, query, onQuery, step, phone }: { read: 
       {controls}
       {table && rows.length === 0 ? (
         <p className="py-6 text-[12px] leading-4 text-text-secondary">{query.q ? `No listed account matches "${query.q}" in this window.` : "No account in this choice."}</p>
-      ) : table && phone ? (
-        <PhoneCards
-          rows={rows}
-          rowId={(row) => row.address}
-          title="Leaderboard"
-          description={`${SOURCE_TEXT[table.source]}, ${w}, ${SORT_TEXT[table.sort].toLowerCase()}.`}
-          card={(row) => (
-            <PhoneCard
-              head={
-                <>
-                  <span className="mono shrink-0 text-text-secondary">{row.rank}</span>
-                  <AddressCell address={row.address} name={row.name} vault={row.vault} />
-                </>
-              }
-              values={[
-                <CardValue key="r" label={table.source === "listed" ? "Result" : "Net"} value={signedUsdText(row.result)} />,
-                <CardValue key="v" label="Volume" value={usdText(row.volume)} />,
-                table.source === "listed" ? (
-                  <CardValue key="a" label="ROI" value={row.roi === null ? <NoData reason={row.roiReason ?? "No return"} /> : pctSignedText(row.roi)} />
-                ) : (
-                  <CardValue key="t" label="Trades" value={countText(row.fills)} />
-                ),
-              ]}
-            />
-          )}
-        />
       ) : table ? (
-        <DataTable caption={`Leaderboard, ${SOURCE_TEXT[table.source].toLowerCase()}, ${w}`} columns={columns(table)} rows={rows} rowId={(row) => row.address} rowHeight={32} rowTip={table.source === "ranked" ? tip : undefined} captureRows={10} />
+        <Twin
+          form={form}
+          chart={<RankColumns table={table} />}
+          table={
+            phone ? (
+              <PhoneCards
+                rows={rows}
+                rowId={(row) => row.address}
+                title="Leaderboard"
+                description={`${SOURCE_TEXT[table.source]}, ${w}, ${SORT_TEXT[table.sort].toLowerCase()}.`}
+                card={(row) => (
+                  <PhoneCard
+                    head={
+                      <>
+                        <span className="mono shrink-0 text-text-secondary">{row.rank}</span>
+                        <AddressCell address={row.address} name={row.name} vault={row.vault} />
+                      </>
+                    }
+                    values={[
+                      <CardValue key="r" label={table.source === "listed" ? "Result" : "Net"} value={signedUsdText(row.result)} />,
+                      <CardValue key="v" label="Volume" value={usdText(row.volume)} />,
+                      table.source === "listed" ? (
+                        <CardValue key="a" label="ROI" value={row.roi === null ? <NoData reason={row.roiReason ?? "No return"} /> : pctSignedText(row.roi)} />
+                      ) : (
+                        <CardValue key="t" label="Trades" value={countText(row.fills)} />
+                      ),
+                    ]}
+                  />
+                )}
+              />
+            ) : (
+              <DataTable caption={`Leaderboard, ${SOURCE_TEXT[table.source].toLowerCase()}, ${w}`} columns={leaderboardColumns(table)} rows={rows} rowId={(row) => row.address} rowHeight={32} rowTip={table.source === "ranked" ? tip : undefined} captureRows={10} />
+            )
+          }
+        />
       ) : null}
       {foot}
     </Panel>

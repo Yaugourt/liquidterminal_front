@@ -1,24 +1,27 @@
 "use client";
 
-import type { ReactNode } from "react";
 import { Faq } from "@/components/socle/Faq";
 import { useReportReadTime } from "@/components/socle/page-chrome";
 import { PERPETUALS_PHOTO } from "@/components/socle/photos/perpetuals";
-import { PanelRow, PanelStack } from "@/components/socle/PanelRow";
+import { PanelBoard, type BoardPanel, type BoardRow } from "@/components/socle/PanelBoard";
+import type { PanelView } from "@/components/socle/panel-view";
+import { PanelStack } from "@/components/socle/PanelRow";
+import { usePanelView } from "@/components/socle/PanelView";
+import { PhoneFold } from "@/components/socle/PhoneFold";
 import { SectionHeader } from "@/components/socle/SectionHeader";
 import { ReportOnly, ScreenOnly, ViewModeProvider } from "@/components/socle/ViewMode";
 import type { ViewMode } from "@/components/socle/view-mode";
 import { HL_SECTIONS, rebuiltGroup } from "@/lib/sidebar-config";
-import { useBuilderCodesOverview, type Block, type BuilderCodesOverview } from "@/services/builder-codes";
+import { useBuilderCodesOverview, type Block, type BuilderCodesOverview, type BuilderCodesTopBuilders } from "@/services/builder-codes";
 import { BlockLine } from "../../hip3/shared/BlockLine";
 import { pctText } from "../../hip3/shared/labels";
-import { useMinWidth } from "../../perpetuals/shared/useMinWidth";
-import { PhoneFold, useIsPhone } from "../../perpetuals/shared/checkup/PhoneFold";
 import { StatusLine } from "../../perpetuals/shared/checkup/StatusLine";
 import { useReadState } from "../../perpetuals/shared/read";
 import { ReportWaiting } from "../../perpetuals/shared/report-parts";
+import { useBlockPanel } from "../../perpetuals/shared/useBlockPanel";
 import { useTopOnViewSwitch } from "../../perpetuals/shared/useTopOnViewSwitch";
 import { builderLabel } from "../shared/BuilderCell";
+import { CostPanel } from "../shared/CostPanel";
 import { usdText } from "../shared/labels";
 import { BUILDER_CODES_FAQ } from "./faq";
 import { newestReadAt } from "./model";
@@ -31,8 +34,10 @@ import { BuilderCodesReport } from "./report/BuilderCodesReport";
 
 const SECTION = HL_SECTIONS.find((section) => section.id === "builder-codes");
 
-/** Two panels sit side by side from this width; under it each has the whole row. */
-const PAIR_FROM = 1400;
+const COST_TITLE = "What part of my fees goes to the app?";
+const EXPECTED = ["hypedexer"] as const;
+const ofTop = (answer: BuilderCodesOverview) => answer.topBuilders;
+const noTopByFees = (answer: BuilderCodesTopBuilders) => !answer.builderFees?.rows.length;
 
 /** The one line a phone shows on a folded panel. */
 function summaries(data: BuilderCodesOverview | null) {
@@ -51,16 +56,17 @@ function summaries(data: BuilderCodesOverview | null) {
 /**
  * The Builder codes Overview. One read (`/builder-codes/overview`, every 60 s while mounted) feeds every panel and the
  * Report. A block that could not be read is one line, never an empty box; a failure of the whole read is one line with a
- * Retry. On a phone the ribbon comes first and every other panel is folded under its summary.
+ * Retry. The panels are laid out by the kit in the three views (all, charts only, tables only). On a phone the ribbon
+ * comes first and every other panel is folded under its summary.
  */
 function BuilderCodesBody() {
   useTopOnViewSwitch();
-  const phone = useIsPhone();
-  const paired = useMinWidth(PAIR_FROM);
+  const tables = usePanelView() === "tables";
   const hook = useBuilderCodesOverview();
   const read = useReadState(hook);
   const data = read.data;
   const summary = summaries(data);
+  const cost = useBlockPanel(read, ofTop, { expected: EXPECTED, isEmpty: noTopByFees });
 
   useReportReadTime(data ? newestReadAt(data) : null);
   const section = SECTION ? rebuiltGroup(SECTION) : undefined;
@@ -76,21 +82,20 @@ function BuilderCodesBody() {
     concentration: lineOf(data?.concentration),
     split: lineOf(data?.feeSplit),
   };
-  const nodes = {
-    activity: lines.activity ? <BlockLine name="The 24 hour figures" block={data?.activity} onRetry={retry} /> : <ActivityPanel read={read} />,
-    windows: lines.windows ? <BlockLine name="The rolling windows" block={data?.windows} onRetry={retry} /> : <WindowsPanel read={read} />,
-    top: lines.top ? <BlockLine name="The largest builders" block={data?.topBuilders} onRetry={retry} /> : <TopBuildersPanel read={read} />,
-    concentration: lines.concentration ? <BlockLine name="The concentration" block={data?.concentration} onRetry={retry} /> : <ConcentrationPanel read={read} />,
-    split: lines.split ? <BlockLine name="The fee split" block={data?.feeSplit} onRetry={retry} /> : <FeeSplitPanel read={read} />,
-  };
-
-  const folded = (title: string, summaryText: string, node: ReactNode, isLine: boolean) =>
-    isLine ? node : (
-      <PhoneFold title={title} summary={summaryText}>
-        {node}
-      </PhoneFold>
-    );
-  const alone = (node: ReactNode, isLine: boolean) => (isLine ? node : <PanelRow variant="full">{node}</PanelRow>);
+  // A block that was not read is one line in every view, never a panel in one and nothing in the others.
+  const part = (key: string, line: boolean, name: string, block: Block<unknown> | undefined, panel: BoardPanel): BoardPanel => (line ? { key, kind: "mixed", size: panel.size, node: <BlockLine name={name} block={block} onRetry={retry} /> } : panel);
+  const activity = part("activity", lines.activity, "The 24 hour figures", data?.activity, { key: "activity", kind: "figures", node: <ActivityPanel read={read} /> });
+  const windows = part("windows", lines.windows, "The rolling windows", data?.windows, { key: "windows", kind: "table", node: <PhoneFold title="Windows" summary={summary.windows}><WindowsPanel read={read} /></PhoneFold> });
+  const split = part("split", lines.split, "The fee split", data?.feeSplit, { key: "split", kind: "mixed", size: "medium", node: <PhoneFold title="Fee split" summary={summary.split}><FeeSplitPanel read={read} /></PhoneFold> });
+  // Its bars read well at half a page, its eight columns need the whole of it.
+  const top = part("top", lines.top, "The largest builders", data?.topBuilders, { key: "top", kind: "mixed", size: tables ? "wide" : "medium", node: <PhoneFold title="Top builders" summary={summary.top}><TopBuildersPanel read={read} /></PhoneFold> });
+  const concentration = part("concentration", lines.concentration, "The concentration", data?.concentration, { key: "concentration", kind: "mixed", size: "medium", node: <PhoneFold title="How many apps make most of the money?" summary={summary.concentration}><ConcentrationPanel read={read} /></PhoneFold> });
+  const costs: BoardPanel[] = lines.top
+    ? []
+    : [{ key: "cost", kind: "chart", node: <PhoneFold title={COST_TITLE} summary="The app's fee and the exchange's, in basis points"><CostPanel id="builder-codes-cost" rows={data?.topBuilders.data?.builderFees?.rows ?? []} population="10 largest, 24 hours" rankedBy="builder fees" state={cost} /></PhoneFold> }];
+  const rows: BoardRow[] = tables
+    ? [{ panels: [activity] }, { panels: [windows] }, { panels: [top] }, { variant: "halves", panels: [split, concentration] }]
+    : [{ panels: [activity] }, { variant: "main-side", panels: [windows, split] }, { panels: [top] }, { variant: "halves", panels: [...costs, concentration] }];
 
   return (
     <>
@@ -102,33 +107,7 @@ function BuilderCodesBody() {
               The overview did not come back. It is asked again by itself.
             </StatusLine>
           ) : (
-            <>
-              {alone(nodes.activity, lines.activity)}
-              {phone ? (
-                <>
-                  {folded("Windows", summary.windows, nodes.windows, lines.windows)}
-                  {folded("Top builders", summary.top, nodes.top, lines.top)}
-                  {folded("Concentration", summary.concentration, nodes.concentration, lines.concentration)}
-                  {folded("Fee split", summary.split, nodes.split, lines.split)}
-                </>
-              ) : (
-                <>
-                  {alone(nodes.windows, lines.windows)}
-                  {alone(nodes.top, lines.top)}
-                  {lines.concentration || lines.split || !paired ? (
-                    <>
-                      {alone(nodes.concentration, lines.concentration)}
-                      {alone(nodes.split, lines.split)}
-                    </>
-                  ) : (
-                    <PanelRow variant="halves" className="items-start">
-                      {nodes.concentration}
-                      {nodes.split}
-                    </PanelRow>
-                  )}
-                </>
-              )}
-            </>
+            <PanelBoard rows={rows} />
           )}
           <Faq items={BUILDER_CODES_FAQ} />
         </PanelStack>
@@ -141,9 +120,9 @@ function BuilderCodesBody() {
 }
 
 /** The page of `/builder-codes`: the Overview tab of the Builder codes section, in a view mode the server read from the address. */
-export function BuilderCodesOverviewPage({ initialView }: { initialView: ViewMode }) {
+export function BuilderCodesOverviewPage({ initialView, initialShow }: { initialView: ViewMode; initialShow: PanelView }) {
   return (
-    <ViewModeProvider initial={initialView}>
+    <ViewModeProvider initial={initialView} show={initialShow}>
       <BuilderCodesBody />
     </ViewModeProvider>
   );

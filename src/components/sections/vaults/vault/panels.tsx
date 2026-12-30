@@ -1,18 +1,22 @@
 "use client";
 
 import { Panel } from "@/components/socle/Panel";
+import { ChartFill, usePanelView } from "@/components/socle/PanelView";
 import { TipFigure, TipLine, TipTitle } from "@/components/socle/RowTip";
 import type { DrawdownFigures, SameLeader, ValueHistory, VaultBook, VaultIdentity, VaultLedger, VaultTerms } from "@/services/vaults";
 import { StatusLine } from "../../perpetuals/shared/checkup/StatusLine";
-import { Fig, Figs, ReadNotes, Return, Signed, Tile, Tiles } from "../shared/bits";
+import { MarketName } from "@/components/socle/DexTag";
+import { Fig, Figs, hasNotes, ReadNotes, Return, Signed, Tile, Tiles } from "../shared/bits";
 import { positionColumns } from "../shared/columns";
 import { FoldTable } from "../shared/FoldTable";
 import { ageText, countText, dayYearText, plural, pointText, returnText, shareText, stampText, usdText, WINDOW_LABEL } from "../shared/format";
-import { historyRows } from "../shared/history-rows";
+import { historyRows, WINDOW_COLUMNS } from "../shared/history-rows";
 import { Key } from "../shared/ink";
 import { reasonText } from "../shared/labels";
 import type { PanelOf } from "../shared/panel";
+import { BarsFill, ZeroBars } from "../shared/SideBars";
 import { TimeChart } from "../shared/TimeChart";
+import { Twin, useTwinPart } from "../shared/Twin";
 import { ledgerColumns, ledgerLines, MOVED_COLUMNS, otherVaultColumns } from "./columns";
 import { MovedChart } from "./MovedChart";
 
@@ -22,7 +26,7 @@ export function NowPanel({ block, state, history }: PanelOf<VaultIdentity> & { h
   const week = history?.windows.week ?? null;
   const since = d && <Signed value={d.gains.sinceCreationUsd} reason="Not read yet" />;
   return (
-    <Panel id="vault-now" title="The vault now" suffix={d ? (d.closed ? "closed, in no total" : "open") : undefined} {...state} flush skeleton="kpis" skeletonSize={3} reserveHeight={130} legend={d && history && block?.reasons.length ? <ReadNotes block={block} /> : undefined}>
+    <Panel id="vault-now" title="The vault now" suffix={d ? (d.closed ? "closed, in no total" : "open") : undefined} {...state} flush skeleton="kpis" skeletonSize={3} reserveHeight={130} legend={d && history && hasNotes(block) ? <ReadNotes block={block} /> : undefined}>
       {d &&
         (d.closed ? (
           <Tiles columns={3}>
@@ -47,6 +51,24 @@ export function NowPanel({ block, state, history }: PanelOf<VaultIdentity> & { h
   );
 }
 
+/** The largest fall of the gain, in dollars and in percent, and where it stands now. */
+function FallFigs({ d }: { d: DrawdownFigures }) {
+  return (
+    <Figs>
+      <Fig lead label="Largest fall" value={usdText(d.largestFallUsd)} sub={d.peakAt !== null && d.troughAt !== null ? `${dayYearText(d.peakAt)} to ${dayYearText(d.troughAt)}` : "of the gain from a peak"} />
+      {d.largestFallUsd !== 0 && (
+        <Fig
+          label="Largest fall in percent"
+          value={d.lostEverything ? "Not measurable" : returnText(d.fallShare)}
+          sub={d.lostEverything ? `all of its ${usdText(d.lostEverything.heldUsd)} lost by ${dayYearText(d.lostEverything.at)}` : d.sharePeakAt !== null && d.shareTroughAt !== null && (d.sharePeakAt !== d.peakAt || d.shareTroughAt !== d.troughAt) ? `${dayYearText(d.sharePeakAt)} to ${dayYearText(d.shareTroughAt)}` : "of the compounded return"}
+        />
+      )}
+      <Fig label="Now" value={usdText(d.nowUsd)} sub="under the last peak" />
+    </Figs>
+  );
+}
+const FallGap = ({ d }: { d: DrawdownFigures }) => <Key>{`At least this much: up to ${d.largestGapDays.toFixed(1)} days between two points`}</Key>;
+
 export function DrawdownPanel({ block, state }: PanelOf<DrawdownFigures>) {
   const d = block?.data ?? null;
   const none = d !== null && d.largestFallUsd === 0;
@@ -60,24 +82,14 @@ export function DrawdownPanel({ block, state }: PanelOf<DrawdownFigures>) {
       reserveHeight={330}
       figures={
         d && (
-          <Figs>
-            <Fig lead label="Largest fall" value={usdText(d.largestFallUsd)} sub={d.peakAt !== null && d.troughAt !== null ? `${dayYearText(d.peakAt)} to ${dayYearText(d.troughAt)}` : "of the gain from a peak"} />
-            {!none && (
-              <Fig
-                label="Largest fall in percent"
-                value={d.lostEverything ? "Not measurable" : returnText(d.fallShare)}
-                sub={d.lostEverything ? `all of its ${usdText(d.lostEverything.heldUsd)} lost by ${dayYearText(d.lostEverything.at)}` : d.sharePeakAt !== null && d.shareTroughAt !== null && (d.sharePeakAt !== d.peakAt || d.shareTroughAt !== d.troughAt) ? `${dayYearText(d.sharePeakAt)} to ${dayYearText(d.shareTroughAt)}` : "of the compounded return"}
-              />
-            )}
-            <Fig label="Now" value={usdText(d.nowUsd)} sub="under the last peak" />
-          </Figs>
+          <FallFigs d={d} />
         )
       }
       legend={
         d && (
           <>
             <Key ink="loss">Gain under its last peak</Key>
-            <Key>{`At least this much: up to ${d.largestGapDays.toFixed(1)} days between two points`}</Key>
+            <FallGap d={d} />
             <ReadNotes block={block} />
           </>
         )
@@ -87,11 +99,13 @@ export function DrawdownPanel({ block, state }: PanelOf<DrawdownFigures>) {
         (none || d.curve.length < 2 ? (
           <p className="text-[13px] leading-5 text-text-secondary">The points show no fall of the gain.</p>
         ) : (
+          <ChartFill height={260}>
+            {(height) => (
           <TimeChart
             points={d.curve}
             label="Gain under its last peak, in dollars"
             ink="loss"
-            height={260}
+            height={height}
             zero
             tip={(index) => (
               <>
@@ -102,12 +116,16 @@ export function DrawdownPanel({ block, state }: PanelOf<DrawdownFigures>) {
               </>
             )}
           />
+            )}
+          </ChartFill>
         ))}
     </Panel>
   );
 }
 
-export function MovedPanel({ block, state }: PanelOf<ValueHistory>) {
+/** What moved the value over each window: the bars in Charts, the figures in Tables, the two together in Both. In Tables the drawdown has no panel of its own: its figures stand over the windows. */
+export function MovedPanel({ block, state, drawdown }: PanelOf<ValueHistory> & { drawdown: DrawdownFigures | null }) {
+  const view = usePanelView();
   const rows = block?.data ? historyRows(block.data) : [];
   const groups = rows.filter((row) => row.window !== "allTime").map((row) => ({ label: WINDOW_LABEL[row.window], figures: row.figures }));
   const still = groups.every(({ figures }) => Math.abs(figures.gainUsd) < 1 && Math.abs(figures.netFlowUsd ?? 0) < 1);
@@ -117,20 +135,22 @@ export function MovedPanel({ block, state }: PanelOf<ValueHistory>) {
       title="What moved the value"
       suffix="net flow and gain"
       {...state}
+      figures={view === "tables" && drawdown ? <FallFigs d={drawdown} /> : undefined}
       status={block?.data && rows.length === 0 ? "empty" : state.status}
       emptyLabel="No point in any window"
       skeletonSize={8}
       legend={
         rows.length > 0 && (
           <>
-            {!still && (
+            {!still && view !== "tables" && (
               <>
                 <Key ink="indigo">Net flow</Key>
                 <Key ink="blue">Gain</Key>
                 <Key>Outlined: change of value, the two added</Key>
               </>
             )}
-            <Key>Return time weighted, not annualised</Key>
+            {view !== "charts" && <Key>Return time weighted, not annualised</Key>}
+            {view === "tables" && drawdown && <FallGap d={drawdown} />}
             <ReadNotes block={block} />
           </>
         )
@@ -138,8 +158,8 @@ export function MovedPanel({ block, state }: PanelOf<ValueHistory>) {
     >
       {rows.length > 0 && (
         <div className="flex min-w-0 flex-1 flex-col gap-5">
-          {still ? <p className="text-[13px] leading-5 text-text-secondary">Neither deposits nor gains moved the value over 30 days.</p> : <MovedChart groups={groups} label="Net flow, gain and change of value by window" />}
-          <FoldTable caption="Net flow, gain and return by window" columns={MOVED_COLUMNS} rows={rows} rowId={(row) => row.window} />
+          {view !== "tables" && (still ? <p className="text-[13px] leading-5 text-text-secondary">Neither deposits nor gains moved the value over 30 days.</p> : <MovedChart groups={groups} tall={view === "charts"} label="Net flow, gain and change of value by window" />)}
+          {view !== "charts" && <FoldTable caption="Net flow, gain and return by window" columns={view === "tables" ? WINDOW_COLUMNS : MOVED_COLUMNS} rows={rows} rowId={(row) => row.window} rowHeight={view === "tables" ? 38 : 32} />}
         </div>
       )}
     </Panel>
@@ -206,8 +226,16 @@ export function TermsPanel({ block, state, identity }: PanelOf<VaultTerms> & { i
   );
 }
 
+/** Positions drawn, the largest first: past this the bars are slivers. The table has them all. */
+const POSITIONS_DRAWN = 12;
+export const POSITIONS_TITLE = { chart: "What is this vault betting on?", table: "Positions held" } as const;
+
+/** What the vault holds: in Charts, its largest positions as bars from one zero (long right, short left); else the table. */
 export function VaultPositionsPanel({ block, state }: PanelOf<VaultBook>) {
   const d = block?.data ?? null;
+  const part = useTwinPart("table");
+  const drawn = [...(d?.rows ?? [])].sort((a, b) => b.valueUsd - a.valueUsd).slice(0, POSITIONS_DRAWN);
+  const noted = d !== null && (part === "chart" || !d.anyLiquidationPrice || d.gapWithVaultUsd !== null || d.rows.length < d.total || hasNotes(block));
   if (d && d.total === 0) {
     return (
       <StatusLine title="Positions held: none">
@@ -218,7 +246,7 @@ export function VaultPositionsPanel({ block, state }: PanelOf<VaultBook>) {
   return (
     <Panel
       id="vault-positions"
-      title="Positions held"
+      title={POSITIONS_TITLE[part]}
       suffix="a snapshot, not live"
       {...state}
       skeletonSize={10}
@@ -233,22 +261,47 @@ export function VaultPositionsPanel({ block, state }: PanelOf<VaultBook>) {
         )
       }
       legend={
-        d && (
+        d && noted && (
           <>
-            {!d.anyLiquidationPrice && <Key>No liquidation price: Hyperliquid gives none, the margin is wide enough</Key>}
+            {part === "chart" && (
+              <>
+                <Key ink="blue">Long</Key>
+                <Key ink="loss">Short</Key>
+                {d.total > drawn.length && <Key>{`The ${countText(drawn.length)} largest of ${countText(d.total)}`}</Key>}
+              </>
+            )}
+            {part === "table" && !d.anyLiquidationPrice && <Key>No liquidation price: Hyperliquid gives none, the margin is wide enough</Key>}
             {d.gapWithVaultUsd !== null && <Key>{`The perps account is worth ${usdText(d.accountValueUsd)}, ${usdText(Math.abs(d.gapWithVaultUsd))} ${d.gapWithVaultUsd > 0 ? "less" : "more"} than the vault: two readings`}</Key>}
-            {d.rows.length < d.total && <Key>{`The ${countText(d.rows.length)} largest of ${countText(d.total)}`}</Key>}
+            {part === "table" && d.rows.length < d.total && <Key>{`The ${countText(d.rows.length)} largest of ${countText(d.total)}`}</Key>}
             <ReadNotes block={block} />
           </>
         )
       }
     >
-      {d && <FoldTable caption="Positions of the vault" columns={positionColumns({ withLiquidation: d.anyLiquidationPrice })} rows={d.rows} rowId={(row) => `${row.account}-${row.market}-${row.side}`} pageSize={10} />}
+      {d && (
+        <Twin
+          part={part}
+          table={<FoldTable caption="Positions of the vault" columns={positionColumns({ withLiquidation: d.anyLiquidationPrice })} rows={d.rows} rowId={(row) => `${row.account}-${row.market}-${row.side}`} pageSize={10} />}
+          chart={
+            <BarsFill rows={drawn.length} height={300}>
+              {(height) => (
+                <ZeroBars
+                  height={height}
+                  caption="Largest positions of the vault: shorts left, longs right"
+                  head={{ name: "Market", value: "Size" }}
+                  rows={drawn.map((row) => ({ id: `${row.account}-${row.market}-${row.side}`, name: <MarketName id={row.market} />, value: row.side === "long" ? row.valueUsd : -row.valueUsd, text: usdText(row.valueUsd), ink: row.side === "long" ? "blue" : "loss" }))}
+                />
+              )}
+            </BarsFill>
+          }
+        />
+      )}
     </Panel>
   );
 }
 
-export function LedgerPanel({ block, state }: PanelOf<VaultLedger>) {
+/** `shown`: the entries before "Show all". */
+export function LedgerPanel({ block, state, shown = 10 }: PanelOf<VaultLedger> & { shown?: number }) {
   const events = block?.data?.events ?? null;
   return (
     <Panel
@@ -269,7 +322,7 @@ export function LedgerPanel({ block, state }: PanelOf<VaultLedger>) {
         )
       }
     >
-      {events && <FoldTable caption="Ledger of the vault" columns={ledgerColumns(block?.readAt ?? 0)} rows={ledgerLines(events.rows)} rowId={(row) => row.id} pageSize={10} />}
+      {events && <FoldTable caption="Ledger of the vault" columns={ledgerColumns(block?.readAt ?? 0)} rows={ledgerLines(events.rows)} rowId={(row) => row.id} pageSize={shown} />}
     </Panel>
   );
 }

@@ -1,4 +1,5 @@
 export * from "./types";
+export * from "./history-types";
 export { CONTRACT_MISMATCH, parseProjectsOverview } from "./parse";
 export { fetchProjectsOverview } from "./api";
 export { PROJECTS_OVERVIEW_POLL_MS, useProjectsOverview } from "./hooks/useProjectsOverview";

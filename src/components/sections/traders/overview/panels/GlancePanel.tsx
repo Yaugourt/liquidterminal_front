@@ -22,7 +22,7 @@ export function GlancePanel({ read }: { read: TradersRead }) {
   const state = useBlockPanel(read, pick, { expected: EXPECTED, isEmpty });
   const block = read.data?.glance ?? null;
   const g = block?.data ?? null;
-  if (!block || !g) return null;
+  if (!block || !g) return <Panel id="traders-glance" title="Traders at a glance" flush skeleton="kpis" skeletonSize={6} {...state} />;
   const missing = <NoData reason={reasonText(block.reasons)} />;
   const listedMissing = <NoData reason="Hyperliquid's ranking file could not be read" />;
   const claim = g.traded24h ? `${countText(g.traded24h.count)} addresses traded on Hyperliquid in the last 24 hours.` : undefined;

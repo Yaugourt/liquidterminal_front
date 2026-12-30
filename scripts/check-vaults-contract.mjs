@@ -48,6 +48,10 @@ const { timeMarks, valueTicks } = await load("components/sections/vaults/shared/
 const { listText } = await load("components/sections/vaults/shared/columns.tsx");
 const { cohortTotals, openedIn, quarterText } = await load("components/sections/vaults/user-vaults/cohorts.ts");
 const { flowAxis, flowOf, riskOf } = await load("components/sections/vaults/overview/results.ts");
+const { sidesOf, spreadOf } = await load("components/sections/vaults/shared/spread.ts");
+const { dayGains, dayHoursText, daySlots } = await load("components/sections/vaults/shared/days.ts");
+const { fallsOf, leaversOf, partGains } = await load("components/sections/vaults/hlp/money.ts");
+const { readVaults } = await load("components/sections/vaults/user-vaults/read-vaults.ts");
 const { looksLikeAddress } = await load("components/sections/vaults/user-vaults/labels.ts");
 const { OverviewReport } = await load("components/sections/vaults/overview/OverviewReport.tsx");
 const { createElement } = await import("react");
@@ -202,6 +206,62 @@ check("net flow against the return: the four sides, and the axis holds every flo
   const axis = flowAxis(rows);
   assert.ok(rows.every((row) => row.netFlowUsd > axis.from && row.netFlowUsd < axis.to));
   assert.deepEqual(axis.ticks.map(axis.format), ["-$1M", "-$100K", "-$10K", "$0", "$10K", "$100K", "$1M"]);
+});
+const sum = (list) => list.reduce((total, value) => total + value, 0);
+const near = (a, b, by, what) => assert.ok(Math.abs(a - b) <= by, `${what}: ${a} against ${b}`);
+check("one dot per vault: who is drawn, the median vault, and the two sides of a question", () => {
+  const { rows } = body("overview.results.json").data.results.data;
+  const spread = spreadOf(rows);
+  assert.deepEqual([spread.rows.length, spread.noReturn], [55, 4]);
+  assert.equal(spread.up + spread.down + rows.filter((row) => row.return === 0).length, 55);
+  // The 28th of 55, counted by hand.
+  assert.equal(spread.median, rows.flatMap((row) => (row.return === null ? [] : [row.return])).sort((a, b) => a - b)[27]);
+  const { first, other } = sidesOf(spread.rows, (row) => row.valueUsd >= 1e6);
+  assert.equal(first.vaults + other.vaults, 55);
+  // Under three vaults a median says nothing, under five dots there is no drawing.
+  assert.equal(sidesOf(spread.rows.slice(0, 2), () => true).first.median, null);
+  assert.equal(spreadOf(rows.slice(0, 4)), null);
+});
+check("the gain day by day adds up to the series, and nothing is spread over a hole", () => {
+  const { month } = body("vault.ok.json").data.history.data.series;
+  const days = dayGains(month);
+  assert.ok(days.length >= 25, `${days.length} days`);
+  const firstDay = month.findLast(([at]) => Math.floor(at / 864e5) === Math.floor(month[0][0] / 864e5));
+  near(sum(days.map((day) => day.usd)), month.at(-1)[2] - firstDay[2], 0.01, "sum of the days");
+  assert.equal(days.filter((day) => day.running).length, 1);
+  const cut = days[10].day;
+  const holed = dayGains(month.filter(([at]) => new Date(at).toISOString().slice(0, 10) !== cut));
+  // The day without a point and the one after it have no result.
+  assert.equal(holed.length, days.length - 2);
+  assert.equal(daySlots(holed, 31).filter((slot) => slot.value === null).length, 2);
+  assert.match(dayHoursText(days), /^A day runs between two readings, \d+ to \d+ hours apart$/);
+});
+check("HLP: the falls of its gain, its parts, its withdrawals", () => {
+  const { history, composition, flows } = body("hlp.ok.json").data;
+  const falls = fallsOf(history.data);
+  assert.equal(falls.curve.length, history.data.series.allTime.length);
+  assert.ok(falls.curve.every(([, usd]) => usd <= 0) && falls.worst.usd < 0 && falls.worst.peakAt < falls.worst.at);
+  assert.equal(falls.worst.usd, Math.min(...falls.curve.map(([, usd]) => usd)));
+  const parts = partGains(composition.data);
+  assert.equal(parts.rows.length, composition.data.rows.length);
+  // A part that is not read keeps the sum unsaid; it is never a zero.
+  const missing = composition.data.rows.some((row) => row.gain30dUsd === null);
+  assert.equal(parts.sumUsd === null, missing);
+  const leavers = leaversOf(flows.data.month);
+  assert.equal(sum(leavers.days.map((day) => day.count)), flows.data.month.withdrawals);
+  near(sum(leavers.days.map((day) => day.count * (day.averageUsd ?? 0))), flows.data.month.withdrawnUsd, 1, "withdrawn");
+  assert.equal(leaversOf(flows.data.day), null);
+});
+check("user vaults: the curve of who holds the money rises to the whole, through the shares of the page", () => {
+  const { concentration, topTen, topHundred, open } = body("user-vaults.ok.json").data.glance.data;
+  for (let i = 1; i < concentration.length; i += 1) assert.ok(concentration[i][0] > concentration[i - 1][0] && concentration[i][1] >= concentration[i - 1][1]);
+  const at = (rank) => concentration.find(([n]) => n === rank)?.[1];
+  if (open >= 10) near(at(10), topTen.share, 1e-9, "top 10");
+  if (open >= 100) near(at(100), topHundred.share, 1e-9, "top 100");
+  assert.equal(concentration.at(-1)[0], open);
+  near(concentration.at(-1)[1], 1, 1e-9, "the whole");
+  const { data, readAt } = body("user-vaults.ok.json").data.table;
+  assert.equal(readVaults(data, readAt).length, data.rows.filter((row) => row.reading !== null).length);
 });
 check("shares: nothing and the whole say so, a search text that starts like an address is one", () => {
   assert.equal(shareText(1), "100%");

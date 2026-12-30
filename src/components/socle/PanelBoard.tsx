@@ -6,7 +6,7 @@ import { KeptMounted } from "./KeptMounted";
 import { BoardSizeContext, setPanelView, usePanelView } from "./PanelView";
 import { placeRows, placeView, sizeOf, type Cell, type PanelSize } from "./panel-board-layout";
 import { kindInView, type PanelKind, type PanelView } from "./panel-view";
-import { THIRDS_FOOT, type PanelRowVariant } from "./PanelRow";
+import { SHORT_PANEL, THIRDS_FOOT, type PanelRowVariant } from "./PanelRow";
 import { StatusLine } from "./StatusLine";
 
 export interface BoardPanel {
@@ -67,6 +67,7 @@ export function PanelBoard({ rows }: { rows: readonly BoardRow[] }) {
                 style={cell ? ({ "--row": cell.row, "--left": cell.left, "--width": cell.width } as CSSProperties) : undefined}
                 className={cn(
                   "grid min-w-0 grid-cols-1 min-[901px]:col-start-1 min-[901px]:ml-[var(--left)] min-[901px]:w-[var(--width)] min-[901px]:[grid-row:var(--row)]",
+                  SHORT_PANEL,
                   row?.align === "start" && "self-start",
                   row?.variant === "thirds" && THIRDS_FOOT
                 )}

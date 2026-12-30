@@ -27,6 +27,11 @@ interface FlowBarsProps {
   tones?: { left: string; right: string };
   /** The figure at the end of a row: the signed net in dollars unless given. */
   end?: (row: FlowRow) => ReactNode;
+  /**
+   * A side as text, for a screen reader (the bars themselves say nothing to it): dollars unless given. Give it with `end`
+   * when the two sides are not in dollars; without it such a row reads its name and its last figure only.
+   */
+  figure?: (value: number) => string;
   /** Height of a row in px (28 on screen, 22 in a Capture). */
   rowHeight?: number;
   /** Height the whole drawing may take: the rows share it, between `rowHeight` and 44 px each. */
@@ -43,7 +48,7 @@ const TONES = { left: "bg-down", right: "bg-up" };
  * net is signed and coloured by its direction. With `words`, `tones` and `end`,
  * the same mirror compares any two measures of a row that share one unit.
  */
-export function FlowBars({ rows, caption, name, tip, words = WORDS, tones = TONES, end, rowHeight: least = 28, height }: FlowBarsProps) {
+export function FlowBars({ rows, caption, name, tip, words = WORDS, tones = TONES, end, figure = end ? undefined : formatUsdFigure, rowHeight: least = 28, height }: FlowBarsProps) {
   // 24 px of column names above the rows.
   const rowHeight = height === undefined || rows.length === 0 ? least : Math.min(44, Math.max(least, Math.floor((height - 24) / rows.length)));
   const rowTip = useRowTip();
@@ -82,9 +87,11 @@ export function FlowBars({ rows, caption, name, tip, words = WORDS, tones = TONE
                 {name(row)}
               </span>
               <span role="cell" {...handlers} className={cn(cell, "justify-end group-hover/row:bg-surface-2")}>
+                {figure && <span className="sr-only">{figure(row.sold)}</span>}
                 {row.sold > 0 && <i aria-hidden style={{ width: `${Math.max(0.3, (row.sold / max) * 100).toFixed(1)}%` }} className={cn("socle-grow-x socle-grow-x--right block h-2 min-w-px rounded-[1px]", tones.left)} />}
               </span>
               <span role="cell" {...handlers} className={cn(cell, "border-l border-l-border-strong group-hover/row:bg-surface-2")}>
+                {figure && <span className="sr-only">{figure(row.bought)}</span>}
                 {row.bought > 0 && <i aria-hidden style={{ width: `${Math.max(0.3, (row.bought / max) * 100).toFixed(1)}%` }} className={cn("socle-grow-x block h-2 min-w-px rounded-[1px]", tones.right)} />}
               </span>
               <span role="cell" {...handlers} className={cn(cell, "mono justify-end whitespace-nowrap group-hover/row:bg-surface-2", end ? "text-text-primary" : net >= 0 ? "text-up" : "text-down")}>

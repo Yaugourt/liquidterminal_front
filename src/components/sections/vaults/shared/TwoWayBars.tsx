@@ -78,7 +78,7 @@ export function TwoWayBars({ bars, step, label, tip, height = 220 }: { bars: rea
               </g>
             );
           })}
-          {placeMarks(timeMarks(from, from + (count - 1) * slotMs, right).map((mark) => ({ x: ((mark.at - from) / slotMs + 0.5) * slot, text: mark.text })), 0, right).map((mark) => (
+          {placeMarks(timeMarks(from, from + (count - 1) * slotMs, right, undefined, slotMs).map((mark) => ({ x: ((mark.at - from) / slotMs + 0.5) * slot, text: mark.text })), 0, right).map((mark) => (
             <text key={mark.x} x={mark.x} y={height - 6} textAnchor="middle" className="mono fill-text-secondary text-[12px]">{mark.text}</text>
           ))}
         </svg>

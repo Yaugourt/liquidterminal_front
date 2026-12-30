@@ -22,7 +22,7 @@ export function RankingGlancePanel({ read }: { read: LeaderboardRead }) {
   const state = useBlockPanel(read, pick, { expected: EXPECTED, isEmpty });
   const block = read.data?.glance ?? null;
   const g = block?.data ?? null;
-  if (!block || !g) return null;
+  if (!block || !g) return <Panel id="traders-ranking-glance" title="Ranking at a glance" flush skeleton="kpis" skeletonSize={3} {...state} />;
   const w = WINDOW_SHORT[g.window];
 
   return (

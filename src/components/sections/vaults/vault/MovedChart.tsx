@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { cn } from "@/lib/utils";
 import type { WindowFigures } from "@/services/vaults";
 import { valueTicks } from "../shared/chart-frame";
 import { usdAxis } from "../shared/format";
@@ -18,7 +19,7 @@ const FOOT = 24;
  * Net flow, gain and, outlined, the change of value they add up to, by window on one scale. Local to the section.
  * It takes the height its panel has left, so the panel never ends on a hole beside a taller neighbour.
  */
-export function MovedChart({ groups, label }: { groups: readonly MovedGroup[]; label: string }) {
+export function MovedChart({ groups, label, tall = false }: { groups: readonly MovedGroup[]; label: string; tall?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   const [{ width, height }, setBox] = useState({ width: 0, height: 0 });
   useEffect(() => {
@@ -42,7 +43,7 @@ export function MovedChart({ groups, label }: { groups: readonly MovedGroup[]; l
   const slot = groups.length > 0 ? right / groups.length : 0;
   const bar = Math.min(28, slot / 5);
   return (
-    <div ref={ref} className="relative min-h-[200px] w-full flex-1">
+    <div ref={ref} className={cn("relative w-full flex-1", tall ? "min-h-[300px]" : "min-h-[200px]")}>
       {width > 0 && (
         <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} role="img" aria-label={label} className="absolute left-0 top-0 block">
           {ticks.map((tick) => (

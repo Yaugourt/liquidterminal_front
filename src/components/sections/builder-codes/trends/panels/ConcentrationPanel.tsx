@@ -3,6 +3,7 @@
 import { Figure, Figures } from "@/components/socle/Figure";
 import { Legend } from "@/components/socle/Legend";
 import { Panel } from "@/components/socle/Panel";
+import { ChartFill } from "@/components/socle/PanelView";
 import { TipFigure, TipLine, TipTitle } from "@/components/socle/RowTip";
 import type { BuilderCodesDailyConcentration, BuilderCodesTrends, BuilderCodesTrendsRange } from "@/services/builder-codes";
 import { NoData } from "../../../perpetuals/shared/checkup/NoData";
@@ -49,7 +50,7 @@ export function ConcentrationPanel({ read, range }: { read: TrendsRead; range: B
                 label={tier.label}
                 size={index === 0 ? "lg" : "sm"}
                 value={last < 0 ? <NoData reason="No day of this range was read" /> : pctText(data[tier.key][last] as number)}
-                sub={last < 0 ? undefined : `of the builder fees on ${dateText(data.days[last])}`}
+                sub={last < 0 ? undefined : index === 0 ? `of the fees, ${dateText(data.days[last])}` : "of the fees"}
               />
             ))}
           </Figures>
@@ -72,25 +73,30 @@ export function ConcentrationPanel({ read, range }: { read: TrendsRead; range: B
       {...state}
     >
       {data && (
-        <DayLines
-          days={data.days}
-          lines={lines}
-          label={`Share of the day's builder fees held by the largest 1, 5 and 10 builders, over ${words}`}
-          tip={(index) => (
-            <>
-              <TipTitle>{dateText(data.days[index])}, UTC day</TipTitle>
-              {data.top1[index] === null ? (
-                <TipLine>Not read</TipLine>
-              ) : (
-                <TipLine>
-                  {TIERS.map((tier) => (
-                    <TipFigure key={tier.key} label={tier.label} value={pctText(data[tier.key][index] as number)} />
-                  ))}
-                </TipLine>
+        <ChartFill height={220}>
+          {(height) => (
+            <DayLines
+              days={data.days}
+              lines={lines}
+              height={height}
+              label={`Share of the day's builder fees held by the largest 1, 5 and 10 builders, over ${words}`}
+              tip={(index) => (
+                <>
+                  <TipTitle>{dateText(data.days[index])}, UTC day</TipTitle>
+                  {data.top1[index] === null ? (
+                    <TipLine>Not read</TipLine>
+                  ) : (
+                    <TipLine>
+                      {TIERS.map((tier) => (
+                        <TipFigure key={tier.key} label={tier.label} value={pctText(data[tier.key][index] as number)} />
+                      ))}
+                    </TipLine>
+                  )}
+                </>
               )}
-            </>
+            />
           )}
-        />
+        </ChartFill>
       )}
     </Panel>
   );

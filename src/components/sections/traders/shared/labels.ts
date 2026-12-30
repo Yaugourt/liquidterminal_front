@@ -1,7 +1,8 @@
 import { formatReadTime } from "@/lib/formatters/dateFormatting";
 import { compactCount, compactUsd, formatCount, formatPct, signedCompactUsd } from "@/lib/formatters/numberFormatting";
 import type { FileWindow, SizeClassKey } from "@/services/traders";
-import { TRADERS_REASON } from "@/services/traders";
+// From the file itself: the checks of scripts/ load this one without the HTTP layer.
+import { TRADERS_REASON } from "@/services/traders/types";
 
 /**
  * The words and number formats of the Traders section. Every helper gives an empty string for a value it does not have:
@@ -48,6 +49,9 @@ export function reasonText(reasons: readonly string[], fallback = "This figure w
   if (reasons.includes(r.liquidationsNotRead)) return "The liquidations of the window are not stored";
   if (reasons.includes(r.positionsNoCopy)) return "The positioning loop has not left the open positions yet";
   if (reasons.includes(r.ratesNoCopy)) return "The current funding rates could not be read";
+  if (reasons.includes(r.feesEmpty)) return "No daily sample of the fees is stored yet";
+  if (reasons.includes(r.liquidatedDaysEmpty)) return "No whole day of liquidations is stored yet";
+  if (reasons.includes(r.btcNoCopy)) return "The daily BTC prices have not been read yet";
   if (reasons.includes(r.cohortNoCopy)) return "The positioning cohort has not been read yet";
   return fallback;
 }

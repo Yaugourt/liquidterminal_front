@@ -2,11 +2,12 @@
 
 import { RankBar } from "@/components/socle/RankBar";
 import { ReportChapter, ReportSheet, type ReportFinding } from "@/components/socle/ReportSheet";
+import type { PositioningSeries } from "@/services/perps";
 import type { TradersExposure } from "@/services/traders";
 import { useIsPhone } from "../../../perpetuals/shared/checkup/PhoneFold";
 import { ReportFigure } from "../../../perpetuals/shared/report-parts";
-import { countText, pctText, signedUsdText, usdText } from "../../shared/labels";
-import { bookResult, DISTANCE_TEXT, hourText, LEVERAGE_TEXT } from "../model";
+import { countText, pctText, signedUsdText, stampText, usdText } from "../../shared/labels";
+import { bookResult, DISTANCE_TEXT, historyEnds, hourText, LEVERAGE_TEXT, marketResults } from "../model";
 import { BucketTable } from "../panels/BucketTable";
 import { EntryDots, useEntryLanes } from "../panels/EntryDots";
 import { FundingKeys, FundingTable } from "../panels/FundingPanel";
@@ -18,7 +19,7 @@ const REPORT_MARKETS = 10;
  * The Report of the Exposure: what the read wallets hold, as sentences about a group of top traders, never about the
  * market and never a signal. A chapter whose block was not read says so in one line.
  */
-export function ExposureReport({ data, readAt }: { data: TradersExposure; readAt: number }) {
+export function ExposureReport({ data, history, readAt }: { data: TradersExposure; history: PositioningSeries | null; readAt: number }) {
   const phone = useIsPhone();
   const g = data.glance.data;
   const lev = data.leverage.data;
@@ -29,6 +30,8 @@ export function ExposureReport({ data, readAt }: { data: TradersExposure; readAt
   const liq = data.liquidated.data;
   const held = data.positions.data;
   const drawing = useEntryLanes(markets, held);
+  const results = held ? marketResults(held.rows) : null;
+  const ends = historyEnds(history);
   const book = held && held.rows.length > 0 ? bookResult(held.rows) : null;
   const notRead = (what: string) => <p className="text-text-secondary">{`${what} could not be read for this Report.`}</p>;
   const positions = g ? g.longPositions + g.shortPositions : 0;
@@ -52,6 +55,7 @@ export function ExposureReport({ data, readAt }: { data: TradersExposure; readAt
         { n: 1, label: "Hyperliquid, account states of the cohort wallets, read by the positioning loop" },
         { n: 2, label: "Liquid Terminal API, liquidation table (liquidated wallets, 24 hours)" },
         ...(funding ? [{ n: 3, label: "Hyperliquid, current funding rate of the native markets" }] : []),
+        ...(ends ? [{ n: funding ? 4 : 3, label: "Liquid Terminal API, hourly history of the cohort" }] : []),
       ]}
     >
       <ReportChapter id="book" n={1} subject="Open positions" title="The book read">
@@ -194,6 +198,23 @@ export function ExposureReport({ data, readAt }: { data: TradersExposure; readAt
           <p>{`${countText(liq.wallets)} wallets were liquidated in ${liq.hours} hours (${countText(liq.walletsRepeat)} more than once): ${countText(liq.events)} events, ${countText(liq.longs)} of longs and ${countText(liq.shorts)} of shorts, ${usdText(liq.notional)} in all, the largest ${usdText(liq.largest)}. Counted from our liquidation table, at its own read time.`}</p>
         ) : (
           notRead("The liquidations")
+        )}
+      </ReportChapter>
+      <ReportChapter id="results" n={8} subject="Open positions" title="Results by market">
+        {results && (results.best[0] || results.worst.length > 0) ? (
+          <p>
+            {results.best[0] ? `The market with the largest unrealized gain for the group is ${results.best[0].coin} (${signedUsdText(results.best[0].result)}).` : "No market is in gain for the group."}
+            {results.worst.length > 0 ? ` The largest unrealized loss is on ${results.worst[results.worst.length - 1].coin} (${signedUsdText(results.worst[results.worst.length - 1].result)}).` : ""} Since each entry and before funding: what was closed is not in it.
+          </p>
+        ) : (
+          notRead("The results of the open positions")
+        )}
+      </ReportChapter>
+      <ReportChapter id="history" n={9} subject="Hourly history" title="The group over time">
+        {ends ? (
+          <p>{`Between ${stampText(ends.from.at)} and ${stampText(ends.to.at)} the value held long went from ${usdText(ends.from.long)} to ${usdText(ends.to.long)}, and the value held short from ${usdText(ends.from.short)} to ${usdText(ends.to.short)}. The group is picked again every hour, so a change can be a wallet that joined or left.`}</p>
+        ) : (
+          notRead("The hourly history")
         )}
       </ReportChapter>
     </ReportSheet>
