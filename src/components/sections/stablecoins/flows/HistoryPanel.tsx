@@ -14,7 +14,7 @@ import { Key } from "../shared/ink";
 import { reasonText } from "../shared/labels";
 import { panelOf, SERIES_SOURCE } from "../shared/panel";
 import { FLOW_DAY_COLUMNS } from "./columns";
-import { ENOUGH_DAYS, ENOUGH_HOURS, flowsKept, slotsOf, stepsOf, type FlowStep } from "./history-model";
+import { ENOUGH_DAYS, ENOUGH_HOURS, flowsKept, keptWords, slotsOf, stepsOf, type FlowStep } from "./history-model";
 import { HourFlow, NetKey } from "./HourFlow";
 
 export const HISTORY_TITLE = "Do the flows keep the same direction?";
@@ -58,14 +58,14 @@ export function HistoryPanel() {
     <Panel
       id="flows-history"
       title={HISTORY_TITLE}
-      suffix={d?.since ? `Since ${dayText(dayMs(d.since))}, UTC` : "By day, UTC"}
+      suffix={drawn ? `Since ${dayText(drawn.kept.from)}, UTC` : "By day, UTC"}
       {...state}
       reserveHeight={300}
       control={view !== "tables" && steps.length > 1 ? <PanelSegment label="Step" options={steps.map((value) => ({ value, label: STEPS[value] }))} value={step} onChange={setAsked} /> : undefined}
       figures={
         drawn && (
           <Figs>
-            <Fig label="Net since the record started" value={signedUsdText(drawn.kept.netUsd)} />
+            <Fig label={`Net since ${dayText(drawn.kept.from)}`} value={signedUsdText(drawn.kept.netUsd)} />
             {drawn.kept.wholeDays > 0 && <Fig label="Whole days where more left" value={`${countText(drawn.kept.outDays)} of ${countText(drawn.kept.wholeDays)}`} />}
           </Figs>
         )
@@ -81,7 +81,7 @@ export function HistoryPanel() {
                 <NetKey of={step} />
               </>
             )}
-            <Key>{`HyperEVM route only, from our own record. The first and the last day are part of a day${drawn.kept.missingHours > 0 ? `, and ${plural(drawn.kept.missingHours, "hour")} between them ${drawn.kept.missingHours === 1 ? "was" : "were"} not read` : ""}`}</Key>
+            <Key>{["HyperEVM route only, from our own record", keptWords(drawn.kept)].filter(Boolean).join(". ")}</Key>
             <ReadNotes block={block} />
           </>
         )

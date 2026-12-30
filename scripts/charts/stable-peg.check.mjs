@@ -55,6 +55,7 @@ for (const cost of costs) {
     const own = book[side].find((one) => one.orderUsd === cost.orderUsd);
     assert.equal(cost[side], own.bp);
     assert.equal(cost[side] === null, own.reason !== null, "no cost has a reason, and never reads 0");
+    assert.equal(cost[`${side}Why`], own.bp !== null ? null : own.reason === "STABLE_BOOK_TOO_SHORT" ? "notFilled" : "noMid");
   }
 }
 assert.ok(costs.some((cost) => cost.sell === null), "the recording holds an order the book does not fill");
@@ -73,3 +74,7 @@ for (const history of [usdc, others]) {
   assert.equal(all.length, history.values.length - 1);
   all.forEach((day, i) => assert.equal(day.change === null, history.values[i] === null || history.values[i + 1] === null));
 }
+
+// A book with no mid prices no order, whatever its depth: the two causes are never mixed up.
+const wide = orderCosts([{ symbol: "X", sell: [{ orderUsd: 10_000, bp: null, reason: "STABLE_WIDE_SPREAD" }], buy: [{ orderUsd: 10_000, bp: null, reason: "STABLE_BOOK_TOO_SHORT" }] }]);
+assert.deepEqual([wide[0].sellWhy, wide[0].buyWhy], ["noMid", "notFilled"]);

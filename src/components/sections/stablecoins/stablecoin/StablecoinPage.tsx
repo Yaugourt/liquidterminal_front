@@ -17,6 +17,7 @@ import { reasonText } from "../shared/labels";
 import { MIXED_SOURCE, panelOf, SERIES_SOURCE, type StablePanelProps } from "../shared/panel";
 import { DeviationPanel } from "../shared/panels/DeviationPanel";
 import { GapPanel } from "../shared/panels/GapPanel";
+import { DayChangePanel } from "../shared/panels/DayChangePanel";
 import { HistoryPanel } from "../shared/panels/HistoryPanel";
 import { TradedPanel } from "../shared/panels/TradedPanel";
 import { StableHeader, StableShell, type PanelEntry, type PanelRowEntry } from "../shared/StableShell";
@@ -40,7 +41,8 @@ function windowsTable(caption: string, unit: "usd" | "count", name: string, hist
 
 function Content({ symbol }: { symbol: string }) {
   const [range, setRange] = useState<HistoryRange>("14d");
-  const tables = usePanelView() === "tables";
+  const view = usePanelView();
+  const tables = view === "tables";
   const hook = useStablecoin(symbol, range);
   const answer = hook.data;
   const d = answer?.kind === "stablecoin" ? answer.stablecoin : null;
@@ -99,6 +101,8 @@ function Content({ symbol }: { symbol: string }) {
       ? ([
           { variant: "full", panels: [{ block: "reserve", key: "steps", kind: "table", size: "wide", title: "Supply, step by step", summary: "Its reserve on HyperEVM", node: <CoinReserveStepsPanel {...panelOf(read, d?.reserve)} /> }] },
           { variant: "halves", panels: [balancesEntry, holdersEntry] },
+          // In Charts only: the balances are drawn above. It keeps three drawings there when a single DEX holds open interest.
+          ...(view === "charts" ? [{ variant: "full", panels: [{ block: "spotBalances", key: "changes", kind: "chart", size: "wide", title: "Change of spot balances, day by day", summary: "One day's reading less the day before's", node: <DayChangePanel {...history} id="stablecoin-changes" title="Change of spot balances, day by day" choices={[{ id: "coin", label: coin ?? "", measure: `${coin ?? ""} in spot balances`, history: d?.spotBalances.data ?? null, ink }]} /> }] }] : []),
           { variant: "halves", panels: [{ block: "reserve", kind: "table", size: "medium", title: "Where the USDC sits", summary: d?.reserve?.data ? `${shareText(d.reserve.data.treasury.shareOfReserve)} at the treasury` : WAIT, node: <ReservePanel {...panelOf(read, d?.reserve, d?.reserve?.data?.outsideSpot ? MIXED_SOURCE : "hyperliquid")} /> }, roleEntry] },
           { variant: "full", panels: [{ block: "reserveYield", kind: "table", size: "wide", title: "Reserve yield", summary: d?.reserveYield?.data ? `Next payment ${nextSentence(d.reserveYield.data.next, d.reserveYield.readTo)}` : WAIT, node: <YieldPanel {...panelOf(read, d?.reserveYield)} /> }] },
           ...(d?.topHoldersReason ? [{ variant: "full", panels: [{ block: "topHolders", key: "topHoldersReason", kind: "table", title: "Top holders", summary: "Not read", isLine: true, node: <StatusLine title="Top holders: not shown">{`${reasonText(d.topHoldersReason)}. Their number and its history are above.`}</StatusLine> }] }] : []),

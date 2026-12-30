@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { LineChart } from "@/components/socle/charts/LineChart";
+import { KeptMounted } from "@/components/socle/KeptMounted";
 import { Panel } from "@/components/socle/Panel";
 import { PanelSegment } from "@/components/socle/PanelSegment";
 import { ChartFill, ChartPart, TablePart, usePanelView, useViewRows } from "@/components/socle/PanelView";
@@ -55,7 +56,7 @@ export function HoursPanel({ block, state }: PanelOf<{ rows: FlowHour[] }>) {
   const rows = block?.data?.rows ?? [];
   const { mostIn, mostOut, out } = netHours(rows);
   const view = usePanelView();
-  const pageSize = useViewRows(5, 24);
+  const pageSize = 24;
   return (
     <Panel
       id="flows-hours"
@@ -98,11 +99,12 @@ export function HoursPanel({ block, state }: PanelOf<{ rows: FlowHour[] }>) {
               <ChartFill height={HOURS_HEIGHT}>{(height) => <HourFlow rows={rows} height={height} />}</ChartFill>
             </div>
           </ChartPart>
-          <TablePart>
+          {/* The drawings of the page say the hours in All: their table stands in Tables only. */}
+          <KeptMounted shown={view === "tables"}>
             <div className="min-w-0">
               <FoldTable caption="USDC in and out, hour by hour, the latest first" columns={HOUR_SCREEN_COLUMNS} rows={hourRows(rows)} rowId={(row) => String(row.at)} pageSize={pageSize} />
             </div>
-          </TablePart>
+          </KeptMounted>
         </div>
       )}
     </Panel>

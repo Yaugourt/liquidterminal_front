@@ -11,7 +11,7 @@ import { ChapterTable, StableReport, stableSources, type StableChapter } from ".
 import { receiverRows } from "./charts-model";
 import { creditColumns, FLOW_DAY_COLUMNS, HOUR_COLUMNS, netHours, RECEIVER_COLUMNS } from "./columns";
 import { CreditDots } from "./CreditDots";
-import { ENOUGH_DAYS, flowsKept, slotsOf } from "./history-model";
+import { ENOUGH_DAYS, flowsKept, keptWords, slotsOf } from "./history-model";
 import { dayWords, FLOWS_BY_DAY_LABEL } from "./HistoryPanel";
 import { HourFlow, NetKey } from "./HourFlow";
 import { NetChart } from "./panels";
@@ -101,7 +101,7 @@ export function FlowsReport({ data, onRetry }: { data: StableFlows; onRetry: () 
       id: "days",
       subject: "Day by day",
       title: `Since ${dayText(from)}, ${usdText(Math.abs(kept.netUsd))} more USDC ${kept.netUsd >= 0 ? "entered HyperCore than left it" : "left HyperCore than entered it"} over the HyperEVM route.`,
-      text: `More left than came in on ${countText(kept.outDays)} of the ${plural(kept.wholeDays, "whole day")} kept. The first and the last day are part of a day${kept.missingHours > 0 ? `, and ${plural(kept.missingHours, "hour")} between them ${kept.missingHours === 1 ? "was" : "were"} not read` : ""}. Nothing can be read before the record started.`,
+      text: `More left than came in on ${countText(kept.outDays)} of the ${plural(kept.wholeDays, "whole day")} kept. ${keptWords(kept) ? `${keptWords(kept)}. ` : ""}Nothing can be read before our record started.`,
       figure: (
         <div className="grid gap-7">
           <ReportFigure label={`Figure ${++drawn}`} caption="USDC in and out over the HyperEVM route, day by day" note={cited}>

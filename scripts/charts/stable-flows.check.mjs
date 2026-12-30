@@ -35,7 +35,7 @@ assert.equal(receiverRows(glance.data, { ...largest.data, total: 70 })[0].large,
 assert.equal(receiverRows(glance.data)[1].large, null);
 
 // The kept flows: a whole number of slots, holes left as holes, and the sums added up another way.
-const { slotsOf, stepsOf, flowsKept } = await load("src/components/sections/stablecoins/flows/history-model.ts");
+const { slotsOf, stepsOf, flowsKept, keptWords } = await load("src/components/sections/stablecoins/flows/history-model.ts");
 const { parseFlowsHistory } = await load("src/services/stable/parse.ts");
 const recorded = (name) => answer(`history/flows-history.SYNTHETIC.${name}.json`);
 for (const name of ["ok", "empty", "off", "down"]) assert.deepEqual(JSON.parse(JSON.stringify(parseFlowsHistory(recorded(name)))), recorded(name), `${name}: read whole`);
@@ -52,6 +52,15 @@ const kept = flowsKept(history.data, history.readAt);
 assert.equal(history.data.days.reduce((sum, one) => sum + one.hours, 0), history.data.keptHours);
 assert.equal(kept.missingHours, 29, "one whole day, and 5 hours of another");
 assert.equal(kept.wholeDays, 8);
+assert.match(keptWords(kept), /^The first and the last day are part of a day\. 29 hours were not read$/);
+// Past the days the service answers, the first one is any day: whole, or with a hole that counts as one.
+const cut = { ...history.data, days: history.data.days.slice(2) };
+const later = flowsKept(cut, history.readAt);
+assert.equal(later.from, Date.parse(`${cut.days[0].day}T00:00:00Z`));
+assert.equal(later.firstIsPart, false);
+const holed = flowsKept({ ...cut, days: [{ ...cut.days[0], hours: 20 }, ...cut.days.slice(1)] }, history.readAt);
+assert.equal(holed.missingHours, later.missingHours + 4);
+assert.match(keptWords(later), /^The last day is part of a day/);
 assert.ok(close(kept.netUsd, history.data.days.reduce((sum, one) => sum + one.inUsd - one.outUsd, 0)));
 assert.deepEqual(stepsOf(history.data), ["day", "hour"]);
 assert.deepEqual(stepsOf({ ...history.data, days: history.data.days.slice(0, 3) }), ["hour"]);

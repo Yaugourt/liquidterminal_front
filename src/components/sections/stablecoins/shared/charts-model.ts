@@ -100,17 +100,26 @@ export interface OrderCostRow {
   id: string;
   symbol: string;
   orderUsd: number;
-  /** The cost in basis points; null when the levels read do not fill the order: never a zero. */
+  /** The cost in basis points; null when it cannot be said (see `sellWhy`, `buyWhy`): never a zero. */
   sell: number | null;
   buy: number | null;
+  sellWhy: NoCost | null;
+  buyWhy: NoCost | null;
 }
+
+/** Why an order has no cost: the levels read hold less than it, or the book has no mid to measure it from. */
+export type NoCost = "notFilled" | "noMid";
 
 /** One row per pair and size of order, in the order given. */
 export function orderCosts(books: ReadonlyArray<Pick<BookFigures, "sell" | "buy"> & { symbol: string }>): OrderCostRow[] {
   const costAt = (side: readonly OrderCost[], orderUsd: number) => side.find((cost) => cost.orderUsd === orderUsd)?.bp ?? null;
+  const whyAt = (side: readonly OrderCost[], orderUsd: number): NoCost | null => {
+    const cost = side.find((one) => one.orderUsd === orderUsd);
+    return !cost || cost.bp !== null ? null : cost.reason === "STABLE_BOOK_TOO_SHORT" ? "notFilled" : "noMid";
+  };
   return books.flatMap((book) => {
     const sizes = [...new Set([...book.sell, ...book.buy].map((cost) => cost.orderUsd))].sort((a, b) => a - b);
-    return sizes.map((orderUsd) => ({ id: `${book.symbol}:${orderUsd}`, symbol: book.symbol, orderUsd, sell: costAt(book.sell, orderUsd), buy: costAt(book.buy, orderUsd) }));
+    return sizes.map((orderUsd) => ({ id: `${book.symbol}:${orderUsd}`, symbol: book.symbol, orderUsd, sell: costAt(book.sell, orderUsd), buy: costAt(book.buy, orderUsd), sellWhy: whyAt(book.sell, orderUsd), buyWhy: whyAt(book.buy, orderUsd) }));
   });
 }
 
