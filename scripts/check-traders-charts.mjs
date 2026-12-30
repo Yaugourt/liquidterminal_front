@@ -1,5 +1,6 @@
 // Checks what the charts of the Traders section compute, on recorded answers (scripts/fixtures/traders and
-// traders-portfolio): the day counts and weekday medians of the Activity, the entries of the Exposure, the split of a
+// traders-portfolio): the day counts and weekday medians of the Activity, the shares of the
+// Distribution, the dots of the Leaderboard, the books by wallet and the liquidation curve of the Exposure, the entries of the Exposure, the split of a
 // result of the Leaderboard. Every expected figure is recomputed here from the raw recording, another way.
 // Run it with `node scripts/check-traders-charts.mjs` (the hook below compiles the TypeScript).
 import { register } from "node:module";
@@ -34,6 +35,9 @@ const load = (file) => import(pathToFileURL(path.resolve(file)).href);
 const json = (file) => JSON.parse(readFileSync(path.resolve("scripts/fixtures", file), "utf8"));
 const activity = await load("src/components/sections/traders/activity/model.ts");
 const exposure = await load("src/components/sections/traders/exposure/model.ts");
+const distribution = await load("src/components/sections/traders/distribution/model.ts");
+const leaderboard = await load("src/components/sections/traders/leaderboard/model.ts");
+const overview = await load("src/components/sections/traders/overview/model.ts");
 const { parsePortfolio } = await load("src/services/traders/portfolio.ts");
 
 const series = json("traders/activity-all-1h.json").response.body.data.series.data;
@@ -99,3 +103,72 @@ for (const [address, answer] of Object.entries(json("traders-portfolio/top5.json
 assert.equal(parsePortfolio("0x0", [], 0).windows.week, null);
 assert.throws(() => parsePortfolio("0x0", { error: "x" }, 0));
 console.log("ok   portfolio: 5 accounts, four windows");
+
+const middle = (values) => {
+  const v = [...values].sort((a, b) => a - b);
+  return v.length % 2 ? v[(v.length - 1) / 2] : (v[v.length / 2 - 1] + v[v.length / 2]) / 2;
+};
+const close = (a, b, what) => assert.ok(Math.abs(a - b) <= Math.max(1, Math.abs(b)) * 1e-9, `${what}: ${a} ${b}`);
+
+// A day is judged against the same weekday before it, never after.
+const DAY = 86_400_000;
+const judged = activity.judgedDays(days);
+for (const day of judged) {
+  const before = raw.map((p) => ({ at: Math.floor(Date.parse(new Date(p.time).toISOString()) / DAY) * DAY, value: p.value })).filter((p) => p.at < day.day && (day.day - p.at) % (7 * DAY) === 0);
+  assert.equal(day.over, before.length);
+  if (day.usual === null) assert.equal(day.against, null);
+  else close(day.against, (day.value - middle(before.map((p) => p.value))) / middle(before.map((p) => p.value)), "a normal day");
+}
+assert.ok(judged.some((day) => day.against !== null) && judged[0].against === null);
+// Two closes in a row are needed; a gap gives no move.
+const at = (n) => 1_700_006_400_000 + n * DAY;
+const moves = activity.moveDays([0, 1, 2, 3].map((n) => ({ day: at(n), count: 100 + n })), [{ day: at(0), close: 100 }, { day: at(1), close: 110 }, { day: at(3), close: 99 }]);
+assert.deepEqual(moves.map((m) => [m.day, m.count]), [[at(1), 101]]);
+close(moves[0].move, 0.1, "move");
+// The fees of a day are never divided by the count of another day.
+assert.deepEqual(overview.feesPerTrader([{ day: at(0), usd: 1000 }, { day: at(1), usd: 500 }], [{ day: at(1), count: 50 }]), [{ day: at(1), fees: 500, count: 50, each: 10 }]);
+console.log(`ok   days: ${judged.filter((day) => day.against !== null).length} judged against their weekday`);
+
+const spread = json("traders/distribution-normal.json").response.body.data;
+const shares = distribution.winShares(spread.resultBySize.data);
+for (const [window, table] of Object.entries(spread.resultBySize.data.windows))
+  for (const row of table.classes) {
+    if (row.traded > 0) close(shares[window][row.key] * row.traded, row.inGain, `${window} ${row.key}`);
+    else assert.equal(shares[window][row.key], null);
+  }
+const table = json("traders/leaderboard-normal.json").response.body.data.table.data.rows;
+for (const against of ["volume", "account"]) {
+  const { dots, left } = leaderboard.resultDots(table, against);
+  assert.equal(dots.length + left, table.length);
+  assert.ok(dots.every((dot) => dot.x > 0 && dot.size > 0 && dot.gain === dot.row.result > 0));
+}
+console.log("ok   distribution and leaderboard: shares of winners, dots");
+
+// By wallet, by market and by leverage, the same positions add up to the same value.
+const held = rows.reduce((sum, row) => sum + row.value, 0);
+const books = exposure.walletBooks(book.positions.data);
+close(books.reduce((sum, own) => sum + own.long + own.short, 0), held, "wallets");
+assert.equal(books.reduce((sum, own) => sum + own.positions, 0), rows.length);
+for (const own of books) close(own.result, rows.filter((row) => book.positions.data.wallets[row.wallet].address === own.wallet.address).reduce((sum, row) => sum + row.unrealizedPnl, 0), "result of a wallet");
+const markets = exposure.foldSides(exposure.marketSides(book.markets.data.rows), "markets");
+assert.equal(markets.length, 11);
+assert.equal(markets.reduce((sum, line) => sum + line.count, 0), book.markets.data.rows.length);
+assert.ok(Math.abs(markets.reduce((sum, line) => sum + line.long + line.short, 0) - held) < 1);
+const byLeverage = exposure.leverageSides(book.leverage.data.buckets, rows);
+byLeverage.forEach((line, index) => {
+  assert.equal(line.count, book.leverage.data.buckets[index].positions, line.id);
+  assert.ok(Math.abs(line.long + line.short - book.leverage.data.buckets[index].value) < 1, line.id);
+});
+const results = exposure.marketResults(rows);
+close([...results.best, ...results.worst].reduce((sum, row) => sum + row.result, results.others.result), rows.reduce((sum, row) => sum + (row.unrealizedPnl ?? 0), 0), "results by market");
+assert.ok(results.best[0].result >= results.best.at(-1).result && results.worst.at(-1).result <= results.worst[0].result);
+for (const side of ["long", "short"]) {
+  const curve = exposure.liquidationCurve(rows, side);
+  assert.ok(curve.every((point, index) => index === 0 || (point.x >= curve[index - 1].x && point.y >= curve[index - 1].y)));
+  for (const move of [0.1, 0.2, 0.5]) close(exposure.curveAt(curve, move), rows.filter((row) => row.side === side && row.distance !== null && row.distance >= 0 && row.distance <= move).reduce((sum, row) => sum + row.value, 0), `${side} within ${move}`);
+}
+// The distance table adds up to every position read: the buckets, then what they leave out.
+const distance = book.distance.data;
+const outside = Object.fromEntries(exposure.outsideBuckets(rows).map((row) => [row.key, row.positions]));
+assert.deepEqual([outside.above ?? 0, outside.past ?? 0, outside.none ?? 0], [distance.above, distance.pastMark, distance.noPrice]);
+console.log(`ok   exposure: ${books.length} wallets, ${markets.length} market lines, liquidation curves`);

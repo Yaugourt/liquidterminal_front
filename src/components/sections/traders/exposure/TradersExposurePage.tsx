@@ -1,37 +1,40 @@
 "use client";
 
-import type { ReactNode } from "react";
 import { Faq } from "@/components/socle/Faq";
 import { useReportReadTime } from "@/components/socle/page-chrome";
 import { PERPETUALS_PHOTO } from "@/components/socle/photos/perpetuals";
-import { PanelRow, PanelStack } from "@/components/socle/PanelRow";
+import { PanelBoard } from "@/components/socle/PanelBoard";
+import { PanelStack } from "@/components/socle/PanelRow";
+import { usePanelView } from "@/components/socle/PanelView";
+import type { PanelView } from "@/components/socle/panel-view";
 import { SectionHeader } from "@/components/socle/SectionHeader";
+import { StatusLine } from "@/components/socle/StatusLine";
 import { ReportOnly, ScreenOnly, ViewModeProvider } from "@/components/socle/ViewMode";
 import type { ViewMode } from "@/components/socle/view-mode";
 import { HL_SECTIONS, rebuiltGroup } from "@/lib/sidebar-config";
-import { useTradersExposure, type Block, type TradersExposure } from "@/services/traders";
-import { BlockLine } from "../../hip3/shared/BlockLine";
-import { PhoneFold, useIsPhone } from "../../perpetuals/shared/checkup/PhoneFold";
-import { StatusLine } from "../../perpetuals/shared/checkup/StatusLine";
+import { useCohortHistory, useTradersExposure, type Block, type TradersExposure } from "@/services/traders";
 import { useReadState } from "../../perpetuals/shared/read";
 import { ReportWaiting } from "../../perpetuals/shared/report-parts";
-import { useMinWidth } from "../../perpetuals/shared/useMinWidth";
 import { useTopOnViewSwitch } from "../../perpetuals/shared/useTopOnViewSwitch";
+import { lineFor, sectionRows } from "../shared/board";
 import { countText, pctText, stampText, usdText } from "../shared/labels";
 import { EXPOSURE_FAQ } from "./faq";
-import { bookResult, hourText, NATIVE_NOTE, TOP_TRADERS_NOTE } from "./model";
+import { bookResult, hourText, NATIVE_NOTE, TOP_TRADERS_NOTE, walletBooks } from "./model";
 import { DistancePanel } from "./panels/DistancePanel";
 import { EntriesPanel } from "./panels/EntriesPanel";
 import { ExposureGlancePanel } from "./panels/ExposureGlancePanel";
 import { ExposureLiquidatedPanel } from "./panels/ExposureLiquidatedPanel";
 import { ExposureMarketsPanel } from "./panels/ExposureMarketsPanel";
 import { ExposurePositionsPanel } from "./panels/ExposurePositionsPanel";
+import { HistoryPanel } from "./panels/HistoryPanel";
 import { FundingPanel } from "./panels/FundingPanel";
 import { LeveragePanel } from "./panels/LeveragePanel";
+import { MarketResultsPanel } from "./panels/MarketResultsPanel";
+import { WalletsPanel } from "./panels/WalletsPanel";
 import { ExposureReport } from "./report/ExposureReport";
 
 const TRADERS = HL_SECTIONS.find((section) => section.id === "traders");
-const PAIR_FROM = 1200;
+const WHOLE = { id: "exposure", name: "Exposure" } as const;
 
 const readTo = (blocks: ReadonlyArray<Block<unknown>>) => blocks.reduce<number | null>((max, block) => (block.readAt !== null && (max === null || block.readAt > max) ? block.readAt : max), null);
 
@@ -57,17 +60,19 @@ function summaries(data: TradersExposure | null) {
 
 /**
  * The Traders Exposure: what a group of top traders holds on native perpetual markets. One read (`/traders/exposure`,
- * again every 60 s) feeds every panel and the Report; each panel says its own read time. A block that was not read is one
- * line, never an empty box. On a phone the glance comes first and every other panel is folded.
+ * again every 60 s) feeds every panel but the history of the group (the Positioning route) and the Report; each panel
+ * says its own read time. A block that was not read is one line, never an empty box. On a phone the glance comes first
+ * and every other panel is folded.
  */
 function ExposureBody() {
   useTopOnViewSwitch();
-  const phone = useIsPhone();
-  const wide = useMinWidth(PAIR_FROM);
+  // The markets have nine columns: the whole width in Tables, half of it as a drawing.
+  const inTables = usePanelView() === "tables";
   const hook = useTradersExposure();
   const read = useReadState(hook);
   const data = read.data;
   const to = data ? readTo([data.glance, data.leverage, data.distance, data.positions, data.markets, data.funding, data.liquidated]) : null;
+  const history = useReadState(useCohortHistory());
   const summary = summaries(data);
 
   useReportReadTime(to);
@@ -75,47 +80,39 @@ function ExposureBody() {
   if (!section) return null;
 
   const retry = read.refetch;
-  const isLine = (block: Block<unknown> | undefined) => data !== null && block !== undefined && block.data === null;
   const failed = data === null && read.hasError && !read.isLoading;
-  const node = (name: string, block: Block<unknown> | undefined, panel: ReactNode) => (isLine(block) ? <BlockLine name={name} block={block} onRetry={retry} /> : panel);
-  const nodes = {
-    glance: node("The exposure figures", data?.glance, <ExposureGlancePanel read={read} />),
-    leverage: node("The leverage", data?.leverage, <LeveragePanel read={read} />),
-    distance: node("The distances to liquidation", data?.distance, <DistancePanel read={read} />),
-    entries: <EntriesPanel read={read} />,
-    funding: node("The funding", data?.funding, <FundingPanel read={read} />),
-    positions: node("The open positions", data?.positions, <ExposurePositionsPanel read={read} />),
-    markets: node("The markets", data?.markets, <ExposureMarketsPanel read={read} />),
-    liquidated: node("The liquidated wallets", data?.liquidated, <ExposureLiquidatedPanel read={read} />),
-  };
-  const lines = { leverage: isLine(data?.leverage), distance: isLine(data?.distance), entries: false, funding: isLine(data?.funding), positions: isLine(data?.positions), markets: isLine(data?.markets), liquidated: isLine(data?.liquidated) };
-  // Drawn from the positions and the markets: without one of them their own line says it, the drawing adds nothing.
-  const entries = !lines.positions && !lines.markets;
-  const folded = (key: keyof typeof lines, title: string) =>
-    lines[key] ? (
-      <div key={key}>{nodes[key]}</div>
-    ) : (
-      <PhoneFold key={key} title={title} summary={summary[key]}>
-        {nodes[key]}
-      </PhoneFold>
-    );
-  const single = (key: keyof typeof lines) => (lines[key] ? <div key={key}>{nodes[key]}</div> : <PanelRow key={key}>{nodes[key]}</PanelRow>);
-  const pair = (keys: ReadonlyArray<"leverage" | "distance">) => {
-    const panels = keys.filter((key) => !lines[key]);
-    const out = keys.filter((key) => lines[key]).map((key) => <div key={key}>{nodes[key]}</div>);
-    if (panels.length === 1 || !wide) out.push(...panels.map((key) => <PanelRow key={key}>{nodes[key]}</PanelRow>));
-    else
-      out.push(
-        <PanelRow key="pair" variant="halves" className="items-start">
-          {panels.map((key) => (
-            <div key={key} className="min-w-0">
-              {nodes[key]}
-            </div>
-          ))}
-        </PanelRow>
-      );
-    return out;
-  };
+  const positionsLine = lineFor(read, WHOLE, "positions", "The open positions", data?.positions);
+  const marketsLine = lineFor(read, WHOLE, "markets", "The markets", data?.markets);
+  const books = data?.positions.data ? walletBooks(data.positions.data).length : null;
+
+  const rows = sectionRows([
+    { variant: "full", panels: [{ key: "glance", kind: "figures", node: <ExposureGlancePanel read={read} />, line: lineFor(read, WHOLE, "glance", "The exposure figures", data?.glance) }] },
+    { variant: "full", panels: [{ key: "history", kind: "chart", size: "wide", node: <HistoryPanel read={history} />, line: lineFor(history, { id: "history", name: "The history of the group" }, "hours", "The history of the group", history.data?.history), fold: { title: "Have they been adding or cutting?", summary: "Long and short, hour by hour" } }] },
+    { variant: "full", panels: [{ key: "entries", kind: "chart", size: "wide", node: <EntriesPanel read={read} />, line: positionsLine ?? marketsLine, fold: { title: "Are they in profit on what they hold?", summary: summary.entries } }] },
+    {
+      variant: "halves",
+      panels: [
+        { key: "markets", kind: "mixed", size: inTables ? "wide" : "medium", node: <ExposureMarketsPanel read={read} />, line: marketsLine, fold: { title: "What are they long and short?", summary: summary.markets } },
+        { key: "results", kind: "chart", node: <MarketResultsPanel read={read} />, line: positionsLine, fold: { title: "Which markets make or lose them money?", summary: "Unrealized result by market" } },
+      ],
+    },
+    {
+      variant: "halves",
+      panels: [
+        { key: "leverage", kind: "mixed", size: "medium", node: <LeveragePanel read={read} />, line: lineFor(read, WHOLE, "leverage", "The leverage", data?.leverage), fold: { title: "How much leverage do they use?", summary: summary.leverage } },
+        { key: "distance", kind: "mixed", size: "medium", node: <DistancePanel read={read} />, line: lineFor(read, WHOLE, "distance", "The distances to liquidation", data?.distance), fold: { title: "How far is their liquidation?", summary: summary.distance } },
+      ],
+    },
+    {
+      variant: "halves",
+      panels: [
+        { key: "funding", kind: "mixed", size: "medium", node: <FundingPanel read={read} />, line: lineFor(read, WHOLE, "funding", "The funding", data?.funding), fold: { title: "Paid or paying to hold", summary: summary.funding } },
+        { key: "wallets", kind: "mixed", size: "medium", node: <WalletsPanel read={read} />, line: positionsLine, fold: { title: "Is this a crowd, or five wallets?", summary: books !== null ? `${countText(books)} wallets with a position` : "Value held by each wallet" } },
+      ],
+    },
+    { variant: "full", panels: [{ key: "positions", kind: "table", node: <ExposurePositionsPanel read={read} />, line: positionsLine, fold: { title: "Open positions", summary: summary.positions } }] },
+    { variant: "full", panels: [{ key: "liquidated", kind: "mixed", size: "wide", node: <ExposureLiquidatedPanel read={read} />, line: lineFor(read, WHOLE, "liquidated", "The liquidated wallets", data?.liquidated), fold: { title: "Liquidated wallets", summary: summary.liquidated } }] },
+  ]);
 
   return (
     <>
@@ -129,27 +126,7 @@ function ExposureBody() {
           ) : (
             <>
               <p className="px-1 text-[12px] leading-4 text-text-secondary">{`${TOP_TRADERS_NOTE}: the open positions of up to 80 wallets picked from the 24 hour lists. ${NATIVE_NOTE}.`}</p>
-              {isLine(data?.glance) ? nodes.glance : <PanelRow>{nodes.glance}</PanelRow>}
-              {phone ? (
-                <>
-                  {entries && folded("entries", "In profit since entry")}
-                  {folded("funding", "Paid or paying to hold")}
-                  {folded("leverage", "Leverage and margin")}
-                  {folded("distance", "Distance to liquidation")}
-                  {folded("positions", "Open positions")}
-                  {folded("markets", "Exposure by market")}
-                  {folded("liquidated", "Liquidated wallets")}
-                </>
-              ) : (
-                <>
-                  {entries && single("entries")}
-                  {single("funding")}
-                  {pair(["leverage", "distance"])}
-                  {single("positions")}
-                  {single("markets")}
-                  {single("liquidated")}
-                </>
-              )}
+              <PanelBoard rows={rows} />
             </>
           )}
           {to && <p className="px-1 text-[12px] leading-4 text-text-secondary">{`Data read up to ${stampText(to)}. Each panel gives its own read time.`}</p>}
@@ -157,16 +134,16 @@ function ExposureBody() {
         </PanelStack>
       </ScreenOnly>
       <ReportOnly>
-        <PanelStack>{data && to ? <ExposureReport data={data} readAt={to} /> : <ReportWaiting failed={read.hasError && !read.isLoading} onRetry={retry} loadingText="Reading the positions" />}</PanelStack>
+        <PanelStack>{data && to ? <ExposureReport data={data} history={history.data?.history.data ?? null} readAt={to} /> : <ReportWaiting failed={read.hasError && !read.isLoading} onRetry={retry} loadingText="Reading the positions" />}</PanelStack>
       </ReportOnly>
     </>
   );
 }
 
 /** The page of `/traders/exposure`, in a view mode the server read from the address. */
-export function TradersExposurePage({ initialView }: { initialView: ViewMode }) {
+export function TradersExposurePage({ initialView, initialShow }: { initialView: ViewMode; initialShow: PanelView }) {
   return (
-    <ViewModeProvider initial={initialView}>
+    <ViewModeProvider initial={initialView} show={initialShow}>
       <ExposureBody />
     </ViewModeProvider>
   );

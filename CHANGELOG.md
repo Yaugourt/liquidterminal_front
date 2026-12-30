@@ -11,6 +11,12 @@ How to use it: every pull request whose change is visible to a user adds one lin
 ### Added
 
 - Bar charts of the new pages can be read with the keyboard: Tab reaches the chart, the arrow keys go from bar to bar, and a screen reader says each one.
+- Traders: "All", "Charts" and "Tables" under the title work on the five pages, and each page now has charts to show.
+- Traders Overview: how many wallets are liquidated each day, what an active trader pays a day in fees, the share of accounts in gain and in loss over four windows, and accounts against money by account size.
+- Traders Activity: each day against a normal day of the same weekday, busy days against the move of BTC, fills against volume of the most active addresses, and how many markets they trade in.
+- Traders Distribution: a curve of how much the largest accounts hold, a mirror of accounts and money by size, and the share of accounts in gain by size and window.
+- Traders Leaderboard: the table as bars, the result against the volume and against the account value, and the largest losses beside the gains.
+- Traders Exposure: what the top traders held long and short over 30 days, how much stands near liquidation, the markets that make or lose them money, and the positions by wallet.
 - Priority fees: "Who pays, day by day" shows the share of the HYPE paid by the ten largest payers and by the largest one, and how many of the 100 largest are new against the 30 days before. It says "Not collected yet" until the service keeps a ranking every day.
 - Traders Leaderboard: "Winning often against earning" sets the share of trades won against the result over 24 hours, one dot per address, for the most active addresses.
 - Validators: "Concentration by day" shows the share of the stake held by the Hyper Foundation validators and how few validators hold more than a third. It is drawn from seven daily readings on; the days before our first reading are said to be not collected.

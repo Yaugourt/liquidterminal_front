@@ -5,6 +5,7 @@ import { Figure, Figures } from "@/components/socle/Figure";
 import { Legend } from "@/components/socle/Legend";
 import { Panel } from "@/components/socle/Panel";
 import { PanelSegment } from "@/components/socle/PanelSegment";
+import { ChartFill } from "@/components/socle/PanelView";
 import { LineChart } from "@/components/socle/charts/LineChart";
 import { TipFigure, TipLine, TipTitle } from "@/components/socle/RowTip";
 import { formatUtcDay } from "@/lib/formatters/dateFormatting";
@@ -41,7 +42,7 @@ export function ActivePanel({ read }: { read: TradersRead }) {
   return (
     <Panel
       id="traders-active"
-      title="Active traders"
+      title="How many addresses trade?"
       suffix="rolling 24h, hourly"
       control={<PanelSegment label="Window" options={OPTIONS} value={window} onChange={setWindow} />}
       capture={{ filename: "traders-active" }}
@@ -52,27 +53,32 @@ export function ActivePanel({ read }: { read: TradersRead }) {
           <Figure label={`Low, ${window}`} size="sm" value={countText(view.low?.value)} sub={stampText(view.low?.time)} />
         </Figures>
       }
-      legend={<Legend items={[{ label: "Point: addresses with a fill in the 24 hours before" }, { label: "Complete hours only in the figures" }]} />}
+      legend={<Legend items={[{ label: "Point: addresses with a fill in the 24 hours before" }, { label: "Complete hours only in the figures" }, { label: "Scale fitted, not from zero" }]} />}
       door={{ label: "Activity", href: "/traders/activity" }}
       reserveHeight={240}
       {...state}
     >
-      <LineChart
-        values={slots.values}
-        marks={marks}
-        scale="fit"
-        formatValue={compactCountText}
-        label={`Addresses that traded in the 24 hours before each hour, last ${window}`}
-        describe={(index) => `${stampText(slots.times[index])}: ${slots.values[index] === null ? "no sample" : countText(slots.values[index])}`}
-        tip={(index) => (
-          <>
-            <TipTitle>{stampText(slots.times[index])}</TipTitle>
-            <TipLine>
-              <TipFigure label="Traded, 24h" value={slots.values[index] === null ? "No sample" : countText(slots.values[index])} />
-            </TipLine>
-          </>
+      <ChartFill height={240}>
+        {(height) => (
+          <LineChart
+            values={slots.values}
+            marks={marks}
+            scale="fit"
+            height={height}
+            formatValue={compactCountText}
+            label={`Addresses that traded in the 24 hours before each hour, last ${window}`}
+            describe={(index) => `${stampText(slots.times[index])}: ${slots.values[index] === null ? "no sample" : countText(slots.values[index])}`}
+            tip={(index) => (
+              <>
+                <TipTitle>{stampText(slots.times[index])}</TipTitle>
+                <TipLine>
+                  <TipFigure label="Traded, 24h" value={slots.values[index] === null ? "No sample" : countText(slots.values[index])} />
+                </TipLine>
+              </>
+            )}
+          />
         )}
-      />
+      </ChartFill>
     </Panel>
   );
 }

@@ -1,4 +1,4 @@
-import type { DistributionSpreadClass, FileWindow } from "@/services/traders";
+import type { DistributionMeasure, DistributionResultBySize, DistributionSpreadClass, FileWindow, SizeClassKey } from "@/services/traders";
 import { WINDOW_TEXT } from "../shared/labels";
 
 /** The four windows of the ranking file, as a panel's choice. */
@@ -21,3 +21,25 @@ export const topText = (top: number, short = false) => `${short ? "Top" : "Large
 
 /** The precaution of the size classes, written where a reader could take them for a cause. */
 export const VALUE_NOW_NOTE = "Accounts are placed by their value now, so a small account may have lost its funds. Not a measure of who loses more.";
+
+/** Heights of the charts of the page in Both, px: the two of a row end level. */
+export const CHART_HEIGHT = 252;
+/** The two spreads have fifteen classes, a row each. */
+export const SPREAD_HEIGHT = 444;
+
+/** The share of the accounts that traded in gain, by window and by size; null where none traded. */
+export function winShares(data: DistributionResultBySize) {
+  const of = (window: FileWindow) => Object.fromEntries(data.windows[window].classes.map((row) => [row.key, row.traded > 0 ? row.inGain / row.traded : null])) as Record<SizeClassKey, number | null>;
+  return { day: of("day"), week: of("week"), month: of("month"), allTime: of("allTime") };
+}
+
+/**
+ * The share held by the largest accounts as the points of a curve, by rank. The rank that holds half is one more point,
+ * exact, when it stands between the ranks of the table. A rank past the whole population has no share and no point.
+ */
+export function concentrationPoints(measure: DistributionMeasure): Array<{ x: number; y: number | null }> {
+  const points = measure.tops.map(({ top, share }) => ({ x: top, y: share }));
+  const { half } = measure;
+  if (half !== null && points.length > 0 && half > points[0].x && half < points[points.length - 1].x && points.every(({ x }) => x !== half)) points.push({ x: half, y: 0.5 });
+  return points.sort((a, b) => a.x - b.x);
+}

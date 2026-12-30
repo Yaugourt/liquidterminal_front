@@ -17,9 +17,12 @@ const pick = (answer: TradersOverview) => answer.top5;
 const EXPECTED = ["hypedexer", "hyperliquid"] as const;
 const isEmpty = (data: TradersTop5) => data.rows.length === 0;
 
+/** Kept when a third of the page is too narrow: who, and how much. */
+const KEPT = ["address", "net"] as const;
+
 const COLUMNS: DataTableColumn<Top5Row>[] = [
   { id: "rank", header: "#", width: "24px", numeric: true, cell: (row) => String(row.rank) },
-  { id: "address", header: "Address", width: "minmax(120px,1.6fr)", cell: (row) => <AddressCell address={row.address} name={row.name} vault={row.vault} /> },
+  { id: "address", header: "Address", width: "minmax(104px,1.6fr)", cell: (row) => <AddressCell address={row.address} name={row.name} vault={row.vault} narrow /> },
   { id: "net", header: "Net", width: "76px", numeric: true, cell: (row) => <span className={row.net >= 0 ? "text-up" : "text-down"}>{signedUsdText(row.net)}</span> },
   { id: "volume", header: "Volume", width: "72px", numeric: true, cell: (row) => usdText(row.volume) },
   { id: "trades", header: "Trades", width: "64px", numeric: true, cell: (row) => countText(row.fills) },
@@ -92,7 +95,7 @@ export function Top5Panel({ read }: { read: TradersRead }) {
           )}
         />
       ) : (
-        <DataTable caption="The first five addresses of the 7 day ranking by net result" columns={COLUMNS} rows={rows} rowId={(row) => row.address} rowHeight={32} rowTip={tip} />
+        <DataTable caption="The first five addresses of the 7 day ranking by net result" columns={COLUMNS} rows={rows} rowId={(row) => row.address} rowHeight={32} rowTip={tip} phoneColumns={KEPT} />
       )}
     </Panel>
   );
