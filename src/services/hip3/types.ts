@@ -281,3 +281,20 @@ export interface Hip3History {
 export const HIP3_HISTORY_BLOCK_SCHEMA = blockSchema(historyDataSchema);
 
 export const hip3HistoryEnvelopeSchema = z.object({ updatedAt: count, range: rangeSchema });
+
+/**
+ * The attempts to register a market by UTC month, a month with none included as 0: the block of `GET /hip3/dexs` and of
+ * `GET /hip3/auctions` (`registrationsByMonth`), whatever the window asked. The first month starts at `firstAt` and the
+ * last one ends at the block's `readAt`: neither is a whole month.
+ */
+export const registrationsByMonthSchema = z.object({
+  /** `YYYY-MM`, oldest first; the arrays below are aligned on it. */
+  months: z.array(z.string().check(z.regex(/^\d{4}-\d{2}$/))),
+  registered: z.array(count),
+  failed: z.array(count),
+  /** The registered markets of each month by DEX. `dex: null`: the market's name does not carry its DEX. */
+  byDex: z.array(z.object({ dex: z.nullable(z.string()), registered: z.array(count) })),
+  /** The oldest attempt kept, epoch ms; null with no attempt. */
+  firstAt: z.nullable(count),
+});
+export type Hip3RegistrationsByMonth = z.infer<typeof registrationsByMonthSchema>;

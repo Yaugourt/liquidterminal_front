@@ -4,7 +4,9 @@ import { useMemo, type ReactNode } from "react";
 import { Faq } from "@/components/socle/Faq";
 import { useReportReadTime } from "@/components/socle/page-chrome";
 import { PERPETUALS_PHOTO } from "@/components/socle/photos/perpetuals";
-import { PanelRow, PanelStack } from "@/components/socle/PanelRow";
+import { PanelBoard, type BoardPanel, type BoardRow } from "@/components/socle/PanelBoard";
+import type { PanelKind, PanelView } from "@/components/socle/panel-view";
+import { PanelStack } from "@/components/socle/PanelRow";
 import { SectionHeader } from "@/components/socle/SectionHeader";
 import { ReportOnly, ScreenOnly, ViewModeProvider } from "@/components/socle/ViewMode";
 import type { ViewMode } from "@/components/socle/view-mode";
@@ -16,11 +18,14 @@ import { StatusLine } from "../../perpetuals/shared/checkup/StatusLine";
 import { ReportWaiting } from "../../perpetuals/shared/report-parts";
 import { useReadState } from "../../perpetuals/shared/read";
 import { useTopOnViewSwitch } from "../../perpetuals/shared/useTopOnViewSwitch";
-import { bpText, changeText, pctText, spanText } from "../shared/labels";
+import { bpText, changeText, dateText, pctText, spanText } from "../shared/labels";
 import { activeDexOrder } from "../shared/palette";
+import { turnoverText } from "../shared/turnover";
+import { afterLargest, wholeTurnover } from "./charts-model";
 import { hip3Faq } from "./faq";
 import { activeRows, historyFigures, historyWords, paletteFor } from "./model";
 import { notServed } from "./shareModel";
+import { AfterLargestPanel } from "./panels/AfterLargestPanel";
 import { AuctionPanel } from "./panels/AuctionPanel";
 import { DexPanel } from "./panels/DexPanel";
 import { GlancePanel } from "./panels/GlancePanel";
@@ -28,7 +33,8 @@ import { HaltedPanel } from "./panels/HaltedPanel";
 import { HistoryPanel } from "./panels/HistoryPanel";
 import { OraclePanel } from "./panels/OraclePanel";
 import { RegistrationsPanel } from "./panels/RegistrationsPanel";
-import { ShareRows } from "./panels/ShareRows";
+import { shareRows } from "./panels/ShareRows";
+import { TurnoverPanel } from "./panels/TurnoverPanel";
 import { Hip3Report } from "./report/Hip3Report";
 import { newestReadAt } from "./report/model";
 
@@ -60,7 +66,8 @@ function summaries(data: Hip3Overview | null) {
 /**
  * The HIP-3 Overview. One read (`/hip3/overview`, every 15 s while mounted, a 304 when nothing changed) feeds the
  * panels and the Report; a second one (`/hip3/share`, once on opening) feeds the share over time and the volume by
- * category. Switching view never reads again; the 7 and 90 day windows of the history are the only thing that asks for
+ * category. The turnover by day and the DEXs after the largest come from the overview's 30 days, no read of their own.
+ * Switching view never reads again; the 7 and 90 day windows of the history are the only thing that asks for
  * another answer, once, when picked. A block the back could not read is one line, not an empty box, and
  * the row it was in gives its width to its neighbour. On a phone the ribbon comes first and every other panel is folded.
  */
@@ -107,79 +114,75 @@ function Hip3Body() {
   const haltedNode = haltedEmpty ? <StatusLine title="No DEX is halted">Every HIP-3 DEX has a tradable market.</StatusLine> : haltedLine ? <BlockLine name="The halted DEXs" block={data?.halted} onRetry={retry} /> : <HaltedPanel read={read} />;
   const registrationsNode = registrationsLine ? <RegistrationsLine data={data} onRetry={retry} /> : <RegistrationsPanel read={read} />;
   const failed = data === null && read.hasError && !read.isLoading;
-  /** A phone folds a panel under its summary; a line is shown as it is. */
-  const folded = (title: string, summaryText: string, node: ReactNode, isLine: boolean) =>
-    isLine ? node : (
+
+  // The two charts beside the history read the same block: without a history there is only its line. The second one is
+  // left out when no DEX holds half of the volume.
+  const history = data?.history.data ?? null;
+  const rest = history ? afterLargest(history, paletteFor(order, history)) : null;
+  const restDrawn = !historyLine && (history === null || rest !== null);
+  const turnover = history ? wholeTurnover(history) : null;
+
+  /** A panel of the board: a phone folds it under its summary, a line is shown as it is. */
+  const panel = (key: string, kind: PanelKind, title: string, summaryText: string, node: ReactNode, isLine = false, size?: BoardPanel["size"]): BoardPanel => ({
+    key,
+    kind,
+    size,
+    node: isLine ? (
+      node
+    ) : (
       <PhoneFold title={title} summary={summaryText}>
         {node}
       </PhoneFold>
-    );
-  /** A panel alone on its row. A line already spans the page, so it is not wrapped. */
-  const alone = (node: ReactNode, isLine: boolean) => (isLine ? node : <PanelRow variant="full">{node}</PanelRow>);
+    ),
+  });
+  /** Two panels side by side, or one a row when one of them is a line. */
+  const pair = (panels: BoardPanel[], lined: boolean, variant: "halves" | "main-side" = "halves"): BoardRow[] => (lined || phone ? panels.map((one) => ({ panels: [one] })) : [{ variant, align: "start", panels }]);
+
+  const historyPanel = historyLine
+    ? panel("history", "chart", "Volume by DEX", "", historyLine, true, "wide")
+    : panel("history", "chart", "Volume by DEX", summary?.history ?? "Daily volume by DEX", <HistoryPanel overview={historyRead} order={order} />, false, "wide");
+  const dexsPanel = panel("dexs", "table", "DEXs", summary?.dexs ?? "Active DEXs", dexsNode, dexsLine);
+  const turnoverPanel = panel("turnover", "chart", "Turnover by day", turnover?.last ? `${turnoverText(turnover.last.value)} on ${dateText(turnover.last.day)}` : "Volume over open interest, by day", <TurnoverPanel read={historyRead} />, false, restDrawn ? "wide" : "medium");
+  const restPanel = panel("after-largest", "chart", "DEXs after the largest", rest ? `Without ${rest.leader.dex}, ${formatUsdFigure(rest.totalUsd)}` : "Daily volume of the other DEXs", <AfterLargestPanel read={historyRead} order={order} />);
+
+  const rows: BoardRow[] = failed
+    ? [
+        {
+          panels: [
+            {
+              key: "glance",
+              kind: "figures",
+              node: (
+                <StatusLine title="HIP-3 could not be read" action={{ label: "Retry", onClick: retry }}>
+                  The overview did not come back.
+                </StatusLine>
+              ),
+            },
+          ],
+        },
+        ...shareRows(shareRead, phone),
+      ]
+    : [
+        { panels: [{ key: "glance", kind: "figures", node: glanceNode }] },
+        ...shareRows(shareRead, phone),
+        ...pair([historyPanel, dexsPanel], Boolean(historyLine) || dexsLine, "main-side"),
+        ...(historyLine ? [] : restDrawn ? pair([turnoverPanel, restPanel], false) : [{ panels: [turnoverPanel] }]),
+        ...pair([panel("oracle", "table", "Oracle gap", summary?.oracle ?? "Mark against oracle", oracleNode, oracleLine), panel("auction", "chart", "Deploy auction", summary?.auction ?? "The deploy auction", auctionNode, auctionLine)], oracleLine || auctionLine),
+        ...pair(
+          [
+            panel("halted", "table", "Halted DEXs", summary?.halted ?? "The halted DEXs", haltedNode, haltedLine, "medium"),
+            panel("registrations", "table", "Latest registrations", summary?.registrations ?? "The latest registered markets", registrationsNode, registrationsLine, "medium"),
+          ],
+          haltedLine || registrationsLine
+        ),
+      ];
 
   return (
     <>
       <SectionHeader section={section} title="HIP-3" photo={PERPETUALS_PHOTO} activeHref="/hip3" />
       <ScreenOnly>
         <PanelStack>
-          {failed ? (
-            <StatusLine title="HIP-3 could not be read" action={{ label: "Retry", onClick: retry }}>
-              The overview did not come back.
-            </StatusLine>
-          ) : (
-            alone(glanceNode, glanceLine)
-          )}
-          <ShareRows read={shareRead} phone={phone} />
-          {failed ? null : phone ? (
-            <>
-              {historyLine ?? (
-                <PhoneFold title="Volume by DEX" summary={summary?.history ?? "Daily volume by DEX"}>
-                  <HistoryPanel overview={historyRead} order={order} />
-                </PhoneFold>
-              )}
-              {folded("DEXs", summary?.dexs ?? "Active DEXs", dexsNode, dexsLine)}
-              {folded("Oracle gap", summary?.oracle ?? "Mark against oracle", oracleNode, oracleLine)}
-              {folded("Deploy auction", summary?.auction ?? "The deploy auction", auctionNode, auctionLine)}
-              {folded("Halted DEXs", summary?.halted ?? "The halted DEXs", haltedNode, haltedLine)}
-              {folded("Latest registrations", summary?.registrations ?? "The latest registered markets", registrationsNode, registrationsLine)}
-            </>
-          ) : (
-            <>
-              {historyLine || dexsLine ? (
-                <>
-                  {historyLine}
-                  {alone(dexsNode, dexsLine)}
-                </>
-              ) : (
-                <PanelRow variant="main-side" className="items-start">
-                  <HistoryPanel overview={historyRead} order={order} />
-                  {dexsNode}
-                </PanelRow>
-              )}
-              {oracleLine || auctionLine ? (
-                <>
-                  {alone(oracleNode, oracleLine)}
-                  {alone(auctionNode, auctionLine)}
-                </>
-              ) : (
-                <PanelRow variant="halves" className="items-start">
-                  {oracleNode}
-                  {auctionNode}
-                </PanelRow>
-              )}
-              {haltedLine || registrationsLine ? (
-                <>
-                  {alone(haltedNode, haltedLine)}
-                  {alone(registrationsNode, registrationsLine)}
-                </>
-              ) : (
-                <PanelRow variant="halves" className="items-start">
-                  {haltedNode}
-                  {registrationsNode}
-                </PanelRow>
-              )}
-            </>
-          )}
+          <PanelBoard rows={rows} />
           <Faq items={hip3Faq(share !== null && !notServed(share.share))} />
         </PanelStack>
       </ScreenOnly>
@@ -224,9 +227,9 @@ function RegistrationsLine({ data, onRetry }: { data: Hip3Overview | null; onRet
 }
 
 /** The page of `/hip3`: the Overview tab of the HIP-3 section, in a view mode the server read from the address. */
-export function Hip3OverviewPage({ initialView }: { initialView: ViewMode }) {
+export function Hip3OverviewPage({ initialView, initialShow }: { initialView: ViewMode; initialShow: PanelView }) {
   return (
-    <ViewModeProvider initial={initialView}>
+    <ViewModeProvider initial={initialView} show={initialShow}>
       <Hip3Body />
     </ViewModeProvider>
   );

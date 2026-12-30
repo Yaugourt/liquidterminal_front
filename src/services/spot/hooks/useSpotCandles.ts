@@ -23,8 +23,9 @@ const isOf = (read: SpotCandlesRead | null, pair: string | null, interval: SpotC
  * @param index The token's index.
  * @param pair The coin of the pair shown; null asks nothing.
  * @param onScreen Whether the panel is in the window.
+ * @param enabled False asks nothing, not even the first read; what was read stays.
  */
-export function useSpotCandles(index: number, pair: string | null, interval: SpotCandleInterval, onScreen: boolean) {
+export function useSpotCandles(index: number, pair: string | null, interval: SpotCandleInterval, onScreen: boolean, enabled = true) {
   const held = useRef<SpotCandlesRead | null>(null);
   const fetchFn = useCallback(
     async (signal?: AbortSignal): Promise<SpotCandlesRead> => {
@@ -41,6 +42,7 @@ export function useSpotCandles(index: number, pair: string | null, interval: Spo
     refreshInterval: 0,
     dependencies: [index, pair, interval],
     maxRetries: 0,
+    enabled,
   });
   const { data, isLoading, refetch } = read;
 
@@ -55,6 +57,7 @@ export function useSpotCandles(index: number, pair: string | null, interval: Spo
   const [beat, setBeat] = useState(0);
 
   useEffect(() => {
+    if (!enabled) return;
     if (asked.current.key !== key || asked.current.at === 0) asked.current = { key, tries: 0, at: Date.now() };
     if (pair === null || !onScreen || isLoading) return;
     if (answer !== null && !notRead) asked.current.tries = 0;
@@ -71,7 +74,7 @@ export function useSpotCandles(index: number, pair: string | null, interval: Spo
     // Back on screen after more than a period: ask at once.
     if (Date.now() - asked.current.at >= SPOT_CANDLES_POLL_MS[interval]) ask();
     return setVisibleInterval(ask, SPOT_CANDLES_POLL_MS[interval]);
-  }, [onScreen, isLoading, answer, notRead, key, pair, interval, beat, refetch]);
+  }, [enabled, onScreen, isLoading, answer, notRead, key, pair, interval, beat, refetch]);
 
   return {
     answer,

@@ -3,7 +3,9 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Faq } from "@/components/socle/Faq";
 import { PERPETUALS_PHOTO } from "@/components/socle/photos/perpetuals";
-import { PanelRow, PanelStack } from "@/components/socle/PanelRow";
+import { PanelBoard, type BoardPanel, type BoardRow } from "@/components/socle/PanelBoard";
+import type { PanelKind, PanelView } from "@/components/socle/panel-view";
+import { PanelStack } from "@/components/socle/PanelRow";
 import { SectionHeader } from "@/components/socle/SectionHeader";
 import { ReportOnly, ScreenOnly, ViewModeProvider } from "@/components/socle/ViewMode";
 import type { ViewMode } from "@/components/socle/view-mode";
@@ -21,8 +23,10 @@ import { useTopOnViewSwitch } from "../../perpetuals/shared/useTopOnViewSwitch";
 import { BlockLine } from "../shared/BlockLine";
 import { pctText } from "../shared/labels";
 import { HIP3_AUCTIONS_FAQ } from "./faq";
+import { attemptsByMonth } from "./charts-model";
 import { hypeFigure, windowWords } from "./labels";
 import { historyWords, newestReadAt, tabUnavailable } from "./model";
+import { AttemptsPanel } from "./panels/AttemptsPanel";
 import { ByDexPanel } from "./panels/ByDexPanel";
 import { CausesPanel } from "./panels/CausesPanel";
 import { ChartPanel } from "./panels/ChartPanel";
@@ -62,7 +66,8 @@ function summaries(data: Hip3Auctions | null, window: Hip3AuctionWindow) {
  * once per pick and moves only the registrations by DEX and the failed causes; the size of the history (20 slots, more
  * only when the visitor asks) is asked once per pick too, and the previous answer stays on screen while the new one
  * loads. The registrations table is the one lazy read: it starts when its panel nears the screen. A block the back could
- * not read is one line, never a tall empty box. On a phone the ribbon comes first and every other panel is folded.
+ * not read is one line, never a tall empty box. The attempts by month come from a block an older back does not send: the
+ * panel is then left out. On a phone the ribbon comes first and every other panel is folded.
  */
 function Hip3AuctionsBody() {
   useTopOnViewSwitch();
@@ -111,74 +116,69 @@ function Hip3AuctionsBody() {
   const causesNode = causesLine ? <BlockLine name="The failed attempts" block={data?.causes} onRetry={retry} /> : <CausesPanel read={windowRead} window={window} onWindow={setWindow} />;
   const registrationsNode = <RegistrationsPanel dexes={dexes} />;
 
-  /** A phone folds a panel under its summary; a line is shown as it is. */
-  const folded = (title: string, summaryText: string, node: ReactNode, isLine: boolean) =>
-    isLine ? node : (
+  // Absent from an older back: nothing is drawn, not even a line. No window applies to it.
+  const months = data?.registrationsByMonth;
+  const attempts = months?.data ? attemptsByMonth(months.data, months.readAt) : null;
+
+  /** A panel of the board: a phone folds it under its summary, a line is shown as it is. */
+  const panel = (key: string, kind: PanelKind, title: string, summaryText: string, node: ReactNode, isLine = false, size?: BoardPanel["size"]): BoardPanel => ({
+    key,
+    kind,
+    size,
+    node: isLine ? (
+      node
+    ) : (
       <PhoneFold title={title} summary={summaryText}>
         {node}
       </PhoneFold>
-    );
-  /** A panel alone on its row. A line already spans the page, so it is not wrapped. */
-  const alone = (node: ReactNode, isLine: boolean) => (isLine ? node : <PanelRow variant="full">{node}</PanelRow>);
+    ),
+  });
+  /** A line that stands for the whole page: it stays in the three views. */
+  const pageLine = (node: ReactNode): BoardRow[] => [{ panels: [{ key: "ribbon", kind: "figures", node }] }];
 
-  const body = (
-    <>
-      {alone(ribbonNode, ribbonLine)}
-      {history ? (
-        historyNodes
-      ) : phone ? (
-        <>
-          {folded("Auction history", summary?.chart ?? "The last auctions", <ChartPanel read={read} />, false)}
-          {folded("Past auctions", summary?.past ?? "The past auctions", <HistoryPanel read={read} asked={asked} onMore={setAsked} />, false)}
-        </>
-      ) : (
-        <>
-          {alone(<ChartPanel read={read} />, false)}
-          {alone(<HistoryPanel read={read} asked={asked} onMore={setAsked} />, false)}
-        </>
-      )}
-      {phone ? (
-        <>
-          {folded("Registrations by DEX", summary?.byDex ?? "Registered markets by DEX", byDexNode, byDexLine)}
-          {folded("Failed attempts", summary?.causes ?? "Failed attempts by cause", causesNode, causesLine)}
-          {folded("Registrations", summary?.registrations ?? "Every attempt", registrationsNode, false)}
-        </>
-      ) : (
-        <>
-          {byDexLine || causesLine || !paired ? (
-            <>
-              {alone(byDexNode, byDexLine)}
-              {alone(causesNode, causesLine)}
-            </>
-          ) : (
-            <PanelRow variant="halves" className="items-start">
-              {byDexNode}
-              {causesNode}
-            </PanelRow>
-          )}
-          {/* Until the answer is held the panels above are short, so the place would be near the screen: it waits for them. */}
-          {alone(data === null ? <div aria-hidden style={{ minHeight: REGISTRATIONS_HEIGHT }} /> : <WhenVisible height={REGISTRATIONS_HEIGHT}>{registrationsNode}</WhenVisible>, false)}
-        </>
-      )}
-    </>
-  );
+  const byDexPanel = panel("by-dex", "table", "Registrations by DEX", summary?.byDex ?? "Registered markets by DEX", byDexNode, byDexLine, "medium");
+  const causesPanel = panel("causes", "table", "Failed attempts", summary?.causes ?? "Failed attempts by cause", causesNode, causesLine, "medium");
+  const attemptsRows: BoardRow[] = lineOf(months)
+    ? [{ panels: [panel("attempts", "chart", "Attempts by month", "", <BlockLine name="The monthly attempts" block={months} onRetry={retry} />, true, "wide")] }]
+    : attempts
+      ? [{ panels: [panel("attempts", "chart", "Attempts by month", `${formatCount(attempts.totalFailed)} of ${formatCount(attempts.totalRegistered + attempts.totalFailed)} failed`, <AttemptsPanel read={read} />, false, "wide")] }]
+      : [];
+  // Until the answer is held the panels above are short, so the place would be near the screen: it waits for them.
+  const lazyRegistrations = data === null ? <div aria-hidden style={{ minHeight: REGISTRATIONS_HEIGHT }} /> : <WhenVisible height={REGISTRATIONS_HEIGHT}>{registrationsNode}</WhenVisible>;
+
+  const rows: BoardRow[] = failed
+    ? pageLine(
+        <StatusLine title="The auctions could not be read" action={{ label: "Retry", onClick: retry }}>
+          The deploy auction did not come back.
+        </StatusLine>
+      )
+    : unreadable
+      ? pageLine(
+          <StatusLine title={unreadable.disabled ? "HIP-3 is switched off" : "The auctions are not read yet"} action={unreadable.disabled ? undefined : { label: "Retry", onClick: retry }}>
+            {unreadable.disabled ? "The service does not read the HIP-3 section, so the deploy auction is not shown." : "The service has no copy of the auction yet. It is read again by itself."}
+          </StatusLine>
+        )
+      : [
+          { panels: [{ key: "ribbon", kind: "figures", node: ribbonNode }] },
+          // Without a history, one line stands for the chart and the table: it shows with either.
+          ...(history
+            ? [{ panels: [{ key: "history-line", kind: "mixed" as const, node: historyNodes }] }]
+            : [
+                { panels: [panel("chart", "chart", "Auction history", summary?.chart ?? "The last auctions", <ChartPanel read={read} />, false, "wide")] },
+                { panels: [panel("past", "table", "Past auctions", summary?.past ?? "The past auctions", <HistoryPanel read={read} asked={asked} onMore={setAsked} />)] },
+              ]),
+          ...(byDexLine || causesLine || !paired || phone ? [{ panels: [byDexPanel] }, { panels: [causesPanel] }] : [{ variant: "halves" as const, align: "start" as const, panels: [byDexPanel, causesPanel] }]),
+          ...attemptsRows,
+          // A phone mounts a folded panel when it is opened; elsewhere the table is read when its place nears the screen.
+          { panels: [panel("registrations", "table", "Registrations", summary?.registrations ?? "Every attempt, newest first", phone ? registrationsNode : lazyRegistrations)] },
+        ];
 
   return (
     <>
       <SectionHeader section={section} title="HIP-3" photo={PERPETUALS_PHOTO} activeHref="/hip3/auctions" />
       <ScreenOnly>
         <PanelStack>
-          {failed ? (
-            <StatusLine title="The auctions could not be read" action={{ label: "Retry", onClick: retry }}>
-              The deploy auction did not come back.
-            </StatusLine>
-          ) : unreadable ? (
-            <StatusLine title={unreadable.disabled ? "HIP-3 is switched off" : "The auctions are not read yet"} action={unreadable.disabled ? undefined : { label: "Retry", onClick: retry }}>
-              {unreadable.disabled ? "The service does not read the HIP-3 section, so the deploy auction is not shown." : "The service has no copy of the auction yet. It is read again by itself."}
-            </StatusLine>
-          ) : (
-            body
-          )}
+          <PanelBoard rows={rows} />
           <Faq items={HIP3_AUCTIONS_FAQ} />
         </PanelStack>
       </ScreenOnly>
@@ -190,9 +190,9 @@ function Hip3AuctionsBody() {
 }
 
 /** The page of `/hip3/auctions`: the Auctions tab of the HIP-3 section, in a view mode the server read from the address. */
-export function Hip3AuctionsPage({ initialView }: { initialView: ViewMode }) {
+export function Hip3AuctionsPage({ initialView, initialShow }: { initialView: ViewMode; initialShow: PanelView }) {
   return (
-    <ViewModeProvider initial={initialView}>
+    <ViewModeProvider initial={initialView} show={initialShow}>
       <ReadsProvider>
         <Hip3AuctionsBody />
       </ReadsProvider>

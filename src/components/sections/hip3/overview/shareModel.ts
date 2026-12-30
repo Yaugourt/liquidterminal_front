@@ -34,6 +34,9 @@ const CATEGORY_PAINT: Record<string, { fill: string; swatch: string }> = {
 };
 const UNKNOWN_PAINT = { fill: "fill-text-tertiary", swatch: "bg-text-tertiary" };
 
+/** The colour of a category, the same on every panel that draws it. */
+export const categoryPaint = (key: string): { fill: string; swatch: string } => CATEGORY_PAINT[key] ?? UNKNOWN_PAINT;
+
 export interface MixCategory {
   key: string;
   label: string;
@@ -61,7 +64,7 @@ export function mixView(data: Hip3ShareMixData): MixView {
     .map((category) => ({
       key: category.key,
       label: categoryLabel(category.key),
-      ...(CATEGORY_PAINT[category.key] ?? UNKNOWN_PAINT),
+      ...categoryPaint(category.key),
       volumeUsd: category.volumeUsd,
       share: category.volumeUsd.map((value, i) => shareOf(value, data.totalUsd[i])),
     }));

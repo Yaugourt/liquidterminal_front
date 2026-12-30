@@ -361,6 +361,16 @@ check("trends normal: a rate is the fees over the volume; the fees of each build
   assert.ok(view.top > r.limitsBp.perps && r.builders.flatMap((b) => b.bp).filter((v) => v > view.top).length === view.past);
   assert.ok(view.rows.every((row) => row.medianBp >= view.lowest.medianBp && row.medianBp <= view.highest.medianBp && row.low <= row.medianBp && row.high >= row.medianBp));
 });
+check("trends: a builder without one day read is left out of the rates, instead of an infinite one", () => {
+  const r = ratesOf(tn);
+  const [first, ...others] = r.builders;
+  for (const bp of [[], first.bp.map(() => null)]) {
+    const view = ratesView({ ...r, builders: [{ ...first, bp }, ...others] });
+    assert.deepEqual(view.rows.map((row) => row.address), others.map((row) => row.address));
+    assert.ok(view.rows.every((row) => Number.isFinite(row.low) && Number.isFinite(row.high)));
+  }
+  assert.equal(ratesView({ ...r, builders: [{ ...first, bp: [] }] }).lowest, null);
+});
 check("trends partial days: a day not read has no rate", () => {
   const raw = trends("partial-days").response.body.data;
   for (const day of raw.coverage.data.missingDays) for (const b of ratesOf(raw).builders) assert.equal(b.bp[ratesOf(raw).days.indexOf(day)], null, day);

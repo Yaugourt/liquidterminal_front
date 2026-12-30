@@ -1,38 +1,42 @@
 "use client";
 
-import { useState } from "react";
 import { Figure, Figures } from "@/components/socle/Figure";
 import { Legend } from "@/components/socle/Legend";
 import { Panel } from "@/components/socle/Panel";
-import { blockToPanelState, type PanelState } from "@/components/socle/panel-state";
 import { PanelSegment } from "@/components/socle/PanelSegment";
 import { formatReadTime, formatUtcDay } from "@/lib/formatters/dateFormatting";
 import { formatCount } from "@/lib/formatters/numberFormatting";
-import { SPOT_TOKEN_CODE, useSpotCandles, type SpotCandleInterval, type SpotTokenPair } from "@/services/spot";
+import { SPOT_TOKEN_CODE, type SpotCandleInterval, type SpotTokenPair } from "@/services/spot";
 import { useIsPhone } from "../../../perpetuals/shared/checkup/PhoneFold";
 import { StatusLine } from "../../../perpetuals/shared/checkup/StatusLine";
 import { moveClass, moveText, priceText, amountText } from "../../shared/labels";
 import { blockNote } from "../../shared/reasons";
 import { CandleChart, CHART_MIN_HEIGHT } from "../CandleChart";
+import { candlePanelState, type SpotCandlesState } from "../candle-state";
 import { candleFacts, startsLate } from "../model";
-import { useOnScreen } from "../useOnScreen";
 
 const OPTIONS: ReadonlyArray<{ value: SpotCandleInterval; label: string }> = [
   { value: "1h", label: "1h · 14 days" },
   { value: "1d", label: "1d · 90 days" },
 ];
-const EXPECTED = ["hyperliquid"] as const;
 const DAY_MS = 86_400_000;
+
+interface PricePanelProps {
+  pair: SpotTokenPair;
+  /** The candles of the interval shown, read by the page: the hours feed two other charts. */
+  read: SpotCandlesState;
+  interval: SpotCandleInterval;
+  onInterval: (interval: SpotCandleInterval) => void;
+  /** Goes on the box of the panel: the page polls the candles while it is in the window. */
+  boxRef: (node: HTMLDivElement | null) => void;
+}
 
 /**
  * The candles of the pair shown, over 14 days of hours or 90 of days. They are asked for while the panel is on screen;
  * the backend's first read of a pair is waited for. Candles from HypeDexer carry its name in the foot.
  */
-export function PricePanel({ index, pair }: { index: number; pair: SpotTokenPair }) {
-  const [interval, setIntervalChosen] = useState<SpotCandleInterval>("1h");
-  const [boxRef, onScreen] = useOnScreen<HTMLDivElement>();
+export function PricePanel({ pair, read, interval, onInterval, boxRef }: PricePanelProps) {
   const phone = useIsPhone();
-  const read = useSpotCandles(index, pair.coin, interval, onScreen);
   const block = read.answer?.candles ?? null;
   const rows = block?.data?.rows ?? [];
   const facts = candleFacts(rows);
@@ -42,16 +46,6 @@ export function PricePanel({ index, pair }: { index: number; pair: SpotTokenPair
   const late = facts !== null && read.answer !== null && block?.readAt != null && startsLate(facts.firstAt, read.answer.windowMs, block.readAt);
   const since = late ? `since ${formatUtcDay(facts.firstAt)}` : null;
   const unit = pair.base.name;
-
-  let state: PanelState;
-  if (read.gone) state = { status: "empty", readAt: null, source: EXPECTED, reasons: [] };
-  else if (!block) state = { status: read.error ? "error" : "loading", readAt: null, source: EXPECTED, reasons: [] };
-  else if (block.data === null && read.notRead) state = { status: "loading", readAt: null, source: EXPECTED, reasons: block.reasons };
-  else {
-    state = blockToPanelState(block, { isEmpty: (data) => !data.rows.some((candle) => candle.n > 0) });
-    if (state.status === "ready" && read.isStale) state = { ...state, status: "stale" };
-  }
-  if (state.source.length === 0) state = { ...state, source: EXPECTED };
 
   if (block?.reasons.includes(SPOT_TOKEN_CODE.candlesOff)) {
     return (
@@ -70,7 +64,7 @@ export function PricePanel({ index, pair }: { index: number; pair: SpotTokenPair
         title="Price"
         // A phone has room for the switch only: the pair is named by the strip above.
         suffix={phone ? undefined : `${pair.name}, ${interval === "1h" ? "1 hour" : "1 day"} candles`}
-        control={<PanelSegment label="Candle interval" options={OPTIONS} value={interval} onChange={setIntervalChosen} />}
+        control={<PanelSegment label="Candle interval" options={OPTIONS} value={interval} onChange={onInterval} />}
         capture={{ filename: "spot-token-price", claim }}
         figures={
           facts && (
@@ -102,7 +96,7 @@ export function PricePanel({ index, pair }: { index: number; pair: SpotTokenPair
         skeleton="block"
         reserveHeight={CHART_MIN_HEIGHT}
         onRetry={read.refetch}
-        {...state}
+        {...candlePanelState(read)}
       >
         {read.answer && rows.length > 0 && (
           <CandleChart rows={rows} interval={read.answer.interval} windowMs={read.answer.windowMs} to={block?.readAt ?? rows[rows.length - 1].t} unit={unit} label={`Candles of ${pair.name}`} />

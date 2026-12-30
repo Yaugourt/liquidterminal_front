@@ -73,7 +73,7 @@ export function MovesPanel({ read }: { read: ProjectsRead }) {
           <Figures>
             <Figure label={`HYPE, ${data.days} days`} value={changeText(data.hype.change)} sub={`${formatUsdExact(data.hype.fromUsd, 2)} to ${formatUsdExact(data.hype.toUsd, 2)}`} />
             <Figure label="Moved with HYPE" value={`${formatCount(view.beside)} of ${formatCount(data.rows.length)}`} sub={`within ${NEAR} points`} />
-            <Figure label="Gained more than HYPE" value={`${formatCount(view.above)} of ${formatCount(data.rows.length)}`} sub="projects" />
+            <Figure label="Did better than HYPE" value={`${formatCount(view.above)} of ${formatCount(data.rows.length)}`} sub="projects" />
             <Figure label="Lost value" value={`${formatCount(view.under)} of ${formatCount(data.rows.length)}`} sub="projects, in dollars" />
           </Figures>
         )

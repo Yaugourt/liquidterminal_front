@@ -98,7 +98,7 @@ export function ProjectsReport({ data, onRetry }: { data: ProjectsOverview; onRe
       id: "moves",
       subject: "Deposits or price",
       title: `HYPE moved ${changeText(moves.hype.change)} in ${moves.days} days; ${formatCount(view.beside)} of the ${projectsText(moves.rows.length)} compared moved with it.`,
-      text: `From ${dayText(moves.from)} to ${dayText(moves.to)}. Moved with it means within ${Math.round(BESIDE_HYPE * 100)} points of its change; ${formatCount(view.above)} gained more. A TVL is in dollars: deposits made in HYPE follow its price, deposits in stablecoins do not and are compared with zero. The page does not know which a project holds. ${formatCount(view.under)} lost value in dollars.`,
+      text: `From ${dayText(moves.from)} to ${dayText(moves.to)}. Moved with it means within ${Math.round(BESIDE_HYPE * 100)} points of its change; ${formatCount(view.above)} did better than HYPE. A TVL is in dollars: deposits made in HYPE follow its price, deposits in stablecoins do not and are compared with zero. The page does not know which a project holds. ${formatCount(view.under)} lost value in dollars.`,
       figure: { caption: `The ${formatCount(largest.length)} largest, over ${moves.days} days`, note: `In HYPE: the change once HYPE's own is taken out. Source ${movesSource}.`, node: <ReportTable caption="Change of TVL over 30 days" columns={phone ? moveColumns(moves.hype.change).filter((column) => column.id !== "from" && column.id !== "to") : moveColumns(moves.hype.change)} rows={largest} rowId={(row) => String(row.projectId)} /> },
     });
   }

@@ -8,7 +8,10 @@ export function useOnScreen<E extends Element>(): [(node: E | null) => void, boo
   const [node, setNode] = useState<E | null>(null);
   const [onScreen, setOnScreen] = useState(false);
   useEffect(() => {
-    if (!node) return;
+    if (!node) {
+      setOnScreen(false);
+      return;
+    }
     if (typeof IntersectionObserver === "undefined") {
       setOnScreen(true);
       return;

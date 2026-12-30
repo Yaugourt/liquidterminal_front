@@ -17,8 +17,9 @@ export const HIP4_CANDLES_FIRST_TRIES = 5;
  * @param market The market of the page.
  * @param outcomeId The chosen outcome.
  * @param onScreen Whether the panel is in the window.
+ * @param enabled False while no panel wants the candles: nothing is asked.
  */
-export function useHip4MarketCandles(market: Hip4MarketRef, outcomeId: number, onScreen: boolean) {
+export function useHip4MarketCandles(market: Hip4MarketRef, outcomeId: number, onScreen: boolean, enabled = true) {
   const { kind, id } = market;
   const fetchFn = useCallback((signal?: AbortSignal) => fetchHip4MarketCandles({ kind, id }, outcomeId, signal), [kind, id, outcomeId]);
   const read = useDataFetching<Hip4CandlesRead>({
@@ -27,6 +28,7 @@ export function useHip4MarketCandles(market: Hip4MarketRef, outcomeId: number, o
     refreshInterval: 0,
     dependencies: [kind, id, outcomeId],
     maxRetries: 0,
+    enabled,
   });
   const { data, isLoading, refetch } = read;
 

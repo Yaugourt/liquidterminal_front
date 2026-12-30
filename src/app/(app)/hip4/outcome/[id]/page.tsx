@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Hip4MarketPage } from "@/components/sections/hip4/market/Hip4MarketPage";
+import { parsePanelView } from "@/components/socle/panel-view";
 import { parseViewMode } from "@/components/socle/view-mode";
 import { HL_SECTIONS, isPublic } from "@/lib/sidebar-config";
 
@@ -17,8 +18,8 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   };
 }
 
-/** The page of one HIP-4 outcome. A server component for the metadata and `?view=`; the page reads its number with `useParams`. */
-export default async function Hip4OutcomeRoute({ searchParams }: { searchParams: Promise<{ view?: string | string[] }> }) {
-  const { view } = await searchParams;
-  return <Hip4MarketPage kind="outcome" initialView={parseViewMode(view)} />;
+/** The page of one HIP-4 outcome. A server component for the metadata, `?view=` and `?show=`; the page reads its number with `useParams`. */
+export default async function Hip4OutcomeRoute({ searchParams }: { searchParams: Promise<{ view?: string | string[]; show?: string | string[] }> }) {
+  const { view, show } = await searchParams;
+  return <Hip4MarketPage kind="outcome" initialView={parseViewMode(view)} initialShow={parsePanelView(show)} />;
 }

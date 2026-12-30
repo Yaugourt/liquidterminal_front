@@ -70,6 +70,8 @@ export const newcomerText = (scope: Scope) => `An address that became large afte
 export const HOUR_MS = 3_600_000;
 export const DAY_MS = 86_400_000;
 export const dayText = (ms: number) => formatUtcDay(ms);
+/** The day, with its year when it is not the year of `other`: "24 Dec 2025". */
+export const dayIn = (ms: number, other: number) => (new Date(ms).getUTCFullYear() === new Date(other).getUTCFullYear() ? dayText(ms) : `${dayText(ms)} ${new Date(ms).getUTCFullYear()}`);
 export const clockText = (ms: number) => formatUtcClock(ms);
 const WEEKDAY = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 /** "Sat 26 Dec". */

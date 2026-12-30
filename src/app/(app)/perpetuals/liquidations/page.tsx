@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { PerpetualsLiquidationsPage } from "@/components/sections/perpetuals/liquidations/PerpetualsLiquidationsPage";
 import { parsePeriod, parseScope } from "@/components/sections/perpetuals/liquidations/model";
+import { parsePanelView } from "@/components/socle/panel-view";
 import { parseViewMode } from "@/components/socle/view-mode";
 import { HL_SECTIONS, isPublic } from "@/lib/sidebar-config";
 
@@ -14,14 +15,14 @@ export const metadata: Metadata = {
   robots: indexable ? { index: true, follow: true } : { index: false, follow: false },
 };
 
-type Query = { view?: string | string[]; period?: string | string[]; scope?: string | string[] };
+type Query = { view?: string | string[]; show?: string | string[]; period?: string | string[]; scope?: string | string[] };
 
 /**
- * The Liquidations tab of the Perpetuals section. A server component that reads `?view=`, `?period=` and
- * `?scope=` and hands them to the page, so a link to the Report, or to 7 days of HIP-3 liquidations, opens on
+ * The Liquidations tab of the Perpetuals section. A server component that reads `?view=`, `?show=`, `?period=`
+ * and `?scope=` and hands them to the page, so a link to the Report, or to 7 days of HIP-3 liquidations, opens on
  * it with no other view painted first.
  */
 export default async function PerpetualsLiquidationsRoute({ searchParams }: { searchParams: Promise<Query> }) {
-  const { view, period, scope } = await searchParams;
-  return <PerpetualsLiquidationsPage initialView={parseViewMode(view)} initialParams={{ period: parsePeriod(period), scope: parseScope(scope) }} />;
+  const { view, show, period, scope } = await searchParams;
+  return <PerpetualsLiquidationsPage initialView={parseViewMode(view)} initialShow={parsePanelView(show)} initialParams={{ period: parsePeriod(period), scope: parseScope(scope) }} />;
 }

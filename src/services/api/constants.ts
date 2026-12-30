@@ -140,6 +140,7 @@ export const ENDPOINTS = {
 
   // Priority fees Overview (docs/DATA_BUDGET.md BK-R-83 in the API repo)
   PRIORITY_FEES_OVERVIEW: '/priority-fees/overview',
+  PRIORITY_FEES_PAYERS_DAILY: '/priority-fees/payers/daily',
   // Portfolio margin page (docs/DATA_BUDGET.md FR-201 to FR-203)
   PM_OVERVIEW: '/portfolio-margin/overview',
   PM_ACCOUNTS: '/portfolio-margin/accounts',
@@ -151,6 +152,7 @@ export const ENDPOINTS = {
   TRADERS_ACTIVITY: '/traders/activity',
   TRADERS_DISTRIBUTION: '/traders/distribution',
   TRADERS_EXPOSURE: '/traders/exposure',
+  TRADERS_WIN_RATE: '/traders/win-rate',
   // Builder codes Overview tab (docs/DATA_BUDGET.md FR-182)
   BUILDER_CODES_OVERVIEW: '/builder-codes/overview',
   BUILDER_CODES_BUILDERS: '/builder-codes/builders',

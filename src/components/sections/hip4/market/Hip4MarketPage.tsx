@@ -6,7 +6,10 @@ import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { Faq } from "@/components/socle/Faq";
 import { useReportReadTime } from "@/components/socle/page-chrome";
 import { PERPETUALS_PHOTO } from "@/components/socle/photos/perpetuals";
+import { PanelBoard, type BoardPanel, type BoardRow } from "@/components/socle/PanelBoard";
+import type { PanelView } from "@/components/socle/panel-view";
 import { PanelRow, PanelStack } from "@/components/socle/PanelRow";
+import { ChartPart, TablePart, usePanelView } from "@/components/socle/PanelView";
 import { SectionHeader } from "@/components/socle/SectionHeader";
 import { ReportOnly, ScreenOnly, ViewModeProvider } from "@/components/socle/ViewMode";
 import type { ViewMode } from "@/components/socle/view-mode";
@@ -19,6 +22,7 @@ import { useReadState } from "../../perpetuals/shared/read";
 import { ReportWaiting } from "../../perpetuals/shared/report-parts";
 import { useTopOnViewSwitch } from "../../perpetuals/shared/useTopOnViewSwitch";
 import { MissingLine } from "../shared/MissingLine";
+import { CandlesProvider } from "./candles-read";
 import { HIP4_MARKET_FAQ } from "./faq";
 import { GONE_TEXT, listText, marketNumber, noPriceLine } from "./labels";
 import { MarketBar } from "./MarketBar";
@@ -30,6 +34,7 @@ import { PayoutPanel } from "./panels/PayoutPanel";
 import { RulesPanel } from "./panels/RulesPanel";
 import { SidesPanel } from "./panels/SidesPanel";
 import { ThisMarketPanel } from "./panels/ThisMarketPanel";
+import { TradeSizePanel } from "./panels/TradeSizePanel";
 import { TradesPanel, type SideLabel } from "./panels/TradesPanel";
 import { Hip4MarketReport } from "./report/Hip4MarketReport";
 
@@ -84,11 +89,13 @@ function Folded({ title, summary, children }: { title: string; summary: string; 
  * The page of one HIP-4 market. One read (`/hip4/market/<kind>/<id>`, every 60 s while mounted) feeds the strip, the
  * ribbon, the outcomes, the rules and the result; the book, the price history and the latest trades each own their read
  * and only run while their panel is mounted. A settled market is its result, what each side pays and one line for what is
- * no longer served: no empty panel.
+ * no longer served: no empty panel. In Charts and Tables the book and the history, which stand side by side in All, part
+ * ways: the book is a table, the history a chart.
  */
 function Hip4MarketBody({ market }: { market: Hip4MarketRef }) {
   useTopOnViewSwitch();
   const phone = useIsPhone();
+  const view = usePanelView();
   const hook = useHip4Market(market);
   const answer = useReadState({ data: hook.page, isLoading: hook.isLoading, error: hook.error, isStale: hook.isStale, refetch: hook.refetch });
   const page = answer.data;
@@ -160,9 +167,7 @@ function Hip4MarketBody({ market }: { market: Hip4MarketRef }) {
   const chosenName = chosenRow ? (isolated ? sideName(chosenRow, 0) : outcomeName(chosenRow)) : "";
 
   const headNode = head ? (
-    <PanelRow variant="full">
-      <ThisMarketPanel read={answer} />
-    </PanelRow>
+    <ThisMarketPanel read={answer} />
   ) : (
     <MissingLine name="This market's figures" plural block={page.head} onRetry={retry} />
   );
@@ -189,7 +194,78 @@ function Hip4MarketBody({ market }: { market: Hip4MarketRef }) {
   const bookNode = chosenRow && (
     <BookPanel coin={chosenRow.sides[0].coin} name={chosenName} closed={closed} settled={chosenRow.settled} number={number} isolated={isolated} />
   );
-  const historyNode = chosenRow && <HistoryPanel market={pair} outcomeId={chosenRow.outcomeId} name={chosenName} number={number} isolated={isolated} onOff={setHistoryOff} />;
+  const historyNode = chosenRow && <HistoryPanel name={chosenName} number={number} isolated={isolated} onOff={setHistoryOff} />;
+
+  /** One panel a row, each taking the whole width in Charts and in Tables; no node, no row. */
+  const one = (key: string, kind: BoardPanel["kind"], node: ReactNode): BoardRow[] => (node ? [{ panels: [{ key, kind, size: "wide", node }] }] : []);
+  const board: BoardRow[] = [
+    ...one("head", "figures", headNode),
+    ...(settled
+      ? [
+          ...one("result", "table", page.result.data === null ? unread("The result", false, page.result) : <PayoutPanel read={answer} />),
+          // It stands for the history, the book and the trades: it is in every view.
+          ...one(
+            "gone",
+            "mixed",
+            page.result.data !== null && (
+              <StatusLine title="Not served after settlement">
+                {`${listText([...gone, "price history"]).replace(/^./, (first) => first.toUpperCase())}. Latest trades are not shown for a settled market.`}
+              </StatusLine>
+            )
+          ),
+        ]
+      : [
+          ...one("outcomes", "table", outcomesNode),
+          ...one(
+            "book-history",
+            "mixed",
+            chosenRow && (
+              // The history beside the book; one under the other when the history is one line, or when the book only holds the
+              // few orders left after the close: no hole is left beside the shorter of the two.
+              <div className={cn("grid min-w-0 items-stretch gap-[var(--page-gut)]", view !== "both" || historyOff || closed || phone ? "grid-cols-1" : "grid-cols-[var(--col-side)_minmax(0,1fr)] [--col-side:400px] max-[1320px]:[--col-side:360px] max-[900px]:grid-cols-1")}>
+                <TablePart>
+                  <Folded title={closed ? "Orders left" : "Order book"} summary={chosenName}>
+                    {bookNode}
+                  </Folded>
+                </TablePart>
+                <ChartPart>
+                  <Folded title="Trade price history" summary="Hourly trade prices, 14 days">
+                    {historyNode}
+                  </Folded>
+                </ChartPart>
+              </div>
+            )
+          ),
+          // A history that is off or bare has nothing to draw sizes from either.
+          ...one(
+            "trade-size",
+            "chart",
+            chosenRow && !historyOff && (
+              <Folded title="Contracts per trade" summary="Contracts over trades, hour by hour">
+                <TradeSizePanel name={chosenName} number={number} isolated={isolated} />
+              </Folded>
+            )
+          ),
+          ...one(
+            "trades",
+            "table",
+            <Folded title="Latest trades" summary="One line per trade, newest first">
+              <TradesPanel market={pair} sideLabel={sideLabel} number={number} />
+            </Folded>
+          ),
+          ...one(
+            "rules",
+            "table",
+            page.rules.data === null ? (
+              unread("The rules", true, page.rules)
+            ) : (
+              <Folded title="Rules" summary={page.rules.data.template?.label ?? "As written"}>
+                <RulesPanel read={answer} />
+              </Folded>
+            )
+          ),
+        ]),
+  ];
 
   return (
     <>
@@ -199,43 +275,9 @@ function Hip4MarketBody({ market }: { market: Hip4MarketRef }) {
           {hook.delisted && (
             <StatusLine title="No longer listed">Its result is not read yet. The figures below are the last ones read.</StatusLine>
           )}
-          {headNode}
-          {settled ? (
-            <>
-              {page.result.data === null ? unread("The result", false, page.result) : <PanelRow variant="full"><PayoutPanel read={answer} /></PanelRow>}
-              {page.result.data !== null && (
-                <StatusLine title="Not served after settlement">
-                  {`${listText([...gone, "price history"]).replace(/^./, (first) => first.toUpperCase())}. Latest trades are not shown for a settled market.`}
-                </StatusLine>
-              )}
-            </>
-          ) : (
-            <>
-              {outcomesNode}
-              {chosenRow && (
-                // The history beside the book; one under the other when the history is one line, or when the book only holds the
-                // few orders left after the close: no hole is left beside the shorter of the two.
-                <div className={cn("grid items-stretch gap-[var(--page-gut)]", historyOff || closed || phone ? "grid-cols-1" : "grid-cols-[var(--col-side)_minmax(0,1fr)] [--col-side:400px] max-[1320px]:[--col-side:360px] max-[900px]:grid-cols-1")}>
-                  <Folded title={closed ? "Orders left" : "Order book"} summary={chosenName}>
-                    {bookNode}
-                  </Folded>
-                  <Folded title="Trade price history" summary="Hourly trade prices, 14 days">
-                    {historyNode}
-                  </Folded>
-                </div>
-              )}
-              <Folded title="Latest trades" summary="One line per trade, newest first">
-                <TradesPanel market={pair} sideLabel={sideLabel} number={number} />
-              </Folded>
-              {page.rules.data === null ? (
-                unread("The rules", true, page.rules)
-              ) : (
-                <Folded title="Rules" summary={page.rules.data.template?.label ?? "As written"}>
-                  <RulesPanel read={answer} />
-                </Folded>
-              )}
-            </>
-          )}
+          <CandlesProvider market={pair} outcomeId={chosenRow?.outcomeId ?? 0}>
+            <PanelBoard rows={board} />
+          </CandlesProvider>
           <Faq items={HIP4_MARKET_FAQ} />
         </PanelStack>
       </ScreenOnly>
@@ -248,8 +290,8 @@ function Hip4MarketBody({ market }: { market: Hip4MarketRef }) {
   );
 }
 
-/** The page of `/hip4/question/<id>` and `/hip4/outcome/<id>`, under the Markets tab, in a view mode the server read from the address. */
-export function Hip4MarketPage({ kind, initialView }: { kind: Hip4MarketRef["kind"]; initialView: ViewMode }) {
+/** The page of `/hip4/question/<id>` and `/hip4/outcome/<id>`, under the Markets tab, in the view the server read from the address. */
+export function Hip4MarketPage({ kind, initialView, initialShow }: { kind: Hip4MarketRef["kind"]; initialView: ViewMode; initialShow: PanelView }) {
   const params = useParams<{ id: string }>();
   const text = typeof params?.id === "string" ? params.id : "";
   if (!NUMBER.test(text)) {
@@ -266,7 +308,7 @@ export function Hip4MarketPage({ kind, initialView }: { kind: Hip4MarketRef["kin
   }
   const id = Number(text);
   return (
-    <ViewModeProvider initial={initialView}>
+    <ViewModeProvider initial={initialView} show={initialShow}>
       {/* Keyed by the pair: another market starts from its own loading state, not from the last one's figures. */}
       <Hip4MarketBody key={`${kind}:${id}`} market={{ kind, id }} />
     </ViewModeProvider>

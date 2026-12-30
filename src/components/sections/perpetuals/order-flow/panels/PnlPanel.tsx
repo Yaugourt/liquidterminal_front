@@ -5,6 +5,7 @@ import { DayBars, type DaySlot } from "@/components/socle/charts/DayBars";
 import { Figure, Figures } from "@/components/socle/Figure";
 import { Legend } from "@/components/socle/Legend";
 import { Panel } from "@/components/socle/Panel";
+import { ChartFill } from "@/components/socle/PanelView";
 import { TipFigure, TipLine, TipTitle } from "@/components/socle/RowTip";
 import { formatUtcClock, formatUtcDay } from "@/lib/formatters/dateFormatting";
 import { formatCount, formatUsdFigure } from "@/lib/formatters/numberFormatting";
@@ -65,24 +66,28 @@ export function PnlPanel({ read }: { read: OrderFlowRead }) {
       {...state}
     >
       {facts && (
-        <DayBars
-          slots={slots}
-          signed
-          height={210}
-          label="Realized result by UTC day over the last ten days"
-          tip={(slot) => {
-            const day = facts.days.find((candidate) => candidate.date === slot.day);
-            return (
-              <>
-                <TipTitle>{formatUtcDay(slot.day)}{day?.partial ? ", in progress" : ""}</TipTitle>
-                <TipLine>
-                  <TipFigure label="Result" value={formatUsdFigure(slot.value, { signed: true })} tone={slot.value === null ? undefined : slot.value > 0 ? "up" : slot.value < 0 ? "down" : undefined} />
-                  {day && <TipFigure label="Markets" value={formatCount(day.markets)} />}
-                </TipLine>
-              </>
-            );
-          }}
-        />
+        <ChartFill height={210}>
+          {(height) => (
+            <DayBars
+              slots={slots}
+              signed
+              height={height}
+              label="Realized result by UTC day over the last ten days"
+              tip={(slot) => {
+                const day = facts.days.find((candidate) => candidate.date === slot.day);
+                return (
+                  <>
+                    <TipTitle>{formatUtcDay(slot.day)}{day?.partial ? ", in progress" : ""}</TipTitle>
+                    <TipLine>
+                      <TipFigure label="Result" value={formatUsdFigure(slot.value, { signed: true })} tone={slot.value === null ? undefined : slot.value > 0 ? "up" : slot.value < 0 ? "down" : undefined} />
+                      {day && <TipFigure label="Markets" value={formatCount(day.markets)} />}
+                    </TipLine>
+                  </>
+                );
+              }}
+            />
+          )}
+        </ChartFill>
       )}
     </Panel>
   );

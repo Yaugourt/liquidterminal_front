@@ -6,6 +6,7 @@ import { MarketName } from "@/components/socle/DexTag";
 import { Figure, Figures } from "@/components/socle/Figure";
 import { Legend } from "@/components/socle/Legend";
 import { Panel } from "@/components/socle/Panel";
+import { useViewRows } from "@/components/socle/PanelView";
 import { BarCell } from "@/components/socle/RankBar";
 import { formatShare, formatUsdFigure } from "@/lib/formatters/numberFormatting";
 import type { FundingPaid, PerpsFunding } from "@/services/perps";
@@ -30,6 +31,8 @@ export function PaidPanel({ read }: { read: FundingRead }) {
   const block = read.data?.paid.data ?? null;
   const figures = useMemo(() => (block ? paidFigures(block) : null), [block]);
   const rows = useMemo(() => (block ? paidRows(block) : []), [block]);
+  // Alone beside "By segment" in Tables, one more row keeps the two panels level.
+  const pageSize = useViewRows(PAGE_SIZE, PAGE_SIZE + 1);
   const max = Math.max(1, ...rows.map((row) => row.usd));
   const columns = useMemo<DataTableColumn<PaidFacts>[]>(
     () => [
@@ -64,7 +67,7 @@ export function PaidPanel({ read }: { read: FundingRead }) {
       reserveHeight={440}
       {...state}
     >
-      {block && <DataTable caption="Funding paid per day by market" columns={columns} rows={rows} rowId={(row) => row.id} rowHeight={32} defaultSort={{ column: "usd", direction: "desc" }} pageSize={PAGE_SIZE} emptyLabel="No market" />}
+      {block && <DataTable caption="Funding paid per day by market" columns={columns} rows={rows} rowId={(row) => row.id} rowHeight={32} defaultSort={{ column: "usd", direction: "desc" }} pageSize={pageSize} emptyLabel="No market" />}
     </Panel>
   );
 }
