@@ -33,3 +33,27 @@ assert.equal(linked.large.credits, largest.data.rows.filter((row) => row.linkedC
 assert.equal(linked.large.credits + others.large.credits, largest.data.total);
 assert.equal(receiverRows(glance.data, { ...largest.data, total: 70 })[0].large, null, "a part of the list gives no count");
 assert.equal(receiverRows(glance.data)[1].large, null);
+
+// The kept flows: a whole number of slots, holes left as holes, and the sums added up another way.
+const { slotsOf, stepsOf, flowsKept } = await load("src/components/sections/stablecoins/flows/history-model.ts");
+const { parseFlowsHistory } = await load("src/services/stable/parse.ts");
+const recorded = (name) => answer(`history/flows-history.SYNTHETIC.${name}.json`);
+for (const name of ["ok", "empty", "off", "down"]) assert.deepEqual(JSON.parse(JSON.stringify(parseFlowsHistory(recorded(name)))), recorded(name), `${name}: read whole`);
+assert.equal(parseFlowsHistory({ ...recorded("ok"), data: { since: 3 } }).data, null, "an unknown shape is unavailable");
+const history = recorded("ok");
+const byDay = slotsOf(history.data, "day");
+const byHour = slotsOf(history.data, "hour");
+const span = (Date.parse(history.data.days.at(-1).day) - Date.parse(history.data.since)) / 86_400_000 + 1;
+assert.equal(byDay.slots.length, span);
+assert.equal(byDay.slots.filter((slot) => slot === null).length, span - history.data.days.length, "a day without a row is a hole");
+assert.equal(byHour.slots.filter((slot) => slot !== null).length, history.data.hours.length);
+byHour.slots.forEach((slot, i) => slot && assert.equal(slot.at, byHour.from + i * 3_600_000));
+const kept = flowsKept(history.data, history.readAt);
+assert.equal(history.data.days.reduce((sum, one) => sum + one.hours, 0), history.data.keptHours);
+assert.equal(kept.missingHours, 29, "one whole day, and 5 hours of another");
+assert.equal(kept.wholeDays, 8);
+assert.ok(close(kept.netUsd, history.data.days.reduce((sum, one) => sum + one.inUsd - one.outUsd, 0)));
+assert.deepEqual(stepsOf(history.data), ["day", "hour"]);
+assert.deepEqual(stepsOf({ ...history.data, days: history.data.days.slice(0, 3) }), ["hour"]);
+assert.deepEqual(stepsOf(recorded("empty").data), []);
+assert.deepEqual(slotsOf(recorded("empty").data, "day").slots, []);

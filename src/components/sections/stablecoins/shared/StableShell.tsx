@@ -37,6 +37,8 @@ export interface PanelEntry {
   node: ReactNode;
   /** The node is one line that carries its own title: a phone shows it as it is, without a fold around it. */
   isLine?: boolean;
+  /** The panel reads its own route: the block it is named after is not in the answer of the page, and it says itself what is missing. */
+  ownRead?: boolean;
 }
 export interface PanelRowEntry {
   variant: PanelRowVariant;
@@ -117,7 +119,7 @@ export function StableShell<A extends { page: StablePage }>({ read, href, subjec
   // `others` (the Reserve yield page) has no panel of its own: it is a line under the ledger.
   const titles = { others: "Interest accounts of the other stablecoins", ...Object.fromEntries(entries.filter((entry) => !entry.key).map((entry) => [entry.block, nameOf(entry)])) };
   const blockOf = (name: string) => (data ? ((data as unknown as Record<string, StableBlock<unknown>>)[name] ?? null) : null);
-  const missing = (entry: PanelEntry) => data !== null && blockOf(entry.block)?.data === null;
+  const missing = (entry: PanelEntry) => data !== null && !entry.ownRead && blockOf(entry.block)?.data === null;
   const reasonOf = (entry: PanelEntry) => {
     const [code] = blockOf(entry.block)?.reasons ?? [];
     return `${reasonText(code, "The service has no reading of it")}. It is asked again by itself.`;

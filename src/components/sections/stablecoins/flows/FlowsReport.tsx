@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import type { StableFlows } from "@/services/stable";
+import { useFlowsHistory, type StableFlows } from "@/services/stable";
 import { ReportFigure } from "../../perpetuals/shared/report-parts";
 import { clockText, countText, dayText, plural, shareText, spanText, usdText } from "../shared/format";
 import { BarRows, type HeadFigure } from "../shared/HeadFigures";
@@ -9,14 +9,17 @@ import { Key } from "../shared/ink";
 import { reasonText } from "../shared/labels";
 import { ChapterTable, StableReport, stableSources, type StableChapter } from "../shared/report";
 import { receiverRows } from "./charts-model";
-import { creditColumns, HOUR_COLUMNS, netHours, RECEIVER_COLUMNS } from "./columns";
+import { creditColumns, FLOW_DAY_COLUMNS, HOUR_COLUMNS, netHours, RECEIVER_COLUMNS } from "./columns";
 import { CreditDots } from "./CreditDots";
+import { ENOUGH_DAYS, flowsKept, slotsOf } from "./history-model";
+import { dayWords, FLOWS_BY_DAY_LABEL } from "./HistoryPanel";
 import { HourFlow, NetKey } from "./HourFlow";
 
 export function FlowsReport({ data, onRetry }: { data: StableFlows; onRetry: () => void }) {
   const sources = stableSources();
   const chapters: StableChapter[] = [];
   const { glance, hours, largest } = data;
+  const history = useFlowsHistory().data;
   let n = 0;
   // The two drawings of the head come first; the ones beside a chapter are numbered after them.
   let drawn = (hours.data && hours.data.rows.length > 0 ? 1 : 0) + (glance.data ? 1 : 0);
@@ -81,6 +84,34 @@ export function FlowsReport({ data, onRetry }: { data: StableFlows; onRetry: () 
               <CreditDots rows={d.rows} from={glance.data.window.from} to={glance.data.window.to} floorUsd={d.fromUsd} height={200} />
             </ReportFigure>
           )}
+        </div>
+      ),
+    });
+  }
+  const days = history?.data ?? null;
+  if (history?.readAt && days && days.days.length >= ENOUGH_DAYS) {
+    const kept = flowsKept(days, history.readAt);
+    const { from, step, slots } = slotsOf(days, "day");
+    const cited = sources.cite("record", "hourly record of the ledger of the USDC system address", history, "Liquid Terminal");
+    chapters.push({
+      id: "days",
+      subject: "Day by day",
+      title: `Since ${dayText(from)}, ${usdText(Math.abs(kept.netUsd))} more USDC ${kept.netUsd >= 0 ? "entered HyperCore than left it" : "left HyperCore than entered it"} over the HyperEVM route.`,
+      text: `More left than came in on ${countText(kept.outDays)} of the ${plural(kept.wholeDays, "whole day")} kept. The first and the last day are part of a day${kept.missingHours > 0 ? `, and ${plural(kept.missingHours, "hour")} between them ${kept.missingHours === 1 ? "was" : "were"} not read` : ""}. Nothing can be read before the record started.`,
+      figure: (
+        <div className="grid gap-7">
+          <ReportFigure label={`Figure ${++drawn}`} caption="USDC in and out over the HyperEVM route, day by day" note={cited}>
+            {keys(
+              <>
+                <Key ink="blue">In, to accounts</Key>
+                <Key ink="amber">In, to the linked contract</Key>
+                <Key ink="violet">Out</Key>
+                <NetKey of="day" />
+              </>
+            )}
+            <HourFlow rows={slots} from={from} step={step} height={220} label={FLOWS_BY_DAY_LABEL} stretch={dayWords(days)} />
+          </ReportFigure>
+          <ChapterTable n={++n} caption="The last seven days" note={cited} columns={FLOW_DAY_COLUMNS} rows={days.days.slice(-7).reverse()} rowId={(row) => row.day} />
         </div>
       ),
     });

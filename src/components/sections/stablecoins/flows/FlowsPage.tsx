@@ -12,6 +12,7 @@ import { panelOf } from "../shared/panel";
 import { StableShell, type PanelRowEntry } from "../shared/StableShell";
 import { FLOWS_FAQ } from "./faq";
 import { FlowsReport } from "./FlowsReport";
+import { HISTORY_TITLE, HistoryPanel } from "./HistoryPanel";
 import { CountsPanel, FlowsGlancePanel, HoursPanel, LargestPanel, NetPanel, NotReadLine, ReceiversPanel } from "./panels";
 
 const WAIT = "Loading";
@@ -27,6 +28,7 @@ function Content() {
     { variant: "full", panels: [{ block: "glance", kind: "figures", title: "USDC over the HyperEVM route", summary: WAIT, node: <FlowsGlancePanel {...panelOf(read, d?.glance)} /> }] },
     ...(glance ? [{ variant: "full" as const, panels: [{ block: "glance", key: "notRead", kind: "figures" as const, title: "One route only", summary: "HyperEVM", isLine: true, node: <NotReadLine {...panelOf(read, d?.glance)} /> }] }] : []),
     { variant: "full", panels: [{ block: "hours", kind: "mixed", size: "wide", title: "Is USDC entering or leaving HyperCore?", summary: glance ? `Net ${signedUsdText(glance.netUsd)} in ${glance.window.hours} hours` : WAIT, node: <HoursPanel {...panelOf(read, d?.hours)} /> }] },
+    { variant: "full", panels: [{ block: "history", ownRead: true, kind: "mixed", size: "wide", title: HISTORY_TITLE, summary: "By day, from our own record", node: <HistoryPanel /> }] },
     {
       variant: "halves",
       panels: [

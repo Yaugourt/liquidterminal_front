@@ -4,7 +4,8 @@ import type { CreditRow, FlowHour } from "@/services/stable";
 import { Address, RowBar, Val } from "../shared/bits";
 import type { FoldColumn } from "../shared/FoldTable";
 import { runningNet, type ReceiverRow } from "./charts-model";
-import { clockText, countText, dayText, exactText, shareText, signedUsdText, usdText } from "../shared/format";
+import type { FlowDay } from "./history-model";
+import { clockText, countText, dayMs, dayText, exactText, shareText, signedUsdText, usdText } from "../shared/format";
 
 export const creditColumns: readonly FoldColumn<CreditRow>[] = [
   { id: "at", header: "Time, UTC", width: "auto", cell: (row) => `${dayText(row.at)} ${clockText(row.at)}` },
@@ -41,6 +42,18 @@ export const HOUR_COLUMNS: readonly FoldColumn<FlowHour>[] = [
   { id: "in", header: "In", width: "auto", numeric: true, phone: true, cell: (row) => usdText(row.usd) },
   { id: "out", header: "Out", width: "auto", numeric: true, phone: true, cell: (row) => usdText(row.outUsd) },
   { id: "net", header: "Net", width: "auto", numeric: true, phone: true, cell: (row) => signedUsdText(row.netUsd) },
+];
+
+/** The days of our own record. */
+export const FLOW_DAY_COLUMNS: readonly FoldColumn<FlowDay>[] = [
+  { id: "day", header: "Day, UTC", width: "minmax(0,1fr)", cell: (row) => dayText(dayMs(row.day)) },
+  { id: "hours", header: "Hours kept", width: "auto", numeric: true, cell: (row) => `${row.hours} of 24` },
+  { id: "in", header: "In", width: "auto", numeric: true, phone: true, cell: (row) => usdText(row.inUsd) },
+  { id: "linked", header: "To the linked contract", width: "auto", numeric: true, cell: (row) => usdText(row.linkedUsd) },
+  { id: "out", header: "Out", width: "auto", numeric: true, phone: true, cell: (row) => usdText(row.outUsd) },
+  { id: "net", header: "Net", width: "auto", numeric: true, phone: true, cell: (row) => signedUsdText(row.netUsd) },
+  { id: "credits", header: "Credits", width: "auto", numeric: true, cell: (row) => countText(row.credits) },
+  { id: "sends", header: "Sends", width: "auto", numeric: true, cell: (row) => countText(row.sends) },
 ];
 
 export const RECEIVER_COLUMNS: readonly FoldColumn<ReceiverRow>[] = [
