@@ -62,7 +62,7 @@ export const WalletsPanel = memo(function WalletsPanel({ read }: { read: SpotFlo
               ...(phone ? [] : [{ label: "+N: its other pairs" }]),
               { label: "Estimate: the size left by the time elapsed, at the price of the read" },
               ...(facts.unpriced > 0 ? [{ label: `Left out, no price: ${formatCount(facts.unpriced)} ${facts.unpriced === 1 ? "order" : "orders"}` }] : []),
-              ...(complete ? [] : [{ label: "The list is cut: each figure is a floor" }]),
+              ...(complete ? [] : [{ label: "The list of orders is cut: the amounts are at least these, the shares are of the orders read" }]),
               ...(note ? [{ label: note }] : []),
             ]}
           />

@@ -43,7 +43,7 @@ export function buildSpotOrderFlowReport(data: SpotOrderFlow, totals: FlowTotals
 
   if (totals && totals.orders > 0 && data.orders.data) {
     const held = walletLeft(liveOrders(data.orders.data.rows, at));
-    const share = held && held.wallets >= WALLET_MIN ? ` The ${formatCount(held.top.length)} wallets with the most left held ${shareText(held.topShare)} of it.` : "";
+    const share = held && held.wallets >= WALLET_MIN ? ` The ${formatCount(held.top.length)} wallets with the most left held ${shareText(held.topShare)} of what was left.` : "";
     chapters.push({
       id: "running",
       part: "The running orders",

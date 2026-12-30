@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { Faq } from "@/components/socle/Faq";
+import { KeptMounted } from "@/components/socle/KeptMounted";
 import { useReportReadTime } from "@/components/socle/page-chrome";
 import { PERPETUALS_PHOTO } from "@/components/socle/photos/perpetuals";
 import { PanelBoard, type BoardPanel, type BoardRow } from "@/components/socle/PanelBoard";
@@ -58,7 +59,7 @@ function summaries(answer: Hip4Settled | null) {
  */
 function SettledBody() {
   useTopOnViewSwitch();
-  const view = usePanelView();
+  const lean = usePanelView() === "charts";
   const [query, setQuery] = useState<Hip4SettledQuery>(HIP4_SETTLED_DEFAULT_QUERY);
   const [text, setText] = useState("");
 
@@ -156,9 +157,26 @@ function SettledBody() {
           </PhoneFold>
         )
       ),
-      // It reads the block of the Breakdown table. Unread, that table says it; in Charts, where it is not shown, the chart does.
-      ...one("lean", "chart", !(missing(last?.breakdown) && view !== "charts") && panel("Yes against No", "By deployer and category", last?.breakdown, "The shares by group", true, <LeanPanel read={read} />)),
-      ...one("breakdown", "table", panel("Breakdown", summary.breakdown, last?.breakdown, "The breakdown", false, <BreakdownPanel read={read} />)),
+      // One block, one panel: its drawing in Charts, its table in Tables and in All (the table has every figure of the drawing).
+      ...one(
+        "breakdown",
+        "mixed",
+        panel(
+          lean ? "Yes against No" : "Breakdown",
+          lean ? "By deployer and category" : summary.breakdown,
+          last?.breakdown,
+          "The breakdown",
+          false,
+          <>
+            <KeptMounted shown={lean}>
+              <LeanPanel read={read} />
+            </KeptMounted>
+            <KeptMounted shown={!lean}>
+              <BreakdownPanel read={read} />
+            </KeptMounted>
+          </>
+        )
+      ),
       ...one(
         "list",
         "table",
