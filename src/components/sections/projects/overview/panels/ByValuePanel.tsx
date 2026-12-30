@@ -5,6 +5,8 @@ import { DataTable } from "@/components/socle/DataTable";
 import { Figure, Figures } from "@/components/socle/Figure";
 import { Legend } from "@/components/socle/Legend";
 import { Panel } from "@/components/socle/Panel";
+import { usePanelView } from "@/components/socle/PanelView";
+import { RankBar } from "@/components/socle/RankBar";
 import { TipFigure, TipLine, TipTitle } from "@/components/socle/RowTip";
 import { useMeasuredWidth } from "@/components/socle/charts/useMeasuredWidth";
 import { formatCount } from "@/lib/formatters/numberFormatting";
@@ -17,6 +19,7 @@ import { useIsPhone } from "../../../perpetuals/shared/checkup/PhoneFold";
 import { useBlockPanel } from "../../../perpetuals/shared/useBlockPanel";
 import { Gap } from "../../shared/Gap";
 import { GAP_TEXT, GAP_TITLE, INDEX_LABEL, usdText } from "../../shared/labels";
+import { cutName } from "../../shared/names";
 import type { ProjectsRead } from "../read";
 
 const pick = (answer: ProjectsOverview) => answer.byValue;
@@ -46,16 +49,22 @@ function ProjectCell({ row, showCategory }: { row: ProjectsIndexRow; showCategor
   );
 }
 
+/** The first of the list beside another panel, the bars half a page has room for, and every one of them in Tables. */
+const ROWS = { both: 8, charts: 15, tables: 100 } as const;
+
 /**
  * The linked projects by value deposited on Hyperliquid, as a third-party index reports it: a list sorted by one named
  * measure, never a ranking, so it carries no rank. Its scope is the projects linked to the index, not the ecosystem. When
  * the index adds up the products of a parent, the row says how many. An absent figure is written with its reason.
+ * In Charts, one bar a project.
  */
 export function ByValuePanel({ read }: { read: ProjectsRead }) {
   const phone = useIsPhone();
   const state = useBlockPanel(read, pick, { expected: EXPECTED, isEmpty });
   const data = read.data?.byValue.data ?? null;
-  const rows = useMemo(() => data?.rows ?? [], [data]);
+  const view = usePanelView();
+  const all = data?.rows.length ?? 0;
+  const rows = useMemo(() => data?.rows.slice(0, ROWS[view]) ?? [], [data, view]);
   // A category badge that is the same on every row says nothing: it is written only when the rows differ.
   const showCategory = useMemo(() => new Set(rows.map((row) => row.categories.join(", "))).size > 1, [rows]);
   const [boxRef, boxWidth] = useMeasuredWidth<HTMLDivElement>();
@@ -103,8 +112,8 @@ export function ByValuePanel({ read }: { read: ProjectsRead }) {
         <Legend
           items={[
             { label: `Source: ${INDEX_LABEL.toLowerCase()}, not measured by Liquid Terminal` },
-            { label: "Sorted by TVL on Hyperliquid, not added up" },
-            { label: "Both figures on Hyperliquid only" },
+            { label: rows.length < all ? `The ${rows.length} largest of ${formatCount(all)}, not added up` : "Sorted by TVL on Hyperliquid, not added up" },
+            { label: view === "charts" ? "On Hyperliquid only" : "Both figures on Hyperliquid only" },
           ]}
         />
       }
@@ -114,7 +123,14 @@ export function ByValuePanel({ read }: { read: ProjectsRead }) {
       reserveHeight={420}
       {...state}
     >
-      {phone ? (
+      {view === "charts" ? (
+        <RankBar
+          caption="Linked projects by TVL on Hyperliquid, third-party index"
+          head={["Project", "", "TVL"]}
+          rowHeight={32}
+          rows={rows.map((row) => ({ id: String(row.projectId), label: <span title={row.title}>{cutName(row.title, 22)}</span>, segments: [{ value: row.hlTvl, tone: "hip3" as const }], value: usdText(row.hlTvl) }))}
+        />
+      ) : phone ? (
         <PhoneCards
           rows={rows}
           rowId={(row) => String(row.projectId)}

@@ -12,6 +12,7 @@ import { changeText, pctText } from "../../../hip3/shared/labels";
 import { builderLabel } from "../../shared/BuilderCell";
 import { fullCountText, reasonText, usdText, WINDOW_TEXT } from "../../shared/labels";
 import { oldestReadAt } from "../model";
+import { rowsOf, share, type TierRow } from "../panels/ConcentrationPanel";
 
 const reasoned = (figure: Reasoned, text: (value: number) => string) => (figure.value === null ? <NoData reason={reasonText(figure.reason)} /> : text(figure.value));
 
@@ -86,6 +87,27 @@ export function BuilderCodesReport({ data, onRetry }: { data: BuilderCodesOvervi
       caption: "The ten builders with the most builder fees, 24h",
       note: `Volume counts buys and sells. A builder with no registered code shows its address. Sources ${rankSource()} and ${statsSource()}.`,
       figure: <ReportTable caption="The ten builders with the most builder fees, 24h" columns={columns} rows={top.rows} rowId={(row) => row.address} />,
+    });
+  }
+
+  const held = data.concentration.data;
+  const tiers = held ? rowsOf(held) : [];
+  if (held && tiers.length > 0) {
+    const ten = held.builderFees?.tiers.find((tier) => tier.top === 10)?.share.value ?? null;
+    const columns: DataTableColumn<TierRow>[] = [
+      { id: "t", header: "Builders", width: "minmax(0,1fr)", cell: (row) => row.label },
+      { id: "v", header: "Volume", width: "minmax(80px,auto)", numeric: true, cell: (row) => share(row.volume) },
+      { id: "f", header: "Builder fees", width: "minmax(96px,auto)", numeric: true, cell: (row) => share(row.builderFees) },
+    ];
+    chapters.push({
+      id: "concentration",
+      subject: "Concentration",
+      title: ten !== null ? `Ten builders took ${pctText(ten)} of builder fees in 30 days` : "How builder fees and volume are spread over 30 days",
+      text: "Each column has its own ranking: the builders with the most volume are not always the ones with the most fees.",
+      label: label(),
+      caption: "Share held by the largest builders, 30 days",
+      note: `A share is given only when the ranking and the total were read in the same minute. Sources ${rankSource()} and ${statsSource()}.`,
+      figure: <ReportTable caption="Share held by the largest builders, 30 days" columns={columns} rows={tiers} rowId={(row) => row.id} />,
     });
   }
 

@@ -11,6 +11,9 @@ import { countText, fullCountText, reasonText, usdText, WINDOW_TEXT } from "../.
 import { BuilderCodesSheet, type ReportPage } from "../../shared/ReportPages";
 import { builderReach, nameLines, sumShares, type NameLine } from "../model";
 import { ReachChart } from "../ReachChart";
+import { feesPerUser, LEAST_USERS, perUserRows, rateBins } from "../../shared/ratios";
+import { medianOf } from "../../trends/model";
+import { bpText, onTenThousand } from "../../trends/rates";
 
 const LISTED = 25;
 const TIERS = [1, 3, 10, 25, 100] as const;
@@ -105,6 +108,29 @@ export function BuilderCodesBuildersReport({ data, onRetry }: { data: BuilderCod
       note: `One dot per builder, its area the builder fees. Each step of a scale is ten times the last; a slanted line is one volume per user. Source ${rankSource()}.`,
       drawn: true,
       figure: <ReachChart reach={reach} height={phone ? 320 : 380} names={phone ? 3 : 6} />,
+    });
+  }
+
+  const { bins, median: rate, read: rated } = rateBins(rows);
+  const earners = perUserRows(rows);
+  if (rate !== null && rated >= 5) {
+    const caption = `Builders by the fee they charge, ${window}`;
+    const each = medianOf(earners.map((entry) => entry.value));
+    const last = bins.length - 1;
+    const lines = bins.map((bin, index) => ({ id: String(bin.from), label: index === last ? `More than ${bin.from} bp` : `${bin.from} to ${bin.from + 1} bp`, count: bin.rows.length, perUser: medianOf(bin.rows.filter((row) => row.users >= LEAST_USERS).map(feesPerUser)) })).filter((line) => line.count > 0);
+    const chargeColumns: DataTableColumn<(typeof lines)[number]>[] = [
+      { id: "r", header: "Builder fee", width: "minmax(0,1fr)", cell: (row) => row.label },
+      { id: "c", header: "Builders", width: "minmax(72px,auto)", numeric: true, cell: (row) => fullCountText(row.count) },
+      { id: "u", header: "Fees per user", width: "minmax(104px,auto)", numeric: true, cell: (row) => (row.perUser === null ? <NoData reason={`No builder with ${LEAST_USERS} users at this rate`} /> : usdText(row.perUser)) },
+    ];
+    chapters.push({
+      id: "charge",
+      subject: "What builders charge",
+      title: `The median builder charges ${bpText(rate)}, ${onTenThousand(rate)}`,
+      text: `1 basis point is $1 on a $10,000 trade. The rate is what users paid over what they traded, not the rate a builder posts. ${each === null ? "" : `The median builder with ${LEAST_USERS} users or more earned ${usdText(each)} from each.`}`,
+      caption,
+      note: `Fees per user is the median of the builders of the line with ${LEAST_USERS} users or more. Source ${rankSource()}.`,
+      figure: <ReportTable caption={caption} columns={chargeColumns} rows={lines} rowId={(row) => row.id} />,
     });
   }
 

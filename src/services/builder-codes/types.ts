@@ -87,7 +87,8 @@ export type BuilderCodesTopBuilders = z.infer<typeof topBuildersSchema>;
 
 export const tierSchema = z.object({ top: count, count, share: reasonedSchema });
 export type BuilderCodesTier = z.infer<typeof tierSchema>;
-export const concentrationMeasureSchema = z.object({ tiers: z.array(tierSchema), others: reasonedSchema });
+/** `running`: the share held by the 1, 2, 3… largest, one value a rank; null when it cannot be given, absent from an older answer. */
+export const concentrationMeasureSchema = z.object({ tiers: z.array(tierSchema), others: reasonedSchema, running: z.optional(z.nullable(z.array(z.number()))) });
 export type BuilderCodesConcentrationMeasure = z.infer<typeof concentrationMeasureSchema>;
 export const concentrationSchema = z.object({
   window: z.literal("30d"),
@@ -224,6 +225,9 @@ export const usersSchema = z.object({ rows: z.array(userRowSchema), limit: count
 export type BuilderCodesUsers = z.infer<typeof usersSchema>;
 
 const historyDay = z.string();
+/** One calendar month of the builder: `fees` null when no day of it was read, `whole` once every day of it was. */
+export const historyMonthSchema = z.object({ month: z.string(), fees: z.nullable(z.number()), days: count, daysRead: count, whole: z.boolean() });
+export type BuilderCodesHistoryMonth = z.infer<typeof historyMonthSchema>;
 /** The median day of the last days read against the median day of the days before them. */
 export const historyChangeSchema = z.object({ recent: z.nullable(z.number()), before: z.nullable(z.number()), change: z.nullable(z.number()) });
 /** One slot a UTC day, oldest first, to yesterday: null is a file not read (still to come, or missed), 0 a day without a fill. */
@@ -231,6 +235,11 @@ export const historySchema = z.object({
   days: z.array(historyDay),
   fees: z.array(z.nullable(z.number())),
   users: z.array(z.nullable(count)),
+  /** Wallets that had never used this builder before that day, and the volume of the same fills. Absent from an older answer, as `months`. */
+  newUsers: z.optional(z.array(z.nullable(count))),
+  volume: z.optional(z.array(z.nullable(z.number()))),
+  /** Its fees by month since its first day, oldest first. */
+  months: z.optional(z.array(historyMonthSchema)),
   firstDay: historyDay,
   lastDay: historyDay,
   daysRead: count,
@@ -296,7 +305,8 @@ export const dailyFeesSchema = z.object({
 });
 export type BuilderCodesDailyFees = z.infer<typeof dailyFeesSchema>;
 
-export const pairsSchema = z.object({ days: z.array(day), pairs: series });
+/** `newPairs`: the pairs whose user had never used that builder before the day. Absent from an older answer. */
+export const pairsSchema = z.object({ days: z.array(day), pairs: series, newPairs: z.optional(series) });
 export type BuilderCodesPairs = z.infer<typeof pairsSchema>;
 export const activeSchema = z.object({ days: z.array(day), active: series });
 export type BuilderCodesActive = z.infer<typeof activeSchema>;
