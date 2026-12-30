@@ -1,6 +1,7 @@
 "use client";
 
 import type { ViewMode } from "@/components/socle/view-mode";
+import type { PanelView } from "@/components/socle/panel-view";
 import { ViewModeProvider } from "@/components/socle/ViewMode";
 import { useStableSupply } from "@/services/stable";
 import { useReadState } from "../../perpetuals/shared/read";
@@ -23,20 +24,20 @@ function Content() {
   const top = d?.topHolders.data?.rows[0] ?? null;
   const listed = d?.listed.data ?? null;
   const rows: PanelRowEntry[] = [
-    { variant: "full", panels: [{ block: "counted", title: "Supply at a glance", summary: WAIT, node: <SupplyGlancePanel {...panelOf(read, d?.counted)} /> }] },
+    { variant: "full", panels: [{ block: "counted", kind: "figures", title: "Supply at a glance", summary: WAIT, node: <SupplyGlancePanel {...panelOf(read, d?.counted)} /> }] },
     {
       variant: "full",
-      panels: [{ block: "realSupply", title: "Supply, step by step", summary: "From the maximum to what is counted", node: <StepsPanel supplies={panelOf(read, d?.realSupply)} reserve={panelOf(read, d?.reserve)} /> }],
+      panels: [{ block: "realSupply", kind: "table", size: "wide", title: "Supply, step by step", summary: "From the maximum to what is counted", node: <StepsPanel supplies={panelOf(read, d?.realSupply)} reserve={panelOf(read, d?.reserve)} /> }],
     },
-    { variant: "full", panels: [{ block: "history", title: "Spot balances", summary: balances ? `USDC ${usdText(balances.to.value)}, peak ${usdText(balances.peak.value)} over 90 days` : WAIT, node: <BalancesPanel {...panelOf(read, d?.history, SERIES_SOURCE)} /> }] },
-    { variant: "full", panels: [{ block: "reserve", title: "USDC in depth", summary: d?.reserve.data ? `${usdText(d.reserve.data.usd)} of reserve` : WAIT, node: <DepthPanel {...panelOf(read, d?.reserve, d?.reserve.data?.outsideSpot ? MIXED_SOURCE : "hyperliquid")} /> }] },
-    { variant: "full", panels: [{ block: "mints", title: "Mints and burns", summary: d?.mints.data ? `${plural(d.mints.data.minted.count + d.mints.data.burned.count, "transfer")} in about ${minutesOf(d.mints.data)} minutes` : WAIT, node: <MintsPanel {...panelOf(read, d?.mints)} /> }] },
-    { variant: "full", panels: [{ block: "listed", title: "Other stablecoins", summary: listed ? `${countText(listed.rows.filter((row) => row.status === "counted").length)} counted, ${countText(listed.rows.filter((row) => row.status !== "counted").length)} left out` : WAIT, node: <ListedPanel {...panelOf(read, d?.listed)} /> }] },
+    { variant: "full", panels: [{ block: "history", kind: "chart", size: "wide", title: "Spot balances", summary: balances ? `USDC ${usdText(balances.to.value)}, peak ${usdText(balances.peak.value)} over 90 days` : WAIT, node: <BalancesPanel {...panelOf(read, d?.history, SERIES_SOURCE)} /> }] },
+    { variant: "full", panels: [{ block: "reserve", kind: "table", size: "wide", title: "USDC in depth", summary: d?.reserve.data ? `${usdText(d.reserve.data.usd)} of reserve` : WAIT, node: <DepthPanel {...panelOf(read, d?.reserve, d?.reserve.data?.outsideSpot ? MIXED_SOURCE : "hyperliquid")} /> }] },
+    { variant: "full", panels: [{ block: "mints", kind: "table", size: "wide", title: "Mints and burns", summary: d?.mints.data ? `${plural(d.mints.data.minted.count + d.mints.data.burned.count, "transfer")} in about ${minutesOf(d.mints.data)} minutes` : WAIT, node: <MintsPanel {...panelOf(read, d?.mints)} /> }] },
+    { variant: "full", panels: [{ block: "listed", kind: "table", size: "wide", title: "Other stablecoins", summary: listed ? `${countText(listed.rows.filter((row) => row.status === "counted").length)} counted, ${countText(listed.rows.filter((row) => row.status !== "counted").length)} left out` : WAIT, node: <ListedPanel {...panelOf(read, d?.listed)} /> }] },
     {
       variant: "main-side",
       panels: [
-        { block: "holders", title: "Holders", summary: holders ? `${countText(holders.to.value)} addresses hold USDC` : WAIT, node: <HoldersPanel {...panelOf(read, d?.holders, SERIES_SOURCE)} /> },
-        { block: "topHolders", title: "Top holders", summary: top ? `First ${top.rows.length} rows: ${shareText(top.rowsShareOfSpotBalances)} of the ${top.symbol} on spot` : WAIT, node: <TopHoldersPanel {...panelOf(read, d?.topHolders, SERIES_SOURCE)} /> },
+        { block: "holders", kind: "chart", title: "Holders", summary: holders ? `${countText(holders.to.value)} addresses hold USDC` : WAIT, node: <HoldersPanel {...panelOf(read, d?.holders, SERIES_SOURCE)} /> },
+        { block: "topHolders", kind: "table", size: "medium", title: "Top holders", summary: top ? `First ${top.rows.length} rows: ${shareText(top.rowsShareOfSpotBalances)} of the ${top.symbol} on spot` : WAIT, node: <TopHoldersPanel {...panelOf(read, d?.topHolders, SERIES_SOURCE)} /> },
       ],
     },
   ];
@@ -44,9 +45,9 @@ function Content() {
 }
 
 /** The Supply tab of the Stablecoins section, Screen and Report from one read. */
-export function SupplyPage({ initialView }: { initialView: ViewMode }) {
+export function SupplyPage({ initialView, initialShow }: { initialView: ViewMode; initialShow: PanelView }) {
   return (
-    <ViewModeProvider initial={initialView}>
+    <ViewModeProvider initial={initialView} show={initialShow}>
       <Content />
     </ViewModeProvider>
   );

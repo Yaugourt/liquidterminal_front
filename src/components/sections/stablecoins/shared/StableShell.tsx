@@ -1,16 +1,20 @@
 "use client";
 
-import { Fragment, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Faq, type FaqEntry } from "@/components/socle/Faq";
 import { useReportReadTime } from "@/components/socle/page-chrome";
 import { PERPETUALS_PHOTO } from "@/components/socle/photos/perpetuals";
-import { PanelRow, PanelStack, type PanelRowVariant } from "@/components/socle/PanelRow";
+import { PanelBoard, type BoardRow } from "@/components/socle/PanelBoard";
+import type { PanelSize } from "@/components/socle/panel-board-layout";
+import { kindInView, type PanelKind } from "@/components/socle/panel-view";
+import { PanelStack, type PanelRowVariant } from "@/components/socle/PanelRow";
+import { usePanelView } from "@/components/socle/PanelView";
+import { PhoneFold } from "@/components/socle/PhoneFold";
 import { SectionHeader } from "@/components/socle/SectionHeader";
+import { StatusLine } from "@/components/socle/StatusLine";
 import { ReportOnly, ScreenOnly } from "@/components/socle/ViewMode";
 import { HL_SECTIONS, rebuiltGroup } from "@/lib/sidebar-config";
 import type { StableBlock, StablePage } from "@/services/stable";
-import { PhoneFold, useIsPhone } from "../../perpetuals/shared/checkup/PhoneFold";
-import { StatusLine } from "../../perpetuals/shared/checkup/StatusLine";
 import type { ReadState } from "../../perpetuals/shared/read";
 import { ReportWaiting } from "../../perpetuals/shared/report-parts";
 import { useTopOnViewSwitch } from "../../perpetuals/shared/useTopOnViewSwitch";
@@ -25,20 +29,24 @@ export interface PanelEntry {
   /** Set when two panels draw one block: the second one's own key. Only the first says the block is missing. */
   key?: string;
   title: string;
+  /** What it is in the three views: see `BoardPanel`. */
+  kind: PanelKind;
+  size?: PanelSize;
   /** The one line a phone shows while the panel is folded. */
   summary: string;
   node: ReactNode;
   /** The node is one line that carries its own title: a phone shows it as it is, without a fold around it. */
   isLine?: boolean;
-  /** A panel set under this one, in its column: it fills the height its neighbour leaves. */
-  below?: PanelEntry;
 }
 export interface PanelRowEntry {
   variant: PanelRowVariant;
+  align?: "stretch" | "start";
   panels: readonly PanelEntry[];
 }
 
 const keyOf = (entry: PanelEntry) => entry.key ?? entry.block;
+/** The title of a panel inside a sentence: a question loses its mark. */
+const nameOf = (entry: PanelEntry) => entry.title.replace(/\?$/, "");
 
 /** True when the top bar may say "updated": nothing stale, nothing missing, no failed refresh, and the oldest reading is of the current UTC day (the bar prints an hour without its day, so an older one would pass for today). */
 export function mayClaimFresh(page: StablePage, refreshFailed: boolean, now: number): boolean {
@@ -92,56 +100,41 @@ interface StableShellProps<A extends { page: StablePage }> {
 }
 
 /**
- * The frame the pages of the Stablecoins section share: header, freshness, rows of panels, FAQ, Report. On a phone the first panel is open
- * and every other one is folded under its summary. A block the back could not read is one line that says so, never an empty
- * box, and the panels left in its row take the width.
+ * The frame the pages of the Stablecoins section share: header, freshness, the board of panels in its three views, FAQ, Report. On a
+ * phone the first panel is open and every other one is folded under its summary (open in Charts and in Tables). A block the
+ * back could not read is one line under the board, in the views its panel is in, never an empty box; the board gives its room
+ * to the panels left.
  */
 export function StableShell<A extends { page: StablePage }>({ read, href, subject, rows, faq, report, notReady, isOff, lead, silent = [] }: StableShellProps<A>) {
   useTopOnViewSwitch();
-  const phone = useIsPhone();
+  const view = usePanelView();
   const { data, hasError, isLoading, isStale, refetch } = read;
   const failed = data === null && hasError && !isLoading;
   const fresh = data !== null && mayClaimFresh(data.page, isStale, Date.now());
   useReportReadTime(fresh ? data.page.oldestReadAt : null);
 
-  const entries = rows.flatMap((row) => row.panels.flatMap((entry) => (entry.below ? [entry, entry.below] : [entry])));
+  const entries = rows.flatMap((row) => row.panels);
   // `others` (the Reserve yield page) has no panel of its own: it is a line under the ledger.
-  const titles = { others: "Interest accounts of the other stablecoins", ...Object.fromEntries(entries.filter((entry) => !entry.key).map((entry) => [entry.block, entry.title])) };
+  const titles = { others: "Interest accounts of the other stablecoins", ...Object.fromEntries(entries.filter((entry) => !entry.key).map((entry) => [entry.block, nameOf(entry)])) };
   const blockOf = (name: string) => (data ? ((data as unknown as Record<string, StableBlock<unknown>>)[name] ?? null) : null);
   const missing = (entry: PanelEntry) => data !== null && blockOf(entry.block)?.data === null;
   const reasonOf = (entry: PanelEntry) => {
     const [code] = blockOf(entry.block)?.reasons ?? [];
     return `${reasonText(code, "The service has no reading of it")}. It is asked again by itself.`;
   };
-  const line = (entry: PanelEntry) => silent.includes(entry.block) || entry.key ? null : (
-    <StatusLine key={entry.block} title={`${entry.title}: not read`} action={{ label: "Retry", onClick: refetch }}>
-      {reasonOf(entry)}
-    </StatusLine>
-  );
-
-  const screen = phone
-    ? entries.map((entry, index) => (missing(entry) ? line(entry) : index === 0 || entry.isLine ? <PanelRow key={keyOf(entry)}>{entry.node}</PanelRow> : <PhoneFold key={keyOf(entry)} title={entry.title} summary={entry.summary}>{entry.node}</PhoneFold>))
-    : rows.flatMap((row) => {
-        const kept = row.panels.flatMap((entry) => {
-          const column = [entry, ...(entry.below ? [entry.below] : [])].filter((one) => !missing(one));
-          return column.length > 0 ? [column] : [];
-        });
-        const lines = row.panels.flatMap((entry) => (entry.below ? [entry, entry.below] : [entry])).filter(missing).map(line);
-        if (kept.length === 0) return lines;
-        return [
-          <PanelRow key={keyOf(kept[0][0])} variant={kept.length === row.panels.length ? row.variant : "full"} className="[&>*]:min-w-0">
-            {kept.map((column) => (
-              // The first panel of a column takes the height left, so a short one never leaves a hole under it.
-              <div key={keyOf(column[0])} className={column.length > 1 ? "flex min-w-0 flex-col gap-[var(--page-gut)] [&>*:first-child]:flex-1" : "flex min-w-0 [&>*]:min-w-0 [&>*]:flex-1"}>
-                {column.map((entry) => (
-                  <Fragment key={keyOf(entry)}>{entry.node}</Fragment>
-                ))}
-              </div>
-            ))}
-          </PanelRow>,
-          ...lines,
-        ];
-      });
+  const node = (entry: PanelEntry) => (entry === entries[0] || entry.isLine ? entry.node : <PhoneFold title={entry.title} summary={entry.summary}>{entry.node}</PhoneFold>);
+  const board: BoardRow[] = rows.map((row) => ({
+    variant: row.variant,
+    align: row.align,
+    panels: row.panels.filter((entry) => !missing(entry)).map((entry) => ({ key: keyOf(entry), kind: entry.kind, size: entry.size, node: node(entry) })),
+  }));
+  const lines = entries
+    .filter((entry) => missing(entry) && !entry.key && !silent.includes(entry.block) && kindInView(entry.kind, view))
+    .map((entry) => (
+      <StatusLine key={entry.block} title={`${nameOf(entry)}: not read`} action={{ label: "Retry", onClick: refetch }}>
+        {reasonOf(entry)}
+      </StatusLine>
+    ));
   // A page that says itself why its panels are silent does not say it twice.
   const freshness = data !== null && !fresh && (silent.length === 0 || isStale) && <FreshnessLine page={data.page} refreshFailed={isStale} titles={titles} onRetry={refetch} />;
 
@@ -160,7 +153,8 @@ export function StableShell<A extends { page: StablePage }>({ read, href, subjec
         <PanelStack>
           {lead}
           {freshness}
-          {failed ? noData : screen}
+          {failed ? noData : <PanelBoard rows={board} />}
+          {!failed && lines}
           <Faq items={faq} />
         </PanelStack>
       </ScreenOnly>

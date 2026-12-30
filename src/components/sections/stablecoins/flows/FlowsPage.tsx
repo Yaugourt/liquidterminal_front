@@ -1,6 +1,7 @@
 "use client";
 
 import type { ViewMode } from "@/components/socle/view-mode";
+import type { PanelView } from "@/components/socle/panel-view";
 import { ViewModeProvider } from "@/components/socle/ViewMode";
 import { useStableFlows } from "@/services/stable";
 import { StatusLine } from "../../perpetuals/shared/checkup/StatusLine";
@@ -23,10 +24,10 @@ function Content() {
   const missing = d ? (["glance", "hours", "largest"] as const).filter((name) => d[name].data === null) : [];
   const waiting = hook.reading && missing.length > 0;
   const rows: PanelRowEntry[] = [
-    { variant: "full", panels: [{ block: "glance", title: "USDC over the HyperEVM route", summary: WAIT, node: <FlowsGlancePanel {...panelOf(read, d?.glance)} /> }] },
-    ...(glance ? [{ variant: "full" as const, panels: [{ block: "glance", key: "notRead", title: "One route only", summary: "HyperEVM", isLine: true, node: <NotReadLine {...panelOf(read, d?.glance)} /> }] }] : []),
-    { variant: "full", panels: [{ block: "hours", title: "Is USDC entering or leaving HyperCore?", summary: glance ? `Net ${signedUsdText(glance.netUsd)} in ${glance.window.hours} hours` : WAIT, node: <HoursPanel {...panelOf(read, d?.hours)} /> }] },
-    { variant: "full", panels: [{ block: "largest", title: "Largest credits", summary: d?.largest.data ? `${plural(d.largest.data.total, "credit")} of ${usdText(d.largest.data.fromUsd)} or more` : WAIT, node: <LargestPanel {...panelOf(read, d?.largest)} /> }] },
+    { variant: "full", panels: [{ block: "glance", kind: "figures", title: "USDC over the HyperEVM route", summary: WAIT, node: <FlowsGlancePanel {...panelOf(read, d?.glance)} /> }] },
+    ...(glance ? [{ variant: "full" as const, panels: [{ block: "glance", key: "notRead", kind: "figures" as const, title: "One route only", summary: "HyperEVM", isLine: true, node: <NotReadLine {...panelOf(read, d?.glance)} /> }] }] : []),
+    { variant: "full", panels: [{ block: "hours", kind: "chart", size: "wide", title: "Is USDC entering or leaving HyperCore?", summary: glance ? `Net ${signedUsdText(glance.netUsd)} in ${glance.window.hours} hours` : WAIT, node: <HoursPanel {...panelOf(read, d?.hours)} /> }] },
+    { variant: "full", panels: [{ block: "largest", kind: "table", size: "wide", title: "Largest credits", summary: d?.largest.data ? `${plural(d.largest.data.total, "credit")} of ${usdText(d.largest.data.fromUsd)} or more` : WAIT, node: <LargestPanel {...panelOf(read, d?.largest)} /> }] },
   ];
   return (
     <StableShell
@@ -46,9 +47,9 @@ function Content() {
 }
 
 /** The Flows tab of the Stablecoins section, Screen and Report from one read. */
-export function FlowsPage({ initialView }: { initialView: ViewMode }) {
+export function FlowsPage({ initialView, initialShow }: { initialView: ViewMode; initialShow: PanelView }) {
   return (
-    <ViewModeProvider initial={initialView}>
+    <ViewModeProvider initial={initialView} show={initialShow}>
       <Content />
     </ViewModeProvider>
   );
