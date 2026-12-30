@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { ViewMode } from "@/components/socle/view-mode";
+import type { PanelView } from "@/components/socle/panel-view";
 import { ViewModeProvider } from "@/components/socle/ViewMode";
 import { useValidatorSet } from "@/services/validators";
 import { useReadState } from "../../perpetuals/shared/read";
@@ -30,14 +31,14 @@ function Content() {
     if (Object.values(change).some(Boolean)) document.getElementById(TABLE_ID)?.scrollIntoView({ block: "start", behavior: "smooth" });
   };
   const rows: PanelRowEntry[] = [
-    { variant: "full", panels: [{ block: "glance", title: "Validator set", summary: WAIT, node: <GlancePanel {...panelOf(read, d?.glance)} /> }] },
-    { variant: "full", panels: [{ block: "concentration", title: "Cumulative share", summary: third ? `${countText(third.validators)} validators over one third` : WAIT, node: <CumulativePanel {...panelOf(read, d?.concentration)} table={table?.rows ?? null} /> }] },
-    { variant: "full", panels: [{ block: "table", title: "All validators", summary: table ? plural(table.rows.length, "validator") : WAIT, node: <TablePanel {...panelOf(read, d?.table)} filters={filters} onFilters={setFilters} groups={concentration?.groups ?? []} classes={classes} /> }] },
+    { variant: "full", panels: [{ block: "glance", kind: "figures", title: "Validator set", summary: WAIT, node: <GlancePanel {...panelOf(read, d?.glance)} /> }] },
+    { variant: "full", panels: [{ block: "concentration", kind: "chart", size: "wide", title: "Cumulative share", summary: third ? `${countText(third.validators)} validators over one third` : WAIT, node: <CumulativePanel {...panelOf(read, d?.concentration)} table={table?.rows ?? null} /> }] },
+    { variant: "full", panels: [{ block: "table", kind: "table", size: "wide", title: "All validators", summary: table ? plural(table.rows.length, "validator") : WAIT, node: <TablePanel {...panelOf(read, d?.table)} filters={filters} onFilters={setFilters} groups={concentration?.groups ?? []} classes={classes} /> }] },
     {
       variant: "halves",
       panels: [
-        { block: "concentration", key: "groups", title: "Validators with a common name", summary: concentration?.groups[0] ? `${concentration.groups[0].label}: ${pctText(concentration.groups[0].share)}` : concentration ? "None" : WAIT, node: <GroupsPanel {...panelOf(read, d?.concentration)} picked={filters.group} onPick={(group) => pick({ group })} /> },
-        { block: "commissions", title: "Commission and reward rate", summary: d?.glance.data ? `Median ${pctText(d.glance.data.commission.median)}` : WAIT, node: <ClassesPanel {...panelOf(read, d?.commissions)} picked={filters.commission} onPick={(commission) => pick({ commission })} /> },
+        { block: "concentration", key: "groups", kind: "chart", title: "Validators with a common name", summary: concentration?.groups[0] ? `${concentration.groups[0].label}: ${pctText(concentration.groups[0].share)}` : concentration ? "None" : WAIT, node: <GroupsPanel {...panelOf(read, d?.concentration)} picked={filters.group} onPick={(group) => pick({ group })} /> },
+        { block: "commissions", kind: "table", size: "medium", title: "Commission and reward rate", summary: d?.glance.data ? `Median ${pctText(d.glance.data.commission.median)}` : WAIT, node: <ClassesPanel {...panelOf(read, d?.commissions)} picked={filters.commission} onPick={(commission) => pick({ commission })} /> },
       ],
     },
   ];
@@ -45,9 +46,9 @@ function Content() {
 }
 
 /** The Validators tab: the whole register, Screen and Report from one read. */
-export function SetPage({ initialView }: { initialView: ViewMode }) {
+export function SetPage({ initialView, initialShow }: { initialView: ViewMode; initialShow: PanelView }) {
   return (
-    <ViewModeProvider initial={initialView}>
+    <ViewModeProvider initial={initialView} show={initialShow}>
       <Content />
     </ViewModeProvider>
   );

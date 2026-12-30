@@ -1,6 +1,7 @@
 "use client";
 
 import type { ViewMode } from "@/components/socle/view-mode";
+import type { PanelView } from "@/components/socle/panel-view";
 import { ViewModeProvider } from "@/components/socle/ViewMode";
 import { useValidatorsOverview } from "@/services/validators";
 import { useReadState } from "../../perpetuals/shared/read";
@@ -28,18 +29,19 @@ function Content() {
   const spread = d?.concentrationByDay.data ?? null;
   const spreadNow = spread?.points[spread.points.length - 1];
   const rows: PanelRowEntry[] = [
-    { variant: "full", panels: [{ block: "glance", title: "Staking at a glance", summary: WAIT, node: <GlancePanel {...panelOf(read, d?.glance)} /> }] },
-    { variant: "full", panels: [{ block: "largest", title: "Stake by validator", summary: first ? `Largest: ${nameText(first.validator)}, ${pctText(first.share)}` : WAIT, node: <LargestPanel {...panelOf(read, d?.largest)} /> }] },
+    { variant: "full", panels: [{ block: "glance", kind: "figures", title: "Staking at a glance", summary: WAIT, node: <GlancePanel {...panelOf(read, d?.glance)} /> }] },
+    { variant: "full", panels: [{ block: "largest", kind: "table", size: "wide", title: "Stake by validator", summary: first ? `Largest: ${nameText(first.validator)}, ${pctText(first.share)}` : WAIT, node: <LargestPanel {...panelOf(read, d?.largest)} /> }] },
     {
       variant: "halves",
       panels: [
-        { block: "concentration", title: "Concentration", summary: third ? `${countText(third.validators)} validators over one third` : WAIT, node: <ConcentrationPanel {...panelOf(read, d?.concentration)} /> },
+        { block: "concentration", kind: "chart", title: "Concentration", summary: third ? `${countText(third.validators)} validators over one third` : WAIT, node: <ConcentrationPanel {...panelOf(read, d?.concentration)} /> },
         {
           block: "known",
+kind: "table", size: "medium",
           title: "The largest stakers",
           summary: known ? `${pctText(known.shareOfActive)} of active stake` : WAIT,
           node: <KnownPanel {...panelOf(read, d?.known)} />,
-          below: { block: "queue", title: "Waiting to leave staking", summary: queue ? hypeWords(queue.hype) : WAIT, node: <QueuePanel {...panelOf(read, d?.queue)} /> },
+          below: { block: "queue", kind: "table", size: "medium", title: "Waiting to leave staking", summary: queue ? hypeWords(queue.hype) : WAIT, node: <QueuePanel {...panelOf(read, d?.queue)} /> },
         },
       ],
     },
@@ -48,22 +50,23 @@ function Content() {
       panels: [
         {
           block: "outside",
+kind: "table", size: "wide",
           title: "Outside the active group",
           summary: outside ? plural(outside.rows.length, "validator") : WAIT,
           node: <OutsidePanel {...panelOf(read, d?.outside, d?.changes.data ? MIXED_SOURCE : undefined)} changes={d?.changes.data ?? null} history={history} notStarted={isNotStarted(d?.changes.reasons)} />,
         },
       ],
     },
-    { variant: "full", panels: [{ block: "history", title: "Staked HYPE by day", isLine: history !== null && history.points.length < ENOUGH_DAYS, summary: history ? `Since the first reading kept` : WAIT, node: <HistoryPanel {...panelOf(read, d?.history, daysSource(history?.backfilled))} /> }] },
-    { variant: "full", panels: [{ block: "concentrationByDay", title: "Concentration by day", isLine: spread !== null && spread.points.length < ENOUGH_DAYS, summary: spreadNow ? `${spread?.group}: ${pctText(spreadNow.groupShare)} of the stake` : WAIT, node: <ConcentrationDaysPanel {...panelOf(read, d?.concentrationByDay, daysSource(spread?.backfilled))} /> }] },
+    { variant: "full", panels: [{ block: "history", kind: "chart", size: "wide", title: "Staked HYPE by day", isLine: history !== null && history.points.length < ENOUGH_DAYS, summary: history ? `Since the first reading kept` : WAIT, node: <HistoryPanel {...panelOf(read, d?.history, daysSource(history?.backfilled))} /> }] },
+    { variant: "full", panels: [{ block: "concentrationByDay", kind: "chart", size: "wide", title: "Concentration by day", isLine: spread !== null && spread.points.length < ENOUGH_DAYS, summary: spreadNow ? `${spread?.group}: ${pctText(spreadNow.groupShare)} of the stake` : WAIT, node: <ConcentrationDaysPanel {...panelOf(read, d?.concentrationByDay, daysSource(spread?.backfilled))} /> }] },
   ];
   return <ValidatorsShell read={read} notReady={hook.notReady} isOff={hook.isOff} href={PAGE.overview} subject="The staking overview" rows={rows} faq={OVERVIEW_FAQ} report={(data) => <OverviewReport data={data} onRetry={read.refetch} />} />;
 }
 
 /** The Overview tab of the Validators section, Screen and Report from one read. */
-export function OverviewPage({ initialView }: { initialView: ViewMode }) {
+export function OverviewPage({ initialView, initialShow }: { initialView: ViewMode; initialShow: PanelView }) {
   return (
-    <ViewModeProvider initial={initialView}>
+    <ViewModeProvider initial={initialView} show={initialShow}>
       <Content />
     </ViewModeProvider>
   );

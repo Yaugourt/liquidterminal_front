@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { SetPage } from "@/components/sections/validators/set/SetPage";
+import { parsePanelView } from "@/components/socle/panel-view";
 import { parseViewMode } from "@/components/socle/view-mode";
 import { HL_SECTIONS, isPublic } from "@/lib/sidebar-config";
 
@@ -13,8 +14,8 @@ export const metadata: Metadata = {
   robots: indexable ? { index: true, follow: true } : { index: false, follow: false },
 };
 
-/** The Validators tab of the Validators section; `?view=` opens on the Report. */
-export default async function ValidatorsSetRoute({ searchParams }: { searchParams: Promise<{ view?: string | string[] }> }) {
-  const { view } = await searchParams;
-  return <SetPage initialView={parseViewMode(view)} />;
+/** The Validators tab of the Validators section; `?view=` opens on the Report, `?show=` on its charts or its tables. */
+export default async function ValidatorsSetRoute({ searchParams }: { searchParams: Promise<{ view?: string | string[]; show?: string | string[] }> }) {
+  const { view, show } = await searchParams;
+  return <SetPage initialView={parseViewMode(view)} initialShow={parsePanelView(show)} />;
 }
