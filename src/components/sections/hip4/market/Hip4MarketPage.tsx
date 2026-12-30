@@ -29,6 +29,7 @@ import { MarketBar } from "./MarketBar";
 import { anyPrice, openingOutcome, outcomeName, outcomeOf, sideName } from "./model";
 import { BookPanel } from "./panels/BookPanel";
 import { HistoryPanel } from "./panels/HistoryPanel";
+import { HourOfDayPanel } from "./panels/HourOfDayPanel";
 import { OutcomesPanel } from "./panels/OutcomesPanel";
 import { PayoutPanel } from "./panels/PayoutPanel";
 import { RulesPanel } from "./panels/RulesPanel";
@@ -236,16 +237,34 @@ function Hip4MarketBody({ market }: { market: Hip4MarketRef }) {
               </div>
             )
           ),
-          // A history that is off or bare has nothing to draw sizes from either.
-          ...one(
-            "trade-size",
-            "chart",
-            chosenRow && !historyOff && (
-              <Folded title="Contracts per trade" summary="Contracts over trades, hour by hour">
-                <TradeSizePanel name={chosenName} number={number} isolated={isolated} />
-              </Folded>
-            )
-          ),
+          // A history that is off or bare has nothing to draw sizes or hours from either.
+          ...(chosenRow && !historyOff
+            ? [
+                {
+                  variant: "halves",
+                  panels: [
+                    {
+                      key: "trade-size",
+                      kind: "chart",
+                      node: (
+                        <Folded title="Contracts per trade" summary="Contracts over trades, hour by hour">
+                          <TradeSizePanel name={chosenName} number={number} isolated={isolated} />
+                        </Folded>
+                      ),
+                    },
+                    {
+                      key: "day-hours",
+                      kind: "chart",
+                      node: (
+                        <Folded title="When in the day" summary="Contracts by UTC hour">
+                          <HourOfDayPanel name={chosenName} number={number} isolated={isolated} />
+                        </Folded>
+                      ),
+                    },
+                  ],
+                } as const,
+              ]
+            : []),
           ...one(
             "trades",
             "table",

@@ -1,6 +1,6 @@
 import type { SpotTokensRow } from "@/services/spot";
 
-/** The figures of the two charts of the Tokens tab. Only types are imported, so the chart check runs it as it is. */
+/** The figures of the charts of the Tokens tab. Only types are imported, so the chart check runs it as it is. */
 
 const DAY_MS = 86_400_000;
 /** Under this many dated tokens, or with less than half of the list dated, the quarters are not drawn. */
@@ -138,3 +138,73 @@ export function ageShares(rows: readonly SpotTokensRow[], readAt: number): AgeFa
 }
 
 export const agesDrawable = (facts: AgeFacts): boolean => facts.traded >= AGE_MIN_TRADED && facts.volume > 0 && facts.undatedVolume <= facts.volume * AGE_MAX_UNDATED;
+
+export interface VolumeBounds {
+  label: string;
+  /** Dollars over 24 h: from `min` up to `max`, `max` left out. Null: no upper bound. */
+  min: number;
+  max: number | null;
+}
+
+/** The brackets of a token's 24 h volume, the largest first. A token that traded nothing is in the one after them. */
+export const VOLUME_BRACKETS: readonly VolumeBounds[] = [
+  { label: "$1M or more", min: 1_000_000, max: null },
+  { label: "$100K to $1M", min: 100_000, max: 1_000_000 },
+  { label: "$10K to $100K", min: 10_000, max: 100_000 },
+  { label: "$1K to $10K", min: 1_000, max: 10_000 },
+  { label: "Under $1K", min: 0, max: 1_000 },
+];
+export const NO_TRADE = "No trade";
+
+export interface VolumeClass {
+  label: string;
+  tokens: number;
+  /** Its part of the base tokens with a volume figure, 0 to 1. */
+  tokenShare: number;
+  volume: number;
+  /** Its part of their 24 h volume, 0 to 1. */
+  volumeShare: number;
+  /** Its three tokens with the most volume; none for those that did not trade. */
+  largest: string[];
+}
+
+export interface VolumeSpread {
+  /** The brackets, the largest first, then the tokens that did not trade. */
+  classes: VolumeClass[];
+  /** Base tokens with a volume figure, those of them that traded, and those with no figure, left out. */
+  tokens: number;
+  traded: number;
+  unknown: number;
+  volume: number;
+  /** The fewest tokens, largest first, that make half of the volume. */
+  half: number;
+  /** The part of the volume the ten largest make. */
+  tenShare: number;
+}
+
+/**
+ * How many tokens still trade, and how much: the base tokens of a pair by their 24 h volume. A token that is the base of
+ * no pair cannot trade, so it is in none. Null without any volume.
+ */
+export function volumeSpread(rows: readonly SpotTokensRow[]): VolumeSpread | null {
+  const base = rows.filter((row) => row.basePairs > 0);
+  const known = base.filter((row): row is SpotTokensRow & { volume24h: number } => row.volume24h !== null).sort((a, b) => b.volume24h - a.volume24h || a.index - b.index);
+  const volume = known.reduce((sum, row) => sum + row.volume24h, 0);
+  if (!(volume > 0)) return null;
+  const classOf = (label: string, own: typeof known): VolumeClass => {
+    const sum = own.reduce((total, row) => total + row.volume24h, 0);
+    return { label, tokens: own.length, tokenShare: own.length / known.length, volume: sum, volumeShare: sum / volume, largest: sum > 0 ? own.slice(0, 3).map((row) => row.name) : [] };
+  };
+  const traded = known.filter((row) => row.volume24h > 0);
+  let half = 0;
+  for (let held = 0; held < volume / 2; half += 1) held += known[half].volume24h;
+  return {
+    classes: [...VOLUME_BRACKETS.map((bounds) => classOf(bounds.label, traded.filter((row) => row.volume24h >= bounds.min && (bounds.max === null || row.volume24h < bounds.max)))), classOf(NO_TRADE, known.filter((row) => !(row.volume24h > 0)))],
+    tokens: known.length,
+    traded: traded.length,
+    unknown: base.length - known.length,
+    volume,
+    half,
+    tenShare: known.slice(0, 10).reduce((sum, row) => sum + row.volume24h, 0) / volume,
+  };
+}

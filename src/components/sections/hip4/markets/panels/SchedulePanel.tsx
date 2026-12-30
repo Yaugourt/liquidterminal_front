@@ -1,5 +1,6 @@
 "use client";
 
+import type { DoorTarget } from "@/components/socle/DoorLink";
 import { Figure, Figures } from "@/components/socle/Figure";
 import { Legend } from "@/components/socle/Legend";
 import { Panel } from "@/components/socle/Panel";
@@ -70,8 +71,8 @@ export function ScheduleBars({ days, label, height = 220 }: { days: readonly Hip
   );
 }
 
-/** When the live markets close: one bar per UTC day of the next 14, the day of the reading first. */
-export function SchedulePanel({ read }: { read: Hip4MarketsTabRead }) {
+/** When the live markets close: one bar per UTC day of the next 14, the day of the reading first. The Overview shows it too. */
+export function SchedulePanel({ read, door = hip4Door("Settled") }: { read: Hip4MarketsTabRead; door?: DoorTarget }) {
   const state = useBlockPanel(read, pick, { expected: EXPECTED });
   const data = read.data?.schedule.data ?? null;
   const readAt = read.data?.schedule.readAt ?? null;
@@ -101,7 +102,7 @@ export function SchedulePanel({ read }: { read: Hip4MarketsTabRead }) {
           <span>A match closes at its start</span>
         </Legend>
       }
-      door={hip4Door("Settled")}
+      door={door}
       skeleton="block"
       reserveHeight={260}
       {...state}

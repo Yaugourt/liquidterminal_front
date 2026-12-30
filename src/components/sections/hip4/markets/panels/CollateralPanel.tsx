@@ -1,5 +1,6 @@
 "use client";
 
+import type { DoorTarget } from "@/components/socle/DoorLink";
 import { Figure, Figures } from "@/components/socle/Figure";
 import { Legend } from "@/components/socle/Legend";
 import { Panel } from "@/components/socle/Panel";
@@ -39,8 +40,9 @@ function dayTip(day: CollateralDay, first: boolean) {
 /**
  * The USDC locked in the live markets, by the UTC day they close: one bar a day, the same days as the closing schedule.
  * The foot dates the list of markets; the collateral comes from another copy, which can be older: the legend dates it.
+ * The Overview shows it too, with a door on this tab.
  */
-export function CollateralPanel({ read }: { read: Hip4MarketsTabRead }) {
+export function CollateralPanel({ read, door }: { read: Hip4MarketsTabRead; door?: DoorTarget }) {
   const state = useBlockPanel(read, pick, { expected: EXPECTED });
   const schedule = read.data?.schedule.data ?? null;
   const readAt = read.data?.schedule.readAt ?? null;
@@ -77,6 +79,7 @@ export function CollateralPanel({ read }: { read: Hip4MarketsTabRead }) {
           </Legend>
         )
       }
+      door={door}
       emptyLabel="No collateral is read on a market that closes in these days"
       skeleton="block"
       reserveHeight={260}

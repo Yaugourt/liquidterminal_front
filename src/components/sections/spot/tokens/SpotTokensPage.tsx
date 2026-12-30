@@ -21,7 +21,7 @@ import { useReadState } from "../../perpetuals/shared/read";
 import { ReportWaiting } from "../../perpetuals/shared/report-parts";
 import { useTopOnViewSwitch } from "../../perpetuals/shared/useTopOnViewSwitch";
 import { shareText } from "../shared/labels";
-import { ageShares, agesDrawable, vintages } from "./charts-model";
+import { ageShares, agesDrawable, vintages, volumeSpread } from "./charts-model";
 import { SPOT_TOKENS_FAQ } from "./faq";
 import { newestReadAt, shareWithoutCap } from "./model";
 import { AgePanel } from "./panels/AgePanel";
@@ -31,6 +31,7 @@ import { DeployersPanel } from "./panels/DeployersPanel";
 import { GlancePanel } from "./panels/GlancePanel";
 import { TokensPanel } from "./panels/TokensPanel";
 import { VintagesPanel } from "./panels/VintagesPanel";
+import { VolumeSpreadPanel } from "./panels/VolumeSpreadPanel";
 import { SpotTokensReport } from "./report/SpotTokensReport";
 import { useTokenList } from "./useTokenList";
 import { BRIDGED_WAIT, bridgedReady } from "../shared/figures";
@@ -49,7 +50,9 @@ function summaries(data: SpotTokensAnswer | null) {
   const born = list ? vintages(list, readAt) : null;
   const ages = list ? ageShares(list, readAt) : null;
   const oldShare = ages && agesDrawable(ages) ? ages.classes.filter((entry) => entry.minDays >= 365).reduce((sum, entry) => sum + (entry.share ?? 0), 0) : null;
+  const spread = list ? volumeSpread(list) : null;
   return {
+    spread: spread ? `${formatCount(spread.traded)} of ${formatCount(spread.tokens)} base tokens traded in 24h` : "How many tokens still trade",
     vintages: born ? `${formatCount(born.traded)} of ${formatCount(born.dated)} dated tokens traded in 24h` : "Deploys by quarter",
     age: oldShare !== null ? `A year old or more: ${shareText(oldShare)} of the volume` : "Volume by the age of the token",
     bridged: waiting ? `Share: ${BRIDGED_WAIT.words}` : bridged && bridged.share !== null ? `${shareText(bridged.share)} of the spot volume` : "Who holds them",
@@ -134,6 +137,7 @@ function SpotTokensBody() {
     ...fromList(panel("vintages", "chart", "Deploy vintages", summary.vintages, <VintagesPanel read={read} />, false), "The deploy vintages"),
     ...fromList(panel("age", "chart", "Volume by token age", summary.age, <AgePanel read={read} />, false), "The volume by token age"),
   ];
+  const spread = fromList(panel("spread", "chart", "Tokens by 24h volume", summary.spread, <VolumeSpreadPanel read={read} />, false, "wide"), "The tokens by volume");
   // The two lists stand side by side; with one of them a line, each takes the width.
   const paired = !deployersLine && !basisLine;
   const deployersPanel = panel("deployers", "table", "Deployers", summary.deployers, deployersNode, deployersLine, paired ? "medium" : "wide");
@@ -144,6 +148,7 @@ function SpotTokensBody() {
     // Not folded on a phone: the list is what the page is opened for.
     { panels: [{ key: "tokens", kind: "table", node: <div className="min-w-0 [&_#spot-tokens-list]:scroll-mt-16">{tokensNode}</div> }] },
     { variant: charts.length > 1 ? "halves" : "full", panels: charts },
+    { panels: spread },
     { panels: [panel("bridged", "table", "Bridged assets", summary.bridged, bridgedNode, bridgedLine)] },
     ...(paired ? [{ variant: "halves" as const, panels: [deployersPanel, basisPanel] }] : [{ panels: [deployersPanel] }, { panels: [basisPanel] }]),
   ];

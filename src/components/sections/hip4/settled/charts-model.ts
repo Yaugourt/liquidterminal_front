@@ -1,6 +1,6 @@
 import type { Hip4SettledDay } from "@/services/hip4";
 
-/** What the chart of the share of Yes takes from the results by day, with no React and no HTTP in it. */
+/** What the charts of the Settled tab take from the answer, with no React and no HTTP in it. */
 
 export const YES_WINDOW_DAYS = 30;
 /** Under this many results in a window its share moves too much on one market: no point. */
@@ -52,5 +52,29 @@ export function yesFacts(windows: readonly YesWindow[]): YesFacts | null {
     drawn: drawn.length,
     under: windows.length - drawn.length,
     partial: drawn.filter((window) => window.partialDays > 0).length,
+  };
+}
+
+/** A group of the breakdown, as the chart of Yes against No reads it. */
+export interface LeanGroup {
+  results: number;
+  yes: number;
+  no: number;
+  fraction: number;
+}
+
+export type LeanRow<T extends LeanGroup> = T & {
+  /** Over every result of the group, the fractions included: the two shares then add to less than 1. */
+  yesShare: number;
+  noShare: number;
+  /** Under `MIN_WINDOW_RESULTS` results: one market moves the shares by several points. */
+  few: boolean;
+};
+
+/** The groups with a result, in the order given, and those with none (no share can be said of them). */
+export function leanRows<T extends LeanGroup>(groups: readonly T[]): { rows: Array<LeanRow<T>>; none: T[] } {
+  return {
+    rows: groups.filter((group) => group.results > 0).map((group) => ({ ...group, yesShare: group.yes / group.results, noShare: group.no / group.results, few: group.results < MIN_WINDOW_RESULTS })),
+    none: groups.filter((group) => group.results === 0),
   };
 }

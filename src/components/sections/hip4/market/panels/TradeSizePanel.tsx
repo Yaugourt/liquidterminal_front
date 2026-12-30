@@ -8,12 +8,11 @@ import { ChartFill } from "@/components/socle/PanelView";
 import { PanelSegment } from "@/components/socle/PanelSegment";
 import { useIsPhone } from "@/components/socle/PhoneFold";
 import { TipFigure, TipLine, TipTitle } from "@/components/socle/RowTip";
-import type { PanelStatus } from "@/components/socle/panel-state";
 import { Bars } from "@/components/socle/charts/Bars";
 import { formatUtcClock, formatUtcDay } from "@/lib/formatters/dateFormatting";
 import { compactCount, formatCount } from "@/lib/formatters/numberFormatting";
-import { HIP4_MARKET_REASON } from "@/services/hip4";
 import { useSharedCandles } from "../candles-read";
+import { candlesState } from "../candles-state";
 import { PanelSubject } from "../cells";
 import { MIN_TRADED_HOURS, sizeFacts, sizeHours, type SizeHour } from "../charts-model";
 import { rangeCandles, rangeStart, type CandleRange } from "../model";
@@ -73,7 +72,6 @@ export function TradeSizePanel({ name, number, isolated }: TradeSizePanelProps) 
   const block = read.data?.known === true ? read.data.answer.candles : null;
   const rows = block?.data?.rows ?? null;
   const readAt = block?.readAt ?? null;
-  const reasons = block?.reasons ?? [];
   // The hours of the price history, up to the hour of the read.
   const to = readAt !== null ? Math.floor(readAt / HOUR_MS) * HOUR_MS : 0;
   const first = rows && readAt !== null ? (rangeCandles(rows, range, readAt)[0]?.t ?? null) : null;
@@ -82,23 +80,7 @@ export function TradeSizePanel({ name, number, isolated }: TradeSizePanelProps) 
   const facts = sizeFacts(hours);
   const enough = facts.traded >= MIN_TRADED_HOURS;
 
-  let status: PanelStatus = "ready";
-  if (read.isLoading) status = "loading";
-  else if (read.error || reasons.includes(HIP4_MARKET_REASON.candlesFailed)) status = rows ? "stale" : "error";
-  else if (read.data?.known === false) status = "empty";
-  else if (rows && (block?.status === "stale" || read.isStale)) status = "stale";
-  else if (rows && block?.status === "partial") status = "partial";
-  else if (!rows || !enough) status = "empty";
-  if (rows && !enough && status !== "loading") status = "empty";
-
-  const emptyLabel =
-    read.data?.known === false
-      ? "This market does not list this outcome any more"
-      : reasons.includes(HIP4_MARKET_REASON.candlesSettled)
-        ? "This outcome has settled: its history is not served"
-        : rows
-          ? `Under ${MIN_TRADED_HOURS} hours with a trade in ${RANGE_TEXT[range]}`
-          : "The trades are not read yet";
+  const { status, emptyLabel } = candlesState(read, enough, RANGE_TEXT[range]);
 
   return (
     // The box the read watches stands between the fold of a phone and its panel: it hides the second title, as the fold does.

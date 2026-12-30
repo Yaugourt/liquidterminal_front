@@ -23,6 +23,7 @@ import { GlancePanel } from "./panels/GlancePanel";
 import { LeveragePanel } from "./panels/LeveragePanel";
 import { MovesPanel } from "./panels/MovesPanel";
 import { FundingSpreadPanel, MoveSpreadPanel } from "./panels/SpreadPanels";
+import { VolumeSharePanel } from "./panels/VolumeSharePanel";
 import { MarketsReport } from "./report/MarketsReport";
 import { newestOf } from "./useMarketsPanel";
 
@@ -68,6 +69,7 @@ function MarketsBody() {
         { key: "leverage", kind: "table", size: "medium", node: <PhoneFold title="By max leverage" summary="Markets and volume by their maximum leverage"><LeveragePanel read={read} /></PhoneFold> },
       ],
     },
+    { variant: "full", panels: [{ key: "volume-share", kind: "chart", node: <PhoneFold title="Volume concentration" summary="Share of the markets against share of the volume"><VolumeSharePanel read={read} /></PhoneFold> }] },
   ];
 
   return (

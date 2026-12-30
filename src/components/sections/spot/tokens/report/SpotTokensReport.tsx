@@ -17,6 +17,7 @@ import { noted, ReportMethod, sourceText } from "../../shared/report-parts";
 import { FitTable, LinesTable, type Line } from "../../shared/report-tables";
 import { capShown } from "../basis";
 import { bridgedList, heldOutsideValue, holderShareValue, largestHolderValue, listAgeValue, type BridgedRow } from "../bridged";
+import { volumeSpread, type VolumeClass } from "../charts-model";
 import { basisValue, priceValue, supplyValue, TokenCell, volumeValue } from "../cells";
 import { deployerLink, lastLaunchValue } from "../deployers";
 import { listFloor, oldestReadAt, verifiedCaps } from "../model";
@@ -38,6 +39,14 @@ const BASIS_COLUMNS: ReadonlyArray<FitColumn<SpotBasisRow>> = [
   { id: "volume", header: "Volume", width: track(64), need: 64, fold: 1, numeric: true, cell: (row) => formatUsdFigure(row.volume24h) },
   { id: "share", header: "Share", width: track(52), need: 52, fold: 0, numeric: true, cell: (row) => share(row.share) },
   { id: "cap", header: "Market cap", width: track(72), need: 72, fold: 2, cell: capShown },
+];
+
+const SPREAD_COLUMNS: ReadonlyArray<FitColumn<VolumeClass>> = [
+  { id: "bracket", header: "24h volume", width: track(104, true), need: 104, fold: 0, cell: (row) => row.label },
+  { id: "tokens", header: "Tokens", width: track(48), need: 48, fold: 0, numeric: true, cell: (row) => formatCount(row.tokens) },
+  { id: "of", header: "Of tokens", width: track(72), need: 72, fold: 2, numeric: true, cell: (row) => shareText(row.tokenShare) },
+  { id: "volume", header: "Volume", width: track(64), need: 64, fold: 1, numeric: true, cell: (row) => formatUsdFigure(row.volume) },
+  { id: "share", header: "Share", width: track(52), need: 52, fold: 0, numeric: true, cell: (row) => shareText(row.volumeShare) },
 ];
 
 const holderColumns = (floor: number | null, asOf: number): ReadonlyArray<FitColumn<BridgedRow>> => [
@@ -140,6 +149,16 @@ export function SpotTokensReport({ data, onRetry }: { data: SpotTokensAnswer; on
           // The price and the supply are folded on a narrow sheet: their notes go with them.
           note: noted(phone ? "Volumes in dollars." : "Volumes in dollars. The price is the mid of the USDC pair.", data.tokens, [tokensSource()]),
           figure: <FitTable caption="The most traded tokens" columns={tokenColumns(floor)} rows={top} rowId={(row) => String(row.index)} />,
+        };
+      }
+      case "spread": {
+        const spread = volumeSpread(data.tokens.data?.rows ?? []);
+        if (!spread) return null;
+        return {
+          label: label(),
+          caption: "The base tokens by their 24 hour volume",
+          note: noted(spread.unknown > 0 ? `${formatCount(spread.unknown)} with no volume figure are left out.` : "Each token counts once.", data.tokens, [tokensSource()]),
+          figure: <FitTable caption="Base tokens by 24 hour volume" columns={SPREAD_COLUMNS} rows={spread.classes} rowId={(row) => row.label} />,
         };
       }
       case "bridged": {

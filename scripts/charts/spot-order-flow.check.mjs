@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import { answer, load } from "./load.mjs";
 
-const { runOff, runOffStep, sizeByLength, LENGTHS } = await load("src/components/sections/spot/order-flow/charts-model.ts");
+const { runOff, runOffStep, sizeByLength, walletLeft, LENGTHS, TOP_WALLETS } = await load("src/components/sections/spot/order-flow/charts-model.ts");
 
 const close = (a, b) => Math.abs(a - b) <= 1e-7 * Math.max(1, Math.abs(b));
 const HOUR = 3_600_000;
@@ -67,3 +67,20 @@ assert.deepEqual([runOffStep(48 * HOUR), runOffStep(49 * HOUR), runOffStep(8 * 2
 const bounds = sizeByLength([order({ minutes: 1440 }), order({ minutes: 1441 }), order({ orderedUsd: null }), order({ orderedUsd: 0 })]);
 assert.deepEqual([bounds.lanes.map((lane) => lane.id), bounds.unpriced], [["day", "three"], 2]);
 assert.deepEqual(LENGTHS.map((l) => l.min).slice(1), LENGTHS.map((l) => l.max).slice(0, -1), "the classes of length leave no gap");
+
+// Left by wallet, another way: one pass of filters a wallet over the ordered dollars.
+const held = walletLeft(live);
+const wallets = [...new Set(served.map((o) => o.wallet))];
+assert.equal(held.wallets, wallets.length);
+assert.ok(close(held.total, total(served)) && close(held.total, summary.leftUsd.total), "all that is left");
+const ranked = wallets.map((wallet) => ({ wallet, left: total(served.filter((o) => o.wallet === wallet)) })).sort((a, b) => b.left - a.left);
+assert.deepEqual(held.top.map((row) => row.wallet), ranked.slice(0, TOP_WALLETS).map((row) => row.wallet));
+for (const row of held.top) {
+  const own = served.filter((o) => o.wallet === row.wallet);
+  assert.ok(close(row.buy, total(own.filter((o) => o.side === "B"))) && close(row.sell, total(own.filter((o) => o.side === "A"))), row.wallet);
+  assert.equal(row.orders, own.length);
+  assert.equal(row.pairs.length, new Set(own.map((o) => o.pair.coin)).size);
+}
+assert.ok(close(held.topShare, ranked.slice(0, TOP_WALLETS).reduce((sum, row) => sum + row.left, 0) / total(served)));
+assert.equal(walletLeft([]), null);
+assert.equal(walletLeft([order({ leftUsd: null, wallet: "a", pair: { coin: "@1" } })]), null);

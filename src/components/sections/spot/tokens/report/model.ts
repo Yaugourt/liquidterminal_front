@@ -4,9 +4,10 @@ import type { ChapterText } from "../../../perpetuals/shared/report-parts";
 import { BRIDGED_WAIT, bridgedReady } from "../../shared/figures";
 import { BASIS_LABEL, shareText } from "../../shared/labels";
 import { bridgedList, holderRange } from "../bridged";
+import { volumeSpread } from "../charts-model";
 import { shareWithoutCap, verifiedCaps } from "../model";
 
-export type SpotTokensChapterId = "glance" | "basis" | "largest" | "bridged" | "deployers";
+export type SpotTokensChapterId = "glance" | "basis" | "largest" | "spread" | "bridged" | "deployers";
 export type SpotTokensChapter = ChapterText<SpotTokensChapterId>;
 
 /** The rows of the Report's table of tokens. */
@@ -76,6 +77,16 @@ export function buildSpotTokensReport(data: SpotTokensAnswer): SpotTokensReportM
       subject: "Most traded tokens",
       title: `${first.name} traded ${formatUsdFigure(first.volume24h)} in 24 hours, the most of any spot token.`,
       text: "The table gives the most traded tokens; the page lists every token.",
+    });
+  }
+
+  const spread = volumeSpread(rows);
+  if (spread) {
+    chapters.push({
+      id: "spread",
+      subject: "How many tokens trade",
+      title: `${formatCount(spread.traded)} of ${formatCount(spread.tokens)} base tokens traded in 24 hours; ${formatCount(spread.half)} of them ${plural(spread.half, "makes", "make")} half of the volume.`,
+      text: `The ten with the most volume make ${shareText(spread.tenShare)} of it. A base token is the first token of a pair.`,
     });
   }
 

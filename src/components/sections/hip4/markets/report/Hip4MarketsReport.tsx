@@ -13,11 +13,12 @@ import { fitColumns, track, type FitColumn } from "../../../hip3/shared/fitColum
 import { priceText } from "../../deployer/labels";
 import { deployerLabel } from "../../shared/DeployerName";
 import { MarketTitle } from "../../shared/MarketCell";
-import { categoryText, closesText } from "../../shared/labels";
+import { categoryText, closesText, collateralText, contractsText } from "../../shared/labels";
 import { spanText } from "../../settled/labels";
 import { collateralCell, contractsCell } from "../cells";
+import { closingDayRows, ladderRows, type LadderRow } from "../charts-model";
 import { oldestReadAt, scheduleCategories, shownPrice } from "../model";
-import { pickLadder } from "../odds";
+import { assetText, betweenText, pickLadder } from "../odds";
 import { LadderChart } from "../panels/OddsPanel";
 import { CategoryKeys, ScheduleBars } from "../panels/SchedulePanel";
 import { buildHip4MarketsReport, REPORT_ANCHORS, TOP_ROWS, type Hip4MarketsChapterId } from "./model";
@@ -31,12 +32,15 @@ interface Count {
 
 const chapterNote = (text: string, sources: readonly number[]) => `${text} Source${sources.length > 1 ? "s" : ""} ${sources.join(" and ")}.`.trim();
 
-/** A table on paper, its columns fitted to the width of the sheet. */
+/**
+ * A table on paper, its columns fitted to the width of the sheet. Drawn once that width is known: drawn before, the table
+ * of the kit folds a column of the unfitted set and keeps it folded after the fit.
+ */
 function Fitted<T>({ caption, columns, rows, rowId, rowHeight = 30 }: { caption: string; columns: ReadonlyArray<FitColumn<T>>; rows: readonly T[]; rowId: (row: T) => string; rowHeight?: 30 | 38 }) {
   const [boxRef, boxWidth] = useMeasuredWidth<HTMLDivElement>();
   return (
     <div ref={boxRef} className="min-w-0">
-      <DataTable caption={caption} columns={fitColumns(columns, boxWidth)} rows={rows} rowId={rowId} rowHeight={rowHeight} />
+      {boxWidth > 0 && <DataTable caption={caption} columns={fitColumns(columns, boxWidth)} rows={rows} rowId={rowId} rowHeight={rowHeight} />}
     </div>
   );
 }
@@ -61,6 +65,27 @@ const dayColumns = (days: readonly Hip4ScheduleDay[]): Array<FitColumn<Hip4Sched
     cell: (row) => formatCount(row.byCategory[category] ?? 0),
   })),
   { id: "all", header: "All", width: track(28), need: 28, fold: 0, numeric: true, cell: (row) => formatCount(row.total) },
+];
+
+/** The USDC locked in the markets of a day, "at least" when some of them have no figure. A back from before the field has no column. */
+function collateralColumn(days: readonly Hip4ScheduleDay[]): Array<FitColumn<Hip4ScheduleDay>> {
+  const { rows, hasCollateral } = closingDayRows(days);
+  if (!hasCollateral) return [];
+  const byDay = new Map(rows.map((row) => [row.at, row]));
+  const text = (at: number, markets: number) => {
+    const row = byDay.get(at);
+    if (markets === 0) return collateralText(0);
+    return !row || row.usdc === null ? "not read" : `${row.part ? "≥ " : ""}${collateralText(row.usdc)}`;
+  };
+  return [{ id: "usdc", header: "USDC", width: track(76), need: 76, fold: days.length, numeric: true, cell: (row) => text(row.at, row.total) }];
+}
+
+/** The ladders close within weeks of the read: their dates are written without the year, which a phone's sheet has no room for. */
+const ladderColumns: Array<FitColumn<LadderRow>> = [
+  { id: "ladder", header: "Ladder", width: "minmax(0,1fr)", need: 104, fold: 0, cell: (row) => `${assetText(row.asset)} · ${deployerLabel(row.deployer)}` },
+  { id: "closes", header: "Closes, UTC", width: track(96), need: 96, fold: 1, numeric: true, cell: (row) => closesText(row.closesAt, null) },
+  { id: "even", header: "Even odds", width: track(80), need: 80, fold: 0, numeric: true, cell: (row) => (row.even === null ? "none" : betweenText(row.even)) },
+  { id: "contracts", header: "Contracts", width: track(72), need: 72, fold: 2, numeric: true, cell: (row) => (row.contracts === null ? "not read" : contractsText(row.contracts)) },
 ];
 
 /** The last price on paper: the figure and, under it, the outcome it priced; words where there is none. */
@@ -149,18 +174,25 @@ export function Hip4MarketsReport({ answer, onRetry }: { answer: Hip4Markets; on
     closing: () => {
       if (!schedule || schedule.days.length === 0) return undefined;
       return (
-        <ReportFigure label={tableLabel()} caption="Live markets closing on each UTC day, by category" note={chapterNote("The first day counts from the read.", [listSource()])}>
-          <Fitted caption="Live markets closing per UTC day" columns={dayColumns(schedule.days)} rows={schedule.days} rowId={(row) => String(row.at)} />
+        <ReportFigure label={tableLabel()} caption="Live markets closing on each UTC day, by category" note={chapterNote("The first day counts from the read. USDC: the collateral locked in the day's markets, by our method (≥: some of its markets have no figure).", [listSource()])}>
+          <Fitted caption="Live markets closing per UTC day" columns={[...dayColumns(schedule.days), ...collateralColumn(schedule.days)]} rows={schedule.days} rowId={(row) => String(row.at)} />
         </ReportFigure>
       );
     },
     odds: () => {
-      const ladder = pickLadder(answer.odds.data?.rows ?? [], null, null);
+      const ladders = answer.odds.data?.rows ?? [];
+      const ladder = pickLadder(ladders, null, null);
       if (!ladder) return undefined;
+      const cited = [listSource()];
       return (
-        <ReportFigure label="Figure 2" caption="Odds of ending above each strike" note={chapterNote("The line joins the strikes that agree; an open dot does not agree with the others.", [listSource()])}>
-          <LadderChart ladder={ladder} />
-        </ReportFigure>
+        <div className="space-y-8">
+          <ReportFigure label="Figure 2" caption="Odds of ending above each strike" note={chapterNote("The line joins the strikes that agree; an open dot does not agree with the others.", cited)}>
+            <LadderChart ladder={ladder} />
+          </ReportFigure>
+          <ReportFigure label={tableLabel()} caption="Every price ladder, the next to close first" note={chapterNote("Even odds: the price the quotes give as likely above as below. Contracts over 24 hours.", cited)}>
+            <Fitted caption="Price ladders" columns={ladderColumns} rows={ladderRows(ladders)} rowId={(row) => row.id} />
+          </ReportFigure>
+        </div>
       );
     },
     traded: () => {

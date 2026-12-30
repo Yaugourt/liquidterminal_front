@@ -80,6 +80,7 @@ export function MarketsReport({ data }: { data: MarketsResponse }) {
               columns={[
                 { id: "bracket", header: "24-hour volume", width: "minmax(0,1fr)", cell: (row) => row.label },
                 { id: "markets", header: "Markets", width: "minmax(64px,auto)", numeric: true, cell: (row) => formatCount(row.markets.length) },
+                { id: "ofMarkets", header: "Of markets", width: "minmax(72px,auto)", numeric: true, cell: (row) => formatShare(row.markets.length, bands.reduce((sum, band) => sum + band.markets.length, 0), { decimals: 1 }) },
                 { id: "volume", header: "Volume", width: "minmax(72px,auto)", numeric: true, cell: (row) => usd(row.volumeUsd) },
                 { id: "share", header: "Share", width: "minmax(56px,auto)", numeric: true, cell: (row) => formatShare(row.volumeUsd, total, { decimals: 1 }) },
               ]}

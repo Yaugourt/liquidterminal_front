@@ -2,9 +2,11 @@
 
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { Faq } from "@/components/socle/Faq";
+import { KeptMounted } from "@/components/socle/KeptMounted";
 import { useReportReadTime } from "@/components/socle/page-chrome";
 import { PERPETUALS_PHOTO } from "@/components/socle/photos/perpetuals";
 import { PanelBoard, type BoardPanel, type BoardRow } from "@/components/socle/PanelBoard";
+import { usePanelView } from "@/components/socle/PanelView";
 import type { PanelView } from "@/components/socle/panel-view";
 import { PanelStack } from "@/components/socle/PanelRow";
 import { PhoneFold } from "@/components/socle/PhoneFold";
@@ -26,6 +28,7 @@ import { AwaitingPanel } from "./panels/AwaitingPanel";
 import { BreakdownPanel } from "./panels/BreakdownPanel";
 import { DaysPanel } from "./panels/DaysPanel";
 import { GlancePanel } from "./panels/GlancePanel";
+import { LeanPanel } from "./panels/LeanPanel";
 import { SettledTablePanel } from "./panels/SettledTablePanel";
 import { YesSharePanel } from "./panels/YesSharePanel";
 import { Hip4SettledReport } from "./report/Hip4SettledReport";
@@ -56,6 +59,7 @@ function summaries(answer: Hip4Settled | null) {
  */
 function SettledBody() {
   useTopOnViewSwitch();
+  const lean = usePanelView() === "charts";
   const [query, setQuery] = useState<Hip4SettledQuery>(HIP4_SETTLED_DEFAULT_QUERY);
   const [text, setText] = useState("");
 
@@ -153,7 +157,26 @@ function SettledBody() {
           </PhoneFold>
         )
       ),
-      ...one("breakdown", "table", panel("Breakdown", summary.breakdown, last?.breakdown, "The breakdown", false, <BreakdownPanel read={read} />)),
+      // One block, one panel: its drawing in Charts, its table in Tables and in All (the table has every figure of the drawing).
+      ...one(
+        "breakdown",
+        "mixed",
+        panel(
+          lean ? "Yes against No" : "Breakdown",
+          lean ? "By deployer and category" : summary.breakdown,
+          last?.breakdown,
+          "The breakdown",
+          false,
+          <>
+            <KeptMounted shown={lean}>
+              <LeanPanel read={read} />
+            </KeptMounted>
+            <KeptMounted shown={!lean}>
+              <BreakdownPanel read={read} />
+            </KeptMounted>
+          </>
+        )
+      ),
       ...one(
         "list",
         "table",

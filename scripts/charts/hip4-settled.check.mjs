@@ -57,3 +57,23 @@ assert.deepEqual(rollingYes(thin), [{ at: 29, yes: 10, results: 29, share: null,
 assert.equal(yesFacts(rollingYes(thin)), null);
 thin[1] = { ...thin[1], fraction: 1 };
 assert.equal(rollingYes(thin)[0].share, 10 / 30);
+
+// Yes against No: each group's shares, worked out again from the facets of the list (the same results counted another way).
+const { leanRows } = await load("src/components/sections/hip4/settled/charts-model.ts");
+const recorded = answer("hip4/settled-normal.json");
+const held = recorded.glance.data.results;
+for (const grouping of ["byCategory", "byDeployer"]) {
+  const groups = recorded.breakdown.data[grouping];
+  const { rows, none } = leanRows(groups);
+  assert.equal(rows.length + none.length, groups.length, grouping);
+  assert.equal(rows.reduce((sum, row) => sum + row.results, 0), held, `${grouping} every result is in one group`);
+  // Yes and No of the groups add up to the counts of the glance.
+  assert.equal(rows.reduce((sum, row) => sum + Math.round(row.yesShare * row.results), 0), recorded.glance.data.byKind.yes);
+  assert.equal(rows.reduce((sum, row) => sum + Math.round(row.noShare * row.results), 0), recorded.glance.data.byKind.no);
+}
+const by = Object.fromEntries(leanRows(recorded.breakdown.data.byDeployer).rows.map((row) => [row.deployer, row]));
+assert.deepEqual([by.out.yesShare, by.out.few, by.fox.few, by.skew.few], [8 / 13, true, false, true]);
+// A fraction is in the whole and in neither share.
+assert.deepEqual([by.skew.yesShare, by.skew.noShare], [3 / 6, 1 / 6]);
+assert.deepEqual(leanRows(recorded.breakdown.data.byDeployer).none.map((row) => row.deployer), ["port", "txyz"]);
+assert.deepEqual(leanRows([]), { rows: [], none: [] });
