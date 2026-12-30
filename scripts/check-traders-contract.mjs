@@ -29,11 +29,12 @@ register("data:text/javascript," + encodeURIComponent(hooks));
 
 const dir = path.resolve("src/services/traders");
 const types = await import(pathToFileURL(path.join(dir, "types.ts")).href);
-const { parseTradersOverview, parseTradersLeaderboard, parseTradersActivity, parseTradersDistribution, parseTradersExposure, CONTRACT_MISMATCH } = await import(pathToFileURL(path.join(dir, "parse.ts")).href);
+const { parseTradersOverview, parseTradersLeaderboard, parseTradersActivity, parseTradersDistribution, parseTradersExposure, parseTradersDays, CONTRACT_MISMATCH } = await import(pathToFileURL(path.join(dir, "parse.ts")).href);
 const lb = await import(pathToFileURL(path.join(dir, "leaderboard-types.ts")).href);
 const act = await import(pathToFileURL(path.join(dir, "activity-types.ts")).href);
 const dist = await import(pathToFileURL(path.join(dir, "distribution-types.ts")).href);
 const expo = await import(pathToFileURL(path.join(dir, "exposure-types.ts")).href);
+const daily = await import(pathToFileURL(path.join(dir, "days-types.ts")).href);
 
 const fixtureDir = path.resolve("scripts/fixtures/traders");
 /** The recording: the request, the clock, and the response the route gave (status, headers, body). */
@@ -533,6 +534,30 @@ check("exposure: a block that drifts becomes unavailable, the others stay", () =
   assert.equal(parsed.distance.status, "unavailable");
   assert.deepEqual(parsed.distance.reasons, [CONTRACT_MISMATCH]);
   assert.deepEqual(parsed.glance, expoNormal.glance);
+});
+
+// ---- GET /traders/days (days-normal.json, recorded by the backend's route test from the samples of 2026-12-07) ----
+const days = recording("normal", "days").response.body.data;
+check("days: every block fits its schema, with reasons the front knows", () => {
+  const known = new Set(Object.values(types.TRADERS_REASON));
+  for (const [block, schema] of Object.entries(daily.TRADERS_DAYS_BLOCK_SCHEMAS)) {
+    schema.parse(days[block]);
+    assert.deepEqual(parseTradersDays(days)[block], days[block], block);
+    for (const reason of days[block].reasons) assert.ok(known.has(reason), `${block}: ${reason}`);
+  }
+});
+check("days: one row a UTC day, oldest first; a series that was not read is null, never zero", () => {
+  const { rows } = days.active.data;
+  assert.ok(rows.length > 20 && rows.every((row, index) => row.day % 86_400_000 === 0 && row.count > 0 && (index === 0 || row.day > rows[index - 1].day)));
+  for (const block of ["fees", "liquidated", "btc"]) {
+    assert.deepEqual([days[block].status, days[block].data], ["unavailable", null], block);
+    assert.ok(days[block].reasons.length > 0, block);
+  }
+});
+check("days: a block that drifts becomes unavailable, the others stay", () => {
+  const parsed = parseTradersDays({ ...days, active: { ...days.active, data: { rows: "many" } } });
+  assert.deepEqual([parsed.active.status, parsed.active.reasons], ["unavailable", [CONTRACT_MISMATCH]]);
+  assert.deepEqual(parsed.fees, days.fees);
 });
 
 if (failures.length > 0) {

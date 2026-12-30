@@ -10,6 +10,12 @@ How to use it: every pull request whose change is visible to a user adds one lin
 
 ### Added
 
+- Traders: "All", "Charts" and "Tables" under the title work on the five pages, and each page now has charts to show.
+- Traders Overview: how many wallets are liquidated each day, what an active trader pays a day in fees, the share of accounts in gain and in loss over four windows, and accounts against money by account size.
+- Traders Activity: each day against a normal day of the same weekday, busy days against the move of BTC, fills against volume of the most active addresses, and how many markets they trade in.
+- Traders Distribution: a curve of how much the largest accounts hold, a mirror of accounts and money by size, and the share of accounts in gain by size and window.
+- Traders Leaderboard: the table as bars, the result against the volume and against the account value, and the largest losses beside the gains.
+- Traders Exposure: what the top traders held long and short over 30 days, how much stands near liquidation, the markets that make or lose them money, and the positions by wallet.
 - Perpetuals Overview: "All", "Charts" and "Tables" under the title show every panel, the charts only or the tables only. The page fills the space each time, and the choice is kept in the link and from tab to tab.
 - HLP: "HLP on liquidation days" sets HLP's result of each day against what was liquidated that day, and "HLP followers and value" shows whether many depositors leave or a few large ones. The first says how far back the stored liquidations go; the second says "Not collected yet" until the service collects the follower counts.
 - Portfolio margin: "HYPE funding against the USDC loan" shows day by day whether the funding of a HYPE short pays the USDC loan, fees not counted. It says "Not collected yet" until the service collects its data.

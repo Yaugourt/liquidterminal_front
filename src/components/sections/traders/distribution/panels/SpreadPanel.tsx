@@ -1,61 +1,58 @@
 "use client";
 
-import { useState } from "react";
+import { DataTable, type DataTableColumn } from "@/components/socle/DataTable";
 import { Figure, Figures } from "@/components/socle/Figure";
 import { Legend } from "@/components/socle/Legend";
 import { Panel } from "@/components/socle/Panel";
 import { PanelSegment } from "@/components/socle/PanelSegment";
-import { RankBar, type RankRow } from "@/components/socle/RankBar";
+import { ChartFill } from "@/components/socle/PanelView";
+import { BarCell, RankBar, type RankRow } from "@/components/socle/RankBar";
 import type { DistributionSpread, DistributionSpreadClass, FileWindow, TradersDistribution } from "@/services/traders";
 import { NoData } from "../../../perpetuals/shared/checkup/NoData";
 import { useBlockPanel } from "../../../perpetuals/shared/useBlockPanel";
 import { BAR_FLOOR, countText, pctText, signedUsdText, usdText, WINDOW_SHORT } from "../../shared/labels";
-import { resultClassText, WINDOW_OPTIONS } from "../model";
+import { Twin, useTwin } from "../../shared/Twin";
+import { resultClassText, SPREAD_HEIGHT, WINDOW_OPTIONS } from "../model";
 import type { DistributionRead } from "../read";
 
 const pick = (answer: TradersDistribution) => answer.spread;
 const EXPECTED = ["hyperliquid"] as const;
 const isEmpty = (data: DistributionSpread) => data.windows.week.traded === 0 && data.windows.allTime.traded === 0;
 
-type Measure = "accounts" | "dollars";
-const MEASURES: ReadonlyArray<{ value: Measure; label: string }> = [
-  { value: "accounts", label: "Accounts" },
-  { value: "dollars", label: "Dollars" },
-];
 const TONE = { loss: "down", zero: "muted", gain: "up" } as const;
 
 /**
  * The results of the listed accounts that traded, in classes of dollars from the largest loss to the largest gain (a
- * result of exactly zero apart): how many accounts fall in each, or how many dollars they add up to. One scale, the
- * largest class; a class under half a percent of it is written and not drawn.
+ * result of exactly zero apart): how many accounts fall in each. In Tables, the dollars they add up to stand beside. One
+ * scale a measure, its largest class; a class under half a percent of it is written and not drawn.
  */
 export function SpreadPanel({ read, window, onWindow }: { read: DistributionRead; window: FileWindow; onWindow: (window: FileWindow) => void }) {
+  const form = useTwin("chart");
   const state = useBlockPanel(read, pick, { expected: EXPECTED, isEmpty });
-  const [measure, setMeasure] = useState<Measure>("accounts");
   const data = read.data?.spread.data ?? null;
   const w = data?.windows[window] ?? null;
   const short = WINDOW_SHORT[window];
-  const size = (c: DistributionSpreadClass) => (measure === "accounts" ? c.accounts : Math.abs(c.sum));
-  const max = w ? Math.max(0, ...w.classes.map(size)) : 0;
-  const rows: RankRow[] = (w?.classes ?? []).map((c, i) => ({
-    id: `${i}`,
-    label: resultClassText(c),
-    segments: max > 0 && size(c) / max >= BAR_FLOOR ? [{ value: size(c), tone: TONE[c.kind] }] : [],
-    value: measure === "accounts" ? countText(c.accounts) : c.kind === "zero" ? usdText(0) : signedUsdText(c.sum),
-    share: measure === "accounts" ? pctText(w && w.traded > 0 ? c.accounts / w.traded : null) : undefined,
-  }));
+  const most = w ? Math.max(0, ...w.classes.map((c) => c.accounts)) : 0;
+  const mostDollars = w ? Math.max(0, ...w.classes.map((c) => Math.abs(c.sum))) : 0;
+  const segments = (c: DistributionSpreadClass, value: number, max: number) => (max > 0 && value / max >= BAR_FLOOR ? [{ value, tone: TONE[c.kind] }] : []);
+  const share = (c: DistributionSpreadClass) => pctText(w && w.traded > 0 ? c.accounts / w.traded : null);
+  const rows: RankRow[] = (w?.classes ?? []).map((c, i) => ({ id: `${i}`, label: resultClassText(c), segments: segments(c, c.accounts, most), value: countText(c.accounts), share: share(c) }));
+  const columns: DataTableColumn<DistributionSpreadClass>[] = [
+    { id: "class", header: "Result", width: "minmax(104px,1fr)", cell: resultClassText },
+    { id: "accounts", header: "Accounts", width: "72px", numeric: true, cell: (c) => countText(c.accounts) },
+    { id: "accountsBar", header: "Accounts, drawn", headerHidden: true, width: "minmax(64px,1.6fr)", cell: (c) => <BarCell segments={segments(c, c.accounts, most)} max={most || 1} /> },
+    { id: "share", header: "Share", width: "60px", numeric: true, cell: share },
+    { id: "sum", header: "Together", width: "84px", numeric: true, cell: (c) => (c.kind === "zero" ? usdText(0) : signedUsdText(c.sum)) },
+    { id: "sumBar", header: "Dollars, drawn", headerHidden: true, width: "minmax(64px,1.6fr)", cell: (c) => <BarCell segments={segments(c, Math.abs(c.sum), mostDollars)} max={mostDollars || 1} /> },
+    { id: "average", header: "Each, on average", width: "112px", numeric: true, cell: (c) => (c.accounts === 0 ? <NoData reason="No account in this class" /> : c.kind === "zero" ? usdText(0) : signedUsdText(c.sum / c.accounts)) },
+  ];
 
   return (
     <Panel
       id="traders-distribution-spread"
-      title="Results spread"
-      suffix={`accounts that traded, ${short}`}
-      control={
-        <>
-          <PanelSegment label="Window" options={WINDOW_OPTIONS} value={window} onChange={onWindow} />
-          <PanelSegment label="Measure" options={MEASURES} value={measure} onChange={setMeasure} />
-        </>
-      }
+      title={form === "chart" ? "How much do most accounts win or lose?" : "Results spread"}
+      suffix={form === "chart" ? `accounts, ${short}` : `accounts that traded, ${short}`}
+      control={<PanelSegment label="Window" options={WINDOW_OPTIONS} value={window} onChange={onWindow} />}
       controlWraps
       capture={{ filename: "traders-results-spread" }}
       figures={
@@ -75,12 +72,22 @@ export function SpreadPanel({ read, window, onWindow }: { read: DistributionRead
       {...state}
     >
       {w && (
-        <RankBar
-          caption={`Results of the listed accounts that traded, ${short}, by class`}
-          rows={rows}
-          max={max || 1}
-          head={measure === "accounts" ? ["Result", "", "Accounts", "Share"] : ["Result", "", "Sum"]}
-          rowHeight={28}
+        <Twin
+          form={form}
+          chart={
+            <ChartFill height={SPREAD_HEIGHT}>
+              {(height) => (
+                <RankBar
+                  caption={`Listed accounts that traded, ${short}, by class of result`}
+                  rows={rows}
+                  max={most || 1}
+                  head={["Result", "", "Accounts", "Share"]}
+                  rowHeight={Math.min(40, Math.max(28, Math.floor((height - 24) / Math.max(1, rows.length))))}
+                />
+              )}
+            </ChartFill>
+          }
+          table={<DataTable caption={`Listed accounts that traded, ${short}, and their dollars, by class of result`} columns={columns} rows={w.classes} rowId={resultClassText} rowHeight={28} phoneColumns={["class", "accounts", "sum"]} />}
         />
       )}
     </Panel>

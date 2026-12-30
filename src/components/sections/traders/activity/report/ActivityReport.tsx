@@ -3,10 +3,10 @@
 import type { DataTableColumn } from "@/components/socle/DataTable";
 import { ReportChapter, ReportSheet, type ReportFinding } from "@/components/socle/ReportSheet";
 import { formatUtcDay } from "@/lib/formatters/dateFormatting";
-import type { TradersActivity } from "@/services/traders";
+import type { TradersActivity, TradersDays } from "@/services/traders";
 import { ReportFigure, ReportTable } from "../../../perpetuals/shared/report-parts";
 import { changePercentText, countText, pctText, stampText } from "../../shared/labels";
-import { dayCounts, WEEKDAYS, weekdayHabits } from "../model";
+import { asDayCounts, dayCounts, judgedDays, moveDays, moveHalves, WEEKDAYS, weekdayHabits } from "../model";
 import { WeekdayDots } from "../panels/WeekdayDots";
 
 interface CountRow {
@@ -21,10 +21,13 @@ const COUNT_COLUMNS: DataTableColumn<CountRow>[] = [
 ];
 
 /** The Report of the Activity: how many addresses trade and how the hourly count moves, as sentences about counts. */
-export function ActivityReport({ data, readAt }: { data: TradersActivity; readAt: number }) {
+export function ActivityReport({ data, closed, readAt }: { data: TradersActivity; closed: TradersDays | null; readAt: number }) {
   const g = data.glance.data;
   const s = data.series.data;
   const days = s ? dayCounts(s) : [];
+  const active = closed?.active.data?.rows ?? [];
+  const last = judgedDays(asDayCounts(active)).at(-1);
+  const halves = moveHalves(moveDays(active, closed?.btc.data?.rows ?? []));
   const notRead = (what: string) => <p className="text-text-secondary">{`${what} could not be read for this Report.`}</p>;
   const counts: CountRow[] = g
     ? [
@@ -99,6 +102,19 @@ export function ActivityReport({ data, readAt }: { data: TradersActivity; readAt
           <p>{`Over ${countText(days.length)} UTC days, the median day is highest on ${WEEKDAYS[sorted[0].weekday]} (${countText(Math.round(sorted[0].median))}) and lowest on ${WEEKDAYS[sorted[sorted.length - 1].weekday]} (${countText(Math.round(sorted[sorted.length - 1].median))}). Each day is the count at its last hour, which covers that day alone.`}</p>
         ) : (
           notRead("The days")
+        )}
+      </ReportChapter>
+      <ReportChapter id="last-day" n={4} subject="Closed days" title="The last closed day">
+        {last ? (
+          <p>
+            {`${countText(last.value)} addresses traded on ${WEEKDAYS[last.weekday]} ${formatUtcDay(last.day)}`}
+            {last.against !== null && last.usual !== null ? `, ${changePercentText(last.against * 100)} against the median ${WEEKDAYS[last.weekday]} before it (${countText(Math.round(last.usual))}, over ${countText(last.over)})` : ""}.
+            {halves && halves.calm.median !== null && halves.moving.median !== null
+              ? ` On the days BTC moved ${pctText(halves.cut)} or more, the median day has ${countText(Math.round(halves.moving.median))} addresses, against ${countText(Math.round(halves.calm.median))} on the others.`
+              : ""}
+          </p>
+        ) : (
+          notRead("The closed days")
         )}
       </ReportChapter>
     </ReportSheet>

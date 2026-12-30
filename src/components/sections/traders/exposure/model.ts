@@ -1,5 +1,6 @@
 import { compactUsd, formatMarketPrice, signedCompactUsd } from "@/lib/formatters/numberFormatting";
-import type { ExposureFunding, ExposureMarkets, ExposurePositionRow } from "@/services/traders";
+import type { PositioningSeries } from "@/services/perps";
+import type { ExposureFunding, ExposureLeverage, ExposureMarkets, ExposurePositionRow, ExposurePositions, ExposureWallet } from "@/services/traders";
 
 /** The words of the leverage buckets the API cuts at (whole leverage steps). */
 export const LEVERAGE_TEXT: Record<string, string> = { "1to3": "1x to 3x", "4to5": "4x to 5x", "6to10": "6x to 10x", "11to20": "11x to 20x", "21plus": "21x and above" };
@@ -129,4 +130,126 @@ export function hourText(usd: number, signed = false): string {
   if (usd === 0) return "$0";
   if (Math.abs(usd) < 0.005) return "<$0.01";
   return signed ? signedCompactUsd(usd, { decimals, fallback: "" }) : compactUsd(usd, { decimals, fallback: "" });
+}
+
+/** Heights of the charts of the page in Both, px: the two of a row end level. */
+export const CHART_HEIGHT = 252;
+/** Ten names and the line of the others. */
+export const LIST_HEIGHT = 376;
+/** Names a mirror draws before the others are one line. */
+const NAMED = 10;
+
+/** The two sides of a line, dollars. */
+export interface SideLine {
+  id: string;
+  label: string;
+  /** How many markets or wallets the line stands for. */
+  count: number;
+  long: number;
+  short: number;
+}
+
+/** The largest names, then the sum of the others: the lines add up to the whole. One name left alone keeps its own. */
+export function foldSides(lines: readonly SideLine[], what: string, most = NAMED): SideLine[] {
+  const sorted = [...lines].sort((a, b) => b.long + b.short - (a.long + a.short));
+  if (sorted.length <= most + 1) return sorted;
+  const rest = sorted.slice(most);
+  return [...sorted.slice(0, most), { id: "others", label: `${rest.length} other ${what}`, count: rest.length, long: rest.reduce((sum, row) => sum + row.long, 0), short: rest.reduce((sum, row) => sum + row.short, 0) }];
+}
+
+export const marketSides = (markets: ExposureMarkets["rows"]) => markets.map((row): SideLine => ({ id: row.coin, label: row.coin, count: 1, long: row.longValue, short: row.shortValue }));
+
+/** The value of each leverage bucket on both sides, from the positions: the buckets of the answer carry their sum only. */
+export function leverageSides(buckets: ExposureLeverage["buckets"], positions: readonly ExposurePositionRow[]): SideLine[] {
+  return buckets.map((bucket) => {
+    const own = positions.filter((row) => row.leverage >= bucket.min && (bucket.max === null || row.leverage <= bucket.max));
+    const side = (of: "long" | "short") => own.filter((row) => row.side === of).reduce((sum, row) => sum + row.value, 0);
+    return { id: bucket.key, label: LEVERAGE_TEXT[bucket.key] ?? bucket.key, count: own.length, long: side("long"), short: side("short") };
+  });
+}
+
+/** One wallet of the read, all its positions together. */
+export interface WalletBook {
+  wallet: ExposureWallet;
+  positions: number;
+  long: number;
+  short: number;
+  /** The sum of its unrealized results; null when none is given. */
+  result: number | null;
+  /** The market it holds the most of. */
+  largest: string;
+}
+
+export function walletBooks({ wallets, rows }: ExposurePositions): WalletBook[] {
+  return wallets
+    .flatMap((wallet, index): WalletBook[] => {
+      const own = rows.filter((row) => row.wallet === index);
+      if (own.length === 0) return [];
+      const side = (of: "long" | "short") => own.filter((row) => row.side === of).reduce((sum, row) => sum + row.value, 0);
+      const results = own.flatMap((row) => (row.unrealizedPnl === null ? [] : [row.unrealizedPnl]));
+      return [{ wallet, positions: own.length, long: side("long"), short: side("short"), result: results.length > 0 ? results.reduce((sum, value) => sum + value, 0) : null, largest: own.reduce((best, row) => (row.value > best.value ? row : best)).coin }];
+    })
+    .sort((a, b) => b.long + b.short - (a.long + a.short));
+}
+
+/** The unrealized result of the read wallets in a market. */
+export interface MarketResult {
+  coin: string;
+  positions: number;
+  result: number;
+}
+
+/** The markets that make and lose them the most, best first, and what all the others add up to. */
+export function marketResults(positions: readonly ExposurePositionRow[], each = 5): { best: MarketResult[]; worst: MarketResult[]; others: { markets: number; result: number } } {
+  const byCoin = new Map<string, MarketResult>();
+  for (const row of positions) {
+    if (row.unrealizedPnl === null) continue;
+    const own = byCoin.get(row.coin) ?? { coin: row.coin, positions: 0, result: 0 };
+    byCoin.set(row.coin, { ...own, positions: own.positions + 1, result: own.result + row.unrealizedPnl });
+  }
+  const sorted = [...byCoin.values()].sort((a, b) => b.result - a.result);
+  const best = sorted.filter((row) => row.result > 0).slice(0, each);
+  const worst = sorted.filter((row) => row.result < 0).slice(-each);
+  const named = new Set([...best, ...worst]);
+  const rest = sorted.filter((row) => !named.has(row));
+  return { best, worst, others: { markets: rest.length, result: rest.reduce((sum, row) => sum + row.result, 0) } };
+}
+
+/** The furthest move the liquidation curves go to: past it a liquidation price says little of the days ahead. */
+export const MOVE_REACH = 0.5;
+export const MOVE_STOPS = Array.from({ length: 11 }, (_, index) => index * 0.05);
+
+/**
+ * The dollars of a side whose liquidation price stands within a move of the mark, for every distance where one more
+ * position is reached. It assumes every market moves together and no wallet adds margin: the panel says so.
+ */
+export function liquidationCurve(positions: readonly ExposurePositionRow[], side: "long" | "short"): Array<{ x: number; y: number }> {
+  const reached = positions
+    .filter((row): row is ExposurePositionRow & { distance: number } => row.side === side && row.distance !== null && row.distance >= 0 && row.distance <= MOVE_REACH)
+    .sort((a, b) => a.distance - b.distance);
+  let total = 0;
+  const points = [{ x: 0, y: 0 }, ...reached.map((row) => ({ x: row.distance, y: (total += row.value) }))];
+  return [...points, { x: MOVE_REACH, y: total }];
+}
+
+/** The positions the buckets leave out, as rows of their own, so that the table adds up to every position read. */
+export function outsideBuckets(positions: readonly ExposurePositionRow[]) {
+  const row = (key: string, label: string, own: readonly ExposurePositionRow[]) => ({ key, label, value: own.reduce((sum, position) => sum + position.value, 0), positions: own.length });
+  return [
+    row("above", "Above 100%", positions.filter(({ distance }) => distance !== null && distance > 1)),
+    row("past", "Past the mark", positions.filter(({ distance }) => distance !== null && distance < 0)),
+    row("none", "No price given", positions.filter(({ distance }) => distance === null)),
+  ].filter(({ positions: count }) => count > 0);
+}
+
+/** The value of a curve at a move: the last step at or under it. */
+export const curveAt = (curve: ReadonlyArray<{ x: number; y: number }>, move: number) => curve.reduce((value, point) => (point.x <= move + 1e-9 ? point.y : value), 0);
+
+/** The first and the last hour of the history that hold both sides; null with fewer than two. */
+export function historyEnds(series: PositioningSeries | null) {
+  const hours = (series?.times ?? []).flatMap((at, index) => {
+    const [long, short] = [series?.longNotional[index] ?? null, series?.shortNotional[index] ?? null];
+    return long !== null && short !== null ? [{ at, long, short }] : [];
+  });
+  return hours.length < 2 ? null : { from: hours[0], to: hours[hours.length - 1] };
 }

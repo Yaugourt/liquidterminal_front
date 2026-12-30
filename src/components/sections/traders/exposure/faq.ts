@@ -38,4 +38,16 @@ export const EXPOSURE_FAQ: readonly FaqEntry[] = [
     q: "Does this say where the market is going?",
     a: "No. It describes what a group of large wallets holds at one moment. It is not a signal and gives no direction for the market.",
   },
+  {
+    q: "Does the history follow the same wallets?",
+    a: "No. The group is picked again every hour from the 24 hour lists, so a rise can be a wallet that joined, not one that added. The legend counts how many entered over the window.",
+  },
+  {
+    q: "What does the liquidation curve assume?",
+    a: "That every market moves against the positions by the same share at once, and that no wallet adds margin or closes. It adds up the value of the positions whose liquidation price is within that move. Real liquidations come one market at a time: it measures how far the prices stand, not what will happen.",
+  },
+  {
+    q: "What is the unrealized result by market?",
+    a: "The sum of the results Hyperliquid gives for the open positions of a market, since each entry and before funding. What was already closed is not in it.",
+  },
 ];

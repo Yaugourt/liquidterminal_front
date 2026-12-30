@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 import { TipFigure, TipLine, TipTitle } from "@/components/socle/RowTip";
-import { useIsPhone } from "../../../perpetuals/shared/checkup/PhoneFold";
+import { useIsPhone } from "@/components/socle/PhoneFold";
 import { formatUtcDay } from "@/lib/formatters/dateFormatting";
 import { DotRows, type DotLane } from "@/components/socle/charts/DotRows";
 import { compactCountText, countText } from "../../shared/labels";
@@ -12,7 +12,7 @@ import { WEEKDAYS, weekdayHabits, type DayCount } from "../model";
 const RECENT = 7;
 
 /** One dot per UTC day, a lane per weekday, a tick at the weekday's median: is a weekday busy by habit, or once? */
-export function WeekdayDots({ days }: { days: readonly DayCount[] }) {
+export function WeekdayDots({ days, laneHeight }: { days: readonly DayCount[]; laneHeight?: number }) {
   const phone = useIsPhone();
   const { lanes, domain, byId } = useMemo(() => {
     const recent = new Set(days.slice(-RECENT).map((day) => day.day));
@@ -39,6 +39,7 @@ export function WeekdayDots({ days }: { days: readonly DayCount[] }) {
       lanes={lanes}
       domain={domain}
       formatTick={compactCountText}
+      laneHeight={laneHeight}
       labelWidth={phone ? 76 : 124}
       valueWidth={48}
       valueHead="Median"

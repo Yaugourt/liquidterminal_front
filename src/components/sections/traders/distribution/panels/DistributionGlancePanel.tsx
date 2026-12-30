@@ -16,7 +16,7 @@ const isEmpty = (data: DistributionGlance) => data.listed === 0;
 export function DistributionGlancePanel({ read }: { read: DistributionRead }) {
   const state = useBlockPanel(read, pick, { expected: EXPECTED, isEmpty });
   const g = read.data?.glance.data ?? null;
-  if (!g) return null;
+  if (!g) return <Panel id="traders-distribution-glance" title="Distribution at a glance" flush skeleton="kpis" skeletonSize={5} {...state} />;
   const ratio = g.median > 0 ? g.mean / g.median : null;
 
   return (

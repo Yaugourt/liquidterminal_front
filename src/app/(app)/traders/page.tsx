@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { TradersOverviewPage } from "@/components/sections/traders/overview/TradersOverviewPage";
+import { parsePanelView } from "@/components/socle/panel-view";
 import { parseViewMode } from "@/components/socle/view-mode";
 import { HL_SECTIONS, isPublic } from "@/lib/sidebar-config";
 
@@ -14,7 +15,7 @@ export const metadata: Metadata = {
 };
 
 /** The Overview tab of the Traders section, at `/traders`. A server component that reads `?view=` and hands it to the page. */
-export default async function TradersOverviewRoute({ searchParams }: { searchParams: Promise<{ view?: string | string[] }> }) {
-  const { view } = await searchParams;
-  return <TradersOverviewPage initialView={parseViewMode(view)} />;
+export default async function TradersOverviewRoute({ searchParams }: { searchParams: Promise<{ view?: string | string[]; show?: string | string[] }> }) {
+  const { view, show } = await searchParams;
+  return <TradersOverviewPage initialView={parseViewMode(view)} initialShow={parsePanelView(show)} />;
 }

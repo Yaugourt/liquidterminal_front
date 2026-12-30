@@ -1,6 +1,9 @@
-import type { ActivityHours, ActivityPoint, ActivitySeries, ActivitySeriesWindow } from "@/services/traders";
+import type { ActiveDays, ActiveRow, ActivityHours, ActivityPoint, ActivitySeries, ActivitySeriesWindow, BtcDays } from "@/services/traders";
 
 const HOUR = 3_600_000;
+
+/** Height of the charts of the page in Both, px: the two of a row end level. */
+export const DAY_CHART_HEIGHT = 252;
 
 export const SERIES_OPTIONS: ReadonlyArray<{ value: ActivitySeriesWindow; label: string }> = [
   { value: "7d", label: "7d" },
@@ -86,3 +89,75 @@ export function lastAgainstUsual(days: readonly DayCount[]): { last: DayCount; u
   const usual = median(before);
   return usual === null || before.length < 3 ? null : { last, usual, over: before.length };
 }
+
+/** The days of `GET /traders/days` as the weekday drawing reads them. */
+export const asDayCounts = (rows: ActiveDays["rows"]): DayCount[] => rows.map(({ day, count }) => ({ day, weekday: (new Date(day).getUTCDay() + 6) % 7, value: count }));
+
+/** The least earlier days of a weekday that make its median a habit. */
+const HABIT_FROM = 3;
+
+/** One closed day against its own weekday and against the day before. */
+export interface JudgedDay extends DayCount {
+  /** Median of the EARLIER same weekdays; null under three of them. */
+  usual: number | null;
+  over: number;
+  /** The count against that median, a fraction: +0.1 is 10% more than usual. */
+  against: number | null;
+  /** The change on the day before, a fraction; null when that day has no count. */
+  onDayBefore: number | null;
+}
+
+/** Each day against the median of its weekday before it: what a reader could have known that day, never a later one. */
+export function judgedDays(days: readonly DayCount[]): JudgedDay[] {
+  const byDay = new Map(days.map((day) => [day.day, day.value]));
+  return days.map((day) => {
+    const before = days.filter((other) => other.weekday === day.weekday && other.day < day.day).map((other) => other.value);
+    const usual = before.length >= HABIT_FROM ? median(before) : null;
+    const previous = byDay.get(day.day - DAY);
+    return { ...day, usual, over: before.length, against: usual ? day.value / usual - 1 : null, onDayBefore: previous ? day.value / previous - 1 : null };
+  });
+}
+
+/** One closed day: how much Bitcoin moved, either way, and how many addresses traded. */
+export interface MoveDay {
+  day: number;
+  /** The close against the close of the day before, a fraction. */
+  move: number;
+  count: number;
+}
+
+/** The days that have a count and two BTC closes in a row. */
+export function moveDays(active: ActiveDays["rows"], btc: BtcDays["rows"]): MoveDay[] {
+  const closes = new Map(btc.map(({ day, close }) => [day, close]));
+  return active.flatMap(({ day, count }) => {
+    const [close, before] = [closes.get(day), closes.get(day - DAY)];
+    return close && before ? [{ day, move: close / before - 1, count }] : [];
+  });
+}
+
+/** The days cut in two at the median move, whichever way it went, with the median count of each half. */
+export function moveHalves(days: readonly MoveDay[]) {
+  const cut = median(days.map(({ move }) => Math.abs(move)));
+  if (cut === null) return null;
+  const half = (list: readonly MoveDay[]) => ({ days: list.length, median: median(list.map(({ count }) => count)) });
+  return { cut, calm: half(days.filter(({ move }) => Math.abs(move) < cut)), moving: half(days.filter(({ move }) => Math.abs(move) >= cut)) };
+}
+
+/** The classes of the number of markets an address traded in, by their bounds. */
+export const MARKET_CLASSES = [
+  { key: "1", label: "1", mark: "1", min: 0, max: 1 },
+  { key: "2to5", label: "2 to 5", mark: "2-5", min: 2, max: 5 },
+  { key: "6to10", label: "6 to 10", mark: "6-10", min: 6, max: 10 },
+  { key: "11to20", label: "11 to 20", mark: "11-20", min: 11, max: 20 },
+  { key: "21to50", label: "21 to 50", mark: "21-50", min: 21, max: 50 },
+  { key: "51to100", label: "51 to 100", mark: "51-100", min: 51, max: 100 },
+  { key: "101to200", label: "101 to 200", mark: "101-200", min: 101, max: 200 },
+  { key: "201plus", label: "Over 200", mark: "201+", min: 201, max: Number.POSITIVE_INFINITY },
+] as const;
+
+/** The rows read in classes of markets: how many addresses, and the fills and the volume they add up to. */
+export const marketClasses = (rows: readonly ActiveRow[]) =>
+  MARKET_CLASSES.map((c) => {
+    const own = rows.filter((row) => row.markets >= c.min && row.markets <= c.max);
+    return { ...c, addresses: own.length, fills: own.reduce((sum, row) => sum + row.fills, 0), volume: own.reduce((sum, row) => sum + row.volume, 0) };
+  });
