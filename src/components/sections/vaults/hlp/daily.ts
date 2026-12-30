@@ -1,3 +1,4 @@
+import type { VaultsBlock } from "@/services/vaults";
 import { HLP_DAILY_REASON, type HlpFollowers, type HlpResults } from "@/services/vaults/hlp-daily";
 import { dayYearText } from "../shared/format";
 
@@ -54,6 +55,18 @@ export function resultDots(results: HlpResults): { dots: ResultDot[]; bound: num
     dots: days.sort((a, b) => a.liquidatedUsd - b.liquidatedUsd).map((row) => ({ ...row, heavy: row.liquidatedUsd >= heavyFrom, held: Math.abs(row.resultUsd) > bound })),
     bound: bound || 1,
   };
+}
+
+/** What a block that is not read says when nothing failed: it is not collected yet, or not there to collect. Null for a failed read. */
+const absence = (block: VaultsBlock<unknown> | undefined) => (block?.status === "unavailable" ? (DAILY_EMPTY[block.reasons[0]] ?? null) : null);
+/** Why no day of HLP can be drawn; null when one can, or while the answer is awaited. */
+export const noDays = (block: VaultsBlock<HlpResults> | undefined): string | null => absence(block) ?? (block?.data && block.data.days.length === 0 ? "No closed day yet" : null);
+/** The same for the days set against what was liquidated. */
+export function noLiquidationDays(block: VaultsBlock<HlpResults> | undefined): string | null {
+  const data = block?.data;
+  if (!data) return absence(block);
+  if (resultDots(data).dots.length > 0) return null;
+  return data.liquidationsSince?.at == null ? storedText(data) : "No day with both figures yet";
 }
 
 /** Round marks of a log scale inside `low..high`: 1, 2 and 5 times the powers of ten, or fewer of them when that is more than `most`. */

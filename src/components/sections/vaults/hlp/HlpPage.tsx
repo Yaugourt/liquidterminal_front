@@ -18,11 +18,12 @@ import { HistoryPanel } from "../shared/panels/HistoryPanel";
 import { VaultsShell, type PanelRowEntry } from "../shared/VaultsShell";
 import { dailySummary, FollowersPanel, LiquidationDaysPanel } from "./DailyPanels";
 import { DayResultPanel } from "./DayResultPanel";
+import { noDays, noLiquidationDays } from "./daily";
 import { HLP_FAQ } from "./faq";
 import { HlpReport } from "./HlpReport";
 import { accountNames } from "./labels";
-import { FallFigures, FallNote, FallPanel, LeaversPanel, PartGainsPanel, ValueGainPanel } from "./MoneyPanels";
-import { fallsOf } from "./money";
+import { FallFigures, FallNote, FallPanel, LeaversPanel, NO_LEAVERS, NO_PART_GAINS, PartGainsPanel, ValueGainPanel } from "./MoneyPanels";
+import { fallsOf, leaversOf, partGains } from "./money";
 import { CompositionPanel, HlpGlancePanel, HlpPositionsPanel } from "./panels";
 
 const WAIT = "Loading";
@@ -69,8 +70,8 @@ function Content() {
     {
       variant: "halves",
       panels: [
-        { block: "daily-results", key: "days", kind: "mixed", size: "medium", ownHeight: true, title: "Does HLP earn every day?", summary: dailySummary(daily.data?.results, "The result of each closed day"), node: <DayResultPanel read={daily} /> },
-        { block: "daily-results", kind: "chart", title: "HLP on liquidation days", summary: dailySummary(daily.data?.results, "Daily result against what was liquidated"), node: <LiquidationDaysPanel read={daily} /> },
+        { block: "daily-results", key: "days", kind: "mixed", size: "medium", ownHeight: true, title: "Does HLP earn every day?", summary: dailySummary(daily.data?.results, "The result of each closed day"), nothing: noDays(daily.data?.results), node: <DayResultPanel read={daily} /> },
+        { block: "daily-results", kind: "chart", title: "HLP on liquidation days", summary: dailySummary(daily.data?.results, "Daily result against what was liquidated"), nothing: noLiquidationDays(daily.data?.results), node: <LiquidationDaysPanel read={daily} /> },
       ],
     },
     {
@@ -95,8 +96,8 @@ function Content() {
     {
       variant: "halves",
       panels: [
-        { block: "composition", key: "part-gains", kind: "chart", title: "Which part of HLP earned?", summary: month ? `${signedUsdText(month.gainUsd)} for HLP over 30 days` : WAIT, node: <PartGainsPanel {...panelOf(read, d?.composition)} hlpGainUsd={month?.gainUsd ?? null} /> },
-        { block: "flows", key: "leavers", kind: "chart", title: "Many leaving, or a few large ones?", summary: windows?.month ? `${plural(windows.month.withdrawals, "withdrawal")} over 30 days` : WAIT, node: <LeaversPanel {...flows} windows={windows} /> },
+        { block: "composition", key: "part-gains", kind: "chart", title: "Which part of HLP earned?", summary: month ? `${signedUsdText(month.gainUsd)} for HLP over 30 days` : WAIT, nothing: d?.composition.data && !partGains(d.composition.data) ? NO_PART_GAINS : null, node: <PartGainsPanel {...panelOf(read, d?.composition)} hlpGainUsd={month?.gainUsd ?? null} /> },
+        { block: "flows", key: "leavers", kind: "chart", title: "Many leaving, or a few large ones?", summary: windows?.month ? `${plural(windows.month.withdrawals, "withdrawal")} over 30 days` : WAIT, nothing: windows && !leaversOf(windows.month) ? NO_LEAVERS : null, node: <LeaversPanel {...flows} windows={windows} /> },
       ],
     },
     {

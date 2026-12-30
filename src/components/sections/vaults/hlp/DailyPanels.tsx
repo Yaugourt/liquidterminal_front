@@ -12,7 +12,7 @@ import { TimeLines } from "../../perpetuals/shared/checkup/TimeLines";
 import type { ReadState } from "../../perpetuals/shared/read";
 import { countText, DAY_MS, dayText, plural, returnText, signedUsdText, usdText } from "../shared/format";
 import { Key } from "../shared/ink";
-import { changeLines, DAILY_EMPTY, daySpanText, resultDots, storedText } from "./daily";
+import { changeLines, DAILY_EMPTY, daySpanText, noLiquidationDays, resultDots, storedText } from "./daily";
 import { DayDots } from "./DayDots";
 
 /** What a panel takes from its block. A block that says why it holds nothing is empty and gives that reason; it is not a failed read. */
@@ -38,6 +38,7 @@ export function LiquidationDaysPanel({ read }: { read: ReadState<HlpDaily> }) {
   const compare = data?.compare ?? null;
   const held = dots.filter((dot) => dot.held).length;
   const state = stateOf(read, block);
+  const nothing = noLiquidationDays(block);
   return (
     <Panel
       id="hlp-liquidation-days"
@@ -45,8 +46,8 @@ export function LiquidationDaysPanel({ read }: { read: ReadState<HlpDaily> }) {
       suffix="one dot per day"
       source={["hyperliquid", "liquidterminal"]}
       {...state}
-      status={data && dots.length === 0 ? "empty" : state.status}
-      emptyLabel={state.emptyLabel ?? (data && data.liquidationsSince?.at == null ? storedText(data) : "No day with both figures yet")}
+      status={nothing ? "empty" : state.status}
+      emptyLabel={nothing ?? undefined}
       skeleton="block"
       reserveHeight={330}
       capture={{ filename: "hlp-liquidation-days", claim: compare ? `HLP gained on ${compare.heavy.up} of the ${compare.heavy.days} days with most liquidations, and on ${compare.others.up} of the ${compare.others.days} others.` : undefined }}

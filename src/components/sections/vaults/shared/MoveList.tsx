@@ -16,6 +16,9 @@ const BAR_ROOM = 460;
 const USD_NARROW = 66;
 const RETURN_NARROW = 58;
 const GAP = 12;
+/** From this width the two lists stand side by side, px: a panel alone in its row has no blank half. */
+const SIDE_FROM = 800;
+const SIDE_GAP = 32;
 
 /** The columns of a ranked list of vaults by dollars: `withReturn` adds the return of the same window. */
 export function moveColumns({ head, max, ink, withReturn, bars, nameMax }: { head: string; max: number; ink: InkId; withReturn: boolean; bars: boolean; nameMax?: number }): FoldColumn<MoveRow>[] {
@@ -57,10 +60,12 @@ export function MoveBars({ up, down, height, caption, inks, withReturn = false }
   );
 }
 
-/** Two ranked lists one above the other, on one bar scale: a bar of the second compares with a bar of the first. */
+/** Two ranked lists on one bar scale, so a bar of the second compares with a bar of the first: one above the other, or side by side in a panel that has the whole row. */
 export function MoveLists({ first, second, withReturn = false }: { first: { head: string; rows: readonly MoveRow[] }; second: { head: string; rows: readonly MoveRow[] }; withReturn?: boolean }) {
-  const [ref, width] = useMeasuredWidth<HTMLDivElement>();
+  const [ref, room] = useMeasuredWidth<HTMLDivElement>();
   const phone = useIsPhone();
+  const beside = room >= SIDE_FROM && first.rows.length > 0 && second.rows.length > 0;
+  const width = beside ? (room - SIDE_GAP) / 2 : room;
   const bars = width === 0 || width >= BAR_ROOM;
   const nameMax = bars || phone ? undefined : Math.floor(width) - USD_NARROW - GAP - (withReturn ? RETURN_NARROW + GAP : 0);
   const max = Math.max(0, ...[...first.rows, ...second.rows].map((row) => Math.abs(row.usd)));
@@ -69,9 +74,9 @@ export function MoveLists({ first, second, withReturn = false }: { first: { head
     { ...second, ink: "indigo" as const },
   ];
   return (
-    <div ref={ref} className="flex min-w-0 flex-col gap-5">
+    <div ref={ref} className={beside ? "grid min-w-0 grid-cols-2 items-start gap-x-8" : "flex min-w-0 flex-col gap-5"}>
       {/* Keyed by layout: the table remembers the width its first columns needed, and would keep Return folded under the narrow ones. */}
-      {lists.map((list) => list.rows.length > 0 && <FoldTable key={`${list.head}:${nameMax ? "cut" : "whole"}`} caption={list.head} columns={moveColumns({ head: list.head, max, ink: list.ink, withReturn, bars, nameMax })} rows={list.rows} rowId={(row) => row.address} />)}
+      {lists.map((list) => list.rows.length > 0 && <FoldTable key={`${list.head}:${nameMax ? "cut" : "whole"}${beside ? "-beside" : ""}`} caption={list.head} columns={moveColumns({ head: list.head, max, ink: list.ink, withReturn, bars, nameMax })} rows={list.rows} rowId={(row) => row.address} />)}
     </div>
   );
 }

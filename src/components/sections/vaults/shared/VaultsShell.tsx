@@ -40,6 +40,8 @@ export interface PanelEntry {
   isLine?: boolean;
   /** In Tables, beside a taller neighbour, it keeps its own height (see `OwnHeight`). */
   ownHeight?: boolean;
+  /** Why it has nothing to draw although its block is read. It then leaves the board: one line says so, and its neighbour takes the row. */
+  nothing?: string | null;
 }
 export interface PanelRowEntry {
   variant: PanelRowVariant;
@@ -103,8 +105,8 @@ interface VaultsShellProps<A extends { page: VaultsPage }> {
 /**
  * The frame the pages of the Vaults section share: header, freshness, the board of panels in its three views, FAQ, Report. On a
  * phone the first panel is open and every other one is folded under its summary (open in Charts and in Tables). A block the back
- * could not read is one line that says so, in the views its panel is in, never an empty box; the board gives its room to the
- * panels left.
+ * could not read, or that holds nothing its panel can draw, is one line that says so, in the views the panel is in, never an
+ * empty box; the board gives its room to the panels left.
  */
 export function VaultsShell<A extends { page: VaultsPage }>({ read, href, subject, rows, faq, report, notReady, lead, silent = [] }: VaultsShellProps<A>) {
   useTopOnViewSwitch();
@@ -127,7 +129,7 @@ export function VaultsShell<A extends { page: VaultsPage }>({ read, href, subjec
     variant: row.variant,
     align: row.align,
     panels: row.panels
-      .filter((entry) => !missing(entry))
+      .filter((entry) => !missing(entry) && !entry.nothing)
       .map((entry) => {
         const node = entry === first || entry.isLine ? entry.node : <PhoneFold title={entry.title} summary={entry.summary}>{entry.node}</PhoneFold>;
         return { key: keyOf(entry), kind: entry.kind, size: entry.size, node: entry.ownHeight ? <OwnHeight>{node}</OwnHeight> : node };
@@ -138,6 +140,13 @@ export function VaultsShell<A extends { page: VaultsPage }>({ read, href, subjec
     .map((entry) => (
       <StatusLine key={entry.block} title={`${nameOf(entry)}: not read`} action={{ label: "Retry", onClick: refetch }}>
         {reasonOf(entry)}
+      </StatusLine>
+    ));
+  const nothings = entries
+    .filter((entry) => !missing(entry) && entry.nothing && kindInView(entry.kind, view))
+    .map((entry) => (
+      <StatusLine key={keyOf(entry)} title={entry.title}>
+        {`${entry.nothing}.`}
       </StatusLine>
     ));
   // A page that says itself why its panels are silent does not say it twice.
@@ -158,6 +167,7 @@ export function VaultsShell<A extends { page: VaultsPage }>({ read, href, subjec
           {freshness}
           {failed ? noData : <PanelBoard rows={board} />}
           {!failed && lines}
+          {!failed && nothings}
           <Faq items={faq} />
         </PanelStack>
       </ScreenOnly>

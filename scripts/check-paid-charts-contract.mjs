@@ -43,7 +43,7 @@ process.env.NEXT_PUBLIC_PRIVY_AUDIENCE ??= "contract-check";
 
 const { HLP_DAILY_REASON, hlpDailySchema } = await load("services/vaults/hlp-daily.ts");
 const { FUNDING_LOAN_REASON, fundingLoanSchema } = await load("services/portfolio-margin/funding-loan.ts");
-const { changeLines, DAILY_EMPTY, daySpanText, hoursOf, logMarks, resultDots, storedText } = await load("components/sections/vaults/hlp/daily.ts");
+const { changeLines, DAILY_EMPTY, daySpanText, hoursOf, logMarks, noDays, noLiquidationDays, resultDots, storedText } = await load("components/sections/vaults/hlp/daily.ts");
 
 const { payersDailySchema } = await load("services/priority-fees/payers-daily.ts");
 const { payersDailyLine, noShareReason, withoutShare } = await load("components/sections/priority-fees/overview/payers-daily.ts");
@@ -116,6 +116,16 @@ check("HLP: how far back the stored liquidations go, or that none is stored", ()
   assert.equal(storedText(data), "Liquidations: not stored");
   assert.equal(resultDots(data).dots.length, 0);
   assert.equal(storedText({ ...data, liquidationsSince: null }), "Stored liquidations: not read yet");
+});
+check("HLP: a panel with nothing to draw says why, one that waits or failed says nothing", () => {
+  const empty = hlpDailySchema.parse(body("hlp-daily.not-stored.json").data).results;
+  assert.deepEqual([noDays(empty), noLiquidationDays(empty)], [null, "Liquidations: not stored"]);
+  assert.deepEqual([noDays(daily.results), noLiquidationDays(daily.results)], [null, null]);
+  assert.deepEqual([noDays(undefined), noLiquidationDays(undefined)], [null, null]);
+  const gone = (reason) => ({ ...empty, status: "unavailable", reasons: [reason], data: null });
+  assert.equal(noDays(gone(HLP_DAILY_REASON.WAITING)), "The first reading is not made yet");
+  assert.equal(noLiquidationDays(gone("SOMETHING_FAILED")), null);
+  assert.equal(noDays({ ...empty, data: { ...empty.data, days: [] } }), "No closed day yet");
 });
 check("HLP: every day with both figures is a dot, and only days past the scale are held", () => {
   const { dots, bound } = resultDots(daily.results.data);

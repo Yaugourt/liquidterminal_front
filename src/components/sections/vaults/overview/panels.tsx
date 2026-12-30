@@ -15,8 +15,8 @@ import { BarsFill, MirrorBars } from "../shared/SideBars";
 import { Twin, useTwinPart } from "../shared/Twin";
 import { largestColumns, resultColumns, sizeColumns } from "./columns";
 import { FlowDots, FlowKeys, paidShare, RiskDots, RiskKeys } from "./dots";
-import { setScope, setText, SIZE_LABEL } from "./labels";
-import { flowOf, HARD_FALL, riskOf } from "./results";
+import { NOTHING, setScope, setText, SIZE_LABEL } from "./labels";
+import { flowOf, flowWindow, gainWindow, HARD_FALL, riskOf } from "./results";
 import { whyMoved, WhyTable } from "./why";
 
 const NO_BASE = "No value to compare with";
@@ -118,9 +118,10 @@ export function SizesPanel({ block, state }: PanelOf<VaultSizes>) {
 }
 
 export function FlowRankPanel({ block, state }: PanelOf<VaultFlows>) {
-  const [window, setWindow] = useState<VaultWindow>("week");
+  const [chosen, setWindow] = useState<VaultWindow | null>(null);
   const part = useTwinPart("table");
   const d = block?.data ?? null;
+  const window = chosen ?? (d && flowWindow(d)) ?? "week";
   const now = d?.windows[window] ?? null;
   const L = WINDOW_LABEL[window];
   return (
@@ -172,9 +173,10 @@ export function FlowRankPanel({ block, state }: PanelOf<VaultFlows>) {
 }
 
 export function GainRankPanel({ block, state }: PanelOf<VaultGains>) {
-  const [window, setWindow] = useState<VaultWindow>("month");
+  const [chosen, setWindow] = useState<VaultWindow | null>(null);
   const part = useTwinPart("table");
   const d = block?.data ?? null;
+  const window = chosen ?? (d && gainWindow(d)) ?? "month";
   const now = d?.windows[window] ?? null;
   const L = WINDOW_LABEL[window];
   return (
@@ -244,7 +246,7 @@ export function RiskPanel({ block, state }: PanelOf<VaultResults>) {
       suffix="30 days"
       {...state}
       status={block?.data && !risk ? "empty" : state.status}
-      emptyLabel="The falls of the vaults are being read, one vault after the other"
+      emptyLabel={NOTHING.risk}
       skeleton="block"
       reserveHeight={DOTS_HEIGHT}
       figures={
@@ -297,7 +299,7 @@ export function WhyPanel({ all, largest }: { all: PanelOf<VaultResults>; largest
       control={flow && why ? <PanelSegment label="Vaults" options={WHO_OPTIONS} value={view} onChange={setChosen} /> : undefined}
       {...state}
       status={block?.data && !flow && !why ? "empty" : state.status}
-      emptyLabel="Too few vaults read one by one"
+      emptyLabel={NOTHING.few}
       skeleton="block"
       reserveHeight={DOTS_HEIGHT}
       figures={

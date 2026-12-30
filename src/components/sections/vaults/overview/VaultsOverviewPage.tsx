@@ -6,16 +6,17 @@ import { ViewModeProvider } from "@/components/socle/ViewMode";
 import { useVaultsOverview } from "@/services/vaults";
 import { useReadState } from "../../perpetuals/shared/read";
 import { HLP_DOOR } from "../shared/bits";
-import { countText, plural, returnText, shareText, signedUsdText, usdText } from "../shared/format";
+import { countText, plural, returnText, shareText, signedUsdText, usdText, WINDOW_WORDS } from "../shared/format";
 import { panelOf } from "../shared/panel";
 import { spreadOf } from "../shared/spread";
 import { useTwinPart } from "../shared/Twin";
 import { HistoryPanel } from "../shared/panels/HistoryPanel";
 import { VaultsShell, type PanelRowEntry } from "../shared/VaultsShell";
 import { OVERVIEW_FAQ } from "./faq";
+import { NOTHING } from "./labels";
 import { OverviewReport } from "./OverviewReport";
 import { FlowRankPanel, GainRankPanel, GlancePanel, LargestPanel, RiskPanel, SizesPanel, TWIN_TITLES, WhyPanel } from "./panels";
-import { flowOf, riskOf } from "./results";
+import { flowOf, flowWindow, gainWindow, riskOf } from "./results";
 import { MonthPanel, SizeReturnPanel } from "./SpreadPanels";
 import { whyMoved } from "./why";
 
@@ -30,6 +31,10 @@ function Content() {
   const risk = d?.results.data ? riskOf(d.results.data) : null;
   const spread = d?.results.data ? spreadOf(d.results.data.rows) : null;
   const part = useTwinPart("table");
+  // The windows the two rankings open on: the summary of a fold gives the figure of the panel under it.
+  const flowsOver = d?.flows.data ? flowWindow(d.flows.data) : null;
+  const gainsOver = d?.gains.data ? gainWindow(d.gains.data) : null;
+  const tooFew = d?.results.data && !spread ? NOTHING.few : null;
   const rows: PanelRowEntry[] = [
     { variant: "full", panels: [{ block: "glance", kind: "figures", title: "Vaults at a glance", summary: WAIT, node: <GlancePanel {...panelOf(read, d?.glance)} /> }] },
     {
@@ -49,20 +54,21 @@ function Content() {
     {
       variant: "halves",
       panels: [
-        { block: "flows", kind: "mixed", size: "medium", title: TWIN_TITLES.flows[part], summary: d?.flows.data ? `${signedUsdText(d.flows.data.windows.week.netUsd)} over 7 days, ${plural(d.flows.data.set.read, "vault")} read` : WAIT, node: <FlowRankPanel {...panelOf(read, d?.flows)} /> },
-        { block: "gains", kind: "mixed", size: "medium", title: TWIN_TITLES.gains[part], summary: d?.gains.data ? `${signedUsdText(d.gains.data.windows.month.netUsd)} over 30 days, ${plural(d.gains.data.set.read, "vault")} read` : WAIT, node: <GainRankPanel {...panelOf(read, d?.gains)} /> },
+        { block: "flows", kind: "mixed", size: "medium", title: TWIN_TITLES.flows[part], summary: d?.flows.data && flowsOver ? `${signedUsdText(d.flows.data.windows[flowsOver].netUsd)} over ${WINDOW_WORDS[flowsOver]}, ${plural(d.flows.data.set.read, "vault")} read` : WAIT, nothing: d?.flows.data && !flowsOver ? NOTHING.flows : null, node: <FlowRankPanel {...panelOf(read, d?.flows)} /> },
+        { block: "gains", kind: "mixed", size: "medium", title: TWIN_TITLES.gains[part], summary: d?.gains.data && gainsOver ? `${signedUsdText(d.gains.data.windows[gainsOver].netUsd)} over ${WINDOW_WORDS[gainsOver]}, ${plural(d.gains.data.set.read, "vault")} read` : WAIT, nothing: d?.gains.data && !gainsOver ? NOTHING.gains : null, node: <GainRankPanel {...panelOf(read, d?.gains)} /> },
       ],
     },
     {
       variant: "halves",
       panels: [
-        { block: "results", kind: "mixed", size: part === "chart" ? "medium" : "wide", title: "Which vaults paid for their risk?", summary: risk ? `${countText(risk.paid)} of ${countText(risk.rows.length)} gained more than they fell` : d?.results.data ? "The falls are being read" : WAIT, node: <RiskPanel {...panelOf(read, d?.results)} /> },
+        { block: "results", kind: "mixed", size: part === "chart" ? "medium" : "wide", title: "Which vaults paid for their risk?", summary: risk ? `${countText(risk.paid)} of ${countText(risk.rows.length)} gained more than they fell` : WAIT, nothing: d?.results.data && !risk ? NOTHING.risk : null, node: <RiskPanel {...panelOf(read, d?.results)} /> },
         {
           block: "largest",
           key: "why",
           kind: "chart",
           title: "Do deposits follow results?",
           summary: flow ? `Money moved with the result in ${countText(flow.withResult)} of ${plural(flow.moved, "vault")}` : why ? `${plural(why.lostAndFilled, "large vault")} lost money while deposits came in` : WAIT,
+          nothing: d?.largest.data && !flow && !why ? NOTHING.few : null,
           node: <WhyPanel all={panelOf(read, d?.results)} largest={panelOf(read, d?.largest)} />,
         },
       ],
@@ -70,8 +76,8 @@ function Content() {
     {
       variant: "halves",
       panels: [
-        { block: "results", key: "size-return", kind: "chart", title: "Do bigger vaults do better?", summary: spread ? `${plural(spread.rows.length, "vault")}, by value and return` : WAIT, node: <SizeReturnPanel {...panelOf(read, d?.results)} /> },
-        { block: "results", key: "month", kind: "chart", title: "How did the vaults do?", summary: spread ? `Median ${returnText(spread.median)} over 30 days, ${countText(spread.up)} of ${countText(spread.rows.length)} up` : WAIT, node: <MonthPanel {...panelOf(read, d?.results)} /> },
+        { block: "results", key: "size-return", kind: "chart", title: "Do bigger vaults do better?", summary: spread ? `${plural(spread.rows.length, "vault")}, by value and return` : WAIT, nothing: tooFew, node: <SizeReturnPanel {...panelOf(read, d?.results)} /> },
+        { block: "results", key: "month", kind: "chart", title: "How did the vaults do?", summary: spread ? `Median ${returnText(spread.median)} over 30 days, ${countText(spread.up)} of ${countText(spread.rows.length)} up` : WAIT, nothing: tooFew, node: <MonthPanel {...panelOf(read, d?.results)} /> },
       ],
     },
     { variant: "full", panels: [{ block: "largest", kind: "table", title: "Largest user vaults", summary: d?.glance.data ? `Ten vaults, ${shareText(d.glance.data.topTen.shareOfUserVaults)} of the value` : "The ten largest", node: <LargestPanel {...panelOf(read, d?.largest)} /> }] },

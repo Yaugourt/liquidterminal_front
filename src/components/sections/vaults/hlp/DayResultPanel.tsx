@@ -15,7 +15,7 @@ import { Key } from "../shared/ink";
 import { middle } from "../shared/spread";
 import { Twin, useTwinPart } from "../shared/Twin";
 import { stateOf } from "./DailyPanels";
-import { storedText } from "./daily";
+import { noDays, storedText } from "./daily";
 
 /** The newest days drawn: past this a bar is a hairline. The table has them all. */
 const DAYS_DRAWN = 90;
@@ -34,6 +34,7 @@ export function DayResultPanel({ read }: { read: ReadState<HlpDaily> }) {
   const part = useTwinPart("chart");
   const phone = useIsPhone();
   const state = stateOf(read, block);
+  const nothing = noDays(block);
   const days = data?.days ?? [];
   const shown = days.slice(-DAYS_DRAWN);
   const slots = daySlots(shown.map((row) => ({ day: row.day, from: row.from, to: row.to, usd: row.resultUsd })), DAYS_DRAWN);
@@ -49,8 +50,8 @@ export function DayResultPanel({ read }: { read: ReadState<HlpDaily> }) {
       suffix={slots.length > 0 ? `last ${plural(slots.length, "day")}` : undefined}
       source={part === "table" ? ["hyperliquid", "liquidterminal"] : "hyperliquid"}
       {...state}
-      status={data && days.length === 0 ? "empty" : state.status}
-      emptyLabel={state.emptyLabel ?? "No closed day yet"}
+      status={nothing ? "empty" : state.status}
+      emptyLabel={nothing ?? undefined}
       skeleton="block"
       reserveHeight={HEIGHT + 60}
       figures={
