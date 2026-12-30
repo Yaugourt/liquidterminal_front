@@ -77,3 +77,36 @@ assert.ok(Math.abs(holders.grouped.share + holders.single.share - overview.conce
 assert.ok(Math.abs(holders.restShare - overview.concentration.data.others.share) < 1e-6, "the others");
 assert.deepEqual(holders.rows.map((one) => one.grouped), [...holders.rows.map((one) => one.grouped)].sort((a, b) => b - a), "the group first");
 assert.equal(groupOfName(null, groups), null, "a withheld name is in no group");
+
+/* The Validators tab: stake by commission class, own stake, time away. */
+const { commissionLanes, ownSummary, awayRows, durationText, MINIMUM_OWN_HYPE } = await load("src/components/sections/validators/set/charts-model.ts");
+const registered = set.table.data.rows;
+
+const lanes = commissionLanes(registered, set.commissions.data.classes);
+assert.deepEqual(lanes.map((lane) => lane.key), set.commissions.data.classes.filter((one) => one.validators > 0).map((one) => one.key));
+for (const lane of lanes) {
+  const own = set.commissions.data.classes.find((one) => one.key === lane.key);
+  assert.equal(lane.rows.length, own.validators, `${lane.key}: the back's own count`);
+  assert.ok(close(total(lane.rows, (row) => row.hype), own.hype), `${lane.key}: the back's own stake`);
+  const half = lane.rows.length / 2;
+  assert.ok(lane.rows.filter((row) => row.hype < lane.medianHype).length <= half && lane.rows.filter((row) => row.hype > lane.medianHype).length <= half, `${lane.key}: as many on each side of the median`);
+}
+
+const mine = ownSummary(registered);
+assert.equal(mine.active + mine.outside + mine.notRead, registered.length);
+assert.equal(mine.active, set.glance.data.counts.active);
+assert.equal(mine.activeUnder, 0, "every active validator of the recording holds the minimum");
+assert.equal(mine.outsideUnder, registered.filter((row) => row.status !== "active" && row.ownHype !== null && row.ownHype < MINIMUM_OWN_HYPE).length);
+assert.equal(mine.largest.ownHype, Math.max(...registered.map((row) => row.ownHype ?? 0)));
+const unread = ownSummary(answer("validators/set.partial.json").table.data.rows);
+assert.equal(unread.notRead, registered.length, "not read is not zero");
+assert.equal(unread.active + unread.activeUnder + unread.outsideUnder, 0);
+
+const gone = awayRows(registered);
+assert.equal(gone.away.length, set.glance.data.uptime.month.under100);
+assert.equal(gone.read, set.glance.data.counts.active);
+assert.equal(gone.whole + gone.away.length, gone.read);
+// The longest away is the lowest uptime the back gives, over the 43,200 minutes of 30 days.
+assert.ok(Math.abs(gone.away[0].minutes - (1 - set.glance.data.uptime.month.lowest) * 43_200) < 1e-6);
+for (const one of gone.away) assert.ok(Math.abs(one.minutes - Math.round(one.minutes)) < 0.01, "the recorded uptimes are whole minutes");
+assert.deepEqual([durationText(200), durationText(58), durationText(120), durationText(0.2)], ["3h 20m", "58m", "2h", "<1m"]);
