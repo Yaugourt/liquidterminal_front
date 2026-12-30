@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import { formatUtcClock, formatUtcDay } from "@/lib/formatters/dateFormatting";
 import { formatUsdAxis, formatUsdFigure } from "@/lib/formatters/numberFormatting";
+import { SCALE_CHAR, SCALE_PAD, scaleGutter } from "./scale-gutter";
 import { niceTicks, useMeasuredWidth } from "./useMeasuredWidth";
 import { useSlotCursor } from "./useSlotCursor";
 
@@ -49,7 +50,7 @@ export function sixHourMarks(startMs: number): string | null {
 /**
  * The stacked histogram of a series in time with two sides (the liquidations
  * of the last 24 hours, longs and shorts): one scale from zero to the tallest
- * bar, which carries its value; grid values sit above their lines; the time
+ * bar, which carries its value; the grid values have their own column on the left; the time
  * axis marks every 6 hours unless `axisLabel` says otherwise. Drawn at the real pixel size of its box. The tip
  * follows the pointer along the bars, and the arrow keys. A bar of zero is not drawn; an empty
  * period is empty, never a flat line.
@@ -63,18 +64,21 @@ export function StackedBars({ buckets, height = 220, label, tip, tones = { below
   const tallest = totals.indexOf(max);
   const plot = height - TOP - BOTTOM;
   const y = (value: number) => TOP + plot * (1 - value / max);
-  const step = count > 0 ? width / count : 0;
+  const ticks = niceTicks(0, max, 3).filter((tick) => tick > 0 && y(tick) - TOP > 16);
+  const gutter = scaleGutter(ticks.map((tick) => formatUsdAxis(tick)));
+  const step = count > 0 ? Math.max(1, width - gutter) / count : 0;
   const gap = step >= 8 ? 2 : 1;
   const barWidth = Math.max(1, step - gap);
-  const ticks = niceTicks(0, max, 3).filter((tick) => tick > 0 && y(tick) - TOP > 16);
-  const maxX = Math.min(Math.max(tallest * step + step / 2, 28), Math.max(28, width - 28));
+  const maxText = formatUsdFigure(max);
+  const maxHalf = (maxText.length * SCALE_CHAR) / 2;
+  const maxX = Math.min(Math.max(gutter + tallest * step + step / 2, gutter + maxHalf), Math.max(gutter + maxHalf, width - maxHalf));
   const fill = (tone: "down" | "up") => (tone === "down" ? "fill-down" : "fill-up");
 
   const cursor = useSlotCursor({
     count,
     label,
-    slotAt: (x) => Math.floor(x / step),
-    placeOf: (index) => ({ x: index * step + step / 2, y: y(totals[index]) }),
+    slotAt: (x) => Math.floor((x - gutter) / (step || 1)),
+    placeOf: (index) => ({ x: gutter + index * step + step / 2, y: y(totals[index]) }),
     tip: (index) => tip(buckets[index]),
   });
 
@@ -89,11 +93,11 @@ export function StackedBars({ buckets, height = 220, label, tip, tones = { below
       {width > 0 && count > 0 && (
         <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} aria-hidden className="block overflow-visible">
           {ticks.map((tick) => (
-            <line key={tick} x1={0} x2={width} y1={y(tick)} y2={y(tick)} className="stroke-border-subtle" strokeWidth={1} />
+            <line key={tick} x1={gutter} x2={width} y1={y(tick)} y2={y(tick)} className="stroke-border-subtle" strokeWidth={1} />
           ))}
-          {cursor.index !== null && <rect x={cursor.index * step} y={TOP} width={step} height={plot} className="fill-text-primary" fillOpacity={0.06} />}
+          {cursor.index !== null && <rect x={gutter + cursor.index * step} y={TOP} width={step} height={plot} className="fill-text-primary" fillOpacity={0.06} />}
           {buckets.map((bucket, index) => {
-            const x = index * step + gap / 2;
+            const x = gutter + index * step + gap / 2;
             const base = y(0);
             const belowTop = bucket.below > 0 ? Math.min(y(bucket.below), base - 1) : base;
             const aboveTop = bucket.above > 0 ? Math.min(y(bucket.below + bucket.above), belowTop - 1) : belowTop;
@@ -104,25 +108,23 @@ export function StackedBars({ buckets, height = 220, label, tip, tones = { below
               </g>
             );
           })}
-          <line x1={0} x2={width} y1={y(0)} y2={y(0)} className="stroke-border-strong" strokeWidth={1} />
-          {ticks.map((tick) =>
-            Math.abs(maxX - 20) > 70 || y(tick) - (TOP - 8) > 20 ? (
-              <text key={tick} x={0} y={y(tick) - 6} className="mono fill-text-secondary text-[12px] [paint-order:stroke] [stroke-linejoin:round] [stroke-width:5px] stroke-surface">
-                {formatUsdAxis(tick)}
-              </text>
-            ) : null
-          )}
+          <line x1={gutter} x2={width} y1={y(0)} y2={y(0)} className="stroke-border-strong" strokeWidth={1} />
+          {ticks.map((tick) => (
+            <text key={tick} x={gutter - SCALE_PAD} y={y(tick) + 4} textAnchor="end" data-axis-label className="mono fill-text-secondary text-[12px]">
+              {formatUsdAxis(tick)}
+            </text>
+          ))}
           <text x={maxX} y={TOP - 8} textAnchor="middle" className="mono fill-text-primary text-[12px] [paint-order:stroke] [stroke-linejoin:round] [stroke-width:5px] stroke-surface">
-            {formatUsdFigure(max)}
+            {maxText}
           </text>
           {buckets.map((bucket, index) => {
             const mark = axisLabel(bucket.t);
             if (mark === null) return null;
-            const x = index * step;
+            const x = gutter + index * step;
             return (
               <g key={`x${bucket.t}`}>
                 <line x1={x} x2={x} y1={y(0)} y2={y(0) + 4} className="stroke-border-strong" strokeWidth={1} />
-                <text x={Math.min(Math.max(x, 22), width - 22)} y={height - 6} textAnchor="middle" className="mono fill-text-secondary text-[12px]">
+                <text x={Math.min(Math.max(x, gutter + 22), width - 22)} y={height - 6} textAnchor="middle" className="mono fill-text-secondary text-[12px]">
                   {mark}
                 </text>
               </g>
