@@ -58,3 +58,51 @@ for (const name of ["ok", "partial"]) {
   }
   assert.equal(total(lanes, (lane) => lane.rows.filter((row) => row.shareOfItsStake > 0.5).length), backing.data.overHalf, `${name}: the back's own count over half`);
 }
+
+/* ---- one validator ---- */
+
+const { origin, isSplit, neighbours, againstGroup, commissionSlots, eventDays } = await load("src/components/sections/validators/validator/charts-model.ts");
+const set = answer("validators/set.ok.json");
+const rows = set.table.data.rows;
+for (const name of ["ok", "jailed", "inactive", "signer", "withheld", "description", "partial"]) {
+  const { identity, delegators, own, glance, events } = answer(`validators/validator.${name}.json`);
+  const { address } = identity.data.validator;
+  const stake = glance.data.hype;
+  const parts = origin(delegators.data, own.data, stake, address);
+  assert.ok(isSplit(parts), `${name}: something is read`);
+  assert.ok(close(total(parts, (part) => part.share), 1, 1e-4), `${name}: the parts are the whole stake`);
+  const ownPart = parts.find((part) => part.kind === "own");
+  assert.equal(ownPart?.hype, own.data?.hype, `${name}: its own stake, when read`);
+  const others = delegators.data.rows.filter((row) => row.address !== address);
+  assert.ok(close(total(parts.filter((part) => part.kind === "address" || part.kind === "otherKnown"), (part) => part.hype), total(others, (row) => row.hype)), `${name}: the addresses read`);
+  assert.ok(close(total(parts, (part) => part.hype), stake, 1e-4), `${name}: what is not read is the rest`);
+
+  const around = neighbours(rows, address, glance.data.againstLastActive.rank);
+  const self = around.find((one) => one.self);
+  assert.equal(self.row.rank, glance.data.rank, `${name}: the same rank in the register of the Set tab`);
+  assert.ok(around.some((one) => one.lastActive), `${name}: the edge is listed`);
+  // The back writes the gap to the last active validator in the glance block.
+  if (glance.data.againstLastActive.hype !== 0) assert.ok(close(-around.find((one) => one.lastActive).gap, glance.data.againstLastActive.hype, 1e-5), `${name}: the back's own gap`);
+
+  const measures = againstGroup(rows, address);
+  const commission = measures.find((one) => one.id === "commission");
+  assert.equal(commission.own, glance.data.commission, `${name}: commission`);
+  assert.deepEqual([commission.median, commission.lowest, commission.highest], [set.glance.data.commission.median, set.glance.data.commission.lowest, set.glance.data.commission.highest], `${name}: the back's own commission figures`);
+  const rate = measures.find((one) => one.id === "rate");
+  assert.deepEqual([rate.lowest, rate.highest], [set.glance.data.rates.day.lowest, set.glance.data.rates.day.highest]);
+  assert.equal(measures.find((one) => one.id === "uptime").lowest, set.glance.data.uptime.month.lowest);
+  assert.equal(rate.own, glance.data.rates?.day.net ?? null, `${name}: no rate outside the active group`);
+  const slots = commissionSlots(commission);
+  assert.equal(total(slots, (slot) => slot.validators), set.glance.data.counts.active);
+  assert.equal(slots.filter((slot) => slot.own).length, 1, `${name}: its commission has a slot`);
+
+  const days = eventDays(events.data, address);
+  assert.ok(close(total(days, (day) => day.delegatedHype), events.data.delegated.hype), `${name}: delegated, day by day`);
+  assert.ok(close(total(days, (day) => day.undelegatedHype), events.data.undelegated.hype), `${name}: undelegated, day by day`);
+  assert.equal(eventDays({ ...events.data, total: events.data.total + 1 }, address), null);
+}
+// An address among the largest stakers that is the validator's own is counted once.
+const self = { address: "0x1", hype: 40, shareOfItsStake: 0.4, shareOfTheirs: 1, rank: 1 };
+const once = origin({ rows: [self, { ...self, address: "0x2", hype: 10 }], hype: 50, shareOfItsStake: 0.5 }, { hype: 40 }, 100, "0x1");
+assert.deepEqual(once.map((part) => [part.kind, part.hype]), [["own", 40], ["address", 10], ["notRead", 50]]);
+assert.equal(origin({ rows: [], hype: 0, shareOfItsStake: null }, null, 0, "0x1"), null);
