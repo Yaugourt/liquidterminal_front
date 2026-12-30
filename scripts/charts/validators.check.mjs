@@ -51,3 +51,29 @@ for (const id of ["day", "week", "month"]) {
   assert.equal(facts.rows[0].uptime, own.lowest, `${id}: the lowest`);
   assert.equal(facts.rows.length + facts.without, set.table.data.rows.length);
 }
+
+/* Overview: who holds the stake, and the net delegation day by day. */
+const { netBySlot, groupOfName, stakeHolders } = await load("src/components/sections/validators/overview/charts-model.ts");
+
+for (const id of ["day", "week", "month"]) {
+  const window = windows.data.windows[id];
+  const slots = netBySlot(window);
+  assert.equal(slots.length, window.buckets.length);
+  // The back adds the same window up on its own.
+  assert.ok(close(slots.at(-1).total, window.netHype), `${id}: the last total is the back's net`);
+  const half = window.buckets.slice(0, slots.length >> 1);
+  assert.ok(close(slots[half.length - 1].total, total(half, (one) => one.delegatedHype) - total(half, (one) => one.undelegatedHype)), `${id}: halfway`);
+}
+
+const overview = answer("validators/overview.ok.json");
+const { groups } = overview.concentration.data;
+const holders = stakeHolders(overview.largest.data.rows, groups);
+// The set answer writes the group of each validator: the same names must come out.
+const written = new Set(set.table.data.rows.filter((row) => row.group !== null).map((row) => row.validator.address));
+for (const row of overview.largest.data.rows) assert.equal(groupOfName(row.validator.name, groups) !== null, written.has(row.validator.address), `group of ${row.validator.name}`);
+assert.equal(holders.grouped.validators, total(groups, (group) => group.validators), "the whole group is among the ten largest of this recording");
+assert.ok(Math.abs(holders.grouped.share - total(groups, (group) => group.share)) < 1e-6);
+assert.ok(Math.abs(holders.grouped.share + holders.single.share - overview.concentration.data.topTen.share) < 1e-6, "the ten largest");
+assert.ok(Math.abs(holders.restShare - overview.concentration.data.others.share) < 1e-6, "the others");
+assert.deepEqual(holders.rows.map((one) => one.grouped), [...holders.rows.map((one) => one.grouped)].sort((a, b) => b - a), "the group first");
+assert.equal(groupOfName(null, groups), null, "a withheld name is in no group");

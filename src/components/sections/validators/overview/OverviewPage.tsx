@@ -2,6 +2,7 @@
 
 import type { ViewMode } from "@/components/socle/view-mode";
 import type { PanelView } from "@/components/socle/panel-view";
+import { usePanelView } from "@/components/socle/PanelView";
 import { ViewModeProvider } from "@/components/socle/ViewMode";
 import { useValidatorsOverview } from "@/services/validators";
 import { useReadState } from "../../perpetuals/shared/read";
@@ -11,6 +12,7 @@ import { countText, hypeWords, pctText, plural } from "../shared/format";
 import { daysSource, MIXED_SOURCE, panelOf } from "../shared/panel";
 import { ValidatorsShell, type PanelRowEntry } from "../shared/ValidatorsShell";
 import { OVERVIEW_FAQ } from "./faq";
+import { FlowNetPanel } from "./FlowNetPanel";
 import { OverviewReport } from "./OverviewReport";
 import { ConcentrationDaysPanel, ConcentrationPanel, GlancePanel, HistoryPanel, isNotStarted, KnownPanel, LargestPanel, OutsidePanel, QueuePanel } from "./panels";
 
@@ -19,6 +21,7 @@ const WAIT = "Loading";
 function Content() {
   const hook = useValidatorsOverview();
   const read = useReadState(hook);
+  const view = usePanelView();
   const d = read.data;
   const first = d?.largest.data?.rows[0];
   const third = d?.concentration.data?.thresholds.find((row) => row.over === "third");
@@ -30,14 +33,17 @@ function Content() {
   const spreadNow = spread?.points[spread.points.length - 1];
   const rows: PanelRowEntry[] = [
     { variant: "full", panels: [{ block: "glance", kind: "figures", title: "Staking at a glance", summary: WAIT, node: <GlancePanel {...panelOf(read, d?.glance)} /> }] },
-    { variant: "full", panels: [{ block: "largest", kind: "table", size: "wide", title: "Stake by validator", summary: first ? `Largest: ${nameText(first.validator)}, ${pctText(first.share)}` : WAIT, node: <LargestPanel {...panelOf(read, d?.largest)} /> }] },
+    { variant: "full", panels: [{ block: "largest", kind: "mixed", size: "wide", title: "Stake by validator", summary: first ? `Largest: ${nameText(first.validator)}, ${pctText(first.share)}` : WAIT, node: <LargestPanel {...panelOf(read, d?.largest)} concentration={d?.concentration.data ?? null} /> }] },
+    { variant: "full", panels: [{ block: "concentration", kind: "mixed", size: view === "charts" ? "wide" : "medium", title: "Concentration", summary: third ? `${countText(third.validators)} validators over one third` : WAIT, node: <ConcentrationPanel {...panelOf(read, d?.concentration)} /> }] },
     {
       variant: "halves",
       panels: [
-        { block: "concentration", kind: "chart", title: "Concentration", summary: third ? `${countText(third.validators)} validators over one third` : WAIT, node: <ConcentrationPanel {...panelOf(read, d?.concentration)} /> },
+        // Not a block of this answer: the panel reads the Flows tab's own, while it is shown.
+        { block: "netDelegation", kind: "chart", title: "Are the largest stakers undelegating?", summary: "The 100 largest addresses, 30 days", node: <FlowNetPanel /> },
         {
           block: "known",
-kind: "table", size: "medium",
+          kind: "table",
+          size: "medium",
           title: "The largest stakers",
           summary: known ? `${pctText(known.shareOfActive)} of active stake` : WAIT,
           node: <KnownPanel {...panelOf(read, d?.known)} />,

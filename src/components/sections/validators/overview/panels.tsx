@@ -1,12 +1,13 @@
 "use client";
 
 import { Panel } from "@/components/socle/Panel";
+import { ChartPart, TablePart, usePanelView } from "@/components/socle/PanelView";
 import { TipFigure, TipLine, TipTitle } from "@/components/socle/RowTip";
 import { WINDOWS, type Concentration, type ConcentrationByDay, type GroupChanges, type Known, type LargestRow, type OutsideRow, type OverviewGlance, type QueueShort, type StakeHistory } from "@/services/validators";
 import { StatusLine } from "../../perpetuals/shared/checkup/StatusLine";
 import { Fig, Figs, FLOWS_DOOR, HYPE_DOOR, nameText, PartsStrip, ReadNotes, Remark, SET_DOOR, STAKERS_DOOR, SubHead, Tile, Tiles, Val } from "../shared/bits";
-import { GroupLines, OffsetBar, SplitLine, ThresholdFigs } from "../shared/chart-bits";
-import { outsideColumns, statusChangeColumns } from "../shared/columns";
+import { OffsetBar, SplitLine, ThresholdFigs } from "../shared/chart-bits";
+import { groupRows, outsideColumns, shareColumns, statusChangeColumns, thresholdRows } from "../shared/columns";
 import { byDay, ENOUGH_DAYS, pastDays, pastText } from "../shared/days";
 import { FoldTable } from "../shared/FoldTable";
 import { countText, DAY_MS, dayIn, dayText, hypeText, INACTIVE_NOTE, JAILED_NOTE, newcomerText, pctText, plural, scopeText, stampText, WINDOW_LABEL } from "../shared/format";
@@ -15,6 +16,7 @@ import { HISTORY_NOT_STARTED } from "../shared/labels";
 import type { PanelOf } from "../shared/panel";
 import { SeriesChart } from "../shared/SeriesChart";
 import { largestColumns } from "./columns";
+import { GROUP_INK, StakeHolders } from "./StakeHolders";
 
 const NO_SUPPLY = "The total supply of HYPE is not read";
 const NO_RATE = "No active validator gives a rate";
@@ -81,12 +83,15 @@ export function GlancePanel({ block, state }: PanelOf<OverviewGlance>) {
   );
 }
 
-export function LargestPanel({ block, state }: PanelOf<{ rows: LargestRow[] }>) {
+/** Who holds the stake: the bars in Charts, the table in Tables, and in All the table under one bar of the whole stake. */
+export function LargestPanel({ block, state, concentration }: PanelOf<{ rows: LargestRow[] }> & { concentration: Concentration | null }) {
+  const view = usePanelView();
   const rows = block?.data?.rows ?? [];
+  const group = concentration?.groups[0];
   return (
     <Panel
       id="validators-largest"
-      title="Stake by validator"
+      title={view === "charts" ? "Who holds the stake?" : "Stake by validator"}
       suffix={rows.length > 0 ? `${countText(rows.length)} largest active` : undefined}
       {...state}
       status={block?.data && rows.length === 0 ? "empty" : state.status}
@@ -96,19 +101,32 @@ export function LargestPanel({ block, state }: PanelOf<{ rows: LargestRow[] }>) 
       legend={
         rows.length > 0 && (
           <>
-            <Key ink="blue">Each bar starts where the one above ends: its right end is the cumulative share</Key>
-            <Key>The marks are one third and two thirds of the active stake</Key>
+            {view !== "charts" && <Key ink="blue">Each bar starts where the one above ends: its right end is the cumulative share</Key>}
+            {view !== "charts" && <Key>The marks are one third and two thirds of the active stake</Key>}
+            <Key>Shares are of the active stake</Key>
+            {group && view !== "tables" && <Key>{`${group.label}: the validators whose name starts so. The chain records no operator`}</Key>}
             <ReadNotes block={block} />
           </>
         )
       }
     >
-      {rows.length > 0 && <FoldTable caption="The largest active validators" columns={largestColumns} rows={rows} rowId={(row) => row.validator.address} under={(row) => <OffsetBar share={row.share} cumulative={row.cumulative} />} />}
+      {rows.length > 0 && (
+        <>
+          <ChartPart>
+            <StakeHolders rows={rows} concentration={concentration} />
+          </ChartPart>
+          <TablePart>
+            <FoldTable caption="The largest active validators" columns={largestColumns} rows={rows} rowId={(row) => row.validator.address} under={(row) => <OffsetBar share={row.share} cumulative={row.cumulative} />} />
+          </TablePart>
+        </>
+      )}
     </Panel>
   );
 }
 
+/** The bars and the same figures as tables: side by side in All, one of the two in Charts and in Tables. */
 export function ConcentrationPanel({ block, state }: PanelOf<Concentration>) {
+  const view = usePanelView();
   const d = block?.data ?? null;
   return (
     <Panel
@@ -117,7 +135,7 @@ export function ConcentrationPanel({ block, state }: PanelOf<Concentration>) {
       suffix="of active stake"
       {...state}
       reserveHeight={260}
-      figures={d && <ThresholdFigs of={d} />}
+      figures={d && view === "charts" && <ThresholdFigs of={d} />}
       legend={
         d && (
           <>
@@ -129,12 +147,39 @@ export function ConcentrationPanel({ block, state }: PanelOf<Concentration>) {
       }
     >
       {d && (
-        <>
-          <SplitLine label="10 largest validators" value={pctText(d.topTen.share)} part={d.topTen.hype} rest={d.others.hype} left={hypeText(d.topTen.hype)} right={`${plural(d.others.validators, "other")}, ${hypeText(d.others.hype)}`} />
-          <GroupLines of={d} />
-        </>
+        <div className={view === "both" ? "grid grid-cols-2 items-start gap-x-10 gap-y-4 max-[900px]:grid-cols-1" : "flex min-h-0 flex-1 flex-col"}>
+          <ChartPart>
+            <div data-chart="validators-concentration" className={view === "charts" ? "grid grid-cols-2 items-start gap-x-10 gap-y-4 max-[900px]:grid-cols-1 [&>*]:mt-0" : "min-w-0 [&>*:first-child]:mt-0"}>
+              <SplitLine label="10 largest validators" value={pctText(d.topTen.share)} part={d.topTen.hype} rest={d.others.hype} left={hypeText(d.topTen.hype)} right={`${plural(d.others.validators, "other")}, ${hypeText(d.others.hype)}`} />
+              <GroupBars of={d} />
+            </div>
+          </ChartPart>
+          <TablePart>
+            {view === "both" ? (
+              <FoldTable caption="Validators needed to pass a share of the active stake, and the groups of one name" columns={shareColumns("Measure", false)} rows={[...thresholdRows(d), ...(d.groups.length > 0 ? groupRows(d) : [])]} rowId={(row) => row.id} rowHeight={28} />
+            ) : (
+              <div className="grid min-w-0 gap-5">
+                <FoldTable caption="Validators needed to pass a share of the active stake" columns={shareColumns("Validators needed", false)} rows={thresholdRows(d)} rowId={(row) => row.id} />
+                {d.groups.length > 0 && <FoldTable caption="The groups of one name" columns={shareColumns("Name group", true)} rows={groupRows(d)} rowId={(row) => row.id} />}
+              </div>
+            )}
+          </TablePart>
+        </div>
       )}
     </Panel>
+  );
+}
+
+/** One bar a name group, against the other active validators: the group in the colour it has in the bars of the validators above. */
+function GroupBars({ of }: { of: Concentration }) {
+  const active = of.topTen.hype + of.others.hype;
+  const count = of.groups.reduce((sum, group) => sum + group.validators, of.outsideGroups.validators);
+  return (
+    <>
+      {of.groups.map((group) => (
+        <SplitLine key={group.key} label={`${group.label} group`} value={pctText(group.share)} part={group.hype} rest={Math.max(0, active - group.hype)} ink={GROUP_INK} left={`${plural(group.validators, "validator")}, ${hypeText(group.hype)}`} right={`${plural(count - group.validators, "other")}, ${hypeText(active - group.hype)}`} />
+      ))}
+    </>
   );
 }
 
