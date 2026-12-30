@@ -11,9 +11,12 @@ import { HIP4_RESULT_KINDS, type Hip4AwaitingRow, type Hip4Settled, type Hip4Set
 import { NoData } from "../../../perpetuals/shared/checkup/NoData";
 import { createSourceList, readNote, ReportFigure, ReportWaiting } from "../../../perpetuals/shared/report-parts";
 import { fitColumns, track, type FitColumn } from "../../../hip3/shared/fitColumns";
+import { pctText } from "../../../hip3/shared/labels";
+import { Dash } from "../../shared/cells";
 import { MarketTitle } from "../../shared/MarketCell";
 import { closesText } from "../../shared/labels";
-import { KIND_TEXT, spanText } from "../labels";
+import { MIN_WINDOW_RESULTS } from "../charts-model";
+import { KIND_TEXT, spanText, WHY } from "../labels";
 import { dayTotal, oldestReadAt, rangeDays, recurringOnlyNote } from "../model";
 import { delayCell, groupRows, GROUPING_HEADER, nameCell, shareText, type Grouping, type GroupRow } from "../panels/BreakdownPanel";
 import { DayResultsBars, KindKeys } from "../panels/DaysPanel";
@@ -40,6 +43,7 @@ function groupColumns(grouping: Grouping, total: number): Array<FitColumn<GroupR
     { id: "name", header: GROUPING_HEADER[grouping], width: track(72, true), need: 72, fold: 0, cell: nameCell },
     { id: "results", header: "Results", width: track(56), need: 56, fold: 0, numeric: true, cell: (row) => formatCount(row.results) },
     { id: "share", header: "Share", width: track(48), need: 48, fold: 4, numeric: true, cell: (row) => shareText(row.results, total) },
+    grouping !== "detail" && { id: "yesShare", header: "Yes share", width: track(64), need: 64, fold: 5, numeric: true, cell: (row) => (row.results === 0 ? <Dash why={WHY.noResult} /> : pctText(row.yes / row.results)) },
     grouping !== "detail" && { id: "yes", header: KIND_TEXT.yes, width: track(36), need: 36, fold: 0, numeric: true, cell: (row) => formatCount(row.yes) },
     grouping !== "detail" && { id: "no", header: KIND_TEXT.no, width: track(36), need: 36, fold: 0, numeric: true, cell: (row) => formatCount(row.no) },
     grouping !== "detail" && { id: "fraction", header: KIND_TEXT.fraction, width: track(60), need: 60, fold: 3, numeric: true, cell: (row) => formatCount(row.fraction) },
@@ -121,7 +125,7 @@ export function Hip4SettledReport({ answer, onRetry }: { answer: Hip4Settled; on
             const rows = groupRows(breakdown, grouping);
             const total = rows.reduce((sum, row) => sum + row.results, 0);
             return (
-              <ReportFigure key={grouping} label={tableLabel()} caption={`Results by ${grouping}`} note={chapterNote("Delay: the median of the results of the group that have one.", cited)}>
+              <ReportFigure key={grouping} label={tableLabel()} caption={`Results by ${grouping}`} note={chapterNote(`Delay: the median of the results of the group that have one. Yes share: Yes over every result of the group; under ${MIN_WINDOW_RESULTS} results, one market moves it by several points.`, cited)}>
                 <Fitted caption={`Results by ${grouping}`} columns={groupColumns(grouping, total)} rows={rows} rowId={(row) => row.id} rowHeight={38} />
               </ReportFigure>
             );

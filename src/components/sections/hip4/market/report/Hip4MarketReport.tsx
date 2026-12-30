@@ -7,19 +7,21 @@ import { ReportChapter, ReportSheet } from "@/components/socle/ReportSheet";
 import { useMeasuredWidth } from "@/components/socle/charts/useMeasuredWidth";
 import { formatUtcClock, formatUtcDay } from "@/lib/formatters/dateFormatting";
 import { formatCount, formatPct, formatUsdExact } from "@/lib/formatters/numberFormatting";
-import { useHip4Fills, useHip4MarketCandles, type Hip4MarketOutcome, type Hip4MarketPage, type Hip4MarketRef, type Hip4SettledRow } from "@/services/hip4";
+import { useHip4Fills, useHip4MarketCandles, type Hip4Candle, type Hip4MarketOutcome, type Hip4MarketPage, type Hip4MarketRef, type Hip4SettledRow } from "@/services/hip4";
 import { createSourceList, readNote, ReportFigure, ReportWaiting } from "../../../perpetuals/shared/report-parts";
 import { fitColumns, track, type FitColumn } from "../../../hip3/shared/fitColumns";
 import { ageText, priceText } from "../../deployer/labels";
-import { secondsText } from "../../activity/labels";
+import { hourText, secondsText } from "../../activity/labels";
 import { deployerLabel } from "../../shared/DeployerName";
 import { categoryText, collateralText, contractsText } from "../../shared/labels";
 import { useMarketBook } from "../book";
+import { dayHourFacts, hoursOfDay, MIN_TRADED_HOURS, sizeFacts, sizeHours } from "../charts-model";
 import { Ladder } from "../Ladder";
 import { fullDate, fullDay, GONE_TEXT, listText, marketNumber, marketTitle, noPriceLine, outcomesText, payoutText, resultWord, sideWhy, STATE_TEXT } from "../labels";
 import { anyPrice, dayCandles, drawnOutcomes, outcomeName, sideName, tradesOf, type DayCandle, type Hip4Trade } from "../model";
 import type { SideLabel } from "../panels/TradesPanel";
 
+const HOUR_MS = 3_600_000;
 const REPORT_DAYS = 7;
 const REPORT_TRADES = 10;
 const BOOK_LEVELS = 5;
@@ -103,6 +105,16 @@ function Sheet({ page, title, deck, chapters, method, sources }: { page: Hip4Mar
       </ReportSheet>
     </PageSection>
   );
+}
+
+/** The time of day that trades most, over the whole hours of the history; nothing under the floor of the chart. */
+function busiestText(rows: readonly Hip4Candle[], readAt: number | null): string {
+  if (rows.length === 0 || readAt === null) return "";
+  const hours = sizeHours(rows, rows[0].t, Math.floor(readAt / HOUR_MS) * HOUR_MS - HOUR_MS);
+  const facts = sizeFacts(hours).traded >= MIN_TRADED_HOURS ? dayHourFacts(hoursOfDay(hours)) : null;
+  if (facts === null) return "";
+  const { hour } = facts.busiest;
+  return ` Over the ${formatCount(hours.length)} whole hours held, the hour from ${hourText(hour)} to ${hourText((hour + 1) % 24)} UTC traded the most: ${formatPct(facts.share)} of the contracts.`;
 }
 
 function OpenReport({ market, page, outcomeId, sideLabel }: Hip4MarketReportProps) {
@@ -202,7 +214,7 @@ function OpenReport({ market, page, outcomeId, sideLabel }: Hip4MarketReportProp
       id: "report-prices",
       subject: "Trade prices",
       title: days.length > 0 ? `Trade prices between ${priceText(lowest)} and ${priceText(highest)}` : "No trade price to report",
-      text: "Each day sums its hours with a trade: the first and last price paid, the extremes and the contracts.",
+      text: `Each day sums its hours with a trade: the first and last price paid, the extremes and the contracts.${busiestText(answer?.candles.data?.rows ?? [], answer?.candles.readAt ?? null)}`,
       body:
         days.length > 0 ? (
           <ReportFigure label="Table 3" caption={`${name}, by UTC day, the last ${formatCount(days.length)} days with a trade`} note={note("The day of the read is not over.", sources.cite("candles", `${answer?.candles.source.includes("hypedexer") ? "HypeDexer" : "Hyperliquid"}, hourly candles of the outcome's trades${readNote(answer?.candles.readAt ?? null)}.`))}>

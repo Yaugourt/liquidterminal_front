@@ -19,6 +19,8 @@ import { TwoLine } from "../cells";
 import { deployerScale, gapText, plural, WHY } from "../labels";
 import { BAR_FLOOR, columnEmpty, delegationLines, linesThatDiffer, measureValue, oldestReadAt, rankRows, shareMeasure, shareOf, type DelegationLine, type Measure } from "../model";
 import { buildHip4DeployersReport, REPORT_ANCHORS } from "./model";
+import { ratioText } from "../../deployer/labels";
+import { perLocked } from "../charts-model";
 
 /** Under this width of its box a table of the Report puts the secondary figures under the main ones. */
 const NARROW = 540;
@@ -36,6 +38,12 @@ const reportName = (row: Hip4DeployerTableRow) => (
 const contractsCell = (row: Hip4DeployerTableRow) => (row.contracts24h === null ? <NoData reason={WHY.contracts.reason} /> : contractsText(row.contracts24h));
 const collateralCell = (row: Hip4DeployerTableRow) => (row.collateralUsdc === null ? <NoData reason={WHY.collateral.reason} /> : collateralText(row.collateralUsdc));
 const delegatesCell = (row: Hip4DeployerTableRow) => (row.delegates === null ? <Dash why={row.inRegistry ? WHY.delegations : WHY.noDelegation} /> : formatCount(row.delegates));
+/** Contracts of 24 h for each USDC locked; a dash with nothing locked or a figure not read. */
+function lockedCell(row: Hip4DeployerTableRow) {
+  const [drawn] = perLocked([row]).rows;
+  return drawn ? ratioText(drawn.ratio) : <NoData reason="No ratio: no USDC locked, or a figure not read" />;
+}
+
 function scaleCell(row: Hip4DeployerTableRow) {
   const scale = deployerScale(row.feeScale, row.marketsOpen);
   if (scale === null) return <Dash why={WHY.noMarket} />;
@@ -63,6 +71,7 @@ function DeployersTable({ rows }: { rows: readonly Hip4DeployerTableRow[] }) {
           { id: "markets", header: "Markets", width: track(56), need: 56, fold: 0, numeric: true, cell: (row) => formatCount(row.marketsOpen) },
           anyContracts && { id: "contracts", header: "Contracts, 24h", width: track(96), need: 96, fold: 0, numeric: true, cell: contractsCell },
           anyCollateral && { id: "collateral", header: "Collateral, USDC", width: track(108), need: 108, fold: 0, numeric: true, cell: collateralCell },
+          anyContracts && anyCollateral && { id: "locked", header: "Per USDC", width: track(64), need: 64, fold: 2, numeric: true, cell: lockedCell },
           !columnEmpty(rows, (row) => row.delegates) && { id: "delegated", header: "Delegated", width: track(68), need: 68, fold: 1, numeric: true, cell: delegatesCell },
           { id: "fee", header: "Fee scale", width: track(110), need: 110, fold: 0, numeric: true, cell: scaleCell },
         ];
@@ -190,7 +199,7 @@ export function Hip4DeployersReport({ data, onRetry }: { data: Hip4Deployers; on
       return {
         chapter,
         figure: (
-          <ReportFigure label={`Table ${++table}`} caption="The deployers of the registry and Protocol" note={chapterNote("* Not an entry of the registry. Contracts are not dollars; collateral is Liquid Terminal's own method. A fee scale is counted on outcomes.", cited)}>
+          <ReportFigure label={`Table ${++table}`} caption="The deployers of the registry and Protocol" note={chapterNote("* Not an entry of the registry. Contracts are not dollars; collateral is Liquid Terminal's own method. Per USDC: contracts of 24 hours for each USDC locked. A fee scale is counted on outcomes.", cited)}>
             <DeployersTable rows={rows} />
           </ReportFigure>
         ),
