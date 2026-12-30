@@ -14,7 +14,6 @@ export interface TimeBar {
   title: string;
 }
 
-const HEIGHT = 200;
 const TOP = 22;
 const FOOT = 22;
 /** A bar under this share of the tallest is not drawn: a sliver would read as a value. */
@@ -26,10 +25,10 @@ const MIN_SHARE = 0.01;
  * wider neighbour, and a span with no bar at all is hatched (a gap, never a zero). The Y axis has one tick, the tallest
  * value; the median, when given, is a dashed line, its value written above the plot so that no bar runs under it.
  */
-export function BurnBars({ bars, from, to, valueText, median, label, axis }: { bars: readonly TimeBar[]; from: number; to: number; valueText: (v: number) => string; median?: number | null; label: string; axis: (ms: number) => string }) {
+export function BurnBars({ bars, from, to, valueText, median, label, axis, height }: { bars: readonly TimeBar[]; from: number; to: number; valueText: (v: number) => string; median?: number | null; label: string; axis: (ms: number) => string; height: number }) {
   const [ref, width] = useMeasuredWidth<HTMLDivElement>();
   const hatch = useId().replace(/:/g, "");
-  const plot = HEIGHT - TOP - FOOT;
+  const plot = height - TOP - FOOT;
   const max = bars.reduce((m, b) => Math.max(m, b.value), 0);
   const span = Math.max(1, to - from);
   const x = (ms: number) => ((ms - from) / span) * width;
@@ -47,7 +46,7 @@ export function BurnBars({ bars, from, to, valueText, median, label, axis }: { b
   return (
     <div ref={ref} className="relative w-full">
       {width > 0 && (
-        <svg width={width} height={HEIGHT} viewBox={`0 0 ${width} ${HEIGHT}`} role="img" aria-label={label} className="block overflow-visible">
+        <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} role="img" aria-label={label} className="block overflow-visible">
           <defs>
             <pattern id={hatch} width={6} height={6} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
               <line x1={0} y1={0} x2={0} y2={6} className="stroke-border-strong" strokeWidth={1} />
@@ -84,7 +83,7 @@ export function BurnBars({ bars, from, to, valueText, median, label, axis }: { b
             </text>
           )}
           {ticks.map((tick, i) => (
-            <text key={tick} x={x(tick)} y={HEIGHT - 6} textAnchor={i === 0 ? "start" : i === ticks.length - 1 ? "end" : "middle"} className="mono fill-text-secondary text-[12px]">
+            <text key={tick} x={x(tick)} y={height - 6} textAnchor={i === 0 ? "start" : i === ticks.length - 1 ? "end" : "middle"} className="mono fill-text-secondary text-[12px]">
               {axis(tick)}
             </text>
           ))}

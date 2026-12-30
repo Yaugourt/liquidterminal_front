@@ -10,6 +10,10 @@ How to use it: every pull request whose change is visible to a user adds one lin
 
 ### Added
 
+- Priority fees and DAT: "All", "Charts" and "Tables" under the title show every panel, the charts only or the tables only. The page fills the space each time, and what you sorted or searched stays.
+- Priority fees, new charts: what a fill that pays costs on average each day, in dollars or in HYPE, the burn by day of the week, how often the 100 largest payers pay against how much each time, and everything burned since 13 April 2026. "Burn over time" is also a table, with the fills, the addresses and the cost of a fill of each day. The Report has them too.
+- Priority fees: "How much do the gossip auctions burn a day?" will show the burn of each slot day by day. The auctions are recorded one by one: until 14 whole days are there, a line says how many are.
+- DAT, new charts from the figures already on the page: what each company states over time, what the declared HYPE is worth at each daily close, how fast the holdings change between two statements, and how late a figure is published. The stated costs and the changes between statements are also tables. Each says when the documents were last checked.
 - Priority fees: "Who pays, day by day" shows the share of the HYPE paid by the ten largest payers and by the largest one, and how many of the 100 largest are new against the 30 days before. It says "Not collected yet" until the service keeps a ranking every day.
 - Traders Leaderboard: "Winning often against earning" sets the share of trades won against the result over 24 hours, one dot per address, for the most active addresses.
 - Validators: "Concentration by day" shows the share of the stake held by the Hyper Foundation validators and how few validators hold more than a third. It is drawn from seven daily readings on; the days before our first reading are said to be not collected.

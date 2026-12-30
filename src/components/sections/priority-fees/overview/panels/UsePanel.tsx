@@ -10,13 +10,14 @@ import { useIsPhone } from "../../../perpetuals/shared/checkup/PhoneFold";
 import { useBlockPanel } from "../../../perpetuals/shared/useBlockPanel";
 import { countText, priorityUse, shareText } from "../model";
 import type { PfRead } from "../read";
+import { EvenFill } from "../../shared/Twin";
 import { UseCharts } from "./UseCharts";
 
 const EXPECTED = ["hypedexer"] as const;
 const pick = (answer: PriorityFeesOverview) => answer.daily;
 
 /** Is paying for priority becoming normal? The share of the fills that paid and the addresses that paid, from the daily block the page already reads. */
-export function UsePanel({ read }: { read: PfRead }) {
+export function UsePanel({ read, height }: { read: PfRead; height: number }) {
   const phone = useIsPhone();
   const state = useBlockPanel(read, pick, { expected: EXPECTED, isEmpty: (data) => priorityUse(data.days) === null });
   const daily = read.data?.daily.data ?? null;
@@ -30,8 +31,8 @@ export function UsePanel({ read }: { read: PfRead }) {
       figures={
         use && (
           <Figures>
-            <Figure label="Fills that paid, median day" value={shareText(use.latest.share)} sub={use.first ? `${shareText(use.first.share)} in the first ${use.first.days} days` : `latest ${use.latest.days} days`} />
-            <Figure label="Addresses that paid, median day" size="sm" value={countText(use.latest.payers)} sub={use.first ? `${countText(use.first.payers)} in the first ${use.first.days} days` : `latest ${use.latest.days} days`} />
+            <Figure label="Paying fills, median day" value={shareText(use.latest.share)} sub={use.first ? `${shareText(use.first.share)} in the first ${use.first.days} days` : `latest ${use.latest.days} days`} />
+            <Figure label="Addresses, median day" size="sm" value={countText(use.latest.payers)} sub={use.first ? `${countText(use.first.payers)} in the first ${use.first.days} days` : `latest ${use.latest.days} days`} />
             <Figure label="Highest share" size="sm" value={shareText(use.highest.share)} sub={formatUtcDay(use.highest.day)} />
           </Figures>
         )
@@ -51,13 +52,11 @@ export function UsePanel({ read }: { read: PfRead }) {
       }
       emptyLabel="Too few days with a count"
       skeletonSize={6}
-      reserveHeight={380}
+      reserveHeight={height}
       {...state}
     >
       {use && (
-        <div className="pb-2">
-          <UseCharts use={use} height={phone ? 160 : 170} />
-        </div>
+        <EvenFill height={height}>{(tall) => <UseCharts use={use} height={tall} />}</EvenFill>
       )}
     </Panel>
   );

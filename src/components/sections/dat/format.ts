@@ -44,3 +44,13 @@ export function changeWords(change: DatStatement["change"]): string | null {
   if (change.kind === "sameDay") return "same day";
   return change.kind === "changed" && change.hype === 0 ? "same figure" : null;
 }
+
+/** HYPE on an axis: "40M", "200K", "0". */
+export const axisHype = (n: number) => (Math.abs(n) >= 1e6 ? `${Number((n / 1e6).toFixed(1))}M` : Math.abs(n) >= 1000 ? `${Number((n / 1000).toFixed(1))}K` : String(n));
+/** HYPE a day, signed. Two digits when the change itself is rounded, and the caller writes "about". */
+export function paceText({ perDay, roundedTo }: { perDay: number; roundedTo: number }): string {
+  const size = Math.abs(perDay);
+  const shown = roundedTo > 1 && size > 0 ? Number(size.toPrecision(2)) : Math.round(size);
+  return `${shown === 0 ? "" : perDay > 0 ? "+" : "-"}${roundedTo > 1 && shown >= 1000 ? axisHype(shown) : formatCount(shown)}`;
+}
+export const signedUsdText = (n: number) => formatUsdFigure(n, { signed: true });

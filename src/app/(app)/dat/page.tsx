@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { DatPage } from "@/components/sections/dat/DatPage";
+import { parsePanelView } from "@/components/socle/panel-view";
 import { parseViewMode } from "@/components/socle/view-mode";
 import { HL_SECTIONS, isPublic } from "@/lib/sidebar-config";
 
@@ -13,8 +14,8 @@ export const metadata: Metadata = {
   robots: indexable ? { index: true, follow: true } : { index: false, follow: false },
 };
 
-/** The DAT page; `?view=` opens on the Report. */
-export default async function DatRoute({ searchParams }: { searchParams: Promise<{ view?: string | string[] }> }) {
-  const { view } = await searchParams;
-  return <DatPage initialView={parseViewMode(view)} />;
+/** The DAT page; `?view=` opens on the Report, `?show=` on the charts or the tables alone. */
+export default async function DatRoute({ searchParams }: { searchParams: Promise<{ view?: string | string[]; show?: string | string[] }> }) {
+  const { view, show } = await searchParams;
+  return <DatPage initialView={parseViewMode(view)} initialShow={parsePanelView(show)} />;
 }

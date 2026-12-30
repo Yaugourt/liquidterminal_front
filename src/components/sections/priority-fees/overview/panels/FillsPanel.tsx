@@ -5,9 +5,11 @@ import { DataTable, type DataTableColumn } from "@/components/socle/DataTable";
 import { Figure, Figures } from "@/components/socle/Figure";
 import { Legend } from "@/components/socle/Legend";
 import { Panel } from "@/components/socle/Panel";
+import { ChartFill, ChartPart, TablePart, usePanelView, useViewRows } from "@/components/socle/PanelView";
 import { PanelSearch } from "@/components/socle/PanelSearch";
 import { formatUtcClock } from "@/lib/formatters/dateFormatting";
 import { formatUsdFigure } from "@/lib/formatters/numberFormatting";
+import { cn } from "@/lib/utils";
 import type { PfFill, PfFills, PriorityFeesOverview } from "@/services/priority-fees";
 import { NoData } from "../../../perpetuals/shared/checkup/NoData";
 import { CardValue, PhoneCard, PhoneCards } from "../../../perpetuals/shared/checkup/PhoneCards";
@@ -41,8 +43,10 @@ function MarketCell({ fill }: { fill: PfFill }) {
  * rate it makes of the value (an estimate at the HYPE price of the read), and the payer. The histogram counts the fills by
  * rate class. The dollars column folds when every fill paid less than a cent: the tip of each row still has it.
  */
-export function FillsPanel({ read }: { read: PfRead }) {
+export function FillsPanel({ read, height }: { read: PfRead; height: number }) {
   const phone = useIsPhone();
+  const view = usePanelView();
+  const pageSize = useViewRows(10, 25);
   const [query, setQuery] = useState("");
   const state = useBlockPanel(read, pick, { expected: EXPECTED, isEmpty });
   const data = read.data?.fills.data ?? null;
@@ -77,22 +81,15 @@ export function FillsPanel({ read }: { read: PfRead }) {
       id="pf-fills"
       title="Fills paying priority"
       suffix={`last ${all.length}`}
-      control={<PanelSearch value={query} onChange={setQuery} placeholder="Market or payer" />}
+      control={view !== "charts" && <PanelSearch value={query} onChange={setQuery} placeholder="Market or payer" />}
       capture={{ filename: "priority-fills" }}
       figures={
         data && (
-          <div className="space-y-3">
-            <Figures>
-              <Figure label="Median rate, bp, est." value={median === null ? noRate : bpText(median)} />
-              <Figure label="9 in 10 paid under, bp" size="sm" value={p90 === null ? noRate : bpText(p90)} />
-              <Figure label="Highest rate, bp" size="sm" value={top === null ? noRate : bpText(top)} />
-            </Figures>
-            {rates.length > 0 && (
-              <div className="px-4">
-                <RateHistogram counts={counts} label="Fills by rate class, basis points" />
-              </div>
-            )}
-          </div>
+          <Figures>
+            <Figure label="Median rate, bp, est." value={median === null ? noRate : bpText(median)} />
+            <Figure label="9 in 10 paid under, bp" size="sm" value={p90 === null ? noRate : bpText(p90)} />
+            <Figure label="Highest rate, bp" size="sm" value={top === null ? noRate : bpText(top)} />
+          </Figures>
         )
       }
       legend={
@@ -100,7 +97,8 @@ export function FillsPanel({ read }: { read: PfRead }) {
           items={[
             { label: "Rate: HYPE paid at the price of the read, over the value" },
             { label: "Hyperliquid caps the rate at 8 bp" },
-            ...(dollarsFold && hypeUsd !== null ? [{ label: "Dollars folded: every fill paid under $0.01" }] : []),
+            ...(view !== "tables" && rates.length > 0 ? [{ label: "Bars: how many of these fills paid each rate" }] : []),
+            ...(view !== "charts" && dollarsFold && hypeUsd !== null ? [{ label: "Dollars folded: every fill paid under $0.01" }] : []),
           ]}
         />
       }
@@ -109,31 +107,42 @@ export function FillsPanel({ read }: { read: PfRead }) {
       reserveHeight={520}
       {...state}
     >
-      {phone ? (
-        <PhoneCards
-          rows={rows}
-          rowId={rowId}
-          title="Fills paying priority"
-          description="The last fills that paid an order priority fee, newest first."
-          card={(f) => (
-            <PhoneCard
-              head={
-                <>
-                  <span className="mono shrink-0 text-text-secondary">{clock(f.time)}</span>
-                  <MarketCell fill={f} />
-                </>
-              }
-              values={[
-                <CardValue key="h" label="HYPE paid" value={hypeText(f.hype)} />,
-                <CardValue key="v" label="Value, USDC" value={formatUsdFigure(f.notional)} />,
-                <CardValue key="r" label="Rate, bp, est." value={hypeUsd === null ? noRate : bpText(rateBp(f, hypeUsd))} />,
-              ]}
-            />
-          )}
-        />
+      {rates.length > 0 ? (
+        <ChartPart>
+          <div className={cn("flex min-h-0 flex-1 flex-col", view === "both" && "pb-4")}>
+            <ChartFill height={height}>{(tall) => <RateHistogram counts={counts} label="Fills by rate class, basis points" height={tall} />}</ChartFill>
+          </div>
+        </ChartPart>
       ) : (
-        <DataTable caption="The last fills that paid an order priority fee" columns={columns} rows={rows} rowId={rowId} rowHeight={32} pageSize={20} captureRows={12} emptyLabel="No fill matches the search" />
+        view === "charts" && <p className="py-8 text-center text-[13px] leading-5 text-text-secondary">No HYPE price in this read: the rates cannot be worked out.</p>
       )}
+      <TablePart>
+        {phone ? (
+          <PhoneCards
+            rows={rows}
+            rowId={rowId}
+            title="Fills paying priority"
+            description="The last fills that paid an order priority fee, newest first."
+            card={(f) => (
+              <PhoneCard
+                head={
+                  <>
+                    <span className="mono shrink-0 text-text-secondary">{clock(f.time)}</span>
+                    <MarketCell fill={f} />
+                  </>
+                }
+                values={[
+                  <CardValue key="h" label="HYPE paid" value={hypeText(f.hype)} />,
+                  <CardValue key="v" label="Value, USDC" value={formatUsdFigure(f.notional)} />,
+                  <CardValue key="r" label="Rate, bp, est." value={hypeUsd === null ? noRate : bpText(rateBp(f, hypeUsd))} />,
+                ]}
+              />
+            )}
+          />
+        ) : (
+          <DataTable caption="The last fills that paid an order priority fee" columns={columns} rows={rows} rowId={rowId} rowHeight={32} pageSize={pageSize} captureRows={12} emptyLabel="No fill matches the search" />
+        )}
+      </TablePart>
     </Panel>
   );
 }

@@ -5,6 +5,7 @@ import { useState } from "react";
 import { DataTable, type DataTableColumn } from "@/components/socle/DataTable";
 import { Legend } from "@/components/socle/Legend";
 import { Panel } from "@/components/socle/Panel";
+import { useViewRows } from "@/components/socle/PanelView";
 import { PanelSegment } from "@/components/socle/PanelSegment";
 import { BarCell } from "@/components/socle/RankBar";
 import { SplitBar } from "@/components/socle/SplitBar";
@@ -41,6 +42,7 @@ export function AddressCell({ address }: { address: string }) {
  */
 export function PayersPanel({ read }: { read: PfRead }) {
   const phone = useIsPhone();
+  const pageSize = useViewRows(10, 25);
   const [win, setWin] = useState<PfWindowKey>("24h");
   const pick = (answer: PriorityFeesOverview) => (win === "24h" ? answer.payers24h : answer.payers7d);
   const state = useBlockPanel(read, pick, { expected: EXPECTED, isEmpty });
@@ -76,7 +78,7 @@ export function PayersPanel({ read }: { read: PfRead }) {
       capture={{ filename: `priority-payers-${win}` }}
       figures={
         split && (
-          <div className="space-y-2 px-4 pt-1">
+          <div className="space-y-2">
             <SplitBar
               parts={[
                 { value: split.first, tone: "native" },
@@ -85,14 +87,16 @@ export function PayersPanel({ read }: { read: PfRead }) {
                 { value: split.others, tone: "muted" },
               ]}
             />
-            <Legend
-              items={[
-                { label: `Rank 1: ${shareText(split.firstShare)}`, tone: "native" },
-                { label: `Ranks 2 to 10: ${shareText(split.top10Share !== null && split.firstShare !== null ? split.top10Share - split.firstShare : null)}`, tone: "hip3" },
-                { label: `Ranks 11 to 100: ${shareText(split.restShare)}`, tone: "up" },
-                { label: `Every other payer: ${shareText(split.othersShare)}`, tone: "muted" },
-              ]}
-            />
+            <div className="flex flex-wrap gap-x-4 gap-y-1 text-[13px] leading-5">
+              <Legend
+                items={[
+                  { label: `Rank 1: ${shareText(split.firstShare)}`, tone: "native" },
+                  { label: `Ranks 2 to 10: ${shareText(split.top10Share !== null && split.firstShare !== null ? split.top10Share - split.firstShare : null)}`, tone: "hip3" },
+                  { label: `Ranks 11 to 100: ${shareText(split.restShare)}`, tone: "up" },
+                  { label: `Every other payer: ${shareText(split.othersShare)}`, tone: "muted" },
+                ]}
+              />
+            </div>
           </div>
         )
       }
@@ -121,7 +125,7 @@ export function PayersPanel({ read }: { read: PfRead }) {
           )}
         />
       ) : (
-        <DataTable caption="The addresses that paid most order priority in the window" columns={columns} rows={rows} rowId={(row) => row.address} rowHeight={32} pageSize={20} captureRows={10} emptyLabel="No address paid a priority fee in the window" />
+        <DataTable caption="The addresses that paid most order priority in the window" columns={columns} rows={rows} rowId={(row) => row.address} rowHeight={32} pageSize={pageSize} captureRows={10} emptyLabel="No address paid a priority fee in the window" />
       )}
     </Panel>
   );

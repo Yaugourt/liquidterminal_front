@@ -1,6 +1,6 @@
 // Parses the answers of the charts that need a paid read, off by default (the followers of GET /vaults/hlp/daily, whose daily
 // results are free, /portfolio-margin/funding-vs-loan, /priority-fees/payers/daily, and the days of the validators from before
-// our own record), and the one built beside them that costs nothing (/traders/win-rate), with the front's own copy of their contracts, and works their figures out a second time
+// our own record), and two that cost nothing and wait for days (/traders/win-rate, /priority-fees/gossip/daily), with the front's own copy of their contracts, and works their figures out a second time
 // from the days. The `*.off.json` files are what the service answers with the switch off. Those and the `*.sample.json` files hold
 // SAMPLE DATA: invented figures in the shape of the answer, for this check and local screenshots, never shown as real.
 // No test runner in the repo: run it with `pnpm run check:paid-charts-contract`.
@@ -47,6 +47,8 @@ const { changeLines, DAILY_EMPTY, daySpanText, hoursOf, logMarks, resultDots, st
 
 const { payersDailySchema } = await load("services/priority-fees/payers-daily.ts");
 const { payersDailyLine, noShareReason, withoutShare } = await load("components/sections/priority-fees/overview/payers-daily.ts");
+const { gossipDailySchema } = await load("services/priority-fees/gossip-daily.ts");
+const { GOSSIP_ENOUGH_DAYS, gossipDailyLine } = await load("components/sections/priority-fees/overview/gossip-daily.ts");
 const { tradersWinRateSchema } = await load("services/traders/win-rate.ts");
 const { winRateClaim, winRateDots } = await load("components/sections/traders/leaderboard/win-rate.ts");
 const { parseOverview, parseValidator } = await load("services/validators/parse.ts");
@@ -169,6 +171,21 @@ check("funding against loan: the summary from the days, one row per closed day",
   assert.equal(days.length - n, daysMissing);
   assert.ok(Date.parse(days.at(-1).day) + DAY <= loan.block.readAt, "the last day is over");
   assert.ok(days.some((row) => row.funding < 0), "the sample has a day the short pays");
+});
+
+check("the gossip burn by day: a line until 14 whole days are recorded, and it says which case it is", () => {
+  const waiting = gossipDailySchema.parse(body("gossip-daily.waiting.json", "priority-fees").data);
+  assert.match(gossipDailyLine(waiting), /^No whole day recorded yet/);
+  const because = (reason, collecting) => gossipDailySchema.parse({ collecting, block: { ...waiting.block, reasons: [reason] } });
+  assert.equal(gossipDailyLine(because("PRIORITY_FEES_GOSSIP_DAILY_OFF", false)), "Not collected yet.");
+  assert.equal(gossipDailyLine(because("PRIORITY_FEES_GOSSIP_DAILY_NO_DATA", true)), null, "a failed read is an error, not a wait");
+  assert.equal(gossipDailyLine(null), null);
+  // SAMPLE DATA: the number of days only.
+  const after = (whole, collecting = true) =>
+    gossipDailySchema.parse({ collecting, block: { status: "ok", readAt: 1, source: ["hyperliquid"], reasons: [], data: { slots: [0], expected: 480, summary: { days: whole, median: 1 }, days: Array.from({ length: whole }, (_, i) => ({ day: new Date(i * DAY).toISOString().slice(0, 10), hype: [1], total: 1, read: 480, sold: 480, whole: true })) } } });
+  assert.match(gossipDailyLine(after(1)), /^1 whole day recorded\. The chart is drawn from 14 days on\.$/);
+  assert.match(gossipDailyLine(after(GOSSIP_ENOUGH_DAYS - 1, false)), /^13 whole days recorded.*The record is stopped\.$/);
+  assert.equal(gossipDailyLine(after(GOSSIP_ENOUGH_DAYS)), null);
 });
 
 const payers = payersDailySchema.parse(later("payers.sample.json").data);

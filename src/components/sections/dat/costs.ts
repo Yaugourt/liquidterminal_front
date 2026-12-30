@@ -1,5 +1,5 @@
 import type { DatCompany, DatOverview } from "@/services/dat";
-import { latestRows, statementRows } from "./bits";
+import { latestRows, statementRows, type StatementRow } from "./bits";
 
 /** The cost each a company states, laid on the days of the closes. */
 export interface CostLine {
@@ -54,3 +54,21 @@ export function costChart(data: DatOverview): CostChart | null {
 
 /** The last close against the latest cost a company states: a fraction, positive when the close is above. */
 export const closeOverCost = (chart: CostChart, line: CostLine) => chart.closes[chart.closes.length - 1] / line.stated[line.stated.length - 1].perHypeUsd - 1;
+
+/** A statement that comes with a cost, and the close of HYPE on the day it is stated for. */
+export interface CostRow {
+  row: StatementRow;
+  close: number | null;
+  /** That close against the cost each; null without one of the two. */
+  against: number | null;
+}
+/** Every statement with a cost, the newest first. */
+export function costRows(data: DatOverview): CostRow[] {
+  const closes = data.closes?.data;
+  return statementRows(data).flatMap((row): CostRow[] => {
+    if (!row.cost) return [];
+    const at = closes ? closes.days.indexOf(row.asOf) : -1;
+    const close = closes && at >= 0 ? closes.usd[at] : null;
+    return [{ row, close, against: close === null || row.cost.perHypeUsd === null ? null : close / row.cost.perHypeUsd - 1 }];
+  });
+}
