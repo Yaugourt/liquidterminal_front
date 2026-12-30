@@ -4,7 +4,8 @@ import type { SpotOrderFlow } from "@/services/spot";
 import type { ChapterText } from "../../../perpetuals/shared/report-parts";
 import { VOLUME_FLOOR_USD } from "../../shared/figures";
 import { pairText, shareText, volumeText } from "../../shared/labels";
-import { busiestPair, coverageWords, largestOfVolume, largeClass, ofVolumeText, windowWords, type FlowTotals, type PairLine } from "../model";
+import { walletLeft, WALLET_MIN } from "../charts-model";
+import { busiestPair, coverageWords, largestOfVolume, largeClass, liveOrders, ofVolumeText, windowWords, type FlowTotals, type PairLine } from "../model";
 import { floorText } from "../panels/LargePanel";
 
 export type FlowChapterId = "running" | "pairs" | "volume" | "statuses" | "large" | "latest";
@@ -41,12 +42,14 @@ export function buildSpotOrderFlowReport(data: SpotOrderFlow, totals: FlowTotals
   const moment = formatReadTime(at, "stamp");
 
   if (totals && totals.orders > 0 && data.orders.data) {
+    const held = walletLeft(liveOrders(data.orders.data.rows, at));
+    const share = held && held.wallets >= WALLET_MIN ? ` The ${formatCount(held.top.length)} wallets with the most left held ${shareText(held.topShare)} of it.` : "";
     chapters.push({
       id: "running",
       part: "The running orders",
       subject: "Running orders",
       title: `${formatCount(totals.buys)} ${plural(totals.buys, "order was", "orders were")} buying and ${formatCount(totals.sells)} selling.`,
-      text: `${formatCount(totals.wallets)} ${plural(totals.wallets, "wallet", "wallets")} had an order running on ${formatCount(totals.pairs)} ${plural(totals.pairs, "pair", "pairs")}, ${volumeText(totals.ordered.total)} ordered in all. The table lists the orders with the most left at ${moment}.`,
+      text: `${formatCount(totals.wallets)} ${plural(totals.wallets, "wallet", "wallets")} had an order running on ${formatCount(totals.pairs)} ${plural(totals.pairs, "pair", "pairs")}, ${volumeText(totals.ordered.total)} ordered in all.${share} The table lists the orders with the most left at ${moment}.`,
     });
   }
 

@@ -1,7 +1,7 @@
-import type { SpotFlowRunningOrder } from "@/services/spot";
+import type { SpotFlowPairRef, SpotFlowRunningOrder } from "@/services/spot";
 import type { LiveOrder } from "./model";
 
-/** The figures of the two charts of the Order flow tab. Only types are imported, so the chart check runs it as it is. */
+/** The figures of the charts of the Order flow tab. Only types are imported, so the chart check runs it as it is. */
 
 const HOUR_MS = 3_600_000;
 const DAY_MS = 86_400_000;
@@ -73,6 +73,60 @@ export function runOff(rows: readonly LiveOrder[], at: number): RunOffFacts {
     facts.largest = more(facts.largest, row);
   }
   return facts;
+}
+
+/** The wallets the panel by wallet draws. */
+export const TOP_WALLETS = 10;
+/** Under this many wallets there is no ranking to draw. */
+export const WALLET_MIN = 3;
+
+export interface WalletLeft {
+  wallet: string;
+  /** What the wallet's running orders still have to buy and to sell, dollars. */
+  buy: number;
+  sell: number;
+  orders: number;
+  /** The pairs it has a priced order on, the one with the most left first. */
+  pairs: SpotFlowPairRef[];
+}
+
+export interface WalletFacts {
+  /** The `TOP_WALLETS` with the most left, both sides added, the largest first. */
+  top: WalletLeft[];
+  /** Wallets with a priced order. */
+  wallets: number;
+  /** What all the priced orders have left, both sides added. */
+  total: number;
+  /** The part of it the top wallets have, 0 to 1. */
+  topShare: number;
+  /** Orders with no price: in no wallet. */
+  unpriced: number;
+}
+
+/** Who holds what is left to execute: the running orders added up by wallet. `null` with nothing priced left. */
+export function walletLeft(rows: readonly LiveOrder[]): WalletFacts | null {
+  const held = new Map<string, { buy: number; sell: number; orders: number; pairs: Map<string, { pair: SpotFlowPairRef; left: number }> }>();
+  let unpriced = 0;
+  for (const row of rows) {
+    if (row.leftUsd === null) {
+      unpriced += 1;
+      continue;
+    }
+    const own = held.get(row.wallet) ?? { buy: 0, sell: 0, orders: 0, pairs: new Map() };
+    held.set(row.wallet, own);
+    own.orders += 1;
+    if (row.side === "B") own.buy += row.leftUsd;
+    else own.sell += row.leftUsd;
+    own.pairs.set(row.pair.coin, { pair: row.pair, left: (own.pairs.get(row.pair.coin)?.left ?? 0) + row.leftUsd });
+  }
+  const all = [...held]
+    .map(([wallet, own]) => ({ wallet, buy: own.buy, sell: own.sell, orders: own.orders, pairs: [...own.pairs.values()].sort((a, b) => b.left - a.left).map((entry) => entry.pair) }))
+    .sort((a, b) => b.buy + b.sell - (a.buy + a.sell) || a.wallet.localeCompare(b.wallet));
+  const sum = (list: readonly WalletLeft[]) => list.reduce((most, row) => most + row.buy + row.sell, 0);
+  const total = sum(all);
+  if (!(total > 0)) return null;
+  const top = all.slice(0, TOP_WALLETS);
+  return { top, wallets: all.length, total, topShare: sum(top) / total, unpriced };
 }
 
 export interface LengthBounds {
