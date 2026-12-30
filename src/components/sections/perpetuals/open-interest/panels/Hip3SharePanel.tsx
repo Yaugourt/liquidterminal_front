@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo } from "react";
+import { useMemo } from "react";
 import { LineChart } from "@/components/socle/charts/LineChart";
 import { Figure, Figures } from "@/components/socle/Figure";
 import { Legend } from "@/components/socle/Legend";
@@ -8,6 +8,7 @@ import { Panel } from "@/components/socle/Panel";
 import type { PanelStatus } from "@/components/socle/panel-state";
 import { ChartFill } from "@/components/socle/PanelView";
 import { TipFigure, TipLine, TipTitle } from "@/components/socle/RowTip";
+import { useRetryAll } from "@/hooks/loadingLimit";
 import { formatUtcClock, formatUtcDay } from "@/lib/formatters/dateFormatting";
 import { formatCount, formatPct, formatPoints, formatUsdFigure } from "@/lib/formatters/numberFormatting";
 import { usePerpsOiScopeHistoryOnce, type PerpsOiHistory } from "@/services/perps";
@@ -43,10 +44,7 @@ export function Hip3SharePanel() {
   const reads = [nativeState.readAt, hip3State.readAt].flatMap((at) => (at === null ? [] : [at]));
   const tooFew = facts !== null && facts.present < MIN_SHARE_HOURS;
   const status: PanelStatus = warming || tooFew ? "empty" : worst.status;
-  const retry = useCallback(() => {
-    native.refetch();
-    hip3.refetch();
-  }, [native, hip3]);
+  const retry = useRetryAll(native.refetch, hip3.refetch);
   const words = windowWords(DEFAULT_HOURS);
   const drawn = facts !== null && !tooFew;
   // The hours held can start well after the window does: a change is said from the first of them.

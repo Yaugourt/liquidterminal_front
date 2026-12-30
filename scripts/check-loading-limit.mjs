@@ -1,7 +1,7 @@
 // Renders a real `Panel` fed by the real `useDataFetching`, under the `ViewModeProvider` of a rebuilt page, with a read that
 // answers when the check says so and a clock the check moves:
 // - 15 s without an answer: the panel fails with its Retry and says the read is still being tried, until its last try is
-//   over; the answer that comes after replaces the message;
+//   over; a panel beside it whose own read is over does not say so; the answer that comes after replaces the message;
 // - Retry and another question each start a fresh 15 s; an answer in time never shows the message;
 // - a read that is put away (`enabled: false`) does not count, and figures on screen are never taken away by a slow refresh;
 // - a page without the provider (not rebuilt yet) has no limit.
@@ -22,6 +22,7 @@ const { ViewModeProvider } = source("components/socle/ViewMode.tsx");
 const { Panel } = source("components/socle/Panel.tsx");
 const { LOADING_LIMIT_MS } = source("components/socle/panel-state.ts");
 const { useDataFetching } = source("hooks/useDataFetching.ts");
+const { useRetryAll } = source("hooks/loadingLimit.ts");
 assert.equal(LOADING_LIMIT_MS, 15_000);
 
 /** The reads asked, in order, each answered by hand. */
@@ -114,6 +115,28 @@ await check("every try failed", async ({ show, wait, then, is, says, silent }) =
   is("failed", "the failure stays");
   silent("Still trying", "nothing is being tried any more");
 });
+
+/** Two panels with a read each (the second gives up after one try), and a third one that needs both. */
+function Neighbours() {
+  const slow = useDataFetching({ fetchFn: () => read("slow"), dependencies: [], refreshInterval: 0 });
+  const over = useDataFetching({ fetchFn: () => read("over"), dependencies: [], refreshInterval: 0, maxRetries: 0 });
+  const both = useRetryAll(slow.refetch, over.refetch);
+  const panel = (id, retry) => h("li", { key: id }, h(Panel, { id, title: id, source: "demo", readAt: null, status: "error", onRetry: retry, capture: false }));
+  return [panel("slow", slow.refetch), panel("over", over.refetch), panel("both", both)];
+}
+{
+  asked = [];
+  const container = document.createElement("div");
+  const root = createRoot(container);
+  await act(async () => root.render(h(ViewModeProvider, { initial: "screen" }, h(Neighbours))));
+  await act(async () => asked[1].fail());
+  await act(async () => mock.timers.tick(15_000));
+  const saysSo = () => ["slow", "over", "both"].filter((_, at) => container.childNodes[at].textContent.includes("Still trying"));
+  assert.deepEqual(saysSo(), ["slow", "both"], "two panels: only those whose read is still being asked say so");
+  await act(async () => asked[0].answer());
+  assert.deepEqual(saysSo(), [], "and none once it has answered");
+  await act(async () => root.unmount());
+}
 
 await check("another question", async ({ show, wait, then, is, says }) => {
   await show({ question: "a" });

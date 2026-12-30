@@ -102,7 +102,7 @@ export function ReportWaiting({ failed, onRetry, loadingText = "Reading the figu
   return (
     <div role="status" className="flex min-h-[240px] flex-col items-center justify-center gap-3 rounded-panel bg-surface text-[14px] text-text-secondary">
       <span>{failed ? failedText : loadingText}</span>
-      {failed && <StillTrying />}
+      {failed && <StillTrying retry={onRetry} />}
       {failed && (
         <button type="button" onClick={onRetry} className="focus-ring inline-flex h-8 items-center rounded-control border border-border-strong px-3 text-[13px] font-medium text-text-primary hover:bg-surface-2">
           Retry
