@@ -2,11 +2,10 @@
 
 import { useMemo } from "react";
 import { useStablePegHours, type DepthSides, type StablePeg } from "@/services/stable";
-import { gapBands, tradedDays } from "../shared/charts-model";
-import { costText, countText, dayText, depthText, gapWords, plural, RANGE_WORDS, REQUIREMENT, shareText, sizeText, usdText } from "../shared/format";
-import { FEW_CLOSES, GapBandsChart } from "../shared/panels/GapPanel";
-import { TradedDaysChart } from "../shared/panels/TradedPanel";
-import { ReportFigure } from "../../perpetuals/shared/report-parts";
+import { gapBands } from "../shared/charts-model";
+import { costText, countText, dayText, depthText, gapWords, plural, REQUIREMENT, shareText, sizeText, usdText } from "../shared/format";
+import { GapBandsFigure } from "../shared/panels/GapPanel";
+import { TradedFigure } from "../shared/panels/TradedPanel";
 import { ChapterTable, StableReport, stableSources, type StableChapter } from "../shared/report";
 import { DEVIATION_COLUMNS, deviationRows } from "../shared/deviation-rows";
 import { SYMBOL_INK } from "../supply/panels";
@@ -60,20 +59,7 @@ export function PegReport({ data, onRetry }: { data: StablePeg; onRetry: () => v
       figure: (
         <div className="grid min-w-0 grid-cols-1 gap-7">
           <ChapterTable n={++n} caption="The closes of each pair, by window" note={`Hourly closes up to 90 days, daily closes over every day. ${sources.cite("deviation", "candles of the pairs", deviation)}`} columns={DEVIATION_COLUMNS} rows={rows.flatMap((row) => deviationRows(row, true))} rowId={(row) => row.id} />
-          {rows.map((row) => {
-            const facts = gapBands(row);
-            if (!facts) return null;
-            return (
-              <ReportFigure
-                key={row.symbol}
-                label={`Figure ${++drawn}`}
-                caption={`${row.symbol}: how far from one dollar the ${facts.step}s closed, ${RANGE_WORDS[row.series.range]}`}
-                note={`${countText(facts.counted)} ${facts.step}ly closes counted, in bands of 2 bp.${facts.counted < FEW_CLOSES ? " Too few to read a shape." : ""} ${sources.cite("deviation", "candles of the pairs", deviation)}`}
-              >
-                <GapBandsChart facts={facts} symbol={row.symbol} height={170} />
-              </ReportFigure>
-            );
-          })}
+          {rows.map((row) => (gapBands(row) ? <GapBandsFigure key={row.symbol} deviation={row} label={`Figure ${++drawn}`} source={sources.cite("deviation", "candles of the pairs", deviation)} /> : null))}
         </div>
       ),
     });
@@ -89,9 +75,7 @@ export function PegReport({ data, onRetry }: { data: StablePeg; onRetry: () => v
         <div className="grid min-w-0 grid-cols-1 gap-7">
           <ChapterTable n={++n} caption="The trading of each pair" note={sources.cite("trading", "candles and volumes of the pairs", trading)} columns={tradingColumns} rows={rows} rowId={(row) => row.symbol} />
           {deviation.data?.rows.map((row) => (
-            <ReportFigure key={row.symbol} label={`Figure ${++drawn}`} caption={`${row.symbol} traded against USDC by day, ${RANGE_WORDS[row.series.range]}`} note={`The first and the last day hold only a part of the day. ${sources.cite("deviation", "candles of the pairs", deviation)}`}>
-              <TradedDaysChart days={tradedDays(row)} symbol={row.symbol} height={170} />
-            </ReportFigure>
+            <TradedFigure key={row.symbol} deviation={row} label={`Figure ${++drawn}`} source={sources.cite("deviation", "candles of the pairs", deviation)} />
           ))}
         </div>
       ),

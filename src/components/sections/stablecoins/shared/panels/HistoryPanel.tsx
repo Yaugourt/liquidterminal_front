@@ -1,9 +1,10 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { Fragment, useState, type ReactNode } from "react";
 import type { DoorTarget } from "@/components/socle/DoorLink";
 import { Panel } from "@/components/socle/Panel";
 import { PanelSegment } from "@/components/socle/PanelSegment";
+import { ChartFill, ChartPart, TablePart } from "@/components/socle/PanelView";
 import { TipFigure, TipLine, TipTitle } from "@/components/socle/RowTip";
 import type { DailyHistory } from "@/services/stable";
 import { Fig, Figs, ReadNotes, Val } from "../bits";
@@ -37,13 +38,15 @@ interface HistoryPanelProps extends Omit<PanelOf<unknown>, "block"> {
   door?: DoorTarget;
   height?: number;
   legend?: ReactNode;
+  /** The same series as a table, under the chart (a `mixed` panel): its windows, one row each. */
+  table?: (choice: HistoryChoice) => ReactNode;
 }
 
 /**
  * A daily series the API keeps, by stablecoin and by window. The peak is the highest DAY of the window, at every width; a day
  * without a reading is hatched and counted; the last value carries its own time.
  */
-export function HistoryPanel({ block, state, id, title, suffix = "by UTC day", choices, start, startWindow, kind, unit, measure, door, height = 260, legend }: HistoryPanelProps) {
+export function HistoryPanel({ block, state, id, title, suffix = "by UTC day", choices, start, startWindow, kind, unit, measure, door, height = 260, legend, table }: HistoryPanelProps) {
   const [picked, setPicked] = useState(start);
   const [window, setWindow] = useState<LongWindow>(startWindow);
   const choice = choices.find((one) => one.id === picked) ?? choices[0];
@@ -53,6 +56,8 @@ export function HistoryPanel({ block, state, id, title, suffix = "by UTC day", c
   const text = unit === "usd" ? usdText : countText;
   const signed = unit === "usd" ? signedUsdText : (n: number) => signedCountText(n);
   const readAt = block?.readAt ?? null;
+  // Without a table the panel is a chart, shown or not by the board.
+  const Chart = table ? ChartPart : Fragment;
   return (
     <Panel
       id={id}
@@ -96,27 +101,42 @@ export function HistoryPanel({ block, state, id, title, suffix = "by UTC day", c
       door={door}
     >
       {slice && figures && (
-        <SeriesChart
-          key={`${choice.id}${window}`}
-          from={slice.from}
-          step={DAY_MS}
-          values={slice.values}
-          kind={kind}
-          ink={choice.ink}
-          sign={unit === "usd" ? "$" : ""}
-          height={height}
-          label={`${measure(choice)}, ${WINDOW_WORDS[window]}`}
-          mark={slice.peakIndex === null ? undefined : { index: slice.peakIndex, text: text(figures.peak.value) }}
-          tip={(index) => {
-            const value = slice.values[index];
-            return (
-              <>
-                <TipTitle>{dayYearText(slice.from + index * DAY_MS)}</TipTitle>
-                <TipLine>{value === null ? "No reading that day" : <TipFigure label={measure(choice)} value={unit === "usd" ? `$${countText(value)}` : countText(value)} />}</TipLine>
-              </>
-            );
-          }}
-        />
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-4">
+          <Chart>
+            <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+              <ChartFill height={height}>
+                {(tall) => (
+              <SeriesChart
+                key={`${choice.id}${window}`}
+                from={slice.from}
+                step={DAY_MS}
+                values={slice.values}
+                kind={kind}
+                ink={choice.ink}
+                sign={unit === "usd" ? "$" : ""}
+                height={tall}
+                label={`${measure(choice)}, ${WINDOW_WORDS[window]}`}
+                mark={slice.peakIndex === null ? undefined : { index: slice.peakIndex, text: text(figures.peak.value) }}
+                tip={(index) => {
+                  const value = slice.values[index];
+                  return (
+                    <>
+                      <TipTitle>{dayYearText(slice.from + index * DAY_MS)}</TipTitle>
+                      <TipLine>{value === null ? "No reading that day" : <TipFigure label={measure(choice)} value={unit === "usd" ? `$${countText(value)}` : countText(value)} />}</TipLine>
+                    </>
+                  );
+                }}
+              />
+                )}
+              </ChartFill>
+            </div>
+          </Chart>
+          {table && (
+            <TablePart>
+              <div className="min-w-0">{table(choice)}</div>
+            </TablePart>
+          )}
+        </div>
       )}
     </Panel>
   );

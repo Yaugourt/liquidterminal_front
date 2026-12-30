@@ -8,11 +8,13 @@ import { ChartFill } from "@/components/socle/PanelView";
 import { TipFigure, TipLine, TipTitle } from "@/components/socle/RowTip";
 import { formatUsdAxis } from "@/lib/formatters/numberFormatting";
 import type { Deviation, HistoryRange, SupplySymbol } from "@/services/stable";
+import { ReportFigure } from "../../../perpetuals/shared/report-parts";
 import { Fig, Figs, ReadNotes } from "../bits";
 import { tradedDays, type TradedDay } from "../charts-model";
 import { countText, dayText, dayYearText, plural, RANGE_OPTIONS, RANGE_WORDS, symbolOptions, usdText } from "../format";
 import { Key } from "../ink";
 import type { PanelOf } from "../panel";
+import { wholeDays } from "../traded-model";
 
 const HEIGHT = 220;
 
@@ -39,6 +41,18 @@ export function TradedDaysChart({ days, symbol, height = HEIGHT }: { days: reado
   );
 }
 
+/** The same drawing beside a chapter of a Report. */
+export function TradedFigure({ deviation, label, source }: { deviation: Deviation; label: string; source: string }) {
+  const days = tradedDays(deviation);
+  const { count, busiest, median } = wholeDays(days);
+  const facts = busiest ? `Median of ${plural(count, "whole day")} ${usdText(median)}, the busiest ${usdText(busiest.usd)} on ${dayYearText(busiest.at)}. ` : "";
+  return (
+    <ReportFigure label={label} caption={`${deviation.symbol} traded against USDC by day, ${RANGE_WORDS[deviation.series.range]}`} note={`${facts}The first and the last day can hold only a part of the day. ${source}`}>
+      <TradedDaysChart days={days} symbol={deviation.symbol} height={170} />
+    </ReportFigure>
+  );
+}
+
 interface TradedPanelProps extends PanelOf<{ rows: readonly Deviation[] }> {
   id: string;
   range: HistoryRange;
@@ -52,10 +66,7 @@ export function TradedPanel({ block, state, id, range, onRange }: TradedPanelPro
   const row = rows.find((one) => one.symbol === picked) ?? rows[0] ?? null;
   const days = row ? tradedDays(row) : [];
   const shown = row?.series.range ?? range;
-  const whole = days.filter((day) => !day.partial);
-  const busiest = whole.reduce<TradedDay | null>((most, day) => (most && most.usd >= day.usd ? most : day), null);
-  const sorted = whole.map((day) => day.usd).sort((a, b) => a - b);
-  const median = sorted.length === 0 ? null : (sorted[(sorted.length - 1) >> 1] + sorted[sorted.length >> 1]) / 2;
+  const { count, busiest, median } = wholeDays(days);
   return (
     <Panel
       id={id}
@@ -75,7 +86,7 @@ export function TradedPanel({ block, state, id, range, onRange }: TradedPanelPro
       figures={
         busiest && (
           <Figs>
-            <Fig lead label="Median day" value={usdText(median)} sub={`of ${plural(whole.length, "whole day")}`} />
+            <Fig lead label="Median day" value={usdText(median)} sub={`of ${plural(count, "whole day")}`} />
             <Fig label="Busiest day" value={usdText(busiest.usd)} sub={dayYearText(busiest.at)} />
           </Figs>
         )

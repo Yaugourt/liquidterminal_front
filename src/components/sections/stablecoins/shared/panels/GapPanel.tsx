@@ -7,6 +7,7 @@ import { PanelSegment } from "@/components/socle/PanelSegment";
 import { ChartFill } from "@/components/socle/PanelView";
 import { TipFigure, TipLine, TipTitle } from "@/components/socle/RowTip";
 import type { Deviation, HistoryRange, SupplySymbol } from "@/services/stable";
+import { ReportFigure } from "../../../perpetuals/shared/report-parts";
 import { Fig, Figs, ReadNotes } from "../bits";
 import { gapBands, type GapBand, type GapBands } from "../charts-model";
 import { countText, gapText, plural, RANGE_OPTIONS, RANGE_WORDS, shareText, sizeText, symbolOptions } from "../format";
@@ -45,6 +46,21 @@ export function GapBandsChart({ facts, symbol, height = HEIGHT }: { facts: GapBa
       height={height}
       whole
     />
+  );
+}
+
+/** The same drawing beside a chapter of a Report; null when no close counts. `source`: its numbered source. */
+export function GapBandsFigure({ deviation, label, source }: { deviation: Deviation; label: string; source: string }) {
+  const facts = gapBands(deviation);
+  if (!facts) return null;
+  return (
+    <ReportFigure
+      label={label}
+      caption={`${deviation.symbol}: how far from one dollar the ${facts.step}s closed, ${RANGE_WORDS[deviation.series.range]}`}
+      note={`${countText(facts.counted)} ${facts.step}ly closes counted, in bands of 2 bp. Median close ${gapText(facts.medianBp)} against $1; ${countText(facts.under)} under it, ${countText(facts.above)} over, ${countText(facts.at)} at it.${facts.counted < FEW_CLOSES ? " Too few to read a shape." : ""} ${source}`}
+    >
+      <GapBandsChart facts={facts} symbol={deviation.symbol} height={170} />
+    </ReportFigure>
   );
 }
 

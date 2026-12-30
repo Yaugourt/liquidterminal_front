@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import type { StableFlows } from "@/services/stable";
 import { ReportFigure } from "../../perpetuals/shared/report-parts";
-import { clockText, countText, dayText, plural, shareText, spanText, usdText } from "../shared/format";
+import { clockText, countText, dayText, plural, shareText, signedUsdText, spanText, usdText } from "../shared/format";
 import { BarRows, type HeadFigure } from "../shared/HeadFigures";
 import { Key } from "../shared/ink";
 import { reasonText } from "../shared/labels";
@@ -12,6 +12,7 @@ import { receiverRows } from "./charts-model";
 import { creditColumns, HOUR_COLUMNS, netHours, RECEIVER_COLUMNS } from "./columns";
 import { CreditDots } from "./CreditDots";
 import { HourFlow, NetKey } from "./HourFlow";
+import { NetChart } from "./panels";
 
 export function FlowsReport({ data, onRetry }: { data: StableFlows; onRetry: () => void }) {
   const sources = stableSources();
@@ -36,6 +37,9 @@ export function FlowsReport({ data, onRetry }: { data: StableFlows; onRetry: () 
       figure: (
         <div className="grid min-w-0 grid-cols-1 gap-7">
           <ChapterTable n={++n} caption="The hours with the largest net" note={sources.cite("ledger", "ledger of the USDC system address", hours)} columns={HOUR_COLUMNS} rows={top} rowId={(row) => String(row.at)} />
+          <ReportFigure label={`Figure ${++drawn}`} caption="The net added up, hour by hour" note={`Zero at the start of the window: a sum of the route, not a balance. ${signedUsdText(d.netUsd)} at the end. ${sources.cite("ledger", "ledger of the USDC system address", hours)}`}>
+            <NetChart rows={rows} height={180} />
+          </ReportFigure>
           <ReportFigure label={`Figure ${++drawn}`} caption="Transfers over the HyperEVM route, hour by hour" note={`Credits to HyperCore accounts above zero, sends to HyperEVM under it. ${sources.cite("ledger", "ledger of the USDC system address", hours)}`}>
             {keys(
               <>
