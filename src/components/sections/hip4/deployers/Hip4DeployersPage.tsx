@@ -32,7 +32,9 @@ import { DeployersPanel } from "./panels/DeployersPanel";
 import { FeeScalesPanel } from "./panels/FeeScalesPanel";
 import { GlancePanel } from "./panels/GlancePanel";
 import { ListedPanel } from "./panels/ListedPanel";
+import { LockedPanel } from "./panels/LockedPanel";
 import { SharePanel } from "./panels/SharePanel";
+import { TradedPanel } from "./panels/TradedPanel";
 import { Hip4DeployersReport } from "./report/Hip4DeployersReport";
 
 const HIP4 = HL_SECTIONS.find((section) => section.id === "hip4");
@@ -60,8 +62,9 @@ function summaries(data: Hip4Deployers | null) {
 }
 
 /**
- * The HIP-4 Deployers tab. One read (`/hip4/deployers`, every 60 s while mounted, a 304 when nothing changed) feeds every
- * panel and the Report, so the switches and the Screen / Report toggle never read again. A block the back could not read is
+ * The HIP-4 Deployers tab. One read (`/hip4/deployers`, every 60 s while mounted, a 304 when nothing changed) feeds the
+ * panels and the Report, so the switches and the Screen / Report toggle never read again. One chart, the open markets that
+ * traded, has the Activity tab's read, asked only while it is on screen. A block the back could not read is
  * one line, never an empty box, and a failure of the whole read is one line with a Retry. On a phone the ribbon comes first
  * and every other panel is folded.
  */
@@ -117,6 +120,11 @@ function DeployersBody() {
       </PhoneFold>
     );
 
+  // The same pattern for the ratio, which reads the table's block. The markets that traded have their own read.
+  const lockedNode = tableLine ? <MissingLine name="The contracts per USDC locked" plural block={data?.table} onRetry={retry} /> : <LockedPanel read={read} />;
+  const locked = { key: "locked", kind: "chart", node: folded("Contracts per USDC locked", "How much each deployer's collateral trades", lockedNode, tableLine) } as const;
+  const traded = { key: "traded", kind: "chart", node: folded("Open markets that traded", "Which deployers' markets find a trade", <TradedPanel />, false) } as const;
+
   const share = { key: "share", kind: "table", node: folded("Share of the section", summary.share, shareNode, shareLine) } as const;
   const scales = { key: "fees", kind: "table", node: folded("Fee scales", summary.fees, feesNode, feesLine) } as const;
   const rows: BoardRow[] = [
@@ -124,6 +132,7 @@ function DeployersBody() {
     { panels: [{ key: "table", kind: "table", node: folded("All deployers", summary.table, tableNode, tableLine) }] },
     ...(paired ? [{ variant: "halves", panels: [share, scales] } as const] : [{ panels: [share] }, { panels: [scales] }]),
     { panels: shareLine && view !== "charts" ? [] : [{ key: "listed", kind: "chart", size: "wide", node: folded("Listed against traded", summary.listed, listedNode, shareLine) }] },
+    { variant: "halves", panels: tableLine && view !== "charts" ? [traded] : [locked, traded] },
     { panels: [{ key: "delegations", kind: "table", node: folded("Delegations", summary.delegations, delegationsNode, delegationsLine) }] },
   ];
 

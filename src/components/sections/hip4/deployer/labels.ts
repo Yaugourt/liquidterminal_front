@@ -1,3 +1,4 @@
+import { formatCount } from "@/lib/formatters/numberFormatting";
 import type { Hip4MarketPrice } from "@/services/hip4";
 import { untilText } from "../shared/labels";
 
@@ -46,3 +47,10 @@ export const NO_PRICE_LINE = {
   feedOff: "No price column: the trades are not read",
   mixed: "No price column: no last price in this answer",
 } as const;
+
+/** A ratio of contracts over USDC: `0`, `<0.1`, `2.4`, `203`. */
+export function ratioText(value: number): string {
+  if (value === 0) return "0";
+  if (value < 0.1) return "<0.1";
+  return value < 10 ? value.toFixed(1) : formatCount(Math.round(value));
+}

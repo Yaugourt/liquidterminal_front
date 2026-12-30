@@ -55,3 +55,29 @@ for (const minute of [0, 1, 31, 59]) {
     assert.deepEqual([slots[0].t, slots.length], [held[0].t, held.length], `${range} at ${minute} minutes past`);
   }
 }
+
+// The hours of the day: the recorded trades summed straight by the UTC hour of their own start.
+const { dayHourFacts, hoursOfDay } = await load("src/components/sections/hip4/market/charts-model.ts");
+for (const name of ["normal", "relay"]) {
+  const block = answer(`hip4/market-candles-${name}.json`).candles;
+  const rows = block.data.rows;
+  const to = Math.floor(block.readAt / HOUR) * HOUR - HOUR;
+  const day = hoursOfDay(sizeHours(rows, rows[0].t, to));
+  assert.equal(day.length, 24);
+  assert.equal(day.reduce((sum, slot) => sum + slot.days, 0), (to - rows[0].t) / HOUR + 1, `${name} every whole hour once`);
+  const sums = new Array(24).fill(0);
+  for (const row of rows) if (row.n > 0 && row.t <= to) sums[(row.t / HOUR) % 24] += row.v;
+  day.forEach((slot, hour) => {
+    assert.equal(slot.contracts, sums[hour], `${name} ${hour}h`);
+    assert.equal(slot.average, slot.days > 0 ? sums[hour] / slot.days : null);
+  });
+  const facts = dayHourFacts(day);
+  const total = sums.reduce((sum, value) => sum + value, 0);
+  assert.equal(facts.contracts, total);
+  assert.equal(facts.busiest.average, Math.max(...day.map((slot) => slot.average ?? 0)));
+  assert.equal(facts.share, sums[facts.busiest.hour] / total);
+}
+// Under a day of history: the hours never held are gaps, a held hour with no trade is a 0. No trade at all says nothing.
+const short = hoursOfDay(sizeHours([{ t: 0, v: 8, n: 2 }], 0, HOUR));
+assert.deepEqual(short.slice(0, 3).map((slot) => slot.average), [8, 0, null]);
+assert.equal(dayHourFacts(hoursOfDay(sizeHours([], 0, HOUR))), null);

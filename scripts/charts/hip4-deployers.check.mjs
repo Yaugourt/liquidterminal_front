@@ -33,3 +33,30 @@ assert.equal(missing.contracts, null);
 
 const measure = (parts) => ({ total: null, largest: null, parts });
 assert.equal(listedByDeployer({ markets: measure([]), contracts24h: measure([]) }).verdict, "no-market");
+
+// Contracts per USDC locked: from the `table` block, against the totals of the `shares` block.
+const { perLocked, tradedOfOpen } = await load("src/components/sections/hip4/deployers/charts-model.ts");
+for (const file of ["deployers-normal", "deployers-four-entries"]) {
+  const data = answer(`hip4/${file}.json`);
+  const model = perLocked(data.table.data.rows);
+  const value = (measure, deployer) => data.shares.data[measure].parts.find((part) => part.deployer === deployer).value;
+  for (const row of model.rows) assert.equal(row.ratio, value("contracts24h", row.deployer) / value("collateralUsdc", row.deployer), `${file} ${row.deployer}`);
+  assert.equal(model.rows.length + model.empty.length + model.unread.length, data.table.data.rows.length, file);
+  for (const deployer of model.empty) assert.equal(value("collateralUsdc", deployer), 0);
+  assert.equal(model.overall, data.shares.data.contracts24h.total / data.shares.data.collateralUsdc.total, `${file} overall`);
+  assert.ok(model.rows.every((row, i) => i === 0 || row.ratio <= model.rows[i - 1].ratio));
+}
+assert.deepEqual(perLocked(answer("hip4/deployers-normal.json").table.data.rows).empty, ["port", "txyz"]);
+const unread = perLocked(answer("hip4/deployers-contexts-missing.json").table.data.rows);
+assert.deepEqual([unread.rows.length, unread.overall, unread.unread.length], [0, null, 5]);
+
+// Open markets that traded, from the Activity tab's recording: the totals are those of its `where` block.
+const where = answer("hip4/activity-normal.json").where.data;
+const traded = tradedOfOpen(where.byDeployer);
+assert.equal(traded.open, where.marketsOpen);
+assert.equal(traded.traded, where.marketsTraded);
+assert.ok(traded.rows.every((row) => row.open > 0 && row.idle + row.traded === row.open));
+assert.deepEqual(traded.none, ["txyz"]);
+// A count not read for one deployer says nothing of the whole.
+assert.equal(tradedOfOpen(answer("hip4/activity-contexts-missing.json").where.data.byDeployer), null);
+assert.deepEqual(tradedOfOpen([]), { rows: [], none: [], open: 0, traded: 0 });

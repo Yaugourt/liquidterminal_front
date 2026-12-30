@@ -12,6 +12,7 @@ import { plural } from "../../deployers/labels";
 import { CATEGORY_ORDER } from "../../markets/labels";
 import { deployerLabel } from "../../shared/DeployerName";
 import { categoryText, collateralText, contractsText } from "../../shared/labels";
+import { ratioText } from "../labels";
 import { median, turnover, turnoverCeiling, type TurnoverPoint } from "../charts-model";
 import type { Hip4DeployerPageRead } from "../read";
 
@@ -19,13 +20,6 @@ const pick = (page: Hip4DeployerPage) => page.markets;
 const EXPECTED = ["hyperliquid"] as const;
 
 const marketsText = (count: number) => plural(count, "market", "markets");
-
-/** `0`, `<0.1`, `2.4`, `203`. */
-function ratioText(value: number): string {
-  if (value === 0) return "0";
-  if (value < 0.1) return "<0.1";
-  return value < 10 ? value.toFixed(1) : formatCount(Math.round(value));
-}
 
 /** The radius of a dot, and the height of a lane: taller when it is the only one, so its dots have room to part. */
 const RADIUS = 3.5;
