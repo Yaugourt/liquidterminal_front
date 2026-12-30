@@ -3,14 +3,17 @@
 import { useState } from "react";
 import { Panel } from "@/components/socle/Panel";
 import { PanelSegment } from "@/components/socle/PanelSegment";
+import { ChartPart, TablePart, usePanelShows, usePanelView, useViewRows } from "@/components/socle/PanelView";
 import { COUNTED_SYMBOLS, type Counted, type CountedSymbol, type HistoryBySymbol, type Listed, type Mints, type RealSupplies, type StableBlock, type SupplyReserve, type SupplySymbol, type TopHolderLists } from "@/services/stable";
 import { Fig, Figs, FLOWS_DOOR, PartsStrip, ReadNotes, Remark, SubHead, Tile, Tiles, YIELD_DOOR } from "../shared/bits";
+import { erc20Split } from "../shared/erc20-model";
 import { FoldTable } from "../shared/FoldTable";
 import { clockText, countText, dayText, plural, shareText, stampText, symbolOptions, usdText } from "../shared/format";
 import { setAsideText, TopHoldersTable } from "../shared/holders-table";
 import { Key, type InkId } from "../shared/ink";
 import { reasonText } from "../shared/labels";
 import type { PanelOf } from "../shared/panel";
+import { Erc20SplitBars } from "../shared/panels/Erc20SplitBars";
 import { HistoryPanel } from "../shared/panels/HistoryPanel";
 import { AccountsTable, PlacesTable } from "../shared/reserve-table";
 import { realSupplyWalk, reserveWalk, SupplyWalk } from "../shared/SupplyWalk";
@@ -41,9 +44,14 @@ interface StepsPanelProps {
   supplies: PanelOf<RealSupplies>;
   reserve: PanelOf<SupplyReserve>;
 }
-/** Each stablecoin from its maximum to what is counted. The state of the panel is the one of the block shown. */
+/**
+ * Each stablecoin from its maximum to what is counted, one at a time in the table; the chart gives the last step, the
+ * ERC-20 supply held or free, for all of them. The state of the panel is the one of the block shown.
+ */
 export function StepsPanel({ supplies, reserve }: StepsPanelProps) {
   const [picked, setPicked] = useState<CountedSymbol>("USDC");
+  const view = usePanelView();
+  const tabled = usePanelShows("table");
   const rows = supplies.block?.data?.rows ?? [];
   const r = reserve.block?.data ?? null;
   const symbols = COUNTED_SYMBOLS.filter((symbol) => (symbol === "USDC" ? r !== null : rows.some((row) => row.symbol === symbol)));
@@ -51,33 +59,67 @@ export function StepsPanel({ supplies, reserve }: StepsPanelProps) {
   const supply = rows.find((row) => row.symbol === symbol);
   const { block, state } = symbol === "USDC" && r ? reserve : supplies;
   const groups = symbol === "USDC" ? (r ? reserveWalk(r, supplies.block?.data?.usdcReason ?? "") : null) : supply ? realSupplyWalk(supply, SYMBOL_INK[symbol]) : null;
+  const split = erc20Split(r, rows);
   return (
     <Panel
       id="supply-steps"
-      title="Supply, step by step"
-      suffix={symbols.length > 0 ? symbol : undefined}
+      title={view === "charts" ? "ERC-20 supply: held for HyperCore or free" : "Supply, step by step"}
+      suffix={view !== "charts" && symbols.length > 0 ? symbol : undefined}
       {...state}
-      control={symbols.length > 1 ? <PanelSegment label="Stablecoin" options={symbolOptions(symbols)} value={symbol} onChange={setPicked} /> : undefined}
+      control={tabled && symbols.length > 1 ? <PanelSegment label="Stablecoin" options={symbolOptions(symbols)} value={symbol} onChange={setPicked} /> : undefined}
       skeletonSize={8}
       legend={
         groups && (
           <>
-            <Key>{symbol === "USDC" ? "The check by the system address does not exist for USDC" : `Accepted when the two readings are within ${supply?.proof.toleranceUnits ?? 0} units`}</Key>
-            <Key>Free or outside: on HyperEVM, not in the dollars counted</Key>
+            {!tabled && <Key ink="dim">Grey: on HyperEVM, not in the dollars counted</Key>}
+            {tabled && <Key>{symbol === "USDC" ? "The check by the system address does not exist for USDC" : `Accepted when the two readings are within ${supply?.proof.toleranceUnits ?? 0} units`}</Key>}
+            {tabled && <Key>Free or outside: on HyperEVM, not in the dollars counted</Key>}
             <ReadNotes block={block as StableBlock<unknown>} />
           </>
         )
       }
     >
-      {groups && <SupplyWalk groups={groups} unit={symbol} />}
+      {groups && (
+        <>
+          <ChartPart>
+            <div className={view === "both" ? "mb-5 border-b border-border-subtle pb-4" : undefined}>
+              {view === "both" && <SubHead>The last step for each: the ERC-20 supply on HyperEVM, held for HyperCore or free</SubHead>}
+              <Erc20SplitBars rows={split} inks={SYMBOL_INK} bar={view === "charts" ? 20 : 10} />
+            </div>
+          </ChartPart>
+          <TablePart>
+            <SupplyWalk groups={groups} unit={symbol} />
+          </TablePart>
+        </>
+      )}
     </Panel>
   );
 }
 
 const choicesOf = (d: HistoryBySymbol | null) => COUNTED_SYMBOLS.filter((symbol) => d === null || d[symbol] !== null).map((symbol) => ({ id: symbol, label: symbol, history: d?.[symbol] ?? null, ink: SYMBOL_INK[symbol] }));
 
-export function BalancesPanel({ block, state }: PanelOf<HistoryBySymbol>) {
-  return <HistoryPanel block={block} state={state} id="supply-balances" title="Spot balances" choices={choicesOf(block?.data ?? null)} start="USDC" startWindow="d90" kind="line" unit="usd" measure={(choice) => `${choice.label} in spot balances`} />;
+/**
+ * The daily spot balances, one stablecoin at a time. With `only`, the chart of that one with no switch: in Charts the
+ * three stand side by side, each on its own scale.
+ */
+export function BalancesPanel({ block, state, only }: PanelOf<HistoryBySymbol> & { only?: CountedSymbol }) {
+  const choices = choicesOf(block?.data ?? null);
+  return (
+    <HistoryPanel
+      block={block}
+      state={state}
+      id={only && only !== "USDC" ? `supply-balances-${only.toLowerCase()}` : "supply-balances"}
+      title={only ? `${only} in spot balances` : "Spot balances"}
+      choices={only ? choices.filter((one) => one.id === only) : choices}
+      start={only ?? "USDC"}
+      startWindow="d90"
+      kind="line"
+      unit="usd"
+      measure={(choice) => `${choice.label} in spot balances`}
+      legend={only ? <Key>Its own scale</Key> : undefined}
+      height={only ? 280 : undefined}
+    />
+  );
 }
 
 export function DepthPanel({ block, state }: PanelOf<SupplyReserve>) {
@@ -198,11 +240,12 @@ export function ListedPanel({ block, state }: PanelOf<Listed>) {
 }
 
 export function HoldersPanel({ block, state }: PanelOf<HistoryBySymbol>) {
-  return <HistoryPanel block={block} state={state} id="supply-holders" title="Holders" suffix="addresses, by UTC day" choices={choicesOf(block?.data ?? null)} start="USDC" startWindow="y1" kind="line" unit="count" measure={(choice) => `Addresses holding ${choice.label}`} height={360} />;
+  return <HistoryPanel block={block} state={state} id="supply-holders" title="Holders" suffix="addresses, by UTC day" choices={choicesOf(block?.data ?? null)} start="USDC" startWindow="y1" kind="line" unit="count" measure={(choice) => `Addresses holding ${choice.label}`} legend={<Key>An address is not a user: one person can hold many, and receiving dust adds one</Key>} height={360} />;
 }
 
 export function TopHoldersPanel({ block, state }: PanelOf<TopHolderLists>) {
   const [picked, setPicked] = useState<SupplySymbol | null>(null);
+  const limit = useViewRows(10, 25);
   const d = block?.data ?? null;
   const list = d?.rows.find((row) => row.symbol === picked) ?? d?.rows[0] ?? null;
   const missing = d ? COUNTED_SYMBOLS.filter((symbol) => !d.rows.some((row) => row.symbol === symbol) && !d.notRead.some((row) => row.symbol === symbol)) : [];
@@ -229,7 +272,7 @@ export function TopHoldersPanel({ block, state }: PanelOf<TopHolderLists>) {
         )
       }
     >
-      {list && <TopHoldersTable list={list} limit={10} />}
+      {list && <TopHoldersTable list={list} limit={limit} />}
     </Panel>
   );
 }
