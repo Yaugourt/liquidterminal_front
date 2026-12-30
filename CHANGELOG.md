@@ -10,7 +10,7 @@ How to use it: every pull request whose change is visible to a user adds one lin
 
 ### Added
 
-- Stablecoins, every page: "All", "Charts" and "Tables" under the title show every panel, the charts only or the tables only. The page fills the space each time, and what you sorted or searched stays.
+- Stablecoins, every page: "All", "Charts" and "Tables" under the title show the page as a whole, its charts or its tables. The page fills the space each time, and what you sorted or searched stays.
 - Stablecoins, new charts. Overview: how spot balances change from one day to the next, and the depth of the order books on both sides of $1. Supply: the ERC-20 supply held for HyperCore against the rest, and one balance chart per coin. Peg: what an order costs by size, both books, and hours by distance from $1. Flows: the running net, transfers per hour, each large credit, and the flows by day once our record holds seven days. Reserve yield: what each payment brought. One coin: its depth, its costs, its volume by day and the HIP-3 DEXs that use it.
 - Priority fees: "Who pays, day by day" shows the share of the HYPE paid by the ten largest payers and by the largest one, and how many of the 100 largest are new against the 30 days before. It says "Not collected yet" until the service keeps a ranking every day.
 - Traders Leaderboard: "Winning often against earning" sets the share of trades won against the result over 24 hours, one dot per address, for the most active addresses.
