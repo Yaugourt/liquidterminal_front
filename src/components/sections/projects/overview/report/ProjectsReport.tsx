@@ -5,7 +5,7 @@ import { PageSection } from "@/components/common";
 import type { DataTableColumn } from "@/components/socle/DataTable";
 import { ReportChapter, ReportSheet } from "@/components/socle/ReportSheet";
 import { formatCount } from "@/lib/formatters/numberFormatting";
-import type { ProjectsBatch, ProjectsCategoryRow, ProjectsIndexRow, ProjectsMoveRow, ProjectsOverview } from "@/services/projects";
+import type { ProjectsBatch, ProjectsCategoryRow, ProjectsIndexRow, ProjectsMoveRow, ProjectsOverview, ProjectsPeakRow } from "@/services/projects";
 import { changeText, pctText } from "../../../hip3/shared/labels";
 import type { ChapterText } from "../../../perpetuals/shared/report-parts";
 import { useIsPhone } from "../../../perpetuals/shared/checkup/PhoneFold";
@@ -13,8 +13,9 @@ import { createSourceList, readNote, ReportFigure, ReportTable, ReportWaiting } 
 import { Gap } from "../../shared/Gap";
 import { dayText, GAP_TEXT, projectsText, usdText } from "../../shared/labels";
 import { againstHype, BESIDE_HYPE, largestDays, movesView, oldestReadAt, shareOf, singleProjectCategories } from "../model";
+import { earnRows, medianOf, peaksView } from "../figures";
 
-type ChapterId = "directory" | "moves" | "categories" | "batches" | "index";
+type ChapterId = "directory" | "moves" | "peaks" | "categories" | "batches" | "index";
 type Chapter = ChapterText<ChapterId> & { figure: { caption: string; note: string; node: ReactNode } };
 
 /** At most this many rows of a table on paper; the screen has the rest. */
@@ -42,6 +43,14 @@ const moveColumns = (hype: number): DataTableColumn<ProjectsMoveRow>[] => [
   { id: "to", header: "TVL", width: "72px", numeric: true, cell: (row) => usdText(row.toUsd) },
   { id: "change", header: "Change", width: "72px", numeric: true, cell: (row) => changeText(row.change) },
   { id: "hype", header: "In HYPE", width: "72px", numeric: true, cell: (row) => changeText(againstHype(row.change, hype)) },
+];
+
+const peakColumns: DataTableColumn<ProjectsPeakRow>[] = [
+  { id: "project", header: "Project", width: "minmax(0,1fr)", cell: (row) => row.title },
+  { id: "now", header: "TVL", width: "72px", numeric: true, cell: (row) => usdText(row.nowUsd) },
+  { id: "best", header: "Best", width: "72px", numeric: true, cell: (row) => usdText(row.peakUsd) },
+  { id: "day", header: "On", width: "104px", numeric: true, cell: (row) => dayText(row.peakDay) },
+  { id: "share", header: "Of its best", width: "88px", numeric: true, cell: (row) => pctText(row.share) },
 ];
 
 /**
@@ -103,6 +112,19 @@ export function ProjectsReport({ data, onRetry }: { data: ProjectsOverview; onRe
     });
   }
 
+  const history = data.history.data;
+  const peaks = history ? peaksView(history, PAPER_ROWS) : null;
+  if (history && peaks && peaks.median !== null) {
+    const historySource = sources.cite("history", `A third-party index of protocols, public, TVL at 00:00 UTC, one figure a day kept by Liquid Terminal, the last one of ${dayText(history.to)}. The TVL is not measured by Liquid Terminal.`);
+    chapters.push({
+      id: "peaks",
+      subject: "Best day",
+      title: `The median of ${projectsText(history.peaks.length)} holds ${pctText(peaks.median)} of what it held on its best day.`,
+      text: `${formatCount(peaks.half)} hold less than half of it. Both figures are in dollars, so HYPE's price moves them too. A best day is looked for in the days kept for each project, since its first one.`,
+      figure: { caption: `The ${formatCount(peaks.rows.length)} largest, on ${dayText(history.to)} and on their best day`, note: `Source ${historySource}.`, node: <ReportTable caption="TVL now and on the best day" columns={phone ? peakColumns.filter((column) => column.id !== "day") : peakColumns} rows={peaks.rows} rowId={(row) => String(row.projectId)} /> },
+    });
+  }
+
   if (cats && cats.rows.length > 0) {
     const top = cats.rows[0];
     chapters.push({
@@ -126,13 +148,15 @@ export function ProjectsReport({ data, onRetry }: { data: ProjectsOverview; onRe
   }
 
   if (index && index.rows.length > 0) {
+    const largest = index.rows.slice(0, PAPER_ROWS);
+    const each = medianOf(earnRows(index.rows).rows.map((entry) => entry.perMillion));
     const indexSource = sources.cite("index", `A third-party index of protocols, public, read through Liquid Terminal${readNote(data.asOf.indexAt)}. Not measured by Liquid Terminal.`);
     chapters.push({
       id: "index",
       subject: "Third-party index",
       title: `${formatCount(index.withTvl)} of the ${formatCount(index.linked)} linked projects report a TVL on Hyperliquid in a third-party index.`,
-      text: `The list is sorted by that figure, carries no rank and is never added up. ${formatCount(index.underFloor)} figures under ${usdText(index.floorUsd)} are not shown.`,
-      figure: { caption: "Linked projects by TVL on Hyperliquid, third-party index", note: `Source ${indexSource}.`, node: <ReportTable caption="Linked projects by TVL on Hyperliquid" columns={phone ? indexColumns.filter((column) => column.id !== "fees") : indexColumns} rows={index.rows} rowId={(row) => String(row.projectId)} /> },
+      text: `The ${formatCount(largest.length)} largest are listed, sorted by that figure. The list carries no rank and is never added up. ${formatCount(index.underFloor)} figures under ${usdText(index.floorUsd)} are not shown.${each === null ? "" : ` The median project brings ${usdText(each)} in fees a day for each $1M deposited.`}`,
+      figure: { caption: "Linked projects by TVL on Hyperliquid, third-party index", note: `Source ${indexSource}.`, node: <ReportTable caption="Linked projects by TVL on Hyperliquid" columns={phone ? indexColumns.filter((column) => column.id !== "fees") : indexColumns} rows={largest} rowId={(row) => String(row.projectId)} /> },
     });
   }
 

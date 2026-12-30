@@ -2,7 +2,9 @@
 
 import { catchError, type ErrorInfo } from "next/error";
 import { Suspense, useContext, useEffect, type ReactNode } from "react";
+import { LoadingLimitContext } from "@/hooks/loadingLimit";
 import { useDeclareReport } from "./page-chrome";
+import { LOADING_LIMIT_MS } from "./panel-state";
 import type { PanelView } from "./panel-view";
 import { PanelStack } from "./PanelRow";
 import { PanelFailure } from "./PanelStates";
@@ -35,6 +37,8 @@ export function useHasReport(): boolean {
  * `show` gives the page its three views (all panels, charts, tables): it is
  * `parsePanelView(show)`, read by the same server component. The page then
  * draws its panels with `PanelBoard`. Without it the page keeps one view.
+ *
+ * It also gives the reads of the page their limit (`LOADING_LIMIT_MS`): a read made above it has none.
  */
 export function ViewModeProvider({ initial, show, children }: { initial: ViewMode; show?: PanelView; children: ReactNode }) {
   useDeclareReport();
@@ -46,7 +50,9 @@ export function ViewModeProvider({ initial, show, children }: { initial: ViewMod
   }, [initial, show]);
   return (
     <ServerViewContext.Provider value={initial}>
-      <PanelViewProvider value={show ?? null}>{children}</PanelViewProvider>
+      <PanelViewProvider value={show ?? null}>
+        <LoadingLimitContext.Provider value={LOADING_LIMIT_MS}>{children}</LoadingLimitContext.Provider>
+      </PanelViewProvider>
     </ServerViewContext.Provider>
   );
 }

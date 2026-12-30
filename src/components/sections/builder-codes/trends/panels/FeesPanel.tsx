@@ -2,19 +2,28 @@
 
 import { useMemo } from "react";
 import { Figure, Figures } from "@/components/socle/Figure";
+import { DataTable } from "@/components/socle/DataTable";
+import { Legend } from "@/components/socle/Legend";
 import { Panel } from "@/components/socle/Panel";
+import { usePanelView } from "@/components/socle/PanelView";
+import { BarCell } from "@/components/socle/RankBar";
+import { useMeasuredWidth } from "@/components/socle/charts/useMeasuredWidth";
 import { PanelSegment } from "@/components/socle/PanelSegment";
 import { TipFigure, TipLine, TipTitle } from "@/components/socle/RowTip";
 import { formatUsdAxis } from "@/lib/formatters/numberFormatting";
 import type { BuilderCodesDailyFees, BuilderCodesTrends, BuilderCodesTrendsRange } from "@/services/builder-codes";
 import { NoData } from "../../../perpetuals/shared/checkup/NoData";
+import { CardValue, PhoneCard, PhoneCards } from "../../../perpetuals/shared/checkup/PhoneCards";
+import { useIsPhone } from "../../../perpetuals/shared/checkup/PhoneFold";
 import { useBlockPanel } from "../../../perpetuals/shared/useBlockPanel";
-import { dateText } from "../../../hip3/shared/labels";
-import { builderLabel } from "../../shared/BuilderCell";
+import { fitColumns, track, type FitColumn } from "../../../hip3/shared/fitColumns";
+import { dateText, pctText } from "../../../hip3/shared/labels";
+import { BuilderCell, builderLabel } from "../../shared/BuilderCell";
 import { fullCountText, usdText } from "../../shared/labels";
 import { BuilderDayBars } from "../charts/BuilderDayBars";
 import { builderTone, OTHERS_TONE, RANGES, rangeWords, stackOf, sumOf } from "../model";
 import { FILES_SOURCES, type TrendsRead } from "../read";
+import { largestRows, type LargestRow } from "../tables";
 
 const pick = (answer: BuilderCodesTrends) => answer.fees;
 const isEmpty = (data: BuilderCodesDailyFees) => data.days.length === 0;
@@ -26,12 +35,49 @@ export function Swatch({ className, opacity }: { className: string; opacity: num
   return <i aria-hidden style={{ opacity }} className={`inline-block h-2.5 w-2.5 shrink-0 rounded-[2px] ${className}`} />;
 }
 
+/** The largest builders of the range as rows: what each earned, its part of all, its best day. */
+function LargestTable({ data }: { data: BuilderCodesDailyFees }) {
+  const phone = useIsPhone();
+  const [boxRef, width] = useMeasuredWidth<HTMLDivElement>();
+  const rows = useMemo(() => largestRows(data), [data]);
+  const max = Math.max(1, ...rows.filter((row) => row.builder).map((row) => row.total));
+  const name = (row: LargestRow) => (row.builder ? <BuilderCell row={row.builder} /> : <span className="text-text-secondary">{`${fullCountText(row.count)} others`}</span>);
+  const best = (row: LargestRow) => (row.best ? usdText(row.best.fees) : <NoData reason="No fee on the days read" />);
+  if (phone) {
+    return (
+      <PhoneCards
+        rows={rows}
+        rowId={(row) => row.id}
+        title="Largest builders"
+        description="The largest builders of the range by builder fees."
+        card={(row) => <PhoneCard head={name(row)} values={[<CardValue key="f" label="Builder fees" value={usdText(row.total)} />, <CardValue key="s" label="Share" value={pctText(row.share)} />, <CardValue key="b" label="Best day" value={best(row)} />]} />}
+      />
+    );
+  }
+  const columns: FitColumn<LargestRow>[] = [
+    { id: "n", header: "#", width: track(28), need: 28, fold: 0, numeric: true, cell: (row) => (row.builder ? String(rows.indexOf(row) + 1) : "") },
+    { id: "builder", header: "Builder", width: track(260), need: 260, fold: 0, cell: name },
+    { id: "bar", header: "", width: track(80, true), need: 80, fold: 9, captureHide: true, cell: (row) => (row.builder ? <BarCell segments={[{ value: row.total, tone: "hip3" }]} max={max} /> : <span aria-hidden />) },
+    { id: "fees", header: "Builder fees", width: track(96), need: 96, fold: 0, numeric: true, cell: (row) => usdText(row.total) },
+    { id: "share", header: "Share", width: track(64), need: 64, fold: 0, numeric: true, cell: (row) => pctText(row.share) },
+    { id: "best", header: "Best day", width: track(80), need: 80, fold: 2, numeric: true, cell: best },
+    { id: "day", header: "On", width: track(100), need: 100, fold: 3, numeric: true, cell: (row) => (row.best ? dateText(row.best.day) : "") },
+    { id: "days", header: "Days with a fee", width: track(108), need: 108, fold: 4, numeric: true, cell: (row) => String(row.daysPaid) },
+  ];
+  return (
+    <div ref={boxRef} className="min-w-0">
+      <DataTable caption="The largest builders of the range by builder fees" columns={fitColumns(columns, width)} rows={rows} rowId={(row) => row.id} rowHeight={32} captureRows={13} />
+    </div>
+  );
+}
+
 /**
  * Builder fees by day: the 12 largest builders of the range, each its own part of the bar, largest at the bottom, and
  * the other builders summed in grey. A day not read is a hatched slot. Fees only: the volume of the files and of the
- * data source are not counted the same way, so no volume is drawn.
+ * data source are not counted the same way, so no volume is drawn. In Tables, the same builders as rows.
  */
 export function FeesPanel({ read, range, onRange }: { read: TrendsRead; range: BuilderCodesTrendsRange; onRange: (range: BuilderCodesTrendsRange) => void }) {
+  const tables = usePanelView() === "tables";
   const state = useBlockPanel(read, pick, { expected: FILES_SOURCES, isEmpty });
   const data = read.data?.fees.data ?? null;
 
@@ -75,7 +121,9 @@ export function FeesPanel({ read, range, onRange }: { read: TrendsRead; range: B
         )
       }
       legend={
-        view && data ? (
+        tables ? (
+          <Legend items={[{ label: `The ${data?.builders.length ?? 12} largest of the range among the builders followed` }, { label: "Share: of the fees of all of them, on the days read" }]} />
+        ) : view && data ? (
           <>
             <span className="flex items-center gap-1.5 whitespace-nowrap text-text-tertiary">Largest at the bottom</span>
             {view.parts.map(({ entry, tone }) => (
@@ -103,7 +151,8 @@ export function FeesPanel({ read, range, onRange }: { read: TrendsRead; range: B
       reserveHeight={300}
       {...state}
     >
-      {data && view && (
+      {data && tables && <LargestTable data={data} />}
+      {data && view && !tables && (
         <BuilderDayBars
           days={data.days}
           stacks={view.stacks}

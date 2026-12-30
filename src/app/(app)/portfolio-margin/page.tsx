@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { PmOverviewPage } from "@/components/sections/portfolio-margin/overview/PmOverviewPage";
+import { parsePanelView } from "@/components/socle/panel-view";
 import { parseViewMode } from "@/components/socle/view-mode";
 import { HL_SECTIONS, isPublic } from "@/lib/sidebar-config";
 
@@ -13,8 +14,8 @@ export const metadata: Metadata = {
   robots: indexable ? { index: true, follow: true } : { index: false, follow: false },
 };
 
-/** The rebuilt Portfolio margin page, at `/portfolio-margin`. Reads `?view=` so a link to the Report opens on the Report. */
-export default async function PortfolioMarginRoute({ searchParams }: { searchParams: Promise<{ view?: string | string[] }> }) {
-  const { view } = await searchParams;
-  return <PmOverviewPage initialView={parseViewMode(view)} />;
+/** The rebuilt Portfolio margin page, at `/portfolio-margin`. Reads `?view=` so a link to the Report opens on the Report, and `?show=` so a link to its charts or its tables opens on them. */
+export default async function PortfolioMarginRoute({ searchParams }: { searchParams: Promise<{ view?: string | string[]; show?: string | string[] }> }) {
+  const { view, show } = await searchParams;
+  return <PmOverviewPage initialView={parseViewMode(view)} initialShow={parsePanelView(show)} />;
 }

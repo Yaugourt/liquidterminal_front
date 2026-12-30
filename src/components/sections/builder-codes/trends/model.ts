@@ -2,6 +2,8 @@ import { formatUtcDay } from "@/lib/formatters/dateFormatting";
 import type { BuilderCodesTrends, BuilderCodesTrendsRange } from "@/services/builder-codes";
 import type { DayStack } from "./charts/BuilderDayBars";
 
+export { medianOf } from "../shared/median";
+
 /** The ranges of the page, in the order of the switch. */
 export const RANGES: ReadonlyArray<{ value: BuilderCodesTrendsRange; label: string; words: string }> = [
   { value: "30d", label: "30d", words: "30 days" },
@@ -78,11 +80,4 @@ export function sumOf(values: ReadonlyArray<number | null>): { total: number; da
 export function lastIndexWith(values: ReadonlyArray<number | null>): number {
   for (let index = values.length - 1; index >= 0; index--) if (values[index] !== null) return index;
   return -1;
-}
-
-export function medianOf(values: ReadonlyArray<number | null>): number | null {
-  const real = values.filter((value): value is number => value !== null).sort((a, b) => a - b);
-  if (real.length === 0) return null;
-  const mid = Math.floor(real.length / 2);
-  return real.length % 2 === 1 ? real[mid] : (real[mid - 1] + real[mid]) / 2;
 }

@@ -20,7 +20,7 @@ const REASON: Record<string, string> = {
   VAULTS_RETURN_NO_BASE: "The value was zero at the start of an interval, so a return has no base",
   VAULTS_RETURN_DISAGREES: "The gain and the return have opposite signs, so no return is given",
   VAULTS_NO_SERIES: "The vault has no point in this window",
-  VAULTS_PARENT_ACCOUNT: "The account of the parent has no gain of its own: the gain is HLP's",
+  VAULTS_PARENT_ACCOUNT: "Since creation the parts do not add up to HLP: its own account has no figure over that time",
   [CONTRACT_MISMATCH]: "The answer has a shape this page cannot read",
 };
 export const reasonText = (code: string | null | undefined, otherwise = "Not read") => (code ? (REASON[code] ?? otherwise) : otherwise);

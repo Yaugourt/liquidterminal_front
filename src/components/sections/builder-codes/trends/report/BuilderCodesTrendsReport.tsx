@@ -8,14 +8,18 @@ import type { BuilderCodesFeeSeries, BuilderCodesRateSeries, BuilderCodesRecentR
 import { NoData } from "../../../perpetuals/shared/checkup/NoData";
 import { useIsPhone } from "../../../perpetuals/shared/checkup/PhoneFold";
 import { createSourceList, readNote, ReportFigure, ReportTable, ReportWaiting } from "../../../perpetuals/shared/report-parts";
-import { changeText, pctText } from "../../../hip3/shared/labels";
+import { changeText, dateText, pctText } from "../../../hip3/shared/labels";
 import { builderLabel } from "../../shared/BuilderCell";
 import { fullCountText, reasonText, usdText, WINDOW_TEXT } from "../../shared/labels";
-import { oldestReadAt, rangeWords, sumOf } from "../model";
+import { medianOf, oldestReadAt, rangeWords, sumOf } from "../model";
 import { bpText, ratesView } from "../rates";
+import { dayRows, type TrendsDayRow } from "../tables";
 import { weekText } from "../panels/WeeksPanel";
 
 const reasoned = (figure: Reasoned, text: (value: number) => string) => (figure.value === null ? <NoData reason={reasonText(figure.reason)} /> : text(figure.value));
+
+/** At most this many days of a table on paper; the screen has the rest. */
+const PAPER_DAYS = 10;
 
 interface Chapter {
   id: string;
@@ -131,6 +135,29 @@ export function BuilderCodesTrendsReport({ data, range, onRetry }: { data: Build
       caption: "Builder fee rate, by day",
       note: `The largest builders by fees over those days, in that order. Source ${filesSource()}.`,
       figure: <ReportTable caption="Builder fee rate, by day" columns={phone ? columns.filter((column) => column.id !== "l") : columns} rows={view.rows} rowId={(row) => row.address} />,
+    });
+  }
+
+  const days = dayRows(data);
+  const newShare = medianOf(days.map((row) => (row.newPairs === null || !row.pairs ? null : row.newPairs / row.pairs)));
+  if (newShare !== null) {
+    const known = (value: number | null, text: (n: number) => string) => (value === null ? <NoData reason="This day was not read" /> : text(value));
+    const columns: DataTableColumn<TrendsDayRow>[] = [
+      { id: "d", header: "Day, UTC", width: "minmax(0,1fr)", cell: (row) => dateText(row.day) },
+      { id: "p", header: "Pairs", width: "minmax(72px,auto)", numeric: true, cell: (row) => known(row.pairs, fullCountText) },
+      { id: "n", header: "New pairs", width: "minmax(80px,auto)", numeric: true, cell: (row) => known(row.newPairs, fullCountText) },
+      { id: "e", header: "Fees per pair", width: "minmax(96px,auto)", numeric: true, cell: (row) => known(row.perPair, usdText) },
+    ];
+    const caption = `The last ${Math.min(PAPER_DAYS, days.length)} days, the newest first`;
+    chapters.push({
+      id: "new",
+      subject: "New users",
+      title: `On the median day, ${pctText(newShare)} of the users of a builder had never used it before`,
+      text: "A pair is one wallet on one builder: a wallet that uses two builders the same day counts in both. New means its first day on that builder.",
+      label: label(),
+      caption,
+      note: `The median is over ${rangeWords(range)}. Source ${filesSource()}.`,
+      figure: <ReportTable caption={caption} columns={phone ? columns.filter((column) => column.id !== "e") : columns} rows={days.slice(0, PAPER_DAYS)} rowId={(row) => row.day} />,
     });
   }
 

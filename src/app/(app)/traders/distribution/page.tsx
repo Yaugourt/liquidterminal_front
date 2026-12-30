@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { TradersDistributionPage } from "@/components/sections/traders/distribution/TradersDistributionPage";
+import { parsePanelView } from "@/components/socle/panel-view";
 import { parseViewMode } from "@/components/socle/view-mode";
 import { HL_SECTIONS, isPublic } from "@/lib/sidebar-config";
 
@@ -14,7 +15,7 @@ export const metadata: Metadata = {
 };
 
 /** The Distribution tab of the Traders section, at `/traders/distribution`. */
-export default async function TradersDistributionRoute({ searchParams }: { searchParams: Promise<{ view?: string | string[] }> }) {
-  const { view } = await searchParams;
-  return <TradersDistributionPage initialView={parseViewMode(view)} />;
+export default async function TradersDistributionRoute({ searchParams }: { searchParams: Promise<{ view?: string | string[]; show?: string | string[] }> }) {
+  const { view, show } = await searchParams;
+  return <TradersDistributionPage initialView={parseViewMode(view)} initialShow={parsePanelView(show)} />;
 }

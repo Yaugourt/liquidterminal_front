@@ -21,7 +21,7 @@ const isEmpty = (data: TradersLiquidated) => data.events === 0;
 export function ExposureLiquidatedPanel({ read }: { read: ExposureRead }) {
   const state = useBlockPanel(read, pick, { expected: EXPECTED, isEmpty });
   const data = read.data?.liquidated.data ?? null;
-  if (!data) return null;
+  if (!data) return <Panel id="traders-exposure-liquidated" title="Liquidated wallets" skeleton="kpis" skeletonSize={4} {...state} />;
   return (
     <Panel
       id="traders-exposure-liquidated"

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ProjectPageView } from "@/components/sections/projects/project/ProjectPageView";
+import { parsePanelView } from "@/components/socle/panel-view";
 import { HL_SECTIONS, isPublic } from "@/lib/sidebar-config";
 
 const SECTION = HL_SECTIONS.find((section) => section.id === "projects");
@@ -11,8 +12,8 @@ export const metadata: Metadata = {
   robots: indexable ? { index: true, follow: true } : { index: false, follow: false },
 };
 
-/** The page of one directory row, at `/projects/[slug]`. `directory` and `public-goods` are routes of their own. */
-export default async function ProjectRoute({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug } = await params;
-  return <ProjectPageView slug={slug.toLowerCase()} />;
+/** The page of one directory row, at `/projects/[slug]`. `directory` and `public-goods` are routes of their own. Reads `?show=` for the choice of panels. */
+export default async function ProjectRoute({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ show?: string | string[] }> }) {
+  const [{ slug }, { show }] = await Promise.all([params, searchParams]);
+  return <ProjectPageView slug={slug.toLowerCase()} initialShow={parsePanelView(show)} />;
 }

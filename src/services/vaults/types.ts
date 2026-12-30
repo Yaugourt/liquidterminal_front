@@ -303,6 +303,8 @@ const userGlanceSchema = z.object({
   topTen: usdShareSchema,
   topFifty: usdShareSchema,
   topHundred: usdShareSchema,
+  /** `[n, share of the value the n largest hold]`, from 1 to every open vault. Absent from an older service. */
+  concentration: z.optional(z.array(z.tuple([count, num]))),
   medianAgeDays: nullableNumber,
   medianAgeDaysWorth10k: nullableNumber,
   newestCreatedAt: nullableTime,

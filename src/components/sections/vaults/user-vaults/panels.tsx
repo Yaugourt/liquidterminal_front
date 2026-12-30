@@ -5,14 +5,38 @@ import { Panel } from "@/components/socle/Panel";
 import { PanelSegment } from "@/components/socle/PanelSegment";
 import type { AgeKey, LeaderShares, UserAges, UserGains, UserGlance, UserRead, VaultLeaders, VaultWindow } from "@/services/vaults";
 import { setScope, setText } from "../overview/labels";
-import { Fig, Figs, PartsStrip, ReadNotes, Tile, Tiles, Val } from "../shared/bits";
+import { Address, Fig, Figs, PartsStrip, ReadNotes, Tile, Tiles, Val } from "../shared/bits";
 import { FoldTable } from "../shared/FoldTable";
 import { ageText, countText, daysText, plural, shareText, signedUsdText, usdText, WINDOW_LABEL, WINDOW_OPTIONS } from "../shared/format";
 import { Key } from "../shared/ink";
 import type { PanelOf } from "../shared/panel";
+import { BarsFill, MirrorBars, ZeroBars } from "../shared/SideBars";
+import { Twin, useTwinPart } from "../shared/Twin";
 import { ageColumns, gainColumns, leaderColumns, leaderShareColumns } from "./columns";
+import { AGE_LABEL, GAIN_LABEL, LEADER_SHARE_LABEL } from "./labels";
 
 const NO_BASE = "No value to compare with";
+/** The titles of the panels that have a chart and a table of the same figures. */
+export const TWIN_TITLES = {
+  ages: { chart: "Is the money in old vaults, or new ones?", table: "Vault age" },
+  shares: { chart: "How much is the leader's own money?", table: "Leader share" },
+  gains: { chart: "Do most vaults gain?", table: "Gain since creation" },
+  leaders: { chart: "Which leaders run several vaults?", table: "Leaders with several vaults" },
+} as const;
+const TWIN_HEIGHT = 280;
+
+/** The keys of the two sides of a mirrored drawing. */
+const SideKeys = () => (
+  <>
+    <Key ink="grey">Vaults</Key>
+    <Key ink="blue">Dollars they hold</Key>
+    <Key>Each side on its own scale</Key>
+  </>
+);
+/** The number of vaults and their dollars, back to back, one class a row. */
+function ClassBars<K extends string>({ rows, labels, height, name, caption }: { rows: readonly { key: K; vaults: number; usd: number }[]; labels: Record<K, string>; height: number; name: string; caption: string }) {
+  return <MirrorBars height={height} caption={caption} head={{ name, left: "Vaults", right: "Total value" }} rows={rows.map((row) => ({ id: row.key, name: labels[row.key], left: { value: row.vaults, text: countText(row.vaults) }, right: { value: row.usd, text: usdText(row.usd) } }))} />;
+}
 
 export function UserGlancePanel({ block, state }: PanelOf<UserGlance>) {
   const d = block?.data ?? null;
@@ -124,10 +148,11 @@ export function ReadPanel({ block, state }: PanelOf<UserRead>) {
 export function AgesPanel({ block, state, onPick }: PanelOf<UserAges> & { onPick?: (key: AgeKey) => void }) {
   const d = block?.data ?? null;
   const old = d?.classes.find((row) => row.key === "over2y");
+  const part = useTwinPart("table");
   return (
     <Panel
       id="user-vaults-ages"
-      title="Vault age"
+      title={TWIN_TITLES.ages[part]}
       suffix="open vaults"
       {...state}
       skeletonSize={6}
@@ -142,23 +167,31 @@ export function AgesPanel({ block, state, onPick }: PanelOf<UserAges> & { onPick
       legend={
         d && (
           <>
-            <Key>{onPick ? "Counted from creation. A row filters the table" : "Counted from creation"}</Key>
+            {part === "chart" && <SideKeys />}
+            <Key>{onPick && part === "table" ? "Counted from creation. A row filters the table" : "Counted from creation"}</Key>
             <ReadNotes block={block} />
           </>
         )
       }
     >
-      {d && <FoldTable caption="Open user vaults by age" columns={ageColumns({ max: Math.max(0, ...d.classes.map((row) => row.usd)), report: false, onPick })} rows={d.classes} rowId={(row) => row.key} />}
+      {d && (
+        <Twin
+          part={part}
+          table={<FoldTable caption="Open user vaults by age" columns={ageColumns({ max: Math.max(0, ...d.classes.map((row) => row.usd)), report: false, onPick })} rows={d.classes} rowId={(row) => row.key} />}
+          chart={<BarsFill rows={d.classes.length} height={TWIN_HEIGHT}>{(height) => <ClassBars rows={d.classes} labels={AGE_LABEL} height={height} name="Age of a vault" caption="Open user vaults by age: how many, and what they hold" />}</BarsFill>}
+        />
+      )}
     </Panel>
   );
 }
 
 export function LeaderSharesPanel({ block, state }: PanelOf<LeaderShares>) {
+  const part = useTwinPart("table");
   const d = block?.data ?? null;
   return (
     <Panel
       id="user-vaults-leader-share"
-      title="Leader share"
+      title={TWIN_TITLES.shares[part]}
       suffix={d ? `${plural(d.read, "vault")} read` : undefined}
       {...state}
       skeletonSize={5}
@@ -173,13 +206,20 @@ export function LeaderSharesPanel({ block, state }: PanelOf<LeaderShares>) {
       legend={
         d && (
           <>
+            {part === "chart" && <SideKeys />}
             <Key>Vaults read one by one only. A leader must keep at least 5% of the vault</Key>
             <ReadNotes block={block} />
           </>
         )
       }
     >
-      {d && <FoldTable caption="Vaults read, by the share the leader holds" columns={leaderShareColumns({ max: Math.max(0, ...d.classes.map((row) => row.usd)), report: false })} rows={d.classes} rowId={(row) => row.key} />}
+      {d && (
+        <Twin
+          part={part}
+          table={<FoldTable caption="Vaults read, by the share the leader holds" columns={leaderShareColumns({ max: Math.max(0, ...d.classes.map((row) => row.usd)), report: false })} rows={d.classes} rowId={(row) => row.key} />}
+          chart={<BarsFill rows={d.classes.length} height={TWIN_HEIGHT}>{(height) => <ClassBars rows={d.classes} labels={LEADER_SHARE_LABEL} height={height} name="Leader's share" caption="Vaults read, by the share the leader holds: how many, and what they hold" />}</BarsFill>}
+        />
+      )}
     </Panel>
   );
 }
@@ -191,10 +231,12 @@ export function UserGainsPanel({ block, state }: PanelOf<UserGains>) {
   const [chosen, setChosen] = useState("10000");
   const d = block?.data ?? null;
   const now = d ? (d.floors.find((floor) => String(floor.floorUsd) === chosen) ?? d.floors[0] ?? null) : null;
+  const classes = now?.classes.filter((row) => row.key !== "none" || row.vaults > 0) ?? [];
+  const part = useTwinPart("table");
   return (
     <Panel
       id="user-vaults-gains"
-      title="Gain since creation"
+      title={TWIN_TITLES.gains[part]}
       {...state}
       skeletonSize={9}
       controlWraps
@@ -211,23 +253,50 @@ export function UserGainsPanel({ block, state }: PanelOf<UserGains>) {
       legend={
         d && (
           <>
+            {part === "chart" && (
+              <>
+                <Key ink="blue">Vaults that gained</Key>
+                <Key ink="loss">Vaults that lost</Key>
+              </>
+            )}
             <Key>Past gain in dollars, deposits left out. The bar is the number of vaults</Key>
             <ReadNotes block={block} />
           </>
         )
       }
     >
-      {now && <FoldTable caption="Open user vaults by gain since creation" columns={gainColumns({ max: Math.max(0, ...now.classes.map((row) => row.vaults)), report: false })} rows={now.classes.filter((row) => row.key !== "none" || row.vaults > 0)} rowId={(row) => row.key} />}
+      {now && (
+        <Twin
+          part={part}
+          table={<FoldTable caption="Open user vaults by gain since creation" columns={gainColumns({ max: Math.max(0, ...now.classes.map((row) => row.vaults)), report: false })} rows={classes} rowId={(row) => row.key} />}
+          chart={
+            <BarsFill rows={classes.length} height={TWIN_HEIGHT}>
+              {(height) => (
+                <ZeroBars
+                  height={height}
+                  caption="Number of open user vaults by gain since creation: losses left, gains right"
+                  head={{ name: "Gain since creation", value: "Vaults" }}
+                  rows={classes.map((row) => {
+                    const lost = row.key.startsWith("loss");
+                    return { id: row.key, name: GAIN_LABEL[row.key], value: lost ? -row.vaults : row.vaults, text: countText(row.vaults), ink: lost ? "loss" : row.key === "none" ? "grey" : "blue" };
+                  })}
+                />
+              )}
+            </BarsFill>
+          }
+        />
+      )}
     </Panel>
   );
 }
 
 export function LeadersPanel({ block, state, onPick }: PanelOf<VaultLeaders> & { onPick?: (leader: string) => void }) {
+  const part = useTwinPart("table");
   const d = block?.data ?? null;
   return (
     <Panel
       id="user-vaults-leaders"
-      title="Leaders with several vaults"
+      title={TWIN_TITLES.leaders[part]}
       suffix="open vaults"
       {...state}
       skeletonSize={8}
@@ -243,13 +312,37 @@ export function LeadersPanel({ block, state, onPick }: PanelOf<VaultLeaders> & {
       legend={
         d && (
           <>
+            {part === "chart" && (
+              <>
+                <Key ink="grey">Open vaults</Key>
+                <Key ink="blue">Dollars they hold</Key>
+                <Key>Each side on its own scale</Key>
+              </>
+            )}
             <Key>{`Two open vaults or more, worth ${usdText(d.floorUsd).replace(".0", "")} or more together. Counted by address: two may be one person`}</Key>
             <ReadNotes block={block} />
           </>
         )
       }
     >
-      {d && d.rows.length > 0 && <FoldTable caption="Leader addresses with several open vaults" columns={leaderColumns({ onPick })} rows={d.rows} rowId={(row) => row.leader} />}
+      {d && d.rows.length > 0 && (
+        <Twin
+          part={part}
+          table={<FoldTable caption="Leader addresses with several open vaults" columns={leaderColumns({ onPick })} rows={d.rows} rowId={(row) => row.leader} />}
+          chart={
+            <BarsFill rows={d.rows.length} height={TWIN_HEIGHT}>
+              {(height) => (
+                <MirrorBars
+                  height={height}
+                  caption="Leader addresses with several open vaults: how many, and what they hold"
+                  head={{ name: "Leader", left: "Open vaults", right: "Their value" }}
+                  rows={d.rows.map((row) => ({ id: row.leader, name: <Address address={row.leader} />, left: { value: row.vaults, text: countText(row.vaults) }, right: { value: row.usd, text: usdText(row.usd) } }))}
+                />
+              )}
+            </BarsFill>
+          }
+        />
+      )}
     </Panel>
   );
 }

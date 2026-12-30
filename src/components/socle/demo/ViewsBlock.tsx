@@ -18,16 +18,16 @@ import { DEMO_MARKETS, DEMO_READ_AT, DEMO_SOURCE, demoSeries } from "./panel-dem
 
 const DAY_MS = 86_400_000;
 const FOOT = { source: DEMO_SOURCE, readAt: DEMO_READ_AT, status: "ready", capture: false } as const;
-const DAYS = Array.from({ length: 30 }, (_, index) => ({ day: new Date(DEMO_READ_AT - (30 - index) * DAY_MS).toISOString().slice(0, 10), value: 3e6 + ((index * 7) % 11) * 2.4e5 }));
+const days = (count: number) => Array.from({ length: count }, (_, index) => ({ day: new Date(DEMO_READ_AT - (count - index) * DAY_MS).toISOString().slice(0, 10), value: 3e6 + ((index * 7) % 11) * 2.4e5 }));
 
-function Bars() {
+function Bars({ count = 30 }: { count?: number }) {
   return (
     <ChartFill height={200}>
       {(height) => (
         <DayBars
           label="Demo: a figure by day"
           height={height}
-          slots={DAYS}
+          slots={days(count)}
           tip={(slot) => (
             <>
               <TipTitle>{formatUtcDay(slot.day)}</TipTitle>
@@ -69,13 +69,14 @@ function Markets({ wide = false }: { wide?: boolean }) {
   );
 }
 
-const chart = (key: string, size: BoardPanel["size"], title: string, seed?: number): BoardPanel => ({
+/** A chart of the demo: a line when it has a `seed`, else bars, 30 days of them or `count`. */
+const chart = (key: string, size: BoardPanel["size"], title: string, seed?: number, count?: number): BoardPanel => ({
   key,
   kind: "chart",
   size,
   node: (
     <Panel id={`views-${key}`} title={title} suffix={size} {...FOOT}>
-      {seed === undefined ? <Bars /> : <Line seed={seed} />}
+      {seed === undefined ? <Bars count={count} /> : <Line seed={seed} />}
     </Panel>
   ),
 });
@@ -137,7 +138,7 @@ const ROWS: readonly BoardRow[] = [
     ],
   },
   { variant: "halves", panels: [chart("line-1", "small", "Chart", 3), chart("line-2", "small", "Chart", 5)] },
-  { variant: "halves", panels: [chart("line-3", "small", "Chart", 8), chart("line-4", "small", "Chart", 13)] },
+  { variant: "halves", panels: [chart("line-3", "small", "Chart", 8), chart("bars-90", "small", "Chart of 90 days", undefined, 90)] },
   {
     panels: [
       {

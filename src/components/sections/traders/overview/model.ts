@@ -1,4 +1,4 @@
-import type { Block, TradersActiveSeries, TradersOverview } from "@/services/traders";
+import type { ActiveDays, Block, FeesDays, TradersActiveSeries, TradersDays, TradersOverview } from "@/services/traders";
 
 /**
  * The pure model of the Traders Overview: what the panels and the Report take from the answer, with no React in it. A
@@ -64,3 +64,43 @@ export function hourlySlots(view: SeriesView, hourInProgress: number, hours: num
 
 /** The share of `part` in `whole`, or null when the whole is not above zero. */
 export const shareOf = (part: number, whole: number): number | null => (whole > 0 ? part / whole : null);
+
+/** Days drawn by the daily charts of the page, their height in Both, and the rows their tables open on. */
+export const DAYS_DRAWN = 30;
+export const DAYS_HEIGHT = 224;
+export const DAYS_FIRST_ROWS = 7;
+
+export interface FeesDay {
+  day: number;
+  fees: number;
+  count: number;
+  /** Fees over addresses, dollars. */
+  each: number;
+}
+
+/** The days that have both samples: a day without its count is left out, never divided by the count of another day. */
+export function feesPerTrader(fees: FeesDays["rows"], active: ActiveDays["rows"]): FeesDay[] {
+  const counts = new Map(active.map(({ day, count }) => [day, count]));
+  return fees.flatMap(({ day, usd }) => {
+    const count = counts.get(day);
+    return count ? [{ day, fees: usd, count, each: usd / count }] : [];
+  });
+}
+
+export interface ReportDay {
+  day: number;
+  wallets: number | null;
+  count: number | null;
+  each: number | null;
+}
+
+/** The last closed days for the Report, newest first: what was stored of each, null for what was not. */
+export function reportDays(days: TradersDays | null, most = 14): ReportDay[] {
+  const active = days?.active.data?.rows ?? [];
+  const liquidated = days?.liquidated.data?.rows ?? [];
+  const fees = feesPerTrader(days?.fees.data?.rows ?? [], active);
+  return [...new Set([...active, ...liquidated].map(({ day }) => day))]
+    .sort((a, b) => b - a)
+    .slice(0, most)
+    .map((day) => ({ day, wallets: liquidated.find((row) => row.day === day)?.wallets ?? null, count: active.find((row) => row.day === day)?.count ?? null, each: fees.find((row) => row.day === day)?.each ?? null }));
+}

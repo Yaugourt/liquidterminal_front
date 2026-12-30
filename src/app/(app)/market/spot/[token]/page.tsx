@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
+import retiredStablecoin from "@/lib/retired-stablecoin.json";
 import { usePageTitle } from "@/store/use-page-title";
 import { useParams, useRouter } from "next/navigation";
 import { SpotToken } from "@/services/market/spot/types";
@@ -181,9 +182,9 @@ export default function TokenPage() {
         );
     }
 
-    // `getToken` keeps the name's busiest pair, which is not always quoted in USDC. A pair quoted in USDH, a stablecoin
-    // that is no longer issued, is written by its token name alone: the market stays, the retired name is never shown.
-    const symbol = token.quote === "USDH" ? token.name : `${token.name}/${token.quote ?? "USDC"}`;
+    // `getToken` keeps the name's busiest pair, which is not always quoted in USDC. A pair quoted in the stablecoin
+    // that is no longer issued is written by its token name alone: the market stays, the retired name is never shown.
+    const symbol = token.quote === retiredStablecoin.name ? token.name : `${token.name}/${token.quote ?? "USDC"}`;
 
     return (
         <TradingLayout

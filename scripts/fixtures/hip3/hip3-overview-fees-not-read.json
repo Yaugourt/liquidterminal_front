@@ -425,7 +425,7 @@
             "status": "halted",
             "collateral": {
               "tokenId": 360,
-              "symbol": "USDH"
+              "symbol": null
             },
             "markets": {
               "listed": 16,
@@ -536,7 +536,7 @@
             "status": "halted",
             "collateral": {
               "tokenId": 360,
-              "symbol": "USDH"
+              "symbol": null
             },
             "markets": {
               "listed": 23,
@@ -607,7 +607,7 @@
             "status": "halted",
             "collateral": {
               "tokenId": 360,
-              "symbol": "USDH"
+              "symbol": null
             },
             "markets": {
               "listed": 15,
@@ -2194,7 +2194,7 @@
             "fullName": "Felix Exchange",
             "collateral": {
               "tokenId": 360,
-              "symbol": "USDH"
+              "symbol": null
             },
             "marketsListed": 16,
             "volumeUsd": 0,
@@ -2222,7 +2222,7 @@
             "fullName": "Markets by Kinetiq",
             "collateral": {
               "tokenId": 360,
-              "symbol": "USDH"
+              "symbol": null
             },
             "marketsListed": 23,
             "volumeUsd": 0,
@@ -2236,7 +2236,7 @@
             "fullName": "Ventuals",
             "collateral": {
               "tokenId": 360,
-              "symbol": "USDH"
+              "symbol": null
             },
             "marketsListed": 15,
             "volumeUsd": 0,

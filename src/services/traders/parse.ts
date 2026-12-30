@@ -1,5 +1,6 @@
 import type * as z from "@/lib/zod-mini";
 import { TRADERS_EXPOSURE_BLOCK_SCHEMAS, type TradersExposure } from "./exposure-types";
+import { TRADERS_DAYS_BLOCK_SCHEMAS, type TradersDays } from "./days-types";
 import { TRADERS_DISTRIBUTION_BLOCK_SCHEMAS, type TradersDistribution } from "./distribution-types";
 import { TRADERS_ACTIVITY_BLOCK_SCHEMAS, tradersActivityEnvelopeSchema, type TradersActivity } from "./activity-types";
 import { TRADERS_LEADERBOARD_BLOCK_SCHEMAS, tradersLeaderboardEnvelopeSchema, type TradersLeaderboard } from "./leaderboard-types";
@@ -91,4 +92,16 @@ export function parseTradersExposure(raw: unknown): TradersExposure {
     funding: read(s.funding, "funding"),
     liquidated: read(s.liquidated, "liquidated"),
   };
+}
+
+/** Reads the `data` of a `GET /traders/days` answer, block by block (it has no envelope field of its own). */
+export function parseTradersDays(raw: unknown): TradersDays {
+  if (raw === null || typeof raw !== "object") throw new Error(CONTRACT_MISMATCH);
+  const blocks = raw as Record<string, unknown>;
+  const read = <T>(schema: z.ZodMiniType<Block<T>>, key: string): Block<T> => {
+    const parsed = schema.safeParse(blocks[key]);
+    return parsed.success ? parsed.data : mismatch<T>();
+  };
+  const s = TRADERS_DAYS_BLOCK_SCHEMAS;
+  return { active: read(s.active, "active"), fees: read(s.fees, "fees"), liquidated: read(s.liquidated, "liquidated"), btc: read(s.btc, "btc") };
 }

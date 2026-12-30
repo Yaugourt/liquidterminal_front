@@ -10,6 +10,10 @@ const movedPages = require('./src/lib/moved-pages.json');
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const sectionStatus = require('./src/lib/section-status.json');
 
+// The one place of the site that holds this name: old addresses contain it, and Hyperliquid still sends it.
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const retiredStablecoin = require('./src/lib/retired-stablecoin.json').name.toLowerCase();
+
 /** The replaced pages whose section is public. */
 const openMoves = movedPages.filter((row) => sectionStatus[row.section] === 'v2');
 
@@ -53,13 +57,13 @@ const nextConfig = {
             // /wiki/learn only ever existed as a path prefix (/wiki/learn/:chapter),
             // so the bare segment 404'd even though it reads like a real page.
             { source: '/wiki/learn', destination: '/wiki', permanent: true },
-            // USDH is no longer issued (2026-12-07): its swap page and its wiki sub-chapter are gone. Old links land on
+            // A stablecoin that is no longer issued (2026-12-07): its swap page and its wiki sub-chapter are gone. Old links land on
             // the stablecoins of the spot overview and on the renamed Stablecoins chapter.
-            { source: '/usdh', destination: '/market/spot', permanent: true },
-            { source: '/usdh/:path*', destination: '/market/spot', permanent: true },
-            { source: '/wiki/learn/stablecoins-usdh', destination: '/wiki/learn/stablecoins', permanent: true },
-            { source: '/wiki/learn/stablecoins-usdh/:sub', destination: '/wiki/learn/stablecoins/:sub', permanent: true },
-            { source: '/wiki/learn/stablecoins/usdh', destination: '/wiki/learn/stablecoins', permanent: true },
+            { source: `/${retiredStablecoin}`, destination: '/market/spot', permanent: true },
+            { source: `/${retiredStablecoin}/:path*`, destination: '/market/spot', permanent: true },
+            { source: `/wiki/learn/stablecoins-${retiredStablecoin}`, destination: '/wiki/learn/stablecoins', permanent: true },
+            { source: `/wiki/learn/stablecoins-${retiredStablecoin}/:sub`, destination: '/wiki/learn/stablecoins/:sub', permanent: true },
+            { source: `/wiki/learn/stablecoins/${retiredStablecoin}`, destination: '/wiki/learn/stablecoins', permanent: true },
             // The other sections answer at their short address; these three have their Overview one step below.
             { source: '/validators', destination: '/validators/overview', permanent: false },
             { source: '/vaults', destination: '/vaults/overview', permanent: false },
