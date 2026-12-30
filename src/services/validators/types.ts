@@ -1,6 +1,6 @@
 /**
  * The front's copy of the contracts of the Validators section (API repo: `src/contracts/validators/*.ts`): `GET /validators/overview`,
- * `/set`, `/stakers`, `/flows` and `/validator?address=`, one block per panel.
+ * `/set`, `/stakers`, `/flows` and `/validator?address=`, one block per panel, and `/queue/history`, one block alone.
  *
  * Units: HYPE for amounts (`hype`, `...Hype`), fractions for shares, rates, commissions and uptimes (0.05 is 5 %), epoch ms
  * for times. A figure that cannot be known is null, never 0, and a code says why. Every date a page prints comes from these
@@ -389,3 +389,13 @@ export type ValidatorDetails = ValidatorsAnswer<typeof VALIDATOR_BLOCKS>;
 
 /** `unknown`: no validator has this address, or the text is not one. */
 export type ValidatorRead = { kind: "validator"; validator: ValidatorDetails } | { kind: "unknown" };
+
+/* ---- the unstaking queue by day: `GET /validators/queue/history`, one block and no page ---- */
+
+/** The first reading of each UTC day, every address. A day without a reading is absent. `since` null: nothing kept yet. */
+const queueHistory = z.object({
+  since: nullableText,
+  days: z.array(z.object({ day: z.string().check(z.regex(/^\d{4}-\d{2}-\d{2}$/)), queuedHype: num, withdrawals: count, addresses: count, next24hHype: num, readAt: time })),
+});
+export type QueueHistory = z.infer<typeof queueHistory>;
+export const queueHistorySchema = block(queueHistory);

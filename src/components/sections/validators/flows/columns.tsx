@@ -2,7 +2,8 @@ import type { FlowBucket, FlowWindow, FlowWindows, KnownQueue, Queue, QueueRow, 
 import { cn } from "@/lib/utils";
 import { Address, Name, RowBar, Val } from "../shared/bits";
 import type { FoldColumn } from "../shared/FoldTable";
-import { countText, dayText, hypeText, momentText, signedHypeText, weekdayText } from "../shared/format";
+import { countText, dayText, hypeText, momentText, signedHypeText, stampText, weekdayText } from "../shared/format";
+import type { QueueDay } from "./charts-model";
 import type { MovedStake } from "../shared/charts-model";
 
 const LEFT = "It is not in this register";
@@ -82,6 +83,15 @@ export const releaseColumns: readonly FoldColumn<ReleaseDay>[] = [
   { id: "day", header: "Release day, UTC", width: "minmax(0,1fr)", cell: (row) => `${weekdayText(row.at)}${row.partial ? "*" : ""}` },
   { id: "hype", header: "HYPE", width: "auto", numeric: true, phone: true, cell: (row) => hypeText(row.hype) },
   { id: "withdrawals", header: "Withdrawals", width: "auto", numeric: true, phone: true, cell: (row) => countText(row.withdrawals) },
+];
+
+/** The days of our own record of the queue. */
+export const queueDayColumns: readonly FoldColumn<QueueDay>[] = [
+  { id: "day", header: "Read, UTC", width: "minmax(0,1fr)", cell: (row) => stampText(row.readAt) },
+  { id: "hype", header: "Waiting, HYPE", width: "auto", numeric: true, phone: true, cell: (row) => hypeText(row.queuedHype) },
+  { id: "withdrawals", header: "Withdrawals", width: "auto", numeric: true, phone: true, cell: (row) => countText(row.withdrawals) },
+  { id: "addresses", header: "Addresses", width: "auto", numeric: true, cell: (row) => countText(row.addresses) },
+  { id: "next", header: "Released within 24h, HYPE", width: "auto", numeric: true, cell: (row) => hypeText(row.next24hHype) },
 ];
 
 export const movesColumns: readonly FoldColumn<MovedStake>[] = [

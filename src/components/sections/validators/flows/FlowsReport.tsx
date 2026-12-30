@@ -1,15 +1,18 @@
 "use client";
 
 import { truncateAddress } from "@/lib/formatters/numberFormatting";
-import type { StakeEvent, ValidatorsBlock, ValidatorsFlows } from "@/services/validators";
+import { useQueueHistory, type StakeEvent, type ValidatorsBlock, type ValidatorsFlows } from "@/services/validators";
+import { ReportFigure } from "../../perpetuals/shared/report-parts";
 import { nameText } from "../shared/bits";
+import { ENOUGH_DAYS } from "../shared/days";
 import { eventColumns, eventId, refsOf, REST_NOTE } from "../shared/columns";
 import { countText, dayText, hypeText, hypeWords, newcomerText, pctText, plural, scopeLine, stampText, weekdayText } from "../shared/format";
 import { movesByValidator } from "../shared/charts-model";
 import { BarRows, type HeadFigure } from "../shared/HeadFigures";
 import { ChapterTable, EVERY_ADDRESS, NAMES_TEXT, ValidatorsReport, validatorsSources, type ValidatorsChapter } from "../shared/report";
 import { queueWeight } from "./charts-model";
-import { bucketColumns, busiestDay, changeColumns, movesColumns, pendingColumns, pendingId, releaseColumns, windowColumns, windowRows } from "./columns";
+import { bucketColumns, busiestDay, changeColumns, movesColumns, pendingColumns, pendingId, queueDayColumns, releaseColumns, windowColumns, windowRows } from "./columns";
+import { QueueDaysChart } from "./QueueHistoryPanel";
 
 const LISTED = 10;
 
@@ -21,6 +24,7 @@ export function FlowsReport({ data, onRetry }: { data: ValidatorsFlows; onRetry:
   const scope = windows.data?.scope ?? queue.data?.scope ?? events.data?.scope ?? null;
   const cite = (block: ValidatorsBlock<unknown>) => sources.cite("known", `histories and withdrawals of the ${countText(scope?.read)} addresses`, block);
   const citeAll = () => sources.cite("all", "withdrawals of every address", queueAll, EVERY_ADDRESS);
+  const history = useQueueHistory().data;
   let n = 0;
 
   for (const [id, block, who, note] of [["all", queueAll, "every address", queueAll.data ? citeAll() : ""], ["known", queue, `the ${countText(scope?.read)} addresses read`, queue.data ? cite(queue) : ""]] as const) {
@@ -55,6 +59,26 @@ export function FlowsReport({ data, onRetry }: { data: ValidatorsFlows; onRetry:
       title: `Over the eight days from ${dayText(waiting.days[0]?.at ?? waiting.asOf)}, the queue is released in ${plural(waiting.days.filter((day) => day.withdrawals > 0).length, "day")} of them.`,
       text: "The first day counts what is released after the reading, the last only withdrawals started before it.",
       figure: <ChapterTable n={++n} caption={`HYPE and withdrawals by release day, ${isAll ? "every address" : `the ${countText(scope?.read)} addresses read`}`} note={`* Part of a day. ${isAll ? citeAll() : cite(queue)}`} columns={releaseColumns} rows={waiting.days} rowId={(row) => String(row.at)} />,
+    });
+  }
+  const kept = history?.data ?? null;
+  if (history && kept && kept.days.length >= ENOUGH_DAYS) {
+    const [first, last] = [kept.days[0], kept.days[kept.days.length - 1]];
+    const cited = sources.cite("queueDays", "daily record of the withdrawals of every address", history, "Liquid Terminal");
+    chapters.push({
+      id: "queue-days",
+      wide: true,
+      subject: "The queue by day",
+      title: `${hypeWords(last.queuedHype)} was waiting to leave staking on ${dayText(last.readAt)}, against ${hypeText(first.queuedHype)} on ${dayText(first.readAt)}.`,
+      text: "The first reading of each UTC day, every address. The days before the record started cannot be read.",
+      figure: (
+        <div className="grid gap-7">
+          <ReportFigure label={`Figure ${figures.length + 1}`} caption="HYPE waiting to leave staking, day by day" note={cited}>
+            <QueueDaysChart d={kept} height={220} />
+          </ReportFigure>
+          <ChapterTable n={++n} caption="The last seven readings" note={cited} columns={queueDayColumns} rows={kept.days.slice(-7).reverse()} rowId={(row) => row.day} />
+        </div>
+      ),
     });
   }
   const moves = events.data ? movesByValidator(events.data) : null;

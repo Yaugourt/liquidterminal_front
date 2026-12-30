@@ -1,4 +1,5 @@
-import type { Queue } from "@/services/validators";
+import type { Queue, QueueHistory } from "@/services/validators";
+import { byDay } from "../shared/days";
 
 /*
  * What the Flows tab computes from its answer beyond `shared/charts-model.ts`, all in HYPE and in fractions. Pure
@@ -41,3 +42,8 @@ export function queueWeight({ rows, hype, withdrawals }: Pick<Queue, "rows" | "h
   const left = Math.max(0, hype - held);
   return { ranks, tops, rest: withdrawals > ranks.length ? { withdrawals: withdrawals - ranks.length, hype: left, share: share(left) } : null };
 }
+
+export type QueueDay = QueueHistory["days"][number];
+
+/** The kept readings of the queue, one slot a UTC day from the first to the last; a day without a reading is null. */
+export const queueByDay = (d: QueueHistory) => byDay(d.days.map((row) => ({ ...row, at: Date.parse(`${row.day}T00:00:00Z`) })), (row) => row.queuedHype);

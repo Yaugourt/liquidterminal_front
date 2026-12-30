@@ -29,3 +29,17 @@ for (const id of ["queueAll", "queue"]) {
   assert.ok(close(total(queue.days, (day) => day.hype), queue.hype), `${id}: HYPE by day`);
 }
 assert.equal(queueWeight({ rows: [], hype: 0, withdrawals: 0 }), null);
+
+// The queue by day, from our own record: one slot a UTC day, a day without a reading stays a hole.
+const { queueByDay } = await load("src/components/sections/validators/flows/charts-model.ts");
+const { parseQueueHistory } = await load("src/services/validators/parse.ts");
+const recorded = (name) => answer(`history/queue-history.SYNTHETIC.${name}.json`);
+for (const name of ["ok", "empty", "off", "down"]) assert.deepEqual(JSON.parse(JSON.stringify(parseQueueHistory(recorded(name)))), recorded(name), `${name}: read whole`);
+assert.equal(parseQueueHistory({ ...recorded("ok"), data: { since: 3 } }).data, null, "an unknown shape is unavailable");
+const queueDays = recorded("ok").data;
+const byDays = queueByDay(queueDays);
+const at = (day) => Date.parse(`${day}T00:00:00Z`);
+assert.equal(byDays.values.length, (at(queueDays.days.at(-1).day) - at(queueDays.since)) / 86_400_000 + 1);
+assert.equal(byDays.values.filter((value) => value !== null).length, queueDays.days.length);
+for (const row of queueDays.days) assert.equal(byDays.values[(at(row.day) - byDays.from) / 86_400_000], row.queuedHype);
+assert.deepEqual(queueByDay(recorded("empty").data).values, []);
