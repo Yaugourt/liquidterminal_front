@@ -10,6 +10,8 @@ How to use it: every pull request whose change is visible to a user adds one lin
 
 ### Added
 
+- Validators, every page: "All", "Charts" and "Tables" under the title show every panel, the charts only or the tables only. The page fills the space each time, and what you sorted or searched stays.
+- Validators, new charts. Overview: who holds the stake, and whether the largest stakers are undelegating. Validators: stake against commission, each validator's own stake against the 10,000 HYPE asked, and time away. Flows: which validators win stake from the others, how much of the queue the largest withdrawals hold, and the queue by day once our record holds seven days. Stakers: how many validators each address uses, and how many addresses back each validator. One validator: where it stands, who is behind its stake, and how it compares with the active group.
 - Priority fees: "Who pays, day by day" shows the share of the HYPE paid by the ten largest payers and by the largest one, and how many of the 100 largest are new against the 30 days before. It says "Not collected yet" until the service keeps a ranking every day.
 - Traders Leaderboard: "Winning often against earning" sets the share of trades won against the result over 24 hours, one dot per address, for the most active addresses.
 - Validators: "Concentration by day" shows the share of the stake held by the Hyper Foundation validators and how few validators hold more than a third. It is drawn from seven daily readings on; the days before our first reading are said to be not collected.
