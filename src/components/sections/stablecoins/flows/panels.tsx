@@ -6,11 +6,12 @@ import { Panel } from "@/components/socle/Panel";
 import { PanelSegment } from "@/components/socle/PanelSegment";
 import { ChartFill, ChartPart, TablePart, usePanelView, useViewRows } from "@/components/socle/PanelView";
 import { TipFigure, TipLine, TipTitle } from "@/components/socle/RowTip";
+import { formatUsdAxis } from "@/lib/formatters/numberFormatting";
 import type { FlowHour, FlowsGlance, LargestCredits } from "@/services/stable";
 import { StatusLine } from "../../perpetuals/shared/checkup/StatusLine";
 import { Fig, Figs, PartsStrip, ReadNotes, SUPPLY_DOOR, Tile, Tiles } from "../shared/bits";
 import { FoldTable } from "../shared/FoldTable";
-import { amountAxis, clockText, countText, DAY_MS, dayText, HOUR_MS, plural, shareText, signedUsdText, usdText } from "../shared/format";
+import { clockText, countText, DAY_MS, dayText, HOUR_MS, plural, shareText, signedUsdText, usdText } from "../shared/format";
 import { Key } from "../shared/ink";
 import { reasonText } from "../shared/labels";
 import type { PanelOf } from "../shared/panel";
@@ -108,18 +109,43 @@ export function HoursPanel({ block, state }: PanelOf<{ rows: FlowHour[] }>) {
   );
 }
 
+/** The points of the running net: zero at the start of the window, then one at the end of each hour. */
+function netSeries(rows: readonly FlowHour[]) {
+  const from = rows[0]?.at ?? 0;
+  const values = [0, ...runningNet(rows).map((point) => point.netUsd)];
+  return { values, at: (index: number) => from + index * HOUR_MS };
+}
+
+/** The net of the route added up hour after hour, from zero: the panel and the Report draw the same line. */
+export function NetChart({ rows, height }: { rows: readonly FlowHour[]; height: number }) {
+  const { values, at } = netSeries(rows);
+  const marks = values.flatMap((_, index) => (new Date(at(index)).getUTCHours() % 6 === 0 ? [{ index, label: at(index) % DAY_MS === 0 ? dayText(at(index)) : clockText(at(index)) }] : []));
+  const words = (index: number) => `${dayText(at(index))} ${clockText(at(index))} UTC: ${signedUsdText(values[index])} since the start`;
+  return (
+    <LineChart
+      values={values}
+      marks={marks}
+      formatValue={(value) => formatUsdAxis(value)}
+      height={height}
+      label="Net of the HyperEVM route added up since the start of the window"
+      describe={words}
+      tip={(index) => (
+        <>
+          <TipTitle>{`${dayText(at(index))} ${clockText(at(index))} UTC`}</TipTitle>
+          <TipLine>
+            <TipFigure label="Net since the start" value={signedUsdText(values[index])} />
+          </TipLine>
+        </>
+      )}
+    />
+  );
+}
+
 export function NetPanel({ block, state }: PanelOf<{ rows: FlowHour[] }>) {
   const rows = block?.data?.rows ?? [];
-  const net = runningNet(rows);
-  // Zero stands at the start of the window, then one point at the end of each hour.
-  const from = rows[0]?.at ?? 0;
-  const values = [0, ...net.map((point) => point.netUsd)];
-  const at = (index: number) => from + index * HOUR_MS;
-  const marks = values.flatMap((_, index) => (new Date(at(index)).getUTCHours() % 6 === 0 ? [{ index, label: at(index) % DAY_MS === 0 ? dayText(at(index)) : clockText(at(index)) }] : []));
-  const axis = amountAxis([0, ...values]);
+  const { values, at } = netSeries(rows);
   const top = values.length > 1 ? Math.max(...values) : 0;
   const last = values[values.length - 1];
-  const words = (index: number) => `${dayText(at(index))} ${clockText(at(index))} UTC: ${signedUsdText(values[index])} since the start`;
   return (
     <Panel
       id="flows-net"
@@ -133,7 +159,7 @@ export function NetPanel({ block, state }: PanelOf<{ rows: FlowHour[] }>) {
         rows.length > 0 && (
           <Figs>
             <Fig label="At the end" value={signedUsdText(last)} sub={`after ${plural(rows.length, "hour")}`} />
-            <Fig label="Highest on the way" value={signedUsdText(top)} sub={words(values.indexOf(top)).split(":").slice(0, 2).join(":")} />
+            <Fig label="Highest on the way" value={signedUsdText(top)} sub={`${dayText(at(values.indexOf(top)))} ${clockText(at(values.indexOf(top)))} UTC`} />
           </Figs>
         )
       }
@@ -148,26 +174,7 @@ export function NetPanel({ block, state }: PanelOf<{ rows: FlowHour[] }>) {
     >
       {rows.length > 0 && (
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-          <ChartFill height={SIDE_HEIGHT}>
-            {(height) => (
-              <LineChart
-                values={values}
-                marks={marks}
-                formatValue={axis}
-                height={height}
-                label="Net of the HyperEVM route added up since the start of the window"
-                describe={words}
-                tip={(index) => (
-                  <>
-                    <TipTitle>{`${dayText(at(index))} ${clockText(at(index))} UTC`}</TipTitle>
-                    <TipLine>
-                      <TipFigure label="Net since the start" value={signedUsdText(values[index])} />
-                    </TipLine>
-                  </>
-                )}
-              />
-            )}
-          </ChartFill>
+          <ChartFill height={SIDE_HEIGHT}>{(height) => <NetChart rows={rows} height={height} />}</ChartFill>
         </div>
       )}
     </Panel>

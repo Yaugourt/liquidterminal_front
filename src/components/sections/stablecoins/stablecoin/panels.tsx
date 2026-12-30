@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { ChevronLeft } from "lucide-react";
 import { DoorLink } from "@/components/socle/DoorLink";
 import { Panel } from "@/components/socle/Panel";
+import { ChartPart, TablePart, usePanelView } from "@/components/socle/PanelView";
 import { COUNTED_SYMBOLS, type CountedSymbol, type RealSupply, type Reserve, type Stablecoin, type StablecoinIdentity, type StablecoinMarket, type StablecoinRole, type TopHolders } from "@/services/stable";
 import { cn } from "@/lib/utils";
 import { Address, Fig, Figs, PAGE, PEG_DOOR, ReadNotes, Remark, SPOT_LABEL, spotTokenHref, stablecoinHref, SubHead, SUPPLY_DOOR, Tag, Tile, Tiles, Val, type TileLine } from "../shared/bits";
@@ -12,11 +13,15 @@ import { FoldTable, RowName, type FoldColumn } from "../shared/FoldTable";
 import { costText, countText, depthText, gapText, plural, priceText, REQUIREMENT, shareText, sizeText, unitsText, usdText } from "../shared/format";
 import { setAsideText, TopHoldersTable } from "../shared/holders-table";
 import { Key } from "../shared/ink";
+import { orderCosts } from "../shared/charts-model";
 import { reasonText } from "../shared/labels";
+import { OrderCostChart } from "../shared/panels/OrderCostChart";
 import type { PanelOf, StablePanelProps } from "../shared/panel";
 import { PROOF_TEXT, realSupplyWalk, reserveWalk, SupplyWalk } from "../shared/SupplyWalk";
 import { bidAskText, depthWord, paymentsText } from "../overview/columns";
 import { SYMBOL_INK } from "../supply/panels";
+import { AmountBars } from "./AmountBars";
+import { openInterestSplit } from "./charts-model";
 
 /** The line above the panels: the way back, the name, how it is counted, its contract, and the other pages. */
 export function Lead({ name, symbol, identity, children }: { name: string; symbol: string | null; identity: StablecoinIdentity | null; children?: ReactNode }) {
@@ -128,6 +133,8 @@ export function CoinReserveStepsPanel({ block, state }: PanelOf<Reserve>) {
 
 /** Each side of the book against what the documentation asks, in words and dollars. */
 export function RequirementPanel({ block, state }: PanelOf<StablecoinMarket>) {
+  const view = usePanelView();
+  const chartsOnly = view === "charts";
   const d = block?.data ?? null;
   const rows = d
     ? ([["Bids, 0.2%", d.within20bp.bid, d.within20bp.requiredUsd], ["Asks, 0.2%", d.within20bp.ask, d.within20bp.requiredUsd], ["Bids, 1%", d.within100bp.bid, d.within100bp.requiredUsd], ["Asks, 1%", d.within100bp.ask, d.within100bp.requiredUsd]] as const).map(([label, band, required]) => ({ label, band, required }))
@@ -146,7 +153,7 @@ export function RequirementPanel({ block, state }: PanelOf<StablecoinMarket>) {
   return (
     <Panel
       id="stablecoin-depth"
-      title="Depth against the rule"
+      title={chartsOnly ? "Is the book deep enough?" : "Depth against the rule"}
       {...state}
       skeletonSize={6}
       figures={
@@ -161,6 +168,7 @@ export function RequirementPanel({ block, state }: PanelOf<StablecoinMarket>) {
         d && (
           <>
             <Key>≥ at least: the 20 levels read stop before the edge</Key>
+            {view !== "tables" && <Key>Upright tick: what the documentation asks</Key>}
             <ReadNotes block={block} />
           </>
         )
@@ -168,9 +176,29 @@ export function RequirementPanel({ block, state }: PanelOf<StablecoinMarket>) {
       door={PEG_DOOR}
     >
       {d && (
-        <div className="space-y-5">
-          <FoldTable caption="The book against the requirement of a quote asset" columns={columns} rows={rows} rowId={(row) => row.label} rowHeight={38} />
-          <FoldTable caption="The cost of an order against the mid" columns={orderColumns} rows={orders} rowId={(row) => row.id} />
+        <div className="flex min-w-0 flex-col gap-5">
+          <ChartPart>
+            <div className="min-w-0">
+              <AmountBars
+                caption="Dollars in the book against what the documentation asks"
+                heads={{ label: "Within", value: "In the book", more: "Requirement" }}
+                rows={rows.map(({ label, band, required }) => ({ id: label, label, value: band.usd, text: depthText(band), more: REQUIREMENT[band.requirement], mark: required }))}
+              />
+            </div>
+            {/* In All the costs are the table under the bars: one telling of each, or the panel is twice its neighbour. */}
+            {chartsOnly && (
+              <div className="min-w-0">
+                <SubHead>What an order costs</SubHead>
+                <OrderCostChart rows={orderCosts([{ symbol: "", sell: d.sell, buy: d.buy }])} withSymbol={false} />
+              </div>
+            )}
+          </ChartPart>
+          <TablePart>
+            <div className="min-w-0 space-y-5">
+              {view === "tables" && <FoldTable caption="The book against the requirement of a quote asset" columns={columns} rows={rows} rowId={(row) => row.label} rowHeight={38} />}
+              <FoldTable caption="The cost of an order against the mid" columns={orderColumns} rows={orders} rowId={(row) => row.id} />
+            </div>
+          </TablePart>
         </div>
       )}
     </Panel>
@@ -185,16 +213,24 @@ export const dexColumns: readonly FoldColumn<DexRow>[] = [
   { id: "oi", header: "Open interest", width: "auto", numeric: true, phone: true, cell: (row) => usdText(row.openInterestUsd) },
 ];
 export function RolePanel({ block, state }: PanelOf<StablecoinRole>) {
+  const view = usePanelView();
   const d = block?.data ?? null;
+  const split = openInterestSplit(d);
+  const chartsOnly = view === "charts" && split !== null;
   return (
     <Panel
       id="stablecoin-role"
-      title="Role on Hyperliquid"
-      suffix="quote and collateral"
+      title={chartsOnly ? "Which HIP-3 DEX holds the open interest?" : "Role on Hyperliquid"}
+      suffix={chartsOnly ? `${d?.symbol} as collateral` : "quote and collateral"}
       {...state}
       skeletonSize={5}
       figures={
-        d && (
+        chartsOnly ? (
+          <Figs>
+            <Fig lead label="Open interest" value={usdText(split.totalUsd)} sub={`on ${plural(split.rows.length, "DEX", "DEXs")}`} />
+            <Fig label="On the largest" value={shareText(split.rows[0].openInterestUsd / split.totalUsd)} sub={<bdi>{split.rows[0].name ?? split.rows[0].dex}</bdi>} />
+          </Figs>
+        ) : d && (
           <Figs>
             <Fig label="Spot pairs priced in it" value={countText(d.pairs)} sub={`${countText(d.activePairs)} traded in 24h`} />
             <Fig label="Of the spot volume, 24h" value={<Val text={shareText(d.shareOfSpotVolume)} reason="No spot volume read" />} sub={usdText(d.volumeUsd)} />
@@ -206,13 +242,36 @@ export function RolePanel({ block, state }: PanelOf<StablecoinRole>) {
       legend={
         d && (
           <>
-            <Key>Whether it is an aligned stablecoin is not said: no source lists them</Key>
+            {!chartsOnly && <Key>Whether it is an aligned stablecoin is not said: no source lists them</Key>}
+            {split && view !== "tables" && <Key>Bars on one scale from zero</Key>}
             <ReadNotes block={block} />
           </>
         )
       }
     >
-      {d && (d.dexs === null || d.dexs.length === 0 ? <Remark>{d.dexs === null ? `${reasonText("STABLE_HIP3_NO_DATA")}.` : "No HIP-3 DEX uses it as collateral."}</Remark> : <FoldTable caption="The HIP-3 DEXs that use it as collateral" columns={dexColumns} rows={d.dexs} rowId={(row) => row.dex} pageSize={8} />)}
+      {d &&
+        (d.dexs === null || d.dexs.length === 0 ? (
+          <Remark>{d.dexs === null ? `${reasonText("STABLE_HIP3_NO_DATA")}.` : "No HIP-3 DEX uses it as collateral."}</Remark>
+        ) : (
+          <div className="flex min-w-0 flex-col gap-5">
+            {split && (
+              <ChartPart>
+                <div className="min-w-0">
+                  <AmountBars
+                    caption="Open interest of the HIP-3 DEXs that use it as collateral"
+                    heads={{ label: "HIP-3 DEX", value: "Open interest", more: "Share" }}
+                    rows={split.rows.map((row) => ({ id: row.dex, label: <bdi>{row.name ?? row.dex}</bdi>, value: row.openInterestUsd, text: usdText(row.openInterestUsd), more: shareText(row.openInterestUsd / split.totalUsd) }))}
+                  />
+                </div>
+              </ChartPart>
+            )}
+            <TablePart>
+              <div className="min-w-0">
+                <FoldTable caption="The HIP-3 DEXs that use it as collateral" columns={dexColumns} rows={d.dexs} rowId={(row) => row.dex} pageSize={8} />
+              </div>
+            </TablePart>
+          </div>
+        ))}
     </Panel>
   );
 }
