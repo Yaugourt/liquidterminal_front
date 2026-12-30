@@ -14,7 +14,9 @@ import { createSourceList, readNote, ReportFigure, ReportWaiting } from "../../.
 import { Wallet } from "../../../perpetuals/shared/Wallet";
 import { fitColumns, track, type FitColumn } from "../../shared/fitColumns";
 import { dateText, instantText, pctText, spanText } from "../../shared/labels";
+import { monthName } from "../../shared/months";
 import { AuctionChart } from "../AuctionChart";
+import { latestMonths } from "../charts-model";
 import { FLOOR_HYPE, REASON, causeText, groupText, hypeFigure, windowWords } from "../labels";
 import { chartSlots, nowView, oldestReadAt } from "../model";
 import { buildAuctionsReport, type AuctionsChapter } from "./model";
@@ -129,6 +131,8 @@ export function Hip3AuctionsReport({ data, onRetry }: { data: Hip3Auctions; onRe
   const history = data.history.data;
   const byDex = data.byDex.data;
   const causes = data.causes.data;
+  const months = data.registrationsByMonth?.data ?? null;
+  const lastMonths = months ? latestMonths(months) : null;
 
   const draw = (chapter: AuctionsChapter): { label: string; caption: string; note: ReactNode; figure: ReactNode } | null => {
     switch (chapter.id) {
@@ -169,11 +173,12 @@ export function Hip3AuctionsReport({ data, onRetry }: { data: Hip3Auctions; onRe
           { id: "dex", header: "DEX", width: "minmax(0,1fr)", cell: (row) => (row.dex === null ? <span className="text-text-secondary" title="A registered market whose name does not carry its DEX">No DEX named</span> : <span className="mono">{row.dex}</span>) },
           { id: "registered", header: "Registered", width: "minmax(72px,auto)", numeric: true, cell: (row) => formatCount(row.registered) },
           { id: "share", header: "Share", width: "minmax(56px,auto)", numeric: true, cell: (row) => (row.share === null ? <NoData reason="The share is not computed" /> : pctText(row.share)) },
+          ...(lastMonths ? [{ id: "latest", header: "Last month", width: "minmax(80px,auto)", numeric: true, cell: (row: (typeof byDex.rows)[number]) => (lastMonths.has(row.dex) ? monthName(lastMonths.get(row.dex) as string) : <NoData reason="No month on record" />) }] : []),
         ];
         return {
           label: label("table"),
           caption: `Registered markets by DEX, ${windowWords(byDex.window)}`,
-          note: chapterNote(byDex.rows.some((row) => row.dex === null) ? "No DEX named: the market name does not carry its DEX." : "", [registrationsSource()]),
+          note: chapterNote([lastMonths ? "Last month: the latest month with a registration, all time." : "", byDex.rows.some((row) => row.dex === null) ? "No DEX named: the market name does not carry its DEX." : ""].filter(Boolean).join(" "), [registrationsSource()]),
           figure: <DataTable caption="Registered markets by DEX" columns={columns} rows={byDex.rows} rowId={(row) => row.dex ?? "none"} rowHeight={30} />,
         };
       }
