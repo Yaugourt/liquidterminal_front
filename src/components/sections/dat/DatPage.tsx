@@ -83,12 +83,16 @@ function Content() {
     <StatusLine title="The price is old">{`The HYPE price and supply were last read ${formatReadTime(readAt, "stamp")}. The values and the shares use them.`}</StatusLine>
   ) : null;
 
-  // Two charts need the daily closes: without them the statements still have theirs.
+  // Two charts need the daily closes: until they are read, one line stands in their place, and the statements stay.
   const hasCloses = data === null || valueHistory(data) !== null;
+  const closesLine = !hasCloses && (
+    <StatusLine title="HYPE against the costs, and value by day" action={{ label: "Retry", onClick: refetch }}>Waiting for the daily closes of HYPE. Both charts are drawn once they are read.</StatusLine>
+  );
   const rows: BoardRow[] = [
     { panels: [{ key: "glance", kind: "figures", node: <GlancePanel data={data} state={priced} /> }] },
     { panels: [{ key: "holdings", kind: "table", node: <HoldingsPanel data={data} state={priced} /> }] },
     { panels: [{ key: "cost", kind: hasCloses ? "mixed" : "table", size: "wide", node: <PhoneFold title="Price and stated cost" summary={summary.cost}><CostPanel data={data} status={read} onRetry={refetch} height={heights.cost} /></PhoneFold> }] },
+    ...(closesLine ? [{ panels: [{ key: "closes", kind: "chart" as const, size: "wide" as const, node: closesLine }] }] : []),
     {
       variant: "halves",
       panels: [
@@ -115,15 +119,13 @@ function Content() {
         <PanelStack>
           {line}
           {!failed && <PanelBoard rows={rows} />}
-          {!hasCloses && (
-            <StatusLine title="Daily closes of HYPE: not read" action={{ label: "Retry", onClick: refetch }}>The price against the stated costs and the value by day are not drawn. The statements do not depend on them.</StatusLine>
-          )}
           <Faq items={DAT_FAQ} />
         </PanelStack>
       </ScreenOnly>
       <ReportOnly>
         <PanelStack>
           {line}
+          {closesLine}
           {data ? <DatReport data={data} onRetry={refetch} /> : !failed && <ReportWaiting failed={false} onRetry={refetch} />}
         </PanelStack>
       </ReportOnly>

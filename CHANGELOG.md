@@ -79,6 +79,7 @@ How to use it: every pull request whose change is visible to a user adds one lin
 
 ### Fixed
 
+- DAT: the charts that need the daily closes of HYPE are there even when nobody opened a HYPE page before. While the closes are not read, one line says so in their place, on the page and in the Report.
 - On a phone, a sorted table keeps its order when you go from "Tables" to "All" and back.
 - A panel that has nothing to show or could not load takes a short height instead of leaving a large empty area.
 - In the "Charts" view, the image made by Capture shows the whole chart, with its axis and its legend.
