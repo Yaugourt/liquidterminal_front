@@ -10,7 +10,7 @@ import { Key } from "../shared/ink";
 import { fallAxis, flowAxis, paidOff, returnAxis, sideOf, type Fallen, type FlowRead, type Returned, type RiskRead } from "./results";
 
 /** The figures of one vault, for the tip of both drawings. */
-function VaultTip({ row }: { row: VaultResult }) {
+export function VaultTip({ row }: { row: VaultResult }) {
   return (
     <>
       <TipTitle>

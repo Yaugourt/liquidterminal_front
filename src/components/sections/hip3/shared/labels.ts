@@ -1,3 +1,4 @@
+import retiredStablecoin from "@/lib/retired-stablecoin.json";
 import { formatUtcClock, formatUtcDay } from "@/lib/formatters/dateFormatting";
 import { formatPct, formatPoints } from "@/lib/formatters/numberFormatting";
 import type { Hip3Collateral } from "@/services/hip3";
@@ -35,8 +36,8 @@ export function spanText(seconds: number): string {
   return hours > 0 ? `${hours}h ${rest}m` : `${minutes}m`;
 }
 
-/** Collateral symbols the site never writes: stablecoins that are no longer issued (product decision of 2026-12-07). */
-const RETIRED_COLLATERAL: ReadonlySet<string> = new Set(["USDH"]);
+/** Spot tokens the site never names as a collateral, by index: a stablecoin that is no longer issued (product decision of 2026-12-07). */
+const RETIRED_COLLATERAL: ReadonlySet<number> = new Set([retiredStablecoin.index]);
 /** Why a retired collateral is not named, for the no-data mark that stands in its place. */
 export const RETIRED_COLLATERAL_REASON = "The collateral of this DEX is a stablecoin that is no longer issued";
 
@@ -46,6 +47,6 @@ export const RETIRED_COLLATERAL_REASON = "The collateral of this DEX is a stable
  */
 export const collateralText = (collateral: Hip3Collateral | null): { text: string; known: boolean; retired: boolean } => {
   if (collateral === null) return { text: "", known: false, retired: false };
-  if (collateral.symbol !== null && RETIRED_COLLATERAL.has(collateral.symbol.toUpperCase())) return { text: "", known: true, retired: true };
+  if (RETIRED_COLLATERAL.has(collateral.tokenId)) return { text: "", known: true, retired: true };
   return collateral.symbol !== null ? { text: collateral.symbol, known: true, retired: false } : { text: `Token ${collateral.tokenId}`, known: false, retired: false };
 };

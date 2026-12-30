@@ -1,7 +1,6 @@
 "use client";
 
 import { DataTable, type DataTableColumn } from "@/components/socle/DataTable";
-import { Figure, Figures } from "@/components/socle/Figure";
 import { Legend } from "@/components/socle/Legend";
 import { Panel } from "@/components/socle/Panel";
 import type { PositionRow, TradersOverview, TradersPositions } from "@/services/traders";
@@ -19,8 +18,11 @@ const isEmpty = (data: TradersPositions) => data.rows.length === 0;
 const sideText = (row: PositionRow) => (row.side === "long" ? "Long" : "Short");
 const rowId = (row: PositionRow) => `${row.address}-${row.coin}`;
 
+/** Kept when a third of the page is too narrow: what is held, which way and how much. The holder opens under the row. */
+const KEPT = ["coin", "side", "value"] as const;
+
 const COLUMNS: DataTableColumn<PositionRow>[] = [
-  { id: "address", header: "Address", width: "minmax(120px,1.6fr)", cell: (row) => <AddressCell address={row.address} name={row.name} vault={row.vault} /> },
+  { id: "address", header: "Address", width: "minmax(104px,1.6fr)", cell: (row) => <AddressCell address={row.address} name={row.name} vault={row.vault} narrow /> },
   { id: "coin", header: "Market", width: "64px", cell: (row) => <span className="mono">{row.coin}</span> },
   { id: "side", header: "Side", width: "48px", cell: (row) => <span className={row.side === "long" ? "text-up" : "text-down"}>{sideText(row)}</span> },
   { id: "value", header: "Value", width: "72px", numeric: true, cell: (row) => usdText(row.value) },
@@ -43,21 +45,13 @@ export function PositionsPanel({ read }: { read: TradersRead }) {
     <Panel
       id="traders-positions"
       title="Largest positions"
-      suffix={data ? `among ${countText(data.addressesRead)} read addresses` : "among the read addresses"}
+      suffix="top traders"
       capture={{ filename: "traders-positions" }}
-      figures={
-        data && (
-          <Figures>
-            <Figure label="Open positions" value={countText(data.positionsOpen)} sub={`of ${countText(data.addressesRead)} addresses read, ${countText(data.cohortSize)} picked`} />
-          </Figures>
-        )
-      }
       legend={
         <Legend
           items={[
-            { label: "Top traders: picked from the 24h lists, not the market" },
-            { label: "Native perpetuals only" },
-            ...(named ? [{ label: "Names: set by the holder, Hyperliquid ranking file" }] : []),
+            { label: data ? `Of ${countText(data.positionsOpen)} native positions of ${countText(data.addressesRead)} top traders, not the market` : "Top traders, not the market" },
+            ...(named ? [{ label: "Names: set by the holder" }] : []),
             ...(data && rows.length < 5 && data.positionsOpen > rows.length ? [{ label: "Under five: a larger position may not be in the copy" }] : []),
             ...(block && vaultsMissing(block.reasons) ? [{ label: "Vault marks not read" }] : []),
           ]}
@@ -82,7 +76,7 @@ export function PositionsPanel({ read }: { read: TradersRead }) {
           )}
         />
       ) : (
-        <DataTable caption="The largest open positions among the read addresses" columns={COLUMNS} rows={rows} rowId={rowId} rowHeight={32} />
+        <DataTable caption="The largest open positions among the read addresses" columns={COLUMNS} rows={rows} rowId={rowId} rowHeight={32} phoneColumns={KEPT} />
       )}
     </Panel>
   );

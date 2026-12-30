@@ -55,7 +55,7 @@ export function MostActivePanel({ read, hours, onHours, phone }: { read: Activit
   const data = block?.data ?? null;
   const [query, setQuery] = useState("");
   const [all, setAll] = useState(false);
-  if (!data) return null;
+  if (!data) return <Panel id="traders-most-active" title="Most active addresses" skeletonSize={10} {...state} />;
   const q = query.trim().toLowerCase();
   const rows = q ? data.rows.filter((row) => row.address.includes(q) || (row.name ?? "").toLowerCase().includes(q)) : data.rows;
   const named = data.rows.some((row) => row.name !== null);

@@ -1,3 +1,4 @@
+import retiredStablecoin from '@/lib/retired-stablecoin.json';
 import { get, postExternal } from '../../api/axios-config';
 import { API_URLS } from '../../api/constants';
 import { fetchSpotTokens } from '../spot/api';
@@ -342,6 +343,8 @@ export function enrichTwaps(base: TwapBase, live: TwapLiveView | null, now: numb
       const spotToken = market === 'spot' && t.coin.startsWith('@') ? spotByIndex.get(Number(t.coin.slice(1))) : undefined;
       let symbol = market === 'hip3' ? t.coin.split(':')[1] : spotToken?.name ?? t.coin;
       if (symbol === 'USDT_USDC') symbol = 'USDT0';
+      // The spot list leaves this market out: the order is someone's, so it is shown, without the name.
+      if (t.coin === retiredStablecoin.market) symbol = 'retired token';
       const avgPx = t.executedSz > 0 ? t.executedNtl / t.executedSz : 0;
       const price = mids.get(t.coin) || spotToken?.price || perpByName.get(t.coin)?.price || t.lastPx || avgPx || 0;
       const durationMs = t.minutes * 60_000;

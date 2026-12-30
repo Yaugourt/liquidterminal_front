@@ -25,7 +25,7 @@ export function ExposureGlancePanel({ read }: { read: ExposureRead }) {
   const [more, setMore] = useState(false);
   const state = useBlockPanel(read, pick, { expected: EXPECTED, isEmpty });
   const g = read.data?.glance.data ?? null;
-  if (!g) return null;
+  if (!g) return <Panel id="traders-exposure-glance" title="Exposure at a glance" flush skeleton="kpis" skeletonSize={4} {...state} />;
   const positions = g.longPositions + g.shortPositions;
   const value = g.longValue + g.shortValue;
   const positionsCell = (

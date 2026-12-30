@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { BuilderCodesOverviewPage } from "@/components/sections/builder-codes/overview/BuilderCodesOverviewPage";
+import { parsePanelView } from "@/components/socle/panel-view";
 import { parseViewMode } from "@/components/socle/view-mode";
 import { HL_SECTIONS, isPublic } from "@/lib/sidebar-config";
 
@@ -14,7 +15,7 @@ export const metadata: Metadata = {
 };
 
 /** The Overview tab of the Builder codes section, at `/builder-codes`. Reads `?view=` on the server so a link to the Report opens on it. */
-export default async function BuilderCodesOverviewRoute({ searchParams }: { searchParams: Promise<{ view?: string | string[] }> }) {
-  const { view } = await searchParams;
-  return <BuilderCodesOverviewPage initialView={parseViewMode(view)} />;
+export default async function BuilderCodesOverviewRoute({ searchParams }: { searchParams: Promise<{ view?: string | string[]; show?: string | string[] }> }) {
+  const { view, show } = await searchParams;
+  return <BuilderCodesOverviewPage initialView={parseViewMode(view)} initialShow={parsePanelView(show)} />;
 }

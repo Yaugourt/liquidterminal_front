@@ -1,8 +1,9 @@
-import { useState, useEffect, useLayoutEffect, useRef, useMemo, useCallback } from 'react';
+import { useState, useEffect, useLayoutEffect, useRef, useMemo, useCallback, useContext } from 'react';
 import { getErrorMessage } from '@/services/common/utils';
 import { isTransportRetried } from '@/services/api/axios-config';
 import { runWithRequestPolicy, type RequestPolicy } from '@/services/api/http/request-policy';
 import { setVisibleInterval } from '@/lib/visibility';
+import { LoadingLimitContext, useOverdueRead } from './loadingLimit';
 
 /**
  * A 4xx (except timeout/rate-limit) will not heal by asking again: the
@@ -142,6 +143,15 @@ export function useDataFetching<T>({
   const cycleInFlightRef = useRef(false);
   /** Epoch ms the current cycle started (watchdog for `cycleInFlightRef`). */
   const cycleStartedAtRef = useRef(0);
+  /**
+   * The longest a cycle may leave the place empty (`LoadingLimitContext`; null on the pages without one). Past it the
+   * read is published as failed, so the visitor gets a message and a Retry, but the cycle goes on: its answer, if it
+   * comes, replaces the message.
+   */
+  const loadingLimit = useContext(LoadingLimitContext);
+  const limitTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  /** True from the limit to the end of the cycle: the failure is shown and the read is still being asked. */
+  const [isOverdue, setIsOverdue] = useState(false);
   /** Latest `initialData`: what `data` falls back to when a cycle for new
    * dependencies fails (a ref, so an inline literal doesn't rebuild fetchData). */
   const initialDataRef = useRef(initialData);
@@ -164,6 +174,7 @@ export function useDataFetching<T>({
       if (retryTimeoutRef.current) {
         clearTimeout(retryTimeoutRef.current);
       }
+      clearTimeout(limitTimerRef.current);
       if (abortControllerRef.current) {
         abortControllerRef.current.abort();
       }
@@ -208,6 +219,7 @@ export function useDataFetching<T>({
         clearTimeout(retryTimeoutRef.current);
         retryTimeoutRef.current = null;
       }
+      clearTimeout(limitTimerRef.current);
       if (abortControllerRef.current) {
         abortControllerRef.current.abort();
       }
@@ -252,6 +264,15 @@ export function useDataFetching<T>({
           setIsLoading(true);
           setIsInitialLoading(true);
           setError(null);
+          setIsOverdue(false);
+          if (loadingLimit !== null) {
+            limitTimerRef.current = setTimeout(() => {
+              failWithoutData(new Error('The request is taking too long'));
+              setIsLoading(false);
+              setIsInitialLoading(false);
+              setIsOverdue(true);
+            }, loadingLimit);
+          }
         }
         // New dependencies: the stale flag belonged to the previous data.
         if (!hasInitialDataRef.current) setIsStale(false);
@@ -319,14 +340,16 @@ export function useDataFetching<T>({
       // An aborted cycle was superseded: the new one owns the flags.
       if (!retryScheduled && !signal?.aborted) {
         cycleInFlightRef.current = false;
+        clearTimeout(limitTimerRef.current);
       }
       if (mountedRef.current && !retryScheduled && !signal?.aborted) {
         setIsLoading(false);
         setIsInitialLoading(false);
         setIsRefreshing(false);
+        setIsOverdue(false);
       }
     }
-  }, [fetchFn, maxRetries, retryDelay, refreshInterval]);
+  }, [fetchFn, maxRetries, retryDelay, refreshInterval, loadingLimit]);
 
   // Timers and `refetch` call the latest fetchData, so polls use the current
   // fetchFn rather than the one captured when the interval was created.
@@ -350,6 +373,7 @@ export function useDataFetching<T>({
       // Nobody looks: drop the cycle under way. Its data, if any, stays.
       if (retryTimeoutRef.current) clearTimeout(retryTimeoutRef.current);
       retryTimeoutRef.current = null;
+      clearTimeout(limitTimerRef.current);
       abortControllerRef.current?.abort();
       cycleInFlightRef.current = false;
       return;
@@ -390,6 +414,7 @@ export function useDataFetching<T>({
 
   // Stable identity: safe in effect / memo dependency lists.
   const refetch = useCallback(() => fetchDataRef.current('manual'), []);
+  useOverdueRead(isOverdue && enabled, refetch);
 
   return {
     data,

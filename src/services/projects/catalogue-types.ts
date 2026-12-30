@@ -1,5 +1,6 @@
 import * as z from "@/lib/zod-mini";
 import { blockSchema, type Block } from "@/services/perps/types";
+import { projectHistorySchema, type ProjectHistory } from "./history-types";
 import { INDEX_GAPS, type ProjectsAsOf } from "./types";
 
 /**
@@ -50,6 +51,15 @@ export const DIRECTORY_DATA = ["all", "index", "none"] as const;
 export type DirectoryData = (typeof DIRECTORY_DATA)[number];
 export const DIRECTORY_LIMITS = [25, 50, 100] as const;
 
+/** Every row of the filtered list with a TVL on Hyperliquid, the largest first, whatever the page. A row left out has no figure: it is not at zero. */
+export const directoryFigureSchema = z.object({ slug: z.string(), title: z.string(), hlTvl: z.number(), fees24h: z.nullable(z.number()) });
+export type DirectoryFigure = z.infer<typeof directoryFigureSchema>;
+
+const contactCounts = { rows: count, website: count, x: count, discord: count, telegram: count, index: count };
+/** Rows that list each kind of link, and those linked to the index: over the filtered list, then by category. Listed, not checked. */
+export const directoryContactsSchema = z.object({ all: z.object(contactCounts), categories: z.array(z.object({ ...contactCounts, label: z.string() })) });
+export type DirectoryContacts = z.infer<typeof directoryContactsSchema>;
+
 export const directoryListSchema = z.object({
   rows: z.array(catalogueRowSchema),
   total: count,
@@ -63,6 +73,9 @@ export const directoryListSchema = z.object({
   data: z.enum(DIRECTORY_DATA),
   categories: z.array(z.object({ label: z.string(), count })),
   attached: z.object({ index: count, none: count, withFigures: count }),
+  /** Both missing from an older back. */
+  figures: z.optional(z.array(directoryFigureSchema)),
+  contacts: z.optional(directoryContactsSchema),
 });
 export type DirectoryList = z.infer<typeof directoryListSchema>;
 
@@ -85,6 +98,8 @@ export const projectIndexSchema = z.object({
   withTvl: count,
   linked: count,
   floorUsd: z.number(),
+  /** Lent out on Hyperliquid, which the TVL leaves out; null when the index gives none, missing from an older back. */
+  borrowedUsd: z.optional(z.nullable(z.number())),
 });
 export type ProjectIndex = z.infer<typeof projectIndexSchema>;
 
@@ -95,10 +110,21 @@ export const projectNeighboursSchema = z.object({
 });
 export type ProjectNeighbours = z.infer<typeof projectNeighboursSchema>;
 
+/** `peers`: the project beside the rows of one of its categories that show a TVL, the largest first; it is always one of them (`self`). */
+export const projectPeersSchema = z.object({
+  category: z.nullable(z.string()),
+  rows: z.array(z.object({ rank: count, slug: z.string(), title: z.string(), logo: z.nullable(z.string()), hlTvl: z.number(), fees24h: z.nullable(z.number()), self: z.boolean() })),
+  withFigure: count,
+  total: count,
+});
+export type ProjectPeers = z.infer<typeof projectPeersSchema>;
+
 export const PROJECT_PAGE_BLOCK_SCHEMAS = {
   facts: blockSchema(projectFactsSchema),
   index: blockSchema(projectIndexSchema),
   neighbours: blockSchema(projectNeighboursSchema),
+  peers: blockSchema(projectPeersSchema),
+  history: blockSchema(projectHistorySchema),
 } as const;
 
 export interface ProjectPage {
@@ -106,6 +132,8 @@ export interface ProjectPage {
   facts: Block<ProjectFacts>;
   index: Block<ProjectIndex>;
   neighbours: Block<ProjectNeighbours>;
+  peers: Block<ProjectPeers>;
+  history: Block<ProjectHistory>;
 }
 
 /** What the Directory asks for. Every field has a default the address may leave out. */

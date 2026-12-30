@@ -46,4 +46,12 @@ export const LEADERBOARD_FAQ: readonly FaqEntry[] = [
     q: "Where do the names come from?",
     a: "Only from Hyperliquid's ranking file, where the holder sets one. It is shown beside the address, never instead of it, and only when it has the form of a name. An address is not a person: one person can hold many addresses, and one address can be a vault or a protocol.",
   },
+  {
+    q: "What do the two dot panels show?",
+    a: "The accounts of the table, one dot each: the result of the window against the volume traded, then against the account value. They are accounts chosen for their rank, so the dots say nothing of the accounts that are not in the table.",
+  },
+  {
+    q: "What are the largest losses?",
+    a: "The same listed accounts, with the lowest net result of the window first. It is the table's own order by losses, shown beside the gains so that a ranking of winners does not stand alone.",
+  },
 ];

@@ -21,7 +21,7 @@ export function ActivityGlancePanel({ read }: { read: ActivityRead }) {
   const state = useBlockPanel(read, pick, { expected: EXPECTED, isEmpty });
   const block = read.data?.glance ?? null;
   const g = block?.data ?? null;
-  if (!block || !g) return null;
+  if (!block || !g) return <Panel id="traders-activity-glance" title="Activity at a glance" flush skeleton="kpis" skeletonSize={4} {...state} />;
   const missing = <NoData reason={reasonText(block.reasons)} />;
   const share = (value: number | null, of: string) => (value === null ? [] : [{ label: `Of ${of}`, value: pctText(value) }]);
   const ranked = (at: number | null | undefined) => (at ? [{ label: "Ranked at", value: clockText(at) }] : []);

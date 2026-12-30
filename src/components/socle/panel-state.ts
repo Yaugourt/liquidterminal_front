@@ -26,6 +26,9 @@ export interface BlockEnvelope<T> {
  */
 export type PanelStatus = "loading" | "ready" | "stale" | "partial" | "empty" | "error";
 
+/** A rebuilt page never leaves a panel empty for longer than this (ms): past it the read shows as failed, with its Retry. */
+export const LOADING_LIMIT_MS = 15_000;
+
 /** The panel props a block fills: spread them on a `Panel`. */
 export interface PanelState {
   status: PanelStatus;

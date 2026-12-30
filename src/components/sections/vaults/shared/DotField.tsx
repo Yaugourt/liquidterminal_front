@@ -1,10 +1,11 @@
 "use client";
 
-import { useMemo, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
+import { useMemo, type ReactNode } from "react";
 import { useMeasuredWidth } from "@/components/socle/charts/useMeasuredWidth";
-import { RowTipCard, type TipAnchor } from "@/components/socle/RowTip";
+import { RowTipCard } from "@/components/socle/RowTip";
 import { cn } from "@/lib/utils";
 import { INK, type InkId } from "./ink";
+import { useDotCursor } from "./useDotCursor";
 
 export interface FieldDot {
   id: string;
@@ -42,7 +43,6 @@ interface DotFieldProps {
 const TOP = 26;
 const FOOT = 42;
 const RADIUS = 4.5;
-const REACH = 18;
 const CHAR = 7.3;
 
 const placeOn = (axis: FieldAxis) => {
@@ -59,9 +59,6 @@ const outsideOf = (axis: FieldAxis, value: number) => value < Math.min(axis.from
  */
 export function DotField({ dots, x, y, guide, corners, height, label, tip, describe }: DotFieldProps) {
   const [ref, width] = useMeasuredWidth<HTMLDivElement>();
-  const [active, setActive] = useState<string | null>(null);
-  const [anchor, setAnchor] = useState<TipAnchor | null>(null);
-  const [spoken, setSpoken] = useState("");
 
   const left = Math.max(...y.ticks.map((tick) => y.format(tick).length)) * CHAR + 10;
   const right = Math.max(left + 40, width - RADIUS - 2);
@@ -72,6 +69,9 @@ export function DotField({ dots, x, y, guide, corners, height, label, tip, descr
   const [toX, toY] = [placeOn(x), placeOn(y)];
   const atX = (value: number) => left + toX(value) * (right - left);
   const atY = (value: number) => base - band - toY(value) * (base - TOP - 2 * band);
+  // The name of the guide stands under its end, lower by what the line drops over the words it passes above.
+  const guideName = guide ? Math.min(atX(guide.to[0]) + 6, right - guide.name.length * 6.4) : 0;
+  const guideRise = guide && guide.to[0] !== guide.from[0] ? (atY(guide.from[1]) - atY(guide.to[1])) / (atX(guide.to[0]) - atX(guide.from[0])) : 0;
   const placed = useMemo(
     () => {
       const [px, py] = [placeOn(x), placeOn(y)];
@@ -79,34 +79,7 @@ export function DotField({ dots, x, y, guide, corners, height, label, tip, descr
     },
     [dots, x, y, left, right, base, band]
   );
-  const now = placed.find((dot) => dot.id === active) ?? null;
-
-  const show = (dot: (typeof placed)[number] | null, rect: DOMRect) => {
-    setActive(dot?.id ?? null);
-    setAnchor(dot ? { key: dot.id, x: rect.left + dot.cx, y: rect.top + dot.cy - RADIUS } : null);
-  };
-  const onPointer = (event: PointerEvent<HTMLDivElement>) => {
-    const rect = event.currentTarget.getBoundingClientRect();
-    const [px, py] = [event.clientX - rect.left, event.clientY - rect.top];
-    let best: (typeof placed)[number] | null = null;
-    let reach = REACH;
-    for (const dot of placed) {
-      const far = Math.hypot(dot.cx - px, dot.cy - py);
-      if (far < reach) [best, reach] = [dot, far];
-    }
-    if ((best?.id ?? null) !== active) show(best, rect);
-  };
-  const onKey = (event: KeyboardEvent<HTMLDivElement>) => {
-    const rect = event.currentTarget.getBoundingClientRect();
-    if (event.key === "Escape") return show(null, rect);
-    const index = placed.findIndex((dot) => dot.id === active);
-    const next = { ArrowRight: index + 1, ArrowUp: index + 1, ArrowLeft: index - 1, ArrowDown: index - 1, Home: 0, End: placed.length - 1 }[event.key];
-    if (next === undefined || placed.length === 0) return;
-    event.preventDefault();
-    const dot = placed[Math.min(placed.length - 1, Math.max(0, next))];
-    show(dot, rect);
-    setSpoken(describe(dot.id));
-  };
+  const { now, anchor, spoken, handlers } = useDotCursor(placed, RADIUS, describe);
 
   const corner = (text: string, atRight: boolean, atTop: boolean) => {
     const lines = narrow ? text.split("|") : [text.replace("|", " ")];
@@ -130,11 +103,7 @@ export function DotField({ dots, x, y, guide, corners, height, label, tip, descr
       aria-label={label}
       tabIndex={0}
       className="focus-ring relative w-full touch-pan-y rounded-[2px]"
-      onPointerMove={onPointer}
-      onPointerDown={onPointer}
-      onPointerLeave={(event) => event.pointerType === "mouse" && show(null, event.currentTarget.getBoundingClientRect())}
-      onKeyDown={onKey}
-      onBlur={(event) => show(null, event.currentTarget.getBoundingClientRect())}
+      {...handlers}
     >
       {width > 0 && (
         <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} aria-hidden className="block overflow-visible text-[12px]">
@@ -167,7 +136,7 @@ export function DotField({ dots, x, y, guide, corners, height, label, tip, descr
           {guide && (
             <>
               <line x1={atX(guide.from[0])} y1={atY(guide.from[1])} x2={atX(guide.to[0])} y2={atY(guide.to[1])} strokeWidth={1} strokeDasharray="4 4" className="stroke-text-secondary" />
-              <text x={Math.min(atX(guide.to[0]) + 6, right - guide.name.length * 6.4)} y={atY(guide.to[1]) + 14} className="fill-text-secondary">
+              <text x={guideName} y={atY(guide.to[1]) + 14 + Math.max(0, atX(guide.to[0]) - guideName) * guideRise} className="fill-text-secondary">
                 {guide.name}
               </text>
             </>
@@ -181,7 +150,7 @@ export function DotField({ dots, x, y, guide, corners, height, label, tip, descr
       <span aria-live="polite" className="sr-only">
         {spoken}
       </span>
-      <RowTipCard anchor={anchor}>{active && anchor ? tip(active) : null}</RowTipCard>
+      <RowTipCard anchor={anchor}>{now && anchor ? tip(now.id) : null}</RowTipCard>
     </div>
   );
 }

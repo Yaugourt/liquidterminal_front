@@ -7,12 +7,12 @@ const MONTHS = [1, 2, 3, 6, 12, 24];
 
 const monthText = (ms: number) => `${dayText(ms).replace(/^\d+ /, "")} ${new Date(ms).getUTCFullYear()}`;
 
-/** The marks of a time axis: round UTC hours, days or months, as many as fit at `markPx` each. */
-export function timeMarks(from: number, to: number, width: number, markPx = 74): { at: number; text: string }[] {
+/** The marks of a time axis: round UTC hours, days or months, as many as fit at `markPx` each, and never closer than `least` (bars of one day get no mark at noon). */
+export function timeMarks(from: number, to: number, width: number, markPx = 74, least = 0): { at: number; text: string }[] {
   const span = to - from;
   if (span <= 0 || width <= 0) return [];
   const most = Math.max(1, Math.floor(width / markPx));
-  const step = STEPS.find((ms) => span / ms <= most);
+  const step = STEPS.find((ms) => ms >= least && span / ms <= most);
   const out: { at: number; text: string }[] = [];
   if (step !== undefined) {
     for (let at = Math.ceil(from / step) * step; at <= to; at += step) out.push({ at, text: step < DAY_MS && at % DAY_MS !== 0 ? clockText(at) : dayText(at) });

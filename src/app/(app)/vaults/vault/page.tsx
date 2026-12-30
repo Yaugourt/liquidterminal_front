@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { VaultPage } from "@/components/sections/vaults/vault/VaultPage";
+import { parsePanelView } from "@/components/socle/panel-view";
 import { parseViewMode } from "@/components/socle/view-mode";
 import { HL_SECTIONS, isPublic } from "@/lib/sidebar-config";
 
@@ -15,12 +16,12 @@ export const metadata: Metadata = {
 };
 
 interface VaultRouteProps {
-  searchParams: Promise<{ address?: string | string[]; view?: string | string[] }>;
+  searchParams: Promise<{ address?: string | string[]; view?: string | string[]; show?: string | string[] }>;
 }
 
-/** The page of the vault given by `?address=`; `?view=` opens on the Report. */
+/** The page of the vault given by `?address=`; `?view=` opens on the Report, `?show=` on the charts or the tables. */
 export default async function VaultRoute({ searchParams }: VaultRouteProps) {
-  const { address, view } = await searchParams;
+  const { address, view, show } = await searchParams;
   const one = Array.isArray(address) ? address[0] : address;
-  return <VaultPage address={(one ?? "").trim().toLowerCase()} initialView={parseViewMode(view)} />;
+  return <VaultPage address={(one ?? "").trim().toLowerCase()} initialView={parseViewMode(view)} initialShow={parsePanelView(show)} />;
 }

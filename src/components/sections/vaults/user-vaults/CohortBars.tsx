@@ -15,12 +15,13 @@ interface CohortBarsProps {
   floor: string;
   /** The last quarter is still running at the reading. */
   running: boolean;
+  /** Of the columns; the rows of a phone take what they need. */
+  height: number;
 }
 
 const TOP = 22;
 const BOTTOM = 40;
 const LEFT = 44;
-const HEIGHT = 300;
 const TICKS = [0, 0.25, 0.5, 0.75, 1];
 
 /** What a screen reader hears, and the figures of the tip, for one quarter. */
@@ -41,22 +42,25 @@ export function CohortBars(props: CohortBarsProps) {
   return useIsPhone() ? <CohortRows {...props} /> : <CohortColumns {...props} />;
 }
 
-function CohortColumns({ rows, floor, running }: CohortBarsProps) {
+function CohortColumns({ rows, floor, running, height }: CohortBarsProps) {
   const [boxRef, width] = useMeasuredWidth<HTMLDivElement>();
   const [cursor, setCursor] = useState<number | null>(null);
   const [anchor, setAnchor] = useState<TipAnchor | null>(null);
   const [spoken, setSpoken] = useState("");
   const { name, labels, part, describe } = useWords(floor, running, rows[rows.length - 1]);
 
-  const plot = HEIGHT - TOP - BOTTOM;
   const slot = rows.length > 0 ? Math.max(0, width - LEFT) / rows.length : 0;
+  // Two counts side by side need the width: under it, every other one goes up a line.
+  const twoLines = slot > 0 && slot < 32;
+  const top = twoLines ? TOP + 14 : TOP;
+  const plot = height - top - BOTTOM;
   const bar = Math.min(56, slot * 0.72);
   const center = (index: number) => LEFT + (index + 0.5) * slot;
-  const y = (share: number) => TOP + plot * (1 - share);
+  const y = (share: number) => top + plot * (1 - share);
 
   const place = (index: number | null, rect: DOMRect, clientY?: number) => {
     setCursor(index);
-    setAnchor(index === null ? null : { key: String(index), x: rect.left + center(index), y: clientY ?? rect.top + TOP });
+    setAnchor(index === null ? null : { key: String(index), x: rect.left + center(index), y: clientY ?? rect.top + top });
   };
   const onPointer = (event: PointerEvent<HTMLDivElement>) => {
     if (slot === 0) return;
@@ -78,7 +82,7 @@ function CohortColumns({ rows, floor, running }: CohortBarsProps) {
     <div
       ref={boxRef}
       data-chart="cohorts"
-      style={{ height: HEIGHT }}
+      style={{ height }}
       role="group"
       aria-label={`Vaults by the quarter they were opened in: closed, open under ${floor}, open with ${floor} or more`}
       tabIndex={0}
@@ -90,7 +94,7 @@ function CohortColumns({ rows, floor, running }: CohortBarsProps) {
       onBlur={(event) => place(null, event.currentTarget.getBoundingClientRect())}
     >
       {width > 0 && (
-        <svg width={width} height={HEIGHT} viewBox={`0 0 ${width} ${HEIGHT}`} aria-hidden className="block overflow-visible text-[12px]">
+        <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} aria-hidden className="block overflow-visible text-[12px]">
           {TICKS.map((tick) => (
             <g key={tick}>
               <line x1={LEFT} x2={width} y1={y(tick)} y2={y(tick)} className="stroke-border-subtle" strokeWidth={1} />
@@ -99,7 +103,7 @@ function CohortColumns({ rows, floor, running }: CohortBarsProps) {
               </text>
             </g>
           ))}
-          {cursor !== null && <rect x={LEFT + cursor * slot} y={TOP} width={slot} height={plot} className="fill-surface-2" />}
+          {cursor !== null && <rect x={LEFT + cursor * slot} y={top} width={slot} height={plot} className="fill-surface-2" />}
           {rows.map((row, index) => {
             const opened = openedIn(row);
             const date = new Date(row.from);
@@ -115,14 +119,14 @@ function CohortColumns({ rows, floor, running }: CohortBarsProps) {
                     return <rect key={key} x={center(index) - bar / 2} y={y(base)} width={bar} height={Math.max(1, y(from) - y(base) - (from > 0 ? 1 : 0))} className={INK[ink].fill} />;
                   })}
                 </g>
-                <text x={center(index)} y={TOP - 8} textAnchor="middle" className="mono fill-text-primary">
-                  {countText(opened)}
+                <text x={center(index)} y={top - 8 - (twoLines && index % 2 === 1 ? 14 : 0)} textAnchor="middle" className="mono fill-text-primary">
+                  {opened >= 1_000 && slot < 42 ? `${(opened / 1_000).toFixed(1)}K` : countText(opened)}
                 </text>
-                <text x={center(index)} y={HEIGHT - BOTTOM + 16} textAnchor="middle" className="fill-text-secondary">
+                <text x={center(index)} y={height - BOTTOM + 16} textAnchor="middle" className="fill-text-secondary">
                   {`Q${Math.floor(date.getUTCMonth() / 3) + 1}`}
                 </text>
                 {year && (
-                  <text x={center(index)} y={HEIGHT - BOTTOM + 32} textAnchor="middle" className="mono fill-text-primary">
+                  <text x={center(index)} y={height - BOTTOM + 32} textAnchor="middle" className="mono fill-text-primary">
                     {date.getUTCFullYear()}
                   </text>
                 )}

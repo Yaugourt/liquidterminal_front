@@ -34,26 +34,27 @@ const columns: DataTableColumn<Neighbour>[] = [
 
 /**
  * The newest rows of the same category, this one left out, and the door to all of them in the Directory. Newest
- * first, so the list is not always the names starting with A.
+ * first, so the list is not always the names starting with A. `most`: as many as the panel beside it has room for.
  */
-export function NeighboursPanel({ read }: { read: ReadState<ProjectPage> }) {
+export function NeighboursPanel({ read, most = 5 }: { read: ReadState<ProjectPage>; most?: number }) {
   const state = useBlockPanel(read, pick, { expected: EXPECTED, isEmpty: (data: ProjectNeighbours) => data.total === 0 });
   const data = read.data?.neighbours.data ?? null;
   const category = data?.category ?? null;
+  const rows = data?.rows.slice(0, most) ?? [];
   return (
     <Panel
       id="project-neighbours"
       title="Same category"
       suffix={category ? `${category}, the newest rows` : "no category"}
       capture={false}
-      legend={data && <Legend items={[{ label: `${formatCount(data.rows.length)} of ${formatCount(data.total)} other rows in ${category}` }]} />}
+      legend={data && <Legend items={[{ label: `${formatCount(rows.length)} of ${formatCount(data.total)} other rows in ${category}` }]} />}
       door={category ? { label: `All ${formatCount(data?.total ?? 0)} in the Directory`, href: `/projects/directory?category=${encodeURIComponent(category)}&sort=added` } : undefined}
       emptyLabel={category ? "No other row in this category" : "This row has no category"}
-      skeletonSize={5}
-      reserveHeight={220}
+      skeletonSize={most}
+      reserveHeight={most > 5 ? 380 : 220}
       {...state}
     >
-      {data && <DataTable caption={`Other projects in ${category ?? "no category"}`} columns={columns} rows={data.rows} rowId={(row) => row.slug} rowHeight={32} />}
+      {data && <DataTable caption={`Other projects in ${category ?? "no category"}`} columns={columns} rows={rows} rowId={(row) => row.slug} rowHeight={32} />}
     </Panel>
   );
 }

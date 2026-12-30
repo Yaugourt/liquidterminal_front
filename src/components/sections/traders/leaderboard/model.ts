@@ -1,4 +1,4 @@
-import type { FileWindow, LeaderboardQuery, LeaderboardSort, LeaderboardSource } from "@/services/traders";
+import type { FileWindow, LeaderboardQuery, LeaderboardRow, LeaderboardSort, LeaderboardSource } from "@/services/traders";
 
 /** Rows asked at a time: 25 on a screen, 10 on a phone. */
 export const STEP_SCREEN = 25;
@@ -45,3 +45,40 @@ export function nextQuery(current: LeaderboardQuery, change: Partial<Leaderboard
 
 /** A search the API takes: an address or a part of one, in hex. */
 export const SEARCH_PATTERN = /^(0x)?[0-9a-f]{1,40}$/;
+
+/** The figure a row is ranked by. */
+export function measureOf(row: LeaderboardRow, sort: LeaderboardSort): number {
+  if (sort === "volume") return row.volume;
+  if (sort === "value") return row.account ?? 0;
+  if (sort === "roi") return row.roi ?? 0;
+  return row.result;
+}
+
+/** What the ranking answers, by its order: the title of its drawing. */
+export const RANK_QUESTION: Record<LeaderboardSort, string> = {
+  gains: "Who won the most?",
+  losses: "Who lost the most?",
+  volume: "Who traded the most?",
+  value: "Who holds the largest account?",
+  roi: "Who had the best return?",
+};
+
+/** What a result is set against: the volume that made it, or the size of the account. */
+export type Against = "volume" | "account";
+
+export interface ResultDot {
+  row: LeaderboardRow;
+  x: number;
+  /** The size of the gain or of the loss, always above zero. */
+  size: number;
+  gain: boolean;
+}
+
+/** The rows with a result and the other figure above zero; the others are counted, never placed at a corner of the scale. */
+export function resultDots(rows: readonly LeaderboardRow[], against: Against): { dots: ResultDot[]; left: number } {
+  const dots = rows.flatMap((row): ResultDot[] => {
+    const x = against === "volume" ? row.volume : row.account;
+    return x !== null && x > 0 && row.result !== 0 ? [{ row, x, size: Math.abs(row.result), gain: row.result > 0 }] : [];
+  });
+  return { dots, left: rows.length - dots.length };
+}

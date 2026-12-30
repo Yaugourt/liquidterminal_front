@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { UserVaultsPage } from "@/components/sections/vaults/user-vaults/UserVaultsPage";
+import { parsePanelView } from "@/components/socle/panel-view";
 import { parseViewMode } from "@/components/socle/view-mode";
 import { HL_SECTIONS, isPublic } from "@/lib/sidebar-config";
 
@@ -13,8 +14,8 @@ export const metadata: Metadata = {
   robots: indexable ? { index: true, follow: true } : { index: false, follow: false },
 };
 
-/** Reads `?view=` on the server: a link to the Report opens on the Report. */
-export default async function UserVaultsPageRoute({ searchParams }: { searchParams: Promise<{ view?: string | string[] }> }) {
-  const { view } = await searchParams;
-  return <UserVaultsPage initialView={parseViewMode(view)} />;
+/** Reads `?view=` and `?show=` on the server: a link to the Report opens on the Report. */
+export default async function UserVaultsPageRoute({ searchParams }: { searchParams: Promise<{ view?: string | string[]; show?: string | string[] }> }) {
+  const { view, show } = await searchParams;
+  return <UserVaultsPage initialView={parseViewMode(view)} initialShow={parsePanelView(show)} />;
 }
