@@ -77,7 +77,7 @@ export function OthersHistoryPanel({ block, state }: PanelOf<OverviewHistory>) {
       block={block}
       state={state}
       id="stable-history-others"
-      title={OTHERS_MEASURE}
+      title="Others in spot balances"
       choices={[{ id: "others", label: "Others", history: d?.others ?? null }]}
       start="others"
       startWindow="d90"

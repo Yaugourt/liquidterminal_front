@@ -24,7 +24,7 @@ function Content() {
   const y = d?.yield.data ?? null;
   const noDays = d?.rate.data != null && d.rate.data.days.length === 0;
   const view = usePanelView();
-  const rate: PanelRowEntry = { variant: "full", panels: [{ block: "rate", kind: "mixed", title: view === "charts" && !noDays ? "Reserve, day by day" : "Implied rate", summary: d?.rate.data ? `${plural(d.rate.data.days.length, "day")} of the reserve recorded` : WAIT, isLine: noDays, node: <RatePanel {...panelOf(read, d?.rate, MIXED_SOURCE)} /> }] };
+  const rate: PanelRowEntry = { variant: "full", panels: [{ block: "rate", kind: "mixed", title: view === "charts" && !noDays ? "Daily reserve" : "Implied rate", summary: d?.rate.data ? `${plural(d.rate.data.days.length, "day")} of the reserve recorded` : WAIT, isLine: noDays, node: <RatePanel {...panelOf(read, d?.rate, MIXED_SOURCE)} /> }] };
   const dates: PanelRowEntry = {
     variant: "main-side",
     panels: [

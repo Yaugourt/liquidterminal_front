@@ -31,7 +31,7 @@ function Content() {
   const lastChange = d?.history.data ? changeFacts(dayChanges(d.history.data.usdc, 90)).last : null;
   // Two panels stand in one view only, so All does not grow by what it already holds: the second series beside the first
   // in Charts (in All a switch shows it), the table of the windows in Tables (in All the chart gives them one by one).
-  const inCharts: PanelEntry[] = view === "charts" ? [{ block: "history", key: "history-others", kind: "chart", title: "USDT0 and USDE in spot balances", summary: others ? `${usdText(others.to.value)}, on its own scale` : WAIT, node: <OthersHistoryPanel {...panelOf(read, d?.history, SERIES_SOURCE)} /> }] : [];
+  const inCharts: PanelEntry[] = view === "charts" ? [{ block: "history", key: "history-others", kind: "chart", title: "Others in spot balances", summary: others ? `${usdText(others.to.value)}, on its own scale` : WAIT, node: <OthersHistoryPanel {...panelOf(read, d?.history, SERIES_SOURCE)} /> }] : [];
   const inTables: PanelEntry[] =
     view === "tables"
       ? [{
