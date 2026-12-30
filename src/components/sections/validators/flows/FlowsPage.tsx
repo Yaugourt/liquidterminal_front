@@ -11,7 +11,7 @@ import { MIXED_SOURCE, panelOf } from "../shared/panel";
 import { ValidatorsShell, type PanelRowEntry } from "../shared/ValidatorsShell";
 import { FLOWS_FAQ } from "./faq";
 import { FlowsReport } from "./FlowsReport";
-import { ChangePanel, EventsPanel, PendingPanel, QueuePanel, WindowsPanel } from "./panels";
+import { ChangePanel, EventsPanel, MovesPanel, PendingPanel, QueuePanel, WindowsPanel } from "./panels";
 
 const WAIT = "Loading";
 
@@ -23,16 +23,17 @@ function Content() {
   const month = d?.windows.data?.windows.month ?? null;
   const [known, all] = [d?.queue.data ?? null, d?.queueAll.data ?? null];
   const rows: PanelRowEntry[] = [
-    { variant: "full", panels: [{ block: "windows", kind: "chart", size: "wide", title: "Delegated and undelegated", summary: month ? `${signedHypeText(month.netHype)} HYPE over 30 days` : WAIT, node: <WindowsPanel {...panelOf(read, d?.windows)} /> }] },
+    { variant: "full", panels: [{ block: "windows", kind: "mixed", size: "wide", title: "Delegated and undelegated", summary: month ? `${signedHypeText(month.netHype)} HYPE over 30 days` : WAIT, node: <WindowsPanel {...panelOf(read, d?.windows)} /> }] },
+    { variant: "full", panels: [{ block: "events", key: "moves", kind: "chart", size: "wide", title: "Moves between validators", summary: d?.events.data ? "By validator, over 30 days" : WAIT, node: <MovesPanel {...panelOf(read, d?.events)} /> }] },
     {
       variant: "halves",
       panels: [
-        { block: "queueAll", kind: "chart", title: "Waiting to leave, every address", summary: all ? hypeWords(all.hype) : WAIT, node: <QueuePanel {...panelOf(read, d?.queueAll)} known={false} /> },
-        { block: "queue", kind: "chart", title: "Waiting to leave, the largest stakers", summary: known ? hypeWords(known.hype) : WAIT, node: <QueuePanel {...panelOf(read, d?.queue)} known /> },
+        { block: "queueAll", kind: "mixed", size: "medium", title: "Waiting to leave, every address", summary: all ? hypeWords(all.hype) : WAIT, node: <QueuePanel {...panelOf(read, d?.queueAll)} known={false} /> },
+        { block: "queue", kind: "mixed", size: "medium", title: "Waiting to leave, the largest stakers", summary: known ? hypeWords(known.hype) : WAIT, node: <QueuePanel {...panelOf(read, d?.queue)} known /> },
       ],
     },
     // The list draws one of the two queues: it stays while either is read.
-    ...(d === null || all || known ? [{ variant: "full" as const, panels: [{ block: all || !known ? "queueAll" : "queue", key: "pending", kind: "table" as const, size: "wide" as const, title: "Pending withdrawals", summary: all ? `${countText(all.withdrawals)} over every address` : known ? countText(known.withdrawals) : WAIT, node: <PendingPanel all={all} known={known} state={panelOf(read, all ? d?.queueAll : d?.queue).state} /> }] }] : []),
+    ...(d === null || all || known ? [{ variant: "full" as const, panels: [{ block: all || !known ? "queueAll" : "queue", key: "pending", kind: "mixed" as const, size: "wide" as const, title: "Pending withdrawals", summary: all ? `${countText(all.withdrawals)} over every address` : known ? countText(known.withdrawals) : WAIT, node: <PendingPanel all={all} known={known} state={panelOf(read, all ? d?.queueAll : d?.queue).state} /> }] }] : []),
     { variant: "full", panels: [{ block: "change", kind: "table", size: "wide", title: "Stake change by validator", summary: change ? `${signedHypeText(change.changeHype)} HYPE, rewards included` : WAIT, node: <ChangePanel {...panelOf(read, d?.change, MIXED_SOURCE)} /> }] },
     { variant: "full", panels: [{ block: "events", kind: "table", size: "wide", title: "Largest events", summary: d?.events.data ? `${countText(d.events.data.total)} events over 30 days` : WAIT, node: <EventsPanel {...panelOf(read, d?.events)} windows={d?.windows.data?.windows ?? null} /> }] },
   ];

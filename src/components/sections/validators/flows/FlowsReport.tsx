@@ -4,10 +4,12 @@ import { truncateAddress } from "@/lib/formatters/numberFormatting";
 import type { StakeEvent, ValidatorsBlock, ValidatorsFlows } from "@/services/validators";
 import { nameText } from "../shared/bits";
 import { eventColumns, eventId, refsOf, REST_NOTE } from "../shared/columns";
-import { countText, dayText, hypeText, hypeWords, newcomerText, plural, scopeLine, stampText, weekdayText } from "../shared/format";
+import { countText, dayText, hypeText, hypeWords, newcomerText, pctText, plural, scopeLine, stampText, weekdayText } from "../shared/format";
+import { movesByValidator } from "../shared/charts-model";
 import { BarRows, type HeadFigure } from "../shared/HeadFigures";
 import { ChapterTable, EVERY_ADDRESS, NAMES_TEXT, ValidatorsReport, validatorsSources, type ValidatorsChapter } from "../shared/report";
-import { bucketColumns, busiestDay, changeColumns, pendingColumns, pendingId, windowColumns, windowRows } from "./columns";
+import { queueWeight } from "./charts-model";
+import { bucketColumns, busiestDay, changeColumns, movesColumns, pendingColumns, pendingId, releaseColumns, windowColumns, windowRows } from "./columns";
 
 const LISTED = 10;
 
@@ -34,13 +36,36 @@ export function FlowsReport({ data, onRetry }: { data: ValidatorsFlows; onRetry:
   if (waiting) {
     const top = busiestDay(waiting.days);
     const isAll = queueAll.data !== null;
+    const weight = queueWeight(waiting);
+    const ten = weight?.tops.find((row) => row.top === 10);
     chapters.push({
       id: "queue",
       wide: true,
       subject: "Waiting to leave",
       title: `${hypeWords(waiting.hype)} is waiting to leave staking${isAll ? "" : `, among the ${countText(scope?.read)} addresses read`}${top && top.hype > 0 ? `; the largest release day is ${dayText(top.at)}, with ${hypeText(top.hype)}` : ""}.`,
-      text: `A withdrawal is released 7 days after it is started.${isAll && queue.data ? ` ${hypeText(queue.data.hype)} of it belongs to the ${countText(scope?.read)} addresses read one by one.` : ""}`,
+      text: `A withdrawal is released 7 days after it is started.${isAll && queue.data ? ` ${hypeText(queue.data.hype)} of it belongs to the ${countText(scope?.read)} addresses read one by one.` : ""}${ten ? ` The ten largest withdrawals hold ${pctText(ten.share)} of the queue.` : ""}`,
       figure: <ChapterTable n={++n} caption={`The ${countText(Math.min(LISTED, waiting.rows.length))} largest pending withdrawals`} note={`Of ${plural(waiting.withdrawals, "withdrawal")}. ${isAll ? citeAll() : cite(queue)}`} columns={pendingColumns} rows={waiting.rows.slice(0, LISTED)} rowId={pendingId} />,
+    });
+  }
+  if (waiting && waiting.withdrawals > 0) {
+    const isAll = queueAll.data !== null;
+    chapters.push({
+      id: "release-days",
+      subject: "Release days",
+      title: `Over the eight days from ${dayText(waiting.days[0]?.at ?? waiting.asOf)}, the queue is released in ${plural(waiting.days.filter((day) => day.withdrawals > 0).length, "day")} of them.`,
+      text: "The first day counts what is released after the reading, the last only withdrawals started before it.",
+      figure: <ChapterTable n={++n} caption={`HYPE and withdrawals by release day, ${isAll ? "every address" : `the ${countText(scope?.read)} addresses read`}`} note={`* Part of a day. ${isAll ? citeAll() : cite(queue)}`} columns={releaseColumns} rows={waiting.days} rowId={(row) => String(row.at)} />,
+    });
+  }
+  const moves = events.data ? movesByValidator(events.data) : null;
+  if (events.data && moves && moves.moves > 0) {
+    chapters.push({
+      id: "moves",
+      wide: true,
+      subject: "Moves between validators",
+      title: `Over 30 days the ${countText(events.data.scope.read)} addresses moved ${hypeWords(moves.hype)} from one validator to another, in ${plural(moves.moves, "move")}.`,
+      text: `A move is inferred from an undelegation and a delegation. It did not leave staking.${moves.busiest ? ` One address, ${truncateAddress(moves.busiest.address)}, made ${countText(moves.busiest.moves)} of the moves, ${hypeText(moves.busiest.hype)} HYPE.` : ""}`,
+      figure: <ChapterTable n={++n} caption="HYPE moved out of and into each validator, the most moved first" note={cite(events)} columns={movesColumns} rows={moves.rows} rowId={(row) => row.address} />,
     });
   }
   if (change.data) {
