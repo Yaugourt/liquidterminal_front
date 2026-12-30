@@ -6,11 +6,12 @@ import { Panel } from "@/components/socle/Panel";
 import { PanelSegment } from "@/components/socle/PanelSegment";
 import { ChartFill, ChartPart, TablePart, usePanelView, useViewRows } from "@/components/socle/PanelView";
 import { TipFigure, TipLine, TipTitle } from "@/components/socle/RowTip";
+import { formatUsdAxis } from "@/lib/formatters/numberFormatting";
 import type { FlowHour, FlowsGlance, LargestCredits } from "@/services/stable";
 import { StatusLine } from "../../perpetuals/shared/checkup/StatusLine";
 import { Fig, Figs, PartsStrip, ReadNotes, SUPPLY_DOOR, Tile, Tiles } from "../shared/bits";
 import { FoldTable } from "../shared/FoldTable";
-import { amountAxis, clockText, countText, DAY_MS, dayText, HOUR_MS, plural, shareText, signedUsdText, usdText } from "../shared/format";
+import { clockText, countText, DAY_MS, dayText, HOUR_MS, plural, shareText, signedUsdText, usdText } from "../shared/format";
 import { Key } from "../shared/ink";
 import { reasonText } from "../shared/labels";
 import type { PanelOf } from "../shared/panel";
@@ -116,7 +117,6 @@ export function NetPanel({ block, state }: PanelOf<{ rows: FlowHour[] }>) {
   const values = [0, ...net.map((point) => point.netUsd)];
   const at = (index: number) => from + index * HOUR_MS;
   const marks = values.flatMap((_, index) => (new Date(at(index)).getUTCHours() % 6 === 0 ? [{ index, label: at(index) % DAY_MS === 0 ? dayText(at(index)) : clockText(at(index)) }] : []));
-  const axis = amountAxis([0, ...values]);
   const top = values.length > 1 ? Math.max(...values) : 0;
   const last = values[values.length - 1];
   const words = (index: number) => `${dayText(at(index))} ${clockText(at(index))} UTC: ${signedUsdText(values[index])} since the start`;
@@ -153,7 +153,7 @@ export function NetPanel({ block, state }: PanelOf<{ rows: FlowHour[] }>) {
               <LineChart
                 values={values}
                 marks={marks}
-                formatValue={axis}
+                formatValue={(value) => formatUsdAxis(value)}
                 height={height}
                 label="Net of the HyperEVM route added up since the start of the window"
                 describe={words}

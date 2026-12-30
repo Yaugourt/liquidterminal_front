@@ -34,7 +34,7 @@ export function FlowsReport({ data, onRetry }: { data: StableFlows; onRetry: () 
       title: `${usdText(Math.abs(d.netUsd))} more USDC ${d.netUsd >= 0 ? "entered HyperCore than left it" : "left HyperCore than entered it"} over the HyperEVM route in ${d.window.hours} hours.`,
       text: `${spanText(d.window.from, d.window.to)}: ${usdText(d.usd)} in, ${usdText(d.out.usd)} out in ${plural(d.out.sends, "send")}. More left than came in during ${countText(out)} of the ${countText(rows.length)} hours${marks ? `; ${marks}` : ""}. ${reasonText(d.notRead.netFlow)}.`,
       figure: (
-        <div className="grid gap-7">
+        <div className="grid min-w-0 grid-cols-1 gap-7">
           <ChapterTable n={++n} caption="The hours with the largest net" note={sources.cite("ledger", "ledger of the USDC system address", hours)} columns={HOUR_COLUMNS} rows={top} rowId={(row) => String(row.at)} />
           <ReportFigure label={`Figure ${++drawn}`} caption="Transfers over the HyperEVM route, hour by hour" note={`Credits to HyperCore accounts above zero, sends to HyperEVM under it. ${sources.cite("ledger", "ledger of the USDC system address", hours)}`}>
             {keys(
@@ -68,7 +68,7 @@ export function FlowsReport({ data, onRetry }: { data: StableFlows; onRetry: () 
       title: `${plural(d.total, "credit")} of ${usdText(d.fromUsd)} or more ${d.total === 1 ? "makes" : "make"} ${usdText(d.usd)}; ${countText(d.from1m.count)} ${d.from1m.count === 1 ? "is" : "are"} of $1M or more.`,
       text: "The ten largest of the window. An address without a name is given as it is.",
       figure: (
-        <div className="grid gap-7">
+        <div className="grid min-w-0 grid-cols-1 gap-7">
           <ChapterTable n={++n} caption="The ten largest credits" note={sources.cite("ledger", "ledger of the USDC system address", largest)} columns={creditColumns} rows={d.rows.slice(0, 10)} rowId={(row) => `${row.at}-${row.address}-${row.usd}`} />
           {glance.data && (
             <ReportFigure label={`Figure ${++drawn}`} caption={`Each credit of ${usdText(d.fromUsd)} or more, by time and amount`} note={`${d.rows.length < d.total ? `The ${countText(d.rows.length)} largest of ${countText(d.total)}. ` : ""}The amount is on a scale of powers of ten. ${sources.cite("ledger", "ledger of the USDC system address", largest)}`}>
