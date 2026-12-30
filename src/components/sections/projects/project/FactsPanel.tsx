@@ -39,7 +39,7 @@ export function FactsPanel({ read }: { read: ReadState<ProjectPage> }) {
     <Panel
       id="project-facts"
       title="What the directory records"
-      suffix="the row of this project"
+      suffix="in its row"
       capture={false}
       legend={<Legend items={[{ label: "Listing is not an endorsement" }, { label: "Links are not checked" }]} />}
       door={{ label: "Directory", href: row?.categories[0] ? `/projects/directory?category=${encodeURIComponent(row.categories[0])}` : "/projects/directory" }}

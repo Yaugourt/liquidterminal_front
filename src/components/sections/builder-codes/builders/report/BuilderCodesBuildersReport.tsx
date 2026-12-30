@@ -11,9 +11,9 @@ import { countText, fullCountText, reasonText, usdText, WINDOW_TEXT } from "../.
 import { BuilderCodesSheet, type ReportPage } from "../../shared/ReportPages";
 import { builderReach, nameLines, sumShares, type NameLine } from "../model";
 import { ReachChart } from "../ReachChart";
-import { feesPerUser, LEAST_USERS, perUserRows, rateBins } from "../../shared/ratios";
+import { LEAST_USERS, perUserRows, rateBins, rateLines } from "../../shared/ratios";
 import { medianOf } from "../../trends/model";
-import { bpText, onTenThousand } from "../../trends/rates";
+import { bpText, onTenThousand, rateText } from "../../trends/rates";
 
 const LISTED = 25;
 const TIERS = [1, 3, 10, 25, 100] as const;
@@ -116,10 +116,9 @@ export function BuilderCodesBuildersReport({ data, onRetry }: { data: BuilderCod
   if (rate !== null && rated >= 5) {
     const caption = `Builders by the fee they charge, ${window}`;
     const each = medianOf(earners.map((entry) => entry.value));
-    const last = bins.length - 1;
-    const lines = bins.map((bin, index) => ({ id: String(bin.from), label: index === last ? `More than ${bin.from} bp` : `${bin.from} to ${bin.from + 1} bp`, count: bin.rows.length, perUser: medianOf(bin.rows.filter((row) => row.users >= LEAST_USERS).map(feesPerUser)) })).filter((line) => line.count > 0);
+    const lines = rateLines(bins);
     const chargeColumns: DataTableColumn<(typeof lines)[number]>[] = [
-      { id: "r", header: "Builder fee", width: "minmax(0,1fr)", cell: (row) => row.label },
+      { id: "r", header: "Builder fee", width: "minmax(0,1fr)", cell: rateText },
       { id: "c", header: "Builders", width: "minmax(72px,auto)", numeric: true, cell: (row) => fullCountText(row.count) },
       { id: "u", header: "Fees per user", width: "minmax(104px,auto)", numeric: true, cell: (row) => (row.perUser === null ? <NoData reason={`No builder with ${LEAST_USERS} users at this rate`} /> : usdText(row.perUser)) },
     ];
@@ -130,7 +129,7 @@ export function BuilderCodesBuildersReport({ data, onRetry }: { data: BuilderCod
       text: `1 basis point is $1 on a $10,000 trade. The rate is what users paid over what they traded, not the rate a builder posts. ${each === null ? "" : `The median builder with ${LEAST_USERS} users or more earned ${usdText(each)} from each.`}`,
       caption,
       note: `Fees per user is the median of the builders of the line with ${LEAST_USERS} users or more. Source ${rankSource()}.`,
-      figure: <ReportTable caption={caption} columns={chargeColumns} rows={lines} rowId={(row) => row.id} />,
+      figure: <ReportTable caption={caption} columns={chargeColumns} rows={lines} rowId={(row) => String(row.from)} />,
     });
   }
 

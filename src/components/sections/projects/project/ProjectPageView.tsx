@@ -19,13 +19,17 @@ import { STATE_TEXT } from "../shared/IndexCell";
 import { usdText } from "../shared/labels";
 import { Views } from "../shared/Views";
 import { FactsPanel } from "./FactsPanel";
+import { growthOf, monthMoves, monthRows } from "./growth";
 import { HISTORY_TITLE, HistoryPanel } from "./HistoryPanel";
 import { IndexPanel } from "./IndexPanel";
+import { MONTHS_TITLE, MonthsPanel } from "./MonthsPanel";
 import { NeighboursPanel } from "./NeighboursPanel";
 import { PEERS_TITLE, PeersPanel } from "./PeersPanel";
 
 const PROJECTS = HL_SECTIONS.find((section) => section.id === "projects");
 const PAIR_FROM = 1180;
+/** Three panels a row: the links and the words of the facts keep their line from this width on. */
+const THREE_FROM = 1360;
 
 /** An unknown slug: the fetch throws a 404 with its own message (the data hook keeps only the message). */
 const isNotFound = (error: Error | null) => error?.message === PROJECT_NOT_FOUND_MESSAGE;
@@ -39,23 +43,26 @@ function indexSummary(page: ProjectPage | null): string {
 interface ProjectPanels {
   index: BoardPanel;
   history: BoardPanel | null;
+  months: BoardPanel | null;
   peers: BoardPanel | null;
   facts: BoardPanel;
   neighbours: BoardPanel;
 }
 
-/** The panels of a project with a chart. Each one stands beside the panel of its own height: another one in Tables than in Both. */
-function ProjectBoard({ panels: { index, history, peers, facts, neighbours } }: { panels: ProjectPanels }) {
+/** The panels of a project with stored days or a category to stand in. Each one stands beside the panels of its own height: other ones in Tables than in Both. */
+function ProjectBoard({ panels: { index, history, months, peers, facts, neighbours } }: { panels: ProjectPanels }) {
   const phone = useIsPhone();
+  const three = useMinWidth(THREE_FROM);
   const tables = usePanelView() === "tables";
   const some = (...list: Array<BoardPanel | null>) => list.filter((panel): panel is BoardPanel => panel !== null);
+  const rest = some(months, peers, facts);
   const rows: BoardRow[] =
     tables || phone || !history
-      ? [{ panels: [index] }, { variant: "halves", align: "start", panels: some(history, peers, facts, neighbours) }]
+      ? [{ panels: [index] }, { variant: "halves", align: "start", panels: some(history, months, peers, facts, neighbours) }]
       : [
           { panels: [index] },
           { variant: "main-side", align: "start", panels: [history, neighbours] },
-          { variant: "halves", align: "start", panels: some(peers, facts) },
+          { variant: rest.length === 3 && three ? "thirds" : "halves", align: "start", panels: rest },
         ];
   return <PanelBoard rows={rows} />;
 }
@@ -64,8 +71,8 @@ function ProjectBoard({ panels: { index, history, peers, facts, neighbours } }: 
  * The page of one directory row (`/projects/[slug]`): what the directory records, what a third-party index gives it,
  * and the newest rows of its category. One read, every 5 minutes. On a phone the figures come first, or the facts when it
  * has none, and the rest is folded.
- * A project with figures has two charts (its stored days, its category) and the three views; one without has facts alone:
- * a view would be empty, so there is no control.
+ * A project with figures has three charts (its stored days from a common start, the same days month by month, its
+ * category) and the three views; one without has facts alone: a view would be empty, so there is no control.
  */
 export function ProjectPageView({ slug, initialShow }: { slug: string; initialShow: PanelView }) {
   const phone = useIsPhone();
@@ -83,12 +90,17 @@ export function ProjectPageView({ slug, initialShow }: { slug: string; initialSh
   const indexNode = data && data.index.data === null ? <BlockLine name="The third-party index" block={data.index} onRetry={read.refetch} /> : <IndexPanel read={read} />;
   const neighbours = <NeighboursPanel read={read} />;
   const peers = (data?.peers.data?.rows.length ?? 0) > 1;
-  const history = (data?.history.data?.days.length ?? 0) > 1;
-  const charts = peers || history;
+  const stored = data?.history.data ?? null;
+  // A curve and a comparison of months each need enough days; the table of the months is true with one.
+  const history = stored !== null && growthOf(stored) !== null;
+  const compared = stored !== null && monthMoves(stored).length > 0;
+  const months = stored !== null && monthRows(stored).length > 0;
+  const charts = peers || history || compared;
   const same = data?.neighbours.data?.category ?? "Other rows of its category";
   const panels: ProjectPanels = {
     index: { key: "index", kind: "figures", node: data && data.index.data === null ? indexNode : <IndexPanel read={read} wide /> },
-    history: history ? { key: "history", kind: "mixed", size: "medium", node: <PhoneFold title={HISTORY_TITLE} summary="Its deposits in dollars and counted in HYPE"><HistoryPanel read={read} /></PhoneFold> } : null,
+    history: history ? { key: "history", kind: "chart", size: "wide", node: <PhoneFold title={HISTORY_TITLE} summary="Its deposits in dollars and counted in HYPE"><HistoryPanel read={read} /></PhoneFold> } : null,
+    months: months ? { key: "months", kind: compared ? "mixed" : "table", size: "medium", node: <PhoneFold title={MONTHS_TITLE} summary="What it gained or lost each month, in HYPE"><MonthsPanel read={read} /></PhoneFold> } : null,
     peers: peers ? { key: "peers", kind: "mixed", size: "medium", node: <PhoneFold title={PEERS_TITLE} summary={`Among ${data?.peers.data?.category ?? "its category"}, by TVL`}><PeersPanel read={read} /></PhoneFold> } : null,
     facts: { key: "facts", kind: "table", size: "medium", node: <PhoneFold title="What the directory records" summary="Category, links and import day"><FactsPanel read={read} /></PhoneFold> },
     neighbours: { key: "neighbours", kind: "table", size: "medium", node: <PhoneFold title="Same category" summary={same}><NeighboursPanel read={read} most={phone ? 5 : 10} /></PhoneFold> },
@@ -118,7 +130,7 @@ export function ProjectPageView({ slug, initialShow }: { slug: string; initialSh
           <StatusLine title="The project could not be read" action={{ label: "Retry", onClick: read.refetch }}>
             It did not come back. It is asked again by itself.
           </StatusLine>
-        ) : charts ? (
+        ) : charts || months ? (
           <ProjectBoard panels={panels} />
         ) : phone ? (
           <>

@@ -45,6 +45,12 @@ export interface MonthRow {
   hypeChange: number | null;
 }
 
+/** `2026-01` gives `2025-12`. */
+function monthBefore(month: string): string {
+  const [year, number] = [Number(month.slice(0, 4)), Number(month.slice(5, 7))];
+  return number === 1 ? `${year - 1}-12` : `${year}-${String(number - 1).padStart(2, "0")}`;
+}
+
 /** The project at the end of each month, the newest first. The month under way ends on its last stored day. */
 export function monthRows({ days, tvlUsd, inHype }: ProjectHistory): MonthRow[] {
   const ends = new Map<string, number>();
@@ -55,10 +61,50 @@ export function monthRows({ days, tvlUsd, inHype }: ProjectHistory): MonthRow[] 
   let before: MonthRow | null = null;
   for (const [month, index] of ends) {
     const [usd, hype] = [tvlUsd[index] as number, inHype[index]];
+    // After a month with no figure there is no change to give: it would be that of two months.
+    if (before?.month !== monthBefore(month)) before = null;
     const change = (now: number | null, then: number | null | undefined) => (now === null || then == null || then <= 0 ? null : now / then - 1);
     const row: MonthRow = { month, day: days[index], usd, hype, usdChange: change(usd, before?.usd), hypeChange: change(hype, before?.hype) };
     rows.push(row);
     before = row;
   }
   return rows.reverse();
+}
+
+/** The most months drawn: a year, so no name of a month is written twice. */
+const MOST_MONTHS = 12;
+/** Under this many known months there is nothing to compare: the table says them. */
+const LEAST_MONTHS = 3;
+
+export interface MonthMove {
+  month: string;
+  /** What the project holds at its end, or null for a month with no figure. */
+  row: MonthRow | null;
+  /** The HYPE it is worth at its end, less what it was worth at the end of the month before. */
+  change: number | null;
+}
+
+/** The newest month when it is not over on its last stored day: its move is not one of a whole month. */
+export function monthUnderWay(rows: readonly MonthRow[]): MonthRow | null {
+  const newest = rows[0];
+  if (newest === undefined) return null;
+  const dayAfter = new Date(Date.parse(`${newest.day}T00:00:00Z`) + 86_400_000).toISOString();
+  return dayAfter.slice(0, 7) === newest.month ? newest : null;
+}
+
+/** By how much the project moved in each of the last months, counted in HYPE, the oldest first. Empty when too few are known. */
+export function monthMoves(history: ProjectHistory): MonthMove[] {
+  const rows = new Map(monthRows(history).map((row) => [row.month, row]));
+  const newest = [...rows.keys()][0];
+  if (newest === undefined) return [];
+  const moves: MonthMove[] = [];
+  for (let month = newest; moves.length < MOST_MONTHS; month = monthBefore(month)) {
+    const [row, before] = [rows.get(month) ?? null, rows.get(monthBefore(month)) ?? null];
+    const change = row === null || before === null || row.hype === null || before.hype === null ? null : row.hype - before.hype;
+    moves.unshift({ month, row, change });
+  }
+  // The months before its first known move are no gap: it had none yet.
+  const first = moves.findIndex((move) => move.change !== null);
+  const known = first < 0 ? [] : moves.slice(first);
+  return known.filter((move) => move.change !== null).length < LEAST_MONTHS ? [] : known;
 }
