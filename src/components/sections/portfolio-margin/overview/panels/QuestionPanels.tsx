@@ -1,0 +1,333 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { Figure, Figures } from "@/components/socle/Figure";
+import { Legend } from "@/components/socle/Legend";
+import { Panel } from "@/components/socle/Panel";
+import { ChartFill } from "@/components/socle/PanelView";
+import { TipFigure, TipLine, TipTitle } from "@/components/socle/RowTip";
+import { formatUtcDay } from "@/lib/formatters/dateFormatting";
+import { formatCount, formatPct, formatUsdAxis, truncateAddress } from "@/lib/formatters/numberFormatting";
+import type { PmOverview, PmReserveRow } from "@/services/portfolio-margin";
+import { useBlockPanel } from "../../../perpetuals/shared/useBlockPanel";
+import { BarsFill, MirrorBars } from "../../../vaults/shared/SideBars";
+import { Key } from "../../../vaults/shared/ink";
+import { FoldTable, type FoldColumn } from "../../../vaults/shared/FoldTable";
+import { coverOf, dailyRows, daysPastKink, daySlotsOf, RATE_CURVE, rateAt, type PmDay } from "../daily";
+import { amountText, inRange, pctText, unitsAxis, usdText, type RangeId } from "../model";
+import type { PmRead } from "../read";
+import { ChangeBars } from "./ChangeBars";
+import { asOf, Controls, EXPECTED, isEmpty, pick, useReserveHistory } from "./HistoryPanels";
+import { RateCurve } from "./RateCurve";
+
+const HEIGHT = 300;
+const NONE = "No sample is kept for this reserve";
+const signedUnits = (value: number, name: string) => `${value > 0 ? "+" : value < 0 ? "-" : ""}${amountText(Math.abs(value), name)}`;
+const signedAxis = (value: number) => (value > 0 ? `+${unitsAxis(value)}` : unitsAxis(value));
+
+/** The history of the reserve a panel shows, its choice and its range. */
+function useChosen(reserves: readonly PmReserveRow[], start: RangeId) {
+  const [chosen, setChosen] = useState<number | null>(null);
+  const [range, setRange] = useState<RangeId>(start);
+  const token = chosen ?? reserves[0]?.token ?? 0;
+  const read = useReserveHistory(token);
+  const state = useBlockPanel(read, pick, { expected: EXPECTED, isEmpty });
+  const all = read.data?.history.data?.points;
+  const points = useMemo(() => (all ? inRange(all, range) : []), [all, range]);
+  const name = reserves.find((row) => row.token === token)?.name ?? read.data?.name ?? "";
+  return { token, setChosen, range, setRange, state, answer: read.data, points, name };
+}
+
+/** How high can the borrow rate go: the documented curve of the rate, with every reading on it. */
+export function RateCurvePanel({ lent }: { lent: readonly PmReserveRow[] }) {
+  const { token, setChosen, range, setRange, state, answer, points, name } = useChosen(lent, "all");
+  const last = points[points.length - 1];
+  const peak = last && points.reduce((best, point) => (point.borrowRate > best.borrowRate ? point : best));
+  const past = daysPastKink(points);
+  return (
+    <Panel
+      id="pm-rate-curve"
+      title="How high can the borrow rate go?"
+      suffix={asOf(answer)}
+      controlWraps
+      control={<Controls reserves={lent} token={token} onToken={setChosen} range={range} onRange={setRange} />}
+      figures={
+        last &&
+        peak && (
+          <Figures>
+            <Figure label="Now, per year" value={pctText(last.borrowRate)} sub={`${pctText(last.utilization)} borrowed`} />
+            <Figure label="Highest read" value={pctText(peak.borrowRate)} sub={formatUtcDay(peak.t)} />
+            <Figure label={`Days past ${pctText(RATE_CURVE.kink).replace(".0", "")} borrowed`} value={`${formatCount(past.past)} of ${formatCount(past.days)}`} />
+          </Figures>
+        )
+      }
+      legend={<Legend items={[{ label: "Curve: Hyperliquid's documented formula, 5% + 4.75 × utilization above 80%", tone: "native" }, { label: "Dots: what was read, every 4 hours", tone: "hip3" }]} />}
+      emptyLabel={NONE}
+      skeleton="block"
+      reserveHeight={HEIGHT}
+      {...state}
+    >
+      {last && (
+        <ChartFill height={HEIGHT}>
+          {(height) => (
+            <RateCurve
+              readings={points.map((point) => [point.utilization, point.borrowRate] as const)}
+              now={[last.utilization, last.borrowRate]}
+              height={height}
+              label={`${name} borrow rate per year against the share borrowed: 5% up to 80%, then up to ${pctText(rateAt(1))} when all is borrowed`}
+              tip={(utilization) => (
+                <>
+                  <TipTitle>{`${pctText(utilization).replace(".0", "")} borrowed`}</TipTitle>
+                  <TipLine>
+                    <TipFigure label="Borrow rate" value={`${pctText(rateAt(utilization))} a year`} />
+                    <TipFigure label="Readings this high or higher" value={formatCount(points.filter((point) => point.utilization >= utilization).length)} />
+                  </TipLine>
+                </>
+              )}
+            />
+          )}
+        </ChartFill>
+      )}
+    </Panel>
+  );
+}
+
+/** How much interest do borrowers pay each day: what they owed at the rate and the debt of each reading. */
+export function InterestPanel({ lent }: { lent: readonly PmReserveRow[] }) {
+  const { token, setChosen, range, setRange, state, answer, points, name } = useChosen(lent, "all");
+  const days = useMemo(() => dailyRows(points), [points]);
+  const slots = daySlotsOf(days, (row) => row.interestUsd, days.length + 60);
+  const whole = days.filter((row): row is PmDay & { interestUsd: number } => !row.partial && row.interestUsd !== null);
+  const top = whole.length > 0 ? whole.reduce((best, row) => (row.interestUsd > best.interestUsd ? row : best)) : null;
+  return (
+    <Panel
+      id="pm-interest"
+      title="How much interest do borrowers pay each day?"
+      suffix={asOf(answer)}
+      controlWraps
+      control={<Controls reserves={lent} token={token} onToken={setChosen} range={range} onRange={setRange} />}
+      figures={
+        top && (
+          <Figures>
+            <Figure label="Last whole day" value={usdText(whole[whole.length - 1].interestUsd)} sub={formatUtcDay(whole[whole.length - 1].at)} />
+            <Figure label="Highest day" value={usdText(top.interestUsd)} sub={`${formatUtcDay(top.at)}, at ${pctText(top.borrowRate)} a year`} />
+            <Figure label={`${formatCount(whole.length)} days added up`} value={usdText(whole.reduce((sum, row) => sum + row.interestUsd, 0))} />
+          </Figures>
+        )
+      }
+      legend={<Legend items={[{ label: `${name || "Reserve"} borrowed × borrow rate ÷ 365, mean of the six readings of a day`, tone: "hip3" }, { label: "An estimate of what is owed, not of payments" }, { label: "Lighter: a day with fewer readings" }]} />}
+      emptyLabel={NONE}
+      skeleton="block"
+      reserveHeight={HEIGHT}
+      {...state}
+    >
+      {top && (
+        <ChartFill height={HEIGHT}>
+          {(height) => (
+            <ChangeBars
+              slots={slots}
+              height={height}
+              axis={(usd) => formatUsdAxis(usd)}
+              label={`Interest owed on ${name} by day, an estimate`}
+              tip={(index) => {
+                const slot = slots[index];
+                const row = days.find((entry) => entry.day === slot.day);
+                return (
+                  <>
+                    <TipTitle>{formatUtcDay(slot.day)}</TipTitle>
+                    <TipLine>
+                      {row && row.interestUsd !== null ? (
+                        <>
+                          <TipFigure label="Interest" value={usdText(row.interestUsd)} />
+                          <TipFigure label="Rate" value={pctText(row.borrowRate)} />
+                          <TipFigure label="Borrowed" value={amountText(row.borrowed, name)} />
+                        </>
+                      ) : (
+                        "No reading that day"
+                      )}
+                    </TipLine>
+                  </>
+                );
+              }}
+            />
+          )}
+        </ChartFill>
+      )}
+    </Panel>
+  );
+}
+
+/** Is money coming in, or leaving: the change of what is supplied, and borrowed, day by day, in units of the token. */
+export function InOutPanel({ reserves }: { reserves: readonly PmReserveRow[] }) {
+  const { token, setChosen, range, setRange, state, answer, points, name } = useChosen(reserves, "30d");
+  const days = useMemo(() => dailyRows(points), [points]);
+  const lent = answer?.role === "lent";
+  const moved = days.filter((row): row is PmDay & { suppliedChange: number } => row.suppliedChange !== null);
+  const [first, last] = [days[0], days[days.length - 1]];
+  const most = days.length + 60;
+  const supplied = daySlotsOf(days, (row) => row.suppliedChange, most);
+  const borrowed = daySlotsOf(days, (row) => row.borrowedChange, most);
+  const tip = (index: number) => {
+    const row = days.find((entry) => entry.day === supplied[index].day);
+    return (
+      <>
+        <TipTitle>{formatUtcDay(supplied[index].day)}</TipTitle>
+        <TipLine>
+          {row?.suppliedChange == null ? (
+            "No reading the day before"
+          ) : (
+            <>
+              <TipFigure label="Supplied" value={signedUnits(row.suppliedChange, name)} />
+              {lent && row.borrowedChange !== null && <TipFigure label="Borrowed" value={signedUnits(row.borrowedChange, name)} />}
+            </>
+          )}
+        </TipLine>
+      </>
+    );
+  };
+  return (
+    <Panel
+      id="pm-in-out"
+      title="Is money coming in, or leaving?"
+      suffix={asOf(answer)}
+      controlWraps
+      control={<Controls reserves={reserves} token={token} onToken={setChosen} range={range} onRange={setRange} />}
+      figures={
+        moved.length > 0 && (
+          <Figures>
+            <Figure label="Supplied, in this range" value={signedUnits(last.supplied - first.supplied, name)} sub={first.supplied > 0 ? formatPct(last.supplied / first.supplied - 1, { decimals: 1, signed: true, fallback: "" }) : undefined} />
+            {lent && <Figure label="Borrowed, in this range" value={signedUnits(last.borrowed - first.borrowed, name)} sub={first.borrowed > 0 ? formatPct(last.borrowed / first.borrowed - 1, { decimals: 1, signed: true, fallback: "" }) : undefined} />}
+            <Figure label="Days supply grew" value={`${formatCount(moved.filter((row) => row.suppliedChange > 0).length)} of ${formatCount(moved.length)}`} />
+          </Figures>
+        )
+      }
+      legend={
+        <>
+          <Key ink="blue">More than the day before</Key>
+          <Key ink="indigo">Less than the day before</Key>
+          <Key>{`In ${name || "token"} units, so a price move is not counted. Last reading of a day against the one before`}</Key>
+        </>
+      }
+      emptyLabel={NONE}
+      skeleton="block"
+      reserveHeight={HEIGHT}
+      {...state}
+    >
+      {moved.length > 0 && (
+        <ChartFill height={HEIGHT}>
+          {(height) => {
+            const strip = lent ? Math.floor((height - 48) / 2) : height - 20;
+            return (
+              <div className="min-w-0">
+                <h3 className="mb-1 h-4 text-[12px] font-normal leading-4 text-text-secondary">Supplied, change by day</h3>
+                <ChangeBars slots={supplied} height={strip} axis={signedAxis} label={`${name} supplied, change by day`} tip={tip} />
+                {lent && (
+                  <>
+                    <h3 className="mb-1 mt-2 h-4 text-[12px] font-normal leading-4 text-text-secondary">Borrowed, change by day</h3>
+                    <ChangeBars slots={borrowed} height={strip} axis={signedAxis} label={`${name} borrowed, change by day`} tip={tip} />
+                  </>
+                )}
+              </div>
+            );
+          }}
+        </ChartFill>
+      )}
+    </Panel>
+  );
+}
+
+const ROWS_DRAWN = 10;
+const pickAccounts = (answer: PmOverview) => answer.accounts;
+
+/** Are the borrowers betting on the price of their collateral, or covered by a short on the same coin. */
+export function CoverPanel({ read, token }: { read: PmRead; token: string }) {
+  const state = useBlockPanel(read, pickAccounts, { expected: ["hyperliquid"] });
+  const data = read.data?.accounts.data ?? null;
+  const cover = useMemo(() => (data ? coverOf(data.borrowers, token) : null), [data, token]);
+  const rows = cover?.rows.slice(0, ROWS_DRAWN) ?? [];
+  return (
+    <Panel
+      id="pm-cover"
+      title={`Are the borrowers betting on ${token}, or covered?`}
+      suffix="largest by debt"
+      figures={
+        cover && (
+          <Figures>
+            <Figure label={`${token} they posted`} value={usdText(cover.heldUsd)} sub={`${formatCount(cover.rows.length)} borrowers`} />
+            <Figure label="Covered by a short" value={pctText(cover.shortUsd / cover.heldUsd)} sub={`${usdText(cover.shortUsd)} short`} />
+            <Figure label="Without any short" value={`${formatCount(cover.bare)} of ${formatCount(cover.rows.length)}`} />
+          </Figures>
+        )
+      }
+      legend={
+        cover && (
+          <>
+            <Key ink="blue">{`${token} posted as collateral`}</Key>
+            <Key ink="grey">{`Short on ${token}, on the same scale`}</Key>
+            <Key>Shorts on Hyperliquid only: a hedge elsewhere is not seen</Key>
+            {data?.stats.coverage != null && <Key>{`The accounts found hold ${pctText(data.stats.coverage)} of all that is borrowed`}</Key>}
+            {cover.rows.length > rows.length && <Key>{`Drawn: the ${formatCount(rows.length)} largest by debt`}</Key>}
+          </>
+        )
+      }
+      emptyLabel={`No borrower found posts ${token}`}
+      skeletonSize={10}
+      {...state}
+      status={data && !cover ? "empty" : state.status}
+    >
+      {cover && (
+        <BarsFill rows={rows.length} height={HEIGHT}>
+          {(height) => (
+            <MirrorBars
+              shared
+              height={height}
+              caption={`${token} posted as collateral by the largest borrowers, and their short on it`}
+              head={{ name: "Account", left: `Short on ${token}`, right: `${token} posted` }}
+              rows={rows.map((row) => ({ id: row.address, name: <span title={row.address} className="mono text-text-secondary">{truncateAddress(row.address)}</span>, left: { value: row.shortUsd, text: row.shortUsd > 0 ? usdText(row.shortUsd) : "None" }, right: { value: row.heldUsd, text: usdText(row.heldUsd) } }))}
+            />
+          )}
+        </BarsFill>
+      )}
+    </Panel>
+  );
+}
+
+const dayColumns = (name: string, lent: boolean): FoldColumn<PmDay>[] => [
+  { id: "day", header: "Day", width: "minmax(0,1fr)", cell: (row) => `${formatUtcDay(row.at)}${row.partial ? ", in part" : ""}` },
+  ...(lent
+    ? ([
+        { id: "utilization", header: "Utilization", width: "auto", numeric: true, phone: true, cell: (row) => pctText(row.utilization) },
+        { id: "borrowRate", header: "Borrow rate", width: "auto", numeric: true, phone: true, cell: (row) => pctText(row.borrowRate) },
+        { id: "supplyRate", header: "Supply rate", width: "auto", numeric: true, cell: (row) => pctText(row.supplyRate) },
+      ] satisfies FoldColumn<PmDay>[])
+    : []),
+  { id: "supplied", header: "Supplied", width: "auto", numeric: true, phone: !lent, cell: (row) => amountText(row.supplied, name) },
+  { id: "suppliedChange", header: "Change", width: "auto", numeric: true, phone: !lent, cell: (row) => (row.suppliedChange === null ? "\u2013" : signedUnits(row.suppliedChange, name)) },
+  ...(lent
+    ? ([
+        { id: "borrowed", header: "Borrowed", width: "auto", numeric: true, cell: (row) => amountText(row.borrowed, name) },
+        { id: "interest", header: "Interest, estimate", width: "auto", numeric: true, cell: (row) => (row.interestUsd === null ? "\u2013" : usdText(row.interestUsd)) },
+      ] satisfies FoldColumn<PmDay>[])
+    : []),
+];
+
+/** The history of a reserve as figures, one row a day, the newest first: what the lines of the page draw. */
+export function DaysTablePanel({ reserves }: { reserves: readonly PmReserveRow[] }) {
+  const { token, setChosen, range, setRange, state, answer, points, name } = useChosen(reserves, "all");
+  const days = useMemo(() => dailyRows(points).reverse(), [points]);
+  return (
+    <Panel
+      id="pm-days"
+      title="Day by day"
+      suffix={asOf(answer)}
+      controlWraps
+      control={<Controls reserves={reserves} token={token} onToken={setChosen} range={range} onRange={setRange} />}
+      legend={<Legend items={[{ label: "Rates and utilization: mean of the readings of the day, per year" }, { label: "Amounts: last reading of the day, in units" }, { label: "Interest: an estimate of what is owed" }]} />}
+      emptyLabel={NONE}
+      skeletonSize={10}
+      {...state}
+    >
+      {days.length > 0 && <FoldTable caption={`${name} by day`} columns={dayColumns(name, answer?.role === "lent")} rows={days} rowId={(row) => row.day} pageSize={10} />}
+    </Panel>
+  );
+}

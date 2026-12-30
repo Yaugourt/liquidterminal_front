@@ -152,6 +152,7 @@ export const ENDPOINTS = {
   TRADERS_ACTIVITY: '/traders/activity',
   TRADERS_DISTRIBUTION: '/traders/distribution',
   TRADERS_EXPOSURE: '/traders/exposure',
+  TRADERS_DAYS: '/traders/days',
   TRADERS_WIN_RATE: '/traders/win-rate',
   // Builder codes Overview tab (docs/DATA_BUDGET.md FR-182)
   BUILDER_CODES_OVERVIEW: '/builder-codes/overview',

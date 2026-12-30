@@ -1,10 +1,10 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { formatUtcClock, formatUtcDay } from "@/lib/formatters/dateFormatting";
 import { formatUsdAxis, formatUsdFigure } from "@/lib/formatters/numberFormatting";
-import { RowTipCard, type TipAnchor } from "../RowTip";
 import { niceTicks, useMeasuredWidth } from "./useMeasuredWidth";
+import { useSlotCursor } from "./useSlotCursor";
 
 /** One bar of a stacked histogram: two stacked amounts at a time. */
 export interface StackedBucket {
@@ -51,12 +51,11 @@ export function sixHourMarks(startMs: number): string | null {
  * of the last 24 hours, longs and shorts): one scale from zero to the tallest
  * bar, which carries its value; grid values sit above their lines; the time
  * axis marks every 6 hours unless `axisLabel` says otherwise. Drawn at the real pixel size of its box. The tip
- * follows the pointer along the bars. A bar of zero is not drawn; an empty
+ * follows the pointer along the bars, and the arrow keys. A bar of zero is not drawn; an empty
  * period is empty, never a flat line.
  */
 export function StackedBars({ buckets, height = 220, label, tip, tones = { below: "down", above: "up" }, axisLabel = sixHourMarks }: StackedBarsProps) {
   const [boxRef, width] = useMeasuredWidth<HTMLDivElement>();
-  const [anchor, setAnchor] = useState<(TipAnchor & { index: number }) | null>(null);
 
   const count = buckets.length;
   const totals = buckets.map((b) => b.below + b.above);
@@ -71,28 +70,28 @@ export function StackedBars({ buckets, height = 220, label, tip, tones = { below
   const maxX = Math.min(Math.max(tallest * step + step / 2, 28), Math.max(28, width - 28));
   const fill = (tone: "down" | "up") => (tone === "down" ? "fill-down" : "fill-up");
 
-  const move = (clientX: number, clientY: number, rect: DOMRect) => {
-    if (count === 0) return;
-    const index = Math.min(count - 1, Math.max(0, Math.floor((clientX - rect.left) / step)));
-    setAnchor({ key: String(index), index, x: rect.left + index * step + step / 2, y: Math.max(rect.top + y(totals[index]), clientY - 24, rect.top + 4) });
-  };
+  const cursor = useSlotCursor({
+    count,
+    label,
+    slotAt: (x) => Math.floor(x / step),
+    placeOf: (index) => ({ x: index * step + step / 2, y: y(totals[index]) }),
+    tip: (index) => tip(buckets[index]),
+  });
 
   return (
     <div
       ref={boxRef}
       data-chart="stacked-bars"
       style={{ height }}
-      className="relative w-full touch-pan-y"
-      onPointerMove={(event) => move(event.clientX, event.clientY, event.currentTarget.getBoundingClientRect())}
-      onPointerDown={(event) => move(event.clientX, event.clientY, event.currentTarget.getBoundingClientRect())}
-      onPointerLeave={(event) => event.pointerType === "mouse" && setAnchor(null)}
+      className="focus-ring relative w-full touch-pan-y rounded-[2px]"
+      {...cursor.box}
     >
       {width > 0 && count > 0 && (
-        <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} role="img" aria-label={label} className="block overflow-visible">
+        <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} aria-hidden className="block overflow-visible">
           {ticks.map((tick) => (
             <line key={tick} x1={0} x2={width} y1={y(tick)} y2={y(tick)} className="stroke-border-subtle" strokeWidth={1} />
           ))}
-          {anchor && <rect x={anchor.index * step} y={TOP} width={step} height={plot} className="fill-text-primary" fillOpacity={0.06} />}
+          {cursor.index !== null && <rect x={cursor.index * step} y={TOP} width={step} height={plot} className="fill-text-primary" fillOpacity={0.06} />}
           {buckets.map((bucket, index) => {
             const x = index * step + gap / 2;
             const base = y(0);
@@ -131,7 +130,7 @@ export function StackedBars({ buckets, height = 220, label, tip, tones = { below
           })}
         </svg>
       )}
-      <RowTipCard anchor={anchor}>{anchor ? tip(buckets[anchor.index]) : null}</RowTipCard>
+      {cursor.tip}
     </div>
   );
 }

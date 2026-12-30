@@ -163,4 +163,8 @@ export const TRADERS_REASON = {
   positionsStale: "TRADERS_POSITIONS_STALE",
   ratesNoCopy: "TRADERS_RATES_NO_COPY",
   ratesStale: "TRADERS_RATES_STALE",
+  feesEmpty: "TRADERS_FEES_EMPTY",
+  daysStale: "TRADERS_DAYS_STALE",
+  liquidatedDaysEmpty: "TRADERS_LIQUIDATED_DAYS_EMPTY",
+  btcNoCopy: "TRADERS_BTC_NO_COPY",
 } as const;

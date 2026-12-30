@@ -133,7 +133,7 @@ export function PieceGallery() {
           </Sample>
           <Sample label="Legend, then the door at the right of the same row">
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] leading-4 text-text-secondary">
-              <Legend items={[{ label: "Native", tone: "native" }, { label: "HIP-3", tone: "hip3" }, { label: "$1M+ volume" }]} />
+              <Legend items={[{ label: "Native", tone: "native" }, { label: "HIP-3", tone: "hip3" }, { label: "Second series", tone: "second" }, { label: "The rest", tone: "grey" }, { label: "$1M+ volume" }]} />
               <DoorLink label="Markets" href="/socle" className="ml-auto" />
             </div>
           </Sample>

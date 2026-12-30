@@ -35,15 +35,18 @@ export interface HistoryWeek {
   fees: number | null;
   medianFees: number | null;
   medianUsers: number | null;
+  /** People new to this builder over the seven days: each is new once, so they add up. Null when a day is missing. */
+  newUsers: number | null;
 }
 
 /** The window in whole blocks of seven days ending on the last day read, oldest first. */
-export function historyWeeks({ days, fees, users, lastDay }: BuilderCodesHistory): HistoryWeek[] {
+export function historyWeeks({ days, fees, users, newUsers, lastDay }: BuilderCodesHistory): HistoryWeek[] {
   const end = days.indexOf(lastDay) + 1;
   const out: HistoryWeek[] = [];
   for (let to = end; to >= 7; to -= 7) {
     const week = fees.slice(to - 7, to);
-    out.unshift({ from: days[to - 7], to: days[to - 1], fees: week.includes(null) ? null : week.reduce<number>((sum, value) => sum + (value ?? 0), 0), medianFees: median(week), medianUsers: median(users.slice(to - 7, to)) });
+    const found = newUsers?.slice(to - 7, to) ?? [null];
+    out.unshift({ from: days[to - 7], to: days[to - 1], fees: week.includes(null) ? null : week.reduce<number>((sum, value) => sum + (value ?? 0), 0), medianFees: median(week), medianUsers: median(users.slice(to - 7, to)), newUsers: found.includes(null) ? null : found.reduce<number>((sum, value) => sum + (value ?? 0), 0) });
   }
   return out;
 }

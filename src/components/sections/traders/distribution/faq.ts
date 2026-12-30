@@ -12,7 +12,7 @@ export const DISTRIBUTION_FAQ: readonly FaqEntry[] = [
   },
   {
     q: "Does Result by size show that small accounts lose more?",
-    a: "No. An account that lost is placed by what it has left, so losing accounts end up in the low classes by construction. The table shows how the results of each class add up, not a cause.",
+    a: "No. An account that lost is placed by what it has left, so losing accounts end up in the low classes by construction. The panel shows how the results of each class add up, not a cause.",
   },
   {
     q: "What does \"Half of the value\" count?",
@@ -25,5 +25,13 @@ export const DISTRIBUTION_FAQ: readonly FaqEntry[] = [
   {
     q: "Where are the vaults?",
     a: "Vaults are accounts of the file like the others. The tip of a size class gives how many vaults it holds, as a count only; no vault and no address is named on this page.",
+  },
+  {
+    q: "How is the concentration curve read?",
+    a: "It follows the listed accounts from the largest down and adds up what they hold: at 100, the share held by the 100 largest. Each measure has its own order, so the 100 largest by value are not the 100 largest by gains. The scale of accounts is by powers of ten.",
+  },
+  {
+    q: "What is a cell of the winners grid?",
+    a: "The listed accounts of one size and one window that ended in gain, over those that traded in it. The size is the value now, after the result: accounts that lost sit in lower classes, so the grid describes them and explains nothing.",
   },
 ];

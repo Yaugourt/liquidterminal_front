@@ -2,6 +2,7 @@ import { formatPct } from "@/lib/formatters/numberFormatting";
 import type { VaultResult, VaultResults } from "@/services/vaults";
 import type { FieldAxis } from "../shared/DotField";
 import { usdAxis } from "../shared/format";
+import { FEW, middle, reachOf } from "../shared/spread";
 
 /*
  * The pure model of the two drawings with one dot per vault read: the return of 30 days against the deepest fall on the
@@ -10,23 +11,11 @@ import { usdAxis } from "../shared/format";
 
 /** A gain or a flow under this is none: the rounding of the source, not a movement. */
 const MOVEMENT_USD = 0.5;
-/** Fewer dots than this is no picture. */
-const FEW = 5;
-/** Dots that may be held at the edge of an axis, so that one vault that lost everything does not crush the others. */
-const MOST_OUTSIDE = 3;
-const REACHES = [0.05, 0.1, 0.2, 0.4, 0.6, 0.8, 1];
 /** A fall this deep is a hard one, for the count in the figures. */
 export const HARD_FALL = 0.2;
 
 export type Returned = VaultResult & { return: number };
 export type Fallen = Returned & { deepestFall: number };
-
-const reachOf = (values: readonly number[]) => REACHES.find((reach) => values.filter((value) => Math.abs(value) > reach + 1e-9).length <= MOST_OUTSIDE) ?? 1;
-const middle = (values: readonly number[]) => {
-  const sorted = [...values].sort((a, b) => a - b);
-  const half = sorted.length >> 1;
-  return sorted.length % 2 === 1 ? sorted[half] : (sorted[half - 1] + sorted[half]) / 2;
-};
 
 /** Gained more than it fell on the way. */
 export const paidOff = (row: Fallen) => row.return > -row.deepestFall;
@@ -124,6 +113,12 @@ export function flowOf(results: VaultResults): FlowRead | null {
 const percent = (value: number) => (Math.abs(value) < 1e-9 ? "0%" : formatPct(value, { decimals: Number.isInteger(Number((value * 100).toFixed(6))) ? 0 : 1, signed: true, fallback: "" }));
 
 export const returnAxis = (reach: number): FieldAxis => ({ from: -reach, to: reach, ticks: [-reach, -reach / 2, 0, reach / 2, reach], format: percent, name: "Return" });
+/** The value of a vault, a mark ten times the one before: from the smallest read to the largest. */
+export function valueAxis(values: readonly number[]): FieldAxis {
+  const [least, most] = [Math.min(...values), Math.max(...values)];
+  const ticks = [1e3, 1e4, 1e5, 1e6, 1e7, 1e8, 1e9].filter((mark) => mark >= least * 0.9 && mark <= most * 1.1);
+  return { from: least * 0.9, to: most * 1.15, ticks, format: (usd) => usdAxis([usd])(usd), name: "Value, log scale", bend: Math.log10 };
+}
 /** From no fall at the left to the deepest one at the right. */
 export const fallAxis = (reach: number): FieldAxis => ({ from: 0, to: -reach, ticks: [0, -reach / 2, -reach], format: percent, name: "Deepest fall on the way" });
 

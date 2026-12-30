@@ -48,7 +48,7 @@ export function ExposurePositionsPanel({ read }: { read: ExposureRead }) {
   const [search, setSearch] = useState("");
   const [shown, setShown] = useState(POSITIONS_STEP);
   const filtered = useMemo(() => (data ? filterPositions(data.rows, side, search) : []), [data, side, search]);
-  if (!data) return null;
+  if (!data) return <Panel id="traders-exposure-positions" title="Open positions" skeletonSize={10} {...state} />;
 
   const rows = filtered.slice(0, shown);
   const wallet = (row: ExposurePositionRow): ExposureWallet => data.wallets[row.wallet];

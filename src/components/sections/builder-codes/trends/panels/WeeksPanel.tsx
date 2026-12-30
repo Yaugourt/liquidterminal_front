@@ -5,14 +5,19 @@ import { DataTable, type DataTableColumn } from "@/components/socle/DataTable";
 import { Figure, Figures } from "@/components/socle/Figure";
 import { Legend } from "@/components/socle/Legend";
 import { Panel } from "@/components/socle/Panel";
+import { ChartFill, usePanelView } from "@/components/socle/PanelView";
+import { Bars } from "@/components/socle/charts/Bars";
+import { TipFigure, TipLine, TipTitle } from "@/components/socle/RowTip";
 import { BarCell } from "@/components/socle/RankBar";
 import { formatUtcDay } from "@/lib/formatters/dateFormatting";
+import { formatUsdAxis } from "@/lib/formatters/numberFormatting";
 import type { BuilderCodesTrends, BuilderCodesWeek, BuilderCodesWeeks, Reasoned } from "@/services/builder-codes";
 import { NoData } from "../../../perpetuals/shared/checkup/NoData";
 import { CardValue, PhoneCard, PhoneCards } from "../../../perpetuals/shared/checkup/PhoneCards";
 import { useIsPhone } from "../../../perpetuals/shared/checkup/PhoneFold";
 import { useBlockPanel } from "../../../perpetuals/shared/useBlockPanel";
 import { changeText } from "../../../hip3/shared/labels";
+import { HatchKey, Key } from "../../shared/Key";
 import { fullCountText, reasonText, usdText } from "../../shared/labels";
 import { FILES_SOURCES, type TrendsRead } from "../read";
 
@@ -43,10 +48,11 @@ export function partialLine(partial: readonly BuilderCodesWeek[]): string {
 /**
  * The last 13 weeks, Monday to Sunday UTC. A week has figures only when all seven days were read, and its change is
  * given only against a complete week. The weeks that are not complete are one line under the table, not rows of
- * dashes.
+ * dashes. In Charts, one bar a week, a week that is not complete hatched.
  */
 export function WeeksPanel({ read }: { read: TrendsRead }) {
   const phone = useIsPhone();
+  const charts = usePanelView() === "charts";
   const state = useBlockPanel(read, pick, { expected: FILES_SOURCES, isEmpty });
   const data = read.data?.weeks.data ?? null;
   const view = useMemo(() => (data ? weeksView(data) : null), [data]);
@@ -69,6 +75,8 @@ export function WeeksPanel({ read }: { read: TrendsRead }) {
   }, [view?.max]);
 
   const latest = view?.complete[0] ?? null;
+  // The answer gives the newest first; a chart runs from the oldest.
+  const oldest = useMemo(() => [...(data?.rows ?? [])].reverse(), [data]);
   const claim = latest && latest.builderFees.value !== null ? `Builders earned ${usdText(latest.builderFees.value)} in fees in the week of ${weekText(latest)}${latest.change.value !== null ? `, ${changeText(latest.change.value)} on the week before` : ""}.` : undefined;
 
   return (
@@ -85,13 +93,54 @@ export function WeeksPanel({ read }: { read: TrendsRead }) {
           </Figures>
         )
       }
-      legend={<Legend items={[{ label: "Only complete weeks have figures" }, { label: "Change: between two complete weeks" }, { label: "Pairs: builder-user pairs a day, summed over builders" }]} />}
+      legend={
+        charts ? (
+          <>
+            <Key swatch="bg-series-1">Builder fees of the week, Monday to Sunday UTC</Key>
+            {view && view.partial.length > 0 && <HatchKey>A day was not read: no figure</HatchKey>}
+          </>
+        ) : (
+          <Legend items={[{ label: "Only complete weeks have figures" }, { label: "Change: between two complete weeks" }, { label: "Pairs: builder-user pairs a day, summed over builders" }]} />
+        )
+      }
       emptyLabel="No week to show"
       skeleton="block"
       reserveHeight={420}
       {...state}
     >
-      {data && view && (
+      {charts && data && (
+        <ChartFill height={240}>
+          {(height) => (
+            <Bars
+              height={height}
+              from="end"
+              label="Builder fees by week over the last 13 weeks"
+              axisText={formatUsdAxis}
+              slotText={(index) => formatUtcDay(oldest[index].start)}
+              bars={oldest.map((week) => ({ key: week.start, value: week.complete ? week.builderFees.value : null }))}
+              tip={(index) => {
+                const week = oldest[index];
+                return (
+                  <>
+                    <TipTitle>{weekText(week)}</TipTitle>
+                    <TipLine>
+                      {!week.complete || week.builderFees.value === null ? (
+                        `${week.daysRead} of 7 days read`
+                      ) : (
+                        <>
+                          <TipFigure label="Builder fees" value={usdText(week.builderFees.value)} />
+                          {week.change.value !== null && <TipFigure label="On the week before" value={changeText(week.change.value)} />}
+                        </>
+                      )}
+                    </TipLine>
+                  </>
+                );
+              }}
+            />
+          )}
+        </ChartFill>
+      )}
+      {data && view && !charts && (
         <>
           {view.complete.length === 0 ? (
             <NoData reason="No week of the last 13 has all seven days read" />

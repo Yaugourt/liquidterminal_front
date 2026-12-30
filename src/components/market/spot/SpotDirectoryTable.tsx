@@ -2,6 +2,7 @@
 
 import { useCallback } from "react";
 import { useRouter } from "next/navigation";
+import retiredStablecoin from "@/lib/retired-stablecoin.json";
 import { TypedDataTable, ModuleAsset, TableStat, TableSearch, type Column } from "@/components/common";
 import { PillTabs } from "@/components/ui/pill-tabs";
 import {
@@ -45,8 +46,8 @@ function buildColumns(format: NumberFormatType): Column<SpotToken>[] {
           assetName={t.name}
           kind="spot"
           name={t.name}
-          // A pair quoted in USDH (no longer issued) is written by its token name alone.
-          sub={`${t.name}${t.quote === "USDH" ? "" : `/${t.quote ?? "USDC"}`}${isBridged(t.name) ? " · bridged" : ""}`}
+          // A pair quoted in the stablecoin that is no longer issued is written by its token name alone.
+          sub={`${t.name}${t.quote === retiredStablecoin.name ? "" : `/${t.quote ?? "USDC"}`}${isBridged(t.name) ? " · bridged" : ""}`}
         />
       ),
     },

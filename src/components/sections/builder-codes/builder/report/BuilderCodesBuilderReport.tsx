@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import type { DataTableColumn } from "@/components/socle/DataTable";
 import { truncateAddress } from "@/lib/formatters/numberFormatting";
-import type { BuilderCodesBuilder, BuilderCodesMarketRow, BuilderCodesUserRow, Reasoned } from "@/services/builder-codes";
+import type { BuilderCodesBuilder, BuilderCodesHistoryMonth, BuilderCodesMarketRow, BuilderCodesUserRow, Reasoned } from "@/services/builder-codes";
 import { NoData } from "../../../perpetuals/shared/checkup/NoData";
 import { useIsPhone } from "../../../perpetuals/shared/checkup/PhoneFold";
 import { createSourceList, readNote, ReportTable, ReportWaiting } from "../../../perpetuals/shared/report-parts";
@@ -12,6 +12,8 @@ import { countText, fullCountText, reasonText, usdText, WINDOW_TEXT } from "../.
 import { historyWeeks, type HistoryWeek } from "../history";
 import { historyClaim, spanText } from "../HistoryPanel";
 import { BuilderCodesSheet, type ReportPage } from "../../shared/ReportPages";
+import { bestMonth, daysView } from "../days";
+import { monthText } from "../DayPanels";
 
 const reasoned = (figure: Reasoned, text: (value: number) => string) => (figure.value === null ? <NoData reason={reasonText(figure.reason)} /> : text(figure.value));
 
@@ -81,6 +83,28 @@ export function BuilderCodesBuilderReport({ data, onRetry }: { data: BuilderCode
       caption,
       note: `Source ${sources.cite("history", `Hyperliquid, daily files of the fills of this builder, kept by Liquid Terminal${readNote(data.history.readAt)}.`)}.`,
       figure: <ReportTable caption={caption} columns={columns} rows={historyWeeks(history)} rowId={(row) => row.from} />,
+    });
+  }
+
+  const months = history?.months ?? [];
+  const best = bestMonth(months);
+  if (history && best && months.length > 1) {
+    const { found, newShare } = daysView(history);
+    const newest = [...months].reverse().slice(0, 12);
+    const columns: DataTableColumn<BuilderCodesHistoryMonth>[] = [
+      { id: "m", header: "Month, UTC", width: "minmax(112px,1fr)", cell: (row) => monthText(row.month, true) },
+      { id: "f", header: "Builder fees", width: "minmax(80px,auto)", numeric: true, cell: (row) => (row.fees === null ? <NoData reason="No day of this month was read" /> : usdText(row.fees)) },
+      { id: "d", header: "Days read", width: "minmax(80px,auto)", numeric: true, cell: (row) => `${row.daysRead} of ${row.days}` },
+    ];
+    const caption = months.length > newest.length ? `Its last ${newest.length} months` : "Its months, the newest first";
+    chapters.push({
+      id: "months",
+      subject: "Months and new users",
+      title: `Its best month was ${monthText(best.month, true)}, with ${usdText(best.fees as number)} in fees`,
+      text: `Only months read whole are compared.${found === null || newShare === null ? "" : ` Over the last weeks ${fullCountText(found)} wallets used it for the first time; on the median day they were ${pctText(newShare)} of its users.`}`,
+      caption,
+      note: `Source ${sources.cite("history", `Hyperliquid, daily files of the fills of this builder, kept by Liquid Terminal${readNote(data.history.readAt)}.`)}.`,
+      figure: <ReportTable caption={caption} columns={columns} rows={newest} rowId={(row) => row.month} />,
     });
   }
 

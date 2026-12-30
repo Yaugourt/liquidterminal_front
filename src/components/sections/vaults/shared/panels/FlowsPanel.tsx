@@ -3,14 +3,16 @@
 import type { ReactNode } from "react";
 import { Panel } from "@/components/socle/Panel";
 import { PanelSegment } from "@/components/socle/PanelSegment";
+import { ChartFill } from "@/components/socle/PanelView";
 import { TipFigure, TipLine, TipTitle } from "@/components/socle/RowTip";
 import type { LedgerWindow, LedgerWindows, VaultWindow } from "@/services/vaults";
 import { Fig, Figs, ReadNotes } from "../bits";
-import { withdrawerColumns } from "../columns";
+import { bucketColumns, withdrawerColumns } from "../columns";
 import { FoldTable } from "../FoldTable";
 import { dayText, plural, shareText, signedUsdText, stampText, usdText, WINDOW_LABEL, WINDOW_OPTIONS, WINDOW_WORDS } from "../format";
 import { Key } from "../ink";
 import type { PanelOf } from "../panel";
+import { Twin, useTwinPart } from "../Twin";
 import { TwoWayBars } from "../TwoWayBars";
 
 export const moved = (window: LedgerWindow | null) => window !== null && window.deposits + window.withdrawals > 0;
@@ -23,10 +25,11 @@ interface FlowsPanelProps extends PanelOf<unknown> {
   note?: ReactNode;
 }
 
-/** What came in and what went out, event by event, from the ledger of the vault. The window also rules the withdrawals beside it. */
+/** What came in and what went out, event by event, from the ledger of the vault; in Tables, one row an hour or a day. The window also rules the withdrawals beside it. */
 export function FlowsPanel({ block, state, windows, window, onWindow, note }: FlowsPanelProps) {
   const now = ledgerWindow(windows, window);
   const buckets = now?.buckets ?? [];
+  const part = useTwinPart("chart");
   return (
     <Panel
       id="vault-flows"
@@ -52,8 +55,12 @@ export function FlowsPanel({ block, state, windows, window, onWindow, note }: Fl
           <>
             {moved(now) && (
               <>
-                <Key ink="blue">Deposits</Key>
-                <Key ink="indigo">Withdrawals</Key>
+                {part === "chart" && (
+                  <>
+                    <Key ink="blue">Deposits</Key>
+                    <Key ink="indigo">Withdrawals</Key>
+                  </>
+                )}
                 <Key>{`Per ${now.step}, the first and the last in part`}</Key>
               </>
             )}
@@ -65,11 +72,17 @@ export function FlowsPanel({ block, state, windows, window, onWindow, note }: Fl
     >
       {now &&
         (moved(now) ? (
+          <Twin
+            part={part}
+            table={<FoldTable caption={`Deposits and withdrawals per ${now.step}, ${WINDOW_WORDS[window]}`} columns={bucketColumns(now.step)} rows={[...buckets].reverse()} rowId={(row) => String(row.at)} pageSize={8} />}
+            chart={
+              <ChartFill height={250}>
+                {(height) => (
           <TwoWayBars
             bars={buckets.map((bucket) => ({ at: bucket.at, up: bucket.depositedUsd, down: bucket.withdrawnUsd }))}
             step={now.step}
             label={`Deposits and withdrawals per ${now.step}, ${WINDOW_WORDS[window]}`}
-            height={250}
+            height={height}
             tip={(index) => {
               const bucket = buckets[index];
               return (
@@ -82,6 +95,10 @@ export function FlowsPanel({ block, state, windows, window, onWindow, note }: Fl
                 </>
               );
             }}
+          />
+                )}
+              </ChartFill>
+            }
           />
         ) : (
           <p className="text-[13px] leading-5 text-text-secondary">{`No deposit and no withdrawal over ${WINDOW_WORDS[window]}.`}</p>

@@ -4,14 +4,18 @@ import { useState, type ReactNode } from "react";
 import type { DoorTarget } from "@/components/socle/DoorLink";
 import { Panel } from "@/components/socle/Panel";
 import { PanelSegment } from "@/components/socle/PanelSegment";
+import { ChartFill } from "@/components/socle/PanelView";
 import { TipFigure, TipLine, TipTitle } from "@/components/socle/RowTip";
 import type { HistoryWindow, ValueHistory } from "@/services/vaults";
 import { ReadNotes, Return, Signed, Fig, Figs } from "../bits";
 import { countText, dayYearText, HISTORY_OPTIONS, signedUsdText, pointText, usdText, WINDOW_LABEL } from "../format";
+import { FoldTable } from "../FoldTable";
+import { historyRows, WINDOW_COLUMNS } from "../history-rows";
 import { Key } from "../ink";
 import { reasonText } from "../labels";
 import type { PanelOf } from "../panel";
 import { TimeChart } from "../TimeChart";
+import { Twin, useTwinPart } from "../Twin";
 
 type Measure = "value" | "gain";
 const MEASURES = [
@@ -34,11 +38,13 @@ interface HistoryPanelProps extends PanelOf<ValueHistory> {
   netFlowSub?: string;
   door?: DoorTarget;
   note?: ReactNode;
+  /** What stands over the four windows in Tables, and its note, when the page has more to say than `figures`. */
+  inTables?: { figures: ReactNode; note: ReactNode };
   height?: number;
 }
 
-/** The value of a vault in time, for a named window. A rise of the value is never written as a performance. */
-export function HistoryPanel({ block, state, id, title, suffix, start, figures, withGain = false, netFlowSub, door, note, height = 260 }: HistoryPanelProps) {
+/** The value of a vault in time, for a named window; in Tables, its four windows side by side. A rise of the value is never written as a performance. */
+export function HistoryPanel({ block, state, id, title, suffix, start, figures, withGain = false, netFlowSub, door, note, inTables, height = 260 }: HistoryPanelProps) {
   const [chosen, setChosen] = useState<HistoryWindow>(start);
   const [measure, setMeasure] = useState<Measure>("value");
   const data = block?.data ?? null;
@@ -50,6 +56,7 @@ export function HistoryPanel({ block, state, id, title, suffix, start, figures, 
   const label = WINDOW_LABEL[window];
   const all = window === "allTime";
   const gain = measure === "gain";
+  const part = useTwinPart("chart");
 
   return (
     <Panel
@@ -62,14 +69,22 @@ export function HistoryPanel({ block, state, id, title, suffix, start, figures, 
       skeleton="block"
       reserveHeight={height + 70}
       controlWraps={withGain}
-      control={
+      control={part === "table" ? undefined : (
         <span className="flex flex-wrap items-center gap-2">
           {withGain && <PanelSegment label="Measure" options={MEASURES} value={measure} onChange={setMeasure} />}
           <PanelSegment label="Window" options={HISTORY_OPTIONS.filter((option) => has(option.value))} value={window} onChange={setChosen} />
         </span>
-      }
+      )}
       figures={
-        now && (
+        data && now && part === "table" ? (
+          // On a page where the level is said nowhere else beside the table.
+          figures !== "full" ? inTables?.figures : (
+            <Figs>
+              <Fig lead label="Value now" value={usdText(data.valueUsd)} sub="deposits included" />
+              {data.windows.allTime && <Fig label="Gain since creation" value={signedUsdText(data.windows.allTime.gainUsd)} sub="deposits left out" />}
+            </Figs>
+          )
+        ) : now && (
           <Figs>
             {figures === "level" ? (
               <>
@@ -91,19 +106,27 @@ export function HistoryPanel({ block, state, id, title, suffix, start, figures, 
         now && (
           <>
             {note}
-            <Key>{`${countText(now.points)} points from ${dayYearText(now.from)}, not evenly spaced`}</Key>
+            {part === "chart" && <Key>{`${countText(now.points)} points from ${dayYearText(now.from)}, not evenly spaced`}</Key>}
             {!gain && <Key>The value includes deposits and withdrawals</Key>}
+            {part === "table" && <Key>Return time weighted, not annualised</Key>}
+            {part === "table" && inTables?.note}
             <ReadNotes block={block} />
           </>
         )
       }
       door={door}
     >
-      {now && (
+      {now && data && (
+        <Twin
+          part={part}
+          table={<FoldTable caption={`${title} by window`} columns={WINDOW_COLUMNS} rows={historyRows(data)} rowId={(row) => row.window} rowHeight={38} />}
+          chart={
+            <ChartFill height={height}>
+              {(room) => (
         <TimeChart
           points={series.map((point) => [point[0], gain ? point[2] : point[1]] as const)}
           label={`${gain ? "Gain" : "Value"}, ${all ? "since creation" : label}`}
-          height={height}
+          height={room}
           zero={gain || all}
           tip={(index) => {
             const [at, value, gained] = series[index];
@@ -118,6 +141,10 @@ export function HistoryPanel({ block, state, id, title, suffix, start, figures, 
               </>
             );
           }}
+        />
+              )}
+            </ChartFill>
+          }
         />
       )}
     </Panel>

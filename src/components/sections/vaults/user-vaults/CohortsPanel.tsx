@@ -1,6 +1,8 @@
 "use client";
 
 import { Panel } from "@/components/socle/Panel";
+import { ChartFill } from "@/components/socle/PanelView";
+import { useIsPhone } from "@/components/socle/PhoneFold";
 import type { UserCohorts } from "@/services/vaults";
 import { Fig, Figs, ReadNotes, Val } from "../shared/bits";
 import { countText, shareText, usdText } from "../shared/format";
@@ -32,6 +34,8 @@ export function CohortsPanel({ block, state }: PanelOf<UserCohorts>) {
   const all = d ? cohortTotals(d.quarters) : null;
   const floor = d ? floorText(d.floorUsd) : "";
   const first = d?.quarters[0];
+  const phone = useIsPhone();
+  const bars = (height: number) => d && <CohortBars rows={d.quarters} floor={floor} running={isRunning(d, at)} height={height} />;
   return (
     <Panel
       id="user-vaults-cohorts"
@@ -66,7 +70,8 @@ export function CohortsPanel({ block, state }: PanelOf<UserCohorts>) {
         )
       }
     >
-      {d && d.quarters.length > 0 && <CohortBars rows={d.quarters} floor={floor} running={isRunning(d, at)} />}
+      {/* On a phone the quarters are rows, at their own height. */}
+      {d && d.quarters.length > 0 && (phone ? bars(300) : <ChartFill height={300}>{bars}</ChartFill>)}
     </Panel>
   );
 }

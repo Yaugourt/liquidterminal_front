@@ -19,17 +19,19 @@ interface TimeChartProps {
   height?: number;
   /** Keeps zero inside the scale (a gain, a fall); without it the scale is fitted to the values. */
   zero?: boolean;
+  /** A second line on the same scale and at the same times, dotted so that it is told apart without its colour. The pale area is then the space between the two. */
+  other?: { values: readonly number[]; ink: InkId };
 }
 
 /**
- * One series of dollars at its own times, as a line over a pale area, the scale in a gutter at the right. Local to the
+ * One series of dollars at its own times, or two that share them, as a line over a pale area, the scale in a gutter at the right. Local to the
  * section: the kit's `LineChart` wants an even axis. The arrow keys move the cursor.
  */
-export function TimeChart({ points, label, tip, ink = "white", height = 240, zero = false }: TimeChartProps) {
+export function TimeChart({ points, label, tip, ink = "white", height = 240, zero = false, other }: TimeChartProps) {
   const [ref, width] = useMeasuredWidth<HTMLDivElement>();
   const [anchor, setAnchor] = useState<(TipAnchor & { index: number }) | null>(null);
   const count = points.length;
-  const values = points.map((point) => point[1]);
+  const values = [...points.map((point) => point[1]), ...(other?.values ?? [])];
   let low = Math.min(...values, ...(zero ? [0] : []));
   let high = Math.max(...values, ...(zero ? [0] : []));
   if (count === 0) [low, high] = [0, 1];
@@ -46,8 +48,11 @@ export function TimeChart({ points, label, tip, ink = "white", height = 240, zer
   const to = count > 0 ? points[count - 1][0] : 1;
   const x = (at: number) => (to > from ? ((at - from) / (to - from)) * right : 0);
   const y = (value: number) => TOP + (base - TOP) * (1 - (value - floor) / (top - floor));
-  const line = points.map((point, i) => `${i === 0 ? "M" : "L"}${x(point[0]).toFixed(1)},${y(point[1]).toFixed(1)}`).join("");
+  const spots = (value: (index: number) => number) => points.map((point, i) => `${x(point[0]).toFixed(1)},${y(value(i)).toFixed(1)}`);
+  const line = `M${spots((i) => points[i][1]).join("L")}`;
+  const second = other && spots((i) => other.values[i]);
   const ground = y(Math.min(Math.max(0, floor), top));
+  const area = second ? `${line}L${[...second].reverse().join("L")}Z` : `${line}L${x(to).toFixed(1)},${ground.toFixed(1)}L0,${ground.toFixed(1)}Z`;
 
   const point = (index: number, rect: DOMRect, clientY?: number) => setAnchor({ key: String(index), index, x: rect.left + x(points[index][0]), y: clientY === undefined ? rect.top + TOP + 20 : Math.max(rect.top + 4, clientY - 20) });
   const at = (event: { clientX: number; clientY: number; currentTarget: HTMLElement }) => {
@@ -77,14 +82,16 @@ export function TimeChart({ points, label, tip, ink = "white", height = 240, zer
               <text x={width} y={y(tick) + 4} textAnchor="end" className="mono fill-text-secondary text-[12px]">{axis(tick)}</text>
             </g>
           ))}
-          <path d={`${line}L${x(to).toFixed(1)},${ground.toFixed(1)}L0,${ground.toFixed(1)}Z`} fillOpacity={0.12} className={INK[ink].fill} />
+          <path d={area} fillOpacity={0.12} className={INK[ink].fill} />
           <path d={line} fill="none" strokeWidth={1.5} strokeLinejoin="round" className={INK[ink].stroke} />
+          {other && second && <path d={`M${second.join("L")}`} fill="none" strokeWidth={2} strokeLinecap="round" strokeDasharray="0.1 4.5" className={INK[other.ink].stroke} />}
           {/* The dots are the points of Hyperliquid, while they stay apart. */}
           {right / count >= 5 && points.map((point) => <circle key={point[0]} cx={x(point[0])} cy={y(point[1])} r={1.5} className={INK[ink].fill} />)}
           {cursor && (
             <g>
               <line x1={x(cursor[0])} x2={x(cursor[0])} y1={TOP} y2={base} strokeWidth={1} className="stroke-border-strong" />
               <circle cx={x(cursor[0])} cy={y(cursor[1])} r={3.5} strokeWidth={1.5} className={`${INK[ink].fill} stroke-surface`} />
+              {other && anchor && <circle cx={x(cursor[0])} cy={y(other.values[anchor.index])} r={3.5} strokeWidth={1.5} className={`${INK[other.ink].fill} stroke-surface`} />}
             </g>
           )}
           <line x1={0} x2={right} y1={base} y2={base} strokeWidth={1} className="stroke-border-strong" />

@@ -37,4 +37,12 @@ export const TRADERS_FAQ: readonly FaqEntry[] = [
     q: "What does the median listed account mean?",
     a: "Half of the accounts in Hyperliquid's ranking file are worth less than this value now, half are worth more. It describes the listed accounts only, not all accounts. A main account counts once, with its sub-accounts added.",
   },
+  {
+    q: "How are the liquidated wallets of a day counted?",
+    a: "From our own liquidation table, once a UTC day is closed: every wallet liquidated at least once that day counts once. A day with several hours missing from the table is left out and drawn as missing, never as a small day. The figures over 24 hours are read apart and move with the hour.",
+  },
+  {
+    q: "What is the fee of a trader a day?",
+    a: "All the fees of a closed UTC day over the number of addresses that traded in it, both from the same hourly sample. It is an average: a few large accounts pay most of the fees, so most addresses pay much less.",
+  },
 ];

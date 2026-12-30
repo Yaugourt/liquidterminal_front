@@ -1,7 +1,7 @@
 "use client";
 
-import { useMemo } from "react";
-import { DataTable } from "@/components/socle/DataTable";
+import { useMemo, type ReactNode } from "react";
+import { DataTable, type DataTableColumn } from "@/components/socle/DataTable";
 import { Legend } from "@/components/socle/Legend";
 import { Panel } from "@/components/socle/Panel";
 import { TipFigure, TipLine, TipTitle } from "@/components/socle/RowTip";
@@ -38,13 +38,48 @@ const capCell = (row: PmReserveRow, side: "supply" | "borrow") => {
   return <NoData reason={side === "borrow" && row.role === "collateral" ? REASON.noBorrowCap : REASON.noCap} />;
 };
 
+/** One line of the turned table: a measure, and its cell for each reserve. */
+interface Measure {
+  id: string;
+  label: string;
+  cell: (row: PmReserveRow) => ReactNode;
+}
+const capText = (row: PmReserveRow, side: "supply" | "borrow") => {
+  const use = capUse(row, side);
+  return use ? pctText(use.share) : capCell(row, side);
+};
+/** The measures of the reserves, top to bottom. The heading of the column is the token, so an amount in units does not repeat it. */
+const MEASURES: readonly Measure[] = [
+  { id: "role", label: "Use", cell: (row) => (row.role === "lent" ? "Lent" : "Collateral") },
+  { id: "supplied", label: "Supplied", cell: (row) => usdCell(row.suppliedUsd) },
+  { id: "borrowed", label: "Borrowed", cell: borrowedCell },
+  { id: "utilization", label: "Utilization", cell: utilizationCell },
+  { id: "borrowRate", label: "Borrow rate", cell: borrowRateCell },
+  { id: "supplyRate", label: "Supply rate", cell: supplyRateCell },
+  { id: "free", label: "Free, in units", cell: (row) => lentOnly(row, row.freeLiquidity, (value) => amountText(value, row.name).replace(` ${row.name}`, "")) },
+  { id: "ltv", label: "LTV / threshold", cell: ltvCell },
+  { id: "supplyCap", label: "Supply cap used", cell: (row) => capText(row, "supply") },
+  { id: "borrowCap", label: "Borrow cap used", cell: (row) => capText(row, "borrow") },
+];
+/** The most reserves the turned table holds at half a page. */
+export const TURNED_MOST = 5;
+
+/** The reserves as columns: a few reserves with ten figures each read better down than across a whole page. */
+function TurnedReserves({ rows }: { rows: readonly PmReserveRow[] }) {
+  const columns: DataTableColumn<Measure>[] = [
+    { id: "measure", header: "Reserve", width: "minmax(max-content,1fr)", cell: (measure) => <span className="text-text-secondary">{measure.label}</span> },
+    ...rows.map((row): DataTableColumn<Measure> => ({ id: String(row.token), header: row.name, width: "minmax(max-content,0.6fr)", numeric: true, cell: (measure) => measure.cell(row) })),
+  ];
+  return <DataTable caption="Portfolio margin reserves, one a column" columns={columns} rows={MEASURES} rowId={(measure) => measure.id} rowHeight={38} captureRows={MEASURES.length} />;
+}
+
 /**
  * Every reserve of portfolio margin, as Hyperliquid reads it: what is supplied and borrowed, the utilization and the two
  * rates of a lent reserve, the loan-to-value and liquidation threshold of a collateral one, and the share of the caps of
  * Hyperliquid's documentation in use. The rows are the reserves of the read, any number of them. A figure a role does not
- * have is an en dash with its reason; a column no row fills folds away.
+ * have is an en dash with its reason; a column no row fills folds away. `turned`: one reserve a column, at half a page.
  */
-export function ReservesPanel({ read }: { read: PmRead }) {
+export function ReservesPanel({ read, turned = false }: { read: PmRead; turned?: boolean }) {
   const phone = useIsPhone();
   const state = useBlockPanel(read, pick, { expected: EXPECTED, isEmpty });
   const block = read.data?.reserves ?? null;
@@ -111,7 +146,7 @@ export function ReservesPanel({ read }: { read: PmRead }) {
             items={[
               { label: "Rates per year, at the read" },
               { label: `Caps: Hyperliquid's documentation, read ${capsDay}` },
-              { label: "Threshold = 0.5 + 0.5 × LTV", captureHide: !columns.some((column) => column.id === "ltv") },
+              { label: "Threshold = 0.5 + 0.5 × LTV", captureHide: !turned && !columns.some((column) => column.id === "ltv") },
             ]}
           />
         ) : undefined
@@ -138,6 +173,8 @@ export function ReservesPanel({ read }: { read: PmRead }) {
             />
           )}
         />
+      ) : turned ? (
+        <TurnedReserves rows={rows} />
       ) : (
         <div ref={boxRef} className="min-w-0">
           <DataTable caption="Portfolio margin reserves" columns={columns} rows={rows} rowId={(row) => String(row.token)} rowHeight={38} rowTip={tip} emptyLabel="No reserve is read" />

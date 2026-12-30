@@ -11,6 +11,7 @@ import { PanelStack } from "@/components/socle/PanelRow";
 import { SectionHeader } from "@/components/socle/SectionHeader";
 import { ReportOnly, ScreenOnly, ViewModeProvider } from "@/components/socle/ViewMode";
 import type { ViewMode } from "@/components/socle/view-mode";
+import { useRetryAll } from "@/hooks/loadingLimit";
 import { formatUtcDay } from "@/lib/formatters/dateFormatting";
 import { HL_SECTIONS, rebuiltGroup } from "@/lib/sidebar-config";
 import { useHip4Activity, useHip4ActivityHistory, type Block, type Hip4Activity, type Hip4ActivityHistory } from "@/services/hip4";
@@ -78,6 +79,7 @@ function ActivityBody() {
   const view = usePanelView();
   const activity = useReadState(activityHook);
   const history = useReadState(historyHook);
+  const retryBoth = useRetryAll(activity.refetch, history.refetch);
   const summary = summaries(activity.data, history.data);
 
   useReportReadTime(newestReadAt(activity.data, history.data));
@@ -178,10 +180,7 @@ function ActivityBody() {
             <Hip4ActivityReport
               activity={activity.data}
               history={history.data}
-              onRetry={() => {
-                refetch();
-                retryHistory();
-              }}
+              onRetry={retryBoth}
             />
           ) : (
             <ReportWaiting failed={activityFailed && historyFailed} onRetry={refetch} loadingText="Reading the figures" />

@@ -7,8 +7,10 @@ import {
   type ReportFinding,
 } from "@/components/socle/ReportSheet";
 import { SplitBar } from "@/components/socle/SplitBar";
+import { formatUtcDay } from "@/lib/formatters/dateFormatting";
 import type {
   ConcentrationRow,
+  TradersDays,
   TradersOverview,
   WinnersWindow,
 } from "@/services/traders";
@@ -27,6 +29,7 @@ import {
   usdText,
   WINDOW_TEXT,
 } from "../../shared/labels";
+import { reportDays, type ReportDay } from "../model";
 
 const tone = (value: number) =>
   value > 0 ? "text-up" : value < 0 ? "text-down" : undefined;
@@ -149,15 +152,56 @@ const CONCENTRATION_COLUMNS: DataTableColumn<ConcentrationRow>[] = [
   },
 ];
 
+const dash = (reason: string) => <NoData reason={reason} />;
+const DAY_COLUMNS: DataTableColumn<ReportDay>[] = [
+  {
+    id: "day",
+    header: "Day (UTC)",
+    width: "minmax(64px,1fr)",
+    cell: (row) => formatUtcDay(row.day),
+  },
+  {
+    id: "wallets",
+    header: "Liquidated",
+    width: "minmax(72px,1fr)",
+    numeric: true,
+    cell: (row) =>
+      row.wallets === null
+        ? dash("Not every hour of this day is stored")
+        : countText(row.wallets),
+  },
+  {
+    id: "count",
+    header: "Traded",
+    width: "minmax(72px,1fr)",
+    numeric: true,
+    cell: (row) =>
+      row.count === null
+        ? dash("No sample for this day")
+        : countText(row.count),
+  },
+  {
+    id: "each",
+    header: "Fees each",
+    width: "minmax(72px,1fr)",
+    numeric: true,
+    cell: (row) =>
+      row.each === null ? dash("No sample for this day") : usdText(row.each),
+  },
+];
+
 /**
  * The Report of the Traders Overview: the same figures written as sentences about populations (addresses that traded,
  * listed accounts, the cohort), never about a person. A chapter whose block was not read says so in one line.
  */
 export function TradersReport({
   data,
+  days,
   range,
 }: {
   data: TradersOverview;
+  /** The closed days; null when they were not read. */
+  days: TradersDays | null;
   range: { from: number; to: number };
 }) {
   const phone = useIsPhone();
@@ -192,6 +236,7 @@ export function TradersReport({
     : [];
   const liq = data.liquidated.data;
   const positions = data.positions.data;
+  const closed = reportDays(days);
   const notRead = (what: string) => (
     <p className="text-text-secondary">{`${what} could not be read for this Report.`}</p>
   );
@@ -370,6 +415,34 @@ export function TradersReport({
           <p>{`The positioning loop read ${countText(positions.addressesRead)} of the ${countText(positions.cohortSize)} addresses it picked from the 24 hour lists. They hold ${countText(positions.positionsOpen)} open positions on native perpetuals. This is a cohort of top traders, not the market.`}</p>
         ) : (
           notRead("The cohort")
+        )}
+      </ReportChapter>
+      <ReportChapter
+        id="days"
+        n={6}
+        subject="Closed days"
+        title="Day by day"
+        figure={
+          closed.length > 0 && (
+            <ReportFigure
+              label="Table 4"
+              caption="Wallets liquidated, addresses that traded and fees of an address, by UTC day"
+              note="Fees each is all the fees of the day over the addresses that traded: an average that a few large accounts lift."
+            >
+              <ReportTable
+                caption="Wallets liquidated, addresses that traded and fees of an address, by UTC day"
+                columns={DAY_COLUMNS}
+                rows={closed}
+                rowId={(row) => String(row.day)}
+              />
+            </ReportFigure>
+          )
+        }
+      >
+        {closed.length > 0 ? (
+          <p>{`Table 4 gives the last ${countText(closed.length)} closed UTC days. A day that is not stored whole shows a dash.`}</p>
+        ) : (
+          notRead("The closed days")
         )}
       </ReportChapter>
     </ReportSheet>

@@ -26,14 +26,14 @@ export function EntriesPanel({ read }: { read: ExposureRead }) {
   const positions = read.data?.positions.data ?? null;
   const drawing = useEntryLanes(read.data?.markets.data ?? null, positions);
   const book = useMemo(() => (positions ? bookResult(positions.rows) : null), [positions]);
-  if (!positions || !drawing || !book) return null;
+  if (!positions || !drawing || !book) return <Panel id="traders-entries" title="Are they in profit on what they hold?" skeleton="block" reserveHeight={460} {...state} />;
   const largest = book.largest;
   const edge = pctText(drawing.reach).replace(".0%", "%");
 
   return (
     <Panel
       id="traders-entries"
-      title="In profit since entry"
+      title="Are they in profit on what they hold?"
       suffix={`top traders, ${drawing.markets} largest markets`}
       capture={{ filename: "traders-in-profit-since-entry" }}
       figures={

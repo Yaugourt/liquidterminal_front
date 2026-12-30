@@ -12,12 +12,16 @@ import { TipFigure, TipLine, TipTitle } from "@/components/socle/RowTip";
 import { useMeasuredWidth } from "@/components/socle/charts/useMeasuredWidth";
 import { useReportReadTime } from "@/components/socle/page-chrome";
 import { PERPETUALS_PHOTO } from "@/components/socle/photos/perpetuals";
-import { PanelRow, PanelStack } from "@/components/socle/PanelRow";
+import { PanelBoard, type BoardRow } from "@/components/socle/PanelBoard";
+import type { PanelView } from "@/components/socle/panel-view";
+import { PanelStack } from "@/components/socle/PanelRow";
+import { usePanelView, useViewRows } from "@/components/socle/PanelView";
+import { PhoneFold } from "@/components/socle/PhoneFold";
 import { SectionHeader } from "@/components/socle/SectionHeader";
 import { ReportOnly, ScreenOnly, ViewModeProvider } from "@/components/socle/ViewMode";
 import type { ViewMode } from "@/components/socle/view-mode";
 import { HL_SECTIONS, rebuiltGroup } from "@/lib/sidebar-config";
-import { useBuilderCodesBuilders, type BuilderCodesBuilders, type BuilderCodesNames, type BuilderCodesRankedRow, type BuilderCodesSort, type BuilderCodesWindow, type Reasoned } from "@/services/builder-codes";
+import { useBuilderCodesBuilders, type BuilderCodesBuilders, type BuilderCodesNames, type BuilderCodesRankedRow, type BuilderCodesRanking, type BuilderCodesSort, type BuilderCodesWindow, type Reasoned } from "@/services/builder-codes";
 import { NoData } from "../../perpetuals/shared/checkup/NoData";
 import { CardValue, PhoneCard, PhoneCards } from "../../perpetuals/shared/checkup/PhoneCards";
 import { useIsPhone } from "../../perpetuals/shared/checkup/PhoneFold";
@@ -27,10 +31,15 @@ import { ReportWaiting } from "../../perpetuals/shared/report-parts";
 import { useBlockPanel } from "../../perpetuals/shared/useBlockPanel";
 import { fitColumns, track, type FitColumn } from "../../hip3/shared/fitColumns";
 import { pctText } from "../../hip3/shared/labels";
+import { addressWith } from "../shared/address";
 import { BuilderCell, builderLabel } from "../shared/BuilderCell";
+import { CostPanel } from "../shared/CostPanel";
 import { countText, fullCountText, reasonText, usdText, WINDOW_TEXT } from "../shared/labels";
 import { nameLines, type NameLine } from "./model";
+import { ChargePanel, FillSizePanel, PerUserPanel, useBarRows } from "./RatioPanels";
+import { appBp, feesPerUser, volumePerFill } from "../shared/ratios";
 import { ReachPanel } from "./ReachPanel";
+import { bpText } from "../trends/rates";
 import { BuilderCodesBuildersReport } from "./report/BuilderCodesBuildersReport";
 
 const SECTION = HL_SECTIONS.find((section) => section.id === "builder-codes");
@@ -51,12 +60,16 @@ const WINDOWS: ReadonlyArray<{ value: BuilderCodesWindow; label: string }> = [
 ];
 
 type BuildersRead = ReadState<BuilderCodesBuilders>;
+const ofRanking = (answer: BuilderCodesBuilders) => answer.ranking;
+const noRow = (data: BuilderCodesRanking) => data.rows.length === 0;
+const ratio = (value: number | null, text: (n: number) => string, reason: string) => (value === null ? <NoData reason={reason} /> : text(value));
 const share = (figure: Reasoned) => (figure.value === null ? <NoData reason={reasonText(figure.reason)} /> : pctText(figure.value));
 
 /**
  * The ranking: the 100 largest builders of the window, sorted by the data source on the measure picked (every pair of
  * window and sort is its own read on the backend, so the order is the source's, never a re-sort of a shorter list). One
- * read time for the whole panel. Users are each builder's own and never added up.
+ * read time for the whole panel. Users are each builder's own and never added up. In Tables, where it has the page, it also
+ * gives what the charts draw: the fees per user, the app's fee in basis points and the size of a fill.
  */
 function RankingPanel({ read, window, sort, onWindow, onSort }: { read: BuildersRead; window: BuilderCodesWindow; sort: BuilderCodesSort; onWindow: (w: BuilderCodesWindow) => void; onSort: (s: BuilderCodesSort) => void }) {
   const phone = useIsPhone();
@@ -66,6 +79,8 @@ function RankingPanel({ read, window, sort, onWindow, onSort }: { read: Builders
   const [boxRef, boxWidth] = useMeasuredWidth<HTMLDivElement>();
   const words = SORTS.find((entry) => entry.value === sort)?.words ?? sort;
 
+  const tables = usePanelView() === "tables";
+  const page = useViewRows(PAGE, 2 * PAGE);
   const longest = useMemo(() => Math.max(1, ...rows.map((row) => row[sort] ?? 0)), [rows, sort]);
 
   const columns = useMemo(() => {
@@ -79,9 +94,16 @@ function RankingPanel({ read, window, sort, onWindow, onSort }: { read: Builders
       { id: "users", header: "Users", width: track(72), need: 72, fold: 1, numeric: true, cell: (row) => fullCountText(row.users) },
       { id: "fills", header: "Fills", width: track(72), need: 72, fold: 3, numeric: true, cell: (row) => countText(row.fills) },
       { id: "total", header: "Total fees", width: track(88), need: 88, fold: 4, numeric: true, cell: (row) => usdText(row.totalFees) },
+      ...(tables
+        ? [
+            { id: "perUser", header: "Fees per user", width: track(96), need: 96, fold: 6, numeric: true, cell: (row: BuilderCodesRankedRow) => ratio(feesPerUser(row), usdText, "No user") },
+            { id: "charge", header: "App fee", width: track(72), need: 72, fold: 5, numeric: true, cell: (row: BuilderCodesRankedRow) => ratio(appBp(row), bpText, "No volume") },
+            { id: "perFill", header: "Per fill", width: track(72), need: 72, fold: 7, numeric: true, cell: (row: BuilderCodesRankedRow) => ratio(volumePerFill(row), usdText, "No fill") },
+          ]
+        : []),
     ];
     return fitColumns(list, phone ? 0 : boxWidth);
-  }, [sort, longest, phone, boxWidth]);
+  }, [sort, longest, phone, boxWidth, tables]);
 
   const tip = (row: BuilderCodesRankedRow) => (
     <>
@@ -122,7 +144,7 @@ function RankingPanel({ read, window, sort, onWindow, onSort }: { read: Builders
           </Figures>
         )
       }
-      legend={<Legend items={[{ label: "Sorted by the data source" }, { label: "Name: the builder code registered for the address" }, { label: "Users are counted per builder, never added up" }, { label: "Volume: buys and sells" }]} />}
+      legend={<Legend items={[{ label: "Sorted by the data source" }, { label: "Name: the builder code registered for the address" }, { label: "Users are counted per builder, never added up" }, { label: "Volume: buys and sells" }, ...(tables ? [{ label: "App fee: builder fees over volume, 1 bp is $1 on $10,000" }] : [])]} />}
       emptyLabel={`No builder in the last ${WINDOW_TEXT[window]}`}
       skeletonSize={12}
       reserveHeight={phone && state.status === "error" ? 160 : 600}
@@ -155,7 +177,7 @@ function RankingPanel({ read, window, sort, onWindow, onSort }: { read: Builders
         </>
       ) : (
         <div ref={boxRef} className="min-w-0">
-          <DataTable caption={`The 100 largest builders by ${words} over ${WINDOW_TEXT[window]}`} columns={columns} rows={rows} rowId={(row) => row.address} rowHeight={38} rowTip={tip} pageSize={PAGE} captureRows={10} emptyLabel="No builder" />
+          <DataTable caption={`The 100 largest builders by ${words} over ${WINDOW_TEXT[window]}`} columns={columns} rows={rows} rowId={(row) => row.address} rowHeight={38} rowTip={tip} pageSize={page} captureRows={10} emptyLabel="No builder" />
         </div>
       )}
     </Panel>
@@ -194,12 +216,14 @@ function BuildersBody({ initialWindow, initialSort }: { initialWindow: BuilderCo
   const pending = ranking !== null && (ranking.window !== window || ranking.sort !== sort);
   const read = useMemo<BuildersRead>(() => (pending ? { ...base, data: null, isLoading: true, hasError: false } : base), [base, pending]);
   useReportReadTime(read.data?.ranking.readAt ?? null);
+  const bars = useBarRows();
+  const state = useBlockPanel(read, ofRanking, { expected: EXPECTED, isEmpty: noRow });
 
   const go = useCallback(
     (nextWindow: BuilderCodesWindow, nextSort: BuilderCodesSort) => {
       setWindow(nextWindow);
       setSort(nextSort);
-      router.replace(`${pathname}?window=${nextWindow}&sort=${nextSort}`, { scroll: false });
+      router.replace(addressWith(pathname, { window: nextWindow, sort: nextSort }), { scroll: false });
     },
     [router, pathname]
   );
@@ -207,6 +231,29 @@ function BuildersBody({ initialWindow, initialSort }: { initialWindow: BuilderCo
   const section = SECTION ? rebuiltGroup(SECTION) : undefined;
   if (!section) return null;
   const failed = read.data === null && read.hasError && !read.isLoading;
+
+  const listed = ranking && !pending ? ranking.rows : [];
+  const words = SORTS.find((entry) => entry.value === sort)?.words ?? sort;
+  const population = `${listed.length || 100} largest, ${WINDOW_TEXT[window]}`;
+  const rows: BoardRow[] = [
+    { panels: [{ key: "ranking", kind: "table", node: <RankingPanel read={read} window={window} sort={sort} onWindow={(next) => go(next, sort)} onSort={(next) => go(window, next)} /> }] },
+    {
+      variant: "halves",
+      panels: [
+        { key: "per-user", kind: "chart", node: <PhoneFold title="Which app earns most per user?" summary="Builder fees per user"><PerUserPanel rows={listed} population={population} rankedBy={words} state={state} /></PhoneFold> },
+        { key: "charge", kind: "chart", node: <PhoneFold title="What do most apps charge?" summary="Number of apps by fee, in basis points"><ChargePanel rows={listed} population={population} rankedBy={words} state={state} /></PhoneFold> },
+      ],
+    },
+    { panels: [{ key: "reach", kind: "chart", size: "wide", node: <PhoneFold title="Many users or a few large ones" summary="Each app by its users and its volume"><ReachPanel read={read} window={window} /></PhoneFold> }] },
+    {
+      variant: "halves",
+      panels: [
+        { key: "cost", kind: "chart", node: <PhoneFold title="What part of my fees goes to the app?" summary="The app's fee and the exchange's, in basis points"><CostPanel id="builder-codes-cost" rows={listed.slice(0, bars)} population={`${bars} largest, ${WINDOW_TEXT[window]}`} rankedBy={words} state={state} /></PhoneFold> },
+        { key: "fill-size", kind: "chart", node: <PhoneFold title="Big trades or small ones?" summary="The average fill of each app"><FillSizePanel rows={listed} population={population} rankedBy={words} state={state} /></PhoneFold> },
+      ],
+    },
+    { panels: [{ key: "names", kind: "table", node: <PhoneFold title="Names" summary="Where the names of the builders come from"><NamesPanel read={read} /></PhoneFold> }] },
+  ];
 
   return (
     <>
@@ -218,17 +265,7 @@ function BuildersBody({ initialWindow, initialSort }: { initialWindow: BuilderCo
               The ranking did not come back. It is asked again by itself.
             </StatusLine>
           ) : (
-            <>
-              <PanelRow variant="full">
-                <RankingPanel read={read} window={window} sort={sort} onWindow={(next) => go(next, sort)} onSort={(next) => go(window, next)} />
-              </PanelRow>
-              <PanelRow variant="full">
-                <ReachPanel read={read} window={window} />
-              </PanelRow>
-              <PanelRow variant="full">
-                <NamesPanel read={read} />
-              </PanelRow>
-            </>
+            <PanelBoard rows={rows} />
           )}
         </PanelStack>
       </ScreenOnly>
@@ -240,9 +277,9 @@ function BuildersBody({ initialWindow, initialSort }: { initialWindow: BuilderCo
 }
 
 /** The page of `/builder-codes/builders`, opened on the window and sort of the address (`?window=30d&sort=volume`). */
-export function BuilderCodesBuildersPage({ initialView, initialWindow, initialSort }: { initialView: ViewMode; initialWindow: BuilderCodesWindow; initialSort: BuilderCodesSort }) {
+export function BuilderCodesBuildersPage({ initialView, initialShow, initialWindow, initialSort }: { initialView: ViewMode; initialShow: PanelView; initialWindow: BuilderCodesWindow; initialSort: BuilderCodesSort }) {
   return (
-    <ViewModeProvider initial={initialView}>
+    <ViewModeProvider initial={initialView} show={initialShow}>
       <BuildersBody initialWindow={initialWindow} initialSort={initialSort} />
     </ViewModeProvider>
   );

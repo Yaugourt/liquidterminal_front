@@ -120,10 +120,16 @@ export function Tile({ label, value, bar, lines, note }: { label: string; value:
   );
 }
 
+/** The inputs of a panel were read more than an hour apart. */
+const isApart = (block: VaultsBlock<unknown>) => block.readAt !== null && block.readTo !== null && block.readTo - block.readAt > 3_600_000;
+
+/** True when `ReadNotes` has something to say. A panel whose legend is only that asks first: an empty legend still takes a band. */
+export const hasNotes = (block: VaultsBlock<unknown> | null | undefined): boolean => !!block && (isApart(block) || blockNotes(block).length > 0);
+
 /** What a visitor must know about the reading of a panel: the newest input when it was read much later than the oldest, and the reasons that change how a figure is read. */
 export function ReadNotes({ block }: { block: VaultsBlock<unknown> | null | undefined }) {
   if (!block) return null;
-  const apart = block.readAt !== null && block.readTo !== null && block.readTo - block.readAt > 3_600_000;
+  const apart = isApart(block);
   return (
     <>
       {apart && <Key>{`Oldest input read ${stampText(block.readAt as number)}, newest ${stampText(block.readTo as number)}`}</Key>}

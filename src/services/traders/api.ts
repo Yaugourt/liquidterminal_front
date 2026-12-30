@@ -2,10 +2,11 @@ import { get } from "@/services/api/axios-config";
 import { ENDPOINTS } from "@/services/api/constants";
 import { withErrorHandling } from "@/services/api/error-handler";
 import type { ActivityQuery, TradersActivity } from "./activity-types";
+import type { TradersDays } from "./days-types";
 import type { TradersDistribution } from "./distribution-types";
 import type { TradersExposure } from "./exposure-types";
 import type { LeaderboardQuery, TradersLeaderboard } from "./leaderboard-types";
-import { parseTradersActivity, parseTradersDistribution, parseTradersExposure, parseTradersLeaderboard, parseTradersOverview } from "./parse";
+import { parseTradersActivity, parseTradersDays, parseTradersDistribution, parseTradersExposure, parseTradersLeaderboard, parseTradersOverview } from "./parse";
 import type { TradersOverview } from "./types";
 
 /** The standard envelope of the backend: `{ success: true, data }`. */
@@ -82,4 +83,15 @@ export const fetchTradersExposure = async (signal?: AbortSignal): Promise<Trader
     const response = await get<Envelope>(ENDPOINTS.TRADERS_EXPOSURE, undefined, { signal, retryOnError: false });
     return parseTradersExposure(response.data);
   }, "fetching the Traders exposure");
+};
+
+/**
+ * The Traders section by closed UTC day: active addresses, fees, liquidated wallets, BTC closes.
+ * @param signal Cancels the request.
+ */
+export const fetchTradersDays = async (signal?: AbortSignal): Promise<TradersDays> => {
+  return withErrorHandling(async () => {
+    const response = await get<Envelope>(ENDPOINTS.TRADERS_DAYS, undefined, { signal, retryOnError: false });
+    return parseTradersDays(response.data);
+  }, "fetching the Traders days");
 };
