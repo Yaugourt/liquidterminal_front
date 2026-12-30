@@ -1,6 +1,7 @@
 /**
  * The front's copy of the contracts of the Stablecoins section (API repo: `src/contracts/stable/*.ts`): `GET /stablecoins/overview`,
- * `/supply`, `/peg`, `/flows`, `/reserve-yield` and `/stablecoin?symbol=`, one block per panel.
+ * `/supply`, `/peg`, `/flows`, `/reserve-yield` and `/stablecoin?symbol=`, one block per panel, and `/flows/history`, one
+ * block alone.
  *
  * Units: dollars (`...Usd`; one unit of a counted stablecoin is one dollar in the totals), fractions for shares and changes,
  * basis points (`...Bp`), epoch ms for times, `YYYY-MM-DD` for UTC days. A figure that cannot be known is null, never 0, and
@@ -468,3 +469,17 @@ export type Stablecoin = StableAnswer<typeof STABLECOIN_BLOCKS> & { [K in keyof 
 };
 /** One stablecoin, or why it has no page: listed but not counted, or a text no stablecoin has. */
 export type StablecoinRead = { kind: "stablecoin"; stablecoin: Stablecoin } | { kind: "notCounted"; symbol: string; tokenId: string } | { kind: "unknown" };
+
+/* ---- the flows by day: `GET /stablecoins/flows/history`, one block and no page ---- */
+
+const flowSums = { inUsd: num, outUsd: num, netUsd: num, linkedUsd: num };
+/** The whole hours kept of the HyperEVM route. A day or an hour without a reading is absent. `since` null: nothing kept yet. */
+const flowsHistory = z.object({
+  since: z.nullable(day),
+  keptHours: count,
+  /** `hours`: how many of the 24 hours of the day are kept; under 24 the sums are of part of it. */
+  days: z.array(z.object({ day, hours: count, ...flowSums, credits: count, sends: count })),
+  hours: z.array(z.object({ at: time, ...flowSums })),
+});
+export type FlowsHistory = z.infer<typeof flowsHistory>;
+export const flowsHistorySchema = block(flowsHistory);

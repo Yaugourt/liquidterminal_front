@@ -6,5 +6,5 @@ export const FLOWS_FAQ: readonly FaqEntry[] = [
   { q: "Does Out mean a withdrawal?", a: "Not always. The documentation says a send to the system address is credited to the sender on HyperEVM. What the sender does with it there is not read, so the page says sent out, not withdrawn from Hyperliquid." },
   { q: "Why no mints and burns here?", a: "The public node serves recent blocks only, so a whole day cannot be read. The Supply tab shows the last 900 blocks, about 15 minutes, for what they are." },
   { q: "What is the linked contract?", a: "The contract that ties USDC to HyperCore. It holds part of the USDC reserve, and many credits name it as the receiver. The row of the ledger does not say which user stands behind them, so the page names nobody." },
-  { q: "Why only 24 hours?", a: "The ledger holds a day in several pages of 2,000 rows. A longer window needs a stored series, which does not exist yet: it will appear here when it can be answered." },
+  { q: "Why does the history by day start so late?", a: "The ledger holds a day in several pages of 2,000 rows, and cannot be asked for months at once. Liquid Terminal writes down each full hour since its record started: the days before cannot be read. An hour that was missed is left out and counted as missing, never as zero." },
 ];

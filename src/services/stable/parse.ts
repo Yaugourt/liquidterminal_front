@@ -1,5 +1,6 @@
 import type * as z from "@/lib/zod-mini";
 import {
+  flowsHistorySchema,
   identitySchema,
   STABLE_FLOWS_BLOCKS,
   STABLE_OVERVIEW_BLOCKS,
@@ -10,6 +11,7 @@ import {
   STABLECOIN_OPTIONAL_BLOCKS,
   stablePageSchema,
   topHoldersReasonSchema,
+  type FlowsHistory,
   type StableAnswer,
   type StableBlock,
   type Stablecoin,
@@ -55,4 +57,10 @@ export function parseStablecoin(raw: unknown): Stablecoin {
   const answer = parseAnswer({ ...STABLECOIN_BLOCKS, ...STABLECOIN_OPTIONAL_BLOCKS }, raw, Object.keys(STABLECOIN_OPTIONAL_BLOCKS));
   const body = raw as { identity?: unknown; topHoldersReason?: unknown };
   return { ...answer, identity: identitySchema.parse(body.identity), topHoldersReason: topHoldersReasonSchema.parse(body.topHoldersReason) } as Stablecoin;
+}
+
+/** One block alone: in an unknown shape it is unavailable, like a block of a page. */
+export function parseFlowsHistory(raw: unknown): StableBlock<FlowsHistory> {
+  const parsed = flowsHistorySchema.safeParse(raw);
+  return parsed.success ? parsed.data : mismatch();
 }
