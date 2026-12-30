@@ -519,6 +519,13 @@ check("builders: what users pay is the app's part and the exchange's, and the sc
   each.forEach(({ row, value }) => close(value * row.users, row.builderFees));
   const { bins, median, read } = ratios.rateBins(rows);
   assert.equal(bins.reduce((sum, bin) => sum + bin.rows.length, 0), read);
+  // The table of the same classes: every app once, its volume and its fees once.
+  const lines = ratios.rateLines(bins);
+  const sum = (list, of) => list.reduce((total, row) => total + of(row), 0);
+  assert.equal(sum(lines, (line) => line.count), read);
+  close(sum(lines, (line) => line.volume), 1);
+  close(sum(lines, (line) => line.fees), sum(rows.filter((row) => row.volume > 0), (row) => row.builderFees));
+  for (const line of lines) assert.ok(line.fees >= line.first.builderFees && line.count > 0, `line ${line.from}`);
   close(median, mid(rows.filter((row) => row.volume > 0).map((row) => (row.builderFees / row.volume) * 1e4)));
   assert.deepEqual(ratios.heldScale([10, 9, 8, 7]), { max: 10, held: 0 });
   assert.equal(ratios.heldScale([90, 10, 9, 8, 7]).held, 1);

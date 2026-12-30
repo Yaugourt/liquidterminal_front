@@ -4,6 +4,8 @@ import type { BuilderCodesRates } from "@/services/builder-codes";
 export const bpText = (value: number, decimals: 1 | 2 = 1) => `${value.toFixed(decimals)} bp`;
 /** What a rate takes from an order of $10,000: a basis point is one dollar of it. */
 export const onTenThousand = (bp: number) => `$${bp.toFixed(2)} on $10,000`;
+/** A class of rates: "4 to 5 bp", "More than 10 bp". */
+export const rateText = ({ from, open }: { from: number; open: boolean }) => (open ? `More than ${from} bp` : `${from} to ${from + 1} bp`);
 
 /** Two days further apart than this are two rates: under it the gap is the cents the daily rows are rounded to. */
 const FLAT_BP = 0.05;

@@ -84,6 +84,42 @@ export function rateBins<T extends Row>(rows: readonly T[], last = 10): { bins: 
   return { bins, median: medianOf(rates), read: rates.filter((rate) => rate !== null).length };
 }
 
+/** A line of the table of rates: what the apps of one bin carry together. */
+export interface RateLine<T extends Row> {
+  from: number;
+  /** The last bin has no upper end. */
+  open: boolean;
+  count: number;
+  /** Their part of the volume of all the rows read. A fill has one builder: volumes and fees add up. */
+  volume: number | null;
+  fees: number;
+  /** The median of the fees per user of its apps with `LEAST_USERS` users or more. */
+  perUser: number | null;
+  /** The one that earns most. */
+  first: T;
+}
+
+/** The bins that hold an app, as the lines of a table. */
+export function rateLines<T extends Row>(bins: readonly RateBin<T>[]): RateLine<T>[] {
+  const sum = (rows: readonly T[], key: "volume" | "builderFees") => rows.reduce((total, row) => total + row[key], 0);
+  const all = bins.reduce((total, bin) => total + sum(bin.rows, "volume"), 0);
+  return bins.flatMap((bin, index) =>
+    bin.rows.length === 0
+      ? []
+      : [
+          {
+            from: bin.from,
+            open: index === bins.length - 1,
+            count: bin.rows.length,
+            volume: over(sum(bin.rows, "volume"), all),
+            fees: sum(bin.rows, "builderFees"),
+            perUser: medianOf(bin.rows.filter((row) => row.users >= LEAST_USERS).map(feesPerUser)),
+            first: bin.rows.reduce((best, row) => (row.builderFees > best.builderFees ? row : best)),
+          },
+        ]
+  );
+}
+
 export interface SizeLane<T extends Row> {
   id: string;
   label: string;

@@ -217,6 +217,8 @@ function BuildersBody({ initialWindow, initialSort }: { initialWindow: BuilderCo
   const read = useMemo<BuildersRead>(() => (pending ? { ...base, data: null, isLoading: true, hasError: false } : base), [base, pending]);
   useReportReadTime(read.data?.ranking.readAt ?? null);
   const bars = useBarRows();
+  // In Tables the classes of fees take the row: their table is wide, and the two short ones share the next.
+  const tables = usePanelView() === "tables";
   const state = useBlockPanel(read, ofRanking, { expected: EXPECTED, isEmpty: noRow });
 
   const go = useCallback(
@@ -241,7 +243,7 @@ function BuildersBody({ initialWindow, initialSort }: { initialWindow: BuilderCo
       variant: "halves",
       panels: [
         { key: "per-user", kind: "chart", node: <PhoneFold title="Which app earns most per user?" summary="Builder fees per user"><PerUserPanel rows={listed} population={population} rankedBy={words} state={state} /></PhoneFold> },
-        { key: "charge", kind: "chart", node: <PhoneFold title="What do most apps charge?" summary="Number of apps by fee, in basis points"><ChargePanel rows={listed} population={population} rankedBy={words} state={state} /></PhoneFold> },
+        { key: "charge", kind: "mixed", size: tables ? "wide" : "medium", node: <PhoneFold title="What do most apps charge?" summary={tables ? "Apps, volume and fees by class of fee" : "Number of apps by fee, in basis points"}><ChargePanel rows={listed} population={population} rankedBy={words} state={state} /></PhoneFold> },
       ],
     },
     { panels: [{ key: "reach", kind: "chart", size: "wide", node: <PhoneFold title="Many users or a few large ones" summary="Each app by its users and its volume"><ReachPanel read={read} window={window} /></PhoneFold> }] },
@@ -249,10 +251,10 @@ function BuildersBody({ initialWindow, initialSort }: { initialWindow: BuilderCo
       variant: "halves",
       panels: [
         { key: "cost", kind: "chart", node: <PhoneFold title="What part of my fees goes to the app?" summary="The app's fee and the exchange's, in basis points"><CostPanel id="builder-codes-cost" rows={listed.slice(0, bars)} population={`${bars} largest, ${WINDOW_TEXT[window]}`} rankedBy={words} state={state} /></PhoneFold> },
-        { key: "fill-size", kind: "chart", node: <PhoneFold title="Big trades or small ones?" summary="The average fill of each app"><FillSizePanel rows={listed} population={population} rankedBy={words} state={state} /></PhoneFold> },
+        { key: "fill-size", kind: "mixed", size: "medium", node: <PhoneFold title="Big trades or small ones?" summary="The average fill of each app"><FillSizePanel rows={listed} population={population} rankedBy={words} state={state} /></PhoneFold> },
       ],
     },
-    { panels: [{ key: "names", kind: "table", node: <PhoneFold title="Names" summary="Where the names of the builders come from"><NamesPanel read={read} /></PhoneFold> }] },
+    { panels: [{ key: "names", kind: "table", size: "medium", node: <PhoneFold title="Names" summary="Where the names of the builders come from"><NamesPanel read={read} /></PhoneFold> }] },
   ];
 
   return (

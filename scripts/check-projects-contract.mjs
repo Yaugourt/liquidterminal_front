@@ -310,7 +310,7 @@ check("publicgoods-summary-error: a 500 with its code, no data", () => {
 // ---- What the charts of the three views take from the answers (recorded on 2026-12-29), counted another way ----
 const load = (name) => import(pathToFileURL(path.resolve("src/components/sections/projects", name)).href);
 const { earnRows, medianOf, peaksView, weekCount } = await load("overview/figures.ts");
-const { growthOf, monthRows } = await load("project/growth.ts");
+const { growthOf, monthMoves, monthRows, monthUnderWay } = await load("project/growth.ts");
 const near = (a, b) => assert.ok(Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(b)), `${a} ${b}`);
 
 check("history: a project's part of its best day, the nearest first, and its weeks counted in HYPE", () => {
@@ -370,6 +370,17 @@ check("project-history: both lines start at 100 on one day, HYPE's part taken ou
   // Too few days, or none above the floor: no curve.
   assert.equal(growthOf({ ...h, days: h.days.slice(0, 5), tvlUsd: h.tvlUsd.slice(0, 5), inHype: h.inHype.slice(0, 5) }), null);
   assert.equal(growthOf({ ...h, tvlUsd: h.tvlUsd.map(() => 300) }), null);
+  // The moves are those of the table, in HYPE and oldest first; the last twelve at most.
+  const moves = monthMoves(h);
+  assert.deepEqual(moves.map((move) => move.month), months.slice(0, 12).map((row) => row.month).reverse());
+  moves.forEach((move, i) => near(move.change, months[11 - i].hype - months[12 - i].hype));
+  assert.equal(monthUnderWay(months)?.month, "2026-12");
+  assert.equal(monthUnderWay(months.slice(1)), null);
+  // A month with no figure: no move for it nor for the next one, never the move of two months.
+  const holed = { ...h, tvlUsd: h.tvlUsd.map((value, i) => (h.days[i].startsWith("2026-06") ? null : value)) };
+  assert.deepEqual(monthMoves(holed).filter((move) => move.change === null).map((move) => move.month), ["2026-06", "2026-07"]);
+  assert.equal(monthRows(holed).find((row) => row.month === "2026-07").hypeChange, null);
+  assert.deepEqual(monthMoves({ ...h, days: h.days.slice(-60), tvlUsd: h.tvlUsd.slice(-60), inHype: h.inHype.slice(-60) }), []);
   const peers = raw.peers.data.rows;
   assert.equal(peers.filter((row) => row.self).length, 1);
   peers.forEach((row, i) => assert.ok(i === 0 || row.rank > peers[i - 1].rank));
