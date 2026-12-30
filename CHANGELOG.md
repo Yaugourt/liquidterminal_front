@@ -79,6 +79,7 @@ How to use it: every pull request whose change is visible to a user adds one lin
 - A panel that could not be read stays short beside a tall neighbour, instead of an empty box of the same height.
 - On a phone, an open panel no longer has an empty line above its figures: Capture and the alert bell sit beside its title.
 - Daily bar charts: the dates under a long series no longer overlap.
+- Dashboard: a TWAP order in the market of the stablecoin that is no longer issued reads "retired token", not a market number.
 - On a phone, a sorted table keeps its order when you go from "Tables" to "All" and back.
 - A panel that has nothing to show or could not load takes a short height instead of leaving a large empty area.
 - In the "Charts" view, the image made by Capture shows the whole chart, with its axis and its legend.
@@ -196,7 +197,7 @@ How to use it: every pull request whose change is visible to a user adds one lin
 
 ### Removed
 
-- USDH, which is no longer issued: the swap page (old links land on the spot overview), its place in the stablecoin totals, charts and share images, its wiki sub-chapter (the chapter is now Stablecoins, old links follow), its name as a collateral, and the quote of the few spot pairs still quoted in it (they are written by their token name). A HIP-3 DEX whose collateral is not USDC no longer shows as USDC. The HIP-4 research notes, which quote testnet posts made in USDH, are no longer served by the site and stay in the repository.
+- The stablecoin that is no longer issued: its swap page (old links land on the spot overview), its place in the stablecoin totals, charts and share images, its wiki sub-chapter (the chapter is now Stablecoins, old links follow), its name as a collateral, and the quote of the few spot pairs still quoted in it (they are written by their token name). A HIP-3 DEX whose collateral is not USDC no longer shows as USDC. The HIP-4 research notes, which quote testnet posts made in it, are no longer served by the site and stay in the repository.
 
 ### Fixed
 

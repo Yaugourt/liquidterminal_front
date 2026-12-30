@@ -60,7 +60,7 @@ growth.
 ### Categories with counts (real, top of 41; total 194 approved articles)
 HypurrCollective 28, Farming 24, HIP-3 17, Thesis 11, Builder codes 9,
 HyperEVM 9, Podcast 8, HyperLiquid 8, OAK Research 7, HIP-1 7, HIP-2 7,
-Analysis 6, HyperCore 6, USDH 5, CoreWriter 5, Read precompiles 4,
+Analysis 6, HyperCore 6, Stablecoin 5, CoreWriter 5, Read precompiles 4,
 Market maker 3, Validator 3, Order Book 3, Governance 2, ... 21 more with 1-2.
 
 ### Real article titles (use these; domains real)
