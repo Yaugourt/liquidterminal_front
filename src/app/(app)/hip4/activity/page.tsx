@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Hip4ActivityPage } from "@/components/sections/hip4/activity/Hip4ActivityPage";
+import { parsePanelView } from "@/components/socle/panel-view";
 import { parseViewMode } from "@/components/socle/view-mode";
 import { HL_SECTIONS, isPublic } from "@/lib/sidebar-config";
 
@@ -13,8 +14,8 @@ export const metadata: Metadata = {
   robots: indexable ? { index: true, follow: true } : { index: false, follow: false },
 };
 
-/** The Activity tab of the HIP-4 section. A server component that reads `?view=` and hands it to the page. */
-export default async function Hip4ActivityRoute({ searchParams }: { searchParams: Promise<{ view?: string | string[] }> }) {
-  const { view } = await searchParams;
-  return <Hip4ActivityPage initialView={parseViewMode(view)} />;
+/** The Activity tab of the HIP-4 section. A server component that reads `?view=` and `?show=` and hands them to the page. */
+export default async function Hip4ActivityRoute({ searchParams }: { searchParams: Promise<{ view?: string | string[]; show?: string | string[] }> }) {
+  const { view, show } = await searchParams;
+  return <Hip4ActivityPage initialView={parseViewMode(view)} initialShow={parsePanelView(show)} />;
 }

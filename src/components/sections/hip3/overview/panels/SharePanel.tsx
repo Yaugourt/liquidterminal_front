@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import { Figure, Figures } from "@/components/socle/Figure";
 import { Legend } from "@/components/socle/Legend";
 import { Panel } from "@/components/socle/Panel";
+import { ChartFill } from "@/components/socle/PanelView";
 import { TipFigure, TipLine, TipTitle } from "@/components/socle/RowTip";
 import { formatUtcDay } from "@/lib/formatters/dateFormatting";
 import type { Hip3Share } from "@/services/hip3";
@@ -105,28 +106,32 @@ export function SharePanel({ read }: { read: ReadState<Hip3Share> }) {
       {...state}
     >
       {data && view && drawn && (
-        <MultiLineChart
-          series={series}
-          marks={marks}
-          height={SHARE_CHART_HEIGHT}
-          formatValue={axisShare}
-          label="Share of HIP-3 in the volume and the open interest of all Hyperliquid perps, one point per UTC day"
-          describe={(index) => `${dateText(view.days[index])}: volume ${view.volume[index] === null ? "no data" : pctText(view.volume[index])}, open interest ${view.oi[index] === null ? "no data" : pctText(view.oi[index])}`}
-          tip={(index) => {
-            const volumeGap = data.volume.gap[index];
-            const oiGap = data.openInterest.gap[index];
-            return (
-              <>
-                <TipTitle>{dateText(view.days[index])}, last hour UTC</TipTitle>
-                <TipLine>
-                  <TipFigure label="Volume, rolling 24h" value={view.volume[index] === null ? "no data" : pctText(view.volume[index])} />
-                  <TipFigure label="Open interest" value={view.oi[index] === null ? "no data" : pctText(view.oi[index])} />
-                </TipLine>
-                {(volumeGap ?? oiGap) && <TipLine>{SHARE_GAP_TEXT[(volumeGap ?? oiGap) as keyof typeof SHARE_GAP_TEXT]}</TipLine>}
-              </>
-            );
-          }}
-        />
+        <ChartFill height={SHARE_CHART_HEIGHT}>
+          {(height) => (
+            <MultiLineChart
+              series={series}
+              marks={marks}
+              height={height}
+              formatValue={axisShare}
+              label="Share of HIP-3 in the volume and the open interest of all Hyperliquid perps, one point per UTC day"
+              describe={(index) => `${dateText(view.days[index])}: volume ${view.volume[index] === null ? "no data" : pctText(view.volume[index])}, open interest ${view.oi[index] === null ? "no data" : pctText(view.oi[index])}`}
+              tip={(index) => {
+                const volumeGap = data.volume.gap[index];
+                const oiGap = data.openInterest.gap[index];
+                return (
+                  <>
+                    <TipTitle>{dateText(view.days[index])}, last hour UTC</TipTitle>
+                    <TipLine>
+                      <TipFigure label="Volume, rolling 24h" value={view.volume[index] === null ? "no data" : pctText(view.volume[index])} />
+                      <TipFigure label="Open interest" value={view.oi[index] === null ? "no data" : pctText(view.oi[index])} />
+                    </TipLine>
+                    {(volumeGap ?? oiGap) && <TipLine>{SHARE_GAP_TEXT[(volumeGap ?? oiGap) as keyof typeof SHARE_GAP_TEXT]}</TipLine>}
+                  </>
+                );
+              }}
+            />
+          )}
+        </ChartFill>
       )}
     </Panel>
   );

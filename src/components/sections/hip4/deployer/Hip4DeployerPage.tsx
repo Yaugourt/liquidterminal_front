@@ -5,14 +5,16 @@ import { useMemo, type ReactNode } from "react";
 import { Faq } from "@/components/socle/Faq";
 import { useReportReadTime } from "@/components/socle/page-chrome";
 import { PERPETUALS_PHOTO } from "@/components/socle/photos/perpetuals";
+import { PanelBoard, type BoardPanel, type BoardRow } from "@/components/socle/PanelBoard";
+import type { PanelKind, PanelView } from "@/components/socle/panel-view";
 import { PanelRow, PanelStack } from "@/components/socle/PanelRow";
+import { PhoneFold } from "@/components/socle/PhoneFold";
 import { SectionHeader } from "@/components/socle/SectionHeader";
 import { ReportOnly, ScreenOnly, ViewModeProvider } from "@/components/socle/ViewMode";
 import type { ViewMode } from "@/components/socle/view-mode";
 import { formatCount } from "@/lib/formatters/numberFormatting";
 import { HL_SECTIONS, rebuiltGroup } from "@/lib/sidebar-config";
 import { HIP4_PROTOCOL, HIP4_REASON, useHip4Deployer, type Block, type Hip4DeployerPage as DeployerPage } from "@/services/hip4";
-import { PhoneFold, useIsPhone } from "../../perpetuals/shared/checkup/PhoneFold";
 import { StatusLine } from "../../perpetuals/shared/checkup/StatusLine";
 import { useReadState } from "../../perpetuals/shared/read";
 import { ReportWaiting } from "../../perpetuals/shared/report-parts";
@@ -20,13 +22,17 @@ import { useTopOnViewSwitch } from "../../perpetuals/shared/useTopOnViewSwitch";
 import { MissingLine } from "../shared/MissingLine";
 import { deployerScale, plural } from "../deployers/labels";
 import { closesText } from "../shared/labels";
+import { chartsOf } from "./charts-model";
 import { DeployerBar } from "./DeployerBar";
 import { HIP4_DEPLOYER_FAQ } from "./faq";
 import { isDeployerName, newestReadAt, nextToClose } from "./model";
+import { ClosingCalendarPanel } from "./panels/ClosingCalendarPanel";
+import { ConcentrationPanel } from "./panels/ConcentrationPanel";
 import { DelegationsPanel } from "./panels/DelegationsPanel";
 import { FeeScalePanel } from "./panels/FeeScalePanel";
 import { OpenMarketsPanel } from "./panels/OpenMarketsPanel";
 import { ThisDeployerPanel } from "./panels/ThisDeployerPanel";
+import { TurnoverPanel } from "./panels/TurnoverPanel";
 import { Hip4DeployerReport } from "./report/Hip4DeployerReport";
 
 const HIP4 = HL_SECTIONS.find((section) => section.id === "hip4");
@@ -67,7 +73,6 @@ function NoPage({ why, name }: { why: "unknown" | "not-a-name"; name: string }) 
  */
 function Hip4DeployerBody({ venue }: { venue: string }) {
   useTopOnViewSwitch();
-  const phone = useIsPhone();
   const hook = useHip4Deployer(venue);
   const raw = useReadState(hook);
   const page = raw.data?.known ? raw.data.page : null;
@@ -160,27 +165,42 @@ function Hip4DeployerBody({ venue }: { venue: string }) {
   );
   const feesNode = idle ? null : feesLine ? <MissingLine name="The fee scales" plural block={page.fees} onRetry={retry} /> : <FeeScalePanel read={read} />;
 
-  /** A phone folds a panel under its summary; a line is shown as it is. */
-  const panel = (title: string, summaryText: string, node: ReactNode, isLine: boolean) => {
-    if (node === null) return null;
-    if (isLine) return node;
-    if (!phone) return <PanelRow variant="full">{node}</PanelRow>;
-    return (
-      <PhoneFold title={title} summary={summaryText}>
-        {node}
-      </PhoneFold>
-    );
-  };
+  /** A phone folds a panel under its summary. */
+  const fold = (title: string, summaryText: string, node: ReactNode) => (
+    <PhoneFold title={title} summary={summaryText}>
+      {node}
+    </PhoneFold>
+  );
+  /** A panel, or the line that stands in for it, shown as it is. */
+  const panel = (key: string, kind: PanelKind, title: string, summaryText: string, node: ReactNode, isLine: boolean): BoardPanel[] =>
+    node === null ? [] : [{ key, kind, node: isLine ? node : fold(title, summaryText, node) }];
+
+  // A chart under its floor of points is left out.
+  const rowsRead = page.markets.data?.rows ?? [];
+  const drawn = chartsOf(rowsRead, page.markets.readAt);
+  const chart = (key: string, title: string, summaryText: string, node: ReactNode): BoardPanel => ({ key, kind: "chart", node: fold(title, summaryText, node) });
+  const pair: BoardPanel[] = [
+    ...(drawn.calendar ? [chart("calendar", "Closing calendar", "Its live markets, by the UTC day they close", <ClosingCalendarPanel read={read} />)] : []),
+    ...(drawn.concentration ? [chart("concentration", "Contract concentration", "What its most traded markets hold", <ConcentrationPanel read={read} />)] : []),
+  ];
+
+  const one = (panels: BoardPanel[]): BoardRow[] => panels.map((entry) => ({ panels: [entry] }));
+  const rows: BoardRow[] = [
+    { panels: [{ key: "head", kind: "figures", node: headNode }] },
+    // The line that stands in for the markets stands for their table and their charts: it is in every view.
+    ...one(panel("markets", idle || marketsLine ? "mixed" : "table", "Open markets", summary.markets, marketsNode, idle || marketsLine)),
+    { variant: "halves", panels: pair },
+    ...(drawn.turnover ? [{ panels: [{ ...chart("turnover", "Contracts per USDC locked", "Which markets turn over", <TurnoverPanel read={read} />), size: "wide" as const }] }] : []),
+    ...one(panel("delegations", "table", "Delegations", summary.delegations, delegationsNode, delegationsLine)),
+    ...one(panel("fees", "table", "Fee scale", summary.fees, feesNode, feesLine).map((entry) => ({ ...entry, size: feesLine ? undefined : ("medium" as const) }))),
+  ];
 
   return (
     <>
       {top}
       <ScreenOnly>
         <PanelStack>
-          {headLine ? headNode : <PanelRow variant="full">{headNode}</PanelRow>}
-          {panel("Open markets", summary.markets, marketsNode, idle || marketsLine)}
-          {panel("Delegations", summary.delegations, delegationsNode, delegationsLine)}
-          {panel("Fee scale", summary.fees, feesNode, feesLine)}
+          <PanelBoard rows={rows} />
           <Faq items={HIP4_DEPLOYER_FAQ} />
         </PanelStack>
       </ScreenOnly>
@@ -193,10 +213,10 @@ function Hip4DeployerBody({ venue }: { venue: string }) {
   );
 }
 
-/** The page of `/hip4/deployers/<name>`, under the Deployers tab, in a view mode the server read from the address. */
-export function Hip4DeployerPage({ venue, initialView }: { venue: string; initialView: ViewMode }) {
+/** The page of `/hip4/deployers/<name>`, under the Deployers tab, in the view the server read from the address. */
+export function Hip4DeployerPage({ venue, initialView, initialShow }: { venue: string; initialView: ViewMode; initialShow: PanelView }) {
   return (
-    <ViewModeProvider initial={initialView}>
+    <ViewModeProvider initial={initialView} show={initialShow}>
       {/* Keyed by the name: another deployer starts from its own loading state, not from the last one's figures. */}
       <Hip4DeployerBody key={venue} venue={venue} />
     </ViewModeProvider>

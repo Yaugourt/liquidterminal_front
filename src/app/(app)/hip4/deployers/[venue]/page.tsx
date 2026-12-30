@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Hip4DeployerPage } from "@/components/sections/hip4/deployer/Hip4DeployerPage";
 import { isDeployerName, nameFromSegment } from "@/components/sections/hip4/deployer/model";
 import { deployerLabel } from "@/components/sections/hip4/shared/DeployerName";
+import { parsePanelView } from "@/components/socle/panel-view";
 import { parseViewMode } from "@/components/socle/view-mode";
 import { HL_SECTIONS, isPublic } from "@/lib/sidebar-config";
 
@@ -23,9 +24,9 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 
 /**
  * The page of one HIP-4 deployer, under the Deployers tab. The name is accepted in any case. A server component that
- * reads `?view=` and hands it to the page, so a link to the Report opens on the Report.
+ * reads `?view=` and `?show=` and hands them to the page, so a link to the Report opens on the Report.
  */
-export default async function Hip4DeployerRoute({ params, searchParams }: { params: Params; searchParams: Promise<{ view?: string | string[] }> }) {
-  const [{ venue }, { view }] = await Promise.all([params, searchParams]);
-  return <Hip4DeployerPage venue={nameFromSegment(venue)} initialView={parseViewMode(view)} />;
+export default async function Hip4DeployerRoute({ params, searchParams }: { params: Params; searchParams: Promise<{ view?: string | string[]; show?: string | string[] }> }) {
+  const [{ venue }, { view, show }] = await Promise.all([params, searchParams]);
+  return <Hip4DeployerPage venue={nameFromSegment(venue)} initialView={parseViewMode(view)} initialShow={parsePanelView(show)} />;
 }

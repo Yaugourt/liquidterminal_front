@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { marketFromSegment } from "@/components/sections/perpetuals/market/model";
 import { PerpetualsMarketPage } from "@/components/sections/perpetuals/market/PerpetualsMarketPage";
 import { splitMarketId } from "@/components/socle/DexTag";
+import { parsePanelView } from "@/components/socle/panel-view";
 import { parseViewMode } from "@/components/socle/view-mode";
 import { HL_SECTIONS, isPublic } from "@/lib/sidebar-config";
 
@@ -27,7 +28,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
  * (`/perpetuals/markets`, `/perpetuals/funding`, ...) keep priority over this dynamic segment. A HIP-3 id holds a
  * colon (`xyz:SP500`): the address is written with the colon and the encoded form (`xyz%3ASP500`) opens the same page.
  */
-export default async function PerpetualsMarketRoute({ params, searchParams }: { params: Params; searchParams: Promise<{ view?: string | string[] }> }) {
-  const [{ coin }, { view }] = await Promise.all([params, searchParams]);
-  return <PerpetualsMarketPage market={marketFromSegment(coin)} initialView={parseViewMode(view)} />;
+export default async function PerpetualsMarketRoute({ params, searchParams }: { params: Params; searchParams: Promise<{ view?: string | string[]; show?: string | string[] }> }) {
+  const [{ coin }, { view, show }] = await Promise.all([params, searchParams]);
+  return <PerpetualsMarketPage market={marketFromSegment(coin)} initialView={parseViewMode(view)} initialShow={parsePanelView(show)} />;
 }

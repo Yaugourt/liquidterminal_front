@@ -66,6 +66,7 @@ export function CategoriesPanel({ read }: { read: OverviewRead }) {
     >
       {categories && (
         <DataTable
+          fill
           caption="Volume by category"
           rowHeight={28}
           rowId={(row) => row.key}

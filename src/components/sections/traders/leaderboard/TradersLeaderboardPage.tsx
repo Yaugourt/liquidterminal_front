@@ -14,6 +14,7 @@ import { ReportOnly, ScreenOnly, ViewModeProvider } from "@/components/socle/Vie
 import type { ViewMode } from "@/components/socle/view-mode";
 import { HL_SECTIONS, rebuiltGroup } from "@/lib/sidebar-config";
 import { useTradersLeaderboard, type Block, type LeaderboardQuery } from "@/services/traders";
+import { useTradersWinRate } from "@/services/traders/win-rate";
 import { WhenVisible } from "../../perpetuals/shared/checkup/WhenVisible";
 import { useReadState } from "../../perpetuals/shared/read";
 import { ReportWaiting } from "../../perpetuals/shared/report-parts";
@@ -28,6 +29,7 @@ import { RankingGlancePanel } from "./panels/RankingGlancePanel";
 import { ResultDotsPanel } from "./panels/ResultDotsPanel";
 import { ResultOriginPanel } from "./panels/ResultOriginPanel";
 import { StayingPanel } from "./panels/StayingPanel";
+import { WinRatePanel } from "./panels/WinRatePanel";
 import { LeaderboardReport } from "./report/LeaderboardReport";
 
 const TRADERS = HL_SECTIONS.find((section) => section.id === "traders");
@@ -36,6 +38,7 @@ const TRADERS = HL_SECTIONS.find((section) => section.id === "traders");
 const readTo = (blocks: ReadonlyArray<Block<unknown>>) => blocks.reduce<number | null>((max, block) => (block.readAt !== null && (max === null || block.readAt > max) ? block.readAt : max), null);
 
 const WHOLE = { id: "leaderboard", name: "The leaderboard" } as const;
+const WIN_RATE = { id: "win-rate", name: "The win rate" } as const;
 
 /**
  * The Traders Leaderboard. One read per choice (`/traders/leaderboard`, again every 60 s, a 304 when nothing changed)
@@ -51,6 +54,7 @@ function LeaderboardBody() {
   const effective = phone && query.limit === STEP_SCREEN ? { ...query, limit: STEP_PHONE } : query;
   const hook = useTradersLeaderboard(effective);
   const read = useReadState(hook);
+  const winRate = useReadState(useTradersWinRate());
   const data = read.data;
   const to = data ? readTo([data.glance, data.table, data.staying]) : null;
   const onQuery = useCallback((change: Partial<LeaderboardQuery>) => setQuery((current) => nextQuery(current, change, step)), [step]);
@@ -62,6 +66,7 @@ function LeaderboardBody() {
   const retry = read.refetch;
   const failed = data === null && read.hasError && !read.isLoading;
   const staying = data?.staying.data ?? null;
+  const often = winRate.data?.block.data?.often ?? null;
   const ranked = data?.table.data?.rows ?? [];
   const weekMonth = staying?.pairs.find((pair) => pair.a === "week" && pair.b === "month") ?? null;
   const tableLine = lineFor(read, WHOLE, "table", "The leaderboard", data?.table);
@@ -102,6 +107,18 @@ function LeaderboardBody() {
         },
       ],
     },
+    {
+      variant: "full",
+      panels: [
+        {
+          key: "win-rate",
+          kind: "chart",
+          node: <WinRatePanel read={winRate} phone={phone} />,
+          line: lineFor(winRate, WIN_RATE, "block", WIN_RATE.name, winRate.data?.block),
+          fold: { title: "Winning often against earning", summary: often && often.traders > 0 ? `${often.gained} of the ${often.traders} that win most of their trades earned` : "Win rate against result, 24 hours" },
+        },
+      ],
+    },
     // The table above already lists the losses when that is its order.
     { variant: "full", panels: [effective.sort !== "losses" && ranked.length > 0 && { key: "losses", kind: "table", node: <LossesPanel window={effective.window} />, fold: { title: "The other end: the largest losses", summary: `Ten listed accounts, ${w}` } }] },
   ]);
@@ -123,7 +140,7 @@ function LeaderboardBody() {
         </PanelStack>
       </ScreenOnly>
       <ReportOnly>
-        <PanelStack>{data && to ? <LeaderboardReport data={data} readAt={to} /> : <ReportWaiting failed={read.hasError && !read.isLoading} onRetry={retry} loadingText="Reading the ranking" />}</PanelStack>
+        <PanelStack>{data && to ? <LeaderboardReport data={data} winRate={winRate.data?.block ?? null} readAt={to} /> : <ReportWaiting failed={read.hasError && !read.isLoading} onRetry={retry} loadingText="Reading the ranking" />}</PanelStack>
       </ReportOnly>
     </>
   );

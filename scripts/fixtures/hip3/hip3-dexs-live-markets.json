@@ -1,0 +1,3122 @@
+{
+  "success": true,
+  "data": {
+    "updatedAt": 1796614500000,
+    "seq": 1796614500000,
+    "ribbon": {
+      "status": "ok",
+      "readAt": 1796614200000,
+      "source": [
+        "hyperliquid",
+        "hypedexer"
+      ],
+      "reasons": [],
+      "data": {
+        "dexes": {
+          "active": 4,
+          "halted": 6
+        },
+        "markets": {
+          "listed": 342,
+          "live": 185,
+          "halted": 157
+        },
+        "growthShare": 0.918918918918919,
+        "deployersDistinct": 9,
+        "stakeHype": 2010189.4701542398,
+        "deployersWithStake": 9,
+        "fullestCaps": [
+          {
+            "dex": "xyz",
+            "usedPct": 39.027205117616575
+          },
+          {
+            "dex": "para",
+            "usedPct": 21.826715399399994
+          }
+        ]
+      }
+    },
+    "registry": {
+      "status": "ok",
+      "readAt": 1796614200000,
+      "source": [
+        "hyperliquid",
+        "hypedexer",
+        "liquidterminal"
+      ],
+      "reasons": [],
+      "data": {
+        "rows": [
+          {
+            "dex": "xyz",
+            "fullName": "XYZ",
+            "status": "active",
+            "collateral": {
+              "tokenId": 0,
+              "symbol": "USDC"
+            },
+            "markets": {
+              "listed": 153,
+              "live": 128,
+              "halted": 25
+            },
+            "volumeUsd": 1539745062.9537268,
+            "oiUsd": 3902720511.7616577,
+            "volumeShare": 0.978417216490125,
+            "oiShare": 0.9766673570772074,
+            "volumeRank": 1,
+            "oiRank": 1,
+            "growth": {
+              "growth": 122,
+              "standard": 6,
+              "unknown": 0,
+              "share": 0.953125,
+              "basis": "live"
+            },
+            "feeScale": {
+              "min": 1,
+              "max": 1,
+              "atOne": 128
+            },
+            "feesUsd": 204584.61739800058,
+            "trades": 3217881,
+            "cap": {
+              "totalUsd": 10000000000,
+              "usedPct": 39.027205117616575,
+              "roomUsd": 6097279488.238342
+            },
+            "fullestMarket": {
+              "market": "xyz:ANT",
+              "oiUsd": 456088618.4998,
+              "capUsd": 750000000,
+              "usedPct": 60.81181579997333
+            },
+            "marketsOverHalf": 2,
+            "marketsWithCap": 147,
+            "deployer": "0x88806a71d74ad0a510b350545c9ae490912f0888",
+            "feeRecipient": "0x83ffcfb1f2ad843c474b2e28df86c721cb869d3a",
+            "oracleUpdater": null,
+            "subDeployers": [
+              {
+                "permission": "registerAsset",
+                "addresses": [
+                  "0x7d16f116d252db609c56d27d6c9605eb03e16657",
+                  "0x8c4190018486a2dbac2629d688136e8990170ff2",
+                  "0xc0892b4f864807ec26dde6ad8dad6914e079059d"
+                ]
+              },
+              {
+                "permission": "setOracle",
+                "addresses": [
+                  "0x1234567890545d1df9ee64b35fdd16966e08acec"
+                ]
+              },
+              {
+                "permission": "setFeeRecipient",
+                "addresses": [
+                  "0x7d16f116d252db609c56d27d6c9605eb03e16657",
+                  "0xc0892b4f864807ec26dde6ad8dad6914e079059d"
+                ]
+              },
+              {
+                "permission": "haltTrading",
+                "addresses": [
+                  "0x7d16f116d252db609c56d27d6c9605eb03e16657",
+                  "0xc0892b4f864807ec26dde6ad8dad6914e079059d"
+                ]
+              },
+              {
+                "permission": "setMarginTableIds",
+                "addresses": [
+                  "0x7d16f116d252db609c56d27d6c9605eb03e16657",
+                  "0x8c4190018486a2dbac2629d688136e8990170ff2",
+                  "0xc0892b4f864807ec26dde6ad8dad6914e079059d"
+                ]
+              },
+              {
+                "permission": "setOpenInterestCaps",
+                "addresses": [
+                  "0x7d16f116d252db609c56d27d6c9605eb03e16657",
+                  "0x8c4190018486a2dbac2629d688136e8990170ff2",
+                  "0xc0892b4f864807ec26dde6ad8dad6914e079059d"
+                ]
+              },
+              {
+                "permission": "setFundingMultipliers",
+                "addresses": [
+                  "0x7d16f116d252db609c56d27d6c9605eb03e16657",
+                  "0x8c4190018486a2dbac2629d688136e8990170ff2",
+                  "0xc0892b4f864807ec26dde6ad8dad6914e079059d"
+                ]
+              },
+              {
+                "permission": "setMarginModes",
+                "addresses": [
+                  "0x7d16f116d252db609c56d27d6c9605eb03e16657",
+                  "0x8c4190018486a2dbac2629d688136e8990170ff2",
+                  "0xc0892b4f864807ec26dde6ad8dad6914e079059d"
+                ]
+              },
+              {
+                "permission": "setDeployerFees",
+                "addresses": [
+                  "0x7d16f116d252db609c56d27d6c9605eb03e16657",
+                  "0x8c4190018486a2dbac2629d688136e8990170ff2"
+                ]
+              },
+              {
+                "permission": "setFundingInterestRates",
+                "addresses": [
+                  "0x7d16f116d252db609c56d27d6c9605eb03e16657",
+                  "0x8c4190018486a2dbac2629d688136e8990170ff2",
+                  "0xc0892b4f864807ec26dde6ad8dad6914e079059d"
+                ]
+              },
+              {
+                "permission": "setPerpAnnotation",
+                "addresses": [
+                  "0x7d16f116d252db609c56d27d6c9605eb03e16657",
+                  "0x8c4190018486a2dbac2629d688136e8990170ff2",
+                  "0xc0892b4f864807ec26dde6ad8dad6914e079059d"
+                ]
+              }
+            ],
+            "stakeHype": 503044.11257063,
+            "netDepositUsd": 1008909440.419056,
+            "createdAt": null,
+            "firstRegisteredAt": 1761409374051,
+            "registrations": {
+              "registered": 119,
+              "failed": 13
+            }
+          },
+          {
+            "dex": "io",
+            "fullName": "EntropyIO",
+            "status": "active",
+            "collateral": {
+              "tokenId": 0,
+              "symbol": "USDC"
+            },
+            "markets": {
+              "listed": 27,
+              "live": 22,
+              "halted": 5
+            },
+            "volumeUsd": 30619575.423101004,
+            "oiUsd": 82034126.469024,
+            "volumeShare": 0.019456935096846133,
+            "oiShare": 0.020529282905906446,
+            "volumeRank": 2,
+            "oiRank": 2,
+            "growth": {
+              "growth": 21,
+              "standard": 1,
+              "unknown": 0,
+              "share": 0.9545454545454546,
+              "basis": "live"
+            },
+            "feeScale": {
+              "min": 1,
+              "max": 1,
+              "atOne": 22
+            },
+            "feesUsd": 5655.754707999972,
+            "trades": 271731,
+            "cap": {
+              "totalUsd": 500000000,
+              "usedPct": 16.4068252938048,
+              "roomUsd": 417965873.530976
+            },
+            "fullestMarket": {
+              "market": "io:OAI",
+              "oiUsd": 6920309.7736,
+              "capUsd": 12000000,
+              "usedPct": 57.66924811333334
+            },
+            "marketsOverHalf": 1,
+            "marketsWithCap": 22,
+            "deployer": "0x320c8988e3d1b5198f335802d7bfd2728a8fcac6",
+            "feeRecipient": null,
+            "oracleUpdater": "0x94757f8dcb4bf73b850195660e959d1105cfedd5",
+            "subDeployers": [
+              {
+                "permission": "registerAsset",
+                "addresses": [
+                  "0xd5d18d5f4026a33ca6c8fce75551b24cbb5452ea"
+                ]
+              },
+              {
+                "permission": "setOracle",
+                "addresses": [
+                  "0x94757f8dcb4bf73b850195660e959d1105cfedd5"
+                ]
+              },
+              {
+                "permission": "setFeeRecipient",
+                "addresses": [
+                  "0xd5d18d5f4026a33ca6c8fce75551b24cbb5452ea"
+                ]
+              },
+              {
+                "permission": "haltTrading",
+                "addresses": [
+                  "0xd5d18d5f4026a33ca6c8fce75551b24cbb5452ea"
+                ]
+              },
+              {
+                "permission": "setMarginTableIds",
+                "addresses": [
+                  "0x7704c6ec1fb6b359a63da840a0b1e9d66441ffe4"
+                ]
+              },
+              {
+                "permission": "setOpenInterestCaps",
+                "addresses": [
+                  "0x7704c6ec1fb6b359a63da840a0b1e9d66441ffe4"
+                ]
+              },
+              {
+                "permission": "setFundingMultipliers",
+                "addresses": [
+                  "0x6aa98caaa958d405206f8f4f9b886d0d618e1b6a",
+                  "0x7704c6ec1fb6b359a63da840a0b1e9d66441ffe4"
+                ]
+              },
+              {
+                "permission": "setMarginModes",
+                "addresses": [
+                  "0xd5d18d5f4026a33ca6c8fce75551b24cbb5452ea"
+                ]
+              },
+              {
+                "permission": "setDeployerFees",
+                "addresses": [
+                  "0xd5d18d5f4026a33ca6c8fce75551b24cbb5452ea"
+                ]
+              },
+              {
+                "permission": "setFundingInterestRates",
+                "addresses": [
+                  "0x7704c6ec1fb6b359a63da840a0b1e9d66441ffe4"
+                ]
+              },
+              {
+                "permission": "setPerpAnnotation",
+                "addresses": [
+                  "0x7704c6ec1fb6b359a63da840a0b1e9d66441ffe4"
+                ]
+              }
+            ],
+            "stakeHype": 501535.56067579,
+            "netDepositUsd": 46787688.243322,
+            "createdAt": null,
+            "firstRegisteredAt": 1787129732163,
+            "registrations": {
+              "registered": 9,
+              "failed": 2
+            }
+          },
+          {
+            "dex": "para",
+            "fullName": "Paragon",
+            "status": "active",
+            "collateral": {
+              "tokenId": 0,
+              "symbol": "USDC"
+            },
+            "markets": {
+              "listed": 41,
+              "live": 34,
+              "halted": 7
+            },
+            "volumeUsd": 3114080.780931,
+            "oiUsd": 10913357.699699998,
+            "volumeShare": 0.0019788147550601825,
+            "oiShare": 0.002731100059377023,
+            "volumeRank": 3,
+            "oiRank": 3,
+            "growth": {
+              "growth": 27,
+              "standard": 7,
+              "unknown": 0,
+              "share": 0.7941176470588235,
+              "basis": "live"
+            },
+            "feeScale": {
+              "min": 0.5,
+              "max": 1,
+              "atOne": 33
+            },
+            "feesUsd": 1052.3720669999977,
+            "trades": 43590,
+            "cap": {
+              "totalUsd": 50000000,
+              "usedPct": 21.826715399399994,
+              "roomUsd": 39086642.3003
+            },
+            "fullestMarket": {
+              "market": "para:TOTAL2",
+              "oiUsd": 492219.05981599994,
+              "capUsd": 5000000,
+              "usedPct": 9.844381196319999
+            },
+            "marketsOverHalf": 0,
+            "marketsWithCap": 35,
+            "deployer": "0x8888888c43cbb7e1c4132542e46831bffd866ed3",
+            "feeRecipient": "0x1770f43c71b8b2977771b73ca4c4cbe0c20412ed",
+            "oracleUpdater": "0x8888888c43cbb7e1c4132542e46831bffd866ed3",
+            "subDeployers": [
+              {
+                "permission": "registerAsset",
+                "addresses": [
+                  "0x765154b2355456ef9cdf413a380c35cccd00ca9c"
+                ]
+              },
+              {
+                "permission": "setOracle",
+                "addresses": [
+                  "0x764ed9d59c91a2c653fd50c43585917366244335",
+                  "0x8888888c43cbb7e1c4132542e46831bffd866ed3"
+                ]
+              }
+            ],
+            "stakeHype": 500623.72281511,
+            "netDepositUsd": 8312641.533921,
+            "createdAt": null,
+            "firstRegisteredAt": 1775003452700,
+            "registrations": {
+              "registered": 38,
+              "failed": 4
+            }
+          },
+          {
+            "dex": "mkts",
+            "fullName": "Markets By Kinetiq",
+            "status": "active",
+            "collateral": {
+              "tokenId": 0,
+              "symbol": "USDC"
+            },
+            "markets": {
+              "listed": 24,
+              "live": 1,
+              "halted": 23
+            },
+            "volumeUsd": 231388.35369,
+            "oiUsd": 288747.6645,
+            "volumeShare": 0.0001470336579688751,
+            "oiShare": 7.225995750900797e-05,
+            "volumeRank": 4,
+            "oiRank": 4,
+            "growth": {
+              "growth": 0,
+              "standard": 1,
+              "unknown": 0,
+              "share": 0,
+              "basis": "live"
+            },
+            "feeScale": {
+              "min": 1,
+              "max": 1,
+              "atOne": 1
+            },
+            "feesUsd": 264.96864200000016,
+            "trades": 1978,
+            "cap": {
+              "totalUsd": 100000000,
+              "usedPct": 0.2887476645,
+              "roomUsd": 99711252.3355
+            },
+            "fullestMarket": {
+              "market": "mkts:BVIV",
+              "oiUsd": 288747.6645,
+              "capUsd": 2000000,
+              "usedPct": 14.437383225
+            },
+            "marketsOverHalf": 0,
+            "marketsWithCap": 5,
+            "deployer": "0x71f0019cc7fa79e4f42587fb7b9a817d8d2429ec",
+            "feeRecipient": "0xbcd4071d023bf2aae484d724c130b5af6f0ca0d2",
+            "oracleUpdater": null,
+            "subDeployers": [
+              {
+                "permission": "registerAsset",
+                "addresses": [
+                  "0x2cb0dc3ac9a528527db7cc9210b9d4e3c7f68e19",
+                  "0xc4514914debbe9caee3e8786aa29b27a05c4957c"
+                ]
+              },
+              {
+                "permission": "setOracle",
+                "addresses": [
+                  "0x64752ac82334692392e7f9aba941dc9ce470c46e",
+                  "0xe99202afc998c66b16c1dbb41148ed25efda86c4"
+                ]
+              },
+              {
+                "permission": "haltTrading",
+                "addresses": [
+                  "0xecc1e0731ca1cbd237c0564935637c4c9e899e41"
+                ]
+              },
+              {
+                "permission": "setMarginTableIds",
+                "addresses": [
+                  "0xecc1e0731ca1cbd237c0564935637c4c9e899e41"
+                ]
+              },
+              {
+                "permission": "setOpenInterestCaps",
+                "addresses": [
+                  "0xecc1e0731ca1cbd237c0564935637c4c9e899e41"
+                ]
+              },
+              {
+                "permission": "setFundingMultipliers",
+                "addresses": [
+                  "0xecc1e0731ca1cbd237c0564935637c4c9e899e41"
+                ]
+              },
+              {
+                "permission": "setMarginModes",
+                "addresses": [
+                  "0xecc1e0731ca1cbd237c0564935637c4c9e899e41"
+                ]
+              },
+              {
+                "permission": "setDeployerFees",
+                "addresses": [
+                  "0xecc1e0731ca1cbd237c0564935637c4c9e899e41"
+                ]
+              },
+              {
+                "permission": "setFundingInterestRates",
+                "addresses": [
+                  "0xe38a4ea7103894d8d29f38bfe69b5d28f038581a",
+                  "0xecc1e0731ca1cbd237c0564935637c4c9e899e41"
+                ]
+              },
+              {
+                "permission": "setPerpAnnotation",
+                "addresses": [
+                  "0xecc1e0731ca1cbd237c0564935637c4c9e899e41"
+                ]
+              },
+              {
+                "permission": "setFundingClamps",
+                "addresses": [
+                  "0xecc1e0731ca1cbd237c0564935637c4c9e899e41"
+                ]
+              }
+            ],
+            "stakeHype": 500320.65656288,
+            "netDepositUsd": 693876.682319,
+            "createdAt": null,
+            "firstRegisteredAt": 1789494882631,
+            "registrations": {
+              "registered": 1,
+              "failed": 1
+            }
+          },
+          {
+            "dex": "abcd",
+            "fullName": "ABCDEx",
+            "status": "halted",
+            "collateral": {
+              "tokenId": 0,
+              "symbol": "USDC"
+            },
+            "markets": {
+              "listed": 1,
+              "live": 0,
+              "halted": 1
+            },
+            "volumeUsd": 0,
+            "oiUsd": 0,
+            "volumeShare": 0,
+            "oiShare": 0,
+            "volumeRank": null,
+            "oiRank": null,
+            "growth": {
+              "growth": 0,
+              "standard": 1,
+              "unknown": 0,
+              "share": 0,
+              "basis": "listed"
+            },
+            "feeScale": {
+              "min": 1,
+              "max": 1,
+              "atOne": 0
+            },
+            "feesUsd": 0,
+            "trades": 0,
+            "cap": null,
+            "fullestMarket": null,
+            "marketsOverHalf": 0,
+            "marketsWithCap": 0,
+            "deployer": "0x372c7f69d0ecc14f73f89bd8a7dfb41bdf29857c",
+            "feeRecipient": null,
+            "oracleUpdater": null,
+            "subDeployers": [],
+            "stakeHype": 1003.13820056,
+            "netDepositUsd": 0.01,
+            "createdAt": 1768325162918,
+            "firstRegisteredAt": 1768325162918,
+            "registrations": {
+              "registered": 1,
+              "failed": 1
+            }
+          },
+          {
+            "dex": "cash",
+            "fullName": "dreamcash",
+            "status": "halted",
+            "collateral": {
+              "tokenId": 268,
+              "symbol": "USDT0"
+            },
+            "markets": {
+              "listed": 17,
+              "live": 0,
+              "halted": 17
+            },
+            "volumeUsd": 0,
+            "oiUsd": 0,
+            "volumeShare": 0,
+            "oiShare": 0,
+            "volumeRank": null,
+            "oiRank": null,
+            "growth": {
+              "growth": 14,
+              "standard": 3,
+              "unknown": 0,
+              "share": 0.8235294117647058,
+              "basis": "listed"
+            },
+            "feeScale": {
+              "min": 1,
+              "max": 1,
+              "atOne": 0
+            },
+            "feesUsd": 0,
+            "trades": 0,
+            "cap": {
+              "totalUsd": 200000000,
+              "usedPct": 0,
+              "roomUsd": 200000000
+            },
+            "fullestMarket": null,
+            "marketsOverHalf": 0,
+            "marketsWithCap": 15,
+            "deployer": "0xffa8198c62adb1e811629bd54c9b646d726deef7",
+            "feeRecipient": "0xaa7f0d3da989dae8fd166345a3ce21509f8c8bb4",
+            "oracleUpdater": null,
+            "subDeployers": [
+              {
+                "permission": "setOracle",
+                "addresses": [
+                  "0xa1607092ef78d439f097c1aec678a08902c773e2",
+                  "0xe2de88eb25452f26dd02cbe21a3c2a4db17f9b1d"
+                ]
+              },
+              {
+                "permission": "insertMarginTable",
+                "addresses": [
+                  "0x50ad2695c1e2a896c65b9a9382926eebbf4a77a6"
+                ]
+              },
+              {
+                "permission": "haltTrading",
+                "addresses": [
+                  "0x50ad2695c1e2a896c65b9a9382926eebbf4a77a6"
+                ]
+              },
+              {
+                "permission": "setMarginTableIds",
+                "addresses": [
+                  "0x50ad2695c1e2a896c65b9a9382926eebbf4a77a6"
+                ]
+              },
+              {
+                "permission": "setOpenInterestCaps",
+                "addresses": [
+                  "0x50ad2695c1e2a896c65b9a9382926eebbf4a77a6"
+                ]
+              },
+              {
+                "permission": "setFundingMultipliers",
+                "addresses": [
+                  "0x1a5ddaccd40db649cbe68d72a3017c30a96902fb",
+                  "0x50ad2695c1e2a896c65b9a9382926eebbf4a77a6"
+                ]
+              },
+              {
+                "permission": "setMarginModes",
+                "addresses": [
+                  "0x50ad2695c1e2a896c65b9a9382926eebbf4a77a6"
+                ]
+              },
+              {
+                "permission": "setFundingInterestRates",
+                "addresses": [
+                  "0x50ad2695c1e2a896c65b9a9382926eebbf4a77a6"
+                ]
+              },
+              {
+                "permission": "setPerpAnnotation",
+                "addresses": [
+                  "0x50ad2695c1e2a896c65b9a9382926eebbf4a77a6"
+                ]
+              }
+            ],
+            "stakeHype": 0.0375142,
+            "netDepositUsd": 96927.874974,
+            "createdAt": 1768559687407,
+            "firstRegisteredAt": 1768559687407,
+            "registrations": {
+              "registered": 17,
+              "failed": 2
+            }
+          },
+          {
+            "dex": "flx",
+            "fullName": "Felix Exchange",
+            "status": "halted",
+            "collateral": {
+              "tokenId": 360,
+              "symbol": null
+            },
+            "markets": {
+              "listed": 16,
+              "live": 0,
+              "halted": 16
+            },
+            "volumeUsd": 0,
+            "oiUsd": 0,
+            "volumeShare": 0,
+            "oiShare": 0,
+            "volumeRank": null,
+            "oiRank": null,
+            "growth": {
+              "growth": 12,
+              "standard": 4,
+              "unknown": 0,
+              "share": 0.75,
+              "basis": "listed"
+            },
+            "feeScale": {
+              "min": 1,
+              "max": 1,
+              "atOne": 0
+            },
+            "feesUsd": 0,
+            "trades": 0,
+            "cap": {
+              "totalUsd": 200000000,
+              "usedPct": 0,
+              "roomUsd": 200000000
+            },
+            "fullestMarket": null,
+            "marketsOverHalf": 0,
+            "marketsWithCap": 15,
+            "deployer": "0x2fab552502a6d45920d5741a2f3ebf4c35536352",
+            "feeRecipient": "0xe2872b5ae7dcbba40cc4510d08c8bbea95b42d43",
+            "oracleUpdater": "0x94757f8dcb4bf73b850195660e959d1105cfedd5",
+            "subDeployers": [
+              {
+                "permission": "registerAsset",
+                "addresses": [
+                  "0xd0d4ef34424af3da883672b8cdeca751293655a5"
+                ]
+              },
+              {
+                "permission": "setOracle",
+                "addresses": [
+                  "0x94757f8dcb4bf73b850195660e959d1105cfedd5",
+                  "0xd0d4ef34424af3da883672b8cdeca751293655a5"
+                ]
+              },
+              {
+                "permission": "insertMarginTable",
+                "addresses": [
+                  "0xd0d4ef34424af3da883672b8cdeca751293655a5"
+                ]
+              },
+              {
+                "permission": "setFeeRecipient",
+                "addresses": [
+                  "0xd0d4ef34424af3da883672b8cdeca751293655a5"
+                ]
+              },
+              {
+                "permission": "haltTrading",
+                "addresses": [
+                  "0xd0d4ef34424af3da883672b8cdeca751293655a5"
+                ]
+              },
+              {
+                "permission": "setMarginTableIds",
+                "addresses": [
+                  "0xd0d4ef34424af3da883672b8cdeca751293655a5"
+                ]
+              },
+              {
+                "permission": "setOpenInterestCaps",
+                "addresses": [
+                  "0x17f5d164a9fa8ed292cdc91e34c0edeed6fc9b90",
+                  "0xd0d4ef34424af3da883672b8cdeca751293655a5"
+                ]
+              },
+              {
+                "permission": "setFundingMultipliers",
+                "addresses": [
+                  "0xae083732032a813f9142733cdf380e1bc9e518af",
+                  "0xd0d4ef34424af3da883672b8cdeca751293655a5"
+                ]
+              },
+              {
+                "permission": "setMarginModes",
+                "addresses": [
+                  "0xd0d4ef34424af3da883672b8cdeca751293655a5"
+                ]
+              },
+              {
+                "permission": "setDeployerFees",
+                "addresses": [
+                  "0xd0d4ef34424af3da883672b8cdeca751293655a5"
+                ]
+              },
+              {
+                "permission": "setFundingInterestRates",
+                "addresses": [
+                  "0xd0d4ef34424af3da883672b8cdeca751293655a5"
+                ]
+              },
+              {
+                "permission": "setPerpAnnotation",
+                "addresses": [
+                  "0xd0d4ef34424af3da883672b8cdeca751293655a5"
+                ]
+              }
+            ],
+            "stakeHype": 0.00291827,
+            "netDepositUsd": 5635.414695,
+            "createdAt": 1762938621713,
+            "firstRegisteredAt": 1762938621713,
+            "registrations": {
+              "registered": 13,
+              "failed": 0
+            }
+          },
+          {
+            "dex": "hyna",
+            "fullName": "HyENA",
+            "status": "halted",
+            "collateral": {
+              "tokenId": 235,
+              "symbol": "USDE"
+            },
+            "markets": {
+              "listed": 25,
+              "live": 0,
+              "halted": 25
+            },
+            "volumeUsd": 0,
+            "oiUsd": 0,
+            "volumeShare": 0,
+            "oiShare": 0,
+            "volumeRank": null,
+            "oiRank": null,
+            "growth": {
+              "growth": 1,
+              "standard": 24,
+              "unknown": 0,
+              "share": 0.04,
+              "basis": "listed"
+            },
+            "feeScale": {
+              "min": 0.1111,
+              "max": 0.1111,
+              "atOne": 0
+            },
+            "feesUsd": 0,
+            "trades": 0,
+            "cap": {
+              "totalUsd": 150000000,
+              "usedPct": 0,
+              "roomUsd": 150000000
+            },
+            "fullestMarket": null,
+            "marketsOverHalf": 0,
+            "marketsWithCap": 24,
+            "deployer": "0x53e655101ea361537124ef814ad4e654b54d0637",
+            "feeRecipient": null,
+            "oracleUpdater": "0xaab93501e78f5105e265a1eafda10ce6530de17e",
+            "subDeployers": [
+              {
+                "permission": "setOracle",
+                "addresses": [
+                  "0xaab93501e78f5105e265a1eafda10ce6530de17e",
+                  "0xaffde4868990b0b547dea3aaf8082b69825bbc2f"
+                ]
+              }
+            ],
+            "stakeHype": 0.00193007,
+            "netDepositUsd": 25145.691579,
+            "createdAt": 1764757929252,
+            "firstRegisteredAt": 1764757929252,
+            "registrations": {
+              "registered": 21,
+              "failed": 1
+            }
+          },
+          {
+            "dex": "km",
+            "fullName": "Markets by Kinetiq",
+            "status": "halted",
+            "collateral": {
+              "tokenId": 360,
+              "symbol": null
+            },
+            "markets": {
+              "listed": 23,
+              "live": 0,
+              "halted": 23
+            },
+            "volumeUsd": 0,
+            "oiUsd": 0,
+            "volumeShare": 0,
+            "oiShare": 0,
+            "volumeRank": null,
+            "oiRank": null,
+            "growth": {
+              "growth": 20,
+              "standard": 3,
+              "unknown": 0,
+              "share": 0.8695652173913043,
+              "basis": "listed"
+            },
+            "feeScale": {
+              "min": 1,
+              "max": 1,
+              "atOne": 0
+            },
+            "feesUsd": 0,
+            "trades": 0,
+            "cap": {
+              "totalUsd": 100000000,
+              "usedPct": 0,
+              "roomUsd": 100000000
+            },
+            "fullestMarket": null,
+            "marketsOverHalf": 0,
+            "marketsWithCap": 22,
+            "deployer": "0x71f0019cc7fa79e4f42587fb7b9a817d8d2429ec",
+            "feeRecipient": "0xbcd4071d023bf2aae484d724c130b5af6f0ca0d2",
+            "oracleUpdater": null,
+            "subDeployers": [
+              {
+                "permission": "registerAsset",
+                "addresses": [
+                  "0x2cb0dc3ac9a528527db7cc9210b9d4e3c7f68e19"
+                ]
+              },
+              {
+                "permission": "setOracle",
+                "addresses": [
+                  "0xe99202afc998c66b16c1dbb41148ed25efda86c4"
+                ]
+              },
+              {
+                "permission": "haltTrading",
+                "addresses": [
+                  "0xecc1e0731ca1cbd237c0564935637c4c9e899e41"
+                ]
+              },
+              {
+                "permission": "setMarginTableIds",
+                "addresses": [
+                  "0xecc1e0731ca1cbd237c0564935637c4c9e899e41"
+                ]
+              },
+              {
+                "permission": "setOpenInterestCaps",
+                "addresses": [
+                  "0xecc1e0731ca1cbd237c0564935637c4c9e899e41"
+                ]
+              },
+              {
+                "permission": "setFundingMultipliers",
+                "addresses": [
+                  "0xecc1e0731ca1cbd237c0564935637c4c9e899e41"
+                ]
+              },
+              {
+                "permission": "setMarginModes",
+                "addresses": [
+                  "0xecc1e0731ca1cbd237c0564935637c4c9e899e41"
+                ]
+              },
+              {
+                "permission": "setFundingInterestRates",
+                "addresses": [
+                  "0xecc1e0731ca1cbd237c0564935637c4c9e899e41"
+                ]
+              },
+              {
+                "permission": "setPerpAnnotation",
+                "addresses": [
+                  "0xecc1e0731ca1cbd237c0564935637c4c9e899e41"
+                ]
+              }
+            ],
+            "stakeHype": 500320.65656288,
+            "netDepositUsd": 23324.485275,
+            "createdAt": 1766393627933,
+            "firstRegisteredAt": 1766393627933,
+            "registrations": {
+              "registered": 21,
+              "failed": 2
+            }
+          },
+          {
+            "dex": "vntl",
+            "fullName": "Ventuals",
+            "status": "halted",
+            "collateral": {
+              "tokenId": 360,
+              "symbol": null
+            },
+            "markets": {
+              "listed": 15,
+              "live": 0,
+              "halted": 15
+            },
+            "volumeUsd": 0,
+            "oiUsd": 0,
+            "volumeShare": 0,
+            "oiShare": 0,
+            "volumeRank": null,
+            "oiRank": null,
+            "growth": {
+              "growth": 10,
+              "standard": 5,
+              "unknown": 0,
+              "share": 0.6666666666666666,
+              "basis": "listed"
+            },
+            "feeScale": {
+              "min": 1,
+              "max": 1,
+              "atOne": 0
+            },
+            "feesUsd": 0,
+            "trades": 0,
+            "cap": {
+              "totalUsd": 50000000,
+              "usedPct": 0,
+              "roomUsd": 50000000
+            },
+            "fullestMarket": null,
+            "marketsOverHalf": 0,
+            "marketsWithCap": 15,
+            "deployer": "0x8888888192a4a0593c13532ba48449fc24c3beda",
+            "feeRecipient": "0x5afe865300895b96d20132a8d9fa8e7829334b52",
+            "oracleUpdater": null,
+            "subDeployers": [
+              {
+                "permission": "registerAsset",
+                "addresses": [
+                  "0xdfc9f8b03664fb312c51ebf820eaefb6732f495a"
+                ]
+              },
+              {
+                "permission": "setOracle",
+                "addresses": [
+                  "0x0ac1e81a640f1492c286d71031af5af27a9b712e"
+                ]
+              },
+              {
+                "permission": "setMarginTableIds",
+                "addresses": [
+                  "0x6bdf4b47b638a8bb8ba630fbf867dc0f458d953e"
+                ]
+              },
+              {
+                "permission": "setOpenInterestCaps",
+                "addresses": [
+                  "0x6bdf4b47b638a8bb8ba630fbf867dc0f458d953e"
+                ]
+              },
+              {
+                "permission": "setFundingMultipliers",
+                "addresses": [
+                  "0x6bdf4b47b638a8bb8ba630fbf867dc0f458d953e",
+                  "0x9f82ce39734468c213f46834d0189222e1fadf5b"
+                ]
+              },
+              {
+                "permission": "setPerpAnnotation",
+                "addresses": [
+                  "0x6bdf4b47b638a8bb8ba630fbf867dc0f458d953e"
+                ]
+              }
+            ],
+            "stakeHype": 3662.23696673,
+            "netDepositUsd": 2966.390259,
+            "createdAt": 1762959948985,
+            "firstRegisteredAt": 1762959948985,
+            "registrations": {
+              "registered": 14,
+              "failed": 1
+            }
+          }
+        ]
+      }
+    },
+    "growth": {
+      "status": "ok",
+      "readAt": 1796614495000,
+      "source": [
+        "hyperliquid"
+      ],
+      "reasons": [],
+      "data": {
+        "total": {
+          "growth": {
+            "markets": 170,
+            "volumeUsd": 1515361376.06791,
+            "oiUsd": 3687723975.550624
+          },
+          "standard": {
+            "markets": 15,
+            "volumeUsd": 58348731.44353899,
+            "oiUsd": 308232768.04425794
+          },
+          "unlisted": 0,
+          "volumeShare": 0.9629228209407593,
+          "oiShare": 0.922863837668332
+        },
+        "rows": [
+          {
+            "dex": "xyz",
+            "status": "active",
+            "growth": {
+              "growth": 122,
+              "standard": 6,
+              "unknown": 0,
+              "share": 0.953125,
+              "basis": "live"
+            },
+            "feeScale": {
+              "min": 1,
+              "max": 1,
+              "atOne": 128
+            },
+            "flow": {
+              "growth": {
+                "markets": 122,
+                "volumeUsd": 1483617447.390192,
+                "oiUsd": 3602540005.2733197
+              },
+              "standard": {
+                "markets": 6,
+                "volumeUsd": 56127615.563535,
+                "oiUsd": 300180506.488338
+              },
+              "unlisted": 0,
+              "volumeShare": 0.9635474619052429,
+              "oiShare": 0.9230842932298939
+            }
+          },
+          {
+            "dex": "io",
+            "status": "active",
+            "growth": {
+              "growth": 21,
+              "standard": 1,
+              "unknown": 0,
+              "share": 0.9545454545454546,
+              "basis": "live"
+            },
+            "feeScale": {
+              "min": 1,
+              "max": 1,
+              "atOne": 22
+            },
+            "flow": {
+              "growth": {
+                "markets": 21,
+                "volumeUsd": 29363921.209461004,
+                "oiUsd": 76464938.79686402
+              },
+              "standard": {
+                "markets": 1,
+                "volumeUsd": 1255654.2136400004,
+                "oiUsd": 5569187.672159999
+              },
+              "unlisted": 0,
+              "volumeShare": 0.9589917823389325,
+              "oiShare": 0.9321113308342118
+            }
+          },
+          {
+            "dex": "para",
+            "status": "active",
+            "growth": {
+              "growth": 27,
+              "standard": 7,
+              "unknown": 0,
+              "share": 0.7941176470588235,
+              "basis": "live"
+            },
+            "feeScale": {
+              "min": 0.5,
+              "max": 1,
+              "atOne": 33
+            },
+            "flow": {
+              "growth": {
+                "markets": 27,
+                "volumeUsd": 2380007.4682570007,
+                "oiUsd": 8719031.48044
+              },
+              "standard": {
+                "markets": 7,
+                "volumeUsd": 734073.3126739998,
+                "oiUsd": 2194326.21926
+              },
+              "unlisted": 0,
+              "volumeShare": 0.7642728739828843,
+              "oiShare": 0.7989320720862727
+            }
+          },
+          {
+            "dex": "mkts",
+            "status": "active",
+            "growth": {
+              "growth": 0,
+              "standard": 1,
+              "unknown": 0,
+              "share": 0,
+              "basis": "live"
+            },
+            "feeScale": {
+              "min": 1,
+              "max": 1,
+              "atOne": 1
+            },
+            "flow": {
+              "growth": {
+                "markets": 0,
+                "volumeUsd": 0,
+                "oiUsd": 0
+              },
+              "standard": {
+                "markets": 1,
+                "volumeUsd": 231388.35369,
+                "oiUsd": 288747.6645
+              },
+              "unlisted": 0,
+              "volumeShare": 0,
+              "oiShare": 0
+            }
+          },
+          {
+            "dex": "abcd",
+            "status": "halted",
+            "growth": {
+              "growth": 0,
+              "standard": 1,
+              "unknown": 0,
+              "share": 0,
+              "basis": "listed"
+            },
+            "feeScale": {
+              "min": 1,
+              "max": 1,
+              "atOne": 0
+            },
+            "flow": {
+              "growth": {
+                "markets": 0,
+                "volumeUsd": 0,
+                "oiUsd": 0
+              },
+              "standard": {
+                "markets": 0,
+                "volumeUsd": 0,
+                "oiUsd": 0
+              },
+              "unlisted": 0,
+              "volumeShare": null,
+              "oiShare": null
+            }
+          },
+          {
+            "dex": "cash",
+            "status": "halted",
+            "growth": {
+              "growth": 14,
+              "standard": 3,
+              "unknown": 0,
+              "share": 0.8235294117647058,
+              "basis": "listed"
+            },
+            "feeScale": {
+              "min": 1,
+              "max": 1,
+              "atOne": 0
+            },
+            "flow": {
+              "growth": {
+                "markets": 0,
+                "volumeUsd": 0,
+                "oiUsd": 0
+              },
+              "standard": {
+                "markets": 0,
+                "volumeUsd": 0,
+                "oiUsd": 0
+              },
+              "unlisted": 0,
+              "volumeShare": null,
+              "oiShare": null
+            }
+          },
+          {
+            "dex": "flx",
+            "status": "halted",
+            "growth": {
+              "growth": 12,
+              "standard": 4,
+              "unknown": 0,
+              "share": 0.75,
+              "basis": "listed"
+            },
+            "feeScale": {
+              "min": 1,
+              "max": 1,
+              "atOne": 0
+            },
+            "flow": {
+              "growth": {
+                "markets": 0,
+                "volumeUsd": 0,
+                "oiUsd": 0
+              },
+              "standard": {
+                "markets": 0,
+                "volumeUsd": 0,
+                "oiUsd": 0
+              },
+              "unlisted": 0,
+              "volumeShare": null,
+              "oiShare": null
+            }
+          },
+          {
+            "dex": "hyna",
+            "status": "halted",
+            "growth": {
+              "growth": 1,
+              "standard": 24,
+              "unknown": 0,
+              "share": 0.04,
+              "basis": "listed"
+            },
+            "feeScale": {
+              "min": 0.1111,
+              "max": 0.1111,
+              "atOne": 0
+            },
+            "flow": {
+              "growth": {
+                "markets": 0,
+                "volumeUsd": 0,
+                "oiUsd": 0
+              },
+              "standard": {
+                "markets": 0,
+                "volumeUsd": 0,
+                "oiUsd": 0
+              },
+              "unlisted": 0,
+              "volumeShare": null,
+              "oiShare": null
+            }
+          },
+          {
+            "dex": "km",
+            "status": "halted",
+            "growth": {
+              "growth": 20,
+              "standard": 3,
+              "unknown": 0,
+              "share": 0.8695652173913043,
+              "basis": "listed"
+            },
+            "feeScale": {
+              "min": 1,
+              "max": 1,
+              "atOne": 0
+            },
+            "flow": {
+              "growth": {
+                "markets": 0,
+                "volumeUsd": 0,
+                "oiUsd": 0
+              },
+              "standard": {
+                "markets": 0,
+                "volumeUsd": 0,
+                "oiUsd": 0
+              },
+              "unlisted": 0,
+              "volumeShare": null,
+              "oiShare": null
+            }
+          },
+          {
+            "dex": "vntl",
+            "status": "halted",
+            "growth": {
+              "growth": 10,
+              "standard": 5,
+              "unknown": 0,
+              "share": 0.6666666666666666,
+              "basis": "listed"
+            },
+            "feeScale": {
+              "min": 1,
+              "max": 1,
+              "atOne": 0
+            },
+            "flow": {
+              "growth": {
+                "markets": 0,
+                "volumeUsd": 0,
+                "oiUsd": 0
+              },
+              "standard": {
+                "markets": 0,
+                "volumeUsd": 0,
+                "oiUsd": 0
+              },
+              "unlisted": 0,
+              "volumeShare": null,
+              "oiShare": null
+            }
+          }
+        ]
+      }
+    },
+    "addresses": {
+      "status": "ok",
+      "readAt": 1796614440000,
+      "source": [
+        "hyperliquid"
+      ],
+      "reasons": [],
+      "data": {
+        "distinct": 44,
+        "rows": [
+          {
+            "address": "0x2cb0dc3ac9a528527db7cc9210b9d4e3c7f68e19",
+            "dexes": [
+              "km",
+              "mkts"
+            ],
+            "roles": [
+              {
+                "dex": "km",
+                "role": "subDeployer",
+                "permissions": [
+                  "registerAsset"
+                ]
+              },
+              {
+                "dex": "mkts",
+                "role": "subDeployer",
+                "permissions": [
+                  "registerAsset"
+                ]
+              }
+            ]
+          },
+          {
+            "address": "0x71f0019cc7fa79e4f42587fb7b9a817d8d2429ec",
+            "dexes": [
+              "km",
+              "mkts"
+            ],
+            "roles": [
+              {
+                "dex": "km",
+                "role": "deployer",
+                "permissions": []
+              },
+              {
+                "dex": "mkts",
+                "role": "deployer",
+                "permissions": []
+              }
+            ]
+          },
+          {
+            "address": "0x94757f8dcb4bf73b850195660e959d1105cfedd5",
+            "dexes": [
+              "flx",
+              "io"
+            ],
+            "roles": [
+              {
+                "dex": "flx",
+                "role": "oracleUpdater",
+                "permissions": []
+              },
+              {
+                "dex": "flx",
+                "role": "subDeployer",
+                "permissions": [
+                  "setOracle"
+                ]
+              },
+              {
+                "dex": "io",
+                "role": "oracleUpdater",
+                "permissions": []
+              },
+              {
+                "dex": "io",
+                "role": "subDeployer",
+                "permissions": [
+                  "setOracle"
+                ]
+              }
+            ]
+          },
+          {
+            "address": "0xbcd4071d023bf2aae484d724c130b5af6f0ca0d2",
+            "dexes": [
+              "km",
+              "mkts"
+            ],
+            "roles": [
+              {
+                "dex": "km",
+                "role": "feeRecipient",
+                "permissions": []
+              },
+              {
+                "dex": "mkts",
+                "role": "feeRecipient",
+                "permissions": []
+              }
+            ]
+          },
+          {
+            "address": "0xe99202afc998c66b16c1dbb41148ed25efda86c4",
+            "dexes": [
+              "km",
+              "mkts"
+            ],
+            "roles": [
+              {
+                "dex": "km",
+                "role": "subDeployer",
+                "permissions": [
+                  "setOracle"
+                ]
+              },
+              {
+                "dex": "mkts",
+                "role": "subDeployer",
+                "permissions": [
+                  "setOracle"
+                ]
+              }
+            ]
+          },
+          {
+            "address": "0xecc1e0731ca1cbd237c0564935637c4c9e899e41",
+            "dexes": [
+              "km",
+              "mkts"
+            ],
+            "roles": [
+              {
+                "dex": "km",
+                "role": "subDeployer",
+                "permissions": [
+                  "haltTrading",
+                  "setMarginTableIds",
+                  "setOpenInterestCaps",
+                  "setFundingMultipliers",
+                  "setMarginModes",
+                  "setFundingInterestRates",
+                  "setPerpAnnotation"
+                ]
+              },
+              {
+                "dex": "mkts",
+                "role": "subDeployer",
+                "permissions": [
+                  "haltTrading",
+                  "setMarginTableIds",
+                  "setOpenInterestCaps",
+                  "setFundingMultipliers",
+                  "setMarginModes",
+                  "setDeployerFees",
+                  "setFundingInterestRates",
+                  "setPerpAnnotation",
+                  "setFundingClamps"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "stake": {
+      "status": "ok",
+      "readAt": 1796614200000,
+      "source": [
+        "hyperliquid"
+      ],
+      "reasons": [],
+      "data": {
+        "requiredHype": 500000,
+        "rows": [
+          {
+            "address": "0x88806a71d74ad0a510b350545c9ae490912f0888",
+            "dexes": [
+              "xyz"
+            ],
+            "stake": {
+              "delegatedHype": 503044.11257063,
+              "pendingWithdrawalHype": 0,
+              "nPendingWithdrawals": 0,
+              "readAt": 1796614200000,
+              "stale": false
+            }
+          },
+          {
+            "address": "0x320c8988e3d1b5198f335802d7bfd2728a8fcac6",
+            "dexes": [
+              "io"
+            ],
+            "stake": {
+              "delegatedHype": 501535.56067579,
+              "pendingWithdrawalHype": 0,
+              "nPendingWithdrawals": 0,
+              "readAt": 1796614200000,
+              "stale": false
+            }
+          },
+          {
+            "address": "0x8888888c43cbb7e1c4132542e46831bffd866ed3",
+            "dexes": [
+              "para"
+            ],
+            "stake": {
+              "delegatedHype": 500623.72281511,
+              "pendingWithdrawalHype": 0,
+              "nPendingWithdrawals": 0,
+              "readAt": 1796614200000,
+              "stale": false
+            }
+          },
+          {
+            "address": "0x71f0019cc7fa79e4f42587fb7b9a817d8d2429ec",
+            "dexes": [
+              "km",
+              "mkts"
+            ],
+            "stake": {
+              "delegatedHype": 500320.65656288,
+              "pendingWithdrawalHype": 0,
+              "nPendingWithdrawals": 0,
+              "readAt": 1796614200000,
+              "stale": false
+            }
+          },
+          {
+            "address": "0x8888888192a4a0593c13532ba48449fc24c3beda",
+            "dexes": [
+              "vntl"
+            ],
+            "stake": {
+              "delegatedHype": 3662.23696673,
+              "pendingWithdrawalHype": 123.09731371,
+              "nPendingWithdrawals": 4,
+              "readAt": 1796614200000,
+              "stale": false
+            }
+          },
+          {
+            "address": "0x372c7f69d0ecc14f73f89bd8a7dfb41bdf29857c",
+            "dexes": [
+              "abcd"
+            ],
+            "stake": {
+              "delegatedHype": 1003.13820056,
+              "pendingWithdrawalHype": 0,
+              "nPendingWithdrawals": 0,
+              "readAt": 1796614200000,
+              "stale": false
+            }
+          },
+          {
+            "address": "0xffa8198c62adb1e811629bd54c9b646d726deef7",
+            "dexes": [
+              "cash"
+            ],
+            "stake": {
+              "delegatedHype": 0.0375142,
+              "pendingWithdrawalHype": 0,
+              "nPendingWithdrawals": 0,
+              "readAt": 1796614200000,
+              "stale": false
+            }
+          },
+          {
+            "address": "0x2fab552502a6d45920d5741a2f3ebf4c35536352",
+            "dexes": [
+              "flx"
+            ],
+            "stake": {
+              "delegatedHype": 0.00291827,
+              "pendingWithdrawalHype": 0,
+              "nPendingWithdrawals": 0,
+              "readAt": 1796614200000,
+              "stale": false
+            }
+          },
+          {
+            "address": "0x53e655101ea361537124ef814ad4e654b54d0637",
+            "dexes": [
+              "hyna"
+            ],
+            "stake": {
+              "delegatedHype": 0.00193007,
+              "pendingWithdrawalHype": 0,
+              "nPendingWithdrawals": 0,
+              "readAt": 1796614200000,
+              "stale": false
+            }
+          }
+        ]
+      }
+    },
+    "liveMarkets": {
+      "status": "ok",
+      "readAt": 1796614495000,
+      "source": [
+        "hyperliquid"
+      ],
+      "reasons": [],
+      "data": {
+        "dexes": [
+          {
+            "dex": "xyz",
+            "markets": [
+              {
+                "market": "xyz:SP500",
+                "volumeUsd": 166766777.95,
+                "oiUsd": 500442171.48,
+                "gapBp": 0
+              },
+              {
+                "market": "xyz:ANT",
+                "volumeUsd": 92002652.07,
+                "oiUsd": 456088618.5,
+                "gapBp": 0
+              },
+              {
+                "market": "xyz:XYZ100",
+                "volumeUsd": 291272843.09,
+                "oiUsd": 339108049.31,
+                "gapBp": -1.12
+              },
+              {
+                "market": "xyz:NVDA",
+                "volumeUsd": 164983360.11,
+                "oiUsd": 298823309.48,
+                "gapBp": 4.34
+              },
+              {
+                "market": "xyz:GOLD",
+                "volumeUsd": 34238266.93,
+                "oiUsd": 232841055.19,
+                "gapBp": 0
+              },
+              {
+                "market": "xyz:GOOGL",
+                "volumeUsd": 36548128.56,
+                "oiUsd": 199075888.43,
+                "gapBp": 0
+              },
+              {
+                "market": "xyz:SKHX",
+                "volumeUsd": 134797588.73,
+                "oiUsd": 166489797.75,
+                "gapBp": 8.65
+              },
+              {
+                "market": "xyz:MU",
+                "volumeUsd": 49694162.88,
+                "oiUsd": 158858064.49,
+                "gapBp": 2.08
+              },
+              {
+                "market": "xyz:CL",
+                "volumeUsd": 24083452.94,
+                "oiUsd": 125249595.47,
+                "gapBp": -12.48
+              },
+              {
+                "market": "xyz:BRENTOIL",
+                "volumeUsd": 28628401.23,
+                "oiUsd": 117747594.21,
+                "gapBp": -25.74
+              },
+              {
+                "market": "xyz:SPCX",
+                "volumeUsd": 21805547.08,
+                "oiUsd": 110089445.71,
+                "gapBp": -1.51
+              },
+              {
+                "market": "xyz:AAPL",
+                "volumeUsd": 16966161.9,
+                "oiUsd": 105320843.82,
+                "gapBp": 0
+              },
+              {
+                "market": "xyz:SILVER",
+                "volumeUsd": 58392844.48,
+                "oiUsd": 86739781.82,
+                "gapBp": 4.12
+              },
+              {
+                "market": "xyz:SKHY",
+                "volumeUsd": 29220615.37,
+                "oiUsd": 62773680.1,
+                "gapBp": 0
+              },
+              {
+                "market": "xyz:DRAM",
+                "volumeUsd": 24559969.86,
+                "oiUsd": 59406938.01,
+                "gapBp": 4.58
+              },
+              {
+                "market": "xyz:NBIS",
+                "volumeUsd": 10079247.75,
+                "oiUsd": 59029937.15,
+                "gapBp": 0
+              },
+              {
+                "market": "xyz:INTC",
+                "volumeUsd": 9628215.77,
+                "oiUsd": 51193797.63,
+                "gapBp": -2.06
+              },
+              {
+                "market": "xyz:TSLA",
+                "volumeUsd": 11384948.89,
+                "oiUsd": 50018473.05,
+                "gapBp": 0
+              },
+              {
+                "market": "xyz:CRCL",
+                "volumeUsd": 13605030.34,
+                "oiUsd": 48006891.14,
+                "gapBp": 0
+              },
+              {
+                "market": "xyz:SNDK",
+                "volumeUsd": 38692335.89,
+                "oiUsd": 38513206.82,
+                "gapBp": 1.96
+              },
+              {
+                "market": "xyz:AMZN",
+                "volumeUsd": 5985342.97,
+                "oiUsd": 34352021.29,
+                "gapBp": -1.57
+              },
+              {
+                "market": "xyz:META",
+                "volumeUsd": 5247363.91,
+                "oiUsd": 34143220.42,
+                "gapBp": -4.32
+              },
+              {
+                "market": "xyz:SOXL",
+                "volumeUsd": 53244503.28,
+                "oiUsd": 31720324.19,
+                "gapBp": 30.95
+              },
+              {
+                "market": "xyz:ORCL",
+                "volumeUsd": 2272915.76,
+                "oiUsd": 29113291.83,
+                "gapBp": 4.92
+              },
+              {
+                "market": "xyz:NATGAS",
+                "volumeUsd": 7661963.33,
+                "oiUsd": 27914593.27,
+                "gapBp": -97.37
+              },
+              {
+                "market": "xyz:MSTR",
+                "volumeUsd": 18127699.81,
+                "oiUsd": 27294867.78,
+                "gapBp": -45.32
+              },
+              {
+                "market": "xyz:UNITREE",
+                "volumeUsd": 4329133.14,
+                "oiUsd": 26418977.67,
+                "gapBp": -39.46
+              },
+              {
+                "market": "xyz:EUR",
+                "volumeUsd": 5789755.07,
+                "oiUsd": 26403500.14,
+                "gapBp": 1.85
+              },
+              {
+                "market": "xyz:SMSN",
+                "volumeUsd": 20486089.98,
+                "oiUsd": 24061301.53,
+                "gapBp": 11.14
+              },
+              {
+                "market": "xyz:JPY",
+                "volumeUsd": 3657445.75,
+                "oiUsd": 23293426.11,
+                "gapBp": -2.49
+              },
+              {
+                "market": "xyz:STRC",
+                "volumeUsd": 2285245.96,
+                "oiUsd": 23163177.07,
+                "gapBp": -10.77
+              },
+              {
+                "market": "xyz:CBRS",
+                "volumeUsd": 3464754.4,
+                "oiUsd": 22249384.09,
+                "gapBp": -2.76
+              },
+              {
+                "market": "xyz:AMD",
+                "volumeUsd": 10523343.63,
+                "oiUsd": 20526868.48,
+                "gapBp": 5.09
+              },
+              {
+                "market": "xyz:EWY",
+                "volumeUsd": 25021395.55,
+                "oiUsd": 19225318.02,
+                "gapBp": -1.36
+              },
+              {
+                "market": "xyz:MSFT",
+                "volumeUsd": 5087240.67,
+                "oiUsd": 17186627.13,
+                "gapBp": -1.11
+              },
+              {
+                "market": "xyz:PURRDAT",
+                "volumeUsd": 1190850.88,
+                "oiUsd": 13966863.21,
+                "gapBp": 25.46
+              },
+              {
+                "market": "xyz:CXMT",
+                "volumeUsd": 6954840.98,
+                "oiUsd": 13384269.5,
+                "gapBp": 4.07
+              },
+              {
+                "market": "xyz:TSM",
+                "volumeUsd": 2836533.13,
+                "oiUsd": 9672338.85,
+                "gapBp": -2.81
+              },
+              {
+                "market": "xyz:IREN",
+                "volumeUsd": 1212435.18,
+                "oiUsd": 8666075.06,
+                "gapBp": -2.75
+              },
+              {
+                "market": "xyz:KIOXIA",
+                "volumeUsd": 10327995.26,
+                "oiUsd": 7909303.47,
+                "gapBp": 1.7
+              },
+              {
+                "market": "xyz:NET",
+                "volumeUsd": 1419930.24,
+                "oiUsd": 7743519.48,
+                "gapBp": 1.56
+              },
+              {
+                "market": "xyz:MRVL",
+                "volumeUsd": 4023757.48,
+                "oiUsd": 7702481.23,
+                "gapBp": -1.98
+              },
+              {
+                "market": "xyz:HOOD",
+                "volumeUsd": 2670739.06,
+                "oiUsd": 7300956,
+                "gapBp": 1.31
+              },
+              {
+                "market": "xyz:COIN",
+                "volumeUsd": 5619375.17,
+                "oiUsd": 7139289.82,
+                "gapBp": -4.29
+              },
+              {
+                "market": "xyz:TLT",
+                "volumeUsd": 37809.56,
+                "oiUsd": 7133857.03,
+                "gapBp": 4.11
+              },
+              {
+                "market": "xyz:BABA",
+                "volumeUsd": 1573194.7,
+                "oiUsd": 7077430.05,
+                "gapBp": -1.17
+              },
+              {
+                "market": "xyz:SOXS",
+                "volumeUsd": 11213040.01,
+                "oiUsd": 6986727.67,
+                "gapBp": -28.05
+              },
+              {
+                "market": "xyz:KORU",
+                "volumeUsd": 12991394.81,
+                "oiUsd": 6906503.43,
+                "gapBp": 160.62
+              },
+              {
+                "market": "xyz:MRNA",
+                "volumeUsd": 1185588.76,
+                "oiUsd": 6736062.68,
+                "gapBp": 4.32
+              },
+              {
+                "market": "xyz:BB",
+                "volumeUsd": 1159522.58,
+                "oiUsd": 6408993.01,
+                "gapBp": 35.5
+              },
+              {
+                "market": "xyz:ZHIPU",
+                "volumeUsd": 3307930.4,
+                "oiUsd": 6260142.69,
+                "gapBp": 0
+              },
+              {
+                "market": "xyz:LITE",
+                "volumeUsd": 1512985.63,
+                "oiUsd": 5939711.61,
+                "gapBp": 2.08
+              },
+              {
+                "market": "xyz:AVGO",
+                "volumeUsd": 3439242.95,
+                "oiUsd": 5897917.97,
+                "gapBp": -2.52
+              },
+              {
+                "market": "xyz:PLTR",
+                "volumeUsd": 1753202.35,
+                "oiUsd": 5789799.42,
+                "gapBp": -1.69
+              },
+              {
+                "market": "xyz:LLY",
+                "volumeUsd": 198758.66,
+                "oiUsd": 5692748.4,
+                "gapBp": -2.8
+              },
+              {
+                "market": "xyz:CRWV",
+                "volumeUsd": 2983839.94,
+                "oiUsd": 5572265.14,
+                "gapBp": 0
+              },
+              {
+                "market": "xyz:COST",
+                "volumeUsd": 83739.72,
+                "oiUsd": 5005941.92,
+                "gapBp": -3.62
+              },
+              {
+                "market": "xyz:EWZ",
+                "volumeUsd": 127606.81,
+                "oiUsd": 4208893.05,
+                "gapBp": 0
+              },
+              {
+                "market": "xyz:COPPER",
+                "volumeUsd": 2058100.44,
+                "oiUsd": 4191882.53,
+                "gapBp": 2.13
+              },
+              {
+                "market": "xyz:BE",
+                "volumeUsd": 1262166.31,
+                "oiUsd": 3945694.79,
+                "gapBp": 3.72
+              },
+              {
+                "market": "xyz:IBM",
+                "volumeUsd": 891672.06,
+                "oiUsd": 3517498.67,
+                "gapBp": -5.52
+              },
+              {
+                "market": "xyz:QNT",
+                "volumeUsd": 584345.16,
+                "oiUsd": 3016498.41,
+                "gapBp": 22.66
+              },
+              {
+                "market": "xyz:MINIMAX",
+                "volumeUsd": 7931676.9,
+                "oiUsd": 2977952.18,
+                "gapBp": -15.79
+              },
+              {
+                "market": "xyz:BMNR",
+                "volumeUsd": 262862.62,
+                "oiUsd": 2875249.88,
+                "gapBp": 0
+              },
+              {
+                "market": "xyz:NFLX",
+                "volumeUsd": 715650.35,
+                "oiUsd": 2780652.61,
+                "gapBp": 11.54
+              },
+              {
+                "market": "xyz:SNXX",
+                "volumeUsd": 1620886.84,
+                "oiUsd": 2714590.04,
+                "gapBp": -105.19
+              },
+              {
+                "market": "xyz:SMH",
+                "volumeUsd": 349358.99,
+                "oiUsd": 2625822.93,
+                "gapBp": 12.98
+              },
+              {
+                "market": "xyz:ARM",
+                "volumeUsd": 1001025.11,
+                "oiUsd": 2572419.34,
+                "gapBp": -8.66
+              },
+              {
+                "market": "xyz:RKLB",
+                "volumeUsd": 411273.34,
+                "oiUsd": 2530568.39,
+                "gapBp": 0
+              },
+              {
+                "market": "xyz:QCOM",
+                "volumeUsd": 599900.39,
+                "oiUsd": 2300511.66,
+                "gapBp": 4.94
+              },
+              {
+                "market": "xyz:CRWD",
+                "volumeUsd": 580107.68,
+                "oiUsd": 2221911.79,
+                "gapBp": 8.92
+              },
+              {
+                "market": "xyz:GME",
+                "volumeUsd": 223855.52,
+                "oiUsd": 2151093.34,
+                "gapBp": 0
+              },
+              {
+                "market": "xyz:USAR",
+                "volumeUsd": 353806.19,
+                "oiUsd": 2089603.18,
+                "gapBp": 3.74
+              },
+              {
+                "market": "xyz:DELL",
+                "volumeUsd": 924437.64,
+                "oiUsd": 2065939.82,
+                "gapBp": 0
+              },
+              {
+                "market": "xyz:SHAZ",
+                "volumeUsd": 316530.6,
+                "oiUsd": 1951738.23,
+                "gapBp": 140.75
+              },
+              {
+                "market": "xyz:WDC",
+                "volumeUsd": 1198948.34,
+                "oiUsd": 1916051.06,
+                "gapBp": 0
+              },
+              {
+                "market": "xyz:PLATINUM",
+                "volumeUsd": 571826.59,
+                "oiUsd": 1741753.81,
+                "gapBp": -7.17
+              },
+              {
+                "market": "xyz:PALLADIUM",
+                "volumeUsd": 169040,
+                "oiUsd": 1534464.97,
+                "gapBp": -0.51
+              },
+              {
+                "market": "xyz:JP225",
+                "volumeUsd": 1289123.79,
+                "oiUsd": 1534041.62,
+                "gapBp": -2
+              },
+              {
+                "market": "xyz:SOFTBANK",
+                "volumeUsd": 359794.19,
+                "oiUsd": 1510653.44,
+                "gapBp": -0.52
+              },
+              {
+                "market": "xyz:NOW",
+                "volumeUsd": 202106.2,
+                "oiUsd": 1507782.91,
+                "gapBp": -9.1
+              },
+              {
+                "market": "xyz:AAOI",
+                "volumeUsd": 354729.58,
+                "oiUsd": 1441836.91,
+                "gapBp": -2.53
+              },
+              {
+                "market": "xyz:ASML",
+                "volumeUsd": 550088.5,
+                "oiUsd": 1316274.81,
+                "gapBp": -2.27
+              },
+              {
+                "market": "xyz:BOT",
+                "volumeUsd": 55874.7,
+                "oiUsd": 1201533.22,
+                "gapBp": 5.64
+              },
+              {
+                "market": "xyz:HIMS",
+                "volumeUsd": 182375,
+                "oiUsd": 1198133.24,
+                "gapBp": 8.78
+              },
+              {
+                "market": "xyz:PANW",
+                "volumeUsd": 595479.92,
+                "oiUsd": 1157495.23,
+                "gapBp": 0
+              },
+              {
+                "market": "xyz:JIO",
+                "volumeUsd": 159533.05,
+                "oiUsd": 1151224.13,
+                "gapBp": 26.68
+              },
+              {
+                "market": "xyz:URNM",
+                "volumeUsd": 16669.6,
+                "oiUsd": 1134630.13,
+                "gapBp": 29.84
+              },
+              {
+                "market": "xyz:GIGADEV",
+                "volumeUsd": 833907.54,
+                "oiUsd": 1023582.42,
+                "gapBp": -14.33
+              },
+              {
+                "market": "xyz:XLE",
+                "volumeUsd": 51505.22,
+                "oiUsd": 953131.89,
+                "gapBp": 0
+              },
+              {
+                "market": "xyz:HYUNDAI",
+                "volumeUsd": 937213.67,
+                "oiUsd": 918071.25,
+                "gapBp": 25.85
+              },
+              {
+                "market": "xyz:NOK",
+                "volumeUsd": 41353.37,
+                "oiUsd": 913034.51,
+                "gapBp": 9.61
+              },
+              {
+                "market": "xyz:MUU",
+                "volumeUsd": 501864.72,
+                "oiUsd": 877834.85,
+                "gapBp": -8.28
+              },
+              {
+                "market": "xyz:TTWO",
+                "volumeUsd": 36965.98,
+                "oiUsd": 857489.28,
+                "gapBp": 5.2
+              },
+              {
+                "market": "xyz:RIVN",
+                "volumeUsd": 29415.37,
+                "oiUsd": 771399.78,
+                "gapBp": -5.68
+              },
+              {
+                "market": "xyz:KSTR",
+                "volumeUsd": 96989.35,
+                "oiUsd": 768666.79,
+                "gapBp": 13.9
+              },
+              {
+                "market": "xyz:KR200",
+                "volumeUsd": 1096239.94,
+                "oiUsd": 760361.14,
+                "gapBp": 0
+              },
+              {
+                "market": "xyz:EWT",
+                "volumeUsd": 32258.3,
+                "oiUsd": 749062.6,
+                "gapBp": 0
+              },
+              {
+                "market": "xyz:XBI",
+                "volumeUsd": 7197.31,
+                "oiUsd": 733005,
+                "gapBp": 11.61
+              },
+              {
+                "market": "xyz:TQQQ",
+                "volumeUsd": 94516.22,
+                "oiUsd": 697026.87,
+                "gapBp": 0
+              },
+              {
+                "market": "xyz:AMAT",
+                "volumeUsd": 553934.4,
+                "oiUsd": 607290.04,
+                "gapBp": 0
+              },
+              {
+                "market": "xyz:GBP",
+                "volumeUsd": 501574.53,
+                "oiUsd": 494709.34,
+                "gapBp": -0.77
+              },
+              {
+                "market": "xyz:EWJ",
+                "volumeUsd": 8012.05,
+                "oiUsd": 477126.14,
+                "gapBp": -1.11
+              },
+              {
+                "market": "xyz:RDDT",
+                "volumeUsd": 59939.09,
+                "oiUsd": 477107.85,
+                "gapBp": -2.67
+              },
+              {
+                "market": "xyz:SHEIN",
+                "volumeUsd": 21481.9,
+                "oiUsd": 420657.79,
+                "gapBp": -0.49
+              },
+              {
+                "market": "xyz:ZM",
+                "volumeUsd": 33420.92,
+                "oiUsd": 331966.69,
+                "gapBp": 21.58
+              },
+              {
+                "market": "xyz:GLW",
+                "volumeUsd": 23798.38,
+                "oiUsd": 306252.68,
+                "gapBp": -6.23
+              },
+              {
+                "market": "xyz:NCLD",
+                "volumeUsd": 20703.43,
+                "oiUsd": 270766.12,
+                "gapBp": 20.73
+              },
+              {
+                "market": "xyz:EBAY",
+                "volumeUsd": 34346.8,
+                "oiUsd": 259249.88,
+                "gapBp": 9.31
+              },
+              {
+                "market": "xyz:GEV",
+                "volumeUsd": 11949.26,
+                "oiUsd": 254276.84,
+                "gapBp": 1.93
+              },
+              {
+                "market": "xyz:DKNG",
+                "volumeUsd": 14114.96,
+                "oiUsd": 219345.19,
+                "gapBp": 2.27
+              },
+              {
+                "market": "xyz:LYTE",
+                "volumeUsd": 13156.3,
+                "oiUsd": 215473.55,
+                "gapBp": 18.23
+              },
+              {
+                "market": "xyz:TWST",
+                "volumeUsd": 61738.25,
+                "oiUsd": 212132.42,
+                "gapBp": 0
+              },
+              {
+                "market": "xyz:BX",
+                "volumeUsd": 37740.88,
+                "oiUsd": 198403.8,
+                "gapBp": -2.47
+              },
+              {
+                "market": "xyz:LRCX",
+                "volumeUsd": 57264.62,
+                "oiUsd": 189606.43,
+                "gapBp": -7.63
+              },
+              {
+                "market": "xyz:SNOW",
+                "volumeUsd": 58549.89,
+                "oiUsd": 158091.22,
+                "gapBp": -2.05
+              },
+              {
+                "market": "xyz:NIFTY",
+                "volumeUsd": 38447.24,
+                "oiUsd": 124587.97,
+                "gapBp": 37.66
+              },
+              {
+                "market": "xyz:UMC",
+                "volumeUsd": 38925.88,
+                "oiUsd": 118393.65,
+                "gapBp": 0
+              },
+              {
+                "market": "xyz:SMCI",
+                "volumeUsd": 52538.2,
+                "oiUsd": 98103.87,
+                "gapBp": 0
+              },
+              {
+                "market": "xyz:CVX",
+                "volumeUsd": 21256.14,
+                "oiUsd": 82316.74,
+                "gapBp": 8.04
+              },
+              {
+                "market": "xyz:RBLX",
+                "volumeUsd": 72292.54,
+                "oiUsd": 79508.55,
+                "gapBp": 53.49
+              },
+              {
+                "market": "xyz:MAGS",
+                "volumeUsd": 62027.98,
+                "oiUsd": 74074.21,
+                "gapBp": 0
+              },
+              {
+                "market": "xyz:BIRD",
+                "volumeUsd": 935.87,
+                "oiUsd": 52514.99,
+                "gapBp": 39.8
+              },
+              {
+                "market": "xyz:WULF",
+                "volumeUsd": 22689.37,
+                "oiUsd": 39293.36,
+                "gapBp": 38.73
+              },
+              {
+                "market": "xyz:HO",
+                "volumeUsd": 7433.69,
+                "oiUsd": 27859.18,
+                "gapBp": -7.44
+              },
+              {
+                "market": "xyz:ICE",
+                "volumeUsd": 384.75,
+                "oiUsd": 21675.42,
+                "gapBp": 28.9
+              },
+              {
+                "market": "xyz:RELIANCE",
+                "volumeUsd": 3144.52,
+                "oiUsd": 13082.46,
+                "gapBp": 18.77
+              },
+              {
+                "market": "xyz:CAMBRICON",
+                "volumeUsd": 1529.2,
+                "oiUsd": 12346.42,
+                "gapBp": 0
+              }
+            ]
+          },
+          {
+            "dex": "io",
+            "markets": [
+              {
+                "market": "io:ANTH",
+                "volumeUsd": 6329815.38,
+                "oiUsd": 47753137.14,
+                "gapBp": -2.24
+              },
+              {
+                "market": "io:NVDA",
+                "volumeUsd": 11828273.7,
+                "oiUsd": 7507042.11,
+                "gapBp": 11.59
+              },
+              {
+                "market": "io:OAI",
+                "volumeUsd": 942662.39,
+                "oiUsd": 6920309.77,
+                "gapBp": 7.22
+              },
+              {
+                "market": "io:PRL",
+                "volumeUsd": 1255654.21,
+                "oiUsd": 5569187.67,
+                "gapBp": -3.59
+              },
+              {
+                "market": "io:NBIS",
+                "volumeUsd": 2036456.08,
+                "oiUsd": 5354664.59,
+                "gapBp": 0
+              },
+              {
+                "market": "io:SNDK",
+                "volumeUsd": 2875237.31,
+                "oiUsd": 3110829.48,
+                "gapBp": 4.9
+              },
+              {
+                "market": "io:SKHX",
+                "volumeUsd": 1676733.95,
+                "oiUsd": 1512484.89,
+                "gapBp": 2.43
+              },
+              {
+                "market": "io:IONQ",
+                "volumeUsd": 468820.83,
+                "oiUsd": 1113335.02,
+                "gapBp": 3.68
+              },
+              {
+                "market": "io:DRAM",
+                "volumeUsd": 797763.27,
+                "oiUsd": 857590.77,
+                "gapBp": 0
+              },
+              {
+                "market": "io:AAPL",
+                "volumeUsd": 395100.41,
+                "oiUsd": 418598.73,
+                "gapBp": 9.83
+              },
+              {
+                "market": "io:MU",
+                "volumeUsd": 70750.31,
+                "oiUsd": 291814.36,
+                "gapBp": 0.14
+              },
+              {
+                "market": "io:GOOGL",
+                "volumeUsd": 89013.8,
+                "oiUsd": 230288.4,
+                "gapBp": 0
+              },
+              {
+                "market": "io:EWY",
+                "volumeUsd": 94926.42,
+                "oiUsd": 226354.38,
+                "gapBp": -8.84
+              },
+              {
+                "market": "io:NVDL",
+                "volumeUsd": 332339.57,
+                "oiUsd": 201892.1,
+                "gapBp": -9.55
+              },
+              {
+                "market": "io:SOXL",
+                "volumeUsd": 534204.15,
+                "oiUsd": 179399.62,
+                "gapBp": -6.58
+              },
+              {
+                "market": "io:CRCL",
+                "volumeUsd": 477300.52,
+                "oiUsd": 169290.8,
+                "gapBp": 12.13
+              },
+              {
+                "market": "io:INTC",
+                "volumeUsd": 86945.92,
+                "oiUsd": 153862.72,
+                "gapBp": 4.46
+              },
+              {
+                "market": "io:SOXS",
+                "volumeUsd": 271561.55,
+                "oiUsd": 114287.2,
+                "gapBp": -1.91
+              },
+              {
+                "market": "io:TCNT",
+                "volumeUsd": 5335.72,
+                "oiUsd": 99236.11,
+                "gapBp": 15.42
+              },
+              {
+                "market": "io:XIAOMI",
+                "volumeUsd": 13871.94,
+                "oiUsd": 97133.55,
+                "gapBp": 25.79
+              },
+              {
+                "market": "io:META",
+                "volumeUsd": 33091.77,
+                "oiUsd": 78847.92,
+                "gapBp": 0.16
+              },
+              {
+                "market": "io:GPRO",
+                "volumeUsd": 3716.24,
+                "oiUsd": 74539.12,
+                "gapBp": 57.31
+              }
+            ]
+          },
+          {
+            "dex": "para",
+            "markets": [
+              {
+                "market": "para:10Y",
+                "volumeUsd": 211195.71,
+                "oiUsd": 1540364.15,
+                "gapBp": 20.29
+              },
+              {
+                "market": "para:2Y",
+                "volumeUsd": 225078.36,
+                "oiUsd": 1131413.05,
+                "gapBp": 15.73
+              },
+              {
+                "market": "para:UNITREE",
+                "volumeUsd": 132839.75,
+                "oiUsd": 1004994.16,
+                "gapBp": -26.76
+              },
+              {
+                "market": "para:DRV",
+                "volumeUsd": 257964.35,
+                "oiUsd": 797007.27,
+                "gapBp": 24.14
+              },
+              {
+                "market": "para:TTWO",
+                "volumeUsd": 10789.42,
+                "oiUsd": 555895.21,
+                "gapBp": 16.56
+              },
+              {
+                "market": "para:COHR",
+                "volumeUsd": 146854.21,
+                "oiUsd": 543107.03,
+                "gapBp": 0.82
+              },
+              {
+                "market": "para:BTCD",
+                "volumeUsd": 245925.51,
+                "oiUsd": 497943.34,
+                "gapBp": 0
+              },
+              {
+                "market": "para:TOTAL2",
+                "volumeUsd": 40289.76,
+                "oiUsd": 492219.06,
+                "gapBp": -5.68
+              },
+              {
+                "market": "para:ANTH",
+                "volumeUsd": 29845.11,
+                "oiUsd": 387598.59,
+                "gapBp": -3.95
+              },
+              {
+                "market": "para:CRDO",
+                "volumeUsd": 74551.94,
+                "oiUsd": 385376.88,
+                "gapBp": 0
+              },
+              {
+                "market": "para:IREN",
+                "volumeUsd": 201078.48,
+                "oiUsd": 339151.77,
+                "gapBp": 0
+              },
+              {
+                "market": "para:NET",
+                "volumeUsd": 207243.04,
+                "oiUsd": 308662.38,
+                "gapBp": 33.45
+              },
+              {
+                "market": "para:SMCI",
+                "volumeUsd": 85297.08,
+                "oiUsd": 303504.47,
+                "gapBp": 0
+              },
+              {
+                "market": "para:STX",
+                "volumeUsd": 67672.83,
+                "oiUsd": 299546.13,
+                "gapBp": -26.07
+              },
+              {
+                "market": "para:VST",
+                "volumeUsd": 7008.5,
+                "oiUsd": 268137.73,
+                "gapBp": -10.09
+              },
+              {
+                "market": "para:CRWD",
+                "volumeUsd": 57149.7,
+                "oiUsd": 223681.3,
+                "gapBp": 0
+              },
+              {
+                "market": "para:GLW",
+                "volumeUsd": 29373.1,
+                "oiUsd": 181172.42,
+                "gapBp": 0
+              },
+              {
+                "market": "para:ANSEM",
+                "volumeUsd": 91115.95,
+                "oiUsd": 169357.83,
+                "gapBp": -77.72
+              },
+              {
+                "market": "para:RDDT",
+                "volumeUsd": 51083.57,
+                "oiUsd": 135328.95,
+                "gapBp": -34.59
+              },
+              {
+                "market": "para:AVGO",
+                "volumeUsd": 68879.18,
+                "oiUsd": 132700.97,
+                "gapBp": 0
+              },
+              {
+                "market": "para:AAOI",
+                "volumeUsd": 215768.02,
+                "oiUsd": 128302.64,
+                "gapBp": -4.41
+              },
+              {
+                "market": "para:GDX",
+                "volumeUsd": 75744.85,
+                "oiUsd": 127930.26,
+                "gapBp": 14.64
+              },
+              {
+                "market": "para:SOFI",
+                "volumeUsd": 44607.73,
+                "oiUsd": 116397.47,
+                "gapBp": 0
+              },
+              {
+                "market": "para:OTHERS",
+                "volumeUsd": 33118.59,
+                "oiUsd": 104682.43,
+                "gapBp": -11.13
+              },
+              {
+                "market": "para:MELI",
+                "volumeUsd": 229.68,
+                "oiUsd": 97914.98,
+                "gapBp": 0
+              },
+              {
+                "market": "para:IGV",
+                "volumeUsd": 6131.71,
+                "oiUsd": 91266.88,
+                "gapBp": 43.78
+              },
+              {
+                "market": "para:TER",
+                "volumeUsd": 132000.3,
+                "oiUsd": 85290.82,
+                "gapBp": -37.21
+              },
+              {
+                "market": "para:VAR",
+                "volumeUsd": 42920.48,
+                "oiUsd": 85230.17,
+                "gapBp": -119.31
+              },
+              {
+                "market": "para:LRCX",
+                "volumeUsd": 140142.91,
+                "oiUsd": 81800.76,
+                "gapBp": -4.24
+              },
+              {
+                "market": "para:30Y",
+                "volumeUsd": 108438.81,
+                "oiUsd": 81484.79,
+                "gapBp": 14.29
+              },
+              {
+                "market": "para:SMH",
+                "volumeUsd": 41324.07,
+                "oiUsd": 78135.02,
+                "gapBp": -9.48
+              },
+              {
+                "market": "para:CIFR",
+                "volumeUsd": 7478.19,
+                "oiUsd": 76012.6,
+                "gapBp": 102.44
+              },
+              {
+                "market": "para:TREAD",
+                "volumeUsd": 22738.68,
+                "oiUsd": 47886.11,
+                "gapBp": 110.4
+              },
+              {
+                "market": "para:CIEN",
+                "volumeUsd": 2201.23,
+                "oiUsd": 13860.08,
+                "gapBp": 0
+              }
+            ]
+          },
+          {
+            "dex": "mkts",
+            "markets": [
+              {
+                "market": "mkts:BVIV",
+                "volumeUsd": 231388.35,
+                "oiUsd": 288747.66,
+                "gapBp": 0
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "registrationsByMonth": {
+      "status": "ok",
+      "readAt": 1796614440000,
+      "source": [
+        "liquidterminal"
+      ],
+      "reasons": [],
+      "data": {
+        "months": [
+          "2025-10",
+          "2025-11",
+          "2025-12",
+          "2026-01",
+          "2026-02",
+          "2026-03",
+          "2026-04",
+          "2026-05",
+          "2026-06",
+          "2026-07",
+          "2026-08",
+          "2026-09",
+          "2026-10",
+          "2026-11",
+          "2026-12"
+        ],
+        "registered": [
+          3,
+          19,
+          28,
+          49,
+          23,
+          15,
+          17,
+          16,
+          14,
+          17,
+          33,
+          15,
+          3,
+          2,
+          0
+        ],
+        "failed": [
+          0,
+          3,
+          0,
+          8,
+          1,
+          4,
+          2,
+          4,
+          3,
+          1,
+          4,
+          4,
+          4,
+          4,
+          1
+        ],
+        "byDex": [
+          {
+            "dex": "xyz",
+            "registered": [
+              3,
+              15,
+              8,
+              10,
+              8,
+              9,
+              12,
+              14,
+              14,
+              6,
+              14,
+              6,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "dex": "para",
+            "registered": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              2,
+              0,
+              11,
+              14,
+              4,
+              3,
+              2,
+              0
+            ]
+          },
+          {
+            "dex": "hyna",
+            "registered": [
+              0,
+              0,
+              8,
+              13,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "dex": "km",
+            "registered": [
+              0,
+              0,
+              4,
+              7,
+              9,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "dex": "cash",
+            "registered": [
+              0,
+              0,
+              0,
+              9,
+              3,
+              4,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "dex": "vntl",
+            "registered": [
+              0,
+              2,
+              3,
+              5,
+              2,
+              0,
+              2,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "dex": "flx",
+            "registered": [
+              0,
+              2,
+              5,
+              4,
+              1,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "dex": "io",
+            "registered": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              5,
+              4,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "dex": "abcd",
+            "registered": [
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "dex": "mkts",
+            "registered": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "firstAt": 1761409374051
+      }
+    }
+  }
+}

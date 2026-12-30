@@ -2,14 +2,14 @@
 
 import { Panel } from "@/components/socle/Panel";
 import { TipFigure, TipLine, TipTitle } from "@/components/socle/RowTip";
-import { WINDOWS, type Concentration, type GroupChanges, type Known, type LargestRow, type OutsideRow, type OverviewGlance, type QueueShort, type StakeHistory } from "@/services/validators";
+import { WINDOWS, type Concentration, type ConcentrationByDay, type GroupChanges, type Known, type LargestRow, type OutsideRow, type OverviewGlance, type QueueShort, type StakeHistory } from "@/services/validators";
 import { StatusLine } from "../../perpetuals/shared/checkup/StatusLine";
 import { Fig, Figs, FLOWS_DOOR, HYPE_DOOR, nameText, PartsStrip, ReadNotes, Remark, SET_DOOR, STAKERS_DOOR, SubHead, Tile, Tiles, Val } from "../shared/bits";
 import { GroupLines, OffsetBar, SplitLine, ThresholdFigs } from "../shared/chart-bits";
 import { outsideColumns, statusChangeColumns } from "../shared/columns";
-import { byDay, ENOUGH_DAYS } from "../shared/days";
+import { byDay, ENOUGH_DAYS, pastDays, pastText } from "../shared/days";
 import { FoldTable } from "../shared/FoldTable";
-import { countText, DAY_MS, dayText, hypeText, INACTIVE_NOTE, JAILED_NOTE, newcomerText, pctText, plural, scopeText, stampText, WINDOW_LABEL } from "../shared/format";
+import { countText, DAY_MS, dayIn, dayText, hypeText, INACTIVE_NOTE, JAILED_NOTE, newcomerText, pctText, plural, scopeText, stampText, WINDOW_LABEL } from "../shared/format";
 import { Key } from "../shared/ink";
 import { HISTORY_NOT_STARTED } from "../shared/labels";
 import type { PanelOf } from "../shared/panel";
@@ -232,21 +232,26 @@ export function OutsidePanel({ block, state, changes, history, notStarted }: Pan
 }
 export const isNotStarted = (reasons: readonly string[] | undefined) => reasons?.includes(HISTORY_NOT_STARTED) ?? false;
 
+/** A day from the history of the data source has no count by status. */
+const isPastTotal = (point: StakeHistory["points"][number]) => point.active === null;
+
 /** Staked HYPE day by day. Until there are enough days, the readings kept are said in a line and nothing is drawn. */
 export function HistoryPanel({ block, state }: PanelOf<StakeHistory>) {
   const d = block?.data ?? null;
   if (d && d.points.length < ENOUGH_DAYS) {
     const said = d.points.map((point) => `${hypeText(point.hype)} on ${dayText(point.at)}`).join(", ");
-    return <StatusLine title="Staked HYPE by day">{`${plural(d.points.length, "daily reading")} kept since ${dayText(d.since)}: ${said}. The curve is drawn from ${ENOUGH_DAYS} readings on.`}</StatusLine>;
+    return <StatusLine title="Staked HYPE by day">{`${plural(d.points.length, "daily reading")} kept since ${dayText(d.since)}: ${said}. The days before are not collected yet. The curve is drawn from ${ENOUGH_DAYS} readings on.`}</StatusLine>;
   }
   const days = d ? byDay(d.points, (point) => point.hype) : null;
+  const last = d?.points[d.points.length - 1];
   return (
-    <Panel id="validators-history" title="Staked HYPE by day" suffix={d ? `since ${dayText(d.since)}` : undefined} {...state} reserveHeight={260} legend={d && (<><Key ink="white">Stake of every validator, rewards included. The scale does not start at zero</Key><ReadNotes block={block} /></>)}>
-      {days && (
+    <Panel id="validators-history" title="Staked HYPE by day" suffix={d && last ? `since ${dayIn(d.since, last.at)}` : undefined} {...state} reserveHeight={260} legend={d && (<><Key ink="white">Stake of every validator, rewards included. The scale does not start at zero</Key><Key>{pastText(d.points, isPastTotal)}</Key><ReadNotes block={block} /></>)}>
+      {days && d && (
         <SeriesChart
           from={days.from}
           step={DAY_MS}
           values={days.values}
+          between={pastDays(d.points, isPastTotal).between}
           kind="line"
           label="Staked HYPE, one reading a day"
           tip={(index) => {
@@ -254,11 +259,85 @@ export function HistoryPanel({ block, state }: PanelOf<StakeHistory>) {
             return (
               <>
                 <TipTitle>{point ? stampText(point.at) : dayText(days.from + index * DAY_MS)}</TipTitle>
-                <TipLine>{point ? (<><TipFigure label="Staked" value={hypeText(point.hype)} /><TipFigure label="Active validators" value={countText(point.active)} /></>) : <TipFigure label="Staked" value="not read" />}</TipLine>
+                <TipLine>{point ? (<><TipFigure label="Staked" value={hypeText(point.hype)} />{point.active === null ? "From the data source" : <TipFigure label="Active validators" value={countText(point.active)} />}</>) : <TipFigure label="Staked" value="not read" />}</TipLine>
               </>
             );
           }}
         />
+      )}
+    </Panel>
+  );
+}
+
+const isPastShare = (point: ConcentrationByDay["points"][number]) => point.backfilled;
+const wholeShare = (value: number) => `${Number((value * 100).toFixed(1))}%`;
+
+/** Is the stake getting less concentrated? The share of the largest name, and how few validators hold a third, day by day. */
+export function ConcentrationDaysPanel({ block, state }: PanelOf<ConcentrationByDay>) {
+  const d = block?.data ?? null;
+  const first = d?.points[0];
+  const last = d?.points[d.points.length - 1];
+  if (d && last && d.points.length < ENOUGH_DAYS) {
+    return <StatusLine title="Concentration by day">{`${plural(d.points.length, "daily reading")} kept since ${dayText(d.since)}, the days before are not collected yet. On ${dayText(last.at)} ${d.group} holds ${pctText(last.groupShare)} of the stake and ${plural(last.third ?? 0, "validator")} more than a third. The curve is drawn from ${ENOUGH_DAYS} readings on.`}</StatusLine>;
+  }
+  const drawn = d && first && last ? { d, first, last, share: byDay(d.points, (point) => point.groupShare), third: byDay(d.points, (point) => point.third), between: pastDays(d.points, isPastShare).between } : null;
+  const tip = (index: number) => {
+    const point = drawn?.share.at[index];
+    return (
+      <>
+        <TipTitle>{point ? stampText(point.at) : dayText((drawn?.share.from ?? 0) + index * DAY_MS)}</TipTitle>
+        {point ? (
+          <>
+            <TipLine>
+              <TipFigure label={d?.group ?? ""} value={pctText(point.groupShare)} />
+              <TipFigure label="Over a third" value={point.third === null ? "" : plural(point.third, "validator")} />
+            </TipLine>
+            <TipLine>{`${hypeText(point.hype)} HYPE on ${plural(point.validators, "validator")}${point.backfilled ? ", from the data source" : ""}`}</TipLine>
+            {point.left > 0 && <TipLine>{`${countText(point.left)} of them left since: in the total only`}</TipLine>}
+          </>
+        ) : (
+          <TipLine>Not read</TipLine>
+        )}
+      </>
+    );
+  };
+  return (
+    <Panel
+      id="validators-concentration-days"
+      title="Concentration by day"
+      suffix={drawn ? `since ${dayIn(drawn.first.at, drawn.last.at)}` : undefined}
+      {...state}
+      reserveHeight={420}
+      figures={
+        drawn && (
+          <Figs>
+            <Fig label={`${drawn.d.group}, share of the stake`} value={pctText(drawn.last.groupShare)} sub={`${pctText(drawn.first.groupShare)} on ${dayIn(drawn.first.at, drawn.last.at)}`} />
+            <Fig label="Validators that hold over a third" value={countText(drawn.last.third)} sub={`${countText(drawn.first.third)} on ${dayIn(drawn.first.at, drawn.last.at)}`} />
+          </Figs>
+        )
+      }
+      legend={
+        drawn && (
+          <>
+            <Key>Every registered validator, active or not: not the active stake of the panel above</Key>
+            <Key>{`${drawn.d.group}: ${plural(drawn.last.groupValidators, "validator")} of that name today, grouped by name and not by operator`}</Key>
+            <Key>{pastText(drawn.d.points, isPastShare)}</Key>
+            <ReadNotes block={block} />
+          </>
+        )
+      }
+    >
+      {drawn && (
+        <div className="grid gap-4">
+          <div className="min-w-0">
+            <SubHead>{`Share of the stake held by ${drawn.d.group}`}</SubHead>
+            <SeriesChart from={drawn.share.from} step={DAY_MS} values={drawn.share.values} between={drawn.between} kind="line" zero axisText={wholeShare} ink="blue" height={200} label={`Share of the stake held by ${drawn.d.group}, one reading a day`} tip={tip} />
+          </div>
+          <div className="min-w-0">
+            <SubHead>Fewest validators that hold more than a third</SubHead>
+            <SeriesChart from={drawn.third.from} step={DAY_MS} values={drawn.third.values} between={drawn.between} kind="line" zero axisText={(value) => (Number.isInteger(value) ? String(value) : "")} height={150} label="Fewest validators that hold more than a third of the stake, one reading a day" tip={tip} />
+          </div>
+        </div>
       )}
     </Panel>
   );

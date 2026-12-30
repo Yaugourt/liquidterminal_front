@@ -87,6 +87,16 @@ for (const name of files.filter((file) => file.startsWith("hip3-dexs-"))) {
       assert.deepEqual(parsed[block], raw[block], block);
     }
   });
+  check(`${name}: the blocks an older back does not send are read when there, and stay absent when not`, () => {
+    const parsed = parseHip3Dexs(raw);
+    for (const [block, schema] of Object.entries(dexsTypes.HIP3_DEXS_OPTIONAL_BLOCK_SCHEMAS)) {
+      if (raw[block] === undefined) assert.ok(!(block in parsed), `${block} was made up`);
+      else {
+        schema.parse(raw[block]);
+        assert.deepEqual(parsed[block], raw[block], block);
+      }
+    }
+  });
 }
 
 const full = fixture("hip3-overview-full.json");
@@ -431,6 +441,19 @@ for (const name of auctionFiles) {
     for (const row of rows) {
       assert.equal(row.status === "closed", row.clearedPriceHype !== null, String(row.startedAt));
       if (row.status === "expired") assert.equal(row.takenAfterS, null);
+    }
+  });
+}
+for (const name of auctionFiles) {
+  const raw = fixture(name);
+  check(`${name}: the block an older back does not send is read when there, and stays absent when not`, () => {
+    const parsed = parseHip3Auctions(raw);
+    for (const [block, schema] of Object.entries(auctionTypes.HIP3_AUCTIONS_OPTIONAL_BLOCK_SCHEMAS)) {
+      if (raw[block] === undefined) assert.ok(!(block in parsed), `${block} was made up`);
+      else {
+        schema.parse(raw[block]);
+        assert.deepEqual(parsed[block], raw[block], block);
+      }
     }
   });
 }

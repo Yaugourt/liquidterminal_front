@@ -7,13 +7,17 @@ import { Faq } from "@/components/socle/Faq";
 import { useReportReadTime } from "@/components/socle/page-chrome";
 import { Panel } from "@/components/socle/Panel";
 import { PERPETUALS_PHOTO } from "@/components/socle/photos/perpetuals";
-import { PanelRow, PanelStack } from "@/components/socle/PanelRow";
+import { PanelBoard, type BoardPanel, type BoardRow } from "@/components/socle/PanelBoard";
+import { usePanelShows } from "@/components/socle/PanelView";
+import type { PanelKind, PanelView } from "@/components/socle/panel-view";
+import { PanelStack } from "@/components/socle/PanelRow";
 import { SectionHeader } from "@/components/socle/SectionHeader";
 import { ReportOnly, ScreenOnly, ViewModeProvider } from "@/components/socle/ViewMode";
 import type { ViewMode } from "@/components/socle/view-mode";
 import { formatCount } from "@/lib/formatters/numberFormatting";
 import { HL_SECTIONS, rebuiltGroup } from "@/lib/sidebar-config";
-import { SPOT_TOKEN_CODE, useSpotHolders, useSpotToken, type Block, type SpotTokenPage as Page } from "@/services/spot";
+import { cn } from "@/lib/utils";
+import { SPOT_TOKEN_CODE, useSpotCandles, useSpotHolders, useSpotToken, type Block, type SpotCandleInterval, type SpotTokenPage as Page } from "@/services/spot";
 import { MissingLine } from "../../hip4/shared/MissingLine";
 import { PhoneFold, useIsPhone } from "../../perpetuals/shared/checkup/PhoneFold";
 import { StatusLine } from "../../perpetuals/shared/checkup/StatusLine";
@@ -25,6 +29,7 @@ import { SPOT_TOKEN_FAQ } from "./faq";
 import { pairSuffix } from "./format";
 import { HOLDERS_SHOWN, roleOf, shownPair } from "./model";
 import { BookPanel } from "./panels/BookPanel";
+import { HourPanel } from "./panels/HourPanel";
 import { HoldersPanel, holdersLine } from "./panels/HoldersPanel";
 import { NowPanel } from "./panels/NowPanel";
 import { OriginPanel } from "./panels/OriginPanel";
@@ -33,9 +38,11 @@ import { PerpPanel } from "./panels/PerpPanel";
 import { PricePanel } from "./panels/PricePanel";
 import { QuoteOfPanel } from "./panels/QuoteOfPanel";
 import { SupplyPanel } from "./panels/SupplyPanel";
+import { TradeSizePanel } from "./panels/TradeSizePanel";
 import { TradesPanel } from "./panels/TradesPanel";
 import { SpotTokenReport } from "./report/SpotTokenReport";
 import { TokenBar } from "./TokenBar";
+import { useOnScreen } from "./useOnScreen";
 
 const SPOT = HL_SECTIONS.find((section) => section.id === "spot");
 const BLOCKS = ["head", "pairs", "quoteOf", "trades", "supply", "origin", "perp"] as const;
@@ -53,6 +60,9 @@ function Columns({ left, right }: { left: ReactNode; right: ReactNode }) {
   );
 }
 
+/** `PhoneFold` hides the head of the panel right under it; a panel in a box of ours takes the same treatment. */
+const IN_FOLD = "[&>section]:bg-transparent [&>section>header>h2]:sr-only [&>section>header]:justify-end [&>section>header]:pt-0";
+
 /** The panels of a token the page has read. */
 function TokenPanels({ read, index, choice }: { read: ReadState<Page>; index: number; choice: string | null }) {
   const phone = useIsPhone();
@@ -63,6 +73,18 @@ function TokenPanels({ read, index, choice }: { read: ReadState<Page>; index: nu
   const pairs = data.pairs.data?.rows ?? [];
   const name = head?.token.name ?? "the token";
   const holders = useSpotHolders(head?.holdersName ?? null, HOLDERS_SHOWN);
+
+  // The candles are read here: the price chart shows one interval, and the hours feed two more charts. The hours are
+  // asked once for the three, and again while one of them is in the window. Nothing is asked in Tables.
+  const chartsShown = usePanelShows("chart");
+  const [interval, setIntervalChosen] = useState<SpotCandleInterval>("1h");
+  const [priceRef, priceOn] = useOnScreen<HTMLDivElement>();
+  const [hoursRef, hoursOn] = useOnScreen<HTMLDivElement>();
+  const [sizeRef, sizeOn] = useOnScreen<HTMLDivElement>();
+  const coin = role === "base" ? (pair?.coin ?? null) : null;
+  const hourly = useSpotCandles(index, coin, "1h", (priceOn && interval === "1h") || hoursOn || sizeOn, chartsShown && coin !== null);
+  const daily = useSpotCandles(index, coin, "1d", priceOn, chartsShown && coin !== null && interval === "1d");
+  const candlesOff = hourly.answer?.candles.reasons.includes(SPOT_TOKEN_CODE.candlesOff) ?? false;
 
   const line = (title: string, block: Block<unknown>, plural = false) => <MissingLine name={title} plural={plural} block={block} onRetry={read.refetch} />;
   /** A panel of one block, or the line that says the block is not read. */
@@ -76,7 +98,21 @@ function TokenPanels({ read, index, choice }: { read: ReadState<Page>; index: nu
         {panel}
       </PhoneFold>
     );
-  const full = (panel: ReactNode) => <PanelRow variant="full">{panel}</PanelRow>;
+  const cell = (key: string, kind: PanelKind, node: ReactNode, size: BoardPanel["size"] = "wide"): BoardPanel => ({ key, kind, size, node });
+  /** A row of one panel. */
+  const alone = (panel: BoardPanel): BoardRow => ({ panels: [panel] });
+  /** A chart of the hours: stretched to its row, folded on a phone, watched for the poll inside its fold (a closed one asks for nothing). */
+  const hourChart = (key: string, ref: (node: HTMLDivElement | null) => void, title: string, summary: string, panel: ReactNode) =>
+    cell(
+      key,
+      "chart",
+      <PhoneFold title={title} summary={summary}>
+        <div ref={ref} className={cn("grid min-w-0 grid-cols-1", phone && IN_FOLD)}>
+          {panel}
+        </div>
+      </PhoneFold>,
+      "medium"
+    );
 
   const supply = data.supply.data;
   const circulating = supply?.circulating != null ? `${amountText(supply.circulating)} circulating` : "Circulating and maximum";
@@ -113,75 +149,87 @@ function TokenPanels({ read, index, choice }: { read: ReadState<Page>; index: nu
   // two stacks would end in a hole: each panel then takes the page's width.
   const sideBySide = role === "base" && data.supply.data !== null && hasPerp && head !== null && !noHolders && (holders.list === null || holders.list.holders.length >= HOLDERS_SHOWN);
 
-  return (
-    <>
-      {head === null && line("The token's figures", data.head, true)}
-      {role === "quote" && head && (
-        <StatusLine title={`Quote of ${formatCount(head.quotePairs)} ${head.quotePairs === 1 ? "pair" : "pairs"}, base of none`}>No price, volume, chart or order book of its own.</StatusLine>
-      )}
-      {role === "none" && <StatusLine title="In no spot pair">No price, volume, chart or order book.</StatusLine>}
-      {role === "base" && (
-        <>
-          {pair && full(<NowPanel read={read} pair={pair} />)}
-          {data.pairs.data === null && line("The pairs", data.pairs, true)}
-          {pair && full(<PricePanel index={index} pair={pair} />)}
-          {pairs.length > 1 &&
-            (phone ? (
-              folded("Pairs", `${formatCount(pairs.length)} pairs`, data.pairs, <PairsPanel read={read} shown={pair?.coin ?? null} bridged={head?.bridged === true} />, true)
-            ) : (
-              full(<PairsPanel read={read} shown={pair?.coin ?? null} bridged={head?.bridged === true} />)
-            ))}
-          {pair &&
-            (phone ? (
-              <>
-                {folded("Order book", pairSuffix(pair.name, "live"), null, bookNode)}
-                {folded("Recent trades", trades ? `The last ${formatCount(trades.perPair)}` : "Latest trades", null, tradesNode, true)}
-              </>
-            ) : (
-              // One row in both shapes, so that a longer or shorter list never mounts the book again.
-              <PanelRow variant={tradeCount >= TRADES_BESIDE_BOOK ? "halves" : "full"}>
-                {bookNode}
-                {data.trades.data === null && !fillsOff ? line("The recent trades", data.trades, true) : tradesNode}
-              </PanelRow>
-            ))}
-        </>
-      )}
-      {(role === "quote" || (role === "base" && head !== null && head.quotePairs > 0)) &&
-        (phone ? (
-          folded(`Pairs quoted in ${name}`, data.quoteOf.data ? `${formatCount(data.quoteOf.data.pairs)} pairs` : "Pairs", data.quoteOf, <QuoteOfPanel read={read} unit={name} />, true)
-        ) : (
-          node(data.quoteOf, `The pairs quoted in ${name}`, full(<QuoteOfPanel read={read} unit={name} />), true)
-        ))}
-      {phone ? (
-        <>
-          {folded("Supply", circulating, data.supply, <SupplyPanel read={read} unit={name} />)}
-          {head && (noHolders ? holdersNode : folded("Holders", "The largest holders", null, holdersNode, true))}
-          {role === "base" && (hasPerp ? folded("Spot and perpetual", `${data.perp.data?.perp?.coin} perpetual`, data.perp, <PerpPanel read={read} />) : perpNode)}
-          {folded("Origin", "Deploy, deployer, genesis", data.origin, <OriginPanel read={read} split={false} />)}
-        </>
-      ) : sideBySide ? (
-        <>
-          <Columns
-            left={
-              <>
-                {supplyNode}
-                {perpNode}
-              </>
-            }
-            right={holdersNode}
-          />
-          {full(originNode(true))}
-        </>
+  const rows: BoardRow[] = [];
+  if (head === null) rows.push(alone(cell("head", "figures", line("The token's figures", data.head, true))));
+  if (role === "quote" && head) {
+    rows.push(alone(cell("quote-only", "figures", <StatusLine title={`Quote of ${formatCount(head.quotePairs)} ${head.quotePairs === 1 ? "pair" : "pairs"}, base of none`}>No price, volume, chart or order book of its own.</StatusLine>)));
+  }
+  if (role === "none") rows.push(alone(cell("no-pair", "figures", <StatusLine title="In no spot pair">No price, volume, chart or order book.</StatusLine>)));
+  if (role === "base") {
+    if (pair) rows.push(alone(cell("now", "figures", <NowPanel read={read} pair={pair} />)));
+    if (data.pairs.data === null) rows.push(alone(cell("pairs-line", "table", line("The pairs", data.pairs, true))));
+    if (pair) rows.push(alone(cell("price", "chart", <PricePanel pair={pair} read={interval === "1h" ? hourly : daily} interval={interval} onInterval={setIntervalChosen} boxRef={priceRef} />)));
+    // With the candles switched off, the price panel's line says it for the three.
+    if (pair && !candlesOff) {
+      rows.push({
+        variant: "halves",
+        panels: [
+          hourChart("hours", hoursRef, "Volume by hour of day", `${pair.base.name} traded, hour by hour`, <HourPanel pair={pair} read={hourly} />),
+          hourChart("trade-size", sizeRef, "Average trade size", "Volume over number of trades", <TradeSizePanel pair={pair} read={hourly} />),
+        ],
+      });
+    }
+    if (pairs.length > 1) {
+      rows.push(
+        alone(
+          cell(
+            "pairs",
+            "table",
+            <PhoneFold title="Pairs" summary={`${formatCount(pairs.length)} pairs`}>
+              <PairsPanel read={read} shown={pair?.coin ?? null} bridged={head?.bridged === true} />
+            </PhoneFold>
+          )
+        )
+      );
+    }
+    if (pair) {
+      // One row in both shapes, so that a longer or shorter list never mounts the book again.
+      const beside = tradeCount >= TRADES_BESIDE_BOOK;
+      const size = beside ? "medium" : "wide";
+      const trading = phone ? (
+        folded("Recent trades", trades ? `The last ${formatCount(trades.perPair)}` : "Latest trades", null, tradesNode, true)
+      ) : data.trades.data === null && !fillsOff ? (
+        line("The recent trades", data.trades, true)
       ) : (
-        <>
-          {full(supplyNode)}
-          {holdersNode}
-          {role === "base" && full(perpNode)}
-          {full(originNode(true))}
-        </>
-      )}
-    </>
-  );
+        tradesNode
+      );
+      rows.push({
+        variant: beside ? "halves" : "full",
+        panels: [cell("book", "table", folded("Order book", pairSuffix(pair.name, "live"), null, bookNode), size), cell("trades", "table", trading, size)],
+      });
+    }
+  }
+  if (role === "quote" || (role === "base" && head !== null && head.quotePairs > 0)) {
+    const quoted = phone
+      ? folded(`Pairs quoted in ${name}`, data.quoteOf.data ? `${formatCount(data.quoteOf.data.pairs)} pairs` : "Pairs", data.quoteOf, <QuoteOfPanel read={read} unit={name} />, true)
+      : node(data.quoteOf, `The pairs quoted in ${name}`, <QuoteOfPanel read={read} unit={name} />, true);
+    rows.push(alone(cell("quote-of", "table", quoted)));
+  }
+  const origin = cell("origin", "table", phone ? folded("Origin", "Deploy, deployer, genesis", data.origin, <OriginPanel read={read} split={false} />) : originNode(true));
+  if (sideBySide && !phone) {
+    const columns = (
+      <Columns
+        left={
+          <>
+            {supplyNode}
+            {perpNode}
+          </>
+        }
+        right={holdersNode}
+      />
+    );
+    rows.push(alone(cell("columns", "table", columns)), alone(origin));
+  } else {
+    rows.push(alone(cell("supply", "table", phone ? folded("Supply", circulating, data.supply, <SupplyPanel read={read} unit={name} />) : supplyNode)));
+    if (head) rows.push(alone(cell("holders", "table", phone && !noHolders ? folded("Holders", "The largest holders", null, holdersNode, true) : holdersNode)));
+    if (role === "base") {
+      const perp = phone && hasPerp ? folded("Spot and perpetual", `${data.perp.data?.perp?.coin} perpetual`, data.perp, <PerpPanel read={read} />) : perpNode;
+      rows.push(alone(cell("perp", "table", perp)));
+    }
+    rows.push(alone(origin));
+  }
+
+  return <PanelBoard rows={rows} />;
 }
 
 /**
@@ -259,13 +307,13 @@ function SpotTokenBody({ index }: { index: number | null }) {
   );
 }
 
-/** The page of `/spot/token/:index`, in a view mode the server read from the address; another number mounts it anew. */
-export function SpotTokenPage({ initialView }: { initialView: ViewMode }) {
+/** The page of `/spot/token/:index`, in the views the server read from the address; another number mounts it anew. */
+export function SpotTokenPage({ initialView, initialShow }: { initialView: ViewMode; initialShow: PanelView }) {
   const params = useParams<{ index: string }>();
   const raw = params?.index ?? "";
   const index = /^\d{1,6}$/.test(raw) ? Number(raw) : null;
   return (
-    <ViewModeProvider initial={initialView}>
+    <ViewModeProvider initial={initialView} show={initialShow}>
       <SpotTokenBody key={raw} index={index} />
     </ViewModeProvider>
   );

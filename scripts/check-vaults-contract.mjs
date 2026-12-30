@@ -49,6 +49,9 @@ const { listText } = await load("components/sections/vaults/shared/columns.tsx")
 const { cohortTotals, openedIn, quarterText } = await load("components/sections/vaults/user-vaults/cohorts.ts");
 const { flowAxis, flowOf, riskOf } = await load("components/sections/vaults/overview/results.ts");
 const { looksLikeAddress } = await load("components/sections/vaults/user-vaults/labels.ts");
+const { OverviewReport } = await load("components/sections/vaults/overview/OverviewReport.tsx");
+const { createElement } = await import("react");
+const { renderToStaticMarkup } = await import("react-dom/server");
 
 const dir = path.resolve("scripts/fixtures/vaults");
 const body = (file) => JSON.parse(readFileSync(path.join(dir, file), "utf8"));
@@ -206,6 +209,23 @@ check("shares: nothing and the whole say so, a search text that starts like an a
   assert.equal(shareText(0.00001), "<0.01%");
   assert.equal(looksLikeAddress(" 0x97A93a"), true);
   assert.equal(looksLikeAddress("Backing 0x"), false);
+});
+
+check("the Report of the Overview is written with the classes of size empty, cut to one or without the first one", () => {
+  const answer = body("overview.ok.json").data;
+  const report = (classes) => {
+    const { sizes } = answer;
+    const data = parse.parseVaultsOverview({ ...answer, sizes: { ...sizes, data: { ...sizes.data, classes } } });
+    return renderToStaticMarkup(createElement(OverviewReport, { data, onRetry: () => {} }));
+  };
+  const { classes } = answer.sizes.data;
+  assert.match(report(classes), /worth \$1M or more/);
+  assert.match(report(classes.slice(0, 1)), /worth \$1M or more/);
+  assert.doesNotMatch(report([]), /Vault size/);
+  // Another class at the head of the list is not the one of $1M or more.
+  const without = report(classes.slice(1));
+  assert.match(without, /Vault size/);
+  assert.doesNotMatch(without, /worth \$1M or more/);
 });
 
 if (failures.length > 0) {

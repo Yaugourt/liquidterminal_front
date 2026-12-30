@@ -15,7 +15,11 @@ import { useBlockPanel } from "../../../perpetuals/shared/useBlockPanel";
 const EXPECTED = ["hypedexer"] as const;
 const pick = (answer: FundingLoan) => answer.block;
 /** The switch of the paid read is off, or its first read is not made: nothing failed. */
-const EMPTY: Readonly<Record<string, string>> = { [FUNDING_LOAN_REASON.OFF]: "Not collected yet", [FUNDING_LOAN_REASON.WAITING]: "The first reading is not made yet" };
+const EMPTY: Readonly<Record<string, string>> = {
+  [FUNDING_LOAN_REASON.OFF]: "Not collected yet",
+  [FUNDING_LOAN_REASON.WAITING]: "The first reading is not made yet",
+  [FUNDING_LOAN_REASON.NOT_COVERED]: "The data source does not cover the funding of HYPE",
+};
 
 const DAY_MS = 86_400_000;
 const rateText = (rate: number | null) => (rate === null ? "not read" : formatPct(rate, { decimals: 1, fallback: "" }));

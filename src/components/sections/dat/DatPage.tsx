@@ -87,7 +87,7 @@ function Content() {
       <ReportOnly>
         <PanelStack>
           {line}
-          {data ? <DatReport data={data} /> : !failed && <ReportWaiting failed={false} onRetry={refetch} />}
+          {data ? <DatReport data={data} onRetry={refetch} /> : !failed && <ReportWaiting failed={false} onRetry={refetch} />}
         </PanelStack>
       </ReportOnly>
     </>

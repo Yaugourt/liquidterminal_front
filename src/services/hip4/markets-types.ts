@@ -51,7 +51,16 @@ export type Hip4CategoryCounts = z.infer<typeof categoryCountsSchema>;
 
 /** `schedule`: the live markets by UTC day of their closing time, the day of the reading first. */
 export const marketsScheduleSchema = z.object({
-  days: z.array(z.object({ ...categoryCountsShape, at: time })),
+  days: z.array(
+    z.object({
+      ...categoryCountsShape,
+      at: time,
+      /** USDC locked now in the markets of the day, our method; null when none of them has a figure. A back from before this field sends none. */
+      collateralUsdc: z.optional(nullableNumber),
+      /** Markets of the day with no figure: `collateralUsdc` is then a part of the day. */
+      collateralUnknown: z.optional(count),
+    })
+  ),
   /** Closing after the last day of `days`. */
   later: categoryCountsSchema,
   /** Live markets no key gives a closing time for. */

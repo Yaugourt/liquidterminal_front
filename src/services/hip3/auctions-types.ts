@@ -1,6 +1,6 @@
 import * as z from "@/lib/zod-mini";
 import { blockSchema, type Block } from "@/services/perps/types";
-import { auctionSchema, type Hip3Auction } from "./types";
+import { auctionSchema, registrationsByMonthSchema, type Hip3Auction, type Hip3RegistrationsByMonth } from "./types";
 
 /**
  * Contract of `GET /hip3/auctions?window=&history=`: the front's own copy of `src/contracts/hip3/auctions.ts` in the API
@@ -96,6 +96,11 @@ export const HIP3_AUCTIONS_BLOCK_SCHEMAS = {
   causes: blockSchema(auctionCausesSchema),
 } as const;
 
+/** The block an older back does not send: read only when the answer has it. The window of the query does not apply to it. */
+export const HIP3_AUCTIONS_OPTIONAL_BLOCK_SCHEMAS = {
+  registrationsByMonth: blockSchema(registrationsByMonthSchema),
+} as const;
+
 /** The part of the answer that must be right for it to be read at all. */
 export const hip3AuctionsEnvelopeSchema = z.object({
   updatedAt: count,
@@ -111,6 +116,7 @@ export interface Hip3Auctions {
   history: Block<Hip3AuctionHistory>;
   byDex: Block<Hip3AuctionByDex>;
   causes: Block<Hip3AuctionCauses>;
+  registrationsByMonth?: Block<Hip3RegistrationsByMonth>;
 }
 
 /** The reasons that say the whole tab cannot be read (a 503): `HIP3_AUCTIONS_UNAVAILABLE` (no copy at all) and `HIP3_DISABLED`. */
