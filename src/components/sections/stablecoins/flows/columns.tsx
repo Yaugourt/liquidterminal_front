@@ -1,8 +1,9 @@
 "use client";
 
-import type { CreditRow, FlowHour, FlowsGlance } from "@/services/stable";
+import type { CreditRow, FlowHour } from "@/services/stable";
 import { Address, RowBar, Val } from "../shared/bits";
 import type { FoldColumn } from "../shared/FoldTable";
+import { runningNet, type ReceiverRow } from "./charts-model";
 import { clockText, countText, dayText, exactText, shareText, signedUsdText, usdText } from "../shared/format";
 
 export const creditColumns: readonly FoldColumn<CreditRow>[] = [
@@ -42,25 +43,33 @@ export const HOUR_COLUMNS: readonly FoldColumn<FlowHour>[] = [
   { id: "net", header: "Net", width: "auto", numeric: true, phone: true, cell: (row) => signedUsdText(row.netUsd) },
 ];
 
-export interface ReceiverRow {
-  id: string;
-  label: string;
-  usd: number;
-  credits: number;
-  share: number | null;
-}
-/** The linked contract against every other account. */
-export function receiverRows(d: FlowsGlance): ReceiverRow[] {
-  const { toLinkedContract: linked } = d;
-  const rest = d.usd - linked.usd;
-  return [
-    { id: "linked", label: "Linked contract", usd: linked.usd, credits: linked.credits, share: linked.shareOfWindow },
-    { id: "rest", label: `${countText(d.receivingAccounts - (linked.credits > 0 ? 1 : 0))} other accounts`, usd: rest, credits: d.credits - linked.credits, share: d.usd > 0 ? rest / d.usd : null },
-  ];
-}
 export const RECEIVER_COLUMNS: readonly FoldColumn<ReceiverRow>[] = [
   { id: "label", header: "Credited to", width: "minmax(0,1fr)", cell: (row) => row.label },
   { id: "usd", header: "USDC", width: "auto", numeric: true, phone: true, cell: (row) => usdText(row.usd) },
-  { id: "credits", header: "Credits", width: "auto", numeric: true, cell: (row) => countText(row.credits) },
   { id: "share", header: "Of the window", width: "auto", numeric: true, phone: true, cell: (row) => <Val text={shareText(row.share)} reason="Nothing credited" /> },
+  { id: "accounts", header: "Accounts", width: "auto", numeric: true, cell: (row) => countText(row.accounts) },
+  { id: "credits", header: "Credits", width: "auto", numeric: true, cell: (row) => countText(row.credits) },
+  { id: "average", header: "Average credit", width: "auto", numeric: true, cell: (row) => <Val text={usdText(row.averageUsd)} reason="No credit" /> },
+  { id: "large", header: "Large credits", width: "auto", numeric: true, cell: (row) => <Val text={countText(row.large?.credits)} reason="The answer does not list every large credit" /> },
+  { id: "largeUsd", header: "Their USDC", width: "auto", numeric: true, cell: (row) => <Val text={usdText(row.large?.usd)} reason="The answer does not list every large credit" /> },
+];
+
+export interface HourRow extends FlowHour {
+  /** Credited less sent out, from the start of the window to the end of this hour. */
+  runningUsd: number;
+}
+/** The hours of the window on screen, the latest first. */
+export const hourRows = (rows: readonly FlowHour[]): HourRow[] => {
+  const net = runningNet(rows);
+  return rows.map((row, i) => ({ ...row, runningUsd: net[i].netUsd })).reverse();
+};
+export const HOUR_SCREEN_COLUMNS: readonly FoldColumn<HourRow>[] = [
+  { id: "at", header: "Hour, UTC", width: "minmax(0,1fr)", cell: (row) => `${dayText(row.at)} ${clockText(row.at)}` },
+  { id: "in", header: "In", width: "auto", numeric: true, phone: true, cell: (row) => usdText(row.usd) },
+  { id: "credits", header: "Credits", width: "auto", numeric: true, cell: (row) => countText(row.credits) },
+  { id: "linked", header: "Of it, to the linked contract", width: "auto", numeric: true, cell: (row) => usdText(row.linkedUsd) },
+  { id: "out", header: "Out", width: "auto", numeric: true, phone: true, cell: (row) => usdText(row.outUsd) },
+  { id: "sends", header: "Sends", width: "auto", numeric: true, cell: (row) => countText(row.sends) },
+  { id: "net", header: "Net", width: "auto", numeric: true, phone: true, cell: (row) => signedUsdText(row.netUsd) },
+  { id: "running", header: "Net since the start", width: "auto", numeric: true, cell: (row) => signedUsdText(row.runningUsd) },
 ];

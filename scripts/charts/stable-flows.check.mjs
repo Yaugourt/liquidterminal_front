@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { answer, load } from "./load.mjs";
 
-const { runningNet, largeCredits } = await load("src/components/sections/stablecoins/flows/charts-model.ts");
+const { runningNet, largeCredits, receiverRows } = await load("src/components/sections/stablecoins/flows/charts-model.ts");
 const close = (a, b) => Math.abs(a - b) <= 0.01;
 
 const { glance, hours, largest } = answer("stable/flows.ok.json");
@@ -22,3 +22,14 @@ for (const lane of credits.lanes) {
 assert.ok(credits.lanes.find((lane) => lane.id === "linked").usd <= glance.data.toLinkedContract.usd + 0.01, "part of what the linked contract received");
 assert.equal(largeCredits({ ...largest.data, total: 70 }).notShown, 70 - largest.data.rows.length);
 assert.equal(largeCredits({ ...largest.data, rows: [], total: 0 }).lanes[0].medianUsd, null);
+
+// Who was credited: the two rows are the whole window, and the large ones are counted by hand on the recording.
+const [linked, others] = receiverRows(glance.data, largest.data);
+assert.ok(close(linked.usd + others.usd, glance.data.usd));
+assert.equal(linked.credits + others.credits, glance.data.credits);
+assert.equal(linked.accounts + others.accounts, glance.data.receivingAccounts);
+assert.ok(close(others.averageUsd, others.usd / others.credits));
+assert.equal(linked.large.credits, largest.data.rows.filter((row) => row.linkedContract).length);
+assert.equal(linked.large.credits + others.large.credits, largest.data.total);
+assert.equal(receiverRows(glance.data, { ...largest.data, total: 70 })[0].large, null, "a part of the list gives no count");
+assert.equal(receiverRows(glance.data)[1].large, null);

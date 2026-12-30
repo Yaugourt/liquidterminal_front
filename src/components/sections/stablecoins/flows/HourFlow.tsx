@@ -5,12 +5,15 @@ import { useMeasuredWidth } from "@/components/socle/charts/useMeasuredWidth";
 import { RowTipCard, TipFigure, TipLine, TipTitle, type TipAnchor } from "@/components/socle/RowTip";
 import type { FlowHour } from "@/services/stable";
 import { placeMarks, timeMarks, valueTicks } from "../shared/chart-frame";
-import { amountAxis, clockText, dayText, HOUR_MS, plural, signedUsdText, usdText } from "../shared/format";
+import { amountAxis, clockText, countText, dayText, HOUR_MS, plural, signedUsdText, usdText } from "../shared/format";
 import { INK } from "../shared/ink";
 
 const TOP = 8;
 const FOOT = 24;
-const LABEL = "USDC in above zero and out under it, hour by hour, with the net of each hour";
+const LABELS = {
+  usd: "USDC in above zero and out under it, hour by hour, with the net of each hour",
+  count: "Number of credits above zero and of sends under it, hour by hour",
+};
 
 /** The legend entry of the net: a dot, as it is drawn. */
 export function NetKey() {
@@ -24,19 +27,22 @@ export function NetKey() {
 
 /**
  * Both ways of the HyperEVM route on one scale, one slot a UTC hour from a shared zero: what was credited above (the linked
- * contract on top of the other accounts), what was sent out under, and a dot at the net. A bar under one pixel is not
+ * contract on top of the other accounts), what was sent out under, and a dot at the net. With `measure="count"` it draws the
+ * transfers instead: credits above, sends under, no net (two counts of transfers have none). A bar under one pixel is not
  * drawn; its slot still has its tip. Local to the section: the kit's `DayBars` draws one side.
  */
-export function HourFlow({ rows, height = 280 }: { rows: readonly FlowHour[]; height?: number }) {
+export function HourFlow({ rows, height = 280, measure = "usd" }: { rows: readonly FlowHour[]; height?: number; measure?: "usd" | "count" }) {
+  const counts = measure === "count";
+  const LABEL = LABELS[measure];
   const [ref, width] = useMeasuredWidth<HTMLDivElement>();
   const [anchor, setAnchor] = useState<(TipAnchor & { index: number }) | null>(null);
   const count = rows.length;
-  const up = Math.max(0, ...rows.map((row) => row.usd));
-  const down = Math.max(0, ...rows.map((row) => row.outUsd));
+  const up = Math.max(0, ...rows.map((row) => (counts ? row.credits : row.usd)));
+  const down = Math.max(0, ...rows.map((row) => (counts ? row.sends : row.outUsd)));
   const span = up + down || 1;
   const [low, high] = [-down - span * 0.03, up + span * 0.03];
   const ticks = valueTicks(low, high);
-  const axis = amountAxis(ticks);
+  const axis = amountAxis(ticks, counts ? "" : "$");
   const gutter = Math.max(44, ...ticks.map((tick) => axis(tick).length * 7.4 + 10));
   const right = Math.max(0, width - gutter);
   const base = height - FOOT;
@@ -76,13 +82,13 @@ export function HourFlow({ rows, height = 280 }: { rows: readonly FlowHour[]; he
             const others = one.usd - one.linkedUsd;
             return (
               <g key={one.at}>
-                {bar(0, others, INK.blue.fill)}
-                {bar(others, one.usd, INK.amber.fill)}
-                {bar(-one.outUsd, 0, INK.violet.fill)}
+                {counts ? bar(0, one.credits, INK.blue.fill) : bar(0, others, INK.blue.fill)}
+                {!counts && bar(others, one.usd, INK.amber.fill)}
+                {bar(-(counts ? one.sends : one.outUsd), 0, INK.violet.fill)}
               </g>
             );
           })}
-          {rows.map((one, index) => (
+          {!counts && rows.map((one, index) => (
             <circle key={one.at} cx={(index + 0.5) * slot} cy={y(one.netUsd)} r={slot >= 20 ? 3.5 : 2.5} strokeWidth={1.5} className={`${INK.white.fill} stroke-surface`} />
           ))}
           {placeMarks(timeMarks(from, from + (count - 1) * HOUR_MS, right).map((mark) => ({ x: ((mark.at - from) / HOUR_MS + 0.5) * slot, text: mark.text })), 0, right).map((mark) => (
@@ -94,14 +100,23 @@ export function HourFlow({ rows, height = 280 }: { rows: readonly FlowHour[]; he
         {row && (
           <>
             <TipTitle>{`${dayText(row.at)} ${clockText(row.at)} UTC, 1 hour`}</TipTitle>
-            <TipLine>
-              <TipFigure label="Net" value={signedUsdText(row.netUsd)} />
-              <TipFigure label={`In, ${plural(row.credits, "credit")}`} value={usdText(row.usd)} />
-              <TipFigure label={`Out, ${plural(row.sends, "send")}`} value={usdText(row.outUsd)} />
-            </TipLine>
-            <TipLine>
-              <TipFigure label="In, to the linked contract" value={usdText(row.linkedUsd)} />
-            </TipLine>
+            {counts ? (
+              <TipLine>
+                <TipFigure label="Credits in" value={countText(row.credits)} />
+                <TipFigure label="Sends out" value={countText(row.sends)} />
+              </TipLine>
+            ) : (
+              <>
+                <TipLine>
+                  <TipFigure label="Net" value={signedUsdText(row.netUsd)} />
+                  <TipFigure label={`In, ${plural(row.credits, "credit")}`} value={usdText(row.usd)} />
+                  <TipFigure label={`Out, ${plural(row.sends, "send")}`} value={usdText(row.outUsd)} />
+                </TipLine>
+                <TipLine>
+                  <TipFigure label="In, to the linked contract" value={usdText(row.linkedUsd)} />
+                </TipLine>
+              </>
+            )}
           </>
         )}
       </RowTipCard>
