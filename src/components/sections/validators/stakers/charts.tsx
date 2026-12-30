@@ -4,11 +4,12 @@ import { Bars } from "@/components/socle/charts/Bars";
 import { DotRows, type DotLane } from "@/components/socle/charts/DotRows";
 import { ChartFill } from "@/components/socle/PanelView";
 import { TipFigure, TipLine, TipTitle } from "@/components/socle/RowTip";
+import { truncateAddress } from "@/lib/formatters/numberFormatting";
 import { nameText, SubHead } from "../shared/bits";
 import type { TierSplit } from "../shared/charts-model";
 import { countText, hypeText, pctText, plural } from "../shared/format";
 import { INK, type InkId } from "../shared/ink";
-import type { BackingLane, Spread } from "./charts-model";
+import type { BackingLane, SizeLane, Spread } from "./charts-model";
 
 const percent = (share: number) => `${Math.round(share * 100)}%`;
 /** What is not zero is never written "0%". */
@@ -138,6 +139,57 @@ export function BackingDots({ lanes, lane: laneOwn = 48 }: { lanes: readonly Bac
                     <TipFigure label="Of its stake" value={pctText(row.shareOfItsStake)} />
                     <TipFigure label="From them, HYPE" value={hypeText(row.hype)} />
                     <TipFigure label="Addresses" value={countText(row.addresses)} />
+                  </TipLine>
+                </>
+              )
+            );
+          }}
+        />
+      )}
+    </ChartFill>
+  );
+}
+
+/** The scale of `SizeDots`, in powers of ten: 10,000 HYPE (over it an address is in the Gold tier) to one billion. */
+const [SIZE_LOW, SIZE_HIGH] = [4, 9];
+export const sizeUnder = (lanes: readonly SizeLane[]) => lanes.reduce((sum, lane) => sum + lane.rows.filter((row) => Math.log10(row.hype) < SIZE_LOW).length, 0);
+
+/** One dot an address: what it delegates (across, in powers of ten), by how many validators it uses (the lane). */
+export function SizeDots({ lanes }: { lanes: readonly SizeLane[] }) {
+  const rows = new Map(lanes.flatMap((lane) => lane.rows.map((row) => [row.address, row] as const)));
+  const drawn: DotLane[] = lanes.map((lane) => ({
+    id: lane.id,
+    label: lane.label,
+    points: lane.rows.map((row) => ({ id: row.address, value: Math.log10(row.hype), tone: "accent" })),
+    mark: Math.log10(lane.medianHype),
+    value: countText(lane.rows.length),
+  }));
+  return (
+    <ChartFill height={HEAD_AND_FOOT + lanes.length * 64}>
+      {(height) => (
+        <DotRows
+          lanes={drawn}
+          domain={[SIZE_LOW, SIZE_HIGH]}
+          // Only whole powers of ten are written: between two of them the scale is not even.
+          formatTick={(value) => (Number.isInteger(value) ? ["10K", "100K", "1M", "10M", "100M", "1B"][value - SIZE_LOW] : "")}
+          labelWidth={72}
+          valueWidth={72}
+          valueHead="Addresses"
+          laneHeight={Math.floor((height - HEAD_AND_FOOT) / lanes.length)}
+          label="The addresses read by the HYPE they delegate, one lane by the number of validators they use"
+          describe={(_, point) => {
+            const row = rows.get(point.id);
+            return row ? `${truncateAddress(row.address)}, ${hypeText(row.hype)} HYPE over ${plural(row.validators, "validator")}` : "";
+          }}
+          tip={(_, point) => {
+            const row = rows.get(point.id);
+            return (
+              row && (
+                <>
+                  <TipTitle>{truncateAddress(row.address)}</TipTitle>
+                  <TipLine>
+                    <TipFigure label="Delegated, HYPE" value={hypeText(row.hype)} />
+                    <TipFigure label="Validators" value={countText(row.validators)} />
                   </TipLine>
                 </>
               )

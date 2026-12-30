@@ -63,3 +63,25 @@ export function backingLanes(rows: readonly BackingRow[]): BackingLane[] {
   ];
   return lanes.filter((lane) => lane.held.length > 0).map((lane) => ({ id: lane.id, label: lane.label, rows: lane.held, median: median(lane.held.map((row) => row.shareOfItsStake)) }));
 }
+
+export interface SizeLane {
+  id: string;
+  label: string;
+  rows: readonly StakerRow[];
+  medianHype: number;
+}
+
+const SIZE_LANES = [
+  { id: "one", label: "1", least: 1 },
+  { id: "few", label: "2 to 5", least: 2 },
+  { id: "many", label: "6 or more", least: 6 },
+] as const;
+
+/** The addresses listed that delegate, by the number of validators they use, to set against what each delegates. An empty lane is left out. */
+export function sizeLanes(rows: readonly StakerRow[]): SizeLane[] {
+  return SIZE_LANES.map(({ id, label, least }, index) => {
+    const under = SIZE_LANES[index + 1]?.least ?? Infinity;
+    const held = rows.filter((row) => row.hype > 0 && row.validators >= least && row.validators < under);
+    return { id, label, rows: held, medianHype: held.length > 0 ? median(held.map((row) => row.hype)) : 0 };
+  }).filter((lane) => lane.rows.length > 0);
+}

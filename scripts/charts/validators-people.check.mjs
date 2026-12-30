@@ -120,3 +120,26 @@ const self = { address: "0x1", hype: 40, shareOfItsStake: 0.4, shareOfTheirs: 1,
 const once = origin({ rows: [self, { ...self, address: "0x2", hype: 10 }], hype: 50, shareOfItsStake: 0.5 }, { hype: 40 }, 100, "0x1");
 assert.deepEqual(once.map((part) => [part.kind, part.hype]), [["own", 40], ["address", 10], ["notRead", 50]]);
 assert.equal(origin({ rows: [], hype: 0, shareOfItsStake: null }, null, 0, "0x1"), null);
+
+// What each address delegates against the validators it uses: every address that delegates is in one lane, once.
+const { sizeLanes } = await load("src/components/sections/validators/stakers/charts-model.ts");
+const bySize = sizeLanes(listed);
+const delegating = listed.filter((row) => row.hype > 0 && row.validators > 0);
+assert.equal(new Set(bySize.flatMap((lane) => lane.rows.map((row) => row.address))).size, delegating.length);
+assert.equal(bySize[0].rows.length, listed.filter((row) => row.validators === 1 && row.hype > 0).length);
+for (const lane of bySize) {
+  const under = lane.rows.filter((row) => row.hype < lane.medianHype).length;
+  const over = lane.rows.filter((row) => row.hype > lane.medianHype).length;
+  assert.equal(under, over, `${lane.id}: as many under the median as over it`);
+}
+assert.deepEqual(sizeLanes([]), []);
+
+// The axis of the net: two marks never read the same, and a half million is not written "-0M".
+const { netTicks } = await load("src/components/sections/validators/overview/charts-model.ts");
+const { amountAxis } = await load("src/components/sections/validators/shared/format.ts");
+for (const values of [[0, -480_123.4, -1_520_000.7, -2_263_912.18], [0, 12.4, 31], [0, 0, 0], [0, 7_000_001, -350]]) {
+  const marks = netTicks(values);
+  const written = marks.map(amountAxis(marks));
+  assert.equal(new Set(written).size, marks.length, written.join(" "));
+}
+assert.ok(netTicks([0, -480_123.4, -2_263_912.18]).map(amountAxis(netTicks([0, -480_123.4, -2_263_912.18]))).includes("-1.5M"));

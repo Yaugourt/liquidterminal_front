@@ -10,20 +10,20 @@ import { Fig, Figs, FLOWS_DOOR, ReadNotes } from "../shared/bits";
 import { amountAxis, dayText, hypeText, newcomerText, plural, scopeLine, scopeText, signedHypeText, spanText } from "../shared/format";
 import { Key } from "../shared/ink";
 import { panelOf } from "../shared/panel";
-import { netBySlot } from "./charts-model";
+import { netBySlot, netTicks } from "./charts-model";
 
 const HEIGHT = 160;
 
 function NetLine({ of, height }: { of: FlowWindow; height: number }) {
   const slots = netBySlot(of);
   const marks = slots.map((slot, index) => ({ index, label: dayText(slot.at) })).filter((_, index) => (slots.length - 1 - index) % 7 === 0);
-  const axis = amountAxis([0, ...slots.map((slot) => slot.total)]);
+  const axis = amountAxis(netTicks(slots.map((slot) => slot.total)));
   const said = (index: number) => `${dayText(slots[index].at)}${slots[index].partial ? ", part of a day" : ""}: ${signedHypeText(slots[index].net) || "0"} HYPE that day, ${signedHypeText(slots[index].total) || "0"} since the start`;
   return (
     <LineChart
       values={slots.map((slot) => slot.total)}
       marks={marks}
-      formatValue={(value) => axis(value)}
+      formatValue={axis}
       height={height}
       gutter={48}
       label="Delegated less undelegated by the addresses read, added up day after day"

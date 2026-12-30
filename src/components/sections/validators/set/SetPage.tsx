@@ -38,13 +38,14 @@ function Content() {
     { variant: "full", panels: [{ block: "table", kind: "table", size: "wide", title: "All validators", summary: table ? plural(table.rows.length, "validator") : WAIT, node: <TablePanel {...panelOf(read, d?.table)} filters={filters} onFilters={setFilters} groups={concentration?.groups ?? []} classes={classes} /> }] },
     { variant: "full", panels: [{ block: "concentration", key: "groups", kind: "table", size: "medium", title: "Validators with a common name", summary: concentration?.groups[0] ? `${concentration.groups[0].label}: ${pctText(concentration.groups[0].share)}` : concentration ? "None" : WAIT, node: <GroupsPanel {...panelOf(read, d?.concentration)} picked={filters.group} onPick={(group) => pick({ group })} /> }] },
     { variant: "full", panels: [{ block: "commissions", kind: "mixed", size: view === "charts" ? "wide" : "medium", title: "Commission and reward rate", summary: d?.glance.data ? `Median ${pctText(d.glance.data.commission.median)}` : WAIT, node: <ClassesPanel {...panelOf(read, d?.commissions)} table={table?.rows ?? null} picked={filters.commission} onPick={(commission) => pick({ commission })} /> }] },
-    {
-      variant: "halves",
+    // Both draw a column of the table of every validator: Charts has the drawing, Tables and All have the column.
+    ...(view === "charts" ? [{
+      variant: "halves" as const,
       panels: [
-        { block: "table", key: "own", kind: "chart", title: "Who has their own HYPE at stake?", summary: `Against the documented minimum`, node: <OwnStakePanel {...panelOf(read, d?.table)} /> },
-        { block: "table", key: "away", kind: "chart", title: "Which validators were away?", summary: d?.glance.data ? `${countText(d.glance.data.uptime.month.under100)} under 100% over 30 days` : WAIT, node: <AwayPanel {...panelOf(read, d?.table)} /> },
+        { block: "table", key: "own", kind: "chart" as const, title: "Who has their own HYPE at stake?", summary: `Against the documented minimum`, node: <OwnStakePanel {...panelOf(read, d?.table)} /> },
+        { block: "table", key: "away", kind: "chart" as const, title: "Which validators were away?", summary: d?.glance.data ? `${countText(d.glance.data.uptime.month.under100)} under 100% over 30 days` : WAIT, node: <AwayPanel {...panelOf(read, d?.table)} /> },
       ],
-    },
+    }] : []),
   ];
   return <ValidatorsShell read={read} notReady={hook.notReady} isOff={hook.isOff} href={PAGE.set} subject="The register of validators" rows={rows} faq={SET_FAQ} report={(data) => <SetReport data={data} onRetry={read.refetch} />} />;
 }

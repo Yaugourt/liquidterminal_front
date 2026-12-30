@@ -14,8 +14,8 @@ import { Key } from "../shared/ink";
 import { tierSplit } from "../shared/charts-model";
 import { MixedBody } from "../shared/MixedBody";
 import type { PanelOf } from "../shared/panel";
-import { backingLanes, spread } from "./charts-model";
-import { BackingDots, SpreadCharts, TierShares } from "./charts";
+import { backingLanes, sizeLanes, spread } from "./charts-model";
+import { BackingDots, SizeDots, sizeUnder, SpreadCharts, TierShares } from "./charts";
 import { backingColumns, hasAll, NOT_COUNTED_NOTE, stakerColumns, TIER_LABEL, tierColumns, tierRows, topBars } from "./columns";
 
 const NOTHING = "These addresses delegate nothing";
@@ -252,6 +252,38 @@ export function SpreadPanel({ block, state }: PanelOf<{ scope: Scope; rows: Stak
       }
     >
       {of && <SpreadCharts of={of} />}
+    </Panel>
+  );
+}
+
+/** Do the larger stakers use more validators? Both figures of each address are columns of the list, so it stands in Charts only. */
+export function SizePanel({ block, state }: PanelOf<{ scope: Scope; rows: StakerRow[] }>) {
+  const d = block?.data ?? null;
+  const lanes = d ? sizeLanes(d.rows) : [];
+  const under = sizeUnder(lanes);
+  return (
+    <Panel
+      id="stakers-size"
+      title="Do the larger stakers use more validators?"
+      suffix={d ? scopeText(d.scope) : undefined}
+      {...state}
+      status={d && lanes.length === 0 ? "empty" : state.status}
+      emptyLabel={NOTHING}
+      reserveHeight={280}
+      figures={lanes.length > 0 && <Figs>{lanes.map((lane) => <Fig key={lane.id} label={`Median with ${lane.label}`} value={hypeText(lane.medianHype)} sub="HYPE an address" />)}</Figs>}
+      legend={
+        d &&
+        lanes.length > 0 && (
+          <>
+            <Key ink="blue">One address, at the HYPE it delegates. Each mark is ten times the one before; the tick is the median of the lane</Key>
+            <Key>{`The lane is how many validators it uses. ${scopeLine(d.scope)}: other stakers are not counted`}</Key>
+            {under > 0 && <Key>{`${plural(under, "address", "addresses")} under 10K HYPE, drawn open at the edge`}</Key>}
+            <ReadNotes block={block} />
+          </>
+        )
+      }
+    >
+      {lanes.length > 0 && <SizeDots lanes={lanes} />}
     </Panel>
   );
 }

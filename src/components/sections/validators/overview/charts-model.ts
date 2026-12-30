@@ -1,3 +1,4 @@
+import { niceTicks } from "@/components/socle/charts/useMeasuredWidth";
 import type { Concentration, FlowWindow, LargestRow } from "@/services/validators";
 
 /* What the two new charts of the Overview compute, in HYPE and in fractions. Checked by `scripts/charts/validators.check.mjs`. */
@@ -19,6 +20,13 @@ export function netBySlot({ buckets }: Pick<FlowWindow, "buckets">): NetSlot[] {
     total += net;
     return { at: bucket.at, partial: bucket.partial, net, total };
   });
+}
+
+/** The marks the kit's `LineChart` puts on a scale that holds zero: their step, not the readings, says how many decimals the axis writes. */
+export function netTicks(values: readonly number[]): number[] {
+  const [low, high] = [Math.min(0, ...values), Math.max(0, ...values)];
+  const pad = (high - low || 1) * 0.06;
+  return niceTicks(low - pad, (high === low ? 1 : high) + pad, 4);
 }
 
 /** The name group a validator belongs to, by the start of its name, as the service makes the groups. */
