@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { HypeRevenuePage } from "@/components/sections/hype/revenue/HypeRevenuePage";
+import { parsePanelView } from "@/components/socle/panel-view";
 import { parseViewMode } from "@/components/socle/view-mode";
 import { HL_SECTIONS, isPublic } from "@/lib/sidebar-config";
 
@@ -15,9 +16,9 @@ export const metadata: Metadata = {
 
 /**
  * The Revenue tab of the HYPE section. It lives in the `(hype-v2)` group so the layout of the legacy pages (`app/(app)/hype`)
- * does not wrap it. Reads `?view=` on the server: a link to the Report opens on the Report.
+ * does not wrap it. Reads `?view=` and `?show=` on the server: a link to the Report, to the charts or to the tables opens on it.
  */
-export default async function HypeRevenueRoute({ searchParams }: { searchParams: Promise<{ view?: string | string[] }> }) {
-  const { view } = await searchParams;
-  return <HypeRevenuePage initialView={parseViewMode(view)} />;
+export default async function HypeRevenueRoute({ searchParams }: { searchParams: Promise<{ view?: string | string[]; show?: string | string[] }> }) {
+  const { view, show } = await searchParams;
+  return <HypeRevenuePage initialView={parseViewMode(view)} initialShow={parsePanelView(show)} />;
 }

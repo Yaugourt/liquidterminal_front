@@ -6,6 +6,7 @@ import { Fig, Figs, ReadNotes, sectionDoor } from "../../shared/bits";
 import { dayText, hypeText, plural, shareText } from "../../shared/format";
 import { Key } from "../../shared/ink";
 import type { HypePanelProps } from "../../shared/panel";
+import { RowFill } from "../../shared/RowFill";
 import { ShareBars } from "./ShareBars";
 
 /** How big a buyer is the fund? What it buys each day over the HYPE that changes hands on HYPE/USDC. */
@@ -15,8 +16,8 @@ export function ShareOfVolumePanel({ block, state }: { block: HypeBlock<Buybacks
   return (
     <Panel
       id="buybacks-share-of-volume"
-      title="Share of the HYPE volume"
-      suffix={data ? `HYPE/USDC spot, ${plural(data.totals.days, "full day")}` : undefined}
+      title="How big a buyer is the fund?"
+      suffix="share of the HYPE volume"
       {...state}
       capture={{ filename: "hype-buybacks-share-of-volume" }}
       figures={
@@ -34,16 +35,16 @@ export function ShareOfVolumePanel({ block, state }: { block: HypeBlock<Buybacks
           <>
             <Key ink="violet">HYPE the fund bought, over the HYPE traded that UTC day</Key>
             {gone > 0 && <Key ink="dim" fill="gap">{`${plural(gone, "day")} not known: the purchases or the volume were not read`}</Key>}
-            <Key>Volume of HYPE/USDC spot only: perps and the other HYPE pairs are not in it</Key>
+            <Key>{`HYPE/USDC spot only, ${plural(data.totals.days, "full day")}: perps and the other HYPE pairs are not in it`}</Key>
             <ReadNotes block={block} />
           </>
         )
       }
       door={sectionDoor("spot")}
       skeleton="block"
-      reserveHeight={220}
+      reserveHeight={240}
     >
-      {data && <ShareBars data={data} height={220} />}
+      {data && <RowFill height={240}>{(height) => <ShareBars data={data} height={height} />}</RowFill>}
     </Panel>
   );
 }

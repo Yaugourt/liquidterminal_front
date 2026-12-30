@@ -2,6 +2,7 @@
 
 import { AlertBell } from "@/components/socle/AlertBell";
 import { Panel } from "@/components/socle/Panel";
+import { ChartPart, TablePart } from "@/components/socle/PanelView";
 import type { HypeBlock, ReserveYield } from "@/services/hype";
 import { Fig, Figs, ReadNotes, Val } from "../../shared/bits";
 import { FoldTable } from "../../shared/FoldTable";
@@ -9,7 +10,9 @@ import { DAY_MS, dayKey, dayMs, dayText, dayYearText, plural, usdText } from "..
 import { Key } from "../../shared/ink";
 import type { HypePanelProps } from "../../shared/panel";
 import { nextPayment } from "../../shared/reserve";
+import { useTwinPart } from "../../shared/Twin";
 import { PAYMENT_COLUMNS, paymentRows } from "../columns";
+import { RESERVE_TITLE } from "../model";
 
 /** The intervals end to end, each payment at its day, and the expected one as a ring. The current interval fills up to the day of the read. */
 function Schedule({ data, readAt }: { data: ReserveYield; readAt: number }) {
@@ -55,10 +58,11 @@ export function ReservePanel({ block, state }: { block: HypeBlock<ReserveYield> 
   const readAt = block?.readTo ?? null;
   const next = d ? nextPayment(d, readAt) : null;
   const last = d?.payments.at(-1);
+  const part = useTwinPart("chart");
   return (
     <Panel
       id="revenue-reserve"
-      title="Reserve yield"
+      title={RESERVE_TITLE[part]}
       suffix="on USDC"
       {...state}
       bell={<AlertBell preset={{ type: "reserve_yield", label: "Alert when the reserve yield is paid" }} />}
@@ -79,8 +83,8 @@ export function ReservePanel({ block, state }: { block: HypeBlock<ReserveYield> 
     >
       {d && next && readAt !== null && (
         <div className="space-y-5">
-          <Schedule data={d} readAt={readAt} />
-          <FoldTable caption="Payments of the reserve yield" columns={PAYMENT_COLUMNS} rows={paymentRows(d, next.late)} rowId={(row) => row.id} />
+          <ChartPart><Schedule data={d} readAt={readAt} /></ChartPart>
+          <TablePart><FoldTable caption="Payments of the reserve yield" columns={PAYMENT_COLUMNS} rows={paymentRows(d, next.late)} rowId={(row) => row.id} /></TablePart>
         </div>
       )}
     </Panel>

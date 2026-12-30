@@ -21,9 +21,9 @@ export function SupplyPartsPanel({ block, state }: { block: HypeBlock<HypeSupply
   return (
     <Panel id="hype-supply-parts" title="Supply" suffix="parts of the maximum" {...state} capture={{ filename: "hype-supply-parts" }} legend={<><Key>Circulating is Hyperliquid&apos;s own figure</Key><ReadNotes block={block} /></>} door={hypeDoor("Supply")} skeletonSize={6} reserveHeight={300}>
       {data && (
-        <div className="space-y-5">
+        <div className="flex flex-1 flex-col gap-y-5">
           <PartsStrip tall parts={data.parts.map((part) => ({ value: part.shareOfMax, ink: PART[part.key].ink }))} />
-          <FoldTable caption="Parts of the maximum supply" columns={PART_COLUMNS.filter((column) => column.id !== "hype")} rows={data.parts} rowId={(row) => row.key} rowHeight={38} />
+          <FoldTable caption="Parts of the maximum supply" columns={PART_COLUMNS.filter((column) => column.id !== "hype")} rows={data.parts} rowId={(row) => row.key} rowHeight={38} fill />
         </div>
       )}
     </Panel>

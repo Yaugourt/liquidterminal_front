@@ -12,6 +12,7 @@ import { Fig, Figs, ReadNotes, Val } from "../../shared/bits";
 import { countText, dayText, hypeText, plural, stampText, usdText } from "../../shared/format";
 import { Key } from "../../shared/ink";
 import type { HypePanelProps } from "../../shared/panel";
+import { RowFill } from "../../shared/RowFill";
 import { paceHours } from "../model";
 
 type WindowKey = BuybackPace["windows"][number]["key"];
@@ -33,7 +34,7 @@ export function PacePanel({ block, state }: { block: HypeBlock<BuybackPace> | nu
   return (
     <Panel
       id="buybacks-pace"
-      title="Buying pace"
+      title="How fast does the fund buy?"
       suffix="per UTC hour"
       {...state}
       status={none ? "empty" : state.status}
@@ -68,28 +69,32 @@ export function PacePanel({ block, state }: { block: HypeBlock<BuybackPace> | nu
       reserveHeight={220}
     >
       {data && (
-        <BarChart
-          slots={hours.map(({ at, hour }) => ({ key: String(at), mark: mark(at), gap: hour === null, running: hour?.inProgress, stacks: [[{ value: hour?.[measure] ?? 0, ink: "violet" }]] }))}
-          label={`Bought by the Assistance Fund per hour, ${UNIT[measure]}`}
-          axisText={measure === "usd" ? formatUsdAxis : formatCompactAxis}
-          totalText={TEXT[measure]}
-          height={220}
-          tip={(i) => {
-            const { at, hour } = hours[i];
-            return (
-              <>
-                <TipTitle>{stampText(at)}{hour?.inProgress ? ", in progress" : ""}</TipTitle>
-                {hour === null ? <TipLine>Not read</TipLine> : (
+        <RowFill height={220}>
+          {(height) => (
+            <BarChart
+              slots={hours.map(({ at, hour }) => ({ key: String(at), mark: mark(at), gap: hour === null, running: hour?.inProgress, stacks: [[{ value: hour?.[measure] ?? 0, ink: "violet" }]] }))}
+              label={`Bought by the Assistance Fund per hour, ${UNIT[measure]}`}
+              axisText={measure === "usd" ? formatUsdAxis : formatCompactAxis}
+              totalText={TEXT[measure]}
+              height={height}
+              tip={(i) => {
+                const { at, hour } = hours[i];
+                return (
                   <>
-                    <TipLine><TipFigure label="Bought" value={usdText(hour.usd)} /></TipLine>
-                    <TipLine><TipFigure label="HYPE" value={hypeText(hour.hype)} /></TipLine>
-                    <TipLine><TipFigure label="Executions" value={countText(hour.fills)} /></TipLine>
+                    <TipTitle>{stampText(at)}{hour?.inProgress ? ", in progress" : ""}</TipTitle>
+                    {hour === null ? <TipLine>Not read</TipLine> : (
+                      <>
+                        <TipLine><TipFigure label="Bought" value={usdText(hour.usd)} /></TipLine>
+                        <TipLine><TipFigure label="HYPE" value={hypeText(hour.hype)} /></TipLine>
+                        <TipLine><TipFigure label="Executions" value={countText(hour.fills)} /></TipLine>
+                      </>
+                    )}
                   </>
-                )}
-              </>
-            );
-          }}
-        />
+                );
+              }}
+            />
+          )}
+        </RowFill>
       )}
     </Panel>
   );

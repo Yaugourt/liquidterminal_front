@@ -8,6 +8,7 @@ import { Fig, Figs, ReadNotes } from "../../shared/bits";
 import { changeText, countText, plural, shareText } from "../../shared/format";
 import { Key } from "../../shared/ink";
 import type { HypePanelProps } from "../../shared/panel";
+import { RowFill } from "../../shared/RowFill";
 import { btcFalls, type PriceRangeKey } from "../model";
 import { FallsChart } from "./FallsChart";
 import { COIN_INK } from "./PricePanel";
@@ -27,7 +28,7 @@ export function FallsPanel({ block, state }: { block: HypeBlock<HypePrice> | nul
   return (
     <Panel
       id="hype-btc-falls"
-      title="HYPE when BTC falls"
+      title="Does HYPE fall more when BTC falls?"
       suffix="daily change, UTC"
       {...state}
       status={data != null && view === null ? "empty" : state.status}
@@ -61,7 +62,7 @@ export function FallsPanel({ block, state }: { block: HypeBlock<HypePrice> | nul
       skeleton="block"
       reserveHeight={320}
     >
-      {view && <FallsChart view={view} height={320} />}
+      {view && <RowFill height={320}>{(height) => <FallsChart view={view} height={height} />}</RowFill>}
     </Panel>
   );
 }

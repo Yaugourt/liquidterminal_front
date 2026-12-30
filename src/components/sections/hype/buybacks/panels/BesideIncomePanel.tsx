@@ -9,6 +9,7 @@ import { Fig, Figs, hypeDoor, ReadNotes } from "../../shared/bits";
 import { dayText, dayYearText, plural, usdText } from "../../shared/format";
 import { Key } from "../../shared/ink";
 import type { HypePanelProps } from "../../shared/panel";
+import { RowFill } from "../../shared/RowFill";
 import { onDayAxis } from "../model";
 
 export function BesideIncomePanel({ block, state }: { block: HypeBlock<BuybacksBesideIncome> | null; state: HypePanelProps }) {
@@ -18,7 +19,7 @@ export function BesideIncomePanel({ block, state }: { block: HypeBlock<BuybacksB
   return (
     <Panel
       id="buybacks-income"
-      title="Buybacks and income"
+      title="Does the income go into HYPE?"
       suffix={axis.length > 0 ? `${dayText(axis[0].day)} to ${dayText(axis[axis.length - 1].day)}` : undefined}
       {...state}
       capture={{ filename: "hype-buybacks-and-income" }}
@@ -26,8 +27,8 @@ export function BesideIncomePanel({ block, state }: { block: HypeBlock<BuybacksB
         t ? (
           <Figs>
             <Fig lead label="Bought" value={usdText(t.boughtUsd)} sub={`${plural(t.days, "day")} with both readings`} />
-            <Fig label="Protocol income" value={usdText(t.incomeUsd)} sub={`measured ${usdText(t.measuredUsd)}, estimated ${usdText(t.estimatedUsd)}`} />
-            {t.reserveUsd > 0 && <Fig label="Income without the reserve payment" value={usdText(t.incomeExcludingReserveUsd)} sub={`reserve yield ${usdText(t.reserveUsd)}`} />}
+            <Fig label="Protocol income" value={usdText(t.incomeUsd)} sub={`of which estimated ${usdText(t.estimatedUsd)}`} />
+            {t.reserveUsd > 0 && <Fig label="Without the reserve" value={usdText(t.incomeExcludingReserveUsd)} sub={`reserve yield ${usdText(t.reserveUsd)}`} />}
           </Figs>
         ) : null
       }
@@ -46,41 +47,45 @@ export function BesideIncomePanel({ block, state }: { block: HypeBlock<BuybacksB
       reserveHeight={240}
     >
       {data && (
-        <BarChart
-          slots={axis.map(({ day, row }) => ({
-            key: day,
-            mark: dayText(day),
-            gap: row === null,
-            stacks: [
-              [{ value: row?.boughtUsd ?? 0, ink: "violet" }],
-              [
-                { value: row?.measuredExcludingReserveUsd ?? 0, ink: "blue" },
-                { value: row?.estimatedUsd ?? 0, ink: "blue", estimated: true },
-                { value: row?.reserveUsd ?? 0, ink: "white" },
-              ],
-            ],
-          }))}
-          label="HYPE bought by the fund and income of the protocol per UTC day, in dollars"
-          axisText={formatUsdAxis}
-          totalText={usdText}
-          height={240}
-          tip={(i) => {
-            const { day, row } = axis[i];
-            return (
-              <>
-                <TipTitle>{dayYearText(day)}</TipTitle>
-                {row === null ? <TipLine>Not read</TipLine> : (
+        <RowFill height={240}>
+          {(height) => (
+            <BarChart
+              slots={axis.map(({ day, row }) => ({
+                key: day,
+                mark: dayText(day),
+                gap: row === null,
+                stacks: [
+                  [{ value: row?.boughtUsd ?? 0, ink: "violet" }],
+                  [
+                    { value: row?.measuredExcludingReserveUsd ?? 0, ink: "blue" },
+                    { value: row?.estimatedUsd ?? 0, ink: "blue", estimated: true },
+                    { value: row?.reserveUsd ?? 0, ink: "white" },
+                  ],
+                ],
+              }))}
+              label="HYPE bought by the fund and income of the protocol per UTC day, in dollars"
+              axisText={formatUsdAxis}
+              totalText={usdText}
+              height={height}
+              tip={(i) => {
+                const { day, row } = axis[i];
+                return (
                   <>
-                    <TipLine><TipFigure label="Bought" value={usdText(row.boughtUsd)} /></TipLine>
-                    <TipLine><TipFigure label="Income, measured" value={usdText(row.measuredExcludingReserveUsd)} /></TipLine>
-                    <TipLine><TipFigure label="Income, estimated" value={usdText(row.estimatedUsd)} /></TipLine>
-                    {row.reserveUsd > 0 && <TipLine><TipFigure label="Reserve yield" value={usdText(row.reserveUsd)} /></TipLine>}
+                    <TipTitle>{dayYearText(day)}</TipTitle>
+                    {row === null ? <TipLine>Not read</TipLine> : (
+                      <>
+                        <TipLine><TipFigure label="Bought" value={usdText(row.boughtUsd)} /></TipLine>
+                        <TipLine><TipFigure label="Income, measured" value={usdText(row.measuredExcludingReserveUsd)} /></TipLine>
+                        <TipLine><TipFigure label="Income, estimated" value={usdText(row.estimatedUsd)} /></TipLine>
+                        {row.reserveUsd > 0 && <TipLine><TipFigure label="Reserve yield" value={usdText(row.reserveUsd)} /></TipLine>}
+                      </>
+                    )}
                   </>
-                )}
-              </>
-            );
-          }}
-        />
+                );
+              }}
+            />
+          )}
+        </RowFill>
       )}
     </Panel>
   );

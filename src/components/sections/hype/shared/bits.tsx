@@ -4,7 +4,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import type { DoorTarget } from "@/components/socle/DoorLink";
 import { TrackButton } from "@/components/socle/TrackButton";
-import { truncateAddress } from "@/lib/formatters/numberFormatting";
+import { formatCount, truncateAddress } from "@/lib/formatters/numberFormatting";
 import { HL_SECTIONS, menuHref } from "@/lib/sidebar-config";
 import { cn } from "@/lib/utils";
 import type { HypeBlock } from "@/services/hype";
@@ -127,5 +127,15 @@ export function PartsBar({ left, right, share, ink }: { left: ReactNode; right: 
       </div>
       <PartsStrip parts={[{ value: share, ink }, { value: 1 - share, ink: "dim" }]} />
     </div>
+  );
+}
+
+/** Under a long table: how many rows are left, and the button that shows some more of them. Nothing when none is left. */
+export function MoreRows({ left, step, onMore }: { left: number; step: number; onMore: () => void }) {
+  if (left <= 0) return null;
+  return (
+    <button type="button" data-capture-hide onClick={onMore} className="focus-ring mt-3 inline-flex min-h-8 items-center self-start rounded-control text-[12px] text-text-secondary hover:text-text-primary max-[760px]:min-h-11">
+      {left <= step ? `Show the other ${formatCount(left)}` : `Show ${formatCount(step)} more of ${formatCount(left)}`}
+    </button>
   );
 }

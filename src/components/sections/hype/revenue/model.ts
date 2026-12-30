@@ -1,5 +1,8 @@
 import type { IncomeOrigin, OriginMeta, RevenueDaily, RevenueQuarters, IncomeWindowKey } from "@/services/hype";
 import type { IncomeBarDay } from "../shared/income";
+import { medianOf } from "../shared/stats";
+
+export { heldTop, medianOf } from "../shared/stats";
 
 export type DailyRange = "30d" | "90d" | "52w" | "all";
 const DAYS: Record<DailyRange, number> = { "30d": 30, "90d": 90, "52w": 364, all: Number.POSITIVE_INFINITY };
@@ -45,12 +48,6 @@ export interface IncomeHypeDay {
   estimatedUsd: number;
 }
 
-export function medianOf(values: readonly number[]): number | null {
-  if (values.length === 0) return null;
-  const sorted = [...values].sort((a, b) => a - b);
-  const half = sorted.length >> 1;
-  return sorted.length % 2 ? sorted[half] : (sorted[half - 1] + sorted[half]) / 2;
-}
 const knownHype = (rows: readonly IncomeHypeDay[]) => rows.flatMap((row) => row.hype ?? []);
 
 /** Every day from the first one that has both an income and a close. */
@@ -68,15 +65,6 @@ export function incomeInHype(daily: RevenueDaily): IncomeHypeDay[] {
   });
 }
 export const hypeRange = (rows: readonly IncomeHypeDay[], range: HypeRange) => (range === "all" ? rows : rows.slice(-DAYS[range]));
-
-/** The scale stops just above the highest hundredth of the values (or one in `oneIn`) when they stand apart; the ones over it are held on the edge: they would flatten the others. */
-export function heldTop(values: readonly number[], oneIn = 100): { cap: number; held: number } | null {
-  const sorted = [...values].sort((a, b) => b - a);
-  const k = Math.floor(sorted.length / oneIn);
-  if (k === 0 || sorted[0] <= sorted[k] * 1.25) return null;
-  const cap = sorted[k] * 1.04;
-  return { cap, held: sorted.filter((value) => value > cap).length };
-}
 
 export interface IncomeHypeSummary {
   /** Median of the last 30 days of the answer, and of the same 30 days one year before. */
@@ -138,9 +126,11 @@ export const quarterText = (key: string, short = false) => {
 };
 
 export const WINDOW_LABEL: Record<IncomeWindowKey, string> = { lastFullDay: "Last full day", "7d": "7 days", "30d": "30 days", "52w": "52 weeks", all: "All" };
+/** The reserve panel is a timeline and a table of the same payments: a question where the timeline is, a name for the table alone. */
+export const RESERVE_TITLE = { chart: "When does the reserve yield pay?", table: "Reserve yield payments" } as const;
 export const RECIPIENT = {
-  assistanceFund: { label: "Assistance Fund", sub: "HYPE it bought" },
-  burnedPriority: { label: "Burned", sub: "priority fees, HYPE" },
-  hlpVault: { label: "HLP vault", sub: "its part of the fees" },
-  deployers: { label: "Deployers", sub: "their part of the fees" },
+  assistanceFund: { label: "Assistance Fund", sub: "HYPE it bought", what: "The HYPE it bought" },
+  burnedPriority: { label: "Burned", sub: "priority fees, HYPE", what: "The priority fees, paid in HYPE" },
+  hlpVault: { label: "HLP vault", sub: "its part of the fees", what: "Its part of the fees" },
+  deployers: { label: "Deployers", sub: "their part of the fees", what: "Their part of the fees" },
 } as const;

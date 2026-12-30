@@ -37,9 +37,13 @@ const load = (file) => import(pathToFileURL(path.resolve("src", file)).href);
 const types = await load("services/hype/types.ts");
 const parse = await load("services/hype/parse.ts");
 const { buybackSlots, halvesText, hoursOfDay, paceHours, shareSlots } = await load("components/sections/hype/buybacks/model.ts");
-const { walkSteps } = await load("components/sections/hype/supply/model.ts");
+const { circulatingParts, keptWallets, launchRows, shareAtRank, walkSteps } = await load("components/sections/hype/supply/model.ts");
 const { btcFalls, overviewFundSlots } = await load("components/sections/hype/overview/model.ts");
 const { dailyRows, feesStart, heldTop, hypeRange, incomeHypeQuarters, incomeHypeSummary, incomeInHype } = await load("components/sections/hype/revenue/model.ts");
+const { correlation, dayRanges, drawdown, priceMonths, volatility } = await load("components/sections/hype/overview/trends.ts");
+const { dips, placeInRange, priceBins, runningTotal } = await load("components/sections/hype/buybacks/prices.ts");
+const { incomeMonths, sourceStarts, twoYears, wildDays } = await load("components/sections/hype/revenue/trends.ts");
+const { byWeekday } = await load("components/sections/hype/shared/weekdays.ts");
 const { nextPayment } = await load("components/sections/hype/shared/reserve.ts");
 const { chartCap } = await load("components/sections/hype/shared/scale.ts");
 const { formatUsdFigure } = await load("lib/formatters/numberFormatting.ts");
@@ -261,6 +265,120 @@ check("charts: a day apart from the rest breaks the scale, an even series does n
   assert.equal(chartCap(usd).broken, true);
   assert.ok(chartCap(usd).cap < Math.max(...usd), formatUsdFigure(chartCap(usd).cap));
   assert.equal(chartCap([5, 5.2, 4.9, 5.1, 6]).broken, false);
+});
+
+const total = (values) => values.reduce((sum, value) => sum + value, 0);
+const moves = (closes) => closes.map((close, i) => (i === 0 ? null : (close - closes[i - 1]) / closes[i - 1]));
+check("supply: the launch wallets add up, class by class and in all, and the ones not checked are named", () => {
+  const launch = body("supply.ok.json").data.launch.data;
+  assert.equal(launch.checked + launch.leftOut.length, launch.recipients);
+  for (const key of ["launchHype", "hype", "stakedHype"]) near(total(launch.classes.map((row) => row[key])), launch.totals[key]);
+  for (const row of launch.classes) assert.equal(total(Object.values(row.states).map((state) => state.wallets)), row.wallets);
+  assert.equal(total(Object.values(launch.totals.states).map((state) => state.wallets)), launch.checked);
+  assert.equal(keptWallets(launch.totals.states), launch.totals.states.same.wallets + launch.totals.states.more.wallets);
+  assert.deepEqual(launchRows(launch).slice(0, 2).map((row) => row.range), ["1M and over", "100K to 1M"]);
+  console.log(`     ${launch.checked} of ${launch.recipients} checked, ${Math.round(launch.totals.hype)} of ${Math.round(launch.totals.launchHype)} HYPE left`);
+});
+check("supply: the concentration curves only rise, stay under the whole, and leaving the three addresses out lowers them", () => {
+  const curves = body("supply.ok.json").data.concentration.data;
+  for (const id of ["all", "others"]) curves[id].points.forEach((point, i, all) => assert.ok(point.share <= 1 && (i === 0 || (point.share >= all[i - 1].share && point.rank > all[i - 1].rank)), id));
+  near(curves.all.hype - total(curves.leftOut.map((row) => row.hype)), curves.others.hype);
+  assert.ok(shareAtRank(curves.others, 10) < shareAtRank(curves.all, 10));
+  assert.equal(shareAtRank(curves.all, 7), null);
+});
+check("supply: the parts of the circulating HYPE add up to it, and a missing reading gives no part", () => {
+  const { glance, staking } = body("supply.ok.json").data;
+  const parts = circulatingParts(glance.data, staking.data);
+  near(total(parts.map((part) => part.hype)), glance.data.circulatingHype);
+  near(total(parts.map((part) => part.share)), 1);
+  assert.equal(circulatingParts({ ...glance.data, systemAddress: null }, staking.data), null);
+});
+check("supply: the average buy is that of the days read, and the rewards are the active stake at the yearly rate over 365", () => {
+  const buys = body("supply.ok.json").data.buysVsRewards.data;
+  near(total(buys.days.map((row) => row.boughtHype)) / buys.days.length, buys.meanBoughtHype);
+  near((buys.rewards.activeStakeHype * buys.rewards.rewardYearEstimate) / 365, buys.rewards.perDayHype);
+  assert.ok(buys.missingDays.every((day) => !buys.days.some((row) => row.day === day)));
+});
+check("overview: months, falls and distance to the peak from the raw closes", () => {
+  const price = body("overview.ok.json").data.price.data;
+  const { days, hype } = price.closes;
+  const last = (month) => hype[days.findLastIndex((day) => day.startsWith(month))];
+  const months = priceMonths(price);
+  assert.equal(months[0].change, null);
+  months.slice(1).forEach((row, i) => near(row.change, last(row.month) / last(months[i].month) - 1));
+  near(total(months.map((row) => row.volumeHype)), total(price.candles.volumeHype));
+  const view = drawdown(price);
+  let peak = 0;
+  hype.forEach((close, i) => {
+    peak = Math.max(peak, close);
+    near(view.under[i], close / peak - 1);
+  });
+  near(view.now, price.lastCloseUsd / price.highestClose.usd - 1);
+  for (const fall of view.falls) {
+    assert.ok(fall.depth <= -0.2);
+    const [from, low] = [days.indexOf(fall.peakDay), days.indexOf(fall.lowDay)];
+    const to = fall.backDay ? days.indexOf(fall.backDay) : days.length;
+    assert.equal(Math.min(...hype.slice(from, to)), hype[low]);
+    assert.ok(hype.slice(from + 1, to).every((close) => close < fall.peakUsd));
+  }
+  console.log(`     ${months.filter((row) => row.change > 0).length} of ${months.length - 1} months up, ${view.falls.length} falls, ${(view.now * 100).toFixed(1)}% now`);
+});
+check("overview: correlation, volatility and day ranges from the raw closes and candles", () => {
+  const price = body("overview.ok.json").data.price.data;
+  const [h, b] = [moves(price.closes.hype).slice(-60), moves(price.closes.btc).slice(-60)];
+  const [sumH, sumB] = [total(h), total(b)];
+  const pearson = (60 * total(h.map((v, i) => v * b[i])) - sumH * sumB) / Math.sqrt((60 * total(h.map((v) => v * v)) - sumH ** 2) * (60 * total(b.map((v) => v * v)) - sumB ** 2));
+  near(correlation(price).now, pearson);
+  const spread = (values) => Math.sqrt((total(values.map((v) => v * v)) - total(values) ** 2 / values.length) / (values.length - 1)) * Math.sqrt(365);
+  near(volatility(price).now.hype, spread(h.slice(-30)));
+  near(volatility(price).now.btc, spread(b.slice(-30)));
+  const ranges = price.candles.high.map((high, i) => high / price.candles.low[i] - 1).slice(-365);
+  const view = dayRanges(price);
+  assert.deepEqual([view.days, total(view.classes.map((row) => row.days)), view.over10], [365, 365, ranges.filter((range) => range >= 0.1).length]);
+  near(view.median, middle(ranges));
+  assert.equal(dayRanges({ ...price, candles: undefined }), null);
+  console.log(`     correlation ${pearson.toFixed(2)}, volatility ${volatility(price).now.hype.toFixed(2)} against ${volatility(price).now.btc.toFixed(2)}, median day ${(view.median * 100).toFixed(1)}%`);
+});
+check("buybacks: the price paid is inside the day, the bins hold every HYPE bought, and the running total ends on the sum", () => {
+  const { prices, days } = body("buybacks.partial.json").data;
+  const rows = prices.data.days;
+  // The amounts are stored with two decimals: the average holds to a thousandth of a dollar.
+  for (const row of rows) assert.ok(Math.abs(row.boughtUsd / row.boughtHype - row.averagePriceUsd) < 1e-3, row.day);
+  near(total(rows.map(placeInRange)) / rows.length, prices.data.meanPlaceInRange);
+  const bins = priceBins(rows);
+  near(total(bins.map((bin) => bin.hype)), total(rows.map((row) => row.boughtHype)));
+  assert.equal(total(bins.map((bin) => bin.days)), rows.length);
+  for (const row of rows) assert.ok(bins.some((bin) => row.averagePriceUsd >= bin.from && row.averagePriceUsd < bin.to));
+  assert.deepEqual(priceBins(rows.slice(0, 4)), []);
+  const run = runningTotal(days.data.days);
+  near(run.totalHype, total(days.data.days.map((row) => row.hype)));
+  assert.equal(run.days.length - run.notRead, days.data.days.length);
+  const view = dips(prices.data);
+  near(view.fell.hype, middle(rows.filter((row) => row.change < 0).map((row) => row.boughtHype)));
+  near(view.rose.hype, middle(rows.filter((row) => row.change >= 0).map((row) => row.boughtHype)));
+  console.log(`     ${rows.length} days, ${rows.filter((row) => placeInRange(row) < 0 || placeInRange(row) > 1).length} outside the range of the day`);
+});
+check("revenue: wild days, the two years, the months and the newer sources from the raw days", () => {
+  const daily = body("revenue.ok.json").data.daily.data;
+  const income = daily.totalExcludingReserve;
+  const view = wildDays(daily);
+  const rows = income.map((usd, i) => ({ usd, range: daily.btcRange[i] })).filter((row) => row.usd !== null).slice(-365).filter((row) => row.range > 0 && row.usd > 0).sort((a, b) => a.range - b.range);
+  const size = Math.floor(rows.length / 3);
+  near(view.calm.medianUsd, middle(rows.slice(0, size).map((row) => row.usd)));
+  near(view.wild.medianUsd, middle(rows.slice(-size).map((row) => row.usd)));
+  assert.equal(view.calm.days + view.middle.days + view.wild.days, rows.length);
+  const years = twoYears(daily);
+  near(years.lastTotal, total(income.slice(-365)));
+  near(years.beforeTotal, total(income.slice(-730, -365)));
+  near(total(incomeMonths(daily).map((row) => row.usd)), total(income.filter((usd) => usd !== null)));
+  for (const source of sourceStarts(daily)) near(source.totalUsd, total(daily.usd[source.id].filter((usd) => usd !== null)));
+  console.log(`     wildest ${Math.round(view.wild.medianUsd)}, calmest ${Math.round(view.calm.medianUsd)}, last year ${Math.round(years.lastTotal)}, before ${Math.round(years.beforeTotal)}`);
+});
+check("weekdays: each day sits in its own lane, Monday first, and too few of them give nothing", () => {
+  const readings = Array.from({ length: 70 }, (_, i) => ({ day: new Date(Date.UTC(2026, 9, 5 + i)).toISOString().slice(0, 10), value: i % 7 }));
+  const lanes = byWeekday(readings);
+  assert.deepEqual(lanes.map((lane) => [lane.weekday, lane.median, lane.days.length]), ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"].map((name, i) => [name, i, 10]));
+  assert.equal(byWeekday(readings.slice(0, 30)), null);
 });
 
 if (failures.length > 0) {

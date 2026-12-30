@@ -59,6 +59,7 @@ const NOTE_TEXT: Record<string, string> = {
   HYPE_DELEGATIONS_NO_DATA: "The delegations were not read",
   HYPE_CANDLES_NO_DATA: "The daily closes were not read",
   HYPE_VOLUME_NO_DATA: "The volume of at least one day was not read",
+  HYPE_RANGE_NO_DATA: "The highest and lowest prices of at least one day were not read",
 };
 export const blockNotes = (block: HypeBlock<unknown> | null | undefined): string[] => (block?.reasons ?? []).flatMap((code) => NOTE_TEXT[code] ?? []);
 

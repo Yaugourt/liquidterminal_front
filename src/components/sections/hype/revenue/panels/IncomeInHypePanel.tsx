@@ -5,10 +5,14 @@ import { Panel } from "@/components/socle/Panel";
 import { PanelSegment } from "@/components/socle/PanelSegment";
 import type { HypeBlock, RevenueDaily } from "@/services/hype";
 import { Fig, Figs, hypeDoor, ReadNotes, Val } from "../../shared/bits";
+import { FoldTable } from "../../shared/FoldTable";
 import { dayYearText, hypeText, plural, shareText } from "../../shared/format";
 import { Key } from "../../shared/ink";
 import type { HypePanelProps } from "../../shared/panel";
-import { heldTop, hypeRange, incomeHypeSummary, incomeInHype, type HypeRange } from "../model";
+import { RowFill } from "../../shared/RowFill";
+import { Twin, useTwinPart } from "../../shared/Twin";
+import { HYPE_COLUMNS } from "../columns";
+import { heldTop, hypeRange, incomeHypeQuarters, incomeHypeSummary, incomeInHype, type HypeRange } from "../model";
 import { IncomeHypeChart } from "./IncomeHypeChart";
 
 const RANGES: ReadonlyArray<{ value: HypeRange; label: string }> = [
@@ -17,8 +21,10 @@ const RANGES: ReadonlyArray<{ value: HypeRange; label: string }> = [
   { value: "all", label: "All" },
 ];
 
-/** How much HYPE does a day of income buy? The daily income over the close of its day, two fields the page already reads. */
+/** How much HYPE does a day of income buy? The daily income over the close of its day, two fields the page already reads. In Tables, the median day of each quarter. */
 export function IncomeInHypePanel({ block, state }: { block: HypeBlock<RevenueDaily> | null; state: HypePanelProps }) {
+  const part = useTwinPart("chart");
+  const chart = part === "chart";
   const [range, setRange] = useState<HypeRange>("all");
   const data = block?.data;
   const all = data ? incomeInHype(data) : [];
@@ -28,13 +34,13 @@ export function IncomeInHypePanel({ block, state }: { block: HypeBlock<RevenueDa
   return (
     <Panel
       id="revenue-in-hype"
-      title="Income in HYPE"
-      suffix="a day of income, at the close of its day"
+      title={chart ? "How much HYPE does a day of income buy?" : "Income in HYPE by quarter"}
+      suffix={chart ? "at the close of its day" : "the median day"}
       {...state}
       status={data && !s ? "empty" : state.status}
       emptyLabel="No day has both its whole income and a close"
       controlWraps
-      control={<PanelSegment label="Range" options={RANGES} value={range} onChange={setRange} />}
+      control={chart ? <PanelSegment label="Range" options={RANGES} value={range} onChange={setRange} /> : undefined}
       capture={{ filename: "hype-income-in-hype" }}
       figures={
         s ? (
@@ -49,9 +55,9 @@ export function IncomeInHypePanel({ block, state }: { block: HypeBlock<RevenueDa
       legend={
         s && (
           <>
-            <Key ink="blue">Median of the last 30 days</Key>
-            <Key ink="grey">Each UTC day</Key>
-            {held && <Key>{`${plural(held.held, "day")} above the scale: open marks on the top edge`}</Key>}
+            {chart && <Key ink="blue">Median of the last 30 days</Key>}
+            {chart && <Key ink="grey">Each UTC day</Key>}
+            {chart && held && <Key>{`${plural(held.held, "day")} above the scale: open marks on the top edge`}</Key>}
             {s.notKnown > 0 && <Key>{`${plural(s.notKnown, "day")} without a full income or a close: left empty`}</Key>}
             {s.estimatedShare !== null && <Key>{`${shareText(s.estimatedShare)} of this income is estimated`}</Key>}
             <Key>Without the reserve payments</Key>
@@ -64,7 +70,13 @@ export function IncomeInHypePanel({ block, state }: { block: HypeBlock<RevenueDa
       skeleton="block"
       reserveHeight={260}
     >
-      {s && <IncomeHypeChart rows={rows} cap={held?.cap} height={260} />}
+      {s && (
+        <Twin
+          part={part}
+          chart={<RowFill height={260}>{(height) => <IncomeHypeChart rows={rows} cap={held?.cap} height={height} />}</RowFill>}
+          table={<FoldTable caption="The median day of each quarter, in HYPE and in dollars" columns={HYPE_COLUMNS} rows={incomeHypeQuarters(all).reverse()} rowId={(row) => row.quarter} />}
+        />
+      )}
     </Panel>
   );
 }

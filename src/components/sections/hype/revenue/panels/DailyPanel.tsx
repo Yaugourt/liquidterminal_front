@@ -9,6 +9,7 @@ import { dayText, dayYearText, plural, usdText } from "../../shared/format";
 import { IncomeBars, OriginLegend, originsNotRead } from "../../shared/income";
 import { Key } from "../../shared/ink";
 import type { HypePanelProps } from "../../shared/panel";
+import { RowFill } from "../../shared/RowFill";
 import { dailyRows, feesStart, type DailyRange } from "../model";
 
 const RANGES: ReadonlyArray<{ value: DailyRange; label: string }> = [
@@ -31,8 +32,8 @@ export function DailyPanel({ block, origins, state }: { block: HypeBlock<Revenue
   return (
     <Panel
       id="revenue-daily"
-      title="Protocol income by origin"
-      suffix="per UTC day"
+      title="How much does Hyperliquid earn a day?"
+      suffix="by origin, UTC"
       {...state}
       controlWraps
       control={<PanelSegment label="Range" options={RANGES} value={range} onChange={setRange} />}
@@ -59,7 +60,7 @@ export function DailyPanel({ block, origins, state }: { block: HypeBlock<Revenue
       skeleton="block"
       reserveHeight={260}
     >
-      {data && <IncomeBars days={rows} notRead={notRead} label="Protocol income per UTC day, by origin, in dollars" height={260} />}
+      {data && <RowFill height={260}>{(height) => <IncomeBars days={rows} notRead={notRead} label="Protocol income per UTC day, by origin, in dollars" height={height} />}</RowFill>}
     </Panel>
   );
 }

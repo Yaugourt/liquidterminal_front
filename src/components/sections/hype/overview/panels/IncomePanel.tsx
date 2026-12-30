@@ -9,6 +9,7 @@ import { Fig, Figs, hypeDoor, ReadNotes, Val } from "../../shared/bits";
 import { dayText, usdText } from "../../shared/format";
 import { IncomeBars, OriginLegend, originsNotRead } from "../../shared/income";
 import type { HypePanelProps } from "../../shared/panel";
+import { RowFill } from "../../shared/RowFill";
 import { incomeWindow } from "../model";
 
 export function IncomePanel({ block, state }: { block: HypeBlock<HypeOverviewIncome> | null; state: HypePanelProps }) {
@@ -24,7 +25,7 @@ export function IncomePanel({ block, state }: { block: HypeBlock<HypeOverviewInc
   return (
     <Panel
       id="hype-income"
-      title="Protocol income"
+      title="How much does Hyperliquid earn a day?"
       suffix={data ? `${words} to ${dayText(data.lastDay)}` : undefined}
       {...state}
       control={<PanelSegment label="Range" options={[{ value: "7d", label: "7d" }, { value: "30d", label: "30d" }]} value={range} onChange={setRange} />}
@@ -44,7 +45,7 @@ export function IncomePanel({ block, state }: { block: HypeBlock<HypeOverviewInc
       skeleton="block"
       reserveHeight={230}
     >
-      {data && <IncomeBars days={days} notRead={notRead} label={`Protocol income per day, by origin, ${words}`} height={phone ? 230 : 310} />}
+      {data && <RowFill height={phone ? 230 : 310}>{(height) => <IncomeBars days={days} notRead={notRead} label={`Protocol income per day, by origin, ${words}`} height={height} />}</RowFill>}
     </Panel>
   );
 }

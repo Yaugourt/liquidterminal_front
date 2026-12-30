@@ -1,4 +1,4 @@
-import type { SupplyCohorts, SupplyValues, SupplyWalk } from "@/services/hype";
+import type { SupplyCohorts, SupplyConcentration, SupplyGlance, SupplyLaunch, SupplyStaking, SupplyValues, SupplyWalk } from "@/services/hype";
 import type { InkId } from "../shared/ink";
 
 export type WalkRow = SupplyWalk["rows"][number];
@@ -50,4 +50,61 @@ export function cohortRange(cohorts: SupplyCohorts["cohorts"], index: number): s
   const row = cohorts[index];
   return row.minHype > 0 ? `${short(row.minHype)} and over` : index > 0 ? `under ${short(cohorts[index - 1].minHype)}` : "any amount";
 }
+/** The panels that are a chart in one view and a table in the other: the question the chart answers, and the name of the table. */
+export const TITLE = {
+  walk: { chart: "What keeps HYPE out of circulation?", table: "From maximum to circulating" },
+  cohorts: { chart: "Do a few addresses hold most of it?", table: "Holders by size" },
+  launch: { chart: "What do the launch wallets hold now?", table: "Launch wallets, then and now" },
+  topHolders: { chart: "Do the largest holders stake?", table: "Largest holders" },
+} as const;
 export const ROLE = { hyperEvmSystemAddress: "HyperEVM system address", assistanceFund: "Assistance Fund" } as const;
+
+/* ---- where the circulating HYPE sits ---- */
+
+export interface CirculatingPart {
+  id: "staked" | "hyperEvm" | "rest";
+  hype: number;
+  share: number;
+}
+/** The circulating supply in three: staked by addresses that circulate, on HyperEVM, and the rest on HyperCore. Null when one of the readings is missing. */
+export function circulatingParts(glance: SupplyGlance | null | undefined, staking: SupplyStaking | null | undefined): CirculatingPart[] | null {
+  if (!glance?.systemAddress || !staking?.nonCirculatingAddressDelegated || !staking.assistanceFundDelegated) return null;
+  const whole = glance.circulatingHype;
+  const staked = staking.stakedHype - staking.nonCirculatingAddressDelegated.hype - staking.assistanceFundDelegated.hype;
+  const hyperEvm = glance.systemAddress.hype;
+  const rest = whole - staked - hyperEvm;
+  if (staked < 0 || rest < 0) return null;
+  return (
+    [
+      ["staked", staked],
+      ["hyperEvm", hyperEvm],
+      ["rest", rest],
+    ] as const
+  ).map(([id, hype]) => ({ id, hype, share: hype / whole }));
+}
+
+/* ---- the launch wallets ---- */
+
+export type LaunchState = keyof SupplyLaunch["totals"]["states"];
+/** What is left of a launch balance. The two that kept less come first. */
+export const LAUNCH_STATE: ReadonlyArray<{ id: LaunchState; label: string; short: string; ink: InkId }> = [
+  { id: "none", label: "Under 1% left", short: "Under 1%", ink: "dim" },
+  { id: "part", label: "A part left", short: "A part", ink: "violet" },
+  { id: "same", label: "About the same", short: "Same", ink: "blue" },
+  { id: "more", label: "More than at launch", short: "More", ink: "white" },
+];
+/** "10K to 100K", "1M and over", "under 100": a class of launch balances, the largest first. */
+export function launchRange(classes: SupplyLaunch["classes"], index: number): string {
+  const short = (n: number) => (n >= 1e6 ? `${n / 1e6}M` : n >= 1000 ? `${n / 1000}K` : String(n));
+  const { minHype } = classes[index];
+  if (index === 0) return `${short(minHype)} and over`;
+  const above = short(classes[index - 1].minHype);
+  return minHype > 0 ? `${short(minHype)} to ${above}` : `under ${above}`;
+}
+export type LaunchRow = SupplyLaunch["classes"][number] & { range: string };
+export const launchRows = (data: SupplyLaunch): LaunchRow[] => data.classes.map((row, i) => ({ ...row, range: launchRange(data.classes, i) })).filter((row) => row.wallets > 0);
+/** Wallets that hold as much as at launch, or more. */
+export const keptWallets = (states: SupplyLaunch["totals"]["states"]) => states.same.wallets + states.more.wallets;
+
+/** What the largest `rank` addresses hold together, or null when the curve has no such rank. */
+export const shareAtRank = (curve: SupplyConcentration["all"], rank: number) => curve.points.find((point) => point.rank === rank)?.share ?? null;

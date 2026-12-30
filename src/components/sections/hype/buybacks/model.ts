@@ -2,7 +2,7 @@ import type { BuybackDays, BuybackPace, BuybacksGlance, BuybacksShareOfVolume } 
 import { DAY_MS, dayKey, dayMs, daysBetween } from "../shared/format";
 import type { FundSlot } from "../shared/fund";
 import { reasonText } from "../shared/labels";
-import { heldTop, medianOf } from "../revenue/model";
+import { heldTop, medianOf } from "../shared/stats";
 
 /** Every day the back gives, the days it could not read at their place, and the day in progress when it was read. */
 export function buybackSlots(data: BuybackDays, today: BuybacksGlance["today"]): FundSlot[] {
