@@ -179,6 +179,8 @@ check("gossip prices: an auction that waits for the next one has no price, and a
   const view = gossipPrices(stale.gossipCycles.data.costs);
   assert.deepEqual([view.auctions, view.rows.length, view.waiting], [42, 40, 2]);
   assert.deepEqual(unpricedWords(view), ["2 auctions waiting for the next one: no price yet"]);
+  // Unread is not a missing reading: the source kept no price, and the next auction started at the floor or was not kept either.
+  assert.deepEqual(unpricedWords({ unsold: 0, waiting: 0, unread: 1 }), ["1 auction without a price: neither stored nor given by the next one"]);
   assert.equal(gossipPrices(undefined), null);
 });
 

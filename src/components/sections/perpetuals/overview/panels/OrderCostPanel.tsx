@@ -68,6 +68,7 @@ export function OrderCostPanel({ read }: { read: OverviewRead }) {
     >
       {block && (
         <DataTable
+          fill
           caption="Order cost by size"
           rowHeight={28}
           rowId={(row) => row.id}

@@ -281,5 +281,5 @@ export function gossipPrices(costs: PfGossipCosts | undefined): GossipPrices | n
 /** Why the other auctions have no dot, one sentence a reason. */
 export function unpricedWords(view: GossipPrices): string[] {
   const some = (n: number, words: string) => (n > 0 ? [`${countText(n)} ${n === 1 ? "auction" : "auctions"} ${words}`] : []);
-  return [...some(view.unsold, "sold to nobody: no price"), ...some(view.waiting, "waiting for the next one: no price yet"), ...some(view.unread, "without a price: a reading is missing")];
+  return [...some(view.unsold, "sold to nobody: no price"), ...some(view.waiting, "waiting for the next one: no price yet"), ...some(view.unread, "without a price: neither stored nor given by the next one")];
 }

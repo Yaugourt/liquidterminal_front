@@ -4,7 +4,9 @@ import { useMemo, type ReactNode } from "react";
 import { Faq } from "@/components/socle/Faq";
 import { useReportReadTime } from "@/components/socle/page-chrome";
 import { PERPETUALS_PHOTO } from "@/components/socle/photos/perpetuals";
-import { PanelRow, PanelStack } from "@/components/socle/PanelRow";
+import { PanelBoard, type BoardRow } from "@/components/socle/PanelBoard";
+import type { PanelView } from "@/components/socle/panel-view";
+import { PanelStack } from "@/components/socle/PanelRow";
 import { SectionHeader } from "@/components/socle/SectionHeader";
 import { ReportOnly, ScreenOnly, ViewModeProvider } from "@/components/socle/ViewMode";
 import type { ViewMode } from "@/components/socle/view-mode";
@@ -14,6 +16,7 @@ import { useHip3Dexs, type Block, type Hip3Dexs } from "@/services/hip3";
 import { PhoneFold, useIsPhone } from "../../perpetuals/shared/checkup/PhoneFold";
 import { StatusLine } from "../../perpetuals/shared/checkup/StatusLine";
 import { ReportWaiting } from "../../perpetuals/shared/report-parts";
+import { WhenVisible } from "../../perpetuals/shared/checkup/WhenVisible";
 import { useReadState } from "../../perpetuals/shared/read";
 import { useMinWidth } from "../../perpetuals/shared/useMinWidth";
 import { useTopOnViewSwitch } from "../../perpetuals/shared/useTopOnViewSwitch";
@@ -21,12 +24,16 @@ import { BlockLine } from "../shared/BlockLine";
 import { buildPalette } from "../shared/palette";
 import { pctText } from "../shared/labels";
 import { HIP3_DEXS_FAQ } from "./faq";
+import { gapLanes, marketsAdded, volumeLanes } from "./charts-model";
 import { activeDexes, colourOrder, deployerRows, stakeFigures, statusByDex } from "./model";
 import { AddressesPanel } from "./panels/AddressesPanel";
 import { GrowthPanel } from "./panels/GrowthPanel";
+import { GapByDexPanel, VolumeByMarketPanel } from "./panels/LiveMarketsPanels";
+import { MarketsAddedPanel } from "./panels/MarketsAddedPanel";
 import { RegistryPanel } from "./panels/RegistryPanel";
 import { RibbonPanel } from "./panels/RibbonPanel";
 import { StakePanel } from "./panels/StakePanel";
+import { TurnoverPanel } from "./panels/TurnoverPanel";
 import { Hip3DexsReport } from "./report/Hip3DexsReport";
 import { newestReadAt } from "./report/model";
 import { hypeText } from "./labels";
@@ -35,6 +42,9 @@ const HIP3 = HL_SECTIONS.find((section) => section.id === "hip3");
 
 /** Two panels sit side by side from this width; under it each has the whole row, as the market page of Perpetuals does. */
 const PAIR_FROM = 1400;
+
+/** Height the turnover panel keeps until it is near the screen and reads the history. */
+const TURNOVER_HEIGHT = 420;
 
 /** The summary line a phone shows on a collapsed panel (one short line of figures). */
 function summaries(data: Hip3Dexs | null) {
@@ -57,7 +67,9 @@ function summaries(data: Hip3Dexs | null) {
  * The HIP-3 DEXs tab. One read (`/hip3/dexs`, every 60 s while mounted, a 304 when nothing changed) feeds every panel and
  * the Report, so switching view never reads again. A block the back could not read is one line, not an empty box, and
  * the row it was in gives its width to its neighbour. On a phone the registry ribbon comes first and every other panel
- * is folded.
+ * is folded. The turnover chart is the one panel with its own read (`/hip3/history`, once, when its place nears the screen).
+ * The charts of every live market and of the markets added by month come from two blocks an older back does not send:
+ * they are then left out.
  */
 function Hip3DexsBody() {
   useTopOnViewSwitch();
@@ -66,7 +78,8 @@ function Hip3DexsBody() {
   const hook = useHip3Dexs();
   const read = useReadState(hook);
   const data = read.data;
-  const palette = useMemo(() => buildPalette(data?.registry.data ? colourOrder(data.registry.data.rows) : []), [data]);
+  const order = useMemo(() => (data?.registry.data ? colourOrder(data.registry.data.rows) : []), [data]);
+  const palette = useMemo(() => buildPalette(order), [order]);
   const summary = summaries(data);
 
   useReportReadTime(data ? newestReadAt(data) : null);
@@ -114,45 +127,72 @@ function Hip3DexsBody() {
         {node}
       </PhoneFold>
     );
-  /** A panel alone on its row. A line already spans the page, so it is not wrapped. */
-  const alone = (node: ReactNode, isLine: boolean) => (isLine ? node : <PanelRow variant="full">{node}</PanelRow>);
+  const turnoverNode = <TurnoverPanel order={order} />;
+
+  // The blocks an older back does not send: nothing is drawn, not even a line. A block it could not read is one line.
+  const live = data?.liveMarkets;
+  const liveLine = lineOf(live);
+  const gap = live?.data ? gapLanes(live.data.dexes) : null;
+  const volume = live?.data ? volumeLanes(live.data.dexes) : null;
+  const liveRows = liveLine
+    ? [{ key: "live-line", kind: "chart" as const, node: <BlockLine name="The live markets" block={live} onRetry={retry} /> }]
+    : [
+        ...(gap ? [{ key: "gap-by-dex", kind: "chart" as const, node: folded("Oracle gap by DEX", `${formatCount(gap.above)} above, ${formatCount(gap.below)} below the oracle`, <GapByDexPanel read={read} />, false) }] : []),
+        ...(volume ? [{ key: "volume-by-market", kind: "chart" as const, node: folded("Volume by market", `${formatCount(volume.drawn)} live markets, log scale`, <VolumeByMarketPanel read={read} />, false) }] : []),
+      ];
+  const months = data?.registrationsByMonth;
+  const monthsLine = lineOf(months);
+  const added = months?.data ? marketsAdded(months.data, order, months.readAt) : null;
+  const addedRows = monthsLine
+    ? [{ panels: [{ key: "added", kind: "chart" as const, size: "wide" as const, node: <BlockLine name="The monthly registrations" block={months} onRetry={retry} /> }] }]
+    : added
+      ? [{ panels: [{ key: "added", kind: "chart" as const, size: "wide" as const, node: folded("Markets added", `${formatCount(added.total)} registered, by month`, <MarketsAddedPanel read={read} order={order} palette={palette} />, false) }] }]
+      : [];
+
+  const growthRow = { key: "growth", kind: "table" as const, node: folded("Growth mode", summary?.growth ?? "Growth mode and fee scale", growthNode, growthLine) };
+  const stakeRow = { key: "stake", kind: "table" as const, size: "medium" as const, node: folded("Stake by deployer", summary?.stake ?? "Stake by deployer", stakeNode, stakeLine) };
+  const rows: BoardRow[] = failed
+    ? [
+        {
+          panels: [
+            {
+              key: "ribbon",
+              kind: "figures",
+              node: (
+                <StatusLine title="The DEXs could not be read" action={{ label: "Retry", onClick: retry }}>
+                  The registry did not come back.
+                </StatusLine>
+              ),
+            },
+          ],
+        },
+      ]
+    : [
+        { panels: [{ key: "ribbon", kind: "figures", node: ribbonNode }] },
+        { panels: [{ key: "registry", kind: "table", node: folded("All DEXs", summary?.dexs ?? "Active DEXs", registryNode, registryLine) }] },
+        {
+          panels: [
+            {
+              key: "turnover",
+              kind: "chart",
+              size: "wide",
+              // A phone mounts a folded panel when it is opened; elsewhere the history is read when the place nears the screen.
+              node: folded("Turnover by DEX", "Volume over open interest, by day", phone ? turnoverNode : <WhenVisible height={TURNOVER_HEIGHT}>{turnoverNode}</WhenVisible>, false),
+            },
+          ],
+        },
+        ...(liveRows.length === 2 && paired ? [{ variant: "halves" as const, panels: liveRows }] : liveRows.map((panel) => ({ panels: [panel] }))),
+        ...addedRows,
+        ...(growthLine || stakeLine || !paired ? [{ panels: [growthRow] }, { panels: [stakeRow] }] : [{ variant: "halves" as const, align: "start" as const, panels: [growthRow, stakeRow] }]),
+        { panels: [{ key: "addresses", kind: "table", node: folded("Shared addresses", summary?.addresses ?? "Shared addresses", addressesNode, addressesLine) }] },
+      ];
 
   return (
     <>
       <SectionHeader section={section} title="HIP-3" photo={PERPETUALS_PHOTO} activeHref="/hip3/dexs" />
       <ScreenOnly>
         <PanelStack>
-          {failed ? (
-            <StatusLine title="The DEXs could not be read" action={{ label: "Retry", onClick: retry }}>
-              The registry did not come back.
-            </StatusLine>
-          ) : (
-            alone(ribbonNode, ribbonLine)
-          )}
-          {failed ? null : phone ? (
-            <>
-              {folded("All DEXs", summary?.dexs ?? "Active DEXs", registryNode, registryLine)}
-              {folded("Growth mode", summary?.growth ?? "Growth mode and fee scale", growthNode, growthLine)}
-              {folded("Stake by deployer", summary?.stake ?? "Stake by deployer", stakeNode, stakeLine)}
-              {folded("Shared addresses", summary?.addresses ?? "Shared addresses", addressesNode, addressesLine)}
-            </>
-          ) : (
-            <>
-              {alone(registryNode, registryLine)}
-              {growthLine || stakeLine || !paired ? (
-                <>
-                  {alone(growthNode, growthLine)}
-                  {alone(stakeNode, stakeLine)}
-                </>
-              ) : (
-                <PanelRow variant="halves" className="items-start">
-                  {growthNode}
-                  {stakeNode}
-                </PanelRow>
-              )}
-              {alone(addressesNode, addressesLine)}
-            </>
-          )}
+          <PanelBoard rows={rows} />
           <Faq items={HIP3_DEXS_FAQ} />
         </PanelStack>
       </ScreenOnly>
@@ -164,9 +204,9 @@ function Hip3DexsBody() {
 }
 
 /** The page of `/hip3/dexs`: the DEXs tab of the HIP-3 section, in a view mode the server read from the address. */
-export function Hip3DexsPage({ initialView }: { initialView: ViewMode }) {
+export function Hip3DexsPage({ initialView, initialShow }: { initialView: ViewMode; initialShow: PanelView }) {
   return (
-    <ViewModeProvider initial={initialView}>
+    <ViewModeProvider initial={initialView} show={initialShow}>
       <Hip3DexsBody />
     </ViewModeProvider>
   );

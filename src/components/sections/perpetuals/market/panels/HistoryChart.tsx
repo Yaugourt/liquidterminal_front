@@ -4,6 +4,7 @@ import { useMemo, type ReactNode } from "react";
 import { LineChart } from "@/components/socle/charts/LineChart";
 import type { DoorTarget } from "@/components/socle/DoorLink";
 import { Panel } from "@/components/socle/Panel";
+import { ChartFill } from "@/components/socle/PanelView";
 import { TipFigure, TipLine, TipTitle } from "@/components/socle/RowTip";
 import { formatUtcClock, formatUtcDay } from "@/lib/formatters/dateFormatting";
 import type { BlockPanelProps } from "../../shared/read";
@@ -41,30 +42,37 @@ interface HistoryChartProps {
   /** The window in words, for the accessible name ("7 days"). */
   windowWords: string;
   state: BlockPanelProps;
+  /** A second drawing of the same hours, under the line. */
+  below?: ReactNode;
 }
 
 /** One hourly line in a panel: figures above, the chart below, holes left as holes. The four history panels of the page share it. */
-export function HistoryChart({ id, title, suffix, control, bell, door, capture, figures, figureRow, legend, hours, scale, formatAxis, formatTip, measure, windowWords, state }: HistoryChartProps) {
+export function HistoryChart({ id, title, suffix, control, bell, door, capture, figures, figureRow, legend, hours, scale, formatAxis, formatTip, measure, windowWords, state, below }: HistoryChartProps) {
   const marks = useMemo(() => axisMarksOf(figures.times, hours).map((mark) => ({ index: mark.index, label: mark.clock ? formatUtcClock(mark.time) : formatUtcDay(mark.time) })), [figures.times, hours]);
   return (
     <Panel id={id} title={title} suffix={suffix} control={control} controlWraps bell={bell} door={door} capture={capture} figures={figureRow} legend={legend} skeleton="block" reserveHeight={CHART_HEIGHT + 24} {...state}>
-      <LineChart
-        values={figures.values}
-        marks={marks}
-        height={CHART_HEIGHT}
-        scale={scale}
-        formatValue={formatAxis}
-        label={`${measure}, hourly, over ${windowWords}`}
-        describe={(index) => `${hourText(figures.times[index])}, ${figures.values[index] === null ? "no figure" : formatTip(figures.values[index] as number)}`}
-        tip={(index) => (
-          <>
-            <TipTitle>{hourText(figures.times[index])}</TipTitle>
-            <TipLine>
-              <TipFigure label={measure} value={figures.values[index] === null ? "no figure this hour" : formatTip(figures.values[index] as number)} />
-            </TipLine>
-          </>
+      <ChartFill height={CHART_HEIGHT}>
+        {(height) => (
+          <LineChart
+            values={figures.values}
+            marks={marks}
+            height={height}
+            scale={scale}
+            formatValue={formatAxis}
+            label={`${measure}, hourly, over ${windowWords}`}
+            describe={(index) => `${hourText(figures.times[index])}, ${figures.values[index] === null ? "no figure" : formatTip(figures.values[index] as number)}`}
+            tip={(index) => (
+              <>
+                <TipTitle>{hourText(figures.times[index])}</TipTitle>
+                <TipLine>
+                  <TipFigure label={measure} value={figures.values[index] === null ? "no figure this hour" : formatTip(figures.values[index] as number)} />
+                </TipLine>
+              </>
+            )}
+          />
         )}
-      />
+      </ChartFill>
+      {below}
     </Panel>
   );
 }

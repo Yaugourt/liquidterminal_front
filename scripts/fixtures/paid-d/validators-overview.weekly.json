@@ -1,0 +1,1625 @@
+{
+ "comment": "SAMPLE DATA, invented for local screenshots. Not a reading of anything. The same with one day a week before our own record.",
+ "data": {
+  "page": {
+   "oldestReadAt": 1797934597000,
+   "oldestBlock": "glance",
+   "newestReadAt": 1797934782000,
+   "stale": false,
+   "staleBlocks": [],
+   "partialBlocks": [],
+   "unavailableBlocks": [],
+   "notServed": [
+    {
+     "figure": "Staked HYPE by the hour",
+     "reason": "VALIDATORS_DAILY_ONLY"
+    }
+   ]
+  },
+  "glance": {
+   "status": "ok",
+   "readAt": 1797934597000,
+   "readTo": 1797934782000,
+   "reasons": [],
+   "data": {
+    "stakedHype": 437774054.96,
+    "totalSupply": 998530886.69,
+    "shareOfSupply": 0.43841814,
+    "activeHype": 437716224.83,
+    "notActiveHype": 57830.13,
+    "rates": {
+     "day": {
+      "net": 0.02181594,
+      "beforeCommission": 0.02241378
+     },
+     "week": {
+      "net": 0.02181341,
+      "beforeCommission": 0.02241119
+     },
+     "month": {
+      "net": 0.02181069,
+      "beforeCommission": 0.02240839
+     }
+    },
+    "medianCommission": 0.03,
+    "counts": {
+     "registered": 35,
+     "active": 27,
+     "jailed": 6,
+     "inactive": 2
+    }
+   }
+  },
+  "largest": {
+   "status": "ok",
+   "readAt": 1797934597000,
+   "readTo": 1797934597000,
+   "reasons": [],
+   "data": {
+    "rows": [
+     {
+      "rank": 1,
+      "validator": {
+       "address": "0xa82fe73bbd768bc15d1ef2f6142a21ff8bd762ad",
+       "name": "Hyper Foundation 2",
+       "withheld": false
+      },
+      "hype": 54144224.5,
+      "share": 0.12369709,
+      "cumulative": 0.12369709,
+      "commission": 0.03
+     },
+     {
+      "rank": 2,
+      "validator": {
+       "address": "0x5ac99df645f3414876c816caa18b2d234024b487",
+       "name": "Hyper Foundation 1",
+       "withheld": false
+      },
+      "hype": 52242242.91,
+      "share": 0.11935185,
+      "cumulative": 0.24304895,
+      "commission": 0.03
+     },
+     {
+      "rank": 3,
+      "validator": {
+       "address": "0x80f0cd23da5bf3a0101110cfd0f89c8a69a1384d",
+       "name": "Hyper Foundation 3",
+       "withheld": false
+      },
+      "hype": 51552582.26,
+      "share": 0.11777627,
+      "cumulative": 0.36082521,
+      "commission": 0.03
+     },
+     {
+      "rank": 4,
+      "validator": {
+       "address": "0xd6a72f04b9868d5d6050376d5d7b729f47305cec",
+       "name": "Hyperliquid Strategies x Unit",
+       "withheld": false
+      },
+      "hype": 38249749.76,
+      "share": 0.08738481,
+      "cumulative": 0.44821002,
+      "commission": 0.02
+     },
+     {
+      "rank": 5,
+      "validator": {
+       "address": "0xdf35aee8ef5658686142acd1e5ab5dbcdf8c51e8",
+       "name": "Hyper Foundation 4",
+       "withheld": false
+      },
+      "hype": 34597187.8,
+      "share": 0.07904022,
+      "cumulative": 0.52725025,
+      "commission": 0.03
+     },
+     {
+      "rank": 6,
+      "validator": {
+       "address": "0x420a4ed7b6bb361da586868adec2f2bb9ab75e66",
+       "name": "Anchorage By Figment",
+       "withheld": false
+      },
+      "hype": 26845723.12,
+      "share": 0.06133134,
+      "cumulative": 0.58858159,
+      "commission": 0.05
+     },
+     {
+      "rank": 7,
+      "validator": {
+       "address": "0xabcdeff4b3727b83a23697500eef089020df2cd2",
+       "name": "Sample validator 1",
+       "withheld": false
+      },
+      "hype": 23308176.31,
+      "share": 0.05324951,
+      "cumulative": 0.6418311,
+      "commission": 0.01
+     },
+     {
+      "rank": 8,
+      "validator": {
+       "address": "0xb8f45222a3246a2b0104696a1df26842007c5bc5",
+       "name": "Sample validator 2",
+       "withheld": false
+      },
+      "hype": 21113604.1,
+      "share": 0.04823583,
+      "cumulative": 0.69006693,
+      "commission": 0.02
+     },
+     {
+      "rank": 9,
+      "validator": {
+       "address": "0xa23b4556090260828ff3f939d2dbdd4f318b5f1f",
+       "name": "infinitefield.xyz",
+       "withheld": false
+      },
+      "hype": 16925481.63,
+      "share": 0.0386677,
+      "cumulative": 0.72873463,
+      "commission": 0
+     },
+     {
+      "rank": 10,
+      "validator": {
+       "address": "0x66be52ec79f829cc88e5778a255e2cb9492798fd",
+       "name": "Hyper Foundation 5",
+       "withheld": false
+      },
+      "hype": 15490370.37,
+      "share": 0.03538907,
+      "cumulative": 0.7641237,
+      "commission": 0.03
+     }
+    ]
+   }
+  },
+  "concentration": {
+   "status": "ok",
+   "readAt": 1797934597000,
+   "readTo": 1797934597000,
+   "reasons": [],
+   "data": {
+    "thresholds": [
+     {
+      "over": "third",
+      "validators": 3,
+      "share": 0.36082521
+     },
+     {
+      "over": "half",
+      "validators": 5,
+      "share": 0.52725025
+     },
+     {
+      "over": "twoThirds",
+      "validators": 8,
+      "share": 0.69006693
+     }
+    ],
+    "topTen": {
+     "hype": 334469342.75,
+     "share": 0.7641237
+    },
+    "others": {
+     "validators": 17,
+     "hype": 103246882.08,
+     "share": 0.2358763
+    },
+    "groups": [
+     {
+      "key": "hyper-foundation",
+      "label": "Hyper Foundation",
+      "validators": 5,
+      "hype": 208026607.83,
+      "share": 0.47525451
+     }
+    ],
+    "outsideGroups": {
+     "validators": 22,
+     "hype": 229689617,
+     "share": 0.52474549
+    }
+   }
+  },
+  "known": {
+   "status": "ok",
+   "readAt": 1797934597000,
+   "readTo": 1797934598000,
+   "reasons": [],
+   "data": {
+    "scope": {
+     "read": 100,
+     "addresses": 100,
+     "listedAt": 1796630145000
+    },
+    "activeHype": 367894048.25,
+    "shareOfActive": 0.84048529,
+    "waitingHype": 1228963.46,
+    "waitingAddresses": 7
+   }
+  },
+  "queue": {
+   "status": "ok",
+   "readAt": 1797934598000,
+   "readTo": 1797934598000,
+   "reasons": [],
+   "data": {
+    "asOf": 1797934598000,
+    "hype": 2075957.32,
+    "withdrawals": 697,
+    "addresses": 632,
+    "next24h": {
+     "hype": 60897.87,
+     "withdrawals": 113
+    }
+   }
+  },
+  "outside": {
+   "status": "ok",
+   "readAt": 1797934597000,
+   "readTo": 1797934597000,
+   "reasons": [],
+   "data": {
+    "rows": [
+     {
+      "rank": 28,
+      "validator": {
+       "address": "0xc75a3fc98b0e1af7a95b6a720adf2e23806d2c7b",
+       "name": "GalaxyDigital",
+       "withheld": false
+      },
+      "status": "inactive",
+      "hype": 26311.35,
+      "commission": 0.03
+     },
+     {
+      "rank": 29,
+      "validator": {
+       "address": "0xddc5a378be9276069f7a3fa7d84fbe55fb74874b",
+       "name": "Kraken",
+       "withheld": false
+      },
+      "status": "jailed",
+      "hype": 10004.12,
+      "commission": 0.05
+     },
+     {
+      "rank": 30,
+      "validator": {
+       "address": "0xe3dde57073a6d04373ff6d30784f6c84b92e626b",
+       "name": "Falcon Capital",
+       "withheld": false
+      },
+      "status": "jailed",
+      "hype": 10000,
+      "commission": 1
+     },
+     {
+      "rank": 31,
+      "validator": {
+       "address": "0xec0a9793176e4a446de50a6cf9c334d6190f1c9c",
+       "name": "Figment",
+       "withheld": false
+      },
+      "status": "jailed",
+      "hype": 10000,
+      "commission": 0.05
+     },
+     {
+      "rank": 32,
+      "validator": {
+       "address": "0x950f8dd5e5030e1fa6ad2cdc4295809d185925d0",
+       "name": "Meria",
+       "withheld": false
+      },
+      "status": "inactive",
+      "hype": 1275.6,
+      "commission": 0.029
+     },
+     {
+      "rank": 33,
+      "validator": {
+       "address": "0x68e6b8995d0ea3ebe829bd66e9437eaf536aff9c",
+       "name": "Sample validator 5",
+       "withheld": false
+      },
+      "status": "jailed",
+      "hype": 103,
+      "commission": 0.01
+     },
+     {
+      "rank": 34,
+      "validator": {
+       "address": "0xb01934de2e25e57a6a91b3411a7544be2e06f392",
+       "name": "Red Pond",
+       "withheld": false
+      },
+      "status": "jailed",
+      "hype": 88,
+      "commission": 0.01
+     },
+     {
+      "rank": 35,
+      "validator": {
+       "address": "0xc56d0c8ae0c387b439226387c54dbedb0aededfb",
+       "name": "cp0x by STAKR.space",
+       "withheld": false
+      },
+      "status": "jailed",
+      "hype": 48.07,
+      "commission": 0
+     }
+    ]
+   }
+  },
+  "changes": {
+   "status": "ok",
+   "readAt": 1797934597000,
+   "readTo": 1797934597000,
+   "reasons": [],
+   "data": {
+    "from": 1796256040000,
+    "to": 1797934597000,
+    "entered": [],
+    "left": []
+   }
+  },
+  "history": {
+   "status": "ok",
+   "readAt": 1797934597000,
+   "readTo": 1797934597000,
+   "reasons": [],
+   "data": {
+    "since": 1766533800000,
+    "backfilled": 49,
+    "points": [
+     {
+      "at": 1766533800000,
+      "hype": 480438108.64,
+      "activeHype": null,
+      "active": null,
+      "jailed": null,
+      "inactive": null
+     },
+     {
+      "at": 1767138600000,
+      "hype": 480881791.22,
+      "activeHype": null,
+      "active": null,
+      "jailed": null,
+      "inactive": null
+     },
+     {
+      "at": 1767743400000,
+      "hype": 481309903.25,
+      "activeHype": null,
+      "active": null,
+      "jailed": null,
+      "inactive": null
+     },
+     {
+      "at": 1768348200000,
+      "hype": 481045760.01,
+      "activeHype": null,
+      "active": null,
+      "jailed": null,
+      "inactive": null
+     },
+     {
+      "at": 1768953000000,
+      "hype": 482574575.54,
+      "activeHype": null,
+      "active": null,
+      "jailed": null,
+      "inactive": null
+     },
+     {
+      "at": 1769557800000,
+      "hype": 480670020.59,
+      "activeHype": null,
+      "active": null,
+      "jailed": null,
+      "inactive": null
+     },
+     {
+      "at": 1770162600000,
+      "hype": 478751495.7,
+      "activeHype": null,
+      "active": null,
+      "jailed": null,
+      "inactive": null
+     },
+     {
+      "at": 1770767400000,
+      "hype": 477471530.75,
+      "activeHype": null,
+      "active": null,
+      "jailed": null,
+      "inactive": null
+     },
+     {
+      "at": 1771372200000,
+      "hype": 480679904.63,
+      "activeHype": null,
+      "active": null,
+      "jailed": null,
+      "inactive": null
+     },
+     {
+      "at": 1771977000000,
+      "hype": 480983035.16,
+      "activeHype": null,
+      "active": null,
+      "jailed": null,
+      "inactive": null
+     },
+     {
+      "at": 1772581800000,
+      "hype": 481276517.11,
+      "activeHype": null,
+      "active": null,
+      "jailed": null,
+      "inactive": null
+     },
+     {
+      "at": 1773186600000,
+      "hype": 480919318.13,
+      "activeHype": null,
+      "active": null,
+      "jailed": null,
+      "inactive": null
+     },
+     {
+      "at": 1773791400000,
+      "hype": 482187673.31,
+      "activeHype": null,
+      "active": null,
+      "jailed": null,
+      "inactive": null
+     },
+     {
+      "at": 1774396200000,
+      "hype": 480230851.86,
+      "activeHype": null,
+      "active": null,
+      "jailed": null,
+      "inactive": null
+     },
+     {
+      "at": 1775001000000,
+      "hype": 478244062.2,
+      "activeHype": null,
+      "active": null,
+      "jailed": null,
+      "inactive": null
+     },
+     {
+      "at": 1775605800000,
+      "hype": 476896067.42,
+      "activeHype": null,
+      "active": null,
+      "jailed": null,
+      "inactive": null
+     },
+     {
+      "at": 1776210600000,
+      "hype": 476415809,
+      "activeHype": null,
+      "active": null,
+      "jailed": null,
+      "inactive": null
+     },
+     {
+      "at": 1776815400000,
+      "hype": 476586087.97,
+      "activeHype": null,
+      "active": null,
+      "jailed": null,
+      "inactive": null
+     },
+     {
+      "at": 1777420200000,
+      "hype": 476790558.87,
+      "activeHype": null,
+      "active": null,
+      "jailed": null,
+      "inactive": null
+     },
+     {
+      "at": 1778025000000,
+      "hype": 476407591.99,
+      "activeHype": null,
+      "active": null,
+      "jailed": null,
+      "inactive": null
+     },
+     {
+      "at": 1778629800000,
+      "hype": 475129442.71,
+      "activeHype": null,
+      "active": null,
+      "jailed": null,
+      "inactive": null
+     },
+     {
+      "at": 1779234600000,
+      "hype": 473185511.88,
+      "activeHype": null,
+      "active": null,
+      "jailed": null,
+      "inactive": null
+     },
+     {
+      "at": 1779839400000,
+      "hype": 471166646.05,
+      "activeHype": null,
+      "active": null,
+      "jailed": null,
+      "inactive": null
+     },
+     {
+      "at": 1781049000000,
+      "hype": 469063355.26,
+      "activeHype": null,
+      "active": null,
+      "jailed": null,
+      "inactive": null
+     },
+     {
+      "at": 1781653800000,
+      "hype": 469066470.7,
+      "activeHype": null,
+      "active": null,
+      "jailed": null,
+      "inactive": null
+     },
+     {
+      "at": 1782258600000,
+      "hype": 469156714.82,
+      "activeHype": null,
+      "active": null,
+      "jailed": null,
+      "inactive": null
+     },
+     {
+      "at": 1782863400000,
+      "hype": 468707956.08,
+      "activeHype": null,
+      "active": null,
+      "jailed": null,
+      "inactive": null
+     },
+     {
+      "at": 1783468200000,
+      "hype": 467434155.16,
+      "activeHype": null,
+      "active": null,
+      "jailed": null,
+      "inactive": null
+     },
+     {
+      "at": 1784073000000,
+      "hype": 465509890.63,
+      "activeHype": null,
+      "active": null,
+      "jailed": null,
+      "inactive": null
+     },
+     {
+      "at": 1784677800000,
+      "hype": 463474744.04,
+      "activeHype": null,
+      "active": null,
+      "jailed": null,
+      "inactive": null
+     },
+     {
+      "at": 1785282600000,
+      "hype": 459813851.69,
+      "activeHype": null,
+      "active": null,
+      "jailed": null,
+      "inactive": null
+     },
+     {
+      "at": 1785887400000,
+      "hype": 459028562.05,
+      "activeHype": null,
+      "active": null,
+      "jailed": null,
+      "inactive": null
+     },
+     {
+      "at": 1786492200000,
+      "hype": 458864929.27,
+      "activeHype": null,
+      "active": null,
+      "jailed": null,
+      "inactive": null
+     },
+     {
+      "at": 1787097000000,
+      "hype": 458811578.37,
+      "activeHype": null,
+      "active": null,
+      "jailed": null,
+      "inactive": null
+     },
+     {
+      "at": 1787701800000,
+      "hype": 458298633.98,
+      "activeHype": null,
+      "active": null,
+      "jailed": null,
+      "inactive": null
+     },
+     {
+      "at": 1788306600000,
+      "hype": 457025205.85,
+      "activeHype": null,
+      "active": null,
+      "jailed": null,
+      "inactive": null
+     },
+     {
+      "at": 1788911400000,
+      "hype": 455125931.34,
+      "activeHype": null,
+      "active": null,
+      "jailed": null,
+      "inactive": null
+     },
+     {
+      "at": 1789516200000,
+      "hype": 453085529.72,
+      "activeHype": null,
+      "active": null,
+      "jailed": null,
+      "inactive": null
+     },
+     {
+      "at": 1790121000000,
+      "hype": 451454315.41,
+      "activeHype": null,
+      "active": null,
+      "jailed": null,
+      "inactive": null
+     },
+     {
+      "at": 1790725800000,
+      "hype": 450532636.74,
+      "activeHype": null,
+      "active": null,
+      "jailed": null,
+      "inactive": null
+     },
+     {
+      "at": 1791330600000,
+      "hype": 450204214.13,
+      "activeHype": null,
+      "active": null,
+      "jailed": null,
+      "inactive": null
+     },
+     {
+      "at": 1791935400000,
+      "hype": 450011463.33,
+      "activeHype": null,
+      "active": null,
+      "jailed": null,
+      "inactive": null
+     },
+     {
+      "at": 1792540200000,
+      "hype": 449424766.95,
+      "activeHype": null,
+      "active": null,
+      "jailed": null,
+      "inactive": null
+     },
+     {
+      "at": 1793145000000,
+      "hype": 448146664.97,
+      "activeHype": null,
+      "active": null,
+      "jailed": null,
+      "inactive": null
+     },
+     {
+      "at": 1793749800000,
+      "hype": 446276705.02,
+      "activeHype": null,
+      "active": null,
+      "jailed": null,
+      "inactive": null
+     },
+     {
+      "at": 1794354600000,
+      "hype": 444245435.11,
+      "activeHype": null,
+      "active": null,
+      "jailed": null,
+      "inactive": null
+     },
+     {
+      "at": 1794959400000,
+      "hype": 442560608.32,
+      "activeHype": null,
+      "active": null,
+      "jailed": null,
+      "inactive": null
+     },
+     {
+      "at": 1795564200000,
+      "hype": 441515205.58,
+      "activeHype": null,
+      "active": null,
+      "jailed": null,
+      "inactive": null
+     },
+     {
+      "at": 1796169000000,
+      "hype": 441025291.25,
+      "activeHype": null,
+      "active": null,
+      "jailed": null,
+      "inactive": null
+     },
+     {
+      "at": 1796256040000,
+      "hype": 440935451.62,
+      "activeHype": 440878023.6,
+      "active": 27,
+      "jailed": 6,
+      "inactive": 2
+     },
+     {
+      "at": 1796342440000,
+      "hype": 440891568.84,
+      "activeHype": 440834140.06,
+      "active": 27,
+      "jailed": 6,
+      "inactive": 2
+     },
+     {
+      "at": 1796428840000,
+      "hype": 440846320.77,
+      "activeHype": 440788886.66,
+      "active": 27,
+      "jailed": 6,
+      "inactive": 2
+     },
+     {
+      "at": 1796515240000,
+      "hype": 440798186.03,
+      "activeHype": 440740742.08,
+      "active": 27,
+      "jailed": 6,
+      "inactive": 2
+     },
+     {
+      "at": 1796601640000,
+      "hype": 440745682.74,
+      "activeHype": 440688224.53,
+      "active": 27,
+      "jailed": 6,
+      "inactive": 2
+     },
+     {
+      "at": 1796688040000,
+      "hype": 440687386.76,
+      "activeHype": 440629910.04,
+      "active": 27,
+      "jailed": 6,
+      "inactive": 2
+     },
+     {
+      "at": 1796774440000,
+      "hype": 440621949.14,
+      "activeHype": 440564449.84,
+      "active": 27,
+      "jailed": 6,
+      "inactive": 2
+     },
+     {
+      "at": 1796860840000,
+      "hype": 440548112.53,
+      "activeHype": 440490586.85,
+      "active": 27,
+      "jailed": 6,
+      "inactive": 2
+     },
+     {
+      "at": 1796947240000,
+      "hype": 440464726.47,
+      "activeHype": 440407170.91,
+      "active": 27,
+      "jailed": 6,
+      "inactive": 2
+     },
+     {
+      "at": 1797033640000,
+      "hype": 440370761.23,
+      "activeHype": 440313172.64,
+      "active": 27,
+      "jailed": 6,
+      "inactive": 2
+     },
+     {
+      "at": 1797120040000,
+      "hype": 440265320.14,
+      "activeHype": 440207695.73,
+      "active": 27,
+      "jailed": 6,
+      "inactive": 2
+     },
+     {
+      "at": 1797292840000,
+      "hype": 440017150.73,
+      "activeHype": 439959448.09,
+      "active": 27,
+      "jailed": 6,
+      "inactive": 2
+     },
+     {
+      "at": 1797379240000,
+      "hype": 439873380.62,
+      "activeHype": 439815636.48,
+      "active": 27,
+      "jailed": 6,
+      "inactive": 2
+     },
+     {
+      "at": 1797465640000,
+      "hype": 439716062.76,
+      "activeHype": 439658276.18,
+      "active": 27,
+      "jailed": 6,
+      "inactive": 2
+     },
+     {
+      "at": 1797552040000,
+      "hype": 439545087.1,
+      "activeHype": 439487257.63,
+      "active": 27,
+      "jailed": 6,
+      "inactive": 2
+     },
+     {
+      "at": 1797638440000,
+      "hype": 439360511.27,
+      "activeHype": 439302638.99,
+      "active": 27,
+      "jailed": 6,
+      "inactive": 2
+     },
+     {
+      "at": 1797724840000,
+      "hype": 439162559.27,
+      "activeHype": 439104644.75,
+      "active": 27,
+      "jailed": 6,
+      "inactive": 2
+     },
+     {
+      "at": 1797811240000,
+      "hype": 438951618.03,
+      "activeHype": 438893662.33,
+      "active": 27,
+      "jailed": 6,
+      "inactive": 2
+     },
+     {
+      "at": 1797897640000,
+      "hype": 438728231.95,
+      "activeHype": 438670236.65,
+      "active": 27,
+      "jailed": 6,
+      "inactive": 2
+     }
+    ],
+    "statusChanges": []
+   }
+  },
+  "concentrationByDay": {
+   "status": "ok",
+   "readAt": 1797934597000,
+   "readTo": 1797934597000,
+   "reasons": [],
+   "data": {
+    "since": 1766533800000,
+    "backfilled": 49,
+    "group": "Hyper Foundation",
+    "points": [
+     {
+      "at": 1766533800000,
+      "backfilled": true,
+      "hype": 480438108.64,
+      "validators": 25,
+      "third": 3,
+      "groupShare": 0.63047145,
+      "groupValidators": 5,
+      "left": 1
+     },
+     {
+      "at": 1767138600000,
+      "backfilled": true,
+      "hype": 480881791.22,
+      "validators": 25,
+      "third": 3,
+      "groupShare": 0.62917537,
+      "groupValidators": 5,
+      "left": 1
+     },
+     {
+      "at": 1767743400000,
+      "backfilled": true,
+      "hype": 481309903.25,
+      "validators": 25,
+      "third": 3,
+      "groupShare": 0.62798157,
+      "groupValidators": 5,
+      "left": 1
+     },
+     {
+      "at": 1768348200000,
+      "backfilled": true,
+      "hype": 481045760.01,
+      "validators": 25,
+      "third": 3,
+      "groupShare": 0.62637385,
+      "groupValidators": 5,
+      "left": 1
+     },
+     {
+      "at": 1768953000000,
+      "backfilled": true,
+      "hype": 482574575.54,
+      "validators": 26,
+      "third": 3,
+      "groupShare": 0.6204841,
+      "groupValidators": 5,
+      "left": 1
+     },
+     {
+      "at": 1769557800000,
+      "backfilled": true,
+      "hype": 480670020.59,
+      "validators": 26,
+      "third": 3,
+      "groupShare": 0.61752179,
+      "groupValidators": 5,
+      "left": 1
+     },
+     {
+      "at": 1770162600000,
+      "backfilled": true,
+      "hype": 478751495.7,
+      "validators": 26,
+      "third": 3,
+      "groupShare": 0.61435585,
+      "groupValidators": 5,
+      "left": 1
+     },
+     {
+      "at": 1770767400000,
+      "backfilled": true,
+      "hype": 477471530.75,
+      "validators": 26,
+      "third": 3,
+      "groupShare": 0.61154219,
+      "groupValidators": 5,
+      "left": 1
+     },
+     {
+      "at": 1771372200000,
+      "backfilled": true,
+      "hype": 480679904.63,
+      "validators": 27,
+      "third": 3,
+      "groupShare": 0.60488915,
+      "groupValidators": 5,
+      "left": 1
+     },
+     {
+      "at": 1771977000000,
+      "backfilled": true,
+      "hype": 480983035.16,
+      "validators": 27,
+      "third": 3,
+      "groupShare": 0.60338003,
+      "groupValidators": 5,
+      "left": 1
+     },
+     {
+      "at": 1772581800000,
+      "backfilled": true,
+      "hype": 481276517.11,
+      "validators": 27,
+      "third": 3,
+      "groupShare": 0.60207118,
+      "groupValidators": 5,
+      "left": 1
+     },
+     {
+      "at": 1773186600000,
+      "backfilled": true,
+      "hype": 480919318.13,
+      "validators": 27,
+      "third": 3,
+      "groupShare": 0.60039678,
+      "groupValidators": 5,
+      "left": 1
+     },
+     {
+      "at": 1773791400000,
+      "backfilled": true,
+      "hype": 482187673.31,
+      "validators": 28,
+      "third": 3,
+      "groupShare": 0.59483241,
+      "groupValidators": 5,
+      "left": 1
+     },
+     {
+      "at": 1774396200000,
+      "backfilled": true,
+      "hype": 480230851.86,
+      "validators": 28,
+      "third": 3,
+      "groupShare": 0.59174684,
+      "groupValidators": 5,
+      "left": 1
+     },
+     {
+      "at": 1775001000000,
+      "backfilled": true,
+      "hype": 478244062.2,
+      "validators": 28,
+      "third": 3,
+      "groupShare": 0.58837295,
+      "groupValidators": 5,
+      "left": 1
+     },
+     {
+      "at": 1775605800000,
+      "backfilled": true,
+      "hype": 476896067.42,
+      "validators": 29,
+      "third": 3,
+      "groupShare": 0.58524422,
+      "groupValidators": 5,
+      "left": 1
+     },
+     {
+      "at": 1776210600000,
+      "backfilled": true,
+      "hype": 476415809,
+      "validators": 29,
+      "third": 3,
+      "groupShare": 0.58281528,
+      "groupValidators": 5,
+      "left": 1
+     },
+     {
+      "at": 1776815400000,
+      "backfilled": true,
+      "hype": 476586087.97,
+      "validators": 29,
+      "third": 3,
+      "groupShare": 0.58104266,
+      "groupValidators": 5,
+      "left": 1
+     },
+     {
+      "at": 1777420200000,
+      "backfilled": true,
+      "hype": 476790558.87,
+      "validators": 29,
+      "third": 3,
+      "groupShare": 0.5795139,
+      "groupValidators": 5,
+      "left": 1
+     },
+     {
+      "at": 1778025000000,
+      "backfilled": true,
+      "hype": 476407591.99,
+      "validators": 30,
+      "third": 3,
+      "groupShare": 0.57764749,
+      "groupValidators": 5,
+      "left": 1
+     },
+     {
+      "at": 1778629800000,
+      "backfilled": true,
+      "hype": 475129442.71,
+      "validators": 30,
+      "third": 3,
+      "groupShare": 0.57507038,
+      "groupValidators": 5,
+      "left": 1
+     },
+     {
+      "at": 1779234600000,
+      "backfilled": true,
+      "hype": 473185511.88,
+      "validators": 30,
+      "third": 3,
+      "groupShare": 0.5717643,
+      "groupValidators": 5,
+      "left": 1
+     },
+     {
+      "at": 1779839400000,
+      "backfilled": true,
+      "hype": 471166646.05,
+      "validators": 30,
+      "third": 3,
+      "groupShare": 0.56812605,
+      "groupValidators": 5,
+      "left": 1
+     },
+     {
+      "at": 1781049000000,
+      "backfilled": true,
+      "hype": 469063355.26,
+      "validators": 31,
+      "third": 3,
+      "groupShare": 0.56200448,
+      "groupValidators": 5,
+      "left": 1
+     },
+     {
+      "at": 1781653800000,
+      "backfilled": true,
+      "hype": 469066470.7,
+      "validators": 31,
+      "third": 3,
+      "groupShare": 0.55997181,
+      "groupValidators": 5,
+      "left": 1
+     },
+     {
+      "at": 1782258600000,
+      "backfilled": true,
+      "hype": 469156714.82,
+      "validators": 32,
+      "third": 3,
+      "groupShare": 0.55820873,
+      "groupValidators": 5,
+      "left": 1
+     },
+     {
+      "at": 1782863400000,
+      "backfilled": true,
+      "hype": 468707956.08,
+      "validators": 32,
+      "third": 3,
+      "groupShare": 0.55615705,
+      "groupValidators": 5,
+      "left": 1
+     },
+     {
+      "at": 1783468200000,
+      "backfilled": true,
+      "hype": 467434155.16,
+      "validators": 32,
+      "third": 3,
+      "groupShare": 0.55337385,
+      "groupValidators": 5,
+      "left": 1
+     },
+     {
+      "at": 1784073000000,
+      "backfilled": true,
+      "hype": 465509890.63,
+      "validators": 32,
+      "third": 3,
+      "groupShare": 0.54982628,
+      "groupValidators": 5,
+      "left": 1
+     },
+     {
+      "at": 1784677800000,
+      "backfilled": true,
+      "hype": 463474744.04,
+      "validators": 33,
+      "third": 3,
+      "groupShare": 0.54589982,
+      "groupValidators": 5,
+      "left": 1
+     },
+     {
+      "at": 1785282600000,
+      "backfilled": true,
+      "hype": 459813851.69,
+      "validators": 32,
+      "third": 3,
+      "groupShare": 0.54466654,
+      "groupValidators": 5,
+      "left": 0
+     },
+     {
+      "at": 1785887400000,
+      "backfilled": true,
+      "hype": 459028562.05,
+      "validators": 32,
+      "third": 3,
+      "groupShare": 0.54161756,
+      "groupValidators": 5,
+      "left": 0
+     },
+     {
+      "at": 1786492200000,
+      "backfilled": true,
+      "hype": 458864929.27,
+      "validators": 32,
+      "third": 3,
+      "groupShare": 0.53928306,
+      "groupValidators": 5,
+      "left": 0
+     },
+     {
+      "at": 1787097000000,
+      "backfilled": true,
+      "hype": 458811578.37,
+      "validators": 33,
+      "third": 3,
+      "groupShare": 0.53727091,
+      "groupValidators": 5,
+      "left": 0
+     },
+     {
+      "at": 1787701800000,
+      "backfilled": true,
+      "hype": 458298633.98,
+      "validators": 33,
+      "third": 3,
+      "groupShare": 0.53498371,
+      "groupValidators": 5,
+      "left": 0
+     },
+     {
+      "at": 1788306600000,
+      "backfilled": true,
+      "hype": 457025205.85,
+      "validators": 33,
+      "third": 3,
+      "groupShare": 0.53196159,
+      "groupValidators": 5,
+      "left": 0
+     },
+     {
+      "at": 1788911400000,
+      "backfilled": true,
+      "hype": 455125931.34,
+      "validators": 33,
+      "third": 3,
+      "groupShare": 0.52814183,
+      "groupValidators": 5,
+      "left": 0
+     },
+     {
+      "at": 1789516200000,
+      "backfilled": true,
+      "hype": 453085529.72,
+      "validators": 34,
+      "third": 3,
+      "groupShare": 0.52389781,
+      "groupValidators": 5,
+      "left": 0
+     },
+     {
+      "at": 1790121000000,
+      "backfilled": true,
+      "hype": 451454315.41,
+      "validators": 34,
+      "third": 3,
+      "groupShare": 0.5198329,
+      "groupValidators": 5,
+      "left": 0
+     },
+     {
+      "at": 1790725800000,
+      "backfilled": true,
+      "hype": 450532636.74,
+      "validators": 34,
+      "third": 3,
+      "groupShare": 0.51643075,
+      "groupValidators": 5,
+      "left": 0
+     },
+     {
+      "at": 1791330600000,
+      "backfilled": true,
+      "hype": 450204214.13,
+      "validators": 35,
+      "third": 3,
+      "groupShare": 0.51376699,
+      "groupValidators": 5,
+      "left": 0
+     },
+     {
+      "at": 1791935400000,
+      "backfilled": true,
+      "hype": 450011463.33,
+      "validators": 35,
+      "third": 3,
+      "groupShare": 0.51146371,
+      "groupValidators": 5,
+      "left": 0
+     },
+     {
+      "at": 1792540200000,
+      "backfilled": true,
+      "hype": 449424766.95,
+      "validators": 35,
+      "third": 3,
+      "groupShare": 0.50891302,
+      "groupValidators": 5,
+      "left": 0
+     },
+     {
+      "at": 1793145000000,
+      "backfilled": true,
+      "hype": 448146664.97,
+      "validators": 35,
+      "third": 3,
+      "groupShare": 0.50562725,
+      "groupValidators": 5,
+      "left": 0
+     },
+     {
+      "at": 1793749800000,
+      "backfilled": true,
+      "hype": 446276705.02,
+      "validators": 35,
+      "third": 3,
+      "groupShare": 0.50151415,
+      "groupValidators": 5,
+      "left": 0
+     },
+     {
+      "at": 1794354600000,
+      "backfilled": true,
+      "hype": 444245435.11,
+      "validators": 35,
+      "third": 3,
+      "groupShare": 0.49693186,
+      "groupValidators": 5,
+      "left": 0
+     },
+     {
+      "at": 1794959400000,
+      "backfilled": true,
+      "hype": 442560608.32,
+      "validators": 35,
+      "third": 3,
+      "groupShare": 0.49249049,
+      "groupValidators": 5,
+      "left": 0
+     },
+     {
+      "at": 1795564200000,
+      "backfilled": true,
+      "hype": 441515205.58,
+      "validators": 35,
+      "third": 3,
+      "groupShare": 0.48869964,
+      "groupValidators": 5,
+      "left": 0
+     },
+     {
+      "at": 1796169000000,
+      "backfilled": true,
+      "hype": 441025291.25,
+      "validators": 35,
+      "third": 3,
+      "groupShare": 0.48566553,
+      "groupValidators": 5,
+      "left": 0
+     },
+     {
+      "at": 1796256040000,
+      "backfilled": false,
+      "hype": 440935451.62,
+      "validators": 35,
+      "third": 3,
+      "groupShare": 0.48489636,
+      "groupValidators": 5,
+      "left": 0
+     },
+     {
+      "at": 1796342440000,
+      "backfilled": false,
+      "hype": 440891568.84,
+      "validators": 35,
+      "third": 3,
+      "groupShare": 0.48452021,
+      "groupValidators": 5,
+      "left": 0
+     },
+     {
+      "at": 1796428840000,
+      "backfilled": false,
+      "hype": 440846320.77,
+      "validators": 35,
+      "third": 3,
+      "groupShare": 0.48414719,
+      "groupValidators": 5,
+      "left": 0
+     },
+     {
+      "at": 1796515240000,
+      "backfilled": false,
+      "hype": 440798186.03,
+      "validators": 35,
+      "third": 3,
+      "groupShare": 0.48377539,
+      "groupValidators": 5,
+      "left": 0
+     },
+     {
+      "at": 1796601640000,
+      "backfilled": false,
+      "hype": 440745682.74,
+      "validators": 35,
+      "third": 3,
+      "groupShare": 0.48340284,
+      "groupValidators": 5,
+      "left": 0
+     },
+     {
+      "at": 1796688040000,
+      "backfilled": false,
+      "hype": 440687386.76,
+      "validators": 35,
+      "third": 3,
+      "groupShare": 0.4830276,
+      "groupValidators": 5,
+      "left": 0
+     },
+     {
+      "at": 1796774440000,
+      "backfilled": false,
+      "hype": 440621949.14,
+      "validators": 35,
+      "third": 3,
+      "groupShare": 0.48264774,
+      "groupValidators": 5,
+      "left": 0
+     },
+     {
+      "at": 1796860840000,
+      "backfilled": false,
+      "hype": 440548112.53,
+      "validators": 35,
+      "third": 3,
+      "groupShare": 0.48226137,
+      "groupValidators": 5,
+      "left": 0
+     },
+     {
+      "at": 1796947240000,
+      "backfilled": false,
+      "hype": 440464726.47,
+      "validators": 35,
+      "third": 3,
+      "groupShare": 0.48186669,
+      "groupValidators": 5,
+      "left": 0
+     },
+     {
+      "at": 1797033640000,
+      "backfilled": false,
+      "hype": 440370761.23,
+      "validators": 35,
+      "third": 3,
+      "groupShare": 0.48146198,
+      "groupValidators": 5,
+      "left": 0
+     },
+     {
+      "at": 1797120040000,
+      "backfilled": false,
+      "hype": 440265320.14,
+      "validators": 35,
+      "third": 3,
+      "groupShare": 0.48104563,
+      "groupValidators": 5,
+      "left": 0
+     },
+     {
+      "at": 1797292840000,
+      "backfilled": false,
+      "hype": 440017150.73,
+      "validators": 35,
+      "third": 3,
+      "groupShare": 0.48017226,
+      "groupValidators": 5,
+      "left": 0
+     },
+     {
+      "at": 1797379240000,
+      "backfilled": false,
+      "hype": 439873380.62,
+      "validators": 35,
+      "third": 3,
+      "groupShare": 0.47971275,
+      "groupValidators": 5,
+      "left": 0
+     },
+     {
+      "at": 1797465640000,
+      "backfilled": false,
+      "hype": 439716062.76,
+      "validators": 35,
+      "third": 3,
+      "groupShare": 0.47923667,
+      "groupValidators": 5,
+      "left": 0
+     },
+     {
+      "at": 1797552040000,
+      "backfilled": false,
+      "hype": 439545087.1,
+      "validators": 35,
+      "third": 3,
+      "groupShare": 0.47874321,
+      "groupValidators": 5,
+      "left": 0
+     },
+     {
+      "at": 1797638440000,
+      "backfilled": false,
+      "hype": 439360511.27,
+      "validators": 35,
+      "third": 3,
+      "groupShare": 0.47823179,
+      "groupValidators": 5,
+      "left": 0
+     },
+     {
+      "at": 1797724840000,
+      "backfilled": false,
+      "hype": 439162559.27,
+      "validators": 35,
+      "third": 3,
+      "groupShare": 0.47770203,
+      "groupValidators": 5,
+      "left": 0
+     },
+     {
+      "at": 1797811240000,
+      "backfilled": false,
+      "hype": 438951618.03,
+      "validators": 35,
+      "third": 3,
+      "groupShare": 0.47715375,
+      "groupValidators": 5,
+      "left": 0
+     },
+     {
+      "at": 1797897640000,
+      "backfilled": false,
+      "hype": 438728231.95,
+      "validators": 35,
+      "third": 3,
+      "groupShare": 0.476587,
+      "groupValidators": 5,
+      "left": 0
+     }
+    ]
+   }
+  }
+ }
+}

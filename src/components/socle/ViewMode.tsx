@@ -60,7 +60,7 @@ export function ScreenOnly({ children }: { children: ReactNode }) {
 function ReportFailure(_props: object, { reset }: ErrorInfo) {
   return (
     <PanelStack>
-      <div className="relative min-h-[240px] rounded-panel bg-surface">
+      <div className="flex min-h-[240px] flex-col rounded-panel bg-surface p-4">
         <PanelFailure title="This Report could not be shown" retryLabel="Try again" onRetry={reset}>
           <button
             type="button"

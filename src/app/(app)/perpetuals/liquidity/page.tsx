@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { PerpetualsLiquidityPage } from "@/components/sections/perpetuals/liquidity/PerpetualsLiquidityPage";
+import { parsePanelView } from "@/components/socle/panel-view";
 import { parseViewMode } from "@/components/socle/view-mode";
 import { HL_SECTIONS, isPublic } from "@/lib/sidebar-config";
 
@@ -14,10 +15,10 @@ export const metadata: Metadata = {
 };
 
 /**
- * The Liquidity tab of the Perpetuals section. A server component that reads `?view=` and `?market=` and hands them to
- * the page, so a link to the Report opens on the Report with no Screen paint first, and a link to a market opens its history.
+ * The Liquidity tab of the Perpetuals section. A server component that reads `?view=`, `?show=` and `?market=` and hands
+ * them to the page, so a link to the Report opens on the Report with no Screen paint first, and a link to a market opens its history.
  */
-export default async function PerpetualsLiquidityRoute({ searchParams }: { searchParams: Promise<{ view?: string | string[]; market?: string | string[] }> }) {
-  const { view, market } = await searchParams;
-  return <PerpetualsLiquidityPage initialView={parseViewMode(view)} initialMarket={typeof market === "string" && market.trim() !== "" ? market : null} />;
+export default async function PerpetualsLiquidityRoute({ searchParams }: { searchParams: Promise<{ view?: string | string[]; show?: string | string[]; market?: string | string[] }> }) {
+  const { view, show, market } = await searchParams;
+  return <PerpetualsLiquidityPage initialView={parseViewMode(view)} initialShow={parsePanelView(show)} initialMarket={typeof market === "string" && market.trim() !== "" ? market : null} />;
 }

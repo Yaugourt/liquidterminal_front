@@ -142,13 +142,26 @@ const queueShort = z.object({ asOf: time, hype: num, withdrawals: count, address
 export type QueueShort = z.infer<typeof queueShort>;
 const statusChange = z.object({ validator: validatorRef, after: time, seenAt: time, from: z.nullable(status), to: z.nullable(status) });
 export type StatusChange = z.infer<typeof statusChange>;
-/** One point a stored day. Nothing exists before `since`. */
+/**
+ * One point a stored day. Nothing exists before `since`. `backfilled`: points of the days before Liquid Terminal kept the
+ * register, from the history of the data source, which gives no status: their counts are null.
+ */
 const stakeHistory = z.object({
   since: time,
-  points: z.array(z.object({ at: time, hype: num, activeHype: num, active: count, jailed: count, inactive: count })),
+  /** Absent from a service older than this figure. */
+  backfilled: z.optional(count),
+  points: z.array(z.object({ at: time, hype: num, activeHype: nullableNumber, active: z.nullable(count), jailed: z.nullable(count), inactive: z.nullable(count) })),
   statusChanges: z.array(statusChange),
 });
 export type StakeHistory = z.infer<typeof stakeHistory>;
+/** One point a stored day, over every registered validator whatever its status. `third`: the fewest that hold more than a third. `left`: validators of that day no longer registered. */
+const concentrationByDay = z.object({
+  since: time,
+  backfilled: count,
+  group: text,
+  points: z.array(z.object({ at: time, backfilled: flag, hype: num, validators: count, third: z.nullable(count), groupShare: nullableNumber, groupValidators: count, left: count })),
+});
+export type ConcentrationByDay = z.infer<typeof concentrationByDay>;
 
 /* ---- set ---- */
 
@@ -320,7 +333,8 @@ const validatorEvents = z.object({
   validators: z.array(validatorRef),
 });
 export type ValidatorEvents = z.infer<typeof validatorEvents>;
-const validatorHistory = z.object({ since: time, points: z.array(z.object({ at: time, hype: num, status, commission: num })) });
+/** Null status and commission: a day from the history of the data source, which gives neither. */
+const validatorHistory = z.object({ since: time, points: z.array(z.object({ at: time, hype: num, status: z.nullable(status), commission: nullableNumber })) });
 export type ValidatorHistory = z.infer<typeof validatorHistory>;
 
 /* ---- the five answers ---- */
@@ -334,6 +348,7 @@ export const OVERVIEW_BLOCKS = {
   outside: block(z.object({ rows: z.array(outsideRow) })),
   changes: block(groupChanges),
   history: block(stakeHistory),
+  concentrationByDay: block(concentrationByDay),
 };
 export const SET_BLOCKS = {
   glance: block(setGlance),

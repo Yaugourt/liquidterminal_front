@@ -25,6 +25,8 @@ export function RecentPanel({ read }: { read: TrendsRead }) {
   const rows = read.data?.recent.data?.rows ?? [];
   const day = rows.find((row) => row.window === "24h");
   const claim = day ? `Builders earned ${usdText(day.builderFees)} in fees over the last 24 hours.` : undefined;
+  // The figures are the whole panel: with them the body reserves nothing. Without them (loading, empty, failed) it keeps the
+  // kit's own reserve, or the message would run over the title and the legend.
   return (
     <Panel
       id="builder-codes-recent"
@@ -42,7 +44,7 @@ export function RecentPanel({ read }: { read: TrendsRead }) {
       }
       legend={<Legend items={[{ label: "Another source than the daily files" }, { label: "Windows that end now, not UTC days" }]} />}
       emptyLabel="No recent figure was read"
-      reserveHeight={0}
+      reserveHeight={rows.length > 0 ? 0 : undefined}
       {...state}
     />
   );

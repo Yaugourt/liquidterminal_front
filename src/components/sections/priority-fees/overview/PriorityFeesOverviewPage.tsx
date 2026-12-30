@@ -10,6 +10,7 @@ import { ReportOnly, ScreenOnly, ViewModeProvider } from "@/components/socle/Vie
 import type { ViewMode } from "@/components/socle/view-mode";
 import { HL_SECTIONS, rebuiltGroup } from "@/lib/sidebar-config";
 import { usePriorityFeesOverview, type Block, type PriorityFeesOverview } from "@/services/priority-fees";
+import { usePayersDaily } from "@/services/priority-fees/payers-daily";
 import { BlockLine } from "../../hip3/shared/BlockLine";
 import { PhoneFold, useIsPhone } from "../../perpetuals/shared/checkup/PhoneFold";
 import { StatusLine } from "../../perpetuals/shared/checkup/StatusLine";
@@ -18,6 +19,7 @@ import { ReportWaiting } from "../../perpetuals/shared/report-parts";
 import { useTopOnViewSwitch } from "../../perpetuals/shared/useTopOnViewSwitch";
 import { PRIORITY_FEES_FAQ } from "./faq";
 import { burnAndMoves, countText, gossipPrices, hypeText, newestReadAt, priorityUse, shareText } from "./model";
+import { payersDailyLine } from "./payers-daily";
 import { BurnPanel } from "./panels/BurnPanel";
 import { FillsPanel } from "./panels/FillsPanel";
 import { GlancePanel } from "./panels/GlancePanel";
@@ -25,6 +27,7 @@ import { GossipAuctionsPanel } from "./panels/GossipAuctionsPanel";
 import { GossipCostsPanel } from "./panels/GossipCostsPanel";
 import { GossipWinnersPanel } from "./panels/GossipWinnersPanel";
 import { MovesPanel } from "./panels/MovesPanel";
+import { PayersByDayPanel } from "./panels/PayersByDay";
 import { PayersPanel } from "./panels/PayersPanel";
 import { UsePanel } from "./panels/UsePanel";
 import { PriorityFeesReport } from "./report/PriorityFeesReport";
@@ -55,7 +58,7 @@ function summaries(data: PriorityFeesOverview | null) {
 
 /**
  * The Priority fees Overview. One read (`/priority-fees/overview`, every 20 s while mounted, a 304 when nothing changed)
- * feeds every panel and the Report; the switches read nothing. Order priority first (glance, burn, use, payers, fills), the
+ * feeds every panel and the Report but one, the payers day by day, which has its own read (once every 10 min); the switches read nothing. Order priority first (glance, burn, use, payers, fills), the
  * gossip priority apart (auctions running, winners). A block the back could not read is one line, never an empty box. On
  * a phone the glance is open and every other panel is folded under its summary.
  */
@@ -64,8 +67,11 @@ function PriorityFeesBody() {
   const phone = useIsPhone();
   const hook = usePriorityFeesOverview();
   const read = useReadState(hook);
+  const payersDaily = useReadState(usePayersDaily());
   const data = read.data;
   const summary = summaries(data);
+  const payersLine = payersDailyLine(payersDaily.data) !== null;
+  const topTen = payersDaily.data?.block.data?.summary.topTen ?? null;
 
   useReportReadTime(data ? newestReadAt(data) : null);
   const section = SECTION ? rebuiltGroup(SECTION) : undefined;
@@ -120,6 +126,7 @@ function PriorityFeesBody() {
               {folded("Burn when BTC moves", summary.moves, nodes.moves, lines.moves)}
               {folded("Fills and addresses that pay", summary.use, nodes.use, lines.use)}
               {folded("Payers", summary.payers, nodes.payers, lines.payers)}
+              {folded("Who pays, day by day", topTen === null ? "The largest payers over time" : `Ten addresses pay ${shareText(topTen)} on a median day`, <PayersByDayPanel read={payersDaily} />, payersLine)}
               {folded("Fills paying priority", summary.fills, nodes.fills, lines.fills)}
               {folded("Gossip auctions", summary.auctions, nodes.auctions, lines.auctions)}
               {!lines.costs && folded("Gossip auction prices", summary.costs, nodes.costs, false)}
@@ -132,6 +139,7 @@ function PriorityFeesBody() {
               {alone(nodes.moves, lines.moves)}
               {alone(nodes.use, lines.use)}
               {alone(nodes.payers, lines.payers)}
+              {alone(<PayersByDayPanel read={payersDaily} />, payersLine)}
               {alone(nodes.fills, lines.fills)}
               {alone(nodes.auctions, lines.auctions)}
               {!lines.costs && alone(nodes.costs, false)}
@@ -142,7 +150,7 @@ function PriorityFeesBody() {
         </PanelStack>
       </ScreenOnly>
       <ReportOnly>
-        <PanelStack>{data ? <PriorityFeesReport data={data} onRetry={retry} /> : <ReportWaiting failed={read.hasError && !read.isLoading} onRetry={retry} loadingText="Reading the figures" />}</PanelStack>
+        <PanelStack>{data ? <PriorityFeesReport data={data} payersDaily={payersDaily.data} onRetry={retry} /> : <ReportWaiting failed={read.hasError && !read.isLoading} onRetry={retry} loadingText="Reading the figures" />}</PanelStack>
       </ReportOnly>
     </>
   );

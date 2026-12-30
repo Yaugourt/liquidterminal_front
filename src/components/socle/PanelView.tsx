@@ -76,15 +76,17 @@ export function ChartFill({ height, children }: { height: number; children: (hei
   const size = useContext(BoardSizeContext);
   const view = usePanelView();
   if (view !== "charts" || size === null) return <>{children(height)}</>;
-  return <GrowingChart least={Math.max(height, CHART_HEIGHT[size])}>{children}</GrowingChart>;
+  return <GrowingChart own={height} least={Math.max(height, CHART_HEIGHT[size])}>{children}</GrowingChart>;
 }
 
-function GrowingChart({ least, children }: { least: number; children: (height: number) => ReactNode }) {
+function GrowingChart({ own, least, children }: { own: number; least: number; children: (height: number) => ReactNode }) {
   const [box, measured] = useMeasuredHeight<HTMLDivElement>();
   // The chart is laid over the box, never inside its flow: its own height would otherwise set the height it reads.
+  // A Capture gives the box the chart's own height while it copies the panel (`data-capture-height`), as in All: a
+  // chart grown for the page does not fit in the image.
   return (
-    <div ref={box} className="relative min-w-0 flex-1" style={{ minHeight: least }}>
-      <div className="absolute inset-x-0 top-0">{children(Math.max(least, measured))}</div>
+    <div ref={box} data-capture-height={own} className="relative min-w-0 flex-1" style={{ minHeight: least }}>
+      <div className="absolute inset-x-0 top-0">{children(measured || least)}</div>
     </div>
   );
 }

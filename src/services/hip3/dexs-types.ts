@@ -1,6 +1,6 @@
 import * as z from "@/lib/zod-mini";
 import { blockSchema, type Block } from "@/services/perps/types";
-import { byDexRowSchema } from "./types";
+import { byDexRowSchema, registrationsByMonthSchema, type Hip3RegistrationsByMonth } from "./types";
 
 /**
  * Contract of `GET /hip3/dexs` (the DEXs tab): the front's own copy of `src/contracts/hip3/dexs.ts` in the API repo.
@@ -141,6 +141,20 @@ export const HIP3_DEXS_BLOCK_SCHEMAS = {
   stake: blockSchema(dexsStakeSchema),
 } as const;
 
+/** One live market of a DEX: rolling 24 h volume, open interest and its gap to the oracle (signed, basis points, null when a price is missing). */
+export const liveMarketSchema = z.object({ market: z.string(), volumeUsd: nullableNumber, oiUsd: nullableNumber, gapBp: nullableNumber });
+export type Hip3LiveMarket = z.infer<typeof liveMarketSchema>;
+
+/** `liveMarkets`: every live market of every active DEX, the DEXs in the order of `registry`. A halted DEX has no entry. */
+export const dexsLiveMarketsSchema = z.object({ dexes: z.array(z.object({ dex: z.string(), markets: z.array(liveMarketSchema) })) });
+export type Hip3DexsLiveMarkets = z.infer<typeof dexsLiveMarketsSchema>;
+
+/** The blocks an older back does not send: each is read only when the answer has it, and its panel is left out without it. */
+export const HIP3_DEXS_OPTIONAL_BLOCK_SCHEMAS = {
+  liveMarkets: blockSchema(dexsLiveMarketsSchema),
+  registrationsByMonth: blockSchema(registrationsByMonthSchema),
+} as const;
+
 /** What `parseHip3Dexs` hands the page. */
 export interface Hip3Dexs {
   updatedAt: number;
@@ -150,6 +164,8 @@ export interface Hip3Dexs {
   growth: Block<Hip3DexsGrowth>;
   addresses: Block<Hip3DexsAddresses>;
   stake: Block<Hip3DexsStake>;
+  liveMarkets?: Block<Hip3DexsLiveMarkets>;
+  registrationsByMonth?: Block<Hip3RegistrationsByMonth>;
 }
 
 /** The part of the answer that must be right for it to be read at all. */

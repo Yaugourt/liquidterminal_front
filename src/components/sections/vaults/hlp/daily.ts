@@ -16,8 +16,20 @@ export function storedText({ liquidationsSince: since }: HlpResults): string {
   return since.at === null ? "Liquidations: not stored" : `Stored liquidations go back to ${dayYearText(since.at)}`;
 }
 
+/** The hours between the two readings of HLP a day goes from and to: they drift, so a day is rarely 24. */
+export const hoursOf = ({ from, to }: { from: number; to: number }): number => Math.round((to - from) / 3_600_000);
+/** What "a day" is here, with the hours the days drawn cover. Null with no day. */
+export function daySpanText(days: readonly { from: number; to: number }[]): string | null {
+  if (days.length === 0) return null;
+  const hours = days.map(hoursOf);
+  const [least, most] = [Math.min(...hours), Math.max(...hours)];
+  return `A day runs between two readings of HLP: ${least === most ? least : `${least} to ${most}`} hours`;
+}
+
 export interface ResultDot {
   day: string;
+  from: number;
+  to: number;
   liquidatedUsd: number;
   resultUsd: number;
   /** One of the quarter of the days with most liquidations. */
@@ -31,7 +43,7 @@ export interface ResultDot {
  * exceptional day would flatten all the others on zero.
  */
 export function resultDots(results: HlpResults): { dots: ResultDot[]; bound: number } {
-  const days = results.days.flatMap((row) => (row.liquidatedUsd === null || row.liquidatedUsd <= 0 ? [] : [{ day: row.day, liquidatedUsd: row.liquidatedUsd, resultUsd: row.resultUsd }]));
+  const days = results.days.flatMap((row) => (row.liquidatedUsd === null || row.liquidatedUsd <= 0 ? [] : [{ day: row.day, from: row.from, to: row.to, liquidatedUsd: row.liquidatedUsd, resultUsd: row.resultUsd }]));
   const sizes = days.map((row) => Math.abs(row.resultUsd)).sort((a, b) => a - b);
   const most = sizes[sizes.length - 1] ?? 0;
   const ninth = sizes[Math.ceil(sizes.length * 0.9) - 1] ?? 0;

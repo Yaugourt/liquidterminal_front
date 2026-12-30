@@ -1,20 +1,22 @@
 "use client";
 
+import { SOURCES } from "@/components/socle/sources";
 import type { ValidatorsOverview } from "@/services/validators";
 import { nameText, Val } from "../shared/bits";
 import { outsideColumns, shareColumns, groupRows, thresholdRows } from "../shared/columns";
-import { countText, dayText, hypeText, hypeWords, INACTIVE_NOTE, JAILED_NOTE, newcomerText, pctText, plural, scopeLine, stampText, WINDOW_WORDS } from "../shared/format";
+import { countText, dayIn, dayText, hypeText, hypeWords, INACTIVE_NOTE, JAILED_NOTE, newcomerText, pctText, plural, scopeLine, stampText, WINDOW_WORDS } from "../shared/format";
 import { BarRows, type HeadFigure } from "../shared/HeadFigures";
 import { ChapterTable, DAYS, EVERY_ADDRESS, NAMES_TEXT, PAIR_COLUMNS, ValidatorsReport, validatorsSources, type ValidatorsChapter } from "../shared/report";
 import { citeRegister, largestBars } from "../shared/report-figures";
 import { largestReportColumns, statusColumns, statusRows } from "./columns";
+import { ENOUGH_DAYS, pastText } from "../shared/days";
 import { sameRates } from "./panels";
 
 export function OverviewReport({ data, onRetry }: { data: ValidatorsOverview; onRetry: () => void }) {
   const sources = validatorsSources();
   const chapters: ValidatorsChapter[] = [];
   const figures: HeadFigure[] = [];
-  const { glance, largest, concentration, known, queue, outside, changes, history } = data;
+  const { glance, largest, concentration, known, queue, outside, changes, history, concentrationByDay } = data;
   let n = 0;
 
   if (largest.data && largest.data.rows.length > 0) {
@@ -119,6 +121,38 @@ export function OverviewReport({ data, onRetry }: { data: ValidatorsOverview; on
       figure: <ChapterTable n={++n} caption="The validators outside the active group" note={`${c ? `Compared with the register of ${stampText(c.from)}. ` : ""}${citeRegister(sources, outside)}`} columns={outsideColumns} rows={rows} rowId={(row) => row.validator.address} />,
     });
   }
+  const spread = concentrationByDay.data;
+  // Both charts of the days are drawn from the same readings: one source.
+  const citeDays = (block: typeof history | typeof concentrationByDay) => sources.cite("days", block.data?.backfilled ? `daily readings of the register, and the history of ${SOURCES.hypedexer.label} before them` : "daily readings of the register", block, DAYS);
+  if (spread && spread.points.length >= ENOUGH_DAYS) {
+    const [first, last] = [spread.points[0], spread.points[spread.points.length - 1]];
+    const day = (at: number) => dayIn(at, last.at);
+    chapters.push({
+      id: "concentration-days",
+      subject: "Concentration by day",
+      title: `${spread.group} held ${pctText(first.groupShare)} of the stake on ${day(first.at)} and ${pctText(last.groupShare)} on ${day(last.at)}.`,
+      text: `${first.third === last.third ? `${plural(last.third ?? 0, "validator")} held more than a third at both ends` : `${plural(first.third ?? 0, "validator")} held more than a third at first, ${countText(last.third)} at last`}. Here the stake is the one of every registered validator, active or not. ${pastText(spread.points, (point) => point.backfilled)}.${spread.backfilled > 0 ? " Validators of a past day that left since are in the total only." : ""}`,
+      figure: (
+        <ChapterTable
+          n={++n}
+          caption="The first reading and the last"
+          note={citeDays(concentrationByDay)}
+          columns={[
+            { id: "measure", header: "Measure", width: "minmax(0,1fr)", cell: (row) => row.label },
+            { id: "first", header: day(first.at), width: "108px", numeric: true, phone: true, cell: (row) => row.first },
+            { id: "last", header: day(last.at), width: "88px", numeric: true, phone: true, cell: (row) => row.last },
+          ]}
+          rows={[
+            { label: `Share of ${spread.group}`, first: pctText(first.groupShare), last: pctText(last.groupShare) },
+            { label: "Fewest validators over a third", first: countText(first.third), last: countText(last.third) },
+            { label: "Validators", first: countText(first.validators), last: countText(last.validators) },
+            { label: "Staked HYPE", first: hypeText(first.hype), last: hypeText(last.hype) },
+          ]}
+          rowId={(row) => row.label}
+        />
+      ),
+    });
+  }
   const kept = history.data;
   return (
     <ValidatorsReport
@@ -129,7 +163,7 @@ export function OverviewReport({ data, onRetry }: { data: ValidatorsOverview; on
       deck="How much HYPE is staked, what staking pays net of commission, who holds the stake, what the largest stakers do and which validators are outside the active group."
       method={[
         `Stake, share, rank, rate and commission come from one reading of the register. A share is of the active stake. ${NAMES_TEXT}`,
-        ...(kept ? [`The register is kept once a day since ${dayText(kept.since)}: ${plural(kept.points.length, "reading")} so far. ${sources.cite("days", "daily readings of the register", history, DAYS)}`] : []),
+        ...(kept ? [`The stake of each day: ${plural(kept.points.length, "reading")} so far. ${pastText(kept.points, (point) => point.active === null)}. ${citeDays(history)}`] : []),
       ]}
       figures={figures}
       onRetry={onRetry}

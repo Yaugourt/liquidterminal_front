@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import { Figure, Figures } from "@/components/socle/Figure";
 import { Legend } from "@/components/socle/Legend";
 import { Panel } from "@/components/socle/Panel";
+import { ChartFill } from "@/components/socle/PanelView";
 import { useMeasuredWidth } from "@/components/socle/charts/useMeasuredWidth";
 import { formatUtcClock, formatUtcDay } from "@/lib/formatters/dateFormatting";
 import { formatCount, formatMarketPrice } from "@/lib/formatters/numberFormatting";
@@ -67,13 +68,13 @@ const BOTTOM = 24;
 const HEIGHT = 128;
 
 /** The price falling in a straight line from the start price to the floor, with the point the read stands at. */
-function AuctionLine({ auction }: { auction: Hip3Auction }) {
+function AuctionLine({ auction, height }: { auction: Hip3Auction; height: number }) {
   const [boxRef, width] = useMeasuredWidth<HTMLDivElement>();
   const { startsAt, endsAt, startGasHype, floorHype } = auction.slot;
   const span = endsAt - startsAt;
   const readMs = auctionReadMs(auction);
   const open = auction.status === "open";
-  const plot = HEIGHT - TOP - BOTTOM;
+  const plot = height - TOP - BOTTOM;
   const pw = Math.max(0, width - 8);
   const range = startGasHype - floorHype;
   const y = (price: number) => TOP + plot * (range > 0 ? 1 - (price - floorHype) / range : 0.5);
@@ -85,9 +86,9 @@ function AuctionLine({ auction }: { auction: Hip3Auction }) {
   const label = `Price of the deploy auction, falling from ${hype(startGasHype)} to ${hype(floorHype)} HYPE${open && pointPrice !== null ? `, ${hype(pointPrice)} at the read` : ""}`;
   const halo = "mono fill-text-secondary text-[12px] [paint-order:stroke] [stroke-linejoin:round] [stroke-width:5px] stroke-surface";
   return (
-    <div ref={boxRef} data-chart="auction-line" style={{ height: HEIGHT }} className="relative w-full">
+    <div ref={boxRef} data-chart="auction-line" style={{ height }} className="relative w-full">
       {width > 0 && (
-        <svg width={width} height={HEIGHT} viewBox={`0 0 ${width} ${HEIGHT}`} role="img" aria-label={label} className="block overflow-visible">
+        <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} role="img" aria-label={label} className="block overflow-visible">
           <line x1={0} x2={pw} y1={y(floorHype)} y2={y(floorHype)} className="stroke-border-subtle" />
           <line x1={0} x2={pw} y1={y(startGasHype)} y2={y(startGasHype)} className="stroke-border-subtle" />
           {fx !== null && pointPrice !== null ? (
@@ -108,14 +109,14 @@ function AuctionLine({ auction }: { auction: Hip3Auction }) {
           <text x={pw} y={y(floorHype) - 6} textAnchor="end" className={halo}>
             {hype(floorHype)}
           </text>
-          <text x={0} y={HEIGHT - 6} textAnchor="start" className="mono fill-text-secondary text-[12px]">
+          <text x={0} y={height - 6} textAnchor="start" className="mono fill-text-secondary text-[12px]">
             {`${formatUtcClock(startsAt)}`}
           </text>
-          <text x={pw} y={HEIGHT - 6} textAnchor="end" className="mono fill-text-secondary text-[12px]">
+          <text x={pw} y={height - 6} textAnchor="end" className="mono fill-text-secondary text-[12px]">
             {`${formatUtcClock(endsAt)}`}
           </text>
           {open && fx !== null && fx > 0.18 && fx < 0.82 && (
-            <text x={x(fx)} y={HEIGHT - 6} textAnchor="middle" className="mono fill-text-primary text-[12px]">
+            <text x={x(fx)} y={height - 6} textAnchor="middle" className="mono fill-text-primary text-[12px]">
               {formatUtcClock(readMs)}
             </text>
           )}
@@ -172,7 +173,7 @@ export function AuctionPanel({ read }: { read: Hip3Read }) {
       reserveHeight={200}
       {...state}
     >
-      {auction && <AuctionLine auction={auction} />}
+      {auction && <ChartFill height={HEIGHT}>{(height) => <AuctionLine auction={auction} height={height} />}</ChartFill>}
     </Panel>
   );
 }

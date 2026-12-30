@@ -6,17 +6,17 @@ import { RowTipCard, TipFigure, TipLine, TipTitle, type TipAnchor } from "@/comp
 import { formatUsdAxis } from "@/lib/formatters/numberFormatting";
 import { placeMarks, valueTicks } from "../shared/chart-frame";
 import { dayText, signedUsdText, usdAxis, usdText } from "../shared/format";
-import { logMarks, type ResultDot } from "./daily";
+import { hoursOf, logMarks, type ResultDot } from "./daily";
 
 const TOP = 12;
 const FOOT = 24;
 const EDGE = 10;
 
 const dayOf = (dot: ResultDot) => dayText(Date.parse(dot.day));
-const describe = (dot: ResultDot) => `${dayOf(dot)}: HLP ${signedUsdText(dot.resultUsd)}, ${usdText(dot.liquidatedUsd)} liquidated${dot.held ? ", past the scale" : ""}`;
+const describe = (dot: ResultDot) => `${dayOf(dot)}, ${hoursOf(dot)} hours: HLP ${signedUsdText(dot.resultUsd)}, ${usdText(dot.liquidatedUsd)} liquidated${dot.held ? ", past the scale" : ""}`;
 
 /**
- * One dot per day: across, what was liquidated that day (log scale); up and down from zero, what HLP gained or lost. A day past
+ * One dot per day, between two readings of HLP: across, what was liquidated over those hours (log scale); up and down from zero, what HLP gained or lost over them. A day past
  * the scale sits on its edge as a ring. The pointer takes the nearest dot, the arrow keys go through them from the
  * calmest day to the heaviest.
  */
@@ -87,6 +87,7 @@ export function DayDots({ dots, bound, label, height = 260 }: { dots: readonly R
               <TipFigure label="HLP" value={signedUsdText(shown.resultUsd)} />
               <TipFigure label="Liquidated" value={usdText(shown.liquidatedUsd)} />
             </TipLine>
+            <TipLine>{`${hoursOf(shown)} hours, between two readings`}</TipLine>
             {shown.held && <TipLine>Past the scale, held at its edge</TipLine>}
           </>
         )}

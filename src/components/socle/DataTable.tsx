@@ -103,9 +103,18 @@ interface DataTableProps<T> {
    * is always kept, so a table never runs out of its panel even when nobody named its columns.
    */
   phoneColumns?: readonly string[];
+  /**
+   * The rows share the height the panel has left beside a taller neighbour, so the two end level with no empty band: from
+   * `rowHeight` up, each as tall as the others. For a short table that is the direct child of its `Panel`, in a row that
+   * stretches. A Capture image keeps the plain rows, and so does a table with a row opened on its other figures.
+   */
+  fill?: boolean;
   className?: string;
 }
 
+/** The rows of a table that fills its panel. The cells give up their own height, except in a Capture image. */
+const FILL =
+  "flex-1 !items-stretch [grid-auto-rows:minmax(var(--rh),1fr)] [grid-template-rows:auto] [&_[role=cell]]:h-auto [[data-capture-frame]_&]:[grid-auto-rows:var(--rh)]";
 const cellBase = "flex h-[var(--rh)] min-w-0 items-center whitespace-nowrap border-t border-border-subtle";
 /**
  * Under 1101 px, when the table is still wider than its panel, it scrolls inside
@@ -147,7 +156,7 @@ function cellContent<T>(column: DataTableColumn<T>, row: T): ReactNode {
  * `sortValue` sorts on its heading; with `pageSize` the table shows that many
  * rows, then "Show all". On a phone a table shows 10 rows at most before "Show all", page size or not.
  */
-export function DataTable<T>({ caption, columns: given, rows, rowId, rowHeight = 32, defaultSort, pageSize, captureRows = 10, rowBell, rowTip, isDimmed, emptyLabel = "No match", phoneColumns, className }: DataTableProps<T>) {
+export function DataTable<T>({ caption, columns: given, rows, rowId, rowHeight = 32, defaultSort, pageSize, captureRows = 10, rowBell, rowTip, isDimmed, emptyLabel = "No match", phoneColumns, fill = false, className }: DataTableProps<T>) {
   const tip = useRowTip();
   const withBell = useMemo<readonly DataTableColumn<T>[]>(
     () =>
@@ -307,10 +316,13 @@ export function DataTable<T>({ caption, columns: given, rows, rowId, rowHeight =
 
   const tipRow = tip.anchor && rowTip ? shown.find((row) => rowId(row) === tip.anchor?.key) : undefined;
 
+  const fills = fill && shown.length > 0 && !(folded.length > 0 && open.size > 0);
+  const grows = fills && "flex flex-1 flex-col";
+
   return (
-    <div className={cn("min-w-0", className)} onPointerLeave={rowTip ? tip.hide : undefined}>
-      <div className="relative -mx-[var(--pin,0px)] min-w-0">
-        <div ref={scroller} onScroll={measureMore} className="min-w-0 overflow-x-auto px-[var(--pin,0px)] [scrollbar-width:thin]">
+    <div className={cn("min-w-0", grows, className)} onPointerLeave={rowTip ? tip.hide : undefined}>
+      <div className={cn("relative -mx-[var(--pin,0px)] min-w-0", grows)}>
+        <div ref={scroller} onScroll={measureMore} className={cn("min-w-0 overflow-x-auto px-[var(--pin,0px)] [scrollbar-width:thin]", grows)}>
           <div
             role="table"
             aria-label={caption}
@@ -320,7 +332,10 @@ export function DataTable<T>({ caption, columns: given, rows, rowId, rowHeight =
               style={{ ["--tracks" as string]: tracks, ["--tracks-narrow" as string]: narrowTracks(tracks), width: "100%", minWidth: "min-content", ["--rh" as string]: `${rowHeight}px` } as CSSProperties}
               // Where the table scrolls inside its panel (under 1101 px) every track keeps its whole content: a column is
               // never squeezed under its text, which made neighbouring cells draw over each other on a phone.
-              className="grid items-center gap-x-3 text-sm leading-[18px] [grid-template-columns:var(--tracks)] max-[1100px]:!min-w-max max-[1100px]:[grid-template-columns:var(--tracks-narrow)]"
+              className={cn(
+                "grid items-center gap-x-3 text-sm leading-[18px] [grid-template-columns:var(--tracks)] max-[1100px]:!min-w-max max-[1100px]:[grid-template-columns:var(--tracks-narrow)]",
+                fills && FILL
+              )}
           >
             <div role="row" className="contents">
               {columns.map((column, index) => {
