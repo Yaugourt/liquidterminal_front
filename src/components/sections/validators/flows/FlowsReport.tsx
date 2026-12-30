@@ -56,7 +56,7 @@ export function FlowsReport({ data, onRetry }: { data: ValidatorsFlows; onRetry:
     chapters.push({
       id: "release-days",
       subject: "Release days",
-      title: `Over the eight days from ${dayText(waiting.days[0]?.at ?? waiting.asOf)}, the queue is released in ${plural(waiting.days.filter((day) => day.withdrawals > 0).length, "day")} of them.`,
+      title: `${countText(waiting.days.filter((day) => day.withdrawals > 0).length)} of the ${countText(waiting.days.length)} days from ${dayText(waiting.days[0]?.at ?? waiting.asOf)} release part of the queue.`,
       text: "The first day counts what is released after the reading, the last only withdrawals started before it.",
       figure: <ChapterTable n={++n} caption={`HYPE and withdrawals by release day, ${isAll ? "every address" : `the ${countText(scope?.read)} addresses read`}`} note={`* Part of a day. ${isAll ? citeAll() : cite(queue)}`} columns={releaseColumns} rows={waiting.days} rowId={(row) => String(row.at)} />,
     });
