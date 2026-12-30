@@ -46,6 +46,8 @@ const { parsePmOverview, parsePmAccountsPage, parsePmHistory, CONTRACT_MISMATCH 
 
 const { fallDays, largestStep, pastAt, pastCountText, pastNear, pastText, stepText } = await import(pathToFileURL(path.resolve("src/components/sections/portfolio-margin/overview/model.ts")).href);
 
+const { coverOf, dailyRows, daySlotsOf, daysPastKink, rateAt } = await import(pathToFileURL(path.resolve("src/components/sections/portfolio-margin/overview/daily.ts")).href);
+
 const fixtureDir = path.resolve("scripts/fixtures/portfolio-margin");
 const recording = (name) => JSON.parse(readFileSync(path.join(fixtureDir, `${name}.json`), "utf8"));
 const answer = (name) => recording(name).response.body.data;
@@ -218,6 +220,35 @@ check("history-hype: the days the price fell 5% or more, and what the supply did
   assert.ok(readAt < today + 86_400_000);
   assert.equal(fallDays(points, today + 86_400_000).length, 8);
   assert.equal(fallDays(points.slice(0, -1), today + 86_400_000).length, 7);
+});
+
+check("history-usdc: every reading is on the documented curve, and the days add up", () => {
+  const points = answer("history-usdc").history.data.points;
+  for (const p of points) assert.ok(Math.abs(p.borrowRate - rateAt(p.utilization)) < 1e-6, new Date(p.t).toISOString());
+  assert.equal(rateAt(1).toFixed(4), "1.0000");
+  const days = dailyRows(points);
+  assert.equal(days.reduce((n, day) => n + day.readings, 0), points.length);
+  // The changes of every day but the first are the move from the first day's last reading to the last one.
+  const moved = days.slice(1).reduce((total, day) => total + day.suppliedChange, 0);
+  assert.ok(Math.abs(moved - (days.at(-1).supplied - days[0].supplied)) < 0.01);
+  // One day worked out apart: six readings, borrowed x price x rate / 365, averaged.
+  const day = days[10];
+  const list = points.filter((p) => new Date(p.t).toISOString().slice(0, 10) === day.day);
+  assert.equal(list.length, 6);
+  assert.ok(Math.abs(day.interestUsd - list.reduce((n, p) => n + p.borrowed * p.oraclePx * p.borrowRate, 0) / 6 / 365) < 0.01);
+  assert.deepEqual(daysPastKink(points), { past: 15, days: 76 });
+  // A day without a reading is an empty slot, and the day after it has no change.
+  const holed = dailyRows(points.filter((p) => new Date(p.t).toISOString().slice(0, 10) !== day.day));
+  assert.equal(daySlotsOf(holed, (row) => row.interestUsd, 200).filter((slot) => slot.value === null).length, 1);
+  assert.equal(holed[10].suppliedChange, null);
+  assert.equal(dailyRows(points.map((p) => ({ ...p, oraclePx: null })))[3].interestUsd, null);
+});
+check("normal: the borrowers' cover on HYPE, from the 20 rows of the page", () => {
+  const cover = coverOf(normal.accounts.data.borrowers, "HYPE");
+  assert.deepEqual([cover.rows.length, cover.bare], [19, 7]);
+  assert.deepEqual([Math.round(cover.rows[0].heldUsd / 1e5) / 10, cover.rows[0].shortUsd], [33.9, 0]);
+  assert.equal(Math.round(cover.rows[1].shortUsd / 1e5) / 10, 21.6);
+  assert.equal(coverOf(normal.accounts.data.borrowers, "NONE"), null);
 });
 
 console.log(failures.length === 0 ? "\nall checks pass" : `\n${failures.length} check(s) failed`);

@@ -69,10 +69,12 @@ function LaterPage({ view, page, children }: { view: PmView; page: number; child
  * The portfolio margin accounts the scan found, as Hyperliquid reads each of them: the borrowers ranked by debt, or the
  * suppliers ranked by what they lend. Hyperliquid publishes no list of these accounts, so the figures say how much of the
  * debt they cover. The margin ratio is Hyperliquid's own, shown only when it is read; a column no row fills folds away.
+ * With `only`, one of the two lists without its switch: in Tables the two stand on their own.
  */
-export function AccountsPanel({ read }: { read: PmRead }) {
+export function AccountsPanel({ read, only }: { read: PmRead; only?: PmView }) {
   const phone = useIsPhone();
-  const [view, setView] = useState<PmView>("borrowers");
+  const [chosen, setView] = useState<PmView>("borrowers");
+  const view = only ?? chosen;
   const [page, setPage] = useState(1);
   const state = useBlockPanel(read, pick, { expected: EXPECTED, isEmpty });
   const block = read.data?.accounts ?? null;
@@ -207,10 +209,10 @@ export function AccountsPanel({ read }: { read: PmRead }) {
 
   return (
     <Panel
-      id="pm-accounts"
-      title="Accounts found"
+      id={only === "suppliers" ? "pm-suppliers" : "pm-accounts"}
+      title={only === "suppliers" ? "Suppliers found" : only === "borrowers" ? "Borrowers found" : "Accounts found"}
       suffix={view === "borrowers" ? "by debt" : "by what they lend"}
-      control={<PanelSegment label="View" options={VIEWS} value={view} onChange={switchView} />}
+      control={only ? undefined : <PanelSegment label="View" options={VIEWS} value={view} onChange={switchView} />}
       capture={{ filename: `portfolio-margin-${view}`, claim }}
       figures={
         stats && (
