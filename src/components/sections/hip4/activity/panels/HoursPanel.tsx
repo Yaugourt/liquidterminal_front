@@ -5,13 +5,14 @@ import { Figure, Figures } from "@/components/socle/Figure";
 import { Legend } from "@/components/socle/Legend";
 import { Panel } from "@/components/socle/Panel";
 import { PanelSegment } from "@/components/socle/PanelSegment";
+import { ChartFill } from "@/components/socle/PanelView";
 import { TipFigure, TipLine, TipTitle } from "@/components/socle/RowTip";
+import { Bars } from "@/components/socle/charts/Bars";
 import { formatUtcDay } from "@/lib/formatters/dateFormatting";
 import { formatRatio } from "@/lib/formatters/numberFormatting";
 import type { Hip4ActivityHistory, Hip4ActivityHours, Hip4HoursPeriod } from "@/services/hip4";
 import { useIsPhone } from "../../../perpetuals/shared/checkup/PhoneFold";
 import { useBlockPanel } from "../../../perpetuals/shared/useBlockPanel";
-import { Bars } from "../../shared/Bars";
 import { hourText, measureWords, MEASURES } from "../labels";
 import { hourFacts, measureOf, type Measure } from "../model";
 import type { Hip4HistoryRead } from "../read";
@@ -88,29 +89,34 @@ export function HoursPanel({ read }: { read: Hip4HistoryRead }) {
       {...state}
     >
       {period && period.days > 0 ? (
-        <Bars
-          label={`${words.head} by UTC hour, mean over ${periodText(period)}`}
-          from="start"
-          minEvery={3}
-          bars={period.hours.map((entry) => ({ key: String(entry.hour), value: measureOf(entry.mean, measure) }))}
-          axisText={words.axis}
-          slotText={(index) => hourText(period.hours[index]?.hour ?? 0)}
-          tip={(index) => {
-            const entry = period.hours[index];
-            return entry ? (
-              <>
-                <TipTitle>{`${hourText(entry.hour)} to ${hourText((entry.hour + 1) % 24)} UTC`}</TipTitle>
-                <TipLine>
-                  <TipFigure label="Mean" value={words.text(measureOf(entry.mean, measure))} />
-                </TipLine>
-                <TipLine>
-                  <TipFigure label="Lowest day" value={words.text(measureOf(entry.low, measure))} />
-                  <TipFigure label="Highest day" value={words.text(measureOf(entry.high, measure))} />
-                </TipLine>
-              </>
-            ) : null;
-          }}
-        />
+        <ChartFill height={200}>
+          {(height) => (
+            <Bars
+              height={height}
+              label={`${words.head} by UTC hour, mean over ${periodText(period)}`}
+              from="start"
+              minEvery={3}
+              bars={period.hours.map((entry) => ({ key: String(entry.hour), value: measureOf(entry.mean, measure) }))}
+              axisText={words.axis}
+              slotText={(index) => hourText(period.hours[index]?.hour ?? 0)}
+              tip={(index) => {
+                const entry = period.hours[index];
+                return entry ? (
+                  <>
+                    <TipTitle>{`${hourText(entry.hour)} to ${hourText((entry.hour + 1) % 24)} UTC`}</TipTitle>
+                    <TipLine>
+                      <TipFigure label="Mean" value={words.text(measureOf(entry.mean, measure))} />
+                    </TipLine>
+                    <TipLine>
+                      <TipFigure label="Lowest day" value={words.text(measureOf(entry.low, measure))} />
+                      <TipFigure label="Highest day" value={words.text(measureOf(entry.high, measure))} />
+                    </TipLine>
+                  </>
+                ) : null;
+              }}
+            />
+          )}
+        </ChartFill>
       ) : (
         // One period can be empty while the other is not: the day of a step has no complete day after it yet.
         <p className="py-10 text-center text-[13px] text-text-secondary">No complete day in this period yet</p>

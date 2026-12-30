@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { SpotOverviewPage } from "@/components/sections/spot/overview/SpotOverviewPage";
+import { parsePanelView } from "@/components/socle/panel-view";
 import { parseViewMode } from "@/components/socle/view-mode";
 import { HL_SECTIONS, isPublic } from "@/lib/sidebar-config";
 
@@ -14,10 +15,10 @@ export const metadata: Metadata = {
 };
 
 /**
- * The Overview tab of the Spot section, at `/spot`. A server component that reads `?view=` and hands it to the page, so a
- * link to the Report opens on the Report with no Screen paint first. The pages under `/market/spot` stay as they are.
+ * The Overview tab of the Spot section, at `/spot`. A server component that reads `?view=` and `?show=` and hands them to
+ * the page, so a link to the Report opens on the Report with no Screen paint first. The pages under `/market/spot` stay as they are.
  */
-export default async function SpotOverviewRoute({ searchParams }: { searchParams: Promise<{ view?: string | string[] }> }) {
-  const { view } = await searchParams;
-  return <SpotOverviewPage initialView={parseViewMode(view)} />;
+export default async function SpotOverviewRoute({ searchParams }: { searchParams: Promise<{ view?: string | string[]; show?: string | string[] }> }) {
+  const { view, show } = await searchParams;
+  return <SpotOverviewPage initialView={parseViewMode(view)} initialShow={parsePanelView(show)} />;
 }

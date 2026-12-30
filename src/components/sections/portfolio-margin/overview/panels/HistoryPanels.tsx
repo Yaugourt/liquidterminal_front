@@ -268,7 +268,8 @@ export function SupplyAndPricePanel({ reserve }: { reserve: PmReserveRow }) {
   const answer = read.data;
   const all = answer?.history.data?.points;
   const points = useMemo(() => (all ? inRange(all, range) : []), [all, range]);
-  const falls = useMemo(() => fallDays(points), [points]);
+  const readAt = answer?.history.readAt ?? 0;
+  const falls = useMemo(() => fallDays(points, readAt), [points, readAt]);
   const span = useMemo(() => pricedSpan(points), [points]);
   const lower = falls.filter((day) => day.supplied < 0).length;
   const supplied = (units: number) => amountText(units, name);

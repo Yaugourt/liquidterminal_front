@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useState, type KeyboardEvent, type ReactNode } from "react";
 import { RowTipCard, type TipAnchor } from "@/components/socle/RowTip";
 import { niceTicks, useMeasuredWidth } from "@/components/socle/charts/useMeasuredWidth";
 import { formatUtcDay } from "@/lib/formatters/dateFormatting";
@@ -42,7 +42,7 @@ const GUTTER_PAD = 10;
  * The stacked daily bars of a series split by DEX (the kit's `StackedBars` has two sides only): one scale from zero to
  * the tallest bar, which carries its value; the day axis marks about one day in `ceil(64 / bar width)`, counted back
  * from the last bar; the tip follows the pointer along the bars. A day with no reading has no bar and says so in its
- * tip; a part of zero is not drawn. The scale labels sit in a left gutter as wide as the widest one, so a label is
+ * tip; a part of zero is not drawn. With the focus on the chart the arrow keys move the tip from one day to the next. The scale labels sit in a left gutter as wide as the widest one, so a label is
  * beside the plot and never over a bar. Drawn at the real pixel size of its box. The stacks are DEXs, or any other
  * split of a daily total (the volume by category draws shares, with its own formats and a fixed top).
  * To move into the kit.
@@ -66,10 +66,20 @@ export function DexStackedBars({ days, stacks, runningIndex = null, height = 220
   const every = step > 0 ? Math.max(1, Math.ceil(64 / step)) : 1;
   const maxX = Math.min(Math.max(gutter + tallest * step + step / 2, gutter + 28), Math.max(gutter + 28, width - 28));
 
+  const show = (index: number, clientY: number, rect: DOMRect) =>
+    setAnchor({ key: String(index), index, x: rect.left + gutter + index * step + step / 2, y: Math.max(rect.top + y(totals[index]), clientY > 0 ? clientY - 24 : 0, rect.top + 4) });
   const move = (clientX: number, clientY: number, rect: DOMRect) => {
     if (count === 0) return;
-    const index = Math.min(count - 1, Math.max(0, Math.floor((clientX - rect.left - gutter) / step)));
-    setAnchor({ key: String(index), index, x: rect.left + gutter + index * step + step / 2, y: Math.max(rect.top + y(totals[index]), clientY - 24, rect.top + 4) });
+    show(Math.min(count - 1, Math.max(0, Math.floor((clientX - rect.left - gutter) / step))), clientY, rect);
+  };
+  /** The first press shows the latest day; then left and right walk the days. */
+  const onKey = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === "Escape") return setAnchor(null);
+    const current = anchor?.index ?? count - 1;
+    const next = event.key === "ArrowLeft" ? current - (anchor ? 1 : 0) : event.key === "ArrowRight" ? current + (anchor ? 1 : 0) : event.key === "Home" ? 0 : event.key === "End" ? count - 1 : null;
+    if (next === null || count === 0) return;
+    event.preventDefault();
+    show(Math.min(count - 1, Math.max(0, next)), 0, event.currentTarget.getBoundingClientRect());
   };
 
   return (
@@ -77,10 +87,15 @@ export function DexStackedBars({ days, stacks, runningIndex = null, height = 220
       ref={boxRef}
       data-chart="dex-stacked-bars"
       style={{ height }}
-      className="relative w-full touch-pan-y"
+      tabIndex={0}
+      role="group"
+      aria-label={`${label}. Arrow keys move from one day to the next.`}
+      className="focus-ring relative w-full touch-pan-y rounded-[2px]"
       onPointerMove={(event) => move(event.clientX, event.clientY, event.currentTarget.getBoundingClientRect())}
       onPointerDown={(event) => move(event.clientX, event.clientY, event.currentTarget.getBoundingClientRect())}
       onPointerLeave={(event) => event.pointerType === "mouse" && setAnchor(null)}
+      onKeyDown={onKey}
+      onBlur={() => setAnchor(null)}
     >
       {width > 0 && count > 0 && (
         <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} role="img" aria-label={label} className="block overflow-visible">

@@ -7,9 +7,9 @@ import { NoData } from "../../perpetuals/shared/checkup/NoData";
 import { StatusLine } from "../../perpetuals/shared/checkup/StatusLine";
 import { Fig, Figs, FLOWS_DOOR, ReadNotes, underBar, STAKERS_DOOR, Tile, Tiles, Val } from "../shared/bits";
 import { eventColumns, eventId, REST_NOTE } from "../shared/columns";
-import { byDay, ENOUGH_DAYS } from "../shared/days";
+import { byDay, ENOUGH_DAYS, pastDays, pastText } from "../shared/days";
 import { FoldTable } from "../shared/FoldTable";
-import { againstMedianText, countText, DAY_MS, dayText, hypeText, INACTIVE_NOTE, JAILED_NOTE, newcomerText, pctText, plural, scopeLine, scopeText, signedHypeText, stampText, STATUS_LABEL } from "../shared/format";
+import { againstMedianText, countText, DAY_MS, dayIn, dayText, hypeText, INACTIVE_NOTE, JAILED_NOTE, newcomerText, pctText, plural, scopeLine, scopeText, signedHypeText, stampText, STATUS_LABEL } from "../shared/format";
 import { Key } from "../shared/ink";
 import { reasonText } from "../shared/labels";
 import type { PanelOf } from "../shared/panel";
@@ -205,20 +205,25 @@ export function EventsPanel({ block, state }: PanelOf<ValidatorEvents>) {
   );
 }
 
+/** A day from the history of the data source has no status. */
+const isPast = (point: ValidatorHistory["points"][number]) => point.status === null;
+
 export function HistoryPanel({ block, state }: PanelOf<ValidatorHistory>) {
   const d = block?.data ?? null;
   if (d && d.points.length < ENOUGH_DAYS) {
     const said = d.points.map((point) => `${hypeText(point.hype)} on ${dayText(point.at)}`).join(", ");
-    return <StatusLine title="Its stake by day">{`${plural(d.points.length, "daily reading")} kept since ${dayText(d.since)}: ${said}. The curve is drawn from ${ENOUGH_DAYS} readings on.`}</StatusLine>;
+    return <StatusLine title="Its stake by day">{`${plural(d.points.length, "daily reading")} kept since ${dayText(d.since)}: ${said}. The days before are not collected yet. The curve is drawn from ${ENOUGH_DAYS} readings on.`}</StatusLine>;
   }
   const days = d ? byDay(d.points, (point) => point.hype) : null;
+  const last = d?.points[d.points.length - 1];
   return (
-    <Panel id="validator-history" title="Its stake by day" suffix={d ? `since ${dayText(d.since)}` : undefined} {...state} reserveHeight={260} legend={d && (<><Key ink="white">Stake, rewards included. The scale does not start at zero</Key><ReadNotes block={block} /></>)}>
-      {days && (
+    <Panel id="validator-history" title="Its stake by day" suffix={d && last ? `since ${dayIn(d.since, last.at)}` : undefined} {...state} reserveHeight={260} legend={d && (<><Key ink="white">Stake, rewards included. The scale does not start at zero</Key><Key>{pastText(d.points, isPast)}</Key><ReadNotes block={block} /></>)}>
+      {days && d && (
         <SeriesChart
           from={days.from}
           step={DAY_MS}
           values={days.values}
+          between={pastDays(d.points, isPast).between}
           kind="line"
           label="Stake of the validator, one reading a day"
           tip={(index) => {
@@ -226,7 +231,7 @@ export function HistoryPanel({ block, state }: PanelOf<ValidatorHistory>) {
             return (
               <>
                 <TipTitle>{point ? stampText(point.at) : dayText(days.from + index * DAY_MS)}</TipTitle>
-                <TipLine>{point ? (<><TipFigure label="Stake" value={hypeText(point.hype)} /><TipFigure label="Status" value={STATUS_LABEL[point.status]} /><TipFigure label="Commission" value={pctText(point.commission)} /></>) : <TipFigure label="Stake" value="not read" />}</TipLine>
+                <TipLine>{point ? (<><TipFigure label="Stake" value={hypeText(point.hype)} />{point.status === null ? "From the data source" : <><TipFigure label="Status" value={STATUS_LABEL[point.status]} /><TipFigure label="Commission" value={pctText(point.commission)} /></>}</>) : <TipFigure label="Stake" value="not read" />}</TipLine>
               </>
             );
           }}

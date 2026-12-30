@@ -2,23 +2,31 @@
 
 import { RankBar } from "@/components/socle/RankBar";
 import { ReportChapter, ReportSheet, type ReportFinding } from "@/components/socle/ReportSheet";
-import type { TradersLeaderboard } from "@/services/traders";
+import type { Block, TradersLeaderboard } from "@/services/traders";
+import type { WinRate } from "@/services/traders/win-rate";
 import { ReportFigure } from "../../../perpetuals/shared/report-parts";
-import { countText, stampText, usdText, WINDOW_TEXT } from "../../shared/labels";
+import { countText, signedUsdText, stampText, usdText, WINDOW_TEXT } from "../../shared/labels";
+import { WinRateDots } from "../panels/WinRateDots";
+import { winRateClaim, winRateDots } from "../win-rate";
 
 /**
  * The Report of the Leaderboard: the populations the ranking describes and how the ranks hold over time, written as
- * sentences about groups of accounts. It names no account and comments on no rank.
+ * sentences about groups of accounts, and the win rate of the most active addresses against their result. It names no account and comments on no rank.
  */
-export function LeaderboardReport({ data, readAt }: { data: TradersLeaderboard; readAt: number }) {
+export function LeaderboardReport({ data, winRate, readAt }: { data: TradersLeaderboard; winRate: Block<WinRate> | null; readAt: number }) {
   const g = data.glance.data;
   const s = data.staying.data;
+  const w = winRate?.data && winRate.data.traders.length > 0 ? winRate.data : null;
+  const claim = w ? winRateClaim(w) : null;
+  const drawn = w ? winRateDots(w) : null;
+  const medians = w ? [w.often, w.others].map((side) => signedUsdText(side.medianResult) || "none") : [];
   const weekMonth = s?.pairs.find((pair) => pair.a === "week" && pair.b === "month") ?? null;
   const notRead = (what: string) => <p className="text-text-secondary">{`${what} could not be read for this Report.`}</p>;
   const findings: ReportFinding[] = [
     ...(g ? [{ id: "traded", text: `${countText(g.traded)} of the ${countText(g.listed)} accounts Hyperliquid lists traded over the ${WINDOW_TEXT[g.window].toLowerCase()} window.` }] : []),
     ...(g?.ranked ? [{ id: "ranked", text: `The data source ranks ${countText(g.ranked.count)} addresses that traded over the same window.` }] : []),
     ...(s && weekMonth ? [{ id: "staying", text: `${countText(weekMonth.count)} of the ${s.top} largest weekly gains are also among the ${s.top} largest of the month; ${countText(s.allFour)} are in all four windows.` }] : []),
+    ...(claim ? [{ id: "win-rate", text: claim }] : []),
   ];
 
   return (
@@ -31,6 +39,7 @@ export function LeaderboardReport({ data, readAt }: { data: TradersLeaderboard; 
       sources={[
         { n: 1, label: "Hyperliquid, public ranking file (listed accounts, values, results per window)" },
         { n: 2, label: "The data source, ranking of addresses that traded" },
+        ...(w ? [{ n: 3, label: `The data source, lists of the last ${w.hours} hours by volume and by trades${winRate?.readAt ? `, read ${stampText(winRate.readAt)}` : ""}` }] : []),
       ]}
     >
       <ReportChapter id="populations" n={1} subject="Listed accounts" title="Who the ranking covers">
@@ -79,6 +88,21 @@ export function LeaderboardReport({ data, readAt }: { data: TradersLeaderboard; 
           notRead("The ranking file")
         )}
       </ReportChapter>
+      {w && drawn && (
+        <ReportChapter
+          id="win-rate"
+          n={4}
+          subject="The most active addresses"
+          title="Winning often against earning"
+          figure={
+            <ReportFigure label={`Figure ${s ? 2 : 1}`} caption={`Win rate against net result over ${w.hours} hours, ${countText(w.traders.length)} addresses`} note={`Across: share of the trades won, the dashed line at half. Up and down: net result.${drawn.dots.some((dot) => dot.held) ? " A ring is past the scale, held at its edge." : ""}${drawn.dots.some((dot) => dot.vault) ? " In amber, a vault." : ""}`}>
+              <WinRateDots dots={drawn.dots} bound={drawn.bound} height={280} label={`Win rate against result over ${w.hours} hours, ${countText(w.traders.length)} addresses`} />
+            </ReportFigure>
+          }
+        >
+          <p>{`${claim ?? "No address won more than half of its trades."} The median result is ${medians[0]} for the first group and ${medians[1]} for the second. The addresses are the 50 with most volume and the 50 with most trades of the last ${w.hours} hours: chosen by activity, not by result, and not all the traders. ${countText(w.tooFewTrades)} with under ${w.minTrades} trades are left out. An address is not a person. The data source does not say what it counts as a trade here, nor whether fees are in the result.`}</p>
+        </ReportChapter>
+      )}
     </ReportSheet>
   );
 }

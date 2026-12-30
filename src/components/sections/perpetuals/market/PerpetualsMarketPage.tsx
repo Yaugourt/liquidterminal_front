@@ -3,7 +3,9 @@
 import { useMemo, useState } from "react";
 import { Faq } from "@/components/socle/Faq";
 import { PERPETUALS_PHOTO } from "@/components/socle/photos/perpetuals";
+import { PanelBoard, type BoardPanel, type BoardRow } from "@/components/socle/PanelBoard";
 import { PanelRow, PanelStack } from "@/components/socle/PanelRow";
+import type { PanelView } from "@/components/socle/panel-view";
 import { SectionHeader } from "@/components/socle/SectionHeader";
 import { ReportOnly, ScreenOnly, ViewModeProvider } from "@/components/socle/ViewMode";
 import type { ViewMode } from "@/components/socle/view-mode";
@@ -119,6 +121,69 @@ function MarketBody({ market }: { market: string }) {
 
   const lazy = (node: React.ReactNode, height = HISTORY_HEIGHT) => <WhenVisible height={height}>{node}</WhenVisible>;
   const price = row?.markPx ?? null;
+  // On a phone a fold mounts its panel when it opens, and in Charts and in Tables the folds start open: a panel that
+  // owns a read always waits for its place to come on screen. The same wrap in every view, or switching would mount it
+  // again and lose its window.
+  const folded = (title: string, summary: string, node: React.ReactNode, reads = false, height = HISTORY_HEIGHT) =>
+    phone ? (
+      <PhoneFold title={title} summary={summary}>
+        {reads ? lazy(node, height) : node}
+      </PhoneFold>
+    ) : reads ? (
+      lazy(node, height)
+    ) : (
+      node
+    );
+
+  const priceCost: BoardPanel[] = [
+    {
+      key: "price",
+      kind: "chart",
+      node: phone ? folded("Price", price === null ? "Hourly mark price" : `${formatMarketPrice(price)}, ${formatPct(row?.chg24h, { signed: true, decimals: 2 })} in 24 hours`, <PricePanel market={market} mark={price} />, true) : <PricePanel market={market} mark={price} />,
+    },
+    { key: "cost", kind: "table", node: phone ? folded("Cost to trade", "Spread, depth and the cost of an order", <CostPanel market={market} />, true, 320) : <CostPanel market={market} /> },
+  ];
+  const rates: BoardPanel = {
+    key: "rates",
+    kind: "chart",
+    size: "wide",
+    node: folded("Funding and open interest", row?.fundingYr == null ? "Hourly history" : `Funding ${formatFundingYearPercent(row.fundingYr)} a year, ${formatUsdFigure(row.oiUsd)} open`, <RatesPanel market={market} fundingYr={row?.fundingYr ?? null} />, true),
+  };
+  const histories: BoardPanel[] = [
+    { key: "cost-history", kind: "chart", node: folded("Cost history", "Hourly spread, depth and cost", <CostHistoryPanel market={market} />, true) },
+    { key: "liquidations", kind: "chart", node: folded("Liquidations", "Longs and shorts liquidated", <LiquidationsPanel market={market} />, true) },
+  ];
+  const trading: BoardPanel = { key: "trades", kind: "table", node: folded("Large trades", "Trades of $100K and over", <TradesPanel read={tradesRead} selection={trades} onSelect={onTrades} market={market} />) };
+  const twaps: BoardPanel = {
+    key: "twaps",
+    kind: "table",
+    node: folded("TWAPs", answer?.twaps.data ? `${formatCount(answer.twaps.data.running)} running, ${formatCount(answer.twaps.data.started)} started in 24 hours` : "Running orders", <TwapsPanel read={read} market={market} />),
+  };
+  // Figures and a split bar each: in Charts as in Tables.
+  const holders: BoardPanel[] = [
+    ...(showClosed && !closedMissing ? [{ key: "closed", kind: "mixed" as const, size: "medium" as const, node: folded("Closed trades", "Round trips, all time", <ClosedPanel read={read} market={market} />) }] : []),
+    ...(isNative ? [{ key: "traders", kind: "mixed" as const, size: "medium" as const, node: folded("Top traders", "What the leaderboard wallets hold", <TradersPanel market={market} />, true, 220) }] : []),
+  ];
+  const journal: BoardPanel[] = changes ? [{ key: "changes", kind: "table", size: "medium", node: folded("Changes", events?.data?.rows.length ? `${formatCount(events.data.rows.length)} on record` : "Journal", changes) }] : [];
+  const missingLine: BoardPanel[] = closedMissing ? [{ key: "closed-missing", kind: "mixed", node: <StatusLine title="Closed trades not available">{`The provider has no closed trades for ${marketText(market)} yet.`}</StatusLine> }] : [];
+
+  const alone = (panel: BoardPanel): BoardRow => ({ variant: "full", panels: [panel] });
+  const rows: BoardRow[] = [
+    alone({ key: "ribbon", kind: "figures", node: <RibbonPanel read={read} market={market} /> }),
+    // On a phone every panel is its own fold, one under the other.
+    ...(phone
+      ? [...priceCost, rates, ...histories, trading, twaps, ...holders, ...journal].map(alone)
+      : [
+          { variant: "main-side" as const, align: "start" as const, panels: priceCost },
+          alone(rates),
+          { variant: paired ? ("halves" as const) : ("full" as const), align: "start" as const, panels: histories },
+          alone(trading),
+          alone(twaps),
+          { variant: paired && holders.length === 2 ? ("halves" as const) : ("full" as const), align: "start" as const, panels: holders },
+          { variant: "full" as const, panels: journal },
+        ]),
+    { variant: "full", panels: missingLine },
+  ];
 
   return (
     <>
@@ -126,81 +191,7 @@ function MarketBody({ market }: { market: string }) {
       <MarketBar market={market} category={row?.category ?? null} />
       <ScreenOnly>
         <PanelStack>
-          <PanelRow variant="full">
-            <RibbonPanel read={read} market={market} />
-          </PanelRow>
-          {phone ? (
-            <>
-              <PhoneFold title="Price" summary={price === null ? "Hourly mark price" : `${formatMarketPrice(price)}, ${formatPct(row?.chg24h, { signed: true, decimals: 2 })} in 24 hours`}>
-                <PricePanel market={market} mark={price} />
-              </PhoneFold>
-              <PhoneFold title="Cost to trade" summary="Spread, depth and the cost of an order">
-                <CostPanel market={market} />
-              </PhoneFold>
-              <PhoneFold title="Funding and open interest" summary={row?.fundingYr == null ? "Hourly history" : `Funding ${formatFundingYearPercent(row.fundingYr)} a year, ${formatUsdFigure(row.oiUsd)} open`}>
-                <RatesPanel market={market} fundingYr={row?.fundingYr ?? null} />
-              </PhoneFold>
-              <PhoneFold title="Cost history" summary="Hourly spread, depth and cost">
-                <CostHistoryPanel market={market} />
-              </PhoneFold>
-              <PhoneFold title="Liquidations" summary="Longs and shorts liquidated">
-                <LiquidationsPanel market={market} />
-              </PhoneFold>
-              <PhoneFold title="Large trades" summary="Trades of $100K and over">
-                <TradesPanel read={tradesRead} selection={trades} onSelect={onTrades} market={market} />
-              </PhoneFold>
-              <PhoneFold title="TWAPs" summary={answer?.twaps.data ? `${formatCount(answer.twaps.data.running)} running, ${formatCount(answer.twaps.data.started)} started in 24 hours` : "Running orders"}>
-                <TwapsPanel read={read} market={market} />
-              </PhoneFold>
-              {showClosed && !closedMissing && (
-                <PhoneFold title="Closed trades" summary="Round trips, all time">
-                  <ClosedPanel read={read} market={market} />
-                </PhoneFold>
-              )}
-              {isNative && (
-                <PhoneFold title="Top traders" summary="What the leaderboard wallets hold">
-                  <TradersPanel market={market} />
-                </PhoneFold>
-              )}
-              {changes && (
-                <PhoneFold title="Changes" summary={events?.data?.rows.length ? `${formatCount(events.data.rows.length)} on record` : "Journal"}>
-                  {changes}
-                </PhoneFold>
-              )}
-            </>
-          ) : (
-            <>
-              <PanelRow variant="main-side" className="items-start">
-                <PricePanel market={market} mark={price} />
-                <CostPanel market={market} />
-              </PanelRow>
-              {lazy(
-                <PanelRow variant="full">
-                  <RatesPanel market={market} fundingYr={row?.fundingYr ?? null} />
-                </PanelRow>
-              )}
-              {lazy(
-                <PanelRow variant={paired ? "halves" : "full"} className="items-start">
-                  <CostHistoryPanel market={market} />
-                  <LiquidationsPanel market={market} />
-                </PanelRow>
-              )}
-              <PanelRow variant="full">
-                <TradesPanel read={tradesRead} selection={trades} onSelect={onTrades} market={market} />
-              </PanelRow>
-              <PanelRow variant="full">
-                <TwapsPanel read={read} market={market} />
-              </PanelRow>
-              {(showClosed && !closedMissing) || isNative ? (
-                <PanelRow variant={paired && showClosed && !closedMissing && isNative ? "halves" : "full"} className="items-start">
-                  {showClosed && !closedMissing && <ClosedPanel read={read} market={market} />}
-                  {isNative && lazy(<TradersPanel market={market} />, 220)}
-                </PanelRow>
-              ) : null}
-              {changes && <PanelRow variant="full">{changes}</PanelRow>}
-            </>
-          )}
-          {closedMissing && <StatusLine title="Closed trades not available">{`The provider has no closed trades for ${marketText(market)} yet.`}</StatusLine>}
+          <PanelBoard rows={rows} />
           <Faq items={MARKET_FAQ} />
         </PanelStack>
       </ScreenOnly>
@@ -214,9 +205,9 @@ function MarketBody({ market }: { market: string }) {
 }
 
 /** The page of `/perpetuals/[coin]`: one market, in a view mode the server read from the address. */
-export function PerpetualsMarketPage({ market, initialView }: { market: string; initialView: ViewMode }) {
+export function PerpetualsMarketPage({ market, initialView, initialShow }: { market: string; initialView: ViewMode; initialShow: PanelView }) {
   return (
-    <ViewModeProvider initial={initialView}>
+    <ViewModeProvider initial={initialView} show={initialShow}>
       <ReadsProvider>
         <MarketBody market={market} />
       </ReadsProvider>

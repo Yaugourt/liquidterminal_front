@@ -18,6 +18,7 @@ const REASON: Record<string, string> = {
   VALIDATORS_RANKING_DISAGREES: "The list of all stakers does not add up to the register",
   [HISTORY_NOT_STARTED]: "No earlier day of the register is kept yet",
   VALIDATORS_HISTORY_NO_DATA: "The daily readings of the register are not read",
+  VALIDATORS_EARLIER_DAYS_NO_DATA: "The days before our first reading could not be read: the chart starts later than it could",
   VALIDATORS_JAILED: "Jailed: outside the active group",
   VALIDATORS_INACTIVE: "Inactive: outside the active group",
   VALIDATORS_ZERO_COMMISSION: "It takes no commission",

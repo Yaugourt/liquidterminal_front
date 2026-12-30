@@ -7,13 +7,16 @@ import { ReportChapter, ReportSheet } from "@/components/socle/ReportSheet";
 import { SOURCES } from "@/components/socle/sources";
 import { formatUtcClock, formatUtcDay } from "@/lib/formatters/dateFormatting";
 import type { PriorityFeesOverview } from "@/services/priority-fees";
+import type { PayersDaily } from "@/services/priority-fees/payers-daily";
 import { createSourceList, ReportFigure, ReportWaiting } from "../../../perpetuals/shared/report-parts";
 import { GossipCostsChart, slotInk } from "../panels/GossipCostsChart";
 import { MovesChart } from "../panels/MovesChart";
+import { PayersByDayCharts } from "../panels/PayersByDay";
 import { UseCharts } from "../panels/UseCharts";
 import { Key } from "../../../hype/shared/ink";
 import { burnAndMoves, countText, dailyMedian, gossipPrices, hypeText, MOVE_RECENT, newestReadAt, payerSplit, priorityUse, shareText, unpricedWords, usdText } from "../model";
 import { spanWords } from "../panels/GlancePanel";
+import { freshText, payersDailyLine, PAYERS_WINDOW, withoutShare } from "../payers-daily";
 
 const at = (ms: number | null) => (ms === null ? "" : `, read ${formatUtcDay(ms)} ${formatUtcClock(ms)} UTC`);
 
@@ -33,7 +36,7 @@ interface Chapter {
  * block the back could read; a missing block leaves its chapter out. The title never carries the BTC relation: it is a
  * finding with its coefficient, a rank correlation over the days read, not a cause.
  */
-export function PriorityFeesReport({ data, onRetry }: { data: PriorityFeesOverview; onRetry: () => void }) {
+export function PriorityFeesReport({ data, payersDaily, onRetry }: { data: PriorityFeesOverview; payersDaily: PayersDaily | null; onRetry: () => void }) {
   const readAt = newestReadAt(data);
   if (readAt === null) return <ReportWaiting failed={false} onRetry={onRetry} loadingText="No figure to report" />;
   const sources = createSourceList();
@@ -113,6 +116,23 @@ export function PriorityFeesReport({ data, onRetry }: { data: PriorityFeesOvervi
       });
     }
   }
+  // Drawn from the same number of days as on the screen: nothing collected, or too few days, has no chapter.
+  const byDay = payersDailyLine(payersDaily) === null ? (payersDaily?.block.data ?? null) : null;
+  if (byDay && byDay.summary.topTen !== null) {
+    const n = sources.cite("payers-daily", `${indexer}, ranking of the payers read after the end of each UTC day, kept by ${SOURCES.liquidterminal.label}${at(payersDaily?.block.readAt ?? null)}.`);
+    const { summary, limit, days, daysMissing } = byDay;
+    chapters.push({
+      id: "payers-daily",
+      subject: "Payers over time",
+      title: `Ten addresses pay ${shareText(summary.topTen)} of it on a median day`,
+      text: `Over the ${summary.days} days kept${withoutShare(byDay) > 0 ? " with a share" : ""}, the largest payer pays ${shareText(summary.first)} on a median day.${summary.fresh === null ? "" : ` On a median day, ${freshText(summary.fresh)} of the ${limit} largest payers are in none of the rankings kept of the ${PAYERS_WINDOW} days before.`} Only the ${limit} largest of a day are ranked. Addresses are not people. Source ${n}.`,
+      figure: (
+        <ReportFigure label="Figure 5" caption={`The largest payers, ${formatUtcDay(days[0].day)} to ${formatUtcDay(days[days.length - 1].day)}`} note={`One value per full UTC day.${daysMissing > 0 ? ` ${daysMissing} ${daysMissing === 1 ? "day was" : "days were"} not kept: the lines are broken there.` : ""}`}>
+          <PayersByDayCharts data={byDay} height={160} />
+        </ReportFigure>
+      ),
+    });
+  }
   if (gossip) {
     const n = sources.cite("gossip", `${indexer}, stored readings of the gossip auctions${at(data.gossipCycles.readAt)}.`);
     const prices = gossipPrices(gossip.costs);
@@ -120,7 +140,7 @@ export function PriorityFeesReport({ data, onRetry }: { data: PriorityFeesOvervi
     const perSlot = prices ? ` ${prices.slots.map((slot) => `The median auction of slot ${slot.slot} cost ${hypeText(slot.median)} HYPE, from ${hypeText(slot.lowest)} to ${hypeText(slot.highest)}.`).join(" ")}` : "";
     chapters.push({ id: "gossip", subject: "Gossip priority", title: `Gossip auctions burned at least ${hypeText(gossip.burned)} HYPE`, text: `${countText(gossip.auctions)} gossip auctions started ${spanWords(gossip.from, gossip.to)} and ended. ${countText(gossip.unpriced)} have no stored closing price and add nothing, so the figure is a floor.${perSlot} It is another mechanism than the order priority and is never added to it. Source ${n}.`,
       figure: prices && (
-        <ReportFigure label="Figure 5" caption={`Price of each gossip auction started ${spanWords(prices.from, prices.to)}, in HYPE`} note={`One dot per auction, on a scale that grows by ratio. ${countText(prices.stored)} prices were stored by the source; ${countText(prices.recovered)} are a tenth of the start of the next auction of the slot, the rule of Hyperliquid.${without.length > 0 ? ` ${without.join(". ")}.` : ""}`}>
+        <ReportFigure label={`Figure ${byDay ? 6 : 5}`} caption={`Price of each gossip auction started ${spanWords(prices.from, prices.to)}, in HYPE`} note={`One dot per auction, on a scale that grows by ratio. ${countText(prices.stored)} prices were stored by the source; ${countText(prices.recovered)} are a tenth of the start of the next auction of the slot, the rule of Hyperliquid.${without.length > 0 ? ` ${without.join(". ")}.` : ""}`}>
           <GossipCostsChart view={prices} height={260} />
           <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] leading-5 text-text-secondary">{prices.slots.map((slot) => <Key key={slot.slot} ink={slotInk(slot.slot)}>{`Slot ${slot.slot}`}</Key>)}</div>
         </ReportFigure>

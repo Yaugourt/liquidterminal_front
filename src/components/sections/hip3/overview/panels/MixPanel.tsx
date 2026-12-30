@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import { Figure, Figures } from "@/components/socle/Figure";
 import { Legend } from "@/components/socle/Legend";
 import { Panel } from "@/components/socle/Panel";
+import { ChartFill } from "@/components/socle/PanelView";
 import { TipFigure, TipLine, TipTitle } from "@/components/socle/RowTip";
 import { formatUtcDay } from "@/lib/formatters/dateFormatting";
 import { formatUsdFigure } from "@/lib/formatters/numberFormatting";
@@ -90,36 +91,40 @@ export function MixPanel({ read }: { read: ReadState<Hip3Share> }) {
       {...state}
     >
       {data && view && (
-        <DexStackedBars
-          days={view.days}
-          stacks={view.categories.map((category) => ({ key: category.key, fill: category.fill, values: category.share }))}
-          domainMax={1}
-          height={SHARE_CHART_HEIGHT}
-          formatTick={axisShare}
-          label="Share of each category in the volume of all Hyperliquid perps, one bar per UTC day"
-          tip={(index) => {
-            const gap = data.gap[index];
-            return (
-              <>
-                <TipTitle>{dateText(view.days[index])}, last hour UTC</TipTitle>
-                {gap !== null ? (
-                  <TipLine>{SHARE_GAP_TEXT[gap]}</TipLine>
-                ) : (
+        <ChartFill height={SHARE_CHART_HEIGHT}>
+          {(height) => (
+            <DexStackedBars
+              days={view.days}
+              stacks={view.categories.map((category) => ({ key: category.key, fill: category.fill, values: category.share }))}
+              domainMax={1}
+              height={height}
+              formatTick={axisShare}
+              label="Share of each category in the volume of all Hyperliquid perps, one bar per UTC day"
+              tip={(index) => {
+                const gap = data.gap[index];
+                return (
                   <>
-                    <TipLine>
-                      {[...view.categories].reverse().map((category) => (
-                        <TipFigure key={category.key} label={category.label} value={`${pctText(category.share[index])}, ${formatUsdFigure(category.volumeUsd[index])}`} />
-                      ))}
-                    </TipLine>
-                    <TipLine>
-                      <TipFigure label="All perps, rolling 24h" value={formatUsdFigure(view.totalUsd[index])} />
-                    </TipLine>
+                    <TipTitle>{dateText(view.days[index])}, last hour UTC</TipTitle>
+                    {gap !== null ? (
+                      <TipLine>{SHARE_GAP_TEXT[gap]}</TipLine>
+                    ) : (
+                      <>
+                        <TipLine>
+                          {[...view.categories].reverse().map((category) => (
+                            <TipFigure key={category.key} label={category.label} value={`${pctText(category.share[index])}, ${formatUsdFigure(category.volumeUsd[index])}`} />
+                          ))}
+                        </TipLine>
+                        <TipLine>
+                          <TipFigure label="All perps, rolling 24h" value={formatUsdFigure(view.totalUsd[index])} />
+                        </TipLine>
+                      </>
+                    )}
                   </>
-                )}
-              </>
-            );
-          }}
-        />
+                );
+              }}
+            />
+          )}
+        </ChartFill>
       )}
     </Panel>
   );

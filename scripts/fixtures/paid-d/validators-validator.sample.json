@@ -1,0 +1,2379 @@
+{
+ "comment": "SAMPLE DATA, invented for local screenshots. Not a reading of anything. The page of one validator, with the same year of days.",
+ "data": {
+  "page": {
+   "oldestReadAt": 1797934597000,
+   "oldestBlock": "identity",
+   "newestReadAt": 1797934706000,
+   "stale": false,
+   "staleBlocks": [],
+   "partialBlocks": [],
+   "unavailableBlocks": [],
+   "notServed": [
+    {
+     "figure": "Number and full list of its delegators",
+     "reason": "VALIDATORS_NO_DELEGATOR_INDEX"
+    }
+   ]
+  },
+  "identity": {
+   "status": "ok",
+   "readAt": 1797934597000,
+   "readTo": 1797934597000,
+   "reasons": [],
+   "data": {
+    "validator": {
+     "address": "0xa82fe73bbd768bc15d1ef2f6142a21ff8bd762ad",
+     "name": "Hyper Foundation 2",
+     "withheld": false
+    },
+    "signer": "0xa82fe73bbd768bc15d1ef2f6142a21ff8bd762ad",
+    "status": "active",
+    "askedAs": "default"
+   }
+  },
+  "glance": {
+   "status": "ok",
+   "readAt": 1797934597000,
+   "readTo": 1797934706000,
+   "reasons": [],
+   "data": {
+    "hype": 54144224.5,
+    "rank": 1,
+    "registered": 35,
+    "change": {
+     "from": 1796256040000,
+     "hype": -2284860.61
+    },
+    "changeReason": null,
+    "noRateReason": null,
+    "share": 0.12369709,
+    "cumulative": 0.12369709,
+    "againstLastActive": {
+     "hype": 51446940.64,
+     "rank": 27
+    },
+    "commission": 0.03,
+    "againstMedian": 0,
+    "commissionEarned": {
+     "hype": 2994.76,
+     "lines": 30,
+     "from": 1795392000061,
+     "to": 1797897600044,
+     "readAt": 1797934706000
+    },
+    "commissionEarnedReason": null,
+    "rates": {
+     "day": {
+      "net": 0.02174137,
+      "beforeCommission": 0.02241378
+     },
+     "week": {
+      "net": 0.02174137,
+      "beforeCommission": 0.02241378
+     },
+     "month": {
+      "net": 0.02173584,
+      "beforeCommission": 0.02240808
+     }
+    },
+    "uptime": {
+     "day": 1,
+     "week": 1,
+     "month": 0.99974537
+    }
+   }
+  },
+  "own": {
+   "status": "ok",
+   "readAt": 1797934597000,
+   "readTo": 1797934706000,
+   "reasons": [],
+   "data": {
+    "hype": 92341.11,
+    "shareOfItsStake": 0.00170547,
+    "minimumHype": 10000,
+    "againstMinimum": 82341.11,
+    "lockDays": 365
+   }
+  },
+  "about": {
+   "status": "ok",
+   "readAt": 1797934597000,
+   "readTo": 1797934597000,
+   "reasons": [],
+   "data": {
+    "description": null,
+    "descriptionReason": "VALIDATORS_NO_DESCRIPTION",
+    "descriptionCut": false,
+    "linksRemoved": 0,
+    "group": {
+     "label": "Hyper Foundation",
+     "validators": 5,
+     "share": 0.47525451
+    }
+   }
+  },
+  "delegators": {
+   "status": "ok",
+   "readAt": 1797934597000,
+   "readTo": 1797934598000,
+   "reasons": [],
+   "data": {
+    "scope": {
+     "read": 100,
+     "addresses": 100,
+     "listedAt": 1796630145000
+    },
+    "hype": 51354220.12,
+    "shareOfItsStake": 0.94847088,
+    "rows": [
+     {
+      "rank": 1,
+      "address": "0x43e9abea1910387c4292bca4b94de81462f8a251",
+      "hype": 40569512.46,
+      "shareOfItsStake": 0.74928606,
+      "shareOfTheirs": 0.16996993
+     },
+     {
+      "rank": 2,
+      "address": "0xd57ecca444a9acb7208d286be439de12dd09de5d",
+      "hype": 10277527.97,
+      "shareOfItsStake": 0.18981762,
+      "shareOfTheirs": 0.16914468
+     },
+     {
+      "rank": 6,
+      "address": "0xa20fcfa0507fe762011962cc581b95bbbc3bbdba",
+      "hype": 373786.85,
+      "shareOfItsStake": 0.00690354,
+      "shareOfTheirs": 0.12976295
+     },
+     {
+      "rank": 70,
+      "address": "0xd87a9fc25130c68c3ea25437c34e0b9317cd7a3d",
+      "hype": 106474.99,
+      "shareOfItsStake": 0.00196651,
+      "shareOfTheirs": 0.26700753
+     },
+     {
+      "rank": 88,
+      "address": "0x77375a8c9d13bf79afb2a87f1b0ac1dfd5f5bf66",
+      "hype": 26416.65,
+      "shareOfItsStake": 0.00048789,
+      "shareOfTheirs": 0.10543633
+     },
+     {
+      "rank": 30,
+      "address": "0xf992aa323ec183733213f874b6322b8bd1aad625",
+      "hype": 501.19,
+      "shareOfItsStake": 0.00000926,
+      "shareOfTheirs": 0.00081175
+     },
+     {
+      "rank": 39,
+      "address": "0x423d7f725ae7056f03f7ef57f9d0303f91c62e06",
+      "hype": 0.00000705,
+      "shareOfItsStake": 0,
+      "shareOfTheirs": 0
+     }
+    ]
+   }
+  },
+  "events": {
+   "status": "ok",
+   "readAt": 1797934597000,
+   "readTo": 1797934598000,
+   "reasons": [],
+   "data": {
+    "scope": {
+     "read": 100,
+     "addresses": 100,
+     "listedAt": 1796630145000
+    },
+    "from": 1795342598000,
+    "to": 1797934598000,
+    "cutAddresses": 0,
+    "delegated": {
+     "hype": 0,
+     "movedHype": 0,
+     "events": 0
+    },
+    "undelegated": {
+     "hype": 0,
+     "movedHype": 0,
+     "events": 0
+    },
+    "delegatedLessUndelegated": null,
+    "total": 0,
+    "rows": [],
+    "validators": []
+   }
+  },
+  "history": {
+   "status": "ok",
+   "readAt": 1797934597000,
+   "readTo": 1797934597000,
+   "reasons": [],
+   "data": {
+    "since": 1766533800000,
+    "points": [
+     {
+      "at": 1766533800000,
+      "hype": 79617151.46,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1766620200000,
+      "hype": 79681204.12,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1766706600000,
+      "hype": 79737908.09,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1766793000000,
+      "hype": 79785905.16,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1766879400000,
+      "hype": 79823945.37,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1766965800000,
+      "hype": 79850902.3,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1767052200000,
+      "hype": 79865786.74,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1767138600000,
+      "hype": 79867758.77,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1767225000000,
+      "hype": 79856137.89,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1767311400000,
+      "hype": 79830411.16,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1767397800000,
+      "hype": 79790239.35,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1767484200000,
+      "hype": 79735460.84,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1767570600000,
+      "hype": 79666093.39,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1767657000000,
+      "hype": 79582333.67,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1767743400000,
+      "hype": 79484554.56,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1767829800000,
+      "hype": 79373300.34,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1767916200000,
+      "hype": 79249279.7,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1768002600000,
+      "hype": 79113356.8,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1768089000000,
+      "hype": 78966540.34,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1768175400000,
+      "hype": 78809970.99,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1768261800000,
+      "hype": 78644907.06,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1768348200000,
+      "hype": 78472708.85,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1768434600000,
+      "hype": 78294821.7,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1768521000000,
+      "hype": 78112758.08,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1768607400000,
+      "hype": 77928078.79,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1768693800000,
+      "hype": 77742373.67,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1768780200000,
+      "hype": 77557241.94,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1768866600000,
+      "hype": 77374272.44,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1768953000000,
+      "hype": 77195024.08,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1769039400000,
+      "hype": 77021006.63,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1769125800000,
+      "hype": 76853662.16,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1769212200000,
+      "hype": 76694347.38,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1769298600000,
+      "hype": 76544317.01,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1769385000000,
+      "hype": 76404708.43,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1769471400000,
+      "hype": 76276527.87,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1769557800000,
+      "hype": 76160638.15,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1769644200000,
+      "hype": 76057748.26,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1769730600000,
+      "hype": 75968404.85,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1769817000000,
+      "hype": 75892985.7,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1769903400000,
+      "hype": 75831695.33,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1769989800000,
+      "hype": 75784562.74,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1770076200000,
+      "hype": 75751441.3,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1770162600000,
+      "hype": 75732010.79,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1770249000000,
+      "hype": 75725781.69,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1770335400000,
+      "hype": 75732101.39,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1770421800000,
+      "hype": 75750162.5,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1770508200000,
+      "hype": 75779013.09,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1770594600000,
+      "hype": 75817568.59,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1770681000000,
+      "hype": 75864625.41,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1770767400000,
+      "hype": 75918875.95,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1770853800000,
+      "hype": 75978924.86,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1770940200000,
+      "hype": 76043306.44,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1771026600000,
+      "hype": 76110502.79,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1771113000000,
+      "hype": 76178962.64,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1771199400000,
+      "hype": 76247120.48,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1771285800000,
+      "hype": 76313415.97,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1771372200000,
+      "hype": 76376313.12,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1771458600000,
+      "hype": 76434319.24,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1771545000000,
+      "hype": 76486003.25,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1771631400000,
+      "hype": 76530013.27,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1771717800000,
+      "hype": 76565093.15,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1771804200000,
+      "hype": 76590097.85,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1771890600000,
+      "hype": 76604007.35,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1771977000000,
+      "hype": 76605939.06,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1772063400000,
+      "hype": 76595158.5,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1772149800000,
+      "hype": 76571088.13,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1772236200000,
+      "hype": 76533314.19,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1772322600000,
+      "hype": 76481591.62,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1772409000000,
+      "hype": 76415846.74,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1772495400000,
+      "hype": 76336177.95,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1772581800000,
+      "hype": 76242854.2,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1772668200000,
+      "hype": 76136311.43,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1772754600000,
+      "hype": 76017146.94,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1772841000000,
+      "hype": 75886111.73,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1772927400000,
+      "hype": 75744100.99,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1773013800000,
+      "hype": 75592142.88,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1773100200000,
+      "hype": 75431385.58,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1773186600000,
+      "hype": 75263082.96,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1773273000000,
+      "hype": 75088578.95,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1773359400000,
+      "hype": 74909290.77,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1773445800000,
+      "hype": 74726691.4,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1773532200000,
+      "hype": 74542291.27,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1773618600000,
+      "hype": 74357619.58,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1773705000000,
+      "hype": 74174205.42,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1773791400000,
+      "hype": 73993558.86,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1773877800000,
+      "hype": 73817152.43,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1773964200000,
+      "hype": 73646402.96,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1774050600000,
+      "hype": 73482654.19,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1774137000000,
+      "hype": 73327160.35,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1774223400000,
+      "hype": 73181070.81,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1774309800000,
+      "hype": 73045416.08,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1774396200000,
+      "hype": 72921095.31,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1774482600000,
+      "hype": 72808865.38,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1774569000000,
+      "hype": 72709331.82,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1774655400000,
+      "hype": 72622941.6,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1774741800000,
+      "hype": 72549977.87,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1774828200000,
+      "hype": 72490556.73,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1774914600000,
+      "hype": 72444626.1,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1775001000000,
+      "hype": 72411966.62,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1775087400000,
+      "hype": 72392194.65,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1775173800000,
+      "hype": 72384767.29,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1775260200000,
+      "hype": 72388989.3,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1775346600000,
+      "hype": 72404022,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1775433000000,
+      "hype": 72428893.81,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1775519400000,
+      "hype": 72462512.47,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1775605800000,
+      "hype": 72503678.72,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1775692200000,
+      "hype": 72551101.29,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1775778600000,
+      "hype": 72603412.98,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1775865000000,
+      "hype": 72659187.63,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1775951400000,
+      "hype": 72716957.85,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1776037800000,
+      "hype": 72775233.18,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1776124200000,
+      "hype": 72832518.5,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1776210600000,
+      "hype": 72887332.5,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1776297000000,
+      "hype": 72938225.95,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1776383400000,
+      "hype": 72983799.44,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1776469800000,
+      "hype": 73022720.68,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1776556200000,
+      "hype": 73053740.69,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1776642600000,
+      "hype": 73075709.18,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1776729000000,
+      "hype": 73087588.46,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1776815400000,
+      "hype": 73088466.14,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1776901800000,
+      "hype": 73077566.09,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1776988200000,
+      "hype": 73054257.82,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1777074600000,
+      "hype": 73018063.99,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1777161000000,
+      "hype": 72968666.01,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1777247400000,
+      "hype": 72905907.72,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1777333800000,
+      "hype": 72829797,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1777420200000,
+      "hype": 72740505.42,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1777506600000,
+      "hype": 72638365.76,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1777593000000,
+      "hype": 72523867.71,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1777679400000,
+      "hype": 72397651.49,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1777765800000,
+      "hype": 72260499.66,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1777852200000,
+      "hype": 72113327.3,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1777938600000,
+      "hype": 71957170.39,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1778025000000,
+      "hype": 71793172.87,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1778111400000,
+      "hype": 71622572.29,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1778197800000,
+      "hype": 71446684.42,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1778284200000,
+      "hype": 71266886.85,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1778370600000,
+      "hype": 71084601.87,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1778457000000,
+      "hype": 70901278.87,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1778543400000,
+      "hype": 70718376.42,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1778629800000,
+      "hype": 70537344.19,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1778716200000,
+      "hype": 70359605.19,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1778802600000,
+      "hype": 70186538.17,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1778889000000,
+      "hype": 70019460.74,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1778975400000,
+      "hype": 69859613.21,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1779061800000,
+      "hype": 69708143.46,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1779148200000,
+      "hype": 69566092.91,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1779234600000,
+      "hype": 69434383.92,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1779321000000,
+      "hype": 69313808.56,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1779407400000,
+      "hype": 69205019.18,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1779493800000,
+      "hype": 69108520.52,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1779580200000,
+      "hype": 69024663.85,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1779666600000,
+      "hype": 68953642.87,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1779753000000,
+      "hype": 68895491.62,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1779839400000,
+      "hype": 68850084.4,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1779925800000,
+      "hype": 68817137.57,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1780012200000,
+      "hype": 68796213.39,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1780098600000,
+      "hype": 68786725.7,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1780185000000,
+      "hype": 68787947.42,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1780703400000,
+      "hype": 68964352.96,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1780789800000,
+      "hype": 69010660.34,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1780876200000,
+      "hype": 69058195.91,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1780962600000,
+      "hype": 69105540.15,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1781049000000,
+      "hype": 69151277.71,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1781135400000,
+      "hype": 69194014.83,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1781221800000,
+      "hype": 69232396.46,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1781308200000,
+      "hype": 69265122.98,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1781394600000,
+      "hype": 69290966.04,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1781481000000,
+      "hype": 69308783.63,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1781567400000,
+      "hype": 69317533.98,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1781653800000,
+      "hype": 69316288.21,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1781740200000,
+      "hype": 69304241.56,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1781826600000,
+      "hype": 69280723.11,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1781913000000,
+      "hype": 69245203.74,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1781999400000,
+      "hype": 69197302.41,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1782085800000,
+      "hype": 69136790.55,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1782172200000,
+      "hype": 69063594.58,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1782258600000,
+      "hype": 68977796.51,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1782345000000,
+      "hype": 68879632.6,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1782431400000,
+      "hype": 68769490.18,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1782517800000,
+      "hype": 68647902.49,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1782604200000,
+      "hype": 68515541.88,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1782690600000,
+      "hype": 68373211.2,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1782777000000,
+      "hype": 68221833.63,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1782863400000,
+      "hype": 68062441.05,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1782949800000,
+      "hype": 67896161.08,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1783036200000,
+      "hype": 67724203.02,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1783122600000,
+      "hype": 67547842.67,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1783209000000,
+      "hype": 67368406.55,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1783295400000,
+      "hype": 67187255.37,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1783381800000,
+      "hype": 67005767.2,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1783468200000,
+      "hype": 66825320.42,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1783554600000,
+      "hype": 66647276.73,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1783641000000,
+      "hype": 66472964.35,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1783727400000,
+      "hype": 66303661.76,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1783813800000,
+      "hype": 66140581.96,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1783900200000,
+      "hype": 65984857.72,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1783986600000,
+      "hype": 65837527.7,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1784073000000,
+      "hype": 65699523.88,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1784159400000,
+      "hype": 65571660.27,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1784245800000,
+      "hype": 65454623.12,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1784332200000,
+      "hype": 65348962.71,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1784418600000,
+      "hype": 65255086.88,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1784505000000,
+      "hype": 65173256.27,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1784591400000,
+      "hype": 65103581.41,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1784677800000,
+      "hype": 65046021.72,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1784764200000,
+      "hype": 65000386.29,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1784850600000,
+      "hype": 64966336.59,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1784937000000,
+      "hype": 64943390.92,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1785023400000,
+      "hype": 64930930.72,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1785109800000,
+      "hype": 64928208.44,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1785196200000,
+      "hype": 64934357.06,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1785282600000,
+      "hype": 64948401.08,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1785369000000,
+      "hype": 64969268.72,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1785455400000,
+      "hype": 64995805.43,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1785541800000,
+      "hype": 65026788.25,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1785628200000,
+      "hype": 65060941.09,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1785714600000,
+      "hype": 65096950.57,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1785801000000,
+      "hype": 65133482.31,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1785887400000,
+      "hype": 65169197.43,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1785973800000,
+      "hype": 65202769.11,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1786060200000,
+      "hype": 65232898.9,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1786146600000,
+      "hype": 65258332.67,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1786233000000,
+      "hype": 65277876.04,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1786319400000,
+      "hype": 65290408.92,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1786405800000,
+      "hype": 65294899.2,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1786492200000,
+      "hype": 65290415.27,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1786578600000,
+      "hype": 65276137.32,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1786665000000,
+      "hype": 65251367.16,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1786751400000,
+      "hype": 65215536.58,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1786837800000,
+      "hype": 65168214.1,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1786924200000,
+      "hype": 65109109.93,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1787010600000,
+      "hype": 65038079.26,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1787097000000,
+      "hype": 64955123.7,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1787183400000,
+      "hype": 64860390.96,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1787269800000,
+      "hype": 64754172.66,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1787356200000,
+      "hype": 64636900.4,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1787442600000,
+      "hype": 64509140.16,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1787529000000,
+      "hype": 64371584.96,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1787615400000,
+      "hype": 64225046.04,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1787701800000,
+      "hype": 64070442.59,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1787788200000,
+      "hype": 63908790.14,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1787874600000,
+      "hype": 63741187.79,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1787961000000,
+      "hype": 63568804.52,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1788047400000,
+      "hype": 63392864.53,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1788133800000,
+      "hype": 63214632.06,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1788220200000,
+      "hype": 63035395.68,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1788306600000,
+      "hype": 62856452.33,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1788393000000,
+      "hype": 62679091.28,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1788479400000,
+      "hype": 62504578.3,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1788565800000,
+      "hype": 62334140.03,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1788652200000,
+      "hype": 62168948.99,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1788738600000,
+      "hype": 62010109.19,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1788825000000,
+      "hype": 61858642.72,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1788911400000,
+      "hype": 61715477.31,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1788997800000,
+      "hype": 61581435.1,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1789084200000,
+      "hype": 61457222.78,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1789170600000,
+      "hype": 61343423.09,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1789257000000,
+      "hype": 61240487.98,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1789343400000,
+      "hype": 61148733.35,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1789429800000,
+      "hype": 61068335.41,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1789516200000,
+      "hype": 60999328.92,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1789602600000,
+      "hype": 60941607.09,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1789689000000,
+      "hype": 60894923.18,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1789775400000,
+      "hype": 60858893.97,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1789861800000,
+      "hype": 60833004.77,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1789948200000,
+      "hype": 60816616.08,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1790034600000,
+      "hype": 60808971.84,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1790121000000,
+      "hype": 60809208.98,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1790207400000,
+      "hype": 60816368.4,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1790293800000,
+      "hype": 60829406.97,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1790380200000,
+      "hype": 60847210.66,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1790466600000,
+      "hype": 60868608.46,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1790553000000,
+      "hype": 60892386.92,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1790639400000,
+      "hype": 60917305.3,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1790725800000,
+      "hype": 60942110.89,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1790812200000,
+      "hype": 60965554.54,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1790898600000,
+      "hype": 60986406.01,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1790985000000,
+      "hype": 61003469.17,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1791071400000,
+      "hype": 61015596.62,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1791157800000,
+      "hype": 61021703.76,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1791244200000,
+      "hype": 61020782,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1791330600000,
+      "hype": 61011910.99,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1791417000000,
+      "hype": 60994269.8,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1791503400000,
+      "hype": 60967146.77,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1791589800000,
+      "hype": 60929948.02,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1791676200000,
+      "hype": 60882204.45,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1791762600000,
+      "hype": 60823577.27,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1791849000000,
+      "hype": 60753861.77,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1791935400000,
+      "hype": 60672989.57,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1792021800000,
+      "hype": 60581029.07,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1792108200000,
+      "hype": 60478184.27,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1792194600000,
+      "hype": 60364791.89,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1792281000000,
+      "hype": 60241316.87,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1792367400000,
+      "hype": 60108346.33,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1792453800000,
+      "hype": 59966581.97,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1792540200000,
+      "hype": 59816831.1,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1792626600000,
+      "hype": 59659996.47,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1792713000000,
+      "hype": 59497064.8,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1792799400000,
+      "hype": 59329094.42,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1792885800000,
+      "hype": 59157202.04,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1792972200000,
+      "hype": 58982548.77,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1793058600000,
+      "hype": 58806325.72,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1793145000000,
+      "hype": 58629739.17,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1793231400000,
+      "hype": 58453995.69,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1793317800000,
+      "hype": 58280287.24,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1793404200000,
+      "hype": 58109776.48,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1793490600000,
+      "hype": 57943582.52,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1793577000000,
+      "hype": 57782767.21,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1793663400000,
+      "hype": 57628322.22,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1793749800000,
+      "hype": 57481156.96,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1793836200000,
+      "hype": 57342087.59,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1793922600000,
+      "hype": 57211827.21,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1794009000000,
+      "hype": 57090977.34,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1794095400000,
+      "hype": 56980020.79,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1794181800000,
+      "hype": 56879316.02,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1794268200000,
+      "hype": 56789093.1,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1794354600000,
+      "hype": 56709451.16,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1794441000000,
+      "hype": 56640357.57,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1794527400000,
+      "hype": 56581648.7,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1794613800000,
+      "hype": 56533032.31,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1794700200000,
+      "hype": 56494091.47,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1794786600000,
+      "hype": 56464290.1,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1794873000000,
+      "hype": 56442979.91,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1794959400000,
+      "hype": 56429408.69,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1795045800000,
+      "hype": 56422729.89,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1795132200000,
+      "hype": 56422013.36,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1795218600000,
+      "hype": 56426257.03,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1795305000000,
+      "hype": 56434399.51,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1795391400000,
+      "hype": 56445333.33,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1795477800000,
+      "hype": 56457918.75,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1795564200000,
+      "hype": 56470997.91,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1795650600000,
+      "hype": 56483409.19,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1795737000000,
+      "hype": 56494001.54,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1795823400000,
+      "hype": 56501648.67,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1795909800000,
+      "hype": 56505262.86,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1795996200000,
+      "hype": 56503808.28,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1796082600000,
+      "hype": 56496313.63,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1796169000000,
+      "hype": 56481883.95,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1796255400000,
+      "hype": 56459711.43,
+      "status": null,
+      "commission": null
+     },
+     {
+      "at": 1796256040000,
+      "hype": 56429085.11,
+      "status": "active",
+      "commission": 0.03
+     },
+     {
+      "at": 1796342440000,
+      "hype": 56389399.44,
+      "status": "active",
+      "commission": 0.03
+     },
+     {
+      "at": 1796428840000,
+      "hype": 56340161.34,
+      "status": "active",
+      "commission": 0.03
+     },
+     {
+      "at": 1796515240000,
+      "hype": 56280996.07,
+      "status": "active",
+      "commission": 0.03
+     },
+     {
+      "at": 1796601640000,
+      "hype": 56211651.43,
+      "status": "active",
+      "commission": 0.03
+     },
+     {
+      "at": 1796688040000,
+      "hype": 56132000.53,
+      "status": "active",
+      "commission": 0.03
+     },
+     {
+      "at": 1796774440000,
+      "hype": 56042043.01,
+      "status": "active",
+      "commission": 0.03
+     },
+     {
+      "at": 1796860840000,
+      "hype": 55941904.66,
+      "status": "active",
+      "commission": 0.03
+     },
+     {
+      "at": 1796947240000,
+      "hype": 55831835.47,
+      "status": "active",
+      "commission": 0.03
+     },
+     {
+      "at": 1797033640000,
+      "hype": 55712206.23,
+      "status": "active",
+      "commission": 0.03
+     },
+     {
+      "at": 1797120040000,
+      "hype": 55583503.51,
+      "status": "active",
+      "commission": 0.03
+     },
+     {
+      "at": 1797292840000,
+      "hype": 55301363.79,
+      "status": "active",
+      "commission": 0.03
+     },
+     {
+      "at": 1797379240000,
+      "hype": 55149415.42,
+      "status": "active",
+      "commission": 0.03
+     },
+     {
+      "at": 1797465640000,
+      "hype": 54991351.87,
+      "status": "active",
+      "commission": 0.03
+     },
+     {
+      "at": 1797552040000,
+      "hype": 54828118.54,
+      "status": "active",
+      "commission": 0.03
+     },
+     {
+      "at": 1797638440000,
+      "hype": 54660720.75,
+      "status": "active",
+      "commission": 0.03
+     },
+     {
+      "at": 1797724840000,
+      "hype": 54490211.14,
+      "status": "active",
+      "commission": 0.03
+     },
+     {
+      "at": 1797811240000,
+      "hype": 54317676.55,
+      "status": "active",
+      "commission": 0.03
+     },
+     {
+      "at": 1797897640000,
+      "hype": 54144224.5,
+      "status": "active",
+      "commission": 0.03
+     }
+    ]
+   }
+  }
+ }
+}

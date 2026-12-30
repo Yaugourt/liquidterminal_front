@@ -93,15 +93,17 @@ export function OverviewReport({ data, onRetry }: { data: VaultsOverview; onRetr
       figure: <ChapterTable n={++table} caption="HLP over four windows" note={`Net flow from the ledger of HLP, event by event. Return time weighted over the points of Hyperliquid, not annualised. ${sources.cite("hlp", "series and ledger of HLP", hlp)}`} columns={WINDOW_COLUMNS} rows={historyRows(hlp.data)} rowId={(row) => row.window} />,
     });
   }
-  if (sizes.data) {
-    const [top] = sizes.data.classes;
-    const small = sizes.data.classes.filter((row) => row.key === "under1k" || row.key === "empty").reduce((sum, row) => sum + row.vaults, 0);
+  if (sizes.data && sizes.data.classes.length > 0) {
+    const { classes } = sizes.data;
+    // By its key, not by its place: a list without the class of $1M or more has no sentence about it.
+    const top = classes.find((row) => row.key === "1m");
+    const small = classes.filter((row) => row.key === "under1k" || row.key === "empty").reduce((sum, row) => sum + row.vaults, 0);
     chapters.push({
       id: "sizes",
       subject: "Vault size",
-      title: `${plural(top.vaults, "open user vault")} worth $1M or more ${top.vaults === 1 ? "holds" : "hold"} ${shareText(top.share)} of the value; ${countText(small)} are worth under $1K.`,
+      title: top ? `${plural(top.vaults, "open user vault")} worth $1M or more ${top.vaults === 1 ? "holds" : "hold"} ${shareText(top.share)} of the value; ${countText(small)} are worth under $1K.` : `${plural(sizes.data.open, "open user vault")}, by value.`,
       text: "Each open user vault is in one class by its value. HLP and its inner vaults are not user vaults and are not in these classes.",
-      figure: <ChapterTable n={++table} caption="Open user vaults by value" note={sources.cite("glance", "public list of vaults", sizes)} columns={sizeColumns({ max: 0, report: true })} rows={sizes.data.classes} rowId={(row) => row.key} />,
+      figure: <ChapterTable n={++table} caption="Open user vaults by value" note={sources.cite("glance", "public list of vaults", sizes)} columns={sizeColumns({ max: 0, report: true })} rows={classes} rowId={(row) => row.key} />,
     });
   }
   if (flows.data) {

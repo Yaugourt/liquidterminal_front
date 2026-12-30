@@ -6,7 +6,7 @@ import { RankBar } from "@/components/socle/RankBar";
 import { ReportChapter, ReportSheet } from "@/components/socle/ReportSheet";
 import { formatReadTime } from "@/lib/formatters/dateFormatting";
 import type { DatOverview } from "@/services/dat";
-import { createSourceList, ReportFigure } from "../perpetuals/shared/report-parts";
+import { createSourceList, ReportFigure, ReportWaiting } from "../perpetuals/shared/report-parts";
 import { latestRows, statementRows, type StatementRow } from "./bits";
 import { Quote, REPORT_CHANGE_COLUMNS, REPORT_COST_COLUMNS, REPORT_LATEST_COLUMNS, REPORT_MARKET_COLUMNS } from "./columns";
 import { againstText, costGaps, CostLines } from "./CostPanel";
@@ -44,8 +44,10 @@ function Sentences({ rows }: { rows: readonly StatementRow[] }) {
   );
 }
 
-export function DatReport({ data }: { data: DatOverview }) {
+export function DatReport({ data, onRetry }: { data: DatOverview; onRetry: () => void }) {
   const rows = statementRows(data);
+  // Every sentence and every table of the sheet is made of statements: without one there is nothing to write.
+  if (rows.length === 0) return <ReportWaiting failed={false} onRetry={onRetry} loadingText="No statement to report" />;
   const latest = latestRows(rows);
   const { sum, market } = data;
   const sources = createSourceList();
@@ -59,8 +61,8 @@ export function DatReport({ data }: { data: DatOverview }) {
 
   // The company with the most dated figures, one bar a day: bars, not a line, since no document says what it held in between.
   const daysOf = (id: string) => rows.filter((row) => row.companyId === id && row.change.kind !== "sameDay");
-  const longest = data.companies.map(({ id }) => daysOf(id)).reduce((best, one) => (one.length > best.length ? one : best));
-  const figure = (
+  const longest = data.companies.map(({ id }) => daysOf(id)).reduce<StatementRow[]>((best, one) => (one.length > best.length ? one : best), []);
+  const figure = longest.length > 0 && (
     <ReportFigure label="Figure 1" caption={`HYPE declared by ${longest[0].company.name}, at each day it gives`} note={`Bars from zero. ${documents()}`}>
       <RankBar
         caption={`HYPE declared by ${longest[0].company.name}`}

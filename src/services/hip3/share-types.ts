@@ -27,9 +27,12 @@ export type Hip3ShareData = z.infer<typeof hip3ShareDataSchema>;
 
 export const hip3ShareMixDataSchema = z.object({
   days: z.array(day),
-  categories: z.array(z.object({ key: z.string(), volumeUsd: z.array(nullableNumber) })),
+  /** `oiUsd` and `openInterest` below are the open interest at the end of each day; an older back sends neither. */
+  categories: z.array(z.object({ key: z.string(), volumeUsd: z.array(nullableNumber), oiUsd: z.optional(z.array(nullableNumber)) })),
   totalUsd: z.array(nullableNumber),
   gap: z.array(gap),
+  /** The open interest of the categories together, with its own gaps: a day can be whole for one figure and not the other. */
+  openInterest: z.optional(z.object({ totalUsd: z.array(nullableNumber), gap: z.array(gap) })),
   /** When the category list applied to EVERY day was read. */
   categoriesReadAt: z.int(),
 });

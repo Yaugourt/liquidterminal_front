@@ -4,6 +4,7 @@ import { truncateAddress } from "@/lib/formatters/numberFormatting";
 import type { ValidatorDetails } from "@/services/validators";
 import { nameText, Val } from "../shared/bits";
 import { eventColumns, eventId, REST_NOTE } from "../shared/columns";
+import { pastText } from "../shared/days";
 import { againstMedianText, countText, dayText, hypeText, hypeWords, INACTIVE_NOTE, JAILED_NOTE, newcomerText, pctText, plural, scopeLine, scopeText, signedHypeText, stampText, STATUS_LABEL, WINDOW_WORDS } from "../shared/format";
 import { BarRows, type HeadFigure } from "../shared/HeadFigures";
 import { reasonText } from "../shared/labels";
@@ -143,7 +144,7 @@ export function ValidatorReport({ data, onRetry }: { data: ValidatorDetails; onR
       deck="Where this validator stands in the register, what it takes and what it pays, how much of its own HYPE it stakes and who is behind it among the addresses read."
       method={[
         `Stake, rank, status, commission, rate and uptime come from the register. ${NAMES_TEXT} The description of a validator is its own text and stays on the page.`,
-        ...(kept ? [`The register is kept once a day since ${dayText(kept.since)}, ${plural(kept.points.length, "reading")} so far. Nothing exists before.`] : ["No earlier day of the register is kept yet."]),
+        ...(kept ? [`The stake of each day: ${plural(kept.points.length, "reading")} so far. ${pastText(kept.points, (point) => point.status === null)}.`] : ["No earlier day of the register is kept yet."]),
       ]}
       figures={figures}
       onRetry={onRetry}
