@@ -30,6 +30,7 @@ import { ClosingPanel } from "./panels/ClosingPanel";
 import { ListedPanel } from "./panels/ListedPanel";
 import { MostTradedPanel } from "./panels/MostTradedPanel";
 import { RibbonPanel } from "./panels/RibbonPanel";
+import { ActivityDaysPanel, ClosingCollateralPanel, ClosingSchedulePanel } from "./panels/TabPanels";
 import { WherePanel } from "./panels/WherePanel";
 import { Hip4Report } from "./report/Hip4Report";
 
@@ -59,10 +60,11 @@ function summaries(data: Hip4Overview | null) {
 }
 
 /**
- * The HIP-4 Overview. One read (`/hip4/overview`, every 60 s while mounted, a 304 when nothing changed) feeds every panel
- * and the Report, so the switches and the Screen / Report toggle never read again. A block the back could not read is one
- * line, never an empty box, and a failure of the whole read is one line with a Retry. On a phone the ribbon comes first
- * and every other panel is folded.
+ * The HIP-4 Overview. One read (`/hip4/overview`, every 60 s while mounted, a 304 when nothing changed) feeds its panels
+ * and the Report, so the switches and the Screen / Report toggle never read again. The three charts brought from the
+ * Activity and Markets tabs make the reads of those tabs while they are mounted (`panels/TabPanels.tsx`). A block the back
+ * could not read is one line, never an empty box, and a failure of the whole read is one line with a Retry. On a phone the
+ * ribbon comes first and every other panel is folded.
  */
 function Hip4Body() {
   useTopOnViewSwitch();
@@ -106,6 +108,12 @@ function Hip4Body() {
   const traded = { key: "traded", kind: "table", node: folded("Most traded", summary?.traded ?? "The most traded markets", tradedNode, tradedLine) } as const;
   const where = { key: "where", kind: "table", node: folded("Where", summary?.where ?? "By category and by deployer", whereNode, whereLine) } as const;
   const closing = { key: "closing", kind: "table", node: folded("Closing soon", summary?.closing ?? "The next closing times", closingNode, closingLine) } as const;
+  /** A chart of another tab: it reads for itself, so its fold's summary is in words only. */
+  const brought = (key: string, title: string, summaryText: string, node: ReactNode) =>
+    ({ key, kind: "chart", node: folded(title, summaryText, node, false) }) as const;
+  const history = brought("history", "Activity history", "Fills, users and fees per UTC day", <ActivityDaysPanel />);
+  const schedule = brought("schedule", "Closing schedule", "Live markets closing per day, by category", <ClosingSchedulePanel />);
+  const collateral = brought("collateral", "Collateral by closing day", "USDC locked, by the day a market closes", <ClosingCollateralPanel />);
   // Where and Closing soon share a row on a wide screen, unless one of them is only a line.
   const sideBySide = !phone && paired && !whereLine && !closingLine;
   const rows: BoardRow[] = [
@@ -113,6 +121,8 @@ function Hip4Body() {
     { panels: [traded] },
     ...(sideBySide ? [{ variant: "halves", align: "start", panels: [where, closing] } as const] : [{ panels: [where] }, { panels: [closing] }]),
     { panels: listedLine && view !== "charts" ? [] : [{ key: "listed", kind: "chart", size: "wide", node: folded("Listed against traded", summary?.listed ?? "Open markets against contracts traded", listedNode, listedLine) }] },
+    { panels: [{ ...history, size: "wide" }] },
+    { variant: "halves", panels: [schedule, collateral] },
   ];
 
   return (

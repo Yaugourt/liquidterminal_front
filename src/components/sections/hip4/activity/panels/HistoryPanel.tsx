@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import type { DoorTarget } from "@/components/socle/DoorLink";
 import { Figure, Figures } from "@/components/socle/Figure";
 import { Legend } from "@/components/socle/Legend";
 import { Panel } from "@/components/socle/Panel";
@@ -117,8 +118,9 @@ function SplitFigures({ split }: { split: SplitFacts }) {
  * One measure per complete UTC day over 30 days, 90 days or the whole series (a switch reads nothing). The Users view
  * draws distinct users and fills per user one under the other: more users, or more fills each, is how the fills rise. A
  * day the fills step up is marked with a dashed line, and the latest one shown is put in words above the chart.
+ * The HIP-4 Overview shows the same panel, with its door on this tab.
  */
-export function HistoryPanel({ read }: { read: Hip4HistoryRead }) {
+export function HistoryPanel({ read, door = hip4Door("Overview") }: { read: Hip4HistoryRead; door?: DoorTarget }) {
   const [measure, setMeasure] = useState<Measure>("fills");
   const [range, setRange] = useState<Range>("90d");
   const state = useBlockPanel(read, pick, { expected: EXPECTED, isEmpty });
@@ -175,7 +177,7 @@ export function HistoryPanel({ read }: { read: Hip4HistoryRead }) {
           ]}
         />
       }
-      door={hip4Door("Overview")}
+      door={door}
       emptyLabel="No complete day yet"
       skeleton="block"
       reserveHeight={260}
