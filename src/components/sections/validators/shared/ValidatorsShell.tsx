@@ -38,6 +38,8 @@ export interface PanelEntry {
   node: ReactNode;
   /** The node is one line that carries its own title: a phone shows it as it is, without a fold around it. */
   isLine?: boolean;
+  /** The panel reads its own route: the block it is named after is not in the answer of the page, and it says itself what is missing. */
+  ownRead?: boolean;
   /** A panel of the same kind set under this one, in its cell: it fills the height the neighbour leaves. Used with the first in every view. */
   below?: PanelEntry;
 }
@@ -119,7 +121,7 @@ export function ValidatorsShell<A extends { page: ValidatorsPageState }>({ read,
 
   const entries = rows.flatMap((row) => row.panels.flatMap((entry) => (entry.below ? [entry, entry.below] : [entry])));
   const titles = Object.fromEntries(entries.filter((entry) => !entry.key).map((entry) => [entry.block, entry.title]));
-  const missing = (entry: PanelEntry) => data !== null && blockOf(entry.block)?.data === null;
+  const missing = (entry: PanelEntry) => data !== null && !entry.ownRead && blockOf(entry.block)?.data === null;
   const reasonOf = (entry: PanelEntry) => {
     const [code] = blockOf(entry.block)?.reasons ?? [];
     return `${reasonText(code, "The service has no reading of it")}. It is asked again by itself.`;

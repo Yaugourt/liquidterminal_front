@@ -1,12 +1,14 @@
 import { useEffect } from "react";
 import { useDataFetching } from "@/hooks/useDataFetching";
 import { isDocumentHidden } from "@/lib/visibility";
-import { fetchFlows, fetchOverview, fetchSet, fetchStakers, fetchValidator, isSwitchedOff, notReadySeconds } from "../api";
+import { fetchFlows, fetchOverview, fetchQueueHistory, fetchSet, fetchStakers, fetchValidator, isSwitchedOff, notReadySeconds } from "../api";
 
 /** The pages built on the register, which the back reads every minute. */
 export const VALIDATORS_POLL_MS = 60_000;
 /** The stakers and the flows: the 100 addresses are read one by one, over minutes. */
 export const VALIDATORS_SLOW_POLL_MS = 300_000;
+/** The queue by day: our record gains a row a day. */
+export const VALIDATORS_HISTORY_POLL_MS = 3_600_000;
 
 // `maxRetries: 0`: a failed page shows its Retry at once; the poll asks again by itself.
 const POLL = { refreshInterval: VALIDATORS_POLL_MS, maxRetries: 0 } as const;
@@ -31,6 +33,8 @@ export const useValidatorsOverview = () => useServiceState(useDataFetching({ fet
 export const useValidatorSet = () => useServiceState(useDataFetching({ fetchFn: fetchSet, dependencies: [], ...POLL }));
 export const useStakers = () => useServiceState(useDataFetching({ fetchFn: fetchStakers, dependencies: [], ...SLOW_POLL }));
 export const useStakingFlows = () => useServiceState(useDataFetching({ fetchFn: fetchFlows, dependencies: [], ...SLOW_POLL }));
+/** The unstaking queue by day, for the panel that draws it: that panel's own read (FR-307). */
+export const useQueueHistory = () => useServiceState(useDataFetching({ fetchFn: fetchQueueHistory, dependencies: [], refreshInterval: VALIDATORS_HISTORY_POLL_MS, maxRetries: 0 }));
 
 /** One validator. The answer carries the address it was asked for: the previous one never shows under a new address. */
 export function useOneValidator(address: string) {
