@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { answer, load } from "./load.mjs";
 
-const { categorySpread, dotDomain, median, pastScale, BASE_RATE_YR } = await load("src/components/sections/perpetuals/markets/charts-model.ts");
+const { categorySpread, dotDomain, median, pastScale, volumeSpread, BASE_RATE_YR } = await load("src/components/sections/perpetuals/markets/charts-model.ts");
 
 const FLOOR = 1_000_000;
 const { rows } = answer("perps/markets-response-2026-11-21.json");
@@ -68,3 +68,25 @@ assert.deepEqual(dotDomain([0, 0, 0]), [-1, 1]);
 assert.equal(pastScale([11, 11, 11, 11, 50], dotDomain([11, 11, 11, 11, 50])), 0);
 // One far value does not stretch the scale.
 assert.equal(pastScale([1, 2, 3, 4, 5, 900], dotDomain([1, 2, 3, 4, 5, 900])), 1);
+
+// Volume concentration: brackets and shares, the other way from the raw rows.
+const traded = rows.filter((row) => row.volume24hUsd !== null);
+const whole = traded.reduce((sum, row) => sum + row.volume24hUsd, 0);
+const shares = volumeSpread(rows);
+assert.equal(shares.markets, traded.length);
+assert.equal(shares.markets + shares.missing, rows.length);
+const bounds = [1e9, 1e8, 1e7, 1e6, 0];
+shares.brackets.forEach((bracket, index) => {
+  const inside = traded.filter((row) => row.volume24hUsd >= bounds[index] && !(row.volume24hUsd >= (bounds[index - 1] ?? Infinity)));
+  assert.equal(bracket.markets, inside.length, `${bracket.label}: markets`);
+  assert.equal(bracket.marketShare, inside.length / traded.length, `${bracket.label}: share of the markets`);
+  assert.ok(Math.abs(bracket.volumeShare - inside.reduce((sum, row) => sum + row.volume24hUsd, 0) / whole) < 1e-12, `${bracket.label}: share of the volume`);
+});
+assert.equal(shares.brackets.reduce((sum, bracket) => sum + bracket.markets, 0), traded.length);
+const above = (k) => traded.map((row) => row.volume24hUsd).sort((a, b) => b - a).slice(0, k).reduce((sum, value) => sum + value, 0) / whole;
+assert.ok(above(shares.half) >= 0.5 && above(shares.half - 1) < 0.5, "half of the volume");
+assert.ok(Math.abs(shares.tenShare - above(10)) < 1e-12);
+// Read off the recording: two markets make half of the volume.
+assert.deepEqual([shares.half, shares.brackets[0].markets, shares.brackets[4].markets], [2, 3, 192]);
+assert.equal(volumeSpread([]), null);
+assert.equal(volumeSpread([row("A", null, 0.1)]), null);

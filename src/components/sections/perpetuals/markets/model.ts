@@ -3,6 +3,8 @@ import { fractionOf } from "../shared/figures";
 import { marketText } from "../shared/labels";
 import { OTHER_CATEGORY } from "../shared/market-filters";
 
+export { brackets, type Bracket } from "./charts-model";
+
 /**
  * Every figure of the Markets tab, worked out from the rows of `GET /perps/markets` and nothing else:
  * sums, counts, shares, volume weighted moves. Pure and typed, so a component only draws what is here.
@@ -307,28 +309,6 @@ export { filterChoices, filterMarkets, NO_FILTERS, type FilterChoice, type Scope
 /* ------------------------------------------------------------------ */
 /* Report facts                                                        */
 /* ------------------------------------------------------------------ */
-
-export interface Bracket {
-  label: string;
-  markets: MarketRow[];
-  volumeUsd: number | null;
-}
-
-const BRACKETS: ReadonlyArray<readonly [number, number, string]> = [
-  [1e9, Infinity, "$1B or more"],
-  [1e8, 1e9, "$100M to $1B"],
-  [1e7, 1e8, "$10M to $100M"],
-  [1e6, 1e7, "$1M to $10M"],
-  [0, 1e6, "Under $1M"],
-];
-
-/** The markets by size of 24 h volume, in five brackets; each market counts once. A market with no volume is in none. */
-export function brackets(rows: readonly MarketRow[]): Bracket[] {
-  return BRACKETS.map(([low, high, label]) => {
-    const markets = rows.filter((row) => row.volume24hUsd !== null && row.volume24hUsd >= low && row.volume24hUsd < high).sort((a, b) => (b.volume24hUsd as number) - (a.volume24hUsd as number));
-    return { label, markets, volumeUsd: sumOf(markets, volumeOf) };
-  });
-}
 
 /** The markets with the most 24 h volume first (equal volumes by id, so the order is the same at every read). */
 export const byVolume = (rows: readonly MarketRow[]) => [...rows].sort((a, b) => (b.volume24hUsd ?? -1) - (a.volume24hUsd ?? -1) || a.id.localeCompare(b.id));
