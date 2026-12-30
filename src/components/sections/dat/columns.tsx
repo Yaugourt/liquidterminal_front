@@ -29,6 +29,7 @@ const cost: FoldColumn<StatementRow> = {
     return c.perHypeUsd === null ? all : <TwoLines end sub={all}>{`${costEachText(c.perHypeUsd)} a HYPE`}</TwoLines>;
   },
 };
+export const PUBLISHED_COST = cost;
 const place: FoldColumn<StatementRow> = { id: "place", header: "Where", width: "auto", foldOnly: true, cell: (row) => row.place };
 const sentence: FoldColumn<StatementRow> = { id: "sentence", header: "What it says", width: "auto", foldOnly: true, cell: (row) => <Quote row={row} /> };
 const note: FoldColumn<StatementRow> = { id: "note", header: "Note", width: "auto", foldOnly: true, cell: (row) => row.note };

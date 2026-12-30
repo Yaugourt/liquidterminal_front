@@ -2,16 +2,22 @@
 
 import { Panel } from "@/components/socle/Panel";
 import type { PanelStatus } from "@/components/socle/panel-state";
+import { ChartFill } from "@/components/socle/PanelView";
 import { TipFigure, TipLine, TipTitle } from "@/components/socle/RowTip";
 import type { DatOverview } from "@/services/dat";
 import { Fig, Figs } from "../hype/shared/bits";
 import { Key, type InkId } from "../hype/shared/ink";
 import { LinesChart } from "../hype/shared/LinesChart";
-import { closeOverCost, costChart, type CostChart } from "./costs";
+import { NoData } from "../perpetuals/shared/checkup/NoData";
+import { Twin, useTwinPart } from "../priority-fees/shared/Twin";
+import { AsOf, Company } from "./bits";
+import { PUBLISHED_COST } from "./columns";
+import { closeOverCost, costChart, costRows, type CostChart, type CostRow } from "./costs";
+import { FoldTable, type FoldColumn } from "./FoldTable";
 import { costEachText, dayText, priceText, shareText } from "./format";
 
 /** One colour a company, in the order of the holdings; the price is the white line. */
-const INKS: readonly InkId[] = ["blue", "violet", "amber", "indigo"];
+export const INKS: readonly InkId[] = ["blue", "violet", "amber", "indigo"];
 
 /** "15.7% above": the last close against a cost. */
 export function againstText(fraction: number): string {
@@ -57,22 +63,39 @@ export function costGaps(chart: CostChart): string[] {
   ];
 }
 
-/** Are the treasuries above their cost? The closes of HYPE and the cost each company states, from its as-of day on. */
-export function CostPanel({ data, status, onRetry }: { data: DatOverview | null; status: PanelStatus; onRetry: () => void }) {
+const NO_CLOSE = "No daily close of HYPE for this day";
+const NO_EACH = "The document gives a total only";
+const COST_COLUMNS: readonly FoldColumn<CostRow>[] = [
+  { id: "company", header: "Company", width: "minmax(0,1fr)", cell: ({ row }) => <Company company={row.company} sub={<><span className="max-[760px]:hidden">{row.company.name}</span><span className="min-[761px]:hidden"><AsOf row={row} /></span></>} /> },
+  { id: "asOf", header: "As of", width: "auto", cell: ({ row }) => <AsOf row={row} /> },
+  { id: "cost", header: PUBLISHED_COST.header, width: "auto", numeric: true, phone: true, cell: ({ row }) => PUBLISHED_COST.cell(row) },
+  { id: "close", header: "Close that day", width: "auto", numeric: true, cell: ({ close }) => (close === null ? <NoData reason={NO_CLOSE} /> : priceText(close)) },
+  { id: "against", header: "Close against cost", width: "auto", numeric: true, cell: ({ against, close }) => (against === null ? <NoData reason={close === null ? NO_CLOSE : NO_EACH} /> : againstText(against)) },
+];
+export function CostTable({ rows }: { rows: readonly CostRow[] }) {
+  return <FoldTable caption="Statements that come with a cost" columns={COST_COLUMNS} rows={rows} rowId={({ row }) => row.id} rowHeight={38} />;
+}
+
+/** Are the treasuries above their cost? The closes of HYPE and the cost each company states, from its as-of day on; in Tables, each cost beside the close of its day. */
+export function CostPanel({ data, status, onRetry, height }: { data: DatOverview | null; status: PanelStatus; onRetry: () => void; height: number }) {
   const chart = data ? costChart(data) : null;
+  const rows = data ? costRows(data) : [];
+  const wanted = useTwinPart();
+  // The costs do not depend on the closes: without them the table stays.
+  const part = chart ? wanted : "table";
   const closes = data?.closes;
   return (
     <Panel
       id="dat-cost"
       title="Price and stated cost"
-      suffix="HYPE/USDC, daily close"
+      suffix={part === "chart" ? "HYPE/USDC, daily close" : "statements with a cost"}
       source={["liquidterminal", "hyperliquid"]}
       status={status === "ready" && closes?.status === "stale" ? "partial" : status}
       readAt={closes?.readAt ?? null}
       onRetry={onRetry}
-      capture={{ filename: "dat-price-and-cost" }}
+      capture={{ filename: part === "chart" ? "dat-price-and-cost" : "dat-stated-costs" }}
       figures={
-        chart && (
+        chart && part === "chart" && (
           <Figs>
             {chart.lines.map((line, i) => (
               <Fig key={line.company.id} lead={i === 0} label={`Close against the cost of ${line.company.ticker}`} value={againstText(closeOverCost(chart, line))} sub={`${costEachText(line.stated[line.stated.length - 1].perHypeUsd)} as of ${dayText(line.stated[line.stated.length - 1].asOf)}`} />
@@ -82,21 +105,28 @@ export function CostPanel({ data, status, onRetry }: { data: DatOverview | null;
         )
       }
       legend={
-        chart && (
+        part === "table" ? data && (
+          <>
+            <Key>The cost the company gives in the same document, for the whole amount. Never recalculated</Key>
+            {chart?.without.map(({ ticker }) => <Key key={ticker}>{`${ticker} publishes no cost`}</Key>)}
+            <Key>{`Entered by hand from public documents, last checked ${dayText(data.checkedOn)}`}</Key>
+          </>
+        ) : chart && (
           <>
             <Key ink="white">Close of HYPE</Key>
             {chart.lines.map((line, i) => <Key key={line.company.id} ink={INKS[i % INKS.length]}>{`Cost stated by ${line.company.ticker}`}</Key>)}
             <Key>Dot: the day a cost is stated for. It is held until the next one, and not known in between</Key>
             {costGaps(chart).map((text) => <Key key={text}>{text}</Key>)}
             <Key>The scale does not start at zero</Key>
+            {data && <Key>{`Costs entered by hand, last checked ${dayText(data.checkedOn)}`}</Key>}
             {closes?.status === "stale" && <Key>{`The closes stop on ${dayText(chart.days[chart.days.length - 1])}`}</Key>}
           </>
         )
       }
       skeleton="block"
-      reserveHeight={280}
+      reserveHeight={height}
     >
-      {chart && <CostLines chart={chart} height={280} />}
+      {data && <Twin part={part} chart={chart && <ChartFill height={height}>{(tall) => <CostLines chart={chart} height={tall} />}</ChartFill>} table={<CostTable rows={rows} />} />}
     </Panel>
   );
 }

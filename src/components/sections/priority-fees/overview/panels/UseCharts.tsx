@@ -5,7 +5,10 @@ import { formatUtcDay } from "@/lib/formatters/dateFormatting";
 import { LinesChart } from "../../../hype/shared/LinesChart";
 import { countText, shareText, type PriorityUse } from "../model";
 
-/** The two lines, one over the other on the same days: a share and a count do not share a scale. */
+/** The two titles and the space between the charts, px. */
+const AROUND = 64;
+
+/** The two lines, one over the other on the same days: a share and a count do not share a scale. `height` is that of the two together. */
 export function UseCharts({ use, height }: { use: PriorityUse; height: number }) {
   const { days } = use;
   const words = (index: number) => {
@@ -39,7 +42,7 @@ export function UseCharts({ use, height }: { use: PriorityUse; height: number })
       {charts.map((chart) => (
         <div key={chart.id} className="min-w-0">
           <h3 className="mb-1 text-[13px] font-medium leading-5">{chart.title}</h3>
-          <LinesChart days={days.map((day) => day.day)} series={[{ id: chart.id, ink: "white", values: chart.values }]} scale="zero" axisText={chart.format} tip={tip} describe={words} label={`${chart.title} per full UTC day, ${span}`} height={height} />
+          <LinesChart days={days.map((day) => day.day)} series={[{ id: chart.id, ink: "white", values: chart.values }]} scale="zero" axisText={chart.format} tip={tip} describe={words} label={`${chart.title} per full UTC day, ${span}`} height={Math.floor((height - AROUND) / 2)} />
         </div>
       ))}
     </div>

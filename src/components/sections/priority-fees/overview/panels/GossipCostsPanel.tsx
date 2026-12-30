@@ -3,6 +3,7 @@
 import { useMemo } from "react";
 import { Figure, Figures } from "@/components/socle/Figure";
 import { Panel } from "@/components/socle/Panel";
+import { ChartFill } from "@/components/socle/PanelView";
 import type { PfGossipCycles, PriorityFeesOverview } from "@/services/priority-fees";
 import { Key } from "../../../hype/shared/ink";
 import { useIsPhone } from "../../../perpetuals/shared/checkup/PhoneFold";
@@ -20,7 +21,7 @@ const isEmpty = (data: PfGossipCycles) => gossipPrices(data.costs) === null;
  * What does each gossip auction cost? A price is the one the source stored, or a tenth of the start of the next auction of
  * the slot, which is the rule of Hyperliquid. An auction with neither has no dot and is counted in the legend.
  */
-export function GossipCostsPanel({ read }: { read: PfRead }) {
+export function GossipCostsPanel({ read, height }: { read: PfRead; height: number }) {
   const phone = useIsPhone();
   const state = useBlockPanel(read, pick, { expected: EXPECTED, isEmpty });
   const cycles = read.data?.gossipCycles.data ?? null;
@@ -56,10 +57,10 @@ export function GossipCostsPanel({ read }: { read: PfRead }) {
       }
       emptyLabel="No auction of the window has a known price yet"
       skeletonSize={6}
-      reserveHeight={280}
+      reserveHeight={height}
       {...state}
     >
-      {view && <GossipCostsChart view={view} height={280} />}
+      {view && <ChartFill height={height}>{(tall) => <GossipCostsChart view={view} height={tall} />}</ChartFill>}
     </Panel>
   );
 }

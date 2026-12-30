@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { DataTable, type DataTableColumn } from "@/components/socle/DataTable";
 import { Legend } from "@/components/socle/Legend";
 import { Panel } from "@/components/socle/Panel";
+import { useViewRows } from "@/components/socle/PanelView";
 import { PanelSegment } from "@/components/socle/PanelSegment";
 import { BarCell } from "@/components/socle/RankBar";
 import { formatUtcClock, formatUtcDay } from "@/lib/formatters/dateFormatting";
@@ -36,6 +37,7 @@ const unknownWinner = <NoData reason="The next auction of the slot was not read"
  */
 export function GossipWinnersPanel({ read }: { read: PfRead }) {
   const phone = useIsPhone();
+  const pageSize = useViewRows(10, 25);
   const [view, setView] = useState<View>("ip");
   const [slot, setSlot] = useState<string>("all");
   const state = useBlockPanel(read, pick, { expected: EXPECTED, isEmpty });
@@ -135,7 +137,7 @@ export function GossipWinnersPanel({ read }: { read: PfRead }) {
           )}
         />
       ) : (
-        <DataTable caption="The latest gossip auctions over" columns={cycleColumns} rows={cycles} rowId={(c) => `${c.slot}-${c.start}`} rowHeight={32} pageSize={20} captureRows={12} emptyLabel="No auction over on this slot" />
+        <DataTable caption="The latest gossip auctions over" columns={cycleColumns} rows={cycles} rowId={(c) => `${c.slot}-${c.start}`} rowHeight={32} pageSize={pageSize} captureRows={12} emptyLabel="No auction over on this slot" />
       )}
     </Panel>
   );

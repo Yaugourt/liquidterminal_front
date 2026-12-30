@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { PriorityFeesOverviewPage } from "@/components/sections/priority-fees/overview/PriorityFeesOverviewPage";
+import { parsePanelView } from "@/components/socle/panel-view";
 import { parseViewMode } from "@/components/socle/view-mode";
 import { HL_SECTIONS, isPublic } from "@/lib/sidebar-config";
 
@@ -13,8 +14,8 @@ export const metadata: Metadata = {
   robots: indexable ? { index: true, follow: true } : { index: false, follow: false },
 };
 
-/** The Overview of the Priority fees section, at `/priority-fees`: reads `?view=` so a link to the Report opens on the Report. */
-export default async function PriorityFeesOverviewRoute({ searchParams }: { searchParams: Promise<{ view?: string | string[] }> }) {
-  const { view } = await searchParams;
-  return <PriorityFeesOverviewPage initialView={parseViewMode(view)} />;
+/** The Overview of the Priority fees section, at `/priority-fees`: reads `?view=` and `?show=`, so a link opens on the Report, or on the charts or the tables alone. */
+export default async function PriorityFeesOverviewRoute({ searchParams }: { searchParams: Promise<{ view?: string | string[]; show?: string | string[] }> }) {
+  const { view, show } = await searchParams;
+  return <PriorityFeesOverviewPage initialView={parseViewMode(view)} initialShow={parsePanelView(show)} />;
 }

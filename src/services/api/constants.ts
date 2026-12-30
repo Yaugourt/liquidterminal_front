@@ -141,6 +141,7 @@ export const ENDPOINTS = {
   // Priority fees Overview (docs/DATA_BUDGET.md BK-R-83 in the API repo)
   PRIORITY_FEES_OVERVIEW: '/priority-fees/overview',
   PRIORITY_FEES_PAYERS_DAILY: '/priority-fees/payers/daily',
+  PRIORITY_FEES_GOSSIP_DAILY: '/priority-fees/gossip/daily',
   // Portfolio margin page (docs/DATA_BUDGET.md FR-201 to FR-203)
   PM_OVERVIEW: '/portfolio-margin/overview',
   PM_ACCOUNTS: '/portfolio-margin/accounts',

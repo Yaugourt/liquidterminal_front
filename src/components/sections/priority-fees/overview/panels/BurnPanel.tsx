@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { Figure, Figures } from "@/components/socle/Figure";
 import { Legend } from "@/components/socle/Legend";
 import { Panel } from "@/components/socle/Panel";
+import { ChartFill } from "@/components/socle/PanelView";
 import { PanelSegment } from "@/components/socle/PanelSegment";
 import { formatUtcClock, formatUtcDay } from "@/lib/formatters/dateFormatting";
 import type { Block, PfDaily, PfHourly, PriorityFeesOverview } from "@/services/priority-fees";
@@ -11,7 +12,9 @@ import { NoData } from "../../../perpetuals/shared/checkup/NoData";
 import { useBlockPanel } from "../../../perpetuals/shared/useBlockPanel";
 import { countText, dailyMedian, hypeText, quantile, usdText } from "../model";
 import type { PfRead } from "../read";
+import { Twin, useTwinPart } from "../../shared/Twin";
 import { BurnBars, type TimeBar } from "./BurnBars";
+import { BurnDaysTable, BurnHoursTable } from "./BurnTable";
 
 type Range = "24h" | "30d" | "90d" | "all";
 type Measure = "hype" | "fills";
@@ -33,11 +36,15 @@ const dayMs = (day: string) => Date.parse(`${day}T00:00:00Z`);
  * The HYPE burned by the order priority over time: hourly slices for the last 24 hours (or the fills that paid), daily
  * totals for 30 days, 90 days or every day the source serves. The daily median is a line, the peak and the total are
  * figures. A span the source does not serve is hatched. The gossip burn is not drawn: its auctions are read for the last
- * 24 hours only and it is another mechanism (the legend says so).
+ * 24 hours only and it is another mechanism (the legend says so). In Tables the same range is rows, a day or a slice
+ * each, with the fills, the addresses and what a fill paid.
  */
-export function BurnPanel({ read }: { read: PfRead }) {
+export function BurnPanel({ read, height }: { read: PfRead; height: number }) {
+  const part = useTwinPart();
   const [range, setRange] = useState<Range>("30d");
-  const [measure, setMeasure] = useState<Measure>("hype");
+  const [asked, setMeasure] = useState<Measure>("hype");
+  // The rows have both measures.
+  const measure = part === "table" ? "hype" : asked;
   const hourly = range === "24h";
   const pick = (answer: PriorityFeesOverview): Block<PfHourly | PfDaily> => (hourly ? answer.hourly : answer.daily);
   const state = useBlockPanel(read, pick, { expected: EXPECTED, isEmpty: (d) => ("slices" in d ? d.slices.length === 0 : d.days.length === 0) });
@@ -65,6 +72,7 @@ export function BurnPanel({ read }: { read: PfRead }) {
         peakText: `${formatUtcClock(peak.start)} UTC`,
         axis: (ms: number) => formatUtcClock(ms),
         partial: false,
+        days: null as PfDaily["days"] | null,
       };
     }
     if (!dailyData || dailyData.days.length === 0) return null;
@@ -92,6 +100,7 @@ export function BurnPanel({ read }: { read: PfRead }) {
       peakText: formatUtcDay(peakDay.day),
       axis: (ms: number) => formatUtcDay(ms),
       partial: days.some((d) => d.partial),
+      days,
       served: days.length,
       expected: Math.round((last - from) / DAY_MS),
     };
@@ -111,11 +120,11 @@ export function BurnPanel({ read }: { read: PfRead }) {
       controlWraps
       control={
         <div className="flex flex-wrap items-center gap-2">
-          {hourly && <PanelSegment label="Measure" options={MEASURES} value={measure} onChange={setMeasure} />}
+          {hourly && part === "chart" && <PanelSegment label="Measure" options={MEASURES} value={measure} onChange={setMeasure} />}
           <PanelSegment label="Range" options={RANGES} value={range} onChange={setRange} />
         </div>
       }
-      capture={{ filename: `priority-burn-${range}`, claim }}
+      capture={{ filename: `priority-burn-${range}${part === "table" ? "-table" : ""}`, claim }}
       figures={
         view && (
           <Figures>
@@ -132,21 +141,24 @@ export function BurnPanel({ read }: { read: PfRead }) {
       legend={
         <Legend
           items={[
-            { label: hourly ? "A slice not answered is covered by its wider neighbour" : "Hatched: a day the source does not serve" },
-            ...(view?.partial ? [{ label: "Lighter: the day still running" }] : []),
-            { label: "Gossip burn not drawn: read for the last 24 hours only" },
+            { label: hourly ? "A slice not answered is covered by its wider neighbour" : part === "table" ? "A day the source does not serve has no row" : "Hatched: a day the source does not serve" },
+            ...(view?.partial && part === "chart" ? [{ label: "Lighter: the day still running" }] : []),
+            ...(part === "table" ? [{ label: hourly ? "Dollars: est., at the HYPE price of the read" : "Dollars: est., at the close of HYPE that day" }, { label: "A fill: the HYPE burned over the fills that paid, an average" }, { label: "Dash: not read for that day" }] : []),
+            { label: part === "table" ? "Gossip burn not in it: another mechanism" : "Gossip burn not drawn: another mechanism" },
           ]}
         />
       }
       emptyLabel="No priority fee burned in the range"
       skeletonSize={6}
-      reserveHeight={300}
+      reserveHeight={height}
       {...state}
     >
       {view && (
-        <div className="px-4 pb-2">
-          <BurnBars bars={view.bars} from={view.from} to={view.to} valueText={valueText} median={hourly ? null : view.median} axis={view.axis} label={`Order priority burned, ${range}`} />
-        </div>
+        <Twin
+          part={part}
+          chart={<ChartFill height={height}>{(tall) => <BurnBars bars={view.bars} from={view.from} to={view.to} valueText={valueText} median={hourly ? null : view.median} axis={view.axis} label={`Order priority burned, ${range}`} height={tall} />}</ChartFill>}
+          table={view.days ? <BurnDaysTable days={view.days} /> : hourlyData && <BurnHoursTable data={hourlyData} />}
+        />
       )}
     </Panel>
   );
