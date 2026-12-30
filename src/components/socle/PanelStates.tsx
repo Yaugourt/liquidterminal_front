@@ -78,9 +78,9 @@ export function PanelEmpty({ label }: { label: string }) {
   );
 }
 
-/** Said under a failure while a read of the page is past the loading limit and still being asked. */
-export function StillTrying() {
-  return useStillTrying() ? <span className="text-[13px] leading-5 text-text-secondary">The service is slow to answer. Still trying.</span> : null;
+/** Said under a failure while the read that `retry` asks again is past the loading limit and still being asked. */
+export function StillTrying({ retry }: { retry: (() => void) | undefined }) {
+  return useStillTrying(retry) ? <span className="text-[13px] leading-5 text-text-secondary">The service is slow to answer. Still trying.</span> : null;
 }
 
 /**
@@ -95,7 +95,7 @@ export function PanelFailure({ onRetry, title, retryLabel = "Retry", children }:
         <ErrorIcon />
       </span>
       <b className="text-[16px] font-semibold leading-6 text-text-primary">{title ?? "Could not load"}</b>
-      {title === undefined && <StillTrying />}
+      {title === undefined && <StillTrying retry={onRetry} />}
       {onRetry && (
         <button
           type="button"
