@@ -1,7 +1,9 @@
 "use client";
 
-import type { StableOverview } from "@/services/stable";
-import { dayMs, dayYearText, plural, shareText, spanText, usdText } from "../shared/format";
+import type { DailyHistory, StableOverview } from "@/services/stable";
+import { dayChanges } from "../shared/charts-model";
+import { changeFacts } from "../shared/day-change-model";
+import { countText, dayMs, dayYearText, plural, shareText, signedUsdText, spanText, usdText } from "../shared/format";
 import { BarRows, type HeadFigure } from "../shared/HeadFigures";
 import { spotFigure } from "../shared/figures";
 import { reasonText } from "../shared/labels";
@@ -11,6 +13,15 @@ import { INFERRED_TEXT, nextSentence } from "../shared/yield-bits";
 import { bookColumns, depthWord, roleColumns, stablecoinColumns } from "./columns";
 import { SYMBOL_INK } from "../supply/panels";
 import { othersName } from "./panels";
+
+/** What the panel of the day-by-day change shows of one series, in one sentence. */
+function changeSentence(name: string, history: DailyHistory): string {
+  const facts = changeFacts(dayChanges(history, 90));
+  if (facts.read === 0) return "";
+  const rise = facts.rise ? ` The largest rise was ${signedUsdText(facts.rise.change)}, on ${dayYearText(facts.rise.at)}.` : "";
+  const fall = facts.fall ? ` The largest fall was ${signedUsdText(facts.fall.change)}, on ${dayYearText(facts.fall.at)}.` : "";
+  return ` From one day to the next over the last 90 days, ${name} rose on ${countText(facts.up)} of the ${plural(facts.read, "full day")} read and fell on ${countText(facts.down)}.${rise}${fall}`;
+}
 
 export function OverviewReport({ data, onRetry }: { data: StableOverview; onRetry: () => void }) {
   const sources = stableSources();
@@ -46,7 +57,7 @@ export function OverviewReport({ data, onRetry }: { data: StableOverview; onRetr
       id: "history",
       subject: "In spot balances",
       title: d90 ? `USDC in spot balances stands at ${usdText(d90.to.value)}, ${shareText(Math.abs(d90.fromPeakShare))} under the highest day of the last 90 days.` : "USDC in spot balances, day by day.",
-      text: d90 ? `That day was ${dayYearText(dayMs(d90.peak.day))}, at ${usdText(d90.peak.value)}. A day without a reading is left empty and counted.` : "A day without a reading is left empty and counted.",
+      text: `${d90 ? `That day was ${dayYearText(dayMs(d90.peak.day))}, at ${usdText(d90.peak.value)}. ` : ""}A day without a reading is left empty and counted.${changeSentence("USDC", history.data.usdc)}${changeSentence("the others together", history.data.others)}`,
       figure: <ChapterTable n={++n} caption="Spot balances over four windows" note={`One value a UTC day; the peak is the highest day. Others: USDT0 and USDE together. ${sources.cite("history", "spot balances by day", history, SERIES)}`} columns={windowColumns("usd")} rows={[...windowRows("USDC", history.data.usdc), ...windowRows("Others", history.data.others)]} rowId={(row) => row.id} />,
     });
   }
