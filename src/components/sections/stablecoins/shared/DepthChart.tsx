@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type KeyboardEvent } from "react";
 import { useMeasuredWidth } from "@/components/socle/charts/useMeasuredWidth";
 import { RowTipCard, TipFigure, TipLine, TipTitle, type TipAnchor } from "@/components/socle/RowTip";
 import type { PegBook } from "@/services/stable";
@@ -25,11 +25,11 @@ const cumulate = (levels: PegBook["bids"]): Step[] => {
 /**
  * The book as dollars piled up from the best price, against one dollar in basis points: bids on the left, asks on the right,
  * the band of 0.2 % behind. Where the 20 levels read stop, the curve goes on dashed: there may be more. The view shows the
- * band and 15 bp around it.
+ * band and 15 bp around it. The arrow keys go from level to level, by price.
  */
 export function DepthChart({ book, height = 280 }: { book: PegBook; height?: number }) {
   const [ref, width] = useMeasuredWidth<HTMLDivElement>();
-  const [anchor, setAnchor] = useState<(TipAnchor & { step: Step; side: "bid" | "ask" }) | null>(null);
+  const [anchor, setAnchor] = useState<(TipAnchor & { step: Step; side: "bid" | "ask"; byKeyboard?: boolean }) | null>(null);
   const bids = cumulate(book.bids);
   const asks = cumulate(book.asks);
   const low = -BAND - 15;
@@ -64,20 +64,45 @@ export function DepthChart({ book, height = 280 }: { book: PegBook; height?: num
   const bid = curve(bids, low);
   const ask = curve(asks, high);
 
+  /** The levels in view, from the lowest price to the highest. */
+  const levels = [...bids.filter(inView).map((step) => ({ step, side: "bid" as const })), ...asks.filter(inView).map((step) => ({ step, side: "ask" as const }))].sort((a, b) => a.step.price - b.step.price);
+  const keyOf = (level: (typeof levels)[number]) => `${level.side}${level.step.bp}`;
+
   const move = (event: { clientX: number; clientY: number; currentTarget: HTMLElement }) => {
-    if (right <= 0) return;
+    if (right <= 0 || levels.length === 0) return;
     const rect = event.currentTarget.getBoundingClientRect();
     const px = event.clientX - rect.left;
-    const all = [...bids.filter(inView).map((step) => ({ step, side: "bid" as const })), ...asks.filter(inView).map((step) => ({ step, side: "ask" as const }))];
-    if (all.length === 0) return;
-    const best = all.reduce((near, one) => (Math.abs(x(one.step.bp) - px) < Math.abs(x(near.step.bp) - px) ? one : near));
-    setAnchor({ key: `${best.side}${best.step.bp}`, x: rect.left + x(best.step.bp), y: Math.max(rect.top + 4, event.clientY - 20), ...best });
+    const best = levels.reduce((near, one) => (Math.abs(x(one.step.bp) - px) < Math.abs(x(near.step.bp) - px) ? one : near));
+    setAnchor({ key: keyOf(best), x: rect.left + x(best.step.bp), y: Math.max(rect.top + 4, event.clientY - 20), ...best });
   };
+  const onKey = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === "Escape") return setAnchor(null);
+    if (levels.length === 0) return;
+    // The first arrow lands on the best bid, where the two sides meet.
+    const current = anchor ? levels.findIndex((level) => keyOf(level) === anchor.key) : -1;
+    const from = current < 0 ? Math.max(0, levels.filter((level) => level.side === "bid").length - 1) : current;
+    const by = current < 0 ? 0 : 1;
+    const next = event.key === "ArrowLeft" ? from - by : event.key === "ArrowRight" ? from + by : event.key === "Home" ? 0 : event.key === "End" ? levels.length - 1 : null;
+    if (next === null) return;
+    event.preventDefault();
+    const level = levels[Math.min(levels.length - 1, Math.max(0, next))];
+    const rect = event.currentTarget.getBoundingClientRect();
+    setAnchor({ key: keyOf(level), x: rect.left + x(level.step.bp), y: rect.top + y(level.step.total) - 8, byKeyboard: true, ...level });
+  };
+  const words = anchor && (
+    <>
+      <TipTitle>{`${anchor.side === "bid" ? "Bids" : "Asks"} up to ${priceText(anchor.step.price)}`}</TipTitle>
+      <TipLine>
+        <TipFigure label="Gap to $1" value={gapText(anchor.step.bp)} />
+        <TipFigure label="Piled up" value={usdText(anchor.step.total)} />
+      </TipLine>
+    </>
+  );
   const label = `Order book of ${book.symbol} against USDC: dollars piled up from the best price`;
   return (
-    <div ref={ref} data-chart="depth" style={{ height }} className="relative w-full touch-pan-y" onPointerMove={move} onPointerDown={move} onPointerLeave={(event) => event.pointerType === "mouse" && setAnchor(null)}>
+    <div ref={ref} data-chart="depth" role="group" aria-label={label} tabIndex={0} style={{ height }} className="focus-ring relative w-full touch-pan-y rounded-[2px]" onPointerMove={move} onPointerDown={move} onPointerLeave={(event) => event.pointerType === "mouse" && setAnchor(null)} onBlur={() => setAnchor(null)} onKeyDown={onKey}>
       {width > 0 && (
-        <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} role="img" aria-label={label} className="block">
+        <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} aria-hidden className="block">
           <rect x={x(-BAND)} y={TOP} width={x(BAND) - x(-BAND)} height={base - TOP} className="fill-surface-2" />
           {ticks.map((tick) => (
             <g key={tick}>
@@ -117,17 +142,10 @@ export function DepthChart({ book, height = 280 }: { book: PegBook; height?: num
           ))}
         </svg>
       )}
-      <RowTipCard anchor={anchor}>
-        {anchor && (
-          <>
-            <TipTitle>{`${anchor.side === "bid" ? "Bids" : "Asks"} up to ${priceText(anchor.step.price)}`}</TipTitle>
-            <TipLine>
-              <TipFigure label="Gap to $1" value={gapText(anchor.step.bp)} />
-              <TipFigure label="Piled up" value={usdText(anchor.step.total)} />
-            </TipLine>
-          </>
-        )}
-      </RowTipCard>
+      <span aria-live="polite" className="sr-only">
+        {anchor?.byKeyboard ? words : null}
+      </span>
+      <RowTipCard anchor={anchor}>{words}</RowTipCard>
     </div>
   );
 }
