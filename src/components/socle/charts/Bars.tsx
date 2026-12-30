@@ -1,8 +1,8 @@
 "use client";
 
-import { useId, useState, type KeyboardEvent, type ReactNode } from "react";
-import { RowTipCard, type TipAnchor } from "../RowTip";
+import { useId, type ReactNode } from "react";
 import { niceTicks, useMeasuredWidth } from "./useMeasuredWidth";
+import { useSlotCursor } from "./useSlotCursor";
 
 /** One bar: `value: null` is a slot with no reading, drawn hatched, never as a zero bar. */
 export interface Bar {
@@ -59,7 +59,6 @@ export function Bars({ bars, label, axisText, slotText, tip, marks = [], minEver
   const [boxRef, width] = useMeasuredWidth<HTMLDivElement>();
   // Two charts can share a page: each names its own pattern (letters and digits only, for `url(#…)`).
   const hatchId = `bars-hatch-${useId().replace(/\W/g, "")}`;
-  const [anchor, setAnchor] = useState<(TipAnchor & { index: number }) | null>(null);
 
   const count = bars.length;
   const max = Math.max(0, ...bars.map((bar) => bar.value ?? 0));
@@ -91,38 +90,24 @@ export function Bars({ bars, label, axisText, slotText, tip, marks = [], minEver
     if (written.every((other) => Math.abs(other.x - x) >= other.half + half + 6)) written.push({ mark, x, half });
   }
 
-  const show = (index: number, clientY: number, rect: DOMRect) => {
-    const value = bars[index]?.value ?? 0;
-    setAnchor({ key: String(index), index, x: rect.left + middle(index), y: Math.max(rect.top + y(value), clientY > 0 ? clientY - 24 : 0, rect.top + 4) });
-  };
-  const indexAt = (clientX: number, rect: DOMRect) => Math.min(count - 1, Math.max(0, Math.floor((clientX - rect.left - gutter) / (step || 1))));
-  const point = (clientX: number, clientY: number, rect: DOMRect) => count > 0 && show(indexAt(clientX, rect), clientY, rect);
-  const onKey = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key === "Escape") return setAnchor(null);
-    const current = anchor?.index ?? count - 1;
-    const next = event.key === "ArrowLeft" ? current - (anchor ? 1 : 0) : event.key === "ArrowRight" ? current + (anchor ? 1 : 0) : event.key === "Home" ? 0 : event.key === "End" ? count - 1 : null;
-    if (next === null || count === 0) return;
-    event.preventDefault();
-    show(Math.min(count - 1, Math.max(0, next)), 0, event.currentTarget.getBoundingClientRect());
-  };
+  const cursor = useSlotCursor({
+    count,
+    label,
+    slotAt: (x) => Math.floor((x - gutter) / (step || 1)),
+    placeOf: (index) => ({ x: middle(index), y: y(bars[index]?.value ?? 0) }),
+    tip,
+  });
 
   return (
     <div
       ref={boxRef}
       data-chart="bars"
       style={{ height }}
-      tabIndex={0}
-      role="group"
-      aria-label={`${label}. Arrow keys move from one bar to the next.`}
       className="focus-ring relative w-full touch-pan-y rounded-[2px]"
-      onPointerMove={(event) => point(event.clientX, event.clientY, event.currentTarget.getBoundingClientRect())}
-      onPointerDown={(event) => point(event.clientX, event.clientY, event.currentTarget.getBoundingClientRect())}
-      onPointerLeave={(event) => event.pointerType === "mouse" && setAnchor(null)}
-      onKeyDown={onKey}
-      onBlur={() => setAnchor(null)}
+      {...cursor.box}
     >
       {width > 0 && count > 0 && (
-        <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} role="img" aria-label={label} className="block overflow-visible">
+        <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} aria-hidden className="block overflow-visible">
           <defs>
             <pattern id={hatchId} width={6} height={6} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
               <line x1={0} y1={0} x2={0} y2={6} className="stroke-border-strong" strokeWidth={1} />
@@ -131,7 +116,7 @@ export function Bars({ bars, label, axisText, slotText, tip, marks = [], minEver
           {ticks.map((tick) => (
             <line key={tick} x1={gutter} x2={width} y1={y(tick)} y2={y(tick)} className={tick === 0 ? "stroke-border-strong" : "stroke-border-subtle"} strokeWidth={1} />
           ))}
-          {anchor && <rect x={gutter + anchor.index * step} y={top} width={step} height={plot} className="fill-text-primary" fillOpacity={0.06} />}
+          {cursor.index !== null && <rect x={gutter + cursor.index * step} y={top} width={step} height={plot} className="fill-text-primary" fillOpacity={0.06} />}
           {bars.map((bar, index) => {
             const x = gutter + index * step + gap / 2;
             const hatch = <rect x={x} y={top} width={barWidth} height={plot} fill={`url(#${hatchId})`} opacity={0.6} />;
@@ -188,7 +173,7 @@ export function Bars({ bars, label, axisText, slotText, tip, marks = [], minEver
           })}
         </svg>
       )}
-      <RowTipCard anchor={anchor}>{anchor && anchor.index < count ? tip(anchor.index) : null}</RowTipCard>
+      {cursor.tip}
     </div>
   );
 }

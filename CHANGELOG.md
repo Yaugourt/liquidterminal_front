@@ -10,6 +10,7 @@ How to use it: every pull request whose change is visible to a user adds one lin
 
 ### Added
 
+- Bar charts of the new pages can be read with the keyboard: Tab reaches the chart, the arrow keys go from bar to bar, and a screen reader says each one.
 - Priority fees: "Who pays, day by day" shows the share of the HYPE paid by the ten largest payers and by the largest one, and how many of the 100 largest are new against the 30 days before. It says "Not collected yet" until the service keeps a ranking every day.
 - Traders Leaderboard: "Winning often against earning" sets the share of trades won against the result over 24 hours, one dot per address, for the most active addresses.
 - Validators: "Concentration by day" shows the share of the stake held by the Hyper Foundation validators and how few validators hold more than a third. It is drawn from seven daily readings on; the days before our first reading are said to be not collected.

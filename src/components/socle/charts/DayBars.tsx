@@ -1,11 +1,11 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { formatUtcDay } from "@/lib/formatters/dateFormatting";
 import { formatUsdAxis, formatUsdFigure } from "@/lib/formatters/numberFormatting";
-import { RowTipCard, type TipAnchor } from "../RowTip";
 import { LABEL_HALF, weeksBetweenLabels } from "./day-axis";
 import { niceTicks, useMeasuredWidth } from "./useMeasuredWidth";
+import { useSlotCursor } from "./useSlotCursor";
 
 /** One UTC day of a daily series. `value: null` is a day with no reading: a hatched slot, never a zero bar. */
 export interface DaySlot {
@@ -39,11 +39,11 @@ const BOTTOM = 24;
  * no reading is a hatched slot. With `signed` the scale runs from the lowest
  * loss to the highest gain around a zero line, the bar of the largest size
  * (either way) carries its value, and the time axis marks every day that fits.
- * Drawn at the real pixel size of its box.
+ * Drawn at the real pixel size of its box; the arrow keys move the tip from one
+ * day to the next.
  */
 export function DayBars({ slots, height = 200, label, tip, signed = false }: DayBarsProps) {
   const [boxRef, width] = useMeasuredWidth<HTMLDivElement>();
-  const [anchor, setAnchor] = useState<(TipAnchor & { index: number }) | null>(null);
 
   const count = slots.length;
   const values = slots.map((slot) => slot.value ?? 0);
@@ -65,24 +65,24 @@ export function DayBars({ slots, height = 200, label, tip, signed = false }: Day
   const weekly = 7 * weeksBetweenLabels(step);
   const every = signed ? (step >= 54 ? 1 : step >= 27 ? 2 : weekly) : weekly;
 
-  const move = (clientX: number, clientY: number, rect: DOMRect) => {
-    if (count === 0) return;
-    const index = Math.min(count - 1, Math.max(0, Math.floor((clientX - rect.left) / step)));
-    setAnchor({ key: String(index), index, x: rect.left + index * step + step / 2, y: Math.max(rect.top + y(values[index]), clientY - 24, rect.top + 4) });
-  };
+  const cursor = useSlotCursor({
+    count,
+    label,
+    slotAt: (x) => Math.floor(x / step),
+    placeOf: (index) => ({ x: index * step + step / 2, y: y(values[index]) }),
+    tip: (index) => tip(slots[index]),
+  });
 
   return (
     <div
       ref={boxRef}
       data-chart="day-bars"
       style={{ height }}
-      className="relative w-full touch-pan-y"
-      onPointerMove={(event) => move(event.clientX, event.clientY, event.currentTarget.getBoundingClientRect())}
-      onPointerDown={(event) => move(event.clientX, event.clientY, event.currentTarget.getBoundingClientRect())}
-      onPointerLeave={(event) => event.pointerType === "mouse" && setAnchor(null)}
+      className="focus-ring relative w-full touch-pan-y rounded-[2px]"
+      {...cursor.box}
     >
       {width > 0 && count > 0 && (
-        <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} role="img" aria-label={label} className="block overflow-visible">
+        <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} aria-hidden className="block overflow-visible">
           <defs>
             <pattern id="day-bars-hatch" width={6} height={6} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
               <line x1={0} y1={0} x2={0} y2={6} className="stroke-border-strong" strokeWidth={1} />
@@ -91,7 +91,7 @@ export function DayBars({ slots, height = 200, label, tip, signed = false }: Day
           {ticks.map((tick) => (
             <line key={tick} x1={0} x2={width} y1={y(tick)} y2={y(tick)} className="stroke-border-subtle" strokeWidth={1} />
           ))}
-          {anchor && <rect x={anchor.index * step} y={TOP} width={step} height={plot} className="fill-text-primary" fillOpacity={0.06} />}
+          {cursor.index !== null && <rect x={cursor.index * step} y={TOP} width={step} height={plot} className="fill-text-primary" fillOpacity={0.06} />}
           {slots.map((slot, index) => {
             const x = index * step + gap / 2;
             if (slot.value === null) return <rect key={slot.day} x={x} y={TOP} width={barWidth} height={plot} fill="url(#day-bars-hatch)" opacity={0.6} />;
@@ -128,7 +128,7 @@ export function DayBars({ slots, height = 200, label, tip, signed = false }: Day
           })}
         </svg>
       )}
-      <RowTipCard anchor={anchor}>{anchor ? tip(slots[anchor.index]) : null}</RowTipCard>
+      {cursor.tip}
     </div>
   );
 }
