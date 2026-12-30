@@ -21,7 +21,6 @@ function Content() {
   const hook = useStableSupply();
   const read = useReadState(hook);
   const d = read.data;
-  const balances = d?.history.data?.USDC?.windows.d90 ?? null;
   const holders = d?.holders.data?.USDC?.windows.y1 ?? null;
   const top = d?.topHolders.data?.rows[0] ?? null;
   const listed = d?.listed.data ?? null;
@@ -29,16 +28,20 @@ function Content() {
   // In Charts the three balances stand side by side; in All and Tables one panel has the switch. The tables of the windows
   // are for Tables: in All the two charts give them one window at a time.
   const balancesBy = view === "charts" ? COUNTED_SYMBOLS.filter((symbol) => symbol === "USDC" || d?.history.data?.[symbol]) : [undefined];
-  const balancesPanels: PanelEntry[] = balancesBy.map((only) => ({
-    block: "history",
-    key: only && only !== "USDC" ? `history-${only}` : undefined,
-    // Without its block the panel is one line under the board: in Tables too, where it has a table.
-    kind: d?.history.data === null ? "mixed" : "chart",
-    size: only ? "small" : "wide",
-    title: only ? `${only} in spot balances` : "Spot balances",
-    summary: balances ? `USDC ${usdText(balances.to.value)}, peak ${usdText(balances.peak.value)} over 90 days` : WAIT,
-    node: <BalancesPanel {...panelOf(read, d?.history, SERIES_SOURCE)} only={only} />,
-  }));
+  const balancesPanels: PanelEntry[] = balancesBy.map((only) => {
+    const symbol = only ?? "USDC";
+    const last = d?.history.data?.[symbol]?.windows.d90 ?? null;
+    return {
+      block: "history",
+      key: only && only !== "USDC" ? `history-${only}` : undefined,
+      // Without its block the panel is one line under the board: in Tables too, where it has a table.
+      kind: d?.history.data === null ? "mixed" : "chart",
+      size: only ? "small" : "wide",
+      title: only ? `${only} in spot balances` : "Spot balances",
+      summary: last ? `${symbol} ${usdText(last.to.value)}, peak ${usdText(last.peak.value)} over 90 days` : WAIT,
+      node: <BalancesPanel {...panelOf(read, d?.history, SERIES_SOURCE)} only={only} />,
+    };
+  });
   const windowsPanel = (block: "history" | "holders", title: string, unit: "usd" | "count"): PanelEntry[] =>
     view === "tables"
       ? [{
@@ -47,7 +50,7 @@ function Content() {
           kind: "table",
           size: "wide",
           title,
-          summary: "By window",
+          summary: "USDC, USDT0 and USDE, by window",
           node: (
             <WindowsPanel
               {...panelOf(read, d?.[block], SERIES_SOURCE)}
@@ -65,7 +68,7 @@ function Content() {
     { variant: "full", panels: [{ block: "counted", kind: "figures", title: "Supply at a glance", summary: WAIT, node: <SupplyGlancePanel {...panelOf(read, d?.counted)} /> }] },
     {
       variant: "full",
-      panels: [{ block: "realSupply", kind: "mixed", size: "wide", title: "Supply, step by step", summary: "From the maximum to what is counted", node: <StepsPanel supplies={panelOf(read, d?.realSupply)} reserve={panelOf(read, d?.reserve)} /> }],
+      panels: [{ block: "realSupply", kind: "mixed", size: "wide", title: view === "charts" ? "ERC-20 supply: held for HyperCore or free" : "Supply, step by step", summary: view === "charts" ? "For each counted stablecoin" : "From the maximum to what is counted", node: <StepsPanel supplies={panelOf(read, d?.realSupply)} reserve={panelOf(read, d?.reserve)} /> }],
     },
     { variant: "full", panels: [...balancesPanels, ...windowsPanel("history", "Spot balances by window", "usd")] },
     { variant: "full", panels: [{ block: "reserve", kind: "table", size: "wide", title: "USDC in depth", summary: d?.reserve.data ? `${usdText(d.reserve.data.usd)} of reserve` : WAIT, node: <DepthPanel {...panelOf(read, d?.reserve, d?.reserve.data?.outsideSpot ? MIXED_SOURCE : "hyperliquid")} /> }] },

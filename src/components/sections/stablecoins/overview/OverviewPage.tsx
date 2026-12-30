@@ -31,7 +31,7 @@ function Content() {
   const lastChange = d?.history.data ? changeFacts(dayChanges(d.history.data.usdc, 90)).last : null;
   // Two panels stand in one view only, so All does not grow by what it already holds: the second series beside the first
   // in Charts (in All a switch shows it), the table of the windows in Tables (in All the chart gives them one by one).
-  const inCharts: PanelEntry[] = view === "charts" ? [{ block: "history", key: "history-others", kind: "chart", title: "USDT0 and USDE in spot balances", summary: others ? usdText(others.to.value) : WAIT, node: <OthersHistoryPanel {...panelOf(read, d?.history, SERIES_SOURCE)} /> }] : [];
+  const inCharts: PanelEntry[] = view === "charts" ? [{ block: "history", key: "history-others", kind: "chart", title: "USDT0 and USDE in spot balances", summary: others ? `${usdText(others.to.value)}, on its own scale` : WAIT, node: <OthersHistoryPanel {...panelOf(read, d?.history, SERIES_SOURCE)} /> }] : [];
   const inTables: PanelEntry[] =
     view === "tables"
       ? [{
@@ -40,7 +40,7 @@ function Content() {
           kind: "table",
           size: "wide",
           title: "Spot balances over four windows",
-          summary: usdc ? `USDC ${usdText(usdc.to.value)}` : WAIT,
+          summary: "USDC and the others, from 30 days to all",
           node: (
             <WindowsPanel
               {...panelOf(read, d?.history, SERIES_SOURCE)}
@@ -60,7 +60,7 @@ function Content() {
       variant: "main-side",
       panels: [
         // Without its block the panel is one line under the board: in Tables too, where it has a table.
-        { block: "history", kind: d?.history.data === null ? "mixed" : "chart", title: "In spot balances", summary: usdc ? `${usdText(usdc.to.value)} of USDC, ${shareText(Math.abs(usdc.fromPeakShare))} under its 90 day peak` : WAIT, node: <SpotHistoryPanel {...panelOf(read, d?.history, SERIES_SOURCE)} /> },
+        { block: "history", kind: d?.history.data === null ? "mixed" : "chart", title: view === "charts" && d?.history.data ? "USDC in spot balances" : "In spot balances", summary: usdc ? `${usdText(usdc.to.value)} of USDC, ${shareText(Math.abs(usdc.fromPeakShare))} under its 90 day peak` : WAIT, node: <SpotHistoryPanel {...panelOf(read, d?.history, SERIES_SOURCE)} /> },
         ...inCharts,
         ...inTables,
         { block: "reserve", kind: "table", size: "medium", title: "Where the USDC sits", summary: d?.reserve.data ? `${usdText(d.reserve.data.usd)} of reserve, ${shareText(d.reserve.data.treasury.shareOfReserve)} at the treasury` : WAIT, node: <ReservePanel {...panelOf(read, d?.reserve, d?.reserve.data?.outsideSpot ? MIXED_SOURCE : "hyperliquid")} /> },

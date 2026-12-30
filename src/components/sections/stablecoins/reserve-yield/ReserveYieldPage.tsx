@@ -24,7 +24,7 @@ function Content() {
   const y = d?.yield.data ?? null;
   const noDays = d?.rate.data != null && d.rate.data.days.length === 0;
   const view = usePanelView();
-  const rate: PanelRowEntry = { variant: "full", panels: [{ block: "rate", kind: "mixed", title: "Implied rate", summary: d?.rate.data ? `${plural(d.rate.data.days.length, "day")} of the reserve recorded` : WAIT, isLine: noDays, node: <RatePanel {...panelOf(read, d?.rate, MIXED_SOURCE)} /> }] };
+  const rate: PanelRowEntry = { variant: "full", panels: [{ block: "rate", kind: "mixed", title: view === "charts" && !noDays ? "Reserve, day by day" : "Implied rate", summary: d?.rate.data ? `${plural(d.rate.data.days.length, "day")} of the reserve recorded` : WAIT, isLine: noDays, node: <RatePanel {...panelOf(read, d?.rate, MIXED_SOURCE)} /> }] };
   const dates: PanelRowEntry = {
     variant: "main-side",
     panels: [
@@ -35,7 +35,7 @@ function Content() {
   const rows: PanelRowEntry[] = [
     { variant: "full", panels: [{ block: "yield", kind: "figures", title: "Reserve yield at a glance", summary: WAIT, node: <YieldGlancePanel {...panelOf(read, d?.yield)} /> }] },
     // In Charts the bars stand beside the calendar.
-    { variant: "full", panels: [{ block: "yield", key: "payments", kind: "mixed", size: view === "charts" ? "medium" : "wide", title: "Payments", summary: y ? `${usdText(y.paidInAllUsd)} in ${plural(y.payments.length, "payment")}` : WAIT, node: <PaymentsPanel {...panelOf(read, d?.yield)} /> }] },
+    { variant: "full", panels: [{ block: "yield", key: "payments", kind: "mixed", size: view === "charts" ? "medium" : "wide", title: view === "charts" ? "What each payment brought" : "Payments", summary: y ? `${usdText(y.paidInAllUsd)} in ${plural(y.payments.length, "payment")}` : WAIT, node: <PaymentsPanel {...panelOf(read, d?.yield)} /> }] },
     // In Charts the calendar comes before the rate, to stand beside the payments.
     ...(view === "charts" ? [dates, rate] : [rate, dates]),
     { variant: "full", panels: [{ block: "ledger", kind: "table", size: "wide", title: "Interest account ledger", summary: d?.ledger.data ? `${countText(d.ledger.data.total)} transfers of USDC` : WAIT, node: <LedgerPanel {...panelOf(read, d?.ledger)} assistanceFund={y?.assistanceFund ?? null} others={d?.others.data ?? null} /> }] },

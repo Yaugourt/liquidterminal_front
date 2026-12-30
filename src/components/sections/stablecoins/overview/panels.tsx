@@ -125,6 +125,7 @@ export function ReservePanel({ block, state }: PanelOf<Reserve>) {
       {d && (
         <div className={wide && d.outsideSpot ? "grid grid-cols-2 gap-x-10 max-[900px]:grid-cols-1" : undefined}>
           <div>
+            {wide && d.outsideSpot && <SubHead>{`By account, ${stampText(d.block.at)}`}</SubHead>}
             <div className="mb-3">
               <PartsStrip tall parts={[{ value: d.treasury.usd, ink: "blue" }, { value: d.linkedContract.usd, ink: "amber" }]} />
             </div>
