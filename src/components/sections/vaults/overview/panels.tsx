@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Panel } from "@/components/socle/Panel";
 import { PanelSegment } from "@/components/socle/PanelSegment";
-import { ChartFill } from "@/components/socle/PanelView";
+import { ChartFill, usePanelView } from "@/components/socle/PanelView";
 import type { LargestVaults, OverviewGlance, VaultFlows, VaultGains, VaultResults, VaultSizes, VaultWindow } from "@/services/vaults";
 import { Fig, Figs, PartsStrip, ReadNotes, Tile, Tiles, USER_VAULTS_DOOR, Val } from "../shared/bits";
 import { FoldTable } from "../shared/FoldTable";
@@ -60,6 +60,8 @@ const TWIN_HEIGHT = 300;
 
 export function SizesPanel({ block, state }: PanelOf<VaultSizes>) {
   const part = useTwinPart("table");
+  // Beside the four windows of HLP, closer rows keep the two panels of one height.
+  const tables = usePanelView() === "tables";
   const d = block?.data ?? null;
   return (
     <Panel
@@ -96,7 +98,7 @@ export function SizesPanel({ block, state }: PanelOf<VaultSizes>) {
       {d && (
         <Twin
           part={part}
-          table={<FoldTable caption="Open user vaults by value" columns={sizeColumns({ max: Math.max(0, ...d.classes.map((row) => row.usd)), report: false })} rows={d.classes} rowId={(row) => row.key} rowHeight={38} />}
+          table={<FoldTable caption="Open user vaults by value" columns={sizeColumns({ max: Math.max(0, ...d.classes.map((row) => row.usd)), report: false })} rows={d.classes} rowId={(row) => row.key} rowHeight={tables ? 32 : 38} />}
           chart={
             <BarsFill rows={d.classes.length} height={TWIN_HEIGHT}>
               {(height) => (

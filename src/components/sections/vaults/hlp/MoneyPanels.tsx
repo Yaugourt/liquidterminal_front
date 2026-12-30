@@ -12,7 +12,7 @@ import { Key } from "../shared/ink";
 import type { PanelOf } from "../shared/panel";
 import { BarsFill, ZeroBars } from "../shared/SideBars";
 import { TimeChart } from "../shared/TimeChart";
-import { fallsOf, leaversOf, partGains } from "./money";
+import { fallsOf, leaversOf, partGains, type Falls } from "./money";
 
 const HEIGHT = 280;
 
@@ -80,6 +80,19 @@ export function ValueGainPanel({ block, state }: PanelOf<ValueHistory>) {
   );
 }
 
+/** The largest fall and where it stands now. */
+export function FallFigures({ falls }: { falls: Falls }) {
+  return (
+    <Figs>
+      <Fig lead label="Largest fall" value={signedUsdText(falls.worst.usd)} sub={falls.worst.usd < 0 ? `${dayYearText(falls.worst.peakAt)} to ${dayYearText(falls.worst.at)}` : "the points show none"} />
+      <Fig label="Now" value={falls.nowUsd === 0 ? "At its best" : signedUsdText(falls.nowUsd)} sub={falls.nowUsd === 0 ? undefined : "under its best"} />
+    </Figs>
+  );
+}
+
+/** How far apart the points of the falls are. */
+export const FallNote = ({ falls }: { falls: Falls }) => <Key>{`Points up to ${Math.round(falls.gapDays)} days apart: a shorter, deeper fall can be missing`}</Key>;
+
 /** How far HLP fell from its best: the distance of the cumulative gain from its highest point. */
 export function FallPanel({ block, state }: PanelOf<ValueHistory>) {
   const falls = block?.data ? fallsOf(block.data) : null;
@@ -94,18 +107,13 @@ export function FallPanel({ block, state }: PanelOf<ValueHistory>) {
       skeleton="block"
       reserveHeight={HEIGHT}
       figures={
-        falls && (
-          <Figs>
-            <Fig lead label="Largest fall" value={signedUsdText(falls.worst.usd)} sub={falls.worst.usd < 0 ? `${dayYearText(falls.worst.peakAt)} to ${dayYearText(falls.worst.at)}` : "the points show none"} />
-            <Fig label="Now" value={falls.nowUsd === 0 ? "At its best" : signedUsdText(falls.nowUsd)} sub={falls.nowUsd === 0 ? undefined : "under its best"} />
-          </Figs>
-        )
+        falls && <FallFigures falls={falls} />
       }
       legend={
         falls && (
           <>
             <Key ink="loss">Gain under its highest point, deposits left out</Key>
-            <Key>{`Points up to ${Math.round(falls.gapDays)} days apart: a shorter, deeper fall can be missing`}</Key>
+            <FallNote falls={falls} />
             <ReadNotes block={block} />
           </>
         )

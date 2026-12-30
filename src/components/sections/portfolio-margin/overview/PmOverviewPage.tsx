@@ -21,6 +21,7 @@ import { useMinWidth } from "../../perpetuals/shared/useMinWidth";
 import { useReadState } from "../../perpetuals/shared/read";
 import { ReportWaiting } from "../../perpetuals/shared/report-parts";
 import { useTopOnViewSwitch } from "../../perpetuals/shared/useTopOnViewSwitch";
+import { OwnHeight } from "../../vaults/shared/OwnHeight";
 import { PM_FAQ } from "./faq";
 import { oldestReadAt, pastNear, pastText, pctText, reservesByRole, usdText } from "./model";
 import { AccountsPanel } from "./panels/AccountsPanel";
@@ -28,7 +29,7 @@ import { FundingLoanPanel } from "./panels/FundingLoanPanel";
 import { GlancePanel } from "./panels/GlancePanel";
 import { AmountsPanel, RatesPanel, SupplyAndPricePanel } from "./panels/HistoryPanels";
 import { CoverPanel, DaysTablePanel, InOutPanel, InterestPanel, RateCurvePanel } from "./panels/QuestionPanels";
-import { ReservesPanel } from "./panels/ReservesPanel";
+import { ReservesPanel, TURNED_MOST } from "./panels/ReservesPanel";
 import { StressPanel } from "./panels/StressPanel";
 import { PmReport } from "./report/PmReport";
 
@@ -58,7 +59,7 @@ function summaries(data: PmOverview | null) {
  * The Portfolio margin page. One read (`/portfolio-margin/overview`, every 60 s while mounted, a 304 when nothing changed)
  * feeds the glance, the reserves, the accounts, the estimate of a fall of HYPE and the Report; the three history panels
  * read the samples of the reserve they show, and so do the drawings that ask a question. In Tables the suppliers leave their
- * switch and the history is one row a day. A block the back could not read is one line, never an empty box, and a
+ * switch, the reserves stand one a column and the history is one row a day. A block the back could not read is one line, never an empty box, and a
  * failure of the whole read is one line with a Retry. On a phone the glance comes first and every other panel is folded (open in Charts and in Tables). The liquidations of borrowers are
  * not stored yet: the page has no panel for them.
  */
@@ -92,7 +93,7 @@ function PmBody() {
   const token = data?.stress.data?.token ?? "HYPE";
   const line = (key: string, kind: BoardPanel["kind"], name: string, block: Block<unknown> | undefined): BoardPanel => ({ key, kind, size: "wide", node: <BlockLine name={name} block={block} onRetry={retry} /> });
   /** One panel of the board, folded under its summary on a phone. */
-  const panel = (key: string, kind: BoardPanel["kind"], title: string, summaryText: string, node: ReactNode, size?: BoardPanel["size"]): BoardPanel => ({ key, kind, size, node: <PhoneFold title={title} summary={summaryText}>{node}</PhoneFold> });
+  const panel = (key: string, kind: BoardPanel["kind"], title: string, summaryText: string, node: ReactNode, size?: BoardPanel["size"]): BoardPanel => ({ key, kind, size, node: <OwnHeight><PhoneFold title={title} summary={summaryText}>{node}</PhoneFold></OwnHeight> });
   const full = (entry: BoardPanel): BoardRow => ({ variant: "full", panels: [entry] });
   /** A pair of time charts of every 4 hours needs the width: under it each takes its row. */
   const pair = (panels: BoardPanel[], align?: BoardRow["align"]): BoardRow[] => (panels.length === 2 && paired ? [{ variant: "halves", align, panels }] : panels.map((entry) => full({ ...entry, size: "wide" })));
@@ -103,12 +104,20 @@ function PmBody() {
   // It is built from the accounts and the reserves: without them, their own line already says what is missing.
   const stressGone = stressLine && (accountsLine || reservesLine);
   const tables = view === "tables";
-  const stress = stressLine ? [] : [panel("stress", "mixed", tables ? `First to pass if ${token} falls` : `If ${token} falls`, summary.stress, <StressPanel read={read} />, "medium")];
+  // In Tables a few reserves take half a page, one a column, beside the first accounts to pass.
+  const turned = tables && paired && !reservesLine && !stressLine && rows.length > 0 && rows.length <= TURNED_MOST;
+  const stress = stressLine ? [] : [panel("stress", "mixed", tables ? `First to pass if ${token} falls` : `If ${token} falls`, summary.stress, <StressPanel read={read} shown={turned ? 6 : 20} />, "medium")];
   const suppliers = data?.accounts.data && data.accounts.data.stats.suppliers > 0;
 
   const board: BoardRow[] = [
     full(glanceLine ? line("glance", "figures", "The glance figures", data?.glance) : { key: "glance", kind: "figures", node: <GlancePanel read={read} /> }),
-    full(reservesLine ? line("reserves", "table", "The reserves", data?.reserves) : panel("reserves", "table", "Reserves", summary.reserves, <ReservesPanel read={read} />)),
+    {
+      variant: "full",
+      panels: [
+        reservesLine ? line("reserves", "table", "The reserves", data?.reserves) : panel("reserves", "table", "Reserves", summary.reserves, <ReservesPanel read={read} turned={turned} />, turned ? "medium" : "wide"),
+        ...(turned ? stress : []),
+      ],
+    },
     ...pair([...rates, ...amounts], "start"),
     ...(lent.length > 0
       ? [
@@ -135,7 +144,7 @@ function PmBody() {
     // The two lists that share a panel elsewhere, and the history as figures: only where the reader asked for tables.
     ...(tables
       ? [
-          { variant: "halves" as const, panels: [...(suppliers ? [panel("suppliers", "table", "Suppliers found", "By what they lend", <AccountsPanel read={read} only="suppliers" />, "medium")] : []), ...stress] },
+          { variant: "halves" as const, panels: [...(suppliers ? [panel("suppliers", "table", "Suppliers found", "By what they lend", <AccountsPanel read={read} only="suppliers" />, turned ? "wide" : "medium")] : []), ...(turned ? [] : stress)] },
           ...(histories ? [full(panel("days", "table", "Day by day", "Rates, amounts and interest", <DaysTablePanel reserves={rows} />))] : []),
         ]
       : []),

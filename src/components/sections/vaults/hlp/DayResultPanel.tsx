@@ -3,6 +3,7 @@
 import { DayBars } from "@/components/socle/charts/DayBars";
 import { Panel } from "@/components/socle/Panel";
 import { ChartFill } from "@/components/socle/PanelView";
+import { useIsPhone } from "@/components/socle/PhoneFold";
 import { TipFigure, TipLine, TipTitle } from "@/components/socle/RowTip";
 import type { HlpDaily, HlpResultDay } from "@/services/vaults/hlp-daily";
 import type { ReadState } from "../../perpetuals/shared/read";
@@ -31,6 +32,7 @@ export function DayResultPanel({ read }: { read: ReadState<HlpDaily> }) {
   const block = read.data?.results;
   const data = block?.data ?? null;
   const part = useTwinPart("chart");
+  const phone = useIsPhone();
   const state = stateOf(read, block);
   const days = data?.days ?? [];
   const shown = days.slice(-DAYS_DRAWN);
@@ -93,7 +95,7 @@ export function DayResultPanel({ read }: { read: ReadState<HlpDaily> }) {
               )}
             </ChartFill>
           }
-          table={<FoldTable caption="HLP day by day" columns={COLUMNS} rows={[...days].reverse()} rowId={(row) => row.day} pageSize={10} />}
+          table={<FoldTable caption="HLP day by day" columns={COLUMNS} rows={[...days].reverse()} rowId={(row) => row.day} rowHeight={28} pageSize={phone ? 10 : 5} />}
         />
       )}
     </Panel>

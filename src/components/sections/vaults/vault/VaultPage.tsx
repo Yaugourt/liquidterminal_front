@@ -5,7 +5,7 @@ import { useState, type ReactNode } from "react";
 import { PanelStack } from "@/components/socle/PanelRow";
 import type { PanelView } from "@/components/socle/panel-view";
 import { usePanelView } from "@/components/socle/PanelView";
-import { PhoneFold } from "@/components/socle/PhoneFold";
+import { PhoneFold, useIsPhone } from "@/components/socle/PhoneFold";
 import { StatusLine } from "@/components/socle/StatusLine";
 import type { ViewMode } from "@/components/socle/view-mode";
 import { ViewModeProvider } from "@/components/socle/ViewMode";
@@ -81,6 +81,7 @@ function Vault({ address }: { address: string }) {
   const hook = useVault(address);
   const part = useTwinPart("table");
   const inTables = usePanelView() === "tables";
+  const phone = useIsPhone();
   const vault = hook.data?.kind === "user" ? hook.data.vault : null;
   const read = useReadState<VaultDetails>({ ...hook, data: vault });
   if (hook.data && hook.data.kind !== "user") return <NoVault read={hook.data} address={address} />;
@@ -110,8 +111,10 @@ function Vault({ address }: { address: string }) {
       <SameLeaderPanel {...panelOf(read, d?.sameLeader)} />
     </PhoneFold>
   );
-  // In Tables the four rows of "What moved the value" are short: they take a row, the terms and the other vaults of the leader share the next.
+  // In Tables the short lists go two a row: what moved the value beside the terms, the other vaults of the leader beside the ledger.
   const split = inTables && !single;
+  // About as many entries of the ledger as its neighbour has lines.
+  const entries = split && !phone ? Math.min(10, Math.max(6, (other?.open.vaults ?? 0) + 2)) : 10;
 
   const rows: PanelRowEntry[] = [
     { variant: "full", panels: [{ block: "identity", kind: "figures", title: "The vault now", summary: WAIT, node: <NowPanel {...panelOf(read, d?.identity)} history={history} /> }] },
@@ -132,11 +135,12 @@ function Vault({ address }: { address: string }) {
     {
       variant: "halves",
       panels: [
-        { block: "history", key: "moved", kind: "mixed", size: split ? "wide" : "medium", title: "What moved the value", summary: history?.windows.month ? `${signedUsdText(history.windows.month.gainUsd)} gain over 30 days` : WAIT, node: <MovedPanel {...panelOf(read, d?.history)} /> },
+        { block: "history", key: "moved", kind: "mixed", size: "medium", ownHeight: true, title: "What moved the value", summary: history?.windows.month ? `${signedUsdText(history.windows.month.gainUsd)} gain over 30 days` : WAIT, node: <MovedPanel {...panelOf(read, d?.history)} drawdown={d?.drawdown.data ?? null} /> },
         {
           block: "terms",
           kind: "table",
           size: "medium",
+          ownHeight: true,
           // Two folds of its own on a phone: the terms, and the other vaults of the leader.
           isLine: true,
           title: "Terms",
@@ -148,7 +152,6 @@ function Vault({ address }: { address: string }) {
             </div>
           ),
         },
-        ...(split ? [{ block: "sameLeader", kind: "table" as const, size: "medium" as const, isLine: true, title: "Same leader", summary: "", node: sameLeader }] : []),
       ],
     },
     { variant: "full", panels: [{ block: "history", key: "days", kind: "chart", title: "Steady, or a few lucky days?", summary: "The gain of each day over 30 days", node: <DaysPanel {...panelOf(read, d?.history)} /> }] },
@@ -170,7 +173,13 @@ function Vault({ address }: { address: string }) {
             { block: "flows", key: "withdrawals", kind: "table", size: "medium", title: "Largest withdrawals", summary: windows?.[window] ? plural(windows[window].withdrawers.addresses, "address", "addresses") : WAIT, node: <WithdrawalsPanel {...flows} windows={windows} window={window} bars /> },
           ],
         },
-    { variant: "full", panels: [{ block: "flows", key: "ledger", kind: "table", title: "Ledger", summary: d?.flows.data ? `${countText(d.flows.data.events.total)} entries` : WAIT, node: <LedgerPanel {...panelOf(read, d?.flows)} /> }] },
+    {
+      variant: "full",
+      panels: [
+        ...(split ? [{ block: "sameLeader", kind: "table" as const, size: "medium" as const, ownHeight: true, isLine: true, title: "Same leader", summary: "", node: sameLeader }] : []),
+        { block: "flows", key: "ledger", kind: "table", size: split ? "medium" : "wide", ownHeight: true, title: "Ledger", summary: d?.flows.data ? `${countText(d.flows.data.events.total)} entries` : WAIT, node: <LedgerPanel {...panelOf(read, d?.flows)} shown={entries} /> },
+      ],
+    },
   ];
   const lead = (
     <>

@@ -37,9 +37,9 @@ const crossingColumns = (stress: PmStress): FoldColumn<Crossing>[] => [
 /**
  * How much of the debt found passes its liquidation line as the price of HYPE falls, account by account. An estimate, and
  * the panel says what it holds still and what part of the debt it covers. Read with `HypeSupplyPanel`: the same price.
- * In Tables, the accounts one by one, the first to pass first.
+ * In Tables, the accounts one by one, the first to pass first, `shown` of them before "Show all".
  */
-export function StressPanel({ read }: { read: PmRead }) {
+export function StressPanel({ read, shown = 20 }: { read: PmRead; shown?: number }) {
   const phone = useIsPhone();
   const part = useTwinPart("chart");
   const state = useBlockPanel(read, pick, { expected: EXPECTED, isEmpty });
@@ -84,7 +84,7 @@ export function StressPanel({ read }: { read: PmRead }) {
       {d && (
         <Twin
           part={part}
-          table={<FoldTable caption={`Accounts that pass their liquidation line as ${d.token} falls, the first to pass first`} columns={crossingColumns(d)} rows={d.crossings} rowId={(row) => row.address} rowHeight={38} pageSize={phone ? 10 : 20} />}
+          table={<FoldTable caption={`Accounts that pass their liquidation line as ${d.token} falls, the first to pass first`} columns={crossingColumns(d)} rows={d.crossings} rowId={(row) => row.address} rowHeight={32} pageSize={phone ? 10 : shown} />}
           chart={
             <ChartFill height={phone ? 220 : 348}>
               {(height) => (

@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import type { PanelView } from "@/components/socle/panel-view";
+import { usePanelView } from "@/components/socle/PanelView";
 import { StatusLine } from "@/components/socle/StatusLine";
 import type { ViewMode } from "@/components/socle/view-mode";
 import { ViewModeProvider } from "@/components/socle/ViewMode";
@@ -20,7 +21,8 @@ import { DayResultPanel } from "./DayResultPanel";
 import { HLP_FAQ } from "./faq";
 import { HlpReport } from "./HlpReport";
 import { accountNames } from "./labels";
-import { FallPanel, LeaversPanel, PartGainsPanel, ValueGainPanel } from "./MoneyPanels";
+import { FallFigures, FallNote, FallPanel, LeaversPanel, PartGainsPanel, ValueGainPanel } from "./MoneyPanels";
+import { fallsOf } from "./money";
 import { CompositionPanel, HlpGlancePanel, HlpPositionsPanel } from "./panels";
 
 const WAIT = "Loading";
@@ -44,6 +46,9 @@ function Content() {
   // The followers are not counted until a switch of the service is on: one line says so, an empty panel would leave a hole beside its neighbour.
   const followersOff = daily.data?.followers.reasons.includes(HLP_DAILY_REASON.OFF) ?? false;
   const month = d?.history.data?.windows.month ?? null;
+  // In Tables the falls have no panel of their own: their figures stand over the four windows.
+  const tables = usePanelView() === "tables";
+  const falls = d?.history.data ? fallsOf(d.history.data) : null;
   const rows: PanelRowEntry[] = [
     { variant: "full", panels: [{ block: "glance", kind: "figures", title: "HLP at a glance", summary: WAIT, node: <HlpGlancePanel {...panelOf(read, d?.glance)} /> }] },
     {
@@ -52,17 +57,19 @@ function Content() {
         {
           block: "history",
           kind: "mixed",
-          size: "wide",
+          // One line of a chart needs the width; four rows of a table share it with the days.
+          size: tables ? "medium" : "wide",
+          ownHeight: true,
           title: "HLP value over time",
           summary: d?.history.data?.windows.week ? `${signedUsdText(d.history.data.windows.week.changeUsd)} over 7 days` : WAIT,
-          node: <HistoryPanel {...panelOf(read, d?.history)} id="hlp-history" title="HLP value over time" suffix="value and gain" start="week" figures="noFlow" height={240} />,
+          node: <HistoryPanel {...panelOf(read, d?.history)} id="hlp-history" title="HLP value over time" suffix="value and gain" start="week" figures="noFlow" height={240} inTables={falls ? { figures: <FallFigures falls={falls} />, note: <FallNote falls={falls} /> } : undefined} />,
         },
       ],
     },
     {
       variant: "halves",
       panels: [
-        { block: "daily-results", key: "days", kind: "mixed", size: "medium", title: "Does HLP earn every day?", summary: dailySummary(daily.data?.results, "The result of each closed day"), node: <DayResultPanel read={daily} /> },
+        { block: "daily-results", key: "days", kind: "mixed", size: "medium", ownHeight: true, title: "Does HLP earn every day?", summary: dailySummary(daily.data?.results, "The result of each closed day"), node: <DayResultPanel read={daily} /> },
         { block: "daily-results", kind: "chart", title: "HLP on liquidation days", summary: dailySummary(daily.data?.results, "Daily result against what was liquidated"), node: <LiquidationDaysPanel read={daily} /> },
       ],
     },

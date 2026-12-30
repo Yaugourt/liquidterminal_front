@@ -19,6 +19,7 @@ import type { ReadState } from "../../perpetuals/shared/read";
 import { ReportWaiting } from "../../perpetuals/shared/report-parts";
 import { useTopOnViewSwitch } from "../../perpetuals/shared/useTopOnViewSwitch";
 import { stampText } from "./format";
+import { OwnHeight } from "./OwnHeight";
 import { reasonText } from "./labels";
 
 const SECTION = HL_SECTIONS.find((section) => section.id === "vaults");
@@ -37,6 +38,8 @@ export interface PanelEntry {
   node: ReactNode;
   /** The node is one line that carries its own title, or the figures of the page: a phone shows it as it is, without a fold around it. */
   isLine?: boolean;
+  /** In Tables, beside a taller neighbour, it keeps its own height (see `OwnHeight`). */
+  ownHeight?: boolean;
 }
 export interface PanelRowEntry {
   variant: PanelRowVariant;
@@ -125,12 +128,10 @@ export function VaultsShell<A extends { page: VaultsPage }>({ read, href, subjec
     align: row.align,
     panels: row.panels
       .filter((entry) => !missing(entry))
-      .map((entry) => ({
-        key: keyOf(entry),
-        kind: entry.kind,
-        size: entry.size,
-        node: entry === first || entry.isLine ? entry.node : <PhoneFold title={entry.title} summary={entry.summary}>{entry.node}</PhoneFold>,
-      })),
+      .map((entry) => {
+        const node = entry === first || entry.isLine ? entry.node : <PhoneFold title={entry.title} summary={entry.summary}>{entry.node}</PhoneFold>;
+        return { key: keyOf(entry), kind: entry.kind, size: entry.size, node: entry.ownHeight ? <OwnHeight>{node}</OwnHeight> : node };
+      }),
   }));
   const lines = entries
     .filter((entry) => missing(entry) && !entry.key && !silent.includes(entry.block) && kindInView(entry.kind, view))
