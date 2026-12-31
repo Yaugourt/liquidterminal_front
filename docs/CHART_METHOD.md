@@ -60,7 +60,10 @@ With a shared backend copy the number of visitors is not in the formula. If it i
 |---|---|
 | How did it move? | `LineChart` for a level, `DayBars` for a daily sum |
 | Habit or exception? Many or one? | One dot per observation with a median: `DotRows` (`socle/charts`) |
-| Which side, how much each way? | Bars from a shared zero |
+| Which side, how much each way? | Bars from a shared zero: `SignedColumns`, one column a slot |
+| Do two measures go together? | One dot per observation on two scales: `DotChart` |
+| How does it build up along a rank, a distance, uneven readings? | `CurveChart`, one to four curves on a measured axis |
+| Which share, by two classes at once? | `ShareGrid`, the figure written in each cell |
 | When in the week, on many rows? | `HeatGrid` |
 | What is it made of, over time? | `StackedBars`, `FlowBars` |
 | Who is largest? | `RankBar`, or a table |

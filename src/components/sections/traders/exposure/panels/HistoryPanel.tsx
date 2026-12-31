@@ -51,8 +51,8 @@ export function HistoryPanel({ read }: { read: ReadState<PerpsPositioning> }) {
       x: { from: times[0], to: times[times.length - 1], ticks },
       y: evenAxis(values, usdText, undefined, { zero: true }),
       curves: [
-        { id: "long", name: "Long", ink: "up" as const, points: times.map((x, index) => ({ x, y: long[index] })) },
-        { id: "short", name: "Short", ink: "down" as const, points: times.map((x, index) => ({ x, y: short[index] })) },
+        { id: "long", name: "Long", ink: "gain" as const, points: times.map((x, index) => ({ x, y: long[index] })) },
+        { id: "short", name: "Short", ink: "loss" as const, points: times.map((x, index) => ({ x, y: short[index] })) },
       ],
     };
   }, [series]);
