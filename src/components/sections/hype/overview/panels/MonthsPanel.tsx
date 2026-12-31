@@ -13,7 +13,7 @@ import { RowFill } from "../../shared/RowFill";
 import { SignedBars } from "../../shared/SignedBars";
 import { Twin, useTwinPart } from "../../shared/Twin";
 import { MONTH_COLUMNS } from "../columns";
-import { priceMonths } from "../trends";
+import { priceMonths, wholeMonths } from "../trends";
 
 const HEIGHT = 240;
 const monthText = (month: string) => monthYearText(`${month}-01`);
@@ -25,9 +25,10 @@ export function MonthsPanel({ block, state }: { block: HypeBlock<HypePrice> | nu
   const data = block?.data;
   const months = data ? priceMonths(data) : [];
   const bars = months.filter((row) => row.change !== null);
-  const up = bars.filter((row) => (row.change ?? 0) > 0).length;
-  const best = bars.reduce<(typeof bars)[number] | null>((top, row) => (top === null || (row.change ?? 0) > (top.change ?? 0) ? row : top), null);
-  const worst = bars.reduce<(typeof bars)[number] | null>((low, row) => (low === null || (row.change ?? 0) < (low.change ?? 0) ? row : low), null);
+  const whole = wholeMonths(months);
+  const up = whole.filter((row) => row.change > 0).length;
+  const best = whole.reduce<(typeof whole)[number] | null>((top, row) => (top === null || row.change > top.change ? row : top), null);
+  const worst = whole.reduce<(typeof whole)[number] | null>((low, row) => (low === null || row.change < low.change ? row : low), null);
   const last = months.at(-1);
   const running = last !== undefined && last.days < last.of;
   return (
@@ -42,16 +43,16 @@ export function MonthsPanel({ block, state }: { block: HypeBlock<HypePrice> | nu
       figures={
         best && worst ? (
           <Figs>
-            <Fig lead label="Months up" value={`${up} of ${bars.length}`} />
-            <Fig label="Best month" value={changeText(best.change)} sub={monthText(best.month)} />
-            <Fig label="Worst month" value={changeText(worst.change)} sub={monthText(worst.month)} />
+            <Fig lead label="Whole months up" value={`${up} of ${whole.length}`} />
+            <Fig label="Best whole month" value={changeText(best.change)} sub={monthText(best.month)} />
+            <Fig label="Worst whole month" value={changeText(worst.change)} sub={monthText(worst.month)} />
           </Figs>
         ) : null
       }
       legend={
         <>
           <Key>Last close of the month over the last one of the month before</Key>
-          {running && last && <Key>{`${monthText(last.month)} is not over: ${plural(last.days, "day")} of ${last.of}`}</Key>}
+          {running && last && <Key>{`${monthText(last.month)} is not over: ${plural(last.days, "day")} of ${last.of}, not counted above`}</Key>}
           <ReadNotes block={block} />
         </>
       }

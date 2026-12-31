@@ -33,7 +33,7 @@ import { SupplyPartsPanel } from "./panels/SupplyPartsPanel";
 import { VolatilityPanel } from "./panels/VolatilityPanel";
 import { VolumePanel } from "./panels/VolumePanel";
 import { WeekdaysPanel } from "./panels/WeekdaysPanel";
-import { correlation, drawdown, priceMonths, volatility } from "./trends";
+import { correlation, drawdown, monthsUpText, priceMonths, volatility } from "./trends";
 
 const HL: readonly SourceId[] = ["hyperliquid"];
 const OURS: readonly SourceId[] = ["liquidterminal"];
@@ -57,7 +57,7 @@ function Content() {
   const chart = useTwinPart("chart") === "chart";
   const tables = usePanelView() === "tables";
   const candles = d?.price.data ?? null;
-  const [months, under, linked, spread] = [candles && priceMonths(candles).filter((row) => row.change !== null), candles && drawdown(candles), candles && correlation(candles), candles && volatility(candles)];
+  const [months, under, linked, spread] = [candles && monthsUpText(priceMonths(candles)), candles && drawdown(candles), candles && correlation(candles), candles && volatility(candles)];
   const few = (text: string | null | undefined | false) => text || (d ? "Too few days" : wait);
 
   const rows: PanelRowEntry[] = [
@@ -73,7 +73,7 @@ function Content() {
       variant: "halves",
       panels: [
         { block: "price", id: "drawdown", title: chart ? "How far is HYPE under its peak?" : "Falls of 20% and more", kind: "mixed", size: "medium", summary: few(under && `${changeText(under.now)} from the highest close`), node: <DrawdownPanel block={d?.price ?? null} state={price} /> },
-        { block: "price", id: "months", title: chart ? "In which months did HYPE gain?" : "Month by month", kind: "mixed", size: tables ? "wide" : "medium", summary: few(months && months.length > 0 && `Up in ${months.filter((row) => (row.change ?? 0) > 0).length} of ${months.length} months`), node: <MonthsPanel block={d?.price ?? null} state={price} /> },
+        { block: "price", id: "months", title: chart ? "In which months did HYPE gain?" : "Month by month", kind: "mixed", size: tables ? "wide" : "medium", summary: few(months), node: <MonthsPanel block={d?.price ?? null} state={price} /> },
       ],
     },
     { variant: "full", panels: [{ block: "price", id: "btcFalls", title: "Does HYPE fall more when BTC falls?", kind: "chart", size: "wide", summary: falls ? `Fell more on ${shareText(falls.more / falls.days)} of the days BTC fell` : d ? "Too few days" : wait, node: <FallsPanel block={d?.price ?? null} state={price} /> }] },

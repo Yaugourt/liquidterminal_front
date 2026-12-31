@@ -27,7 +27,7 @@ export function LaunchStatesChart({ data }: { data: SupplyLaunch }) {
         label: row.range,
         sub: plural(row.wallets, "wallet"),
         bars: [LAUNCH_STATE.map((state) => ({ value: row.states[state.id].wallets / row.wallets, ink: state.ink }))],
-        values: [`${shareText(keptWallets(row.states) / row.wallets)} kept it`],
+        values: [`${shareText(keptWallets(row.states) / row.wallets)} kept 90% or more`],
       }))}
       tip={(i) => (
         <>
@@ -65,7 +65,7 @@ export function LaunchPanel({ block, state }: { block: HypeBlock<SupplyLaunch> |
           <Figs>
             <Fig lead label="They hold now, HYPE" value={hypeText(t.hype)} sub={`of ${hypeText(t.launchHype)} at launch`} />
             <Fig label="Under 1% left" value={shareText(t.states.none.wallets / data.checked)} sub={plural(t.states.none.wallets, "wallet")} />
-            <Fig label="As much as at launch, or more" value={shareText(keptWallets(t.states) / data.checked)} sub={plural(keptWallets(t.states), "wallet")} />
+            <Fig label="Kept 90% of it or more" value={shareText(keptWallets(t.states) / data.checked)} sub={plural(keptWallets(t.states), "wallet")} />
           </Figs>
         ) : null
       }

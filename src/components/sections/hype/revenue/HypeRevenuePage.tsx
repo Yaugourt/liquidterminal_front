@@ -7,19 +7,19 @@ import { ViewModeProvider } from "@/components/socle/ViewMode";
 import type { ViewMode } from "@/components/socle/view-mode";
 import { useHypeRevenue } from "@/services/hype";
 import { useReadState } from "../../perpetuals/shared/read";
-import { changeText, dayText, hypeText, usdText } from "../shared/format";
+import { changeText, dayText, hypeText, plural, usdText } from "../shared/format";
 import { HypeShell, type PanelRowEntry } from "../shared/HypeShell";
 import { useTwinPart } from "../shared/Twin";
 import { useHypePanel } from "../shared/panel";
 import { nextPaymentText } from "../shared/reserve";
 import { REVENUE_FAQ } from "./faq";
-import { incomeHypeSummary, incomeInHype, quarterText, RESERVE_TITLE } from "./model";
+import { dailyRows, feesStart, incomeHypeSummary, incomeInHype, quarterText, RESERVE_TITLE } from "./model";
 import { BestDaysPanel } from "./panels/BestDaysPanel";
 import { DailyPanel } from "./panels/DailyPanel";
 import { DayTablePanel } from "./panels/DayTablePanel";
 import { IncomeInHypePanel } from "./panels/IncomeInHypePanel";
-import { MonthsPanel, monthText } from "./panels/MonthsPanel";
-import { NewSourcesPanel } from "./panels/NewSourcesPanel";
+import { MonthsPanel } from "./panels/MonthsPanel";
+import { NewSourcesPanel, SOURCE } from "./panels/NewSourcesPanel";
 import { QuartersPanel } from "./panels/QuartersPanel";
 import { RecipientsPanel } from "./panels/RecipientsPanel";
 import { ReservePanel } from "./panels/ReservePanel";
@@ -29,7 +29,7 @@ import { WeekdaysPanel } from "./panels/WeekdaysPanel";
 import { WildDaysPanel } from "./panels/WildDaysPanel";
 import { WindowsPanel } from "./panels/WindowsPanel";
 import { RevenueReport } from "./RevenueReport";
-import { incomeMonths, sourceStarts, twoYears, wildDays } from "./trends";
+import { incomeMonths, lastMonthText, sourceStarts, twoYears, wildDays } from "./trends";
 
 const OURS: readonly SourceId[] = ["liquidterminal"];
 const HL: readonly SourceId[] = ["hyperliquid"];
@@ -53,7 +53,7 @@ function Content() {
   const chart = useTwinPart("chart") === "chart";
   const tables = usePanelView() === "tables";
   const series = d?.daily.data ?? null;
-  const [wild, years, month, source] = [series && wildDays(series), series && twoYears(series), series && incomeMonths(series).at(-1), series && sourceStarts(series).sort((a, b) => b.totalUsd - a.totalUsd)[0]];
+  const [wild, years, months, source] = [series && wildDays(series), series && twoYears(series), series && incomeMonths(series), series && sourceStarts(series).sort((a, b) => b.totalUsd - a.totalUsd)[0]];
   const few = (text: string | null | undefined | false) => text || (d ? "Too few days" : wait);
   const rows: PanelRowEntry[] = [
     { variant: "full", panels: [{ block: "windows", title: "Protocol income at a glance", kind: "figures", summary: wait, node: <WindowsPanel block={d?.windows ?? null} state={windows} /> }] },
@@ -77,7 +77,7 @@ function Content() {
     {
       variant: "halves",
       panels: [
-        { block: "daily", id: "months", title: chart ? "Which months earned the most?" : "Month by month", kind: "mixed", size: tables ? "wide" : "medium", summary: few(month && `${monthText(month.month)}: ${usdText(month.usd)}`), node: <MonthsPanel block={d?.daily ?? null} state={daily} /> },
+        { block: "daily", id: "months", title: chart ? "Which months earned the most?" : "Month by month", kind: "mixed", size: tables ? "wide" : "medium", summary: few(months && lastMonthText(months)), node: <MonthsPanel block={d?.daily ?? null} state={daily} /> },
         { block: "quarters", title: "Where does the income come from?", kind: "chart", summary: quarter ? `${quarterText(quarter.quarter)}: ${usdText(quarter.totalUsd)}` : wait, node: <QuartersPanel block={d?.quarters ?? null} origins={origins} state={quarters} /> },
       ],
     },
@@ -85,11 +85,11 @@ function Content() {
       variant: "halves",
       panels: [
         { block: "daily", id: "weekdays", title: "Which day of the week earns the most?", kind: "chart", summary: d ? "The last 26 weeks" : wait, node: <WeekdaysPanel block={d?.daily ?? null} state={daily} /> },
-        { block: "daily", id: "newSources", title: "Which new source of income grew fastest?", kind: "chart", summary: few(source && `${usdText(source.totalUsd)} in ${source.running.length} days for the first`), node: <NewSourcesPanel block={d?.daily ?? null} state={daily} /> },
+        { block: "daily", id: "newSources", title: "Which new source of income grew fastest?", kind: "chart", summary: few(source && `${SOURCE[source.id].label}: ${usdText(source.totalUsd)} in ${plural(source.running.length, "day")}`), node: <NewSourcesPanel block={d?.daily ?? null} state={daily} /> },
       ],
     },
     { variant: "full", panels: [{ block: "reserveYield", title: RESERVE_TITLE[chart ? "chart" : "table"], kind: "mixed", size: "wide", summary: d?.reserveYield.data ? `Next ${nextPaymentText(d.reserveYield.data, d.reserveYield.readTo)}` : wait, node: <ReservePanel block={d?.reserveYield ?? null} state={reserve} /> }] },
-    { variant: "full", panels: [{ block: "daily", id: "days", title: "Day by day", kind: "table", summary: series ? `${series.days.length} days by origin` : wait, node: <DayTablePanel block={d?.daily ?? null} origins={origins} state={daily} /> }] },
+    { variant: "full", panels: [{ block: "daily", id: "days", title: "Day by day", kind: "table", summary: series ? `${dailyRows(series, "all", feesStart(origins)).length} days by origin` : wait, node: <DayTablePanel block={d?.daily ?? null} origins={origins} state={daily} /> }] },
   ];
   return <HypeShell read={read} href="/hype/revenue" subject="The HYPE revenue" rows={rows} faq={REVENUE_FAQ} report={(data) => <RevenueReport data={data} onRetry={read.refetch} />} />;
 }

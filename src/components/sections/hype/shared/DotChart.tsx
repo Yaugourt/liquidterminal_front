@@ -5,6 +5,7 @@ import { useMeasuredWidth } from "@/components/socle/charts/useMeasuredWidth";
 import { RowTipCard, type TipAnchor } from "@/components/socle/RowTip";
 import { cn } from "@/lib/utils";
 import { INK, type InkId } from "./ink";
+import { rangeMarks } from "./scale";
 
 /** One reading, in the units of the two axes. */
 export interface ChartDot {
@@ -111,6 +112,7 @@ export function DotChart({ dots, lines, x, y, rules, columns, tip, describe, lab
     const py = (value: number) => base - placeOn(y, value) * (base - top);
     const everyX = thin(x.ticks.map((tick) => px(tick.at)), Math.max(...x.ticks.map((tick) => tick.text.length), 0) * CHAR + 8);
     const everyY = thin(y.ticks.map((tick) => py(tick.at)), 20);
+    const range = rangeMarks((rules ?? []).filter((rule) => rule.look === "range").map((rule) => px(rule.from[0])), RULE.range.width, radius);
     return (
       <>
         {y.name && <text x={0} y={12} className="fill-text-secondary">{y.name}</text>}
@@ -125,11 +127,11 @@ export function DotChart({ dots, lines, x, y, rules, columns, tip, describe, lab
           <text key={tick.at} x={px(tick.at)} y={base + 17} textAnchor={px(tick.at) + (tick.text.length * CHAR) / 2 > width ? "end" : "middle"} className="mono fill-text-secondary">{tick.text}</text>
         ))}
         <line x1={GUTTER} x2={right} y1={base} y2={base} strokeWidth={1} className="stroke-border-strong" />
-        {rules?.filter((rule) => rule.look !== "median").map((rule) => <line key={rule.id} x1={px(rule.from[0])} y1={py(rule.from[1])} x2={px(rule.to[0])} y2={py(rule.to[1])} strokeWidth={RULE[rule.look].width} strokeDasharray={RULE[rule.look].dash} className={RULE[rule.look].className} />)}
+        {rules?.filter((rule) => rule.look !== "median").map((rule) => <line key={rule.id} x1={px(rule.from[0])} y1={py(rule.from[1])} x2={px(rule.to[0])} y2={py(rule.to[1])} strokeWidth={rule.look === "range" ? range.width : RULE[rule.look].width} strokeDasharray={RULE[rule.look].dash} className={RULE[rule.look].className} />)}
         {lines?.map((line) => <path key={line.id} d={`M${line.points.map(([a, b]) => `${px(a).toFixed(1)},${py(b).toFixed(1)}`).join("L")}`} fill="none" strokeWidth={1.5} strokeLinejoin="round" className={INK[line.ink].stroke} />)}
         {dots.map((dot) => {
           const held = isHeld(x, dot.x) || isHeld(y, dot.y);
-          return <circle key={dot.id} data-held={held || undefined} cx={px(dot.x)} cy={py(dot.y)} r={radius} fillOpacity={held || dots.length <= MANY ? 1 : 0.75} strokeWidth={held ? 1.5 : 0} className={held ? cn("fill-surface", INK[dot.ink].stroke) : INK[dot.ink].fill} />;
+          return <circle key={dot.id} data-held={held || undefined} cx={px(dot.x)} cy={py(dot.y)} r={range.radius} fillOpacity={held || dots.length <= MANY ? 1 : 0.75} strokeWidth={held ? 1.5 : 0} className={held ? cn("fill-surface", INK[dot.ink].stroke) : INK[dot.ink].fill} />;
         })}
         {rules?.filter((rule) => rule.look === "median").map((rule) => (
           <g key={rule.id}>

@@ -1,4 +1,5 @@
 import type { RevenueDaily } from "@/services/hype";
+import { monthYearText, usdText } from "../shared/format";
 import { medianOf } from "../shared/stats";
 
 /*
@@ -123,6 +124,15 @@ export function incomeMonths(daily: RevenueDaily): IncomeMonth[] {
     before = perDayUsd;
     return { ...row, perDayUsd, change };
   });
+}
+
+export const monthText = (month: string) => monthYearText(`${month}-01`);
+/** The months that lack days, at either end or in between, each named: "Nov 2024 (13 of 30 days)". Empty when all are whole. */
+export const partMonthsText = (months: readonly IncomeMonth[]) => months.filter((row) => row.days < row.of).map((row) => `${monthText(row.month)} (${row.days} of ${row.of} days)`).join(", ");
+/** The folded line of the panel on a phone: the last month, said to be so far while it lacks days. */
+export function lastMonthText(months: readonly IncomeMonth[]): string {
+  const last = months.at(-1);
+  return last ? `${monthText(last.month)}${last.days < last.of ? ", so far" : ""}: ${usdText(last.usd)}` : "";
 }
 
 /* ---- the sources that came after the fees ---- */

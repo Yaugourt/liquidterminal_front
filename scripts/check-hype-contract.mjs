@@ -37,15 +37,16 @@ const load = (file) => import(pathToFileURL(path.resolve("src", file)).href);
 const types = await load("services/hype/types.ts");
 const parse = await load("services/hype/parse.ts");
 const { buybackSlots, halvesText, hoursOfDay, paceHours, shareSlots } = await load("components/sections/hype/buybacks/model.ts");
-const { circulatingParts, keptWallets, launchRows, shareAtRank, walkSteps } = await load("components/sections/hype/supply/model.ts");
+const { circulatingParts, concentrationSummary, concentrationText, keptWallets, launchRows, shareAtRank, walkSteps } = await load("components/sections/hype/supply/model.ts");
 const { btcFalls, overviewFundSlots } = await load("components/sections/hype/overview/model.ts");
 const { dailyRows, feesStart, heldTop, hypeRange, incomeHypeQuarters, incomeHypeSummary, incomeInHype } = await load("components/sections/hype/revenue/model.ts");
-const { correlation, dayRanges, drawdown, priceMonths, volatility } = await load("components/sections/hype/overview/trends.ts");
+const { correlation, dayRanges, drawdown, monthsUpText, priceMonths, volatility, wholeMonths } = await load("components/sections/hype/overview/trends.ts");
 const { dips, placeInRange, priceBins, runningTotal } = await load("components/sections/hype/buybacks/prices.ts");
-const { incomeMonths, sourceStarts, twoYears, wildDays } = await load("components/sections/hype/revenue/trends.ts");
+const { incomeMonths, lastMonthText, partMonthsText, sourceStarts, twoYears, wildDays } = await load("components/sections/hype/revenue/trends.ts");
 const { byWeekday } = await load("components/sections/hype/shared/weekdays.ts");
 const { nextPayment } = await load("components/sections/hype/shared/reserve.ts");
-const { chartCap } = await load("components/sections/hype/shared/scale.ts");
+const { freshnessReading, mayClaimFresh } = await load("components/sections/hype/shared/freshness.ts");
+const { chartCap, rangeMarks } = await load("components/sections/hype/shared/scale.ts");
 const { formatUsdFigure } = await load("lib/formatters/numberFormatting.ts");
 
 const dir = path.resolve("scripts/fixtures/hype");
@@ -255,6 +256,23 @@ check("HYPE when BTC falls: the counts and medians from the raw closes, and a da
   const view = btcFalls(gap, "90d");
   assert.deepEqual([view.pairs.length, view.notKnown], [88, 2]);
 });
+check("freshness: the launch wallets, read once a day, do not age the page until the back calls them stale", () => {
+  const answer = structuredClone(body("supply.ok.json").data);
+  const morning = Date.parse("2026-12-08T00:30:00Z");
+  for (const [name, block] of Object.entries(answer)) if (name !== "page") block.readAt = morning - 600_000 + 3_600_000;
+  answer.launch.readAt = morning - 86_400_000;
+  Object.assign(answer.page, { oldestBlock: "launch", oldestReadAt: answer.launch.readAt });
+  const now = morning + 7_200_000;
+  assert.equal(mayClaimFresh(answer, false, now), true);
+  assert.equal(freshnessReading(answer).at, morning + 3_000_000);
+  answer.launch.status = "stale";
+  assert.equal(freshnessReading(answer).block, "launch");
+  assert.equal(mayClaimFresh(answer, false, now), false);
+  answer.launch.status = "ok";
+  answer.walk.readAt = morning - 3_600_000;
+  assert.equal(freshnessReading(answer).block, "walk");
+  assert.equal(mayClaimFresh(answer, false, now), false);
+});
 check("reserve yield: a date past with no payment says not received yet, never a negative count", () => {
   const { data, readAt } = body("revenue.ok.json").data.reserveYield;
   assert.match(nextPayment(data, readAt).note, /after this reading$/);
@@ -265,6 +283,16 @@ check("charts: a day apart from the rest breaks the scale, an even series does n
   assert.equal(chartCap(usd).broken, true);
   assert.ok(chartCap(usd).cap < Math.max(...usd), formatUsdFigure(chartCap(usd).cap));
   assert.equal(chartCap([5, 5.2, 4.9, 5.1, 6]).broken, false);
+});
+
+check("price paid in the day: the ranges get thinner as the days come closer, so two days do not touch", () => {
+  const days = (n) => Array.from({ length: n }, (_, i) => (i * 440) / n);
+  assert.deepEqual(rangeMarks(days(28), 7, 4), { width: 7, radius: 4 });
+  for (const n of [75, 150, 250]) {
+    const marks = rangeMarks(days(n), 7, 4);
+    assert.ok(marks.width < 440 / n && marks.radius <= 4, `${n} days: ${JSON.stringify(marks)}`);
+  }
+  assert.deepEqual(rangeMarks([], 7, 3.5), { width: 7, radius: 3.5 });
 });
 
 const total = (values) => values.reduce((sum, value) => sum + value, 0);
@@ -285,6 +313,16 @@ check("supply: the concentration curves only rise, stay under the whole, and lea
   near(curves.all.hype - total(curves.leftOut.map((row) => row.hype)), curves.others.hype);
   assert.ok(shareAtRank(curves.others, 10) < shareAtRank(curves.all, 10));
   assert.equal(shareAtRank(curves.all, 7), null);
+});
+check("supply: the folded line of the concentration says the figure the panel leads with", () => {
+  const curves = body("supply.ok.json").data.concentration.data;
+  assert.equal(concentrationSummary(curves), "38.7% at the 10 largest, three left out");
+});
+check("supply: past the end of the list without the three, the rank says the list stops, never an empty share", () => {
+  const curves = body("supply.ok.json").data.concentration.data;
+  assert.equal(shareAtRank(curves.others, 10000), null);
+  assert.equal(concentrationText(curves, 10000), "The largest 10,000 addresses: 99.4% of the HYPE held, without the three left out, the list read stops before this rank");
+  assert.match(concentrationText(curves, 10), /74\.7% of the HYPE held, 38\.7% without the three left out$/);
 });
 check("supply: the parts of the circulating HYPE add up to it, and a missing reading gives no part", () => {
   const { glance, staking } = body("supply.ok.json").data;
@@ -322,6 +360,15 @@ check("overview: months, falls and distance to the peak from the raw closes", ()
     assert.ok(hype.slice(from + 1, to).every((close) => close < fall.peakUsd));
   }
   console.log(`     ${months.filter((row) => row.change > 0).length} of ${months.length - 1} months up, ${view.falls.length} falls, ${(view.now * 100).toFixed(1)}% now`);
+});
+check("overview: months up, best and worst count whole months, so the month under way is none of them", () => {
+  const months = priceMonths(body("overview.ok.json").data.price.data);
+  const last = months.at(-1);
+  assert.ok(last.days < last.of, "the recorded answer ends inside a month");
+  const whole = wholeMonths(months);
+  assert.ok(whole.every((row) => row.month !== last.month));
+  assert.equal(whole.length, 24);
+  assert.equal(monthsUpText(months), "Up in 15 of 24 whole months");
 });
 check("overview: correlation, volatility and day ranges from the raw closes and candles", () => {
   const price = body("overview.ok.json").data.price.data;
@@ -373,6 +420,13 @@ check("revenue: wild days, the two years, the months and the newer sources from 
   near(total(incomeMonths(daily).map((row) => row.usd)), total(income.filter((usd) => usd !== null)));
   for (const source of sourceStarts(daily)) near(source.totalUsd, total(daily.usd[source.id].filter((usd) => usd !== null)));
   console.log(`     wildest ${Math.round(view.wild.medianUsd)}, calmest ${Math.round(view.calm.medianUsd)}, last year ${Math.round(years.lastTotal)}, before ${Math.round(years.beforeTotal)}`);
+});
+check("revenue: every month that lacks days is named, the first one as well as the one under way", () => {
+  const months = incomeMonths(body("revenue.ok.json").data.daily.data);
+  assert.equal(partMonthsText(months), "Nov 2024 (13 of 30 days), Dec 2026 (6 of 31 days)");
+  assert.match(lastMonthText(months), /^Dec 2026, so far: \$/);
+  assert.equal(partMonthsText(months.slice(1, -1)), "");
+  assert.match(lastMonthText(months.slice(0, -1)), /^Nov 2026: \$/);
 });
 check("weekdays: each day sits in its own lane, Monday first, and too few of them give nothing", () => {
   const readings = Array.from({ length: 70 }, (_, i) => ({ day: new Date(Date.UTC(2026, 9, 5 + i)).toISOString().slice(0, 10), value: i % 7 }));

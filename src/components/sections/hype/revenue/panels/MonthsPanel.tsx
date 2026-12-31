@@ -8,22 +8,20 @@ import type { HypeBlock, RevenueDaily } from "@/services/hype";
 import { BarChart } from "../../shared/BarChart";
 import { Fig, Figs, ReadNotes } from "../../shared/bits";
 import { FoldTable } from "../../shared/FoldTable";
-import { monthYearText, plural, usdText } from "../../shared/format";
+import { plural, usdText } from "../../shared/format";
 import { Key } from "../../shared/ink";
 import type { HypePanelProps } from "../../shared/panel";
 import { RowFill } from "../../shared/RowFill";
 import { Twin, useTwinPart } from "../../shared/Twin";
 import { MONTH_COLUMNS } from "../columns";
-import { incomeMonths, type IncomeMonth } from "../trends";
+import { incomeMonths, monthText, partMonthsText, type IncomeMonth } from "../trends";
 
 const HEIGHT = 230;
-export const monthText = (month: string) => monthYearText(`${month}-01`);
-
 function MonthsChart({ months, height }: { months: readonly IncomeMonth[]; height: number }) {
   return (
     <BarChart
       height={height}
-      slots={months.map((row, i) => ({ key: row.month, mark: monthText(row.month), running: i === months.length - 1 && row.days < row.of, stacks: [[{ value: row.usd - row.estimatedUsd, ink: "blue" }, { value: row.estimatedUsd, ink: "blue", estimated: true }]] }))}
+      slots={months.map((row) => ({ key: row.month, mark: monthText(row.month), running: row.days < row.of, stacks: [[{ value: row.usd - row.estimatedUsd, ink: "blue" }, { value: row.estimatedUsd, ink: "blue", estimated: true }]] }))}
       label="Income of the protocol per calendar month, in dollars, without the reserve payments"
       axisText={formatUsdAxis}
       totalText={usdText}
@@ -52,6 +50,7 @@ export function MonthsPanel({ block, state }: { block: HypeBlock<RevenueDaily> |
   const whole = months.filter((row) => row.days === row.of);
   const best = whole.length > 0 ? whole.reduce((top, row) => (row.usd > top.usd ? row : top)) : null;
   const last = months.at(-1);
+  const partMonths = partMonthsText(months);
   return (
     <Panel
       id="revenue-months"
@@ -73,7 +72,7 @@ export function MonthsPanel({ block, state }: { block: HypeBlock<RevenueDaily> |
         <>
           {part === "chart" && <><Key ink="blue">Measured</Key><Key ink="blue" fill="estimated">Estimated</Key></>}
           <Key>Without the reserve payments</Key>
-          {last && last.days < last.of && <Key>{`${monthText(last.month)} has ${plural(last.days, "day")} of ${last.of}`}</Key>}
+          {partMonths && <Key>{`${part === "chart" ? "Drawn lighter, not a whole month" : "Not a whole month"}: ${partMonths}`}</Key>}
           <ReadNotes block={block} />
         </>
       }

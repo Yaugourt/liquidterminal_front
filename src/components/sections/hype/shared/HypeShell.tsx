@@ -19,6 +19,7 @@ import type { ReadState } from "../../perpetuals/shared/read";
 import { ReportWaiting } from "../../perpetuals/shared/report-parts";
 import { useTopOnViewSwitch } from "../../perpetuals/shared/useTopOnViewSwitch";
 import { stampText } from "./format";
+import { freshnessReading, mayClaimFresh, type FreshnessReading } from "./freshness";
 import { OwnHeight } from "./Twin";
 
 const SECTION = HL_SECTIONS.find((section) => section.id === "hype");
@@ -48,19 +49,12 @@ const keyOf = (entry: PanelEntry) => entry.id ?? entry.block;
 /** The title of a panel inside a sentence: a question loses its mark. */
 const nameOf = (entry: PanelEntry) => entry.title.replace(/\?$/, "");
 
-/** True when the top bar may say "updated": nothing stale, nothing missing, no failed refresh, and the oldest reading is of the current UTC day (the bar prints an hour without its day, so an older one would pass for today). */
-export function mayClaimFresh(page: HypePage, refreshFailed: boolean, now: number): boolean {
-  if (refreshFailed || page.stale || page.unavailableBlocks.length > 0 || page.oldestReadAt === null) return false;
-  const day = (ms: number) => Math.floor(ms / 86_400_000);
-  return day(page.oldestReadAt) === day(now);
-}
-
 /** What the page says of its freshness when the top bar stays silent: the oldest reading by name, the other old ones, and what is missing. */
-function FreshnessLine({ page, refreshFailed, titles, onRetry }: { page: HypePage; refreshFailed: boolean; titles: Readonly<Record<string, string>>; onRetry: () => void }) {
+function FreshnessLine({ page, oldest, refreshFailed, titles, onRetry }: { page: HypePage; oldest: FreshnessReading; refreshFailed: boolean; titles: Readonly<Record<string, string>>; onRetry: () => void }) {
   const name = (block: string) => titles[block] ?? block;
-  const others = page.staleBlocks.filter((block) => block !== page.oldestBlock);
+  const others = page.staleBlocks.filter((block) => block !== oldest.block);
   const parts: string[] = [];
-  if (page.oldestReadAt !== null && page.oldestBlock) parts.push(`Oldest: ${name(page.oldestBlock)}, read ${stampText(page.oldestReadAt)}.`);
+  if (oldest.at !== null && oldest.block) parts.push(`Oldest: ${name(oldest.block)}, read ${stampText(oldest.at)}.`);
   if (others.length > 0) parts.push(`Also old: ${others.map(name).join(", ")}.`);
   if (page.unavailableBlocks.length > 0) parts.push(`Not read: ${page.unavailableBlocks.map(name).join(", ")}.`);
   if (page.newestReadAt !== null) parts.push(`Newest reading: ${stampText(page.newestReadAt)}.`);
@@ -104,8 +98,9 @@ export function HypeShell<A extends { page: HypePage }>({ read, href, subject, r
   const view = usePanelView();
   const { data, hasError, isLoading, isStale, refetch } = read;
   const failed = data === null && hasError && !isLoading;
-  const fresh = data !== null && mayClaimFresh(data.page, isStale, Date.now());
-  useReportReadTime(fresh ? data.page.oldestReadAt : null);
+  const fresh = data !== null && mayClaimFresh(data, isStale, Date.now());
+  const oldest = data ? freshnessReading(data) : null;
+  useReportReadTime(fresh ? (oldest?.at ?? null) : null);
   if (!SECTION) return null;
 
   const entries = rows.flatMap((row) => row.panels);
@@ -132,7 +127,7 @@ export function HypeShell<A extends { page: HypePage }>({ read, href, subject, r
         {missingText(blockOf(entry.block)?.reasons ?? [])}
       </StatusLine>
     ));
-  const freshness = data !== null && !fresh && <FreshnessLine page={data.page} refreshFailed={isStale} titles={titles} onRetry={refetch} />;
+  const freshness = data !== null && oldest !== null && !fresh && <FreshnessLine page={data.page} oldest={oldest} refreshFailed={isStale} titles={titles} onRetry={refetch} />;
 
   return (
     <>

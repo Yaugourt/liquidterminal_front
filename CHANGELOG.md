@@ -104,6 +104,7 @@ How to use it: every pull request whose change is visible to a user adds one lin
 ### Fixed
 
 - Priority fees: "Payers" and "Do large payers pay more each time?" are one panel with one 24h / 7d switch, so the chart and the table can no longer show two different windows.
+- HYPE, figures that said more or other than they held: the concentration now says which share counts the three special addresses; months up, best and worst count whole months only; a launch wallet counts as kept from 90% of its balance; partial months, estimates and the days the fund’s running total covers are said as such; and Supply no longer reads as a page of an earlier day while the launch wallets wait for their daily check.
 - Vaults, Overview and HLP: a panel with nothing to show is one line, and its neighbour takes the whole row. "Net flow" opens on 30 days when nothing moved over 7 days.
 - HLP: under "Does HLP earn every day?" the table lists the same days as the title and its figures, and "Which part of HLP earned?" is now in one panel with the table of the parts.
 - Portfolio margin, on a phone: "HYPE funding against the USDC loan" has its title once.
