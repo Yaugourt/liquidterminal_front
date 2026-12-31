@@ -164,6 +164,8 @@ export const TRADERS_REASON = {
   ratesNoCopy: "TRADERS_RATES_NO_COPY",
   ratesStale: "TRADERS_RATES_STALE",
   feesEmpty: "TRADERS_FEES_EMPTY",
+  /** The daily samples could not be read: not the same as read with no day stored (`seriesEmpty`, `feesEmpty`). */
+  samplesNotRead: "TRADERS_SAMPLES_NOT_READ",
   daysStale: "TRADERS_DAYS_STALE",
   liquidatedDaysEmpty: "TRADERS_LIQUIDATED_DAYS_EMPTY",
   btcNoCopy: "TRADERS_BTC_NO_COPY",

@@ -212,3 +212,8 @@ const moved = activity.movesBlock(counted, closes);
 assert.deepEqual([moved.status, moved.readAt, moved.source, moved.data], ["stale", 1_000, ["liquidterminal", "hypedexer", "hyperliquid"], closes.data]);
 assert.equal(activity.movesBlock({ ...counted, status: "unavailable", readAt: null, data: null }, closes).data, null);
 console.log("ok   activity: the BTC moves panel stands on both its reads");
+// Daily samples that could not be read are not days that are not stored.
+assert.equal(labels.reasonText(["TRADERS_SAMPLES_NOT_READ"]), "The daily samples could not be read");
+const unread = { status: "unavailable", readAt: null, source: [], reasons: ["TRADERS_SAMPLES_NOT_READ"], data: null };
+assert.deepEqual([overview.samplesUnread(closed), overview.samplesUnread(null), overview.samplesUnread({ ...closed, active: unread, fees: unread })], [false, false, true]);
+console.log("ok   days: unread samples are said to be unread");

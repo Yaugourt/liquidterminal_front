@@ -41,6 +41,7 @@ export const SIZE_TEXT: Record<SizeClassKey, string> = {
 /** Why a figure is missing, in words, from the reasons of its block. */
 export function reasonText(reasons: readonly string[], fallback = "This figure was not read"): string {
   const r = TRADERS_REASON;
+  if (reasons.includes(r.samplesNotRead)) return "The daily samples could not be read";
   if (reasons.includes(r.fileNoCopy)) return "Hyperliquid's ranking file could not be read";
   if (reasons.includes(r.activeNotRead)) return "The 24 hour count could not be read from the data source";
   if (reasons.includes(r.rankingNotRead)) return "A ranking could not be read from the data source";

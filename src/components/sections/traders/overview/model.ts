@@ -99,6 +99,9 @@ export function liquidatedStandsOn(hasFigures: boolean, days: number, overviewRe
   return days > 0 || overviewRead ? "days" : "figures";
 }
 
+/** True when the back could not read the daily samples: the counts and the fees are then unread, not missing days. */
+export const samplesUnread = (days: TradersDays | null) => [days?.active, days?.fees].some((block) => block?.reasons.includes(TRADERS_REASON.samplesNotRead));
+
 /** The days that have both samples: a day without its count is left out, never divided by the count of another day. */
 export function feesPerTrader(fees: FeesDays["rows"], active: ActiveDays["rows"]): FeesDay[] {
   const counts = new Map(active.map(({ day, count }) => [day, count]));

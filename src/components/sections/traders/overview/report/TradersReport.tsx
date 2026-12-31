@@ -30,7 +30,7 @@ import {
   usdText,
   WINDOW_TEXT,
 } from "../../shared/labels";
-import { reportDays, type ReportDay } from "../model";
+import { reportDays, samplesUnread, type ReportDay } from "../model";
 
 const tone = (value: number) =>
   value > 0 ? "text-up" : value < 0 ? "text-down" : undefined;
@@ -186,7 +186,14 @@ const dayColumns = (days: TradersDays | null): DataTableColumn<ReportDay>[] => [
     numeric: true,
     cell: (row) =>
       row.count === null
-        ? dash("No sample for this day")
+        ? dash(
+            days?.active.data
+              ? "No sample for this day"
+              : reasonText(
+                  days?.active.reasons ?? [],
+                  "The daily counts could not be read"
+                )
+          )
         : countText(row.count),
   },
   {
@@ -195,7 +202,19 @@ const dayColumns = (days: TradersDays | null): DataTableColumn<ReportDay>[] => [
     width: "minmax(72px,1fr)",
     numeric: true,
     cell: (row) =>
-      row.each === null ? dash("No sample for this day") : usdText(row.each),
+      row.each === null
+        ? dash(
+            days?.fees.data && days.active.data
+              ? "No sample for this day"
+              : reasonText(
+                  [
+                    ...(days?.fees.reasons ?? []),
+                    ...(days?.active.reasons ?? []),
+                  ],
+                  "The daily fees could not be read"
+                )
+          )
+        : usdText(row.each),
   },
 ];
 
@@ -449,7 +468,7 @@ export function TradersReport({
         }
       >
         {closed.length > 0 ? (
-          <p>{`Table 4 gives the last ${countText(closed.length)} closed UTC days. A day that is not stored whole shows a dash.`}</p>
+          <p>{`Table 4 gives the last ${countText(closed.length)} closed UTC days. A day that is not stored whole shows a dash.${samplesUnread(days) ? " The addresses that traded and the fees could not be read for this Report." : ""}`}</p>
         ) : (
           notRead("The closed days")
         )}
