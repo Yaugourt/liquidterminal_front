@@ -11,7 +11,7 @@ import { LinesChart } from "../hype/shared/LinesChart";
 import { EvenFill } from "../priority-fees/shared/Twin";
 import { INKS } from "./CostPanel";
 import { amountText, axisHype, dayText, digitsText, daySpanText, isAbout, signedUsdText, usdText } from "./format";
-import { delays, heldHistory, valueHistory, type Delays, type HeldHistory, type HeldLine, type ValueHistory } from "./history";
+import { delays, valueHistory, type Delays, type HeldHistory, type HeldLine, type ValueHistory } from "./history";
 import type { DatPanelProps } from "./panels";
 
 const DAY_MS = 86_400_000;
@@ -28,7 +28,7 @@ const GAP = 16;
 /** The statement a day falls under. */
 const underWay = (line: HeldLine, day: string) => line.stated.findLast((row) => row.asOf <= day);
 
-/** One small chart a company, on the same days and each on its own scale from zero: one is over a hundred times another. */
+/** Is each company adding HYPE? One small chart a company, on the same days and each on its own scale from zero: one is over a hundred times another. */
 export function HeldCharts({ held, height }: { held: HeldHistory; height: number }) {
   const { days, lines } = held;
   const each = Math.max(84, Math.floor((height - lines.length * HEAD - (lines.length - 1) * GAP) / lines.length));
@@ -70,35 +70,6 @@ export function HeldCharts({ held, height }: { held: HeldHistory; height: number
         );
       })}
     </div>
-  );
-}
-
-/** Is each company adding HYPE? Its dated figures, one small chart each. */
-export function HeldPanel({ data, state, height }: ChartPanelProps) {
-  const held = useMemo(() => (data ? heldHistory(data) : null), [data]);
-  return (
-    <Panel
-      id="dat-held"
-      title="Is each company adding HYPE?"
-      suffix="HYPE stated"
-      source="liquidterminal"
-      capture={{ filename: "dat-held-over-time" }}
-      legend={
-        data && held && (
-          <>
-            <Key>Dot: the day a figure is stated for. It is held until the next one, and not known in between</Key>
-            <Key ink="grey">No figure since</Key>
-            <Key>Each scale is its own, from zero</Key>
-            <Key>{checkedText(data.checkedOn)}</Key>
-          </>
-        )
-      }
-      skeleton="block"
-      reserveHeight={height}
-      {...state}
-    >
-      {held && <EvenFill height={height}>{(tall) => <HeldCharts held={held} height={tall} />}</EvenFill>}
-    </Panel>
   );
 }
 

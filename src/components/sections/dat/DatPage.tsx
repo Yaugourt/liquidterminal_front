@@ -25,10 +25,10 @@ import { closeOverCost, costChart } from "./costs";
 import { DatReport } from "./DatReport";
 import { DAT_FAQ } from "./faq";
 import { dayText, paceText, usdText } from "./format";
-import { DelayPanel, HeldPanel, ValuePanel } from "./HistoryPanels";
+import { DelayPanel, ValuePanel } from "./HistoryPanels";
 import { delays, longestPace, valueHistory } from "./history";
 import { PacePanel } from "./PacePanel";
-import { GlancePanel, HoldingsPanel, StatementsPanel } from "./panels";
+import { GlancePanel, HoldingsPanel, StatementsPanel, statementsTitle } from "./panels";
 
 const SECTION = HL_SECTIONS.find((section) => section.id === "dat");
 const DAY_MS = 86_400_000;
@@ -93,13 +93,7 @@ function Content() {
     { panels: [{ key: "holdings", kind: "table", node: <HoldingsPanel data={data} state={priced} /> }] },
     { panels: [{ key: "cost", kind: hasCloses ? "mixed" : "table", size: "wide", node: <PhoneFold title="Price and stated cost" summary={summary.cost}><CostPanel data={data} status={read} onRetry={refetch} height={heights.cost} /></PhoneFold> }] },
     ...(closesLine ? [{ panels: [{ key: "closes", kind: "chart" as const, size: "wide" as const, node: closesLine }] }] : []),
-    {
-      variant: "halves",
-      panels: [
-        { key: "held", kind: "chart", node: <PhoneFold title="Is each company adding HYPE?" summary={summary.held}><HeldPanel data={data} state={table} height={heights.over} /></PhoneFold> },
-        ...(hasCloses ? [{ key: "value", kind: "chart" as const, node: <PhoneFold title="What is the declared HYPE worth?" summary={summary.value}><ValuePanel data={data} state={table} height={heights.over} /></PhoneFold> }] : []),
-      ],
-    },
+    ...(hasCloses ? [{ panels: [{ key: "value", kind: "chart" as const, node: <PhoneFold title="What is the declared HYPE worth?" summary={summary.value}><ValuePanel data={data} state={table} height={heights.over} /></PhoneFold> }] }] : []),
     {
       variant: "halves",
       panels: [
@@ -108,7 +102,8 @@ function Content() {
         { key: "delay", kind: "chart", node: <PhoneFold title="How late is a figure known?" summary={summary.delay}><DelayPanel data={data} state={table} height={heights.pace} /></PhoneFold> },
       ],
     },
-    { panels: [{ key: "statements", kind: "table", node: <PhoneFold title="Every statement" summary={summary.statements}><StatementsPanel data={data} state={table} /></PhoneFold> }] },
+    // Its charts share a row in Charts, its table does not.
+    { panels: [{ key: "statements", kind: "mixed", size: view === "tables" ? "wide" : "medium", node: <PhoneFold title={statementsTitle(view)} summary={view === "charts" ? summary.held : summary.statements}><StatementsPanel data={data} state={table} height={heights.over} /></PhoneFold> }] },
   ];
 
   return (

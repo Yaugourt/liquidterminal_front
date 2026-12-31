@@ -1,15 +1,20 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { Panel, type PanelProps } from "@/components/socle/Panel";
 import { PanelSegment } from "@/components/socle/PanelSegment";
+import type { PanelView } from "@/components/socle/panel-view";
+import { ChartFill, ChartPart, TablePart, usePanelView } from "@/components/socle/PanelView";
 import { cn } from "@/lib/utils";
 import type { DatOverview } from "@/services/dat";
+import { Key } from "../hype/shared/ink";
 import { NoData } from "../perpetuals/shared/checkup/NoData";
 import { latestRows, statementRows } from "./bits";
 import { HOLDING_COLUMNS, NO_MARKET, STATEMENT_COLUMNS, statementTip } from "./columns";
 import { FoldTable } from "./FoldTable";
 import { amountText, dayText, daySpanText, digitsText, isAbout, priceText, shareText, supplyText, usdText } from "./format";
+import { checkedText, HeldCharts } from "./HistoryPanels";
+import { heldHistory } from "./history";
 
 export interface DatPanelProps {
   data: DatOverview | null;
@@ -79,23 +84,60 @@ export function HoldingsPanel({ data, state }: DatPanelProps) {
   );
 }
 
-export function StatementsPanel({ data, state }: DatPanelProps) {
+/** The panel's title: the charts alone, in Charts, keep the question they answer. */
+export const statementsTitle = (view: PanelView) => (view === "charts" ? "Is each company adding HYPE?" : "Every statement");
+
+/**
+ * Every statement: what each company states over time as small charts, then one row a document. The charts in Charts, the
+ * rows in Tables, both in All; the company switch picks rows. In the image of All, the rows only: the two do not fit in one.
+ */
+export function StatementsPanel({ data, state, height }: DatPanelProps & { height: number }) {
+  const view = usePanelView();
   const [company, setCompany] = useState("all");
+  const held = useMemo(() => (data ? heldHistory(data) : null), [data]);
   const rows = data ? statementRows(data).filter((row) => company === "all" || row.companyId === company) : [];
+  const notInImage = view === "both" || undefined;
   return (
-    <Panel id="dat-statements" title="Every statement" suffix="newest first" source="liquidterminal" skeletonSize={12} reserveHeight={500} {...state}
-      control={data && <PanelSegment label="Company" options={[{ value: "all", label: "All" }, ...data.companies.map(({ id, ticker }) => ({ value: id, label: ticker }))]} value={company} onChange={setCompany} />}
+    <Panel id="dat-statements" title={statementsTitle(view)} suffix={view === "charts" ? "HYPE stated" : "newest first"} source="liquidterminal" skeletonSize={12} reserveHeight={view === "charts" ? height : 500} {...state}
+      control={data && view !== "charts" && <PanelSegment label="Company" options={[{ value: "all", label: "All" }, ...data.companies.map(({ id, ticker }) => ({ value: id, label: ticker }))]} value={company} onChange={setCompany} />}
+      capture={view === "charts" ? { filename: "dat-held-over-time" } : {}}
       legend={data && (
         <>
-          <span>Change: against the previous day the company gives a figure for</span>
-          <span>same day: another document gives the figure kept for that day</span>
-          {DATES_NOTE}
-          <span className="text-warning">{`Amber: older than ${data.oldAfterDays} days`}</span>
-          <span>{`Kept by hand from public documents, last checked ${dayText(data.checkedOn)}`}</span>
+          {held && view !== "tables" && (
+            <span data-capture-hide={notInImage} className="flex flex-wrap items-center gap-x-4 gap-y-1">
+              <Key>Dot: the day a figure is stated for. It is held until the next one, and not known in between</Key>
+              <Key ink="grey">No figure since</Key>
+              <Key>Each scale is its own, from zero</Key>
+            </span>
+          )}
+          {view === "charts" ? (
+            <Key>{checkedText(data.checkedOn)}</Key>
+          ) : (
+            <>
+              <span>Change: against the previous day the company gives a figure for</span>
+              <span>same day: another document gives the figure kept for that day</span>
+              {DATES_NOTE}
+              <span className="text-warning">{`Amber: older than ${data.oldAfterDays} days`}</span>
+              <span>{`Kept by hand from public documents, last checked ${dayText(data.checkedOn)}`}</span>
+            </>
+          )}
         </>
       )}
     >
-      {data && <FoldTable caption="Every statement" columns={STATEMENT_COLUMNS} rows={rows} rowId={(row) => row.id} rowHeight={38} rowTip={statementTip} />}
+      {data && (
+        <>
+          {held && (
+            <ChartPart>
+              <div data-capture-hide={notInImage} className={cn("flex min-h-0 flex-1 flex-col", view === "both" && "pb-6")}>
+                <ChartFill height={height}>{(tall) => <HeldCharts held={held} height={tall} />}</ChartFill>
+              </div>
+            </ChartPart>
+          )}
+          <TablePart>
+            <FoldTable caption="Every statement" columns={STATEMENT_COLUMNS} rows={rows} rowId={(row) => row.id} rowHeight={38} rowTip={statementTip} />
+          </TablePart>
+        </>
+      )}
     </Panel>
   );
 }
