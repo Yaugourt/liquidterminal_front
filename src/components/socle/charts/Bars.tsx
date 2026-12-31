@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, type ReactNode } from "react";
+import { SCALE_CHAR, SCALE_PAD, scaleGutter } from "./scale-gutter";
 import { niceTicks, useMeasuredWidth } from "./useMeasuredWidth";
 import { useSlotCursor } from "./useSlotCursor";
 
@@ -43,9 +44,6 @@ interface BarsProps {
 }
 
 const BOTTOM = 24;
-/** The width of one character of a 12 px mono label, and the room kept between a label and the plot. */
-const CHAR = 7.4;
-const GUTTER_PAD = 8;
 /** Room between two words under the axis, px. */
 const WORD_GAP = 12;
 
@@ -69,23 +67,23 @@ export function Bars({ bars, label, axisText, slotText, tip, marks = [], minEver
   const ceiling = ticks[ticks.length - 1] || 1;
   const plot = height - top - BOTTOM;
   const y = (value: number) => top + plot * (1 - value / ceiling);
-  const gutter = Math.ceil(Math.max(...ticks.map((tick) => axisText(tick).length)) * CHAR) + GUTTER_PAD;
+  const gutter = scaleGutter(ticks.map((tick) => axisText(tick)));
   const span = Math.max(1, width - gutter);
   const step = count > 0 ? span / count : 0;
   const gap = step >= 8 ? 2 : 1;
   const barWidth = Math.max(1, step - gap);
   const middle = (index: number) => gutter + index * step + step / 2;
 
-  const wordWidth = count > 0 ? Math.max(...bars.map((_, index) => slotText(index).length)) * CHAR : 0;
+  const wordWidth = count > 0 ? Math.max(...bars.map((_, index) => slotText(index).length)) * SCALE_CHAR : 0;
   const every = step > 0 ? Math.max(minEvery, Math.ceil((wordWidth + WORD_GAP) / step)) : 1;
   // One figure per slot, or none: a figure written over its neighbour says nothing.
-  const figureText = valueText && bars.every((bar) => bar.value === null || valueText(bar.value).length * CHAR + 2 <= step) ? valueText : null;
+  const figureText = valueText && bars.every((bar) => bar.value === null || valueText(bar.value).length * SCALE_CHAR + 2 <= step) ? valueText : null;
   const wordAt = (index: number) => (from === "end" ? (count - 1 - index) % every === 0 : index % every === 0);
 
   // The words of the marks, the latest first: one that would be written over another is left out, its line stays.
   const written: Array<{ mark: Mark; x: number; half: number }> = [];
   for (const mark of [...marks].sort((a, b) => b.index - a.index)) {
-    const half = (mark.text.length * CHAR) / 2;
+    const half = (mark.text.length * SCALE_CHAR) / 2;
     const x = Math.min(Math.max(middle(mark.index), gutter + half), Math.max(gutter + half, width - half));
     if (written.every((other) => Math.abs(other.x - x) >= other.half + half + 6)) written.push({ mark, x, half });
   }
@@ -154,14 +152,14 @@ export function Bars({ bars, label, axisText, slotText, tip, marks = [], minEver
                 )
             )}
           {ticks.map((tick) => (
-            <text key={tick} x={gutter - GUTTER_PAD} y={y(tick) + 4} textAnchor="end" data-axis-label className="mono fill-text-secondary text-[12px]">
+            <text key={tick} x={gutter - SCALE_PAD} y={y(tick) + 4} textAnchor="end" data-axis-label className="mono fill-text-secondary text-[12px]">
               {axisText(tick)}
             </text>
           ))}
           {bars.map((bar, index) => {
             if (!wordAt(index)) return null;
             const x = middle(index);
-            const half = (slotText(index).length * CHAR) / 2;
+            const half = (slotText(index).length * SCALE_CHAR) / 2;
             return (
               <g key={`x${bar.key}`}>
                 <line x1={x} x2={x} y1={y(0)} y2={y(0) + 4} className="stroke-border-strong" strokeWidth={1} />

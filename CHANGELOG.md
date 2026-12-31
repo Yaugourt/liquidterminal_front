@@ -101,6 +101,7 @@ How to use it: every pull request whose change is visible to a user adds one lin
 
 - Vaults, Overview and HLP: a panel with nothing to show is one line, and its neighbour takes the whole row. "Net flow" opens on 30 days when nothing moved over 7 days.
 - Portfolio margin, on a phone: "HYPE funding against the USDC loan" has its title once.
+- Charts of the new pages: the figures of the scale have their own column on the left. They no longer sit on the first bars, or on the start of a line.
 - A panel that could not be read stays short beside a tall neighbour, instead of an empty box of the same height.
 - On a phone, an open panel no longer has an empty line above its figures: Capture and the alert bell sit beside its title.
 - Daily bar charts: the dates under a long series no longer overlap.
