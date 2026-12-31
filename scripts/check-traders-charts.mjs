@@ -39,6 +39,7 @@ const distribution = await load("src/components/sections/traders/distribution/mo
 const leaderboard = await load("src/components/sections/traders/leaderboard/model.ts");
 const overview = await load("src/components/sections/traders/overview/model.ts");
 const { parsePortfolio } = await load("src/services/traders/portfolio.ts");
+const labels = await load("src/components/sections/traders/shared/labels.ts");
 
 const series = json("traders/activity-all-1h.json").response.body.data.series.data;
 const days = activity.dayCounts(series);
@@ -185,3 +186,14 @@ assert.equal(overview.liquidatedStandsOn(false, 30, false), "days");
 assert.equal(overview.liquidatedStandsOn(false, 0, true), "days");
 assert.equal(overview.liquidatedStandsOn(false, 0, false), "figures");
 console.log("ok   liquidated: what the days part says, and which read dates the panel");
+
+// The median result keeps its sign: over a table of losses it is a loss.
+const losses = json("traders/leaderboard-losses-day.json").response.body.data.table.data.rows;
+for (const against of ["volume", "account"]) {
+  const { dots } = leaderboard.resultDots(losses, against);
+  const share = leaderboard.medianShare(dots);
+  close(share, middle(losses.flatMap((row) => { const x = against === "volume" ? row.volume : row.account; return x > 0 && row.result !== 0 ? [row.result / x] : []; })), `median of the ${against}`);
+  assert.ok(share < 0 && labels.signedShareText(share).startsWith("-"), `${against}: ${labels.signedShareText(share)}`);
+}
+assert.deepEqual([labels.signedShareText(-0.02), labels.signedShareText(0.02), labels.signedShareText(-0.0001), labels.signedShareText(null)], ["-2.0%", "+2.0%", "-<0.1%", ""]);
+console.log("ok   leaderboard: the median result keeps its sign");

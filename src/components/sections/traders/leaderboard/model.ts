@@ -82,3 +82,13 @@ export function resultDots(rows: readonly LeaderboardRow[], against: Against): {
   });
   return { dots, left: rows.length - dots.length };
 }
+
+/** The middle of a list; null for an empty one. */
+export function middle(values: readonly number[]): number | null {
+  const sorted = [...values].sort((a, b) => a - b);
+  const half = sorted.length >> 1;
+  return sorted.length === 0 ? null : sorted.length % 2 === 1 ? sorted[half] : (sorted[half - 1] + sorted[half]) / 2;
+}
+
+/** The median result over what it is set against, its sign kept: of a table of losses it is below zero. */
+export const medianShare = (dots: readonly ResultDot[]) => middle(dots.map((dot) => dot.row.result / dot.x));

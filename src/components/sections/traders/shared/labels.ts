@@ -64,3 +64,7 @@ export const NAME_NOTE = "Name set by the holder in Hyperliquid's ranking file";
 
 export const compactCountText = (value: number) => compactCount(value, { fallback: "" });
 export const pctSignedText = (fraction: number | null | undefined) => formatPct(fraction, { decimals: 1, signed: true, fallback: "" });
+
+/** A share with its sign, one decimal; one that is not zero and rounds to 0.0% reads `+<0.1%` or `-<0.1%`. */
+export const signedShareText = (fraction: number | null | undefined) =>
+  typeof fraction === "number" && fraction !== 0 && Math.abs(fraction) < 0.0005 ? `${fraction > 0 ? "+" : "-"}<0.1%` : pctSignedText(fraction);
