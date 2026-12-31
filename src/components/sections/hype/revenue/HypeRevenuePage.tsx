@@ -13,7 +13,7 @@ import { useTwinPart } from "../shared/Twin";
 import { useHypePanel } from "../shared/panel";
 import { nextPaymentText } from "../shared/reserve";
 import { REVENUE_FAQ } from "./faq";
-import { incomeHypeSummary, incomeInHype, quarterText, RESERVE_TITLE } from "./model";
+import { dailyRows, feesStart, incomeHypeSummary, incomeInHype, quarterText, RESERVE_TITLE } from "./model";
 import { BestDaysPanel } from "./panels/BestDaysPanel";
 import { DailyPanel } from "./panels/DailyPanel";
 import { DayTablePanel } from "./panels/DayTablePanel";
@@ -89,7 +89,7 @@ function Content() {
       ],
     },
     { variant: "full", panels: [{ block: "reserveYield", title: RESERVE_TITLE[chart ? "chart" : "table"], kind: "mixed", size: "wide", summary: d?.reserveYield.data ? `Next ${nextPaymentText(d.reserveYield.data, d.reserveYield.readTo)}` : wait, node: <ReservePanel block={d?.reserveYield ?? null} state={reserve} /> }] },
-    { variant: "full", panels: [{ block: "daily", id: "days", title: "Day by day", kind: "table", summary: series ? `${series.days.length} days by origin` : wait, node: <DayTablePanel block={d?.daily ?? null} origins={origins} state={daily} /> }] },
+    { variant: "full", panels: [{ block: "daily", id: "days", title: "Day by day", kind: "table", summary: series ? `${dailyRows(series, "all", feesStart(origins)).length} days by origin` : wait, node: <DayTablePanel block={d?.daily ?? null} origins={origins} state={daily} /> }] },
   ];
   return <HypeShell read={read} href="/hype/revenue" subject="The HYPE revenue" rows={rows} faq={REVENUE_FAQ} report={(data) => <RevenueReport data={data} onRetry={read.refetch} />} />;
 }
