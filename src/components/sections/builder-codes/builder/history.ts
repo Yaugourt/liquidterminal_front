@@ -12,13 +12,15 @@ function median(values: readonly (number | null)[]): number | null {
 }
 
 /** The fees in two parts, the best days in a row and the others, and the days without a figure in two kinds. */
-export function historyView({ days, fees, best, lastDay, recentDays }: BuilderCodesHistory) {
+export function historyView({ days, fees, users, newUsers, best, lastDay, recentDays }: BuilderCodesHistory) {
   const inBest = (day: string) => best !== null && day >= best.from && day <= best.to;
   const bestFees: Series = days.map((day, i) => (inBest(day) ? fees[i] : null));
   const otherFees: Series = days.map((day, i) => (inBest(day) ? null : fees[i]));
   return {
     bestFees,
     otherFees,
+    /** Null when the new users are served: the panel under then draws these users as its whole bars. */
+    usersChart: newUsers ? null : users,
     /** Days after the last file read: their files land one to three days late. */
     toCome: days.filter((day) => day > lastDay),
     /** Days before it that have no figure all the same. */

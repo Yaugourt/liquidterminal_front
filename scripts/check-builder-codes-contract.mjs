@@ -567,6 +567,13 @@ check("builder days: new users are part of the day's users, the months add up to
   const before = daysView(builder("normal").response.body.data.history.data);
   assert.deepEqual([before.newUsers, before.bp, before.found, before.returning], [null, null, null, null]);
 });
+check("builder history: the users by day are drawn once, by the panel of new users when it is served", () => {
+  const split = builder("days").response.body.data.history.data;
+  assert.equal(historyView(split).usersChart, null);
+  // An answer without new users has no such panel: the history keeps its own chart.
+  const alone = builder("normal").response.body.data.history.data;
+  assert.deepEqual(historyView(alone).usersChart, alone.users);
+});
 check("builder: the other users are given only when the users and the total were read in the same minute", () => {
   const raw = builder("days").response.body.data;
   const parts = userParts(raw);
