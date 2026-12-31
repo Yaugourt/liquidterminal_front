@@ -99,6 +99,14 @@ export function priceMonths(price: HypePrice): PriceMonth[] {
   });
 }
 
+/** The months that are over and have every close: the ones counted as up, best or worst. The month under way is none of them. */
+export const wholeMonths = (months: readonly PriceMonth[]) => months.filter((row): row is PriceMonth & { change: number } => row.change !== null && row.days === row.of);
+/** The folded line of the panel on a phone. Empty without a whole month. */
+export function monthsUpText(months: readonly PriceMonth[]): string {
+  const whole = wholeMonths(months);
+  return whole.length > 0 ? `Up in ${whole.filter((row) => row.change > 0).length} of ${whole.length} whole months` : "";
+}
+
 /* ---- with BTC, and against it ---- */
 
 export interface RollingLine {

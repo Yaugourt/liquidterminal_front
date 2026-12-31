@@ -8,7 +8,7 @@ import { btcFalls, COINS, incomeWindow, PART, priceRange } from "./model";
 import { FallsChart } from "./panels/FallsChart";
 import { COIN_INK } from "./panels/PricePanel";
 import { PART_COLUMNS } from "./panels/SupplyPartsPanel";
-import { correlation, CORRELATION_DAYS, drawdown, priceMonths, VOLATILITY_DAYS, volatility } from "./trends";
+import { correlation, CORRELATION_DAYS, drawdown, priceMonths, VOLATILITY_DAYS, volatility, wholeMonths } from "./trends";
 import { INCOME_ORIGINS, type HypeOverview } from "@/services/hype";
 import { changeText, countText, dayText, dayYearText, hypeText, plural, priceText, shareText, usdText } from "../shared/format";
 import { ORIGIN_INK, ORIGIN_LABEL } from "../shared/labels";
@@ -79,16 +79,16 @@ export function OverviewReport({ data, onRetry }: { data: HypeOverview; onRetry:
     });
   }
   const months = price.data ? priceMonths(price.data) : [];
-  const changes = months.flatMap((row) => (row.change === null ? [] : [row.change]));
-  if (price.data && changes.length > 0) {
+  const whole = wholeMonths(months);
+  if (price.data && whole.length > 0) {
     const linked = correlation(price.data);
     const spread = volatility(price.data);
-    const up = changes.filter((change) => change > 0).length;
+    const up = whole.filter((row) => row.change > 0).length;
     chapters.push({
       id: "months",
       subject: "Month by month",
-      title: `HYPE gained in ${up} of ${plural(changes.length, "month")}`,
-      text: <>A month goes from the last close of the one before to its own last close.{spread && <> Over the last {VOLATILITY_DAYS} days HYPE was {(spread.now.hype / spread.now.btc).toFixed(2)} times as volatile as BTC: {shareText(spread.now.hype)} a year against {shareText(spread.now.btc)}.</>}{linked && <> Their daily changes had a correlation of {linked.now.toFixed(2)} over {CORRELATION_DAYS} days, where 1 is moving together every day and 0 is no link.</>} {sources.cite("price", "Daily closes", price)}</>,
+      title: `HYPE gained in ${up} of ${plural(whole.length, "whole month")}`,
+      text: <>A month goes from the last close of the one before to its own last close. A month that is not whole is in the table and not in the count.{spread && <> Over the last {VOLATILITY_DAYS} days HYPE was {(spread.now.hype / spread.now.btc).toFixed(2)} times as volatile as BTC: {shareText(spread.now.hype)} a year against {shareText(spread.now.btc)}.</>}{linked && <> Their daily changes had a correlation of {linked.now.toFixed(2)} over {CORRELATION_DAYS} days, where 1 is moving together every day and 0 is no link.</>} {sources.cite("price", "Daily closes", price)}</>,
       figure: <ChapterTable n={n()} caption={`HYPE by calendar month, the last ${Math.min(MONTHS, months.length)}`} note="Traded: on HYPE/USDC spot only." columns={MONTH_COLUMNS.filter((column) => MONTH_REPORT.includes(column.id))} rows={[...months].reverse().slice(0, MONTHS)} rowId={(row) => row.month} />,
     });
   }

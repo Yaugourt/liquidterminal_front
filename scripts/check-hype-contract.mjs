@@ -40,7 +40,7 @@ const { buybackSlots, halvesText, hoursOfDay, paceHours, shareSlots } = await lo
 const { circulatingParts, concentrationSummary, concentrationText, keptWallets, launchRows, shareAtRank, walkSteps } = await load("components/sections/hype/supply/model.ts");
 const { btcFalls, overviewFundSlots } = await load("components/sections/hype/overview/model.ts");
 const { dailyRows, feesStart, heldTop, hypeRange, incomeHypeQuarters, incomeHypeSummary, incomeInHype } = await load("components/sections/hype/revenue/model.ts");
-const { correlation, dayRanges, drawdown, priceMonths, volatility } = await load("components/sections/hype/overview/trends.ts");
+const { correlation, dayRanges, drawdown, monthsUpText, priceMonths, volatility, wholeMonths } = await load("components/sections/hype/overview/trends.ts");
 const { dips, placeInRange, priceBins, runningTotal } = await load("components/sections/hype/buybacks/prices.ts");
 const { incomeMonths, sourceStarts, twoYears, wildDays } = await load("components/sections/hype/revenue/trends.ts");
 const { byWeekday } = await load("components/sections/hype/shared/weekdays.ts");
@@ -350,6 +350,15 @@ check("overview: months, falls and distance to the peak from the raw closes", ()
     assert.ok(hype.slice(from + 1, to).every((close) => close < fall.peakUsd));
   }
   console.log(`     ${months.filter((row) => row.change > 0).length} of ${months.length - 1} months up, ${view.falls.length} falls, ${(view.now * 100).toFixed(1)}% now`);
+});
+check("overview: months up, best and worst count whole months, so the month under way is none of them", () => {
+  const months = priceMonths(body("overview.ok.json").data.price.data);
+  const last = months.at(-1);
+  assert.ok(last.days < last.of, "the recorded answer ends inside a month");
+  const whole = wholeMonths(months);
+  assert.ok(whole.every((row) => row.month !== last.month));
+  assert.equal(whole.length, 24);
+  assert.equal(monthsUpText(months), "Up in 15 of 24 whole months");
 });
 check("overview: correlation, volatility and day ranges from the raw closes and candles", () => {
   const price = body("overview.ok.json").data.price.data;
