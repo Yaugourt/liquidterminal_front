@@ -316,7 +316,7 @@ check("supply: the concentration curves only rise, stay under the whole, and lea
 });
 check("supply: the folded line of the concentration says the figure the panel leads with", () => {
   const curves = body("supply.ok.json").data.concentration.data;
-  assert.equal(concentrationSummary(curves), "The 10 largest hold 38.7%, three special ones left out");
+  assert.equal(concentrationSummary(curves), "38.7% at the 10 largest, three left out");
 });
 check("supply: past the end of the list without the three, the rank says the list stops, never an empty share", () => {
   const curves = body("supply.ok.json").data.concentration.data;

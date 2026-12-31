@@ -118,4 +118,4 @@ export function concentrationText(data: SupplyConcentration, rank: number): stri
   return `The largest ${plural(rank, "address", "addresses")}: ${all} of the HYPE held, ${without}`;
 }
 /** The folded line of the panel on a phone: the same figure as the one it leads with, the three special addresses left out. */
-export const concentrationSummary = (data: SupplyConcentration) => `The 10 largest hold ${shareText(shareAtRank(data.others, 10))}, three special ones left out`;
+export const concentrationSummary = (data: SupplyConcentration) => `${shareText(shareAtRank(data.others, 10))} at the 10 largest, three left out`;
