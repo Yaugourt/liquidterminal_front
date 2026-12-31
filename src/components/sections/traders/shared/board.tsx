@@ -64,6 +64,9 @@ export function sectionRows(rows: readonly SectionRow[]): BoardRow[] {
   });
 }
 
+/** Reasons that say the read went well and found nothing stored yet. */
+const NOT_STORED: readonly string[] = [TRADERS_REASON.seriesEmpty, TRADERS_REASON.feesEmpty, TRADERS_REASON.liquidatedDaysEmpty];
+
 /**
  * The line of a panel whose block did not come back, or null when there is something to draw or to wait for. When the
  * whole read failed, every panel of it gives the same line (`whole`), so the page says it once.
@@ -75,6 +78,11 @@ export function lineFor<A>(read: ReadState<A>, whole: { id: string; name: string
   const node = block.reasons.includes(TRADERS_REASON.samplesNotRead) ? (
     <StatusLine title={`${name} could not be read`} action={{ label: "Retry", onClick: read.refetch }}>
       The daily samples did not come back.
+    </StatusLine>
+  ) : NOT_STORED.some((reason) => block.reasons.includes(reason)) ? (
+    // Read, and nothing is stored: asking again would change nothing.
+    <StatusLine title={`${name} ${name.endsWith("s") ? "are" : "is"} not collected yet`}>
+      Recorded day by day, from the first closed UTC day on.
     </StatusLine>
   ) : (
     <BlockLine name={name} block={block} onRetry={read.refetch} />
