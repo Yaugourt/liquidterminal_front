@@ -79,7 +79,7 @@ export function payerSplit(rows: readonly PfPayer[], total: number) {
   };
 }
 
-/** Masks the last number of an IPv4 address (`18.180.228.x`); an address in another shape is cut after its fourth group. */
+/** Masks the last number of an IPv4 address (`198.51.100.x`); an address in another shape is cut after its fourth group. */
 export function maskIp(ip: string): string {
   const v4 = ip.split(".");
   if (v4.length === 4) return `${v4.slice(0, 3).join(".")}.x`;
