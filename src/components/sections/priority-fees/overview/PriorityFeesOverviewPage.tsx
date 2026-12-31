@@ -38,8 +38,7 @@ import { GossipCostsPanel } from "./panels/GossipCostsPanel";
 import { GossipWinnersPanel } from "./panels/GossipWinnersPanel";
 import { MovesPanel } from "./panels/MovesPanel";
 import { PayersByDayPanel } from "./panels/PayersByDay";
-import { PayersEachPanel } from "./panels/PayersEachPanel";
-import { PayersPanel } from "./panels/PayersPanel";
+import { PayersPanel, payersTitle } from "./panels/PayersPanel";
 import { TotalPanel } from "./panels/TotalPanel";
 import { UsePanel } from "./panels/UsePanel";
 import { WeekdayPanel } from "./panels/WeekdayPanel";
@@ -153,12 +152,9 @@ function PriorityFeesBody() {
       !out.daily && { key: "use", kind: "chart", node: fold("Fills and addresses that pay", summary.use, <UsePanel read={read} height={heights.use} />) },
       !out.daily && { key: "cost", kind: "chart", node: fold("Is going first getting dearer?", summary.cost, <CostPanel read={read} height={heights.cost} />) }
     ),
-    row("full", !out.payers && { key: "payers", kind: "table", node: fold("Payers", summary.payers, <PayersPanel read={read} />) }),
-    row(
-      "halves",
-      !out.payers && { key: "each", kind: "chart", node: fold("Do large payers pay more each time?", summary.each, <PayersEachPanel read={read} height={heights.payers} />) },
-      !out.daily && { key: "total", kind: "chart", node: fold("How much has it burned in all?", summary.total, <TotalPanel read={read} height={heights.payers} />) }
-    ),
+    // Its chart shares a row in Charts, its table does not.
+    row("full", !out.payers && { key: "payers", kind: "mixed", size: view === "tables" ? "wide" : "medium", node: fold(payersTitle(view), view === "charts" ? summary.each : summary.payers, <PayersPanel read={read} height={heights.payers} />) }),
+    row("full", !out.daily && { key: "total", kind: "chart", node: fold("How much has it burned in all?", summary.total, <TotalPanel read={read} height={heights.payers} />) }),
     row("full", {
       key: "payers-daily",
       kind: "chart",
