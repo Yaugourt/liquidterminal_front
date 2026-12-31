@@ -62,10 +62,12 @@ export function statementColumns(data: RevenueStatement, keys: readonly IncomeWi
 }
 
 type Recipient = RevenueRecipients["rows"][number];
+/** The dollars of a recipient, said to be an estimate when they are HYPE valued at a close. */
+const paidDollars = (row: Recipient) => <>{usdText(row.usd)}{row.valuation === "dayClose" ? <span className="ml-1 font-sans text-[12px] text-text-secondary">est.</span> : null}</>;
 export const RECIPIENT_COLUMNS: readonly FoldColumn<Recipient>[] = [
   { id: "who", header: "Recipient", width: "minmax(0,1fr)", cell: (row) => <RowName sub={RECIPIENT[row.key].sub}>{RECIPIENT[row.key].label}</RowName> },
   { id: "hype", header: "HYPE", width: "auto", numeric: true, cell: (row) => hypeText(row.hype) || <NoData reason={reasonText(row.reason)} /> },
-  { id: "usd", header: "Dollars", width: "auto", numeric: true, phone: true, cell: (row) => (row.usd === null ? <span className="font-sans text-[12px] text-text-secondary">{reasonText(row.reason)}</span> : <>{usdText(row.usd)}{row.valuation === "dayClose" ? <span className="ml-1 font-sans text-[12px] text-text-secondary">est.</span> : null}</>) },
+  { id: "usd", header: "Dollars", width: "auto", numeric: true, phone: true, cell: (row) => (row.usd === null ? <span className="font-sans text-[12px] text-text-secondary">{reasonText(row.reason)}</span> : paidDollars(row)) },
 ];
 
 const VALUATION = { paid: "The dollars spent", dayClose: "HYPE at the close of each day" } as const;
@@ -75,7 +77,7 @@ export const RECIPIENT_WIDE_COLUMNS: readonly FoldColumn<Recipient>[] = [
   { id: "what", header: "What it gets", width: "minmax(0,1.2fr)", cell: (row) => <span className="text-text-secondary">{RECIPIENT[row.key].what}</span> },
   { id: "rule", header: "How the dollars are counted", width: "minmax(0,1.2fr)", cell: (row) => <span className="text-text-secondary">{row.valuation ? VALUATION[row.valuation] : reasonText(row.reason)}</span> },
   RECIPIENT_COLUMNS[1],
-  { id: "usd", header: "Dollars", width: "auto", numeric: true, phone: true, cell: (row) => usdText(row.usd) || <NoData reason={reasonText(row.reason)} /> },
+  { id: "usd", header: "Dollars", width: "auto", numeric: true, phone: true, cell: (row) => (row.usd === null ? <NoData reason={reasonText(row.reason)} /> : paidDollars(row)) },
 ];
 
 export interface PaymentRow {

@@ -14,7 +14,7 @@ export function RecipientsPanel({ block, state }: { block: HypeBlock<RevenueReci
   const d = block?.data;
   const wide = usePanelView() === "tables";
   return (
-    <Panel id="revenue-recipients" title="Who receives" suffix={d ? `${dayText(d.from)} to ${dayText(d.to)}` : undefined} {...state} capture={{ filename: "hype-income-recipients" }} legend={<>{d && <Key>{`${d.daysRead} of ${d.daysExpected} days read`}</Key>}{!wide && <Key>Est.: HYPE at the close of each day</Key>}<Key>Not published: no source gives the amount</Key><ReadNotes block={block} /></>} door={hypeDoor("Buybacks")} skeletonSize={4} reserveHeight={200}>
+    <Panel id="revenue-recipients" title="Who receives" suffix={d ? `${dayText(d.from)} to ${dayText(d.to)}` : undefined} {...state} capture={{ filename: "hype-income-recipients" }} legend={<>{d && <Key>{`${d.daysRead} of ${d.daysExpected} days read`}</Key>}<Key>Est.: HYPE at the close of each day</Key><Key>Not published: no source gives the amount</Key><ReadNotes block={block} /></>} door={hypeDoor("Buybacks")} skeletonSize={4} reserveHeight={200}>
       {d && <FoldTable caption="Who receives the income of the protocol" columns={wide ? RECIPIENT_WIDE_COLUMNS : RECIPIENT_COLUMNS} rows={d.rows} rowId={(row) => row.key} rowHeight={wide ? 32 : 38} fill />}
     </Panel>
   );
