@@ -42,7 +42,7 @@ const { btcFalls, overviewFundSlots } = await load("components/sections/hype/ove
 const { dailyRows, feesStart, heldTop, hypeRange, incomeHypeQuarters, incomeHypeSummary, incomeInHype } = await load("components/sections/hype/revenue/model.ts");
 const { correlation, dayRanges, drawdown, monthsUpText, priceMonths, volatility, wholeMonths } = await load("components/sections/hype/overview/trends.ts");
 const { dips, placeInRange, priceBins, runningTotal } = await load("components/sections/hype/buybacks/prices.ts");
-const { incomeMonths, sourceStarts, twoYears, wildDays } = await load("components/sections/hype/revenue/trends.ts");
+const { incomeMonths, lastMonthText, partMonthsText, sourceStarts, twoYears, wildDays } = await load("components/sections/hype/revenue/trends.ts");
 const { byWeekday } = await load("components/sections/hype/shared/weekdays.ts");
 const { nextPayment } = await load("components/sections/hype/shared/reserve.ts");
 const { freshnessReading, mayClaimFresh } = await load("components/sections/hype/shared/freshness.ts");
@@ -410,6 +410,13 @@ check("revenue: wild days, the two years, the months and the newer sources from 
   near(total(incomeMonths(daily).map((row) => row.usd)), total(income.filter((usd) => usd !== null)));
   for (const source of sourceStarts(daily)) near(source.totalUsd, total(daily.usd[source.id].filter((usd) => usd !== null)));
   console.log(`     wildest ${Math.round(view.wild.medianUsd)}, calmest ${Math.round(view.calm.medianUsd)}, last year ${Math.round(years.lastTotal)}, before ${Math.round(years.beforeTotal)}`);
+});
+check("revenue: every month that lacks days is named, the first one as well as the one under way", () => {
+  const months = incomeMonths(body("revenue.ok.json").data.daily.data);
+  assert.equal(partMonthsText(months), "Nov 2024 (13 of 30 days), Dec 2026 (6 of 31 days)");
+  assert.match(lastMonthText(months), /^Dec 2026, so far: \$/);
+  assert.equal(partMonthsText(months.slice(1, -1)), "");
+  assert.match(lastMonthText(months.slice(0, -1)), /^Nov 2026: \$/);
 });
 check("weekdays: each day sits in its own lane, Monday first, and too few of them give nothing", () => {
   const readings = Array.from({ length: 70 }, (_, i) => ({ day: new Date(Date.UTC(2026, 9, 5 + i)).toISOString().slice(0, 10), value: i % 7 }));

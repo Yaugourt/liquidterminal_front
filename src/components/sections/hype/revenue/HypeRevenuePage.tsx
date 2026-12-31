@@ -18,7 +18,7 @@ import { BestDaysPanel } from "./panels/BestDaysPanel";
 import { DailyPanel } from "./panels/DailyPanel";
 import { DayTablePanel } from "./panels/DayTablePanel";
 import { IncomeInHypePanel } from "./panels/IncomeInHypePanel";
-import { MonthsPanel, monthText } from "./panels/MonthsPanel";
+import { MonthsPanel } from "./panels/MonthsPanel";
 import { NewSourcesPanel } from "./panels/NewSourcesPanel";
 import { QuartersPanel } from "./panels/QuartersPanel";
 import { RecipientsPanel } from "./panels/RecipientsPanel";
@@ -29,7 +29,7 @@ import { WeekdaysPanel } from "./panels/WeekdaysPanel";
 import { WildDaysPanel } from "./panels/WildDaysPanel";
 import { WindowsPanel } from "./panels/WindowsPanel";
 import { RevenueReport } from "./RevenueReport";
-import { incomeMonths, sourceStarts, twoYears, wildDays } from "./trends";
+import { incomeMonths, lastMonthText, sourceStarts, twoYears, wildDays } from "./trends";
 
 const OURS: readonly SourceId[] = ["liquidterminal"];
 const HL: readonly SourceId[] = ["hyperliquid"];
@@ -53,7 +53,7 @@ function Content() {
   const chart = useTwinPart("chart") === "chart";
   const tables = usePanelView() === "tables";
   const series = d?.daily.data ?? null;
-  const [wild, years, month, source] = [series && wildDays(series), series && twoYears(series), series && incomeMonths(series).at(-1), series && sourceStarts(series).sort((a, b) => b.totalUsd - a.totalUsd)[0]];
+  const [wild, years, months, source] = [series && wildDays(series), series && twoYears(series), series && incomeMonths(series), series && sourceStarts(series).sort((a, b) => b.totalUsd - a.totalUsd)[0]];
   const few = (text: string | null | undefined | false) => text || (d ? "Too few days" : wait);
   const rows: PanelRowEntry[] = [
     { variant: "full", panels: [{ block: "windows", title: "Protocol income at a glance", kind: "figures", summary: wait, node: <WindowsPanel block={d?.windows ?? null} state={windows} /> }] },
@@ -77,7 +77,7 @@ function Content() {
     {
       variant: "halves",
       panels: [
-        { block: "daily", id: "months", title: chart ? "Which months earned the most?" : "Month by month", kind: "mixed", size: tables ? "wide" : "medium", summary: few(month && `${monthText(month.month)}: ${usdText(month.usd)}`), node: <MonthsPanel block={d?.daily ?? null} state={daily} /> },
+        { block: "daily", id: "months", title: chart ? "Which months earned the most?" : "Month by month", kind: "mixed", size: tables ? "wide" : "medium", summary: few(months && lastMonthText(months)), node: <MonthsPanel block={d?.daily ?? null} state={daily} /> },
         { block: "quarters", title: "Where does the income come from?", kind: "chart", summary: quarter ? `${quarterText(quarter.quarter)}: ${usdText(quarter.totalUsd)}` : wait, node: <QuartersPanel block={d?.quarters ?? null} origins={origins} state={quarters} /> },
       ],
     },
