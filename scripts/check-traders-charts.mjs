@@ -200,3 +200,8 @@ console.log("ok   leaderboard: the median result keeps its sign");
 // Each dashed line is named by the share it stands for.
 assert.deepEqual([0.0001, 0.001, 0.01, 0.1, 1, 10].map(labels.ratioText), ["0.01%", "0.1%", "1%", "10%", "100%", "1000%"]);
 console.log("ok   leaderboard: the lines are named by their share");
+// Two halves are compared from 14 days, on the screen and in the Report alike.
+const some = (length) => Array.from({ length }, (_, n) => ({ day: at(n), move: (n % 2 ? -1 : 1) * n * 0.001, count: 100 + n }));
+assert.deepEqual([activity.moveHalves(some(2)), activity.moveHalves(some(13))], [null, null]);
+assert.deepEqual([activity.moveHalves(some(14)).calm.days, activity.moveHalves(some(14)).moving.days], [7, 7]);
+console.log("ok   activity: halves of the BTC moves only from 14 days");

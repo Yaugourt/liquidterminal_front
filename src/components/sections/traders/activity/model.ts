@@ -135,9 +135,12 @@ export function moveDays(active: ActiveDays["rows"], btc: BtcDays["rows"]): Move
   });
 }
 
-/** The days cut in two at the median move, whichever way it went, with the median count of each half. */
+/** Under this many days the two halves are not compared: a median of five days is an anecdote. */
+const HALVES_FROM = 14;
+
+/** The days cut in two at the median move, whichever way it went, with the median count of each half; null under `HALVES_FROM` days. */
 export function moveHalves(days: readonly MoveDay[]) {
-  const cut = median(days.map(({ move }) => Math.abs(move)));
+  const cut = days.length < HALVES_FROM ? null : median(days.map(({ move }) => Math.abs(move)));
   if (cut === null) return null;
   const half = (list: readonly MoveDay[]) => ({ days: list.length, median: median(list.map(({ count }) => count)) });
   return { cut, calm: half(days.filter(({ move }) => Math.abs(move) < cut)), moving: half(days.filter(({ move }) => Math.abs(move) >= cut)) };
