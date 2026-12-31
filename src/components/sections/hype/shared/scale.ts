@@ -18,3 +18,13 @@ export function chartCap(totals: readonly number[]): { cap: number; broken: bool
   }
   return { cap: sorted[at] * 1.08, broken: at > 0 };
 }
+
+/**
+ * The pale bar of a range and the dot inside it, px (`DotChart`, `range` rules): both get thinner as the ranges come closer,
+ * so that one day stays apart from the next however many are stored, down to a bar of 1 px.
+ */
+export function rangeMarks(spots: readonly number[], width: number, radius: number): { width: number; radius: number } {
+  const gap = Math.min(...spots.slice(1).map((spot, i) => Math.abs(spot - spots[i])));
+  const thin = Math.max(1, Math.min(width, gap * 0.6));
+  return { width: thin, radius: thin < width ? Math.max(1.5, Math.min(radius, thin / 2 + 0.5)) : radius };
+}

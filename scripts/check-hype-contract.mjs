@@ -46,7 +46,7 @@ const { incomeMonths, lastMonthText, partMonthsText, sourceStarts, twoYears, wil
 const { byWeekday } = await load("components/sections/hype/shared/weekdays.ts");
 const { nextPayment } = await load("components/sections/hype/shared/reserve.ts");
 const { freshnessReading, mayClaimFresh } = await load("components/sections/hype/shared/freshness.ts");
-const { chartCap } = await load("components/sections/hype/shared/scale.ts");
+const { chartCap, rangeMarks } = await load("components/sections/hype/shared/scale.ts");
 const { formatUsdFigure } = await load("lib/formatters/numberFormatting.ts");
 
 const dir = path.resolve("scripts/fixtures/hype");
@@ -283,6 +283,16 @@ check("charts: a day apart from the rest breaks the scale, an even series does n
   assert.equal(chartCap(usd).broken, true);
   assert.ok(chartCap(usd).cap < Math.max(...usd), formatUsdFigure(chartCap(usd).cap));
   assert.equal(chartCap([5, 5.2, 4.9, 5.1, 6]).broken, false);
+});
+
+check("price paid in the day: the ranges get thinner as the days come closer, so two days do not touch", () => {
+  const days = (n) => Array.from({ length: n }, (_, i) => (i * 440) / n);
+  assert.deepEqual(rangeMarks(days(28), 7, 4), { width: 7, radius: 4 });
+  for (const n of [75, 150, 250]) {
+    const marks = rangeMarks(days(n), 7, 4);
+    assert.ok(marks.width < 440 / n && marks.radius <= 4, `${n} days: ${JSON.stringify(marks)}`);
+  }
+  assert.deepEqual(rangeMarks([], 7, 3.5), { width: 7, radius: 3.5 });
 });
 
 const total = (values) => values.reduce((sum, value) => sum + value, 0);
