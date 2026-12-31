@@ -63,7 +63,7 @@ export function ConcentrationPanel({ block, state }: { block: HypeBlock<SupplyCo
       figures={
         data ? (
           <Figs>
-            <Fig lead label="The 10 largest" value={<Val text={shareText(shareAtRank(data.others, 10))} reason="Not read" />} sub={`${shareText(shareAtRank(data.all, 10))} with the three left out`} />
+            <Fig lead label="The 10 largest" value={<Val text={shareText(shareAtRank(data.others, 10))} reason="Not read" />} sub={`${shareText(shareAtRank(data.all, 10))} with the three special addresses`} />
             <Fig label="The 100 largest" value={<Val text={shareText(shareAtRank(data.others, 100))} reason="Not read" />} sub={`${shareText(shareAtRank(data.all, 100))} with them`} />
             <Fig label="The 1,000 largest" value={<Val text={shareText(shareAtRank(data.others, 1000))} reason="Not read" />} sub={`${shareText(shareAtRank(data.all, 1000))} with them`} />
           </Figs>

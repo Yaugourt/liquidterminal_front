@@ -1,4 +1,5 @@
 import type { SupplyCohorts, SupplyConcentration, SupplyGlance, SupplyLaunch, SupplyStaking, SupplyValues, SupplyWalk } from "@/services/hype";
+import { shareText } from "../shared/format";
 import type { InkId } from "../shared/ink";
 
 export type WalkRow = SupplyWalk["rows"][number];
@@ -108,3 +109,5 @@ export const keptWallets = (states: SupplyLaunch["totals"]["states"]) => states.
 
 /** What the largest `rank` addresses hold together, or null when the curve has no such rank. */
 export const shareAtRank = (curve: SupplyConcentration["all"], rank: number) => curve.points.find((point) => point.rank === rank)?.share ?? null;
+/** The folded line of the panel on a phone: the same figure as the one it leads with, the three special addresses left out. */
+export const concentrationSummary = (data: SupplyConcentration) => `The 10 largest hold ${shareText(shareAtRank(data.others, 10))}, three special ones left out`;

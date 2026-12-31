@@ -12,7 +12,7 @@ import { HypeShell, type PanelRowEntry } from "../shared/HypeShell";
 import { useHypePanel } from "../shared/panel";
 import { useTwinPart } from "../shared/Twin";
 import { SUPPLY_FAQ } from "./faq";
-import { circulatingParts, shareAtRank, TITLE } from "./model";
+import { circulatingParts, concentrationSummary, TITLE } from "./model";
 import { BuysVsRewardsPanel } from "./panels/BuysVsRewardsPanel";
 import { CirculatingPanel } from "./panels/CirculatingPanel";
 import { CohortsPanel } from "./panels/CohortsPanel";
@@ -75,7 +75,7 @@ function Content() {
         { block: "genesis", title: "Genesis", kind: "table", size: "medium", summary: d?.genesis.data ? `${countText(d.genesis.data.recipients)} addresses at launch` : wait, node: <GenesisPanel block={d?.genesis ?? null} state={genesis} /> },
       ],
     },
-    { variant: "full", panels: [{ block: "concentration", title: "How much do the largest addresses hold?", kind: "chart", summary: d?.concentration.data ? `The 10 largest hold ${shareText(shareAtRank(d.concentration.data.all, 10))}` : wait, node: <ConcentrationPanel block={d?.concentration ?? null} state={concentration} /> }] },
+    { variant: "full", panels: [{ block: "concentration", title: "How much do the largest addresses hold?", kind: "chart", summary: d?.concentration.data ? concentrationSummary(d.concentration.data) : wait, node: <ConcentrationPanel block={d?.concentration ?? null} state={concentration} /> }] },
     {
       variant: "halves",
       panels: [
