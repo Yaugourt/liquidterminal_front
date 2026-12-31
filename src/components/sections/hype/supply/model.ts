@@ -1,5 +1,5 @@
 import type { SupplyCohorts, SupplyConcentration, SupplyGlance, SupplyLaunch, SupplyStaking, SupplyValues, SupplyWalk } from "@/services/hype";
-import { shareText } from "../shared/format";
+import { plural, shareText } from "../shared/format";
 import type { InkId } from "../shared/ink";
 
 export type WalkRow = SupplyWalk["rows"][number];
@@ -109,5 +109,13 @@ export const keptWallets = (states: SupplyLaunch["totals"]["states"]) => states.
 
 /** What the largest `rank` addresses hold together, or null when the curve has no such rank. */
 export const shareAtRank = (curve: SupplyConcentration["all"], rank: number) => curve.points.find((point) => point.rank === rank)?.share ?? null;
+/** The curve without the three special addresses ends before the last rank of the other one: the list read is cut at a number of rows. */
+export const BEYOND_LIST = "The list read stops before this rank";
+/** One rank of the chart in words, for a screen reader. */
+export function concentrationText(data: SupplyConcentration, rank: number): string {
+  const [all, others] = [shareText(shareAtRank(data.all, rank)), shareText(shareAtRank(data.others, rank))];
+  const without = others ? `${others} without the three left out` : `without the three left out, ${BEYOND_LIST.toLowerCase()}`;
+  return `The largest ${plural(rank, "address", "addresses")}: ${all} of the HYPE held, ${without}`;
+}
 /** The folded line of the panel on a phone: the same figure as the one it leads with, the three special addresses left out. */
 export const concentrationSummary = (data: SupplyConcentration) => `The 10 largest hold ${shareText(shareAtRank(data.others, 10))}, three special ones left out`;

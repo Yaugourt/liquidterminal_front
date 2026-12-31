@@ -6,7 +6,7 @@ import { countText, dayText, hypeText, plural, priceText, shareText, stampText, 
 import { ChapterTable, HypeReport, hypeSources, PAIR_COLUMNS, type HypeChapter } from "../shared/report";
 import { COHORT_COLUMNS, cohortRows, GENESIS_COLUMNS, genesisRows, HOLDER_COLUMNS, LAUNCH_COLUMNS, VALUE_COLUMNS, WALK_REPORT_COLUMNS } from "./columns";
 import { BarRows, type HeadFigure } from "../shared/HeadFigures";
-import { keptWallets, launchRows, shareAtRank, STEP, walkSteps } from "./model";
+import { BEYOND_LIST, keptWallets, launchRows, shareAtRank, STEP, walkSteps } from "./model";
 import { launchCoverage } from "./panels/LaunchPanel";
 
 /** The ranks of the table of the largest addresses. */
@@ -114,7 +114,7 @@ export function SupplyReport({ data, onRetry }: { data: HypeSupply; onRetry: () 
           columns={[
             { id: "rank", header: "Addresses", width: "minmax(0,1fr)", cell: (row) => (row.rank === 1 ? "The largest" : `The ${countText(row.rank)} largest`) },
             { id: "all", header: "Every address", width: "auto", numeric: true, cell: (row) => shareText(row.all) },
-            { id: "others", header: "Three left out", width: "auto", numeric: true, phone: true, cell: (row) => shareText(row.others) || <NoData reason="Fewer addresses than that" /> },
+            { id: "others", header: "Three left out", width: "auto", numeric: true, phone: true, cell: (row) => shareText(row.others) || <NoData reason={BEYOND_LIST} /> },
           ]}
         />
       ),

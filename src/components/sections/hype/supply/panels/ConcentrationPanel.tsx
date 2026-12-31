@@ -6,11 +6,11 @@ import { TipFigure, TipLine, TipTitle } from "@/components/socle/RowTip";
 import type { HypeBlock, SupplyConcentration } from "@/services/hype";
 import { Fig, Figs, ReadNotes, Val } from "../../shared/bits";
 import { DotChart, type ChartDot } from "../../shared/DotChart";
-import { countText, hypeText, plural, shareText } from "../../shared/format";
+import { countText, hypeText, shareText } from "../../shared/format";
 import { Key, type InkId } from "../../shared/ink";
 import type { HypePanelProps } from "../../shared/panel";
 import { RowFill } from "../../shared/RowFill";
-import { shareAtRank } from "../model";
+import { BEYOND_LIST, concentrationText, shareAtRank } from "../model";
 
 const HEIGHT = 260;
 export const CURVES: ReadonlyArray<{ id: "all" | "others"; ink: InkId; label: string }> = [
@@ -32,13 +32,13 @@ export function ConcentrationChart({ data, height = HEIGHT }: { data: SupplyConc
     };
   }, [data]);
   const { ranks, ...chart } = drawn;
-  const at = (id: "all" | "others", i: number) => shareText(shareAtRank(data[id], ranks[i]));
+  const at = (id: "all" | "others", i: number) => shareText(shareAtRank(data[id], ranks[i])) || BEYOND_LIST;
   return (
     <DotChart
       {...chart}
       height={height}
       label="Share of the HYPE held by the largest addresses together, from the first to the ten thousandth, on a scale where each step is ten times more addresses"
-      describe={(i) => `The largest ${plural(ranks[i], "address", "addresses")}: ${at("all", i)} of the HYPE held, ${at("others", i)} without the three left out`}
+      describe={(i) => concentrationText(data, ranks[i])}
       tip={(i) => (
         <>
           <TipTitle>{ranks[i] === 1 ? "The largest address" : `The ${countText(ranks[i])} largest`}</TipTitle>

@@ -37,7 +37,7 @@ const load = (file) => import(pathToFileURL(path.resolve("src", file)).href);
 const types = await load("services/hype/types.ts");
 const parse = await load("services/hype/parse.ts");
 const { buybackSlots, halvesText, hoursOfDay, paceHours, shareSlots } = await load("components/sections/hype/buybacks/model.ts");
-const { circulatingParts, concentrationSummary, keptWallets, launchRows, shareAtRank, walkSteps } = await load("components/sections/hype/supply/model.ts");
+const { circulatingParts, concentrationSummary, concentrationText, keptWallets, launchRows, shareAtRank, walkSteps } = await load("components/sections/hype/supply/model.ts");
 const { btcFalls, overviewFundSlots } = await load("components/sections/hype/overview/model.ts");
 const { dailyRows, feesStart, heldTop, hypeRange, incomeHypeQuarters, incomeHypeSummary, incomeInHype } = await load("components/sections/hype/revenue/model.ts");
 const { correlation, dayRanges, drawdown, priceMonths, volatility } = await load("components/sections/hype/overview/trends.ts");
@@ -307,6 +307,12 @@ check("supply: the concentration curves only rise, stay under the whole, and lea
 check("supply: the folded line of the concentration says the figure the panel leads with", () => {
   const curves = body("supply.ok.json").data.concentration.data;
   assert.equal(concentrationSummary(curves), "The 10 largest hold 38.7%, three special ones left out");
+});
+check("supply: past the end of the list without the three, the rank says the list stops, never an empty share", () => {
+  const curves = body("supply.ok.json").data.concentration.data;
+  assert.equal(shareAtRank(curves.others, 10000), null);
+  assert.equal(concentrationText(curves, 10000), "The largest 10,000 addresses: 99.4% of the HYPE held, without the three left out, the list read stops before this rank");
+  assert.match(concentrationText(curves, 10), /74\.7% of the HYPE held, 38\.7% without the three left out$/);
 });
 check("supply: the parts of the circulating HYPE add up to it, and a missing reading gives no part", () => {
   const { glance, staking } = body("supply.ok.json").data;
