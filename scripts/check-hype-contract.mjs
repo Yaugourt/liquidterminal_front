@@ -45,6 +45,7 @@ const { dips, placeInRange, priceBins, runningTotal } = await load("components/s
 const { incomeMonths, sourceStarts, twoYears, wildDays } = await load("components/sections/hype/revenue/trends.ts");
 const { byWeekday } = await load("components/sections/hype/shared/weekdays.ts");
 const { nextPayment } = await load("components/sections/hype/shared/reserve.ts");
+const { freshnessReading, mayClaimFresh } = await load("components/sections/hype/shared/freshness.ts");
 const { chartCap } = await load("components/sections/hype/shared/scale.ts");
 const { formatUsdFigure } = await load("lib/formatters/numberFormatting.ts");
 
@@ -254,6 +255,23 @@ check("HYPE when BTC falls: the counts and medians from the raw closes, and a da
   gap.closes.hype[days.length - 10] = null;
   const view = btcFalls(gap, "90d");
   assert.deepEqual([view.pairs.length, view.notKnown], [88, 2]);
+});
+check("freshness: the launch wallets, read once a day, do not age the page until the back calls them stale", () => {
+  const answer = structuredClone(body("supply.ok.json").data);
+  const morning = Date.parse("2026-12-08T00:30:00Z");
+  for (const [name, block] of Object.entries(answer)) if (name !== "page") block.readAt = morning - 600_000 + 3_600_000;
+  answer.launch.readAt = morning - 86_400_000;
+  Object.assign(answer.page, { oldestBlock: "launch", oldestReadAt: answer.launch.readAt });
+  const now = morning + 7_200_000;
+  assert.equal(mayClaimFresh(answer, false, now), true);
+  assert.equal(freshnessReading(answer).at, morning + 3_000_000);
+  answer.launch.status = "stale";
+  assert.equal(freshnessReading(answer).block, "launch");
+  assert.equal(mayClaimFresh(answer, false, now), false);
+  answer.launch.status = "ok";
+  answer.walk.readAt = morning - 3_600_000;
+  assert.equal(freshnessReading(answer).block, "walk");
+  assert.equal(mayClaimFresh(answer, false, now), false);
 });
 check("reserve yield: a date past with no payment says not received yet, never a negative count", () => {
   const { data, readAt } = body("revenue.ok.json").data.reserveYield;
