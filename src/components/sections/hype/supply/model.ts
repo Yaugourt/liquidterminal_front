@@ -104,7 +104,7 @@ export function launchRange(classes: SupplyLaunch["classes"], index: number): st
 }
 export type LaunchRow = SupplyLaunch["classes"][number] & { range: string };
 export const launchRows = (data: SupplyLaunch): LaunchRow[] => data.classes.map((row, i) => ({ ...row, range: launchRange(data.classes, i) })).filter((row) => row.wallets > 0);
-/** Wallets that hold as much as at launch, or more. */
+/** Wallets that hold 90 % of their launch balance or more: the classes `same` (90 % to 110 %) and `more`. */
 export const keptWallets = (states: SupplyLaunch["totals"]["states"]) => states.same.wallets + states.more.wallets;
 
 /** What the largest `rank` addresses hold together, or null when the curve has no such rank. */

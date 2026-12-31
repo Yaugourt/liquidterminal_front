@@ -137,7 +137,7 @@ export function SupplyReport({ data, onRetry }: { data: HypeSupply; onRetry: () 
       id: "launch",
       subject: "Launch wallets now",
       title: `The launch wallets hold ${hypeText(t.hype)} of their ${hypeText(t.launchHype)} HYPE`,
-      text: <>{launchCoverage(l)}. {countText(t.states.none.wallets)} of those checked hold under 1% of what they got, {countText(keptWallets(t.states))} as much or more.{l.largestNow && <> The largest one holds {hypeText(l.largestNow.hype)} HYPE by itself.</>} Only HyperCore is read, spot plus staked: HYPE moved to HyperEVM or to another wallet of the same owner is not seen, so moved does not mean sold. {sources.cite("launch", "Launch balances and present balances", launch)}</>,
+      text: <>{launchCoverage(l)}. {countText(t.states.none.wallets)} of those checked hold under 1% of what they got, {countText(keptWallets(t.states))} 90% of it or more.{l.largestNow && <> The largest one holds {hypeText(l.largestNow.hype)} HYPE by itself.</>} Only HyperCore is read, spot plus staked: HYPE moved to HyperEVM or to another wallet of the same owner is not seen, so moved does not mean sold. {sources.cite("launch", "Launch balances and present balances", launch)}</>,
       figure: <ChapterTable n={n()} caption="Launch wallets, then and now" note="Under 1%: share of the wallets of the class with under 1% of their launch balance." columns={LAUNCH_COLUMNS.filter((column) => LAUNCH_REPORT.includes(column.id))} rows={launchRows(l)} rowId={(row) => String(row.minHype)} />,
     });
   }
