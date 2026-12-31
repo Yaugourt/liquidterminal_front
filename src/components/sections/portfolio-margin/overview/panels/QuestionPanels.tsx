@@ -13,7 +13,7 @@ import { useBlockPanel } from "../../../perpetuals/shared/useBlockPanel";
 import { BarsFill, MirrorBars } from "../../../vaults/shared/SideBars";
 import { Key } from "../../../vaults/shared/ink";
 import { FoldTable, type FoldColumn } from "../../../vaults/shared/FoldTable";
-import { coverOf, dailyRows, daysPastKink, daySlotsOf, RATE_CURVE, rateAt, type PmDay } from "../daily";
+import { countedText, coverOf, dailyRows, daysPastKink, daySlotsOf, grownDays, RATE_CURVE, rateAt, type PmDay } from "../daily";
 import { amountText, inRange, pctText, unitsAxis, usdText, type RangeId } from "../model";
 import type { PmRead } from "../read";
 import { ChangeBars } from "./ChangeBars";
@@ -22,6 +22,7 @@ import { RateCurve } from "./RateCurve";
 
 const HEIGHT = 300;
 const NONE = "No sample is kept for this reserve";
+const DAY_MS = 86_400_000;
 const signedUnits = (value: number, name: string) => `${value > 0 ? "+" : value < 0 ? "-" : ""}${amountText(Math.abs(value), name)}`;
 const signedAxis = (value: number) => (value > 0 ? `+${unitsAxis(value)}` : unitsAxis(value));
 
@@ -164,6 +165,9 @@ export function InOutPanel({ reserves }: { reserves: readonly PmReserveRow[] }) 
   const lent = answer?.role === "lent";
   const moved = days.filter((row): row is PmDay & { suppliedChange: number } => row.suppliedChange !== null);
   const [first, last] = [days[0], days[days.length - 1]];
+  const readAt = answer?.history.readAt ?? 0;
+  const grown = grownDays(days, readAt);
+  const running = moved.some((row) => row.at + DAY_MS > readAt);
   const most = days.length + 60;
   const supplied = daySlotsOf(days, (row) => row.suppliedChange, most);
   const borrowed = daySlotsOf(days, (row) => row.borrowedChange, most);
@@ -197,7 +201,7 @@ export function InOutPanel({ reserves }: { reserves: readonly PmReserveRow[] }) 
           <Figures>
             <Figure label="Supplied, in this range" value={signedUnits(last.supplied - first.supplied, name)} sub={first.supplied > 0 ? formatPct(last.supplied / first.supplied - 1, { decimals: 1, signed: true, fallback: "" }) : undefined} />
             {lent && <Figure label="Borrowed, in this range" value={signedUnits(last.borrowed - first.borrowed, name)} sub={first.borrowed > 0 ? formatPct(last.borrowed / first.borrowed - 1, { decimals: 1, signed: true, fallback: "" }) : undefined} />}
-            <Figure label="Days supply grew" value={`${formatCount(moved.filter((row) => row.suppliedChange > 0).length)} of ${formatCount(moved.length)}`} />
+            {grown.of > 0 && <Figure label="Days supply grew" value={`${formatCount(grown.grew)} of ${formatCount(grown.of)}`} />}
           </Figures>
         )
       }
@@ -205,6 +209,7 @@ export function InOutPanel({ reserves }: { reserves: readonly PmReserveRow[] }) 
         <>
           <Key ink="blue">More than the day before</Key>
           <Key ink="indigo">Less than the day before</Key>
+          {running && grown.of > 0 && <Key>The day still running is drawn, not counted in the days that grew</Key>}
           <Key>{`In ${name || "token"} units, so a price move is not counted. Last reading of a day against the one before`}</Key>
         </>
       }
@@ -245,17 +250,21 @@ export function CoverPanel({ read, token }: { read: PmRead; token: string }) {
   const data = read.data?.accounts.data ?? null;
   const cover = useMemo(() => (data ? coverOf(data.borrowers, token) : null), [data, token]);
   const rows = cover?.rows.slice(0, ROWS_DRAWN) ?? [];
+  // The answer holds the largest borrowers by debt, not every one: every figure here says which were counted.
+  const counted = data?.borrowers.length ?? 0;
+  const withDebt = data?.stats.withDebt ?? 0;
+  const more = withDebt > counted;
   return (
     <Panel
       id="pm-cover"
       title={`Are the borrowers betting on ${token}, or covered?`}
-      suffix="largest by debt"
+      suffix={data ? `largest ${countedText(counted, withDebt)}` : "largest by debt"}
       figures={
         cover && (
           <Figures>
-            <Figure label={`${token} they posted`} value={usdText(cover.heldUsd)} sub={`${formatCount(cover.rows.length)} borrowers`} />
+            <Figure label={`${token} they posted`} value={usdText(cover.heldUsd)} sub={`${formatCount(cover.rows.length)} of the ${formatCount(counted)} largest by debt`} />
             <Figure label="Covered by a short" value={pctText(cover.shortUsd / cover.heldUsd)} sub={`${usdText(cover.shortUsd)} short`} />
-            <Figure label="Without any short" value={`${formatCount(cover.bare)} of ${formatCount(cover.rows.length)}`} />
+            <Figure label="Without any short" value={`${formatCount(cover.bare)} of ${formatCount(cover.rows.length)}`} sub={`borrowers that post ${token}`} />
           </Figures>
         )
       }
@@ -264,13 +273,14 @@ export function CoverPanel({ read, token }: { read: PmRead; token: string }) {
           <>
             <Key ink="blue">{`${token} posted as collateral`}</Key>
             <Key ink="grey">{`Short on ${token}, on the same scale`}</Key>
+            <Key>{`Counted: those that post ${token} among the ${formatCount(counted)} largest by debt`}</Key>
             <Key>Shorts on Hyperliquid only: a hedge elsewhere is not seen</Key>
-            {data?.stats.coverage != null && <Key>{`The accounts found hold ${pctText(data.stats.coverage)} of all that is borrowed`}</Key>}
+            {data?.stats.coverage != null && <Key>{`${more ? `All ${formatCount(withDebt)} borrowers found, not only these,` : "The accounts found"} hold ${pctText(data.stats.coverage)} of all that is borrowed`}</Key>}
             {cover.rows.length > rows.length && <Key>{`Drawn: the ${formatCount(rows.length)} largest by debt`}</Key>}
           </>
         )
       }
-      emptyLabel={`No borrower found posts ${token}`}
+      emptyLabel={more ? `None of the ${formatCount(counted)} largest borrowers by debt posts ${token}` : `No borrower found posts ${token}`}
       skeletonSize={10}
       {...state}
       status={data && !cover ? "empty" : state.status}
