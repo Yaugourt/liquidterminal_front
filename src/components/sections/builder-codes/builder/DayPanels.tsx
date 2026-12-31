@@ -75,7 +75,8 @@ function WeeksTable({ data }: { data: BuilderCodesHistory }) {
   return <DataTable caption="This builder week by week" columns={columns} rows={rows} rowId={(row) => row.from} rowHeight={32} captureRows={5} />;
 }
 
-/** Is it still finding new people: the users of each day, those who had never used this app under the others. In Tables, week by week. */
+/** Is it still finding new people: the users of each day, those who had never used this app under the others. In Tables, week by week.
+ * These whole bars are the page's chart of users by day: the history panel above draws none when this one is there. */
 export function NewUsersPanel({ read }: { read: BuilderRead }) {
   const tables = usePanelView() === "tables";
   const phone = useIsPhone();
@@ -103,7 +104,7 @@ export function NewUsersPanel({ read }: { read: BuilderRead }) {
           <>
             <Key swatch="bg-series-1">New: never used this app before</Key>
             <Key swatch="bg-border-strong">Back again</Key>
-            <Legend items={[{ label: "Wallets, not people" }]} />
+            <Legend items={[{ label: "The whole bar: all users of the day" }, { label: "Wallets, not people" }]} />
           </>
         )
       }
@@ -142,6 +143,7 @@ export function NewUsersPanel({ read }: { read: BuilderRead }) {
                           absent(data, data.days[index])
                         ) : (
                           <>
+                            <TipFigure label="Users" value={fullCountText(fresh + back)} />
                             <TipFigure label="New" value={fullCountText(fresh)} />
                             <TipFigure label="Back again" value={fullCountText(back)} />
                             {fresh + back > 0 && <TipFigure label="New, of all" value={pctText(fresh / (fresh + back))} />}

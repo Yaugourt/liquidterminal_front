@@ -109,6 +109,7 @@ How to use it: every pull request whose change is visible to a user adds one lin
 - Projects: when the third-party index or HYPE's price could not be read, the panels say so instead of showing 0; the figure per $1M is named per $1M of TVL; a month is "so far" only while it is the current one.
 - Portfolio margin: "Are the borrowers betting on HYPE, or covered?" now says it counts only the largest borrowers by debt, and out of how many; "Days supply grew" leaves out today, which is not over.
 - DAT: "Is each company adding HYPE?" and "Every statement" are one panel: the charts in Charts, the table in Tables, both in All.
+- Builder codes, page of one builder: the users of each day are drawn once, in "Is it still finding new people?", new and returning together, instead of twice.
 - Vaults, Overview and HLP: a panel with nothing to show is one line, and its neighbour takes the whole row. "Net flow" opens on 30 days when nothing moved over 7 days.
 - HLP: under "Does HLP earn every day?" the table lists the same days as the title and its figures, and "Which part of HLP earned?" is now in one panel with the table of the parts.
 - Portfolio margin, on a phone: "HYPE funding against the USDC loan" has its title once.

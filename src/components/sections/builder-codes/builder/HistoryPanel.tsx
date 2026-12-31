@@ -64,7 +64,7 @@ function Chart({ name, children }: { name: string; children: ReactNode }) {
 
 /**
  * The last five weeks of one builder, day by day, from the daily files: its fees with its best seven days in a row standing
- * out, and its users. A week that carries the whole window is seen at once, and so is a level that holds after it. The same
+ * out, and its users (their bars are in the panel of new users when that one is served). A week that carries the whole window is seen at once, and so is a level that holds after it. The same
  * comparison for every builder followed says whether the app moved or the whole market did. The files of the last days are
  * not published yet: their slots are hatched, never zero. An address whose files are not read is one line that says so.
  * In Tables, the same days as rows.
@@ -156,7 +156,7 @@ export function HistoryPanel({ read }: { read: ReadState<BuilderCodesBuilder> })
         >
           {data && tables && <DaysTable data={data} page={21} />}
           {data && view && !tables && (
-            <div className="grid grid-cols-1 gap-x-8 gap-y-5 min-[1100px]:grid-cols-2">
+            <div className={`grid grid-cols-1 gap-x-8 gap-y-5 ${view.usersChart ? "min-[1100px]:grid-cols-2" : ""}`}>
               <Chart name="Builder fees by day">
                 <BuilderDayBars
                   days={data.days}
@@ -171,9 +171,11 @@ export function HistoryPanel({ read }: { read: ReadState<BuilderCodesBuilder> })
                   tip={tip}
                 />
               </Chart>
-              <Chart name="Users by day">
-                <BuilderDayBars days={data.days} stacks={[{ key: "users", fill: "fill-series-2", values: data.users }]} height={220} label="Unique users of this builder by day" formatAxis={countAxis} formatTop={(value) => fullCountText(value)} tip={tip} />
-              </Chart>
+              {view.usersChart && (
+                <Chart name="Users by day">
+                  <BuilderDayBars days={data.days} stacks={[{ key: "users", fill: "fill-series-2", values: view.usersChart }]} height={220} label="Unique users of this builder by day" formatAxis={countAxis} formatTop={(value) => fullCountText(value)} tip={tip} />
+                </Chart>
+              )}
             </div>
           )}
         </Panel>
