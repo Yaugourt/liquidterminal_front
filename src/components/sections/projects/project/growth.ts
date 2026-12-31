@@ -51,7 +51,7 @@ function monthBefore(month: string): string {
   return number === 1 ? `${year - 1}-12` : `${year}-${String(number - 1).padStart(2, "0")}`;
 }
 
-/** The project at the end of each month, the newest first. The month under way ends on its last stored day. */
+/** The project at the end of each month, the newest first. A month ends on its last stored day. */
 export function monthRows({ days, tvlUsd, inHype }: ProjectHistory): MonthRow[] {
   const ends = new Map<string, number>();
   days.forEach((day, index) => {
@@ -84,12 +84,15 @@ export interface MonthMove {
   change: number | null;
 }
 
-/** The newest month when it is not over on its last stored day: its move is not one of a whole month. */
-export function monthUnderWay(rows: readonly MonthRow[]): MonthRow | null {
+/** The newest month when it is the month of `now`, in UTC: it is still running. */
+export function monthUnderWay(rows: readonly MonthRow[], now: number): MonthRow | null {
   const newest = rows[0];
-  if (newest === undefined) return null;
-  const dayAfter = new Date(Date.parse(`${newest.day}T00:00:00Z`) + 86_400_000).toISOString();
-  return dayAfter.slice(0, 7) === newest.month ? newest : null;
+  return newest !== undefined && newest.month === new Date(now).toISOString().slice(0, 7) ? newest : null;
+}
+
+/** False when the last stored day of the month is not its last day: the stored days stop before its end. */
+export function endsItsMonth({ month, day }: MonthRow): boolean {
+  return new Date(Date.parse(`${day}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 7) !== month;
 }
 
 /** By how much the project moved in each of the last months, counted in HYPE, the oldest first. Empty when too few are known. */

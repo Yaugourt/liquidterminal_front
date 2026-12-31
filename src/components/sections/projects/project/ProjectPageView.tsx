@@ -17,6 +17,7 @@ import { useReadState } from "../../perpetuals/shared/read";
 import { useMinWidth } from "../../perpetuals/shared/useMinWidth";
 import { STATE_TEXT } from "../shared/IndexCell";
 import { usdText } from "../shared/labels";
+import { hypeNotRead } from "../shared/reasons";
 import { Views } from "../shared/Views";
 import { FactsPanel } from "./FactsPanel";
 import { growthOf, monthMoves, monthRows } from "./growth";
@@ -92,7 +93,8 @@ export function ProjectPageView({ slug, initialShow }: { slug: string; initialSh
   const peers = (data?.peers.data?.rows.length ?? 0) > 1;
   const stored = data?.history.data ?? null;
   // A curve and a comparison of months each need enough days; the table of the months is true with one.
-  const history = stored !== null && growthOf(stored) !== null;
+  // Without HYPE's price there is no curve either: the panel then stands to say so, it does not leave without a word.
+  const history = stored !== null && (growthOf(stored) !== null || hypeNotRead(data?.history));
   const compared = stored !== null && monthMoves(stored).length > 0;
   const months = stored !== null && monthRows(stored).length > 0;
   const charts = peers || history || compared;
