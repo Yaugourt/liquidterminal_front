@@ -8,7 +8,7 @@ import { TipFigure, TipLine, TipTitle } from "@/components/socle/RowTip";
 import type { HlpDaily, HlpResultDay } from "@/services/vaults/hlp-daily";
 import type { ReadState } from "../../perpetuals/shared/read";
 import { Fig, Figs, Signed, Val } from "../shared/bits";
-import { dayHoursText, daySlots } from "../shared/days";
+import { dayHoursText, daySlots, lastDays } from "../shared/days";
 import { FoldTable, type FoldColumn } from "../shared/FoldTable";
 import { countText, dayText, plural, signedUsdText, usdText } from "../shared/format";
 import { Key } from "../shared/ink";
@@ -17,7 +17,7 @@ import { Twin, useTwinPart } from "../shared/Twin";
 import { stateOf } from "./DailyPanels";
 import { noDays, storedText } from "./daily";
 
-/** The newest days drawn: past this a bar is a hairline. The table has them all. */
+/** The newest calendar days of the panel, drawn and listed: past this a bar is a hairline. */
 const DAYS_DRAWN = 90;
 const HEIGHT = 270;
 
@@ -36,7 +36,8 @@ export function DayResultPanel({ read }: { read: ReadState<HlpDaily> }) {
   const state = stateOf(read, block);
   const nothing = noDays(block);
   const days = data?.days ?? [];
-  const shown = days.slice(-DAYS_DRAWN);
+  // The title, the figures, the chart and the table all cover these days.
+  const shown = lastDays(days, DAYS_DRAWN);
   const slots = daySlots(shown.map((row) => ({ day: row.day, from: row.from, to: row.to, usd: row.resultUsd })), DAYS_DRAWN);
   const results = shown.map((row) => row.resultUsd);
   const up = results.filter((usd) => usd > 0).length;
@@ -70,6 +71,7 @@ export function DayResultPanel({ read }: { read: ReadState<HlpDaily> }) {
             <Key>Closed UTC days, inner vaults included, deposits left out</Key>
             <Key>{dayHoursText(shown)}</Key>
             {part === "chart" && empty > 0 && <Key>{`Hatched: ${plural(empty, "day")} without a result`}</Key>}
+            {part === "table" && empty > 0 && <Key>{`${plural(empty, "day")} without a result`}</Key>}
             {part === "table" && data && <Key>{storedText(data)}</Key>}
           </>
         )
@@ -96,7 +98,7 @@ export function DayResultPanel({ read }: { read: ReadState<HlpDaily> }) {
               )}
             </ChartFill>
           }
-          table={<FoldTable caption="HLP day by day" columns={COLUMNS} rows={[...days].reverse()} rowId={(row) => row.day} rowHeight={28} pageSize={phone ? 10 : 5} />}
+          table={<FoldTable caption="HLP day by day" columns={COLUMNS} rows={[...shown].reverse()} rowId={(row) => row.day} rowHeight={28} pageSize={phone ? 10 : 5} />}
         />
       )}
     </Panel>

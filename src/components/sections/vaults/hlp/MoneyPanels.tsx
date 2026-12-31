@@ -4,15 +4,13 @@ import { Panel } from "@/components/socle/Panel";
 import { ChartFill } from "@/components/socle/PanelView";
 import { Bars } from "@/components/socle/charts/Bars";
 import { TipFigure, TipLine, TipTitle } from "@/components/socle/RowTip";
-import type { HlpComposition, LedgerWindows, ValueHistory } from "@/services/vaults";
-import { NoData } from "../../perpetuals/shared/checkup/NoData";
+import type { LedgerWindows, ValueHistory } from "@/services/vaults";
 import { Fig, Figs, ReadNotes } from "../shared/bits";
 import { countText, dayText, dayYearText, plural, pointText, signedUsdText, usdAxis, usdText } from "../shared/format";
 import { Key } from "../shared/ink";
 import type { PanelOf } from "../shared/panel";
-import { BarsFill, ZeroBars } from "../shared/SideBars";
 import { TimeChart } from "../shared/TimeChart";
-import { fallsOf, leaversOf, partGains, type Falls } from "./money";
+import { fallsOf, leaversOf, type Falls } from "./money";
 
 const HEIGHT = 280;
 
@@ -144,63 +142,8 @@ export function FallPanel({ block, state }: PanelOf<ValueHistory>) {
   );
 }
 
-/** What the next two panels say with nothing to draw; the page then gives their place to the neighbour. */
-export const NO_PART_GAINS = "The gain of the parts is not read";
+/** What the next panel says with nothing to draw; the page then gives its place to the neighbour. */
 export const NO_LEAVERS = "No withdrawal over 30 days";
-
-/** Which part of HLP earned over 30 days: its own account and each inner vault, from one zero. */
-export function PartGainsPanel({ block, state, hlpGainUsd }: PanelOf<HlpComposition> & { hlpGainUsd: number | null }) {
-  const gains = block?.data ? partGains(block.data) : null;
-  return (
-    <Panel
-      id="hlp-part-gains"
-      title="Which part of HLP earned?"
-      suffix="30 days"
-      {...state}
-      status={block?.data && !gains ? "empty" : state.status}
-      emptyLabel={NO_PART_GAINS}
-      skeletonSize={8}
-      figures={
-        gains && (
-          <Figs>
-            {hlpGainUsd !== null && <Fig lead label="Gain of HLP" value={signedUsdText(hlpGainUsd)} sub="deposits left out" />}
-            {gains.sumUsd !== null && <Fig label="The parts added up" value={signedUsdText(gains.sumUsd)} sub="read minutes apart" />}
-            <Fig label="Parts that gained" value={`${countText(gains.up)} of ${countText(gains.rows.length)}`} />
-          </Figs>
-        )
-      }
-      legend={
-        gains && (
-          <>
-            <Key ink="blue">Gained</Key>
-            <Key ink="loss">Lost</Key>
-            <Key>30 days only: since creation the parts do not add up to HLP</Key>
-            <ReadNotes block={block} />
-          </>
-        )
-      }
-    >
-      {gains && (
-        <BarsFill rows={gains.rows.length} height={HEIGHT}>
-          {(height) => (
-            <ZeroBars
-              height={height}
-              caption="Gain of each part of HLP over 30 days"
-              head={{ name: "Part", value: "Gain, 30d" }}
-              rows={gains.rows.map((row) => ({
-                id: row.address,
-                name: <span className="truncate">{row.name}</span>,
-                value: row.gain30dUsd,
-                text: row.gain30dUsd === null ? <NoData reason="Not read" /> : signedUsdText(row.gain30dUsd),
-                ink: (row.gain30dUsd ?? 0) < 0 ? "loss" : "blue",
-              }))}
-            />
-          )}
-        </BarsFill>
-      )}
-    </Panel>
-  );
-}
 
 /** Many people leaving, or a few large ones: the number of withdrawals a day over their average size. Two units, so two strips. */
 export function LeaversPanel({ block, state, windows }: PanelOf<unknown> & { windows: LedgerWindows | null }) {
