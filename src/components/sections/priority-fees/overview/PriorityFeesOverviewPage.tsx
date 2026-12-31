@@ -7,7 +7,7 @@ import { PERPETUALS_PHOTO } from "@/components/socle/photos/perpetuals";
 import { PanelBoard, type BoardPanel, type BoardRow } from "@/components/socle/PanelBoard";
 import type { PanelView } from "@/components/socle/panel-view";
 import { PanelStack, type PanelRowVariant } from "@/components/socle/PanelRow";
-import { usePanelView } from "@/components/socle/PanelView";
+import { usePanelShows, usePanelView } from "@/components/socle/PanelView";
 import { PhoneFold, useIsPhone } from "@/components/socle/PhoneFold";
 import { SectionHeader } from "@/components/socle/SectionHeader";
 import { StatusLine } from "@/components/socle/StatusLine";
@@ -87,7 +87,7 @@ const HEIGHTS = {
 /**
  * The Priority fees Overview. One read (`/priority-fees/overview`, every 20 s while mounted, a 304 when nothing changed)
  * feeds every panel and the Report but two, the payers and the gossip burn day by day, which have their own read (once
- * every 10 min); the switches read nothing. Order priority first (glance, burn, use, payers, fills), the gossip priority apart (auctions
+ * every 10 min; the gossip one only while its panel is drawn or in the Report); the switches read nothing. Order priority first (glance, burn, use, payers, fills), the gossip priority apart (auctions
  * running, prices, winners). A block the back could not read is one line under the panels, in every view, never an empty
  * box. On a phone the glance is open and every other panel is folded under its summary.
  */
@@ -98,7 +98,7 @@ function PriorityFeesBody() {
   const hook = usePriorityFeesOverview();
   const read = useReadState(hook);
   const payersDaily = useReadState(usePayersDaily());
-  const gossipDaily = useReadState(useGossipDaily());
+  const gossipDaily = useReadState(useGossipDaily(usePanelShows("chart")));
   const data = read.data;
   const summary = summaries(data);
   const payersLine = payersDailyLine(payersDaily.data) !== null;
