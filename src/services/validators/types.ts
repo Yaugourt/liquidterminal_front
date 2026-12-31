@@ -1,6 +1,6 @@
 /**
  * The front's copy of the contracts of the Validators section (API repo: `src/contracts/validators/*.ts`): `GET /validators/overview`,
- * `/set`, `/stakers`, `/flows` and `/validator?address=`, one block per panel.
+ * `/set`, `/stakers`, `/flows` and `/validator?address=`, one block per panel, and `/queue/history`, one block alone.
  *
  * Units: HYPE for amounts (`hype`, `...Hype`), fractions for shares, rates, commissions and uptimes (0.05 is 5 %), epoch ms
  * for times. A figure that cannot be known is null, never 0, and a code says why. Every date a page prints comes from these
@@ -236,6 +236,13 @@ const allStakers = z.object({
   top: z.array(topShare),
 });
 export type AllStakers = z.infer<typeof allStakers>;
+/** `under` and `over`: the addresses within `withinHype` of the amount, on each side; `exact` is not in the tier, which is strictly above. */
+const nearTier = z.object({ key: tierKey, label: text, aboveHype: num, withinHype: num, under: count, exact: count, over: count });
+export type NearTier = z.infer<typeof nearTier>;
+const sizeStep = z.object({ fromHype: num, toHype: nullableNumber, addresses: count, hype: num });
+/** Every staker by the HYPE it delegates. A step is strictly over `fromHype`, up to `toHype` included. */
+const stakerSizes = z.object({ writtenAt: time, stakers: count, steps: z.array(sizeStep), near: z.array(nearTier) });
+export type StakerSizes = z.infer<typeof stakerSizes>;
 
 /* ---- flows ---- */
 
@@ -362,6 +369,7 @@ export const STAKERS_BLOCKS = {
   backing: block(backing),
   tiers: block(z.object({ rows: z.array(tier) })),
   all: block(allStakers),
+  sizes: block(stakerSizes),
 };
 export const FLOWS_BLOCKS = {
   change: block(stakeChange),
@@ -389,3 +397,13 @@ export type ValidatorDetails = ValidatorsAnswer<typeof VALIDATOR_BLOCKS>;
 
 /** `unknown`: no validator has this address, or the text is not one. */
 export type ValidatorRead = { kind: "validator"; validator: ValidatorDetails } | { kind: "unknown" };
+
+/* ---- the unstaking queue by day: `GET /validators/queue/history`, one block and no page ---- */
+
+/** The first reading of each UTC day, every address. A day without a reading is absent. `since` null: nothing kept yet. */
+const queueHistory = z.object({
+  since: nullableText,
+  days: z.array(z.object({ day: z.string().check(z.regex(/^\d{4}-\d{2}-\d{2}$/)), queuedHype: num, withdrawals: count, addresses: count, next24hHype: num, readAt: time })),
+});
+export type QueueHistory = z.infer<typeof queueHistory>;
+export const queueHistorySchema = block(queueHistory);

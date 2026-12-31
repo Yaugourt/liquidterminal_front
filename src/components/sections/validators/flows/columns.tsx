@@ -1,8 +1,10 @@
-import type { FlowBucket, FlowWindows, KnownQueue, QueueRow, StakeChangeRow, WindowId } from "@/services/validators";
+import type { FlowBucket, FlowWindow, FlowWindows, KnownQueue, Queue, QueueRow, StakeChangeRow, WindowId } from "@/services/validators";
 import { cn } from "@/lib/utils";
 import { Address, Name, RowBar, Val } from "../shared/bits";
 import type { FoldColumn } from "../shared/FoldTable";
-import { dayText, hypeText, momentText, signedHypeText } from "../shared/format";
+import { countText, dayText, hypeText, momentText, signedHypeText, stampText, weekdayText } from "../shared/format";
+import type { QueueDay } from "./charts-model";
+import type { MovedStake } from "../shared/charts-model";
 
 const LEFT = "It is not in this register";
 
@@ -69,5 +71,35 @@ export const bucketColumns: readonly FoldColumn<FlowBucket>[] = [
   { id: "out", header: "Undelegated", width: "auto", numeric: true, phone: true, cell: (row) => hypeText(row.undelegatedHype) },
   { id: "moved", header: "Moved", width: "auto", numeric: true, cell: (row) => hypeText(row.movedHype) },
 ];
+/** The same slots, an hour or a day each, for the table of the window on screen. */
+export function slotColumns(step: FlowWindow["step"]): readonly FoldColumn<FlowBucket>[] {
+  if (step === "day") return bucketColumns;
+  const [, ...figures] = bucketColumns;
+  return [{ id: "hour", header: "Hour, UTC", width: "minmax(0,1fr)", cell: (row) => `${momentText(row.at)}${row.partial ? "*" : ""}` }, ...figures];
+}
+
+export type ReleaseDay = Queue["days"][number];
+export const releaseColumns: readonly FoldColumn<ReleaseDay>[] = [
+  { id: "day", header: "Release day, UTC", width: "minmax(0,1fr)", cell: (row) => `${weekdayText(row.at)}${row.partial ? "*" : ""}` },
+  { id: "hype", header: "HYPE", width: "auto", numeric: true, phone: true, cell: (row) => hypeText(row.hype) },
+  { id: "withdrawals", header: "Withdrawals", width: "auto", numeric: true, phone: true, cell: (row) => countText(row.withdrawals) },
+];
+
+/** The days of our own record of the queue. */
+export const queueDayColumns: readonly FoldColumn<QueueDay>[] = [
+  { id: "day", header: "Read, UTC", width: "minmax(0,1fr)", cell: (row) => stampText(row.readAt) },
+  { id: "hype", header: "Waiting, HYPE", width: "auto", numeric: true, phone: true, cell: (row) => hypeText(row.queuedHype) },
+  { id: "withdrawals", header: "Withdrawals", width: "auto", numeric: true, phone: true, cell: (row) => countText(row.withdrawals) },
+  { id: "addresses", header: "Addresses", width: "auto", numeric: true, cell: (row) => countText(row.addresses) },
+  { id: "next", header: "Released within 24h, HYPE", width: "auto", numeric: true, cell: (row) => hypeText(row.next24hHype) },
+];
+
+export const movesColumns: readonly FoldColumn<MovedStake>[] = [
+  { id: "name", header: "Validator", width: "minmax(0,1fr)", cell: (row) => <Name of={row.ref ?? { address: row.address, name: null, withheld: false }} wrap /> },
+  { id: "out", header: "Moved out, HYPE", width: "auto", numeric: true, cell: (row) => hypeText(row.outHype) },
+  { id: "in", header: "Moved in, HYPE", width: "auto", numeric: true, cell: (row) => hypeText(row.inHype) },
+  { id: "net", header: "Net, HYPE", width: "auto", numeric: true, phone: true, cell: (row) => signedHypeText(row.netHype) },
+];
+
 /** The day most HYPE is released, among the days read. */
 export const busiestDay = (days: KnownQueue["days"]) => (days.length === 0 ? null : days.reduce((top, day) => (day.hype > top.hype ? day : top)));

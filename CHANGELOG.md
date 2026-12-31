@@ -10,6 +10,8 @@ How to use it: every pull request whose change is visible to a user adds one lin
 
 ### Added
 
+- Validators, every page: "All", "Charts" and "Tables" under the title show the page as a whole, its charts or its tables. The page fills the space each time, and what you sorted or searched stays.
+- Validators, new charts. Overview: who holds the stake, and whether the largest stakers are undelegating. Validators: stake against commission, each validator's own stake against the 10,000 HYPE asked, and time away. Flows: which validators win stake from the others, how much of the queue the largest withdrawals hold, and the queue by day once our record holds seven days. Stakers: how many validators each address uses, whether the larger ones use more, how many addresses back each validator, and whether stakers stop just over a fee tier. One validator: where it stands, who is behind its stake, and how it compares with the active group.
 - Bar charts of the new pages can be read with the keyboard: Tab reaches the chart, the arrow keys go from bar to bar, and a screen reader says each one.
 - Traders: "All", "Charts" and "Tables" under the title work on the five pages, and each page now has charts to show.
 - Traders Overview: how many wallets are liquidated each day, what an active trader pays a day in fees, the share of accounts in gain and in loss over four windows, and accounts against money by account size.

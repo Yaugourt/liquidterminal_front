@@ -5,19 +5,26 @@ import { Panel } from "@/components/socle/Panel";
 import { PanelSearch } from "@/components/socle/PanelSearch";
 import { PanelSegment } from "@/components/socle/PanelSegment";
 import { PanelSelect } from "@/components/socle/PanelSelect";
+import { ChartFill, ChartPart, TablePart, usePanelView } from "@/components/socle/PanelView";
 import type { ClassKey, CommissionClass, Concentration, SetGlance, SetRow, ValidatorStatus, WindowId } from "@/services/validators";
 import { useIsPhone } from "../../perpetuals/shared/checkup/PhoneFold";
-import { FLOWS_DOOR, HYPE_DOOR, PartsStrip, QuietButton, ReadNotes, RowBar, Tile, Tiles, Val } from "../shared/bits";
+import { Fig, Figs, FLOWS_DOOR, HYPE_DOOR, Name, nameText, PartsStrip, QuietButton, ReadNotes, RowBar, SubHead, Tile, Tiles, Val } from "../shared/bits";
 import { GroupLines, ThresholdFigs } from "../shared/chart-bits";
-import { countText, hypeText, INACTIVE_NOTE, JAILED_NOTE, pctText, STATUS_LABEL, WINDOW_LABEL, WINDOW_OPTIONS } from "../shared/format";
-import { Key } from "../shared/ink";
+import { groupRows, shareColumns } from "../shared/columns";
+import { FoldTable } from "../shared/FoldTable";
+import { countText, hypeText, INACTIVE_NOTE, JAILED_NOTE, pctText, plural, STATUS_LABEL, WINDOW_LABEL, WINDOW_OPTIONS } from "../shared/format";
+import { INK, Key } from "../shared/ink";
 import type { PanelOf } from "../shared/panel";
+import { awayRows, durationText, MINIMUM_OWN_HYPE, ownSummary, type Away } from "./charts-model";
 import { classRange, COMMISSION_NOTE, FIRST_DOWN, SORT_LABEL, sortRows, type Sort, type SortKey } from "./columns";
+import { CommissionDots } from "./CommissionDots";
 import { CLASS_LABEL, classOf } from "./labels";
+import { OwnStakeChart } from "./OwnStakeChart";
 import { SetTable } from "./SetTable";
 import { isRanked, StepChart } from "./StepChart";
 
 const NONE = "No active validator read";
+const LOW_COMMISSION = "Does a low commission bring more stake?";
 
 export function GlancePanel({ block, state }: PanelOf<SetGlance>) {
   const d = block?.data ?? null;
@@ -188,48 +195,210 @@ export function TablePanel({ block, state, filters, onFilters, groups, classes }
 }
 
 export function GroupsPanel({ block, state, picked, onPick }: PanelOf<Concentration> & { picked: string; onPick: (group: string) => void }) {
+  const view = usePanelView();
   const d = block?.data ?? null;
   return (
     <Panel id="set-groups" title="Validators with a common name" suffix="active" {...state} status={d && d.groups.length === 0 ? "empty" : state.status} emptyLabel="No two active validators share the start of their name" reserveHeight={90} legend={d && d.groups.length > 0 && (<><Key>Grouped by the start of the name: the chain records no operator</Key><ReadNotes block={block} /></>)}>
       {d && d.groups.length > 0 && (
         <>
-          <GroupLines of={d} />
-          <div data-capture-hide className="mt-4 flex flex-wrap gap-2">
-            {d.groups.map((group) => (
-              <QuietButton key={group.key} pressed={picked === group.key} onClick={() => onPick(picked === group.key ? "" : group.key)}>{`${picked === group.key ? "Shown" : "Show"} in the table: ${group.label}`}</QuietButton>
-            ))}
+          <div className={view === "both" ? "grid grid-cols-2 items-start gap-x-10 gap-y-4 max-[900px]:grid-cols-1" : undefined}>
+            <ChartPart>
+              <div data-chart="validators-groups" className="min-w-0 [&>*:first-child]:mt-0">
+                <GroupLines of={d} />
+              </div>
+            </ChartPart>
+            <TablePart>
+              <div className="min-w-0">
+                <FoldTable caption="The validators of a common name and the other active ones" columns={shareColumns("Name group", true)} rows={groupRows(d)} rowId={(row) => row.id} />
+              </div>
+            </TablePart>
           </div>
+          {/* The buttons filter the table of validators, which Charts puts away. */}
+          {view !== "charts" && (
+            <div data-capture-hide className="mt-4 flex flex-wrap gap-2">
+              {d.groups.map((group) => (
+                <QuietButton key={group.key} pressed={picked === group.key} onClick={() => onPick(picked === group.key ? "" : group.key)}>{`${picked === group.key ? "Shown" : "Show"} in the table: ${group.label}`}</QuietButton>
+              ))}
+            </div>
+          )}
         </>
       )}
     </Panel>
   );
 }
 
-export function ClassesPanel({ block, state, picked, onPick }: PanelOf<{ classes: CommissionClass[] }> & { picked: ClassKey | ""; onPick: (key: ClassKey | "") => void }) {
+interface ClassesProps extends PanelOf<{ classes: CommissionClass[] }> {
+  picked: ClassKey | "";
+  onPick: (key: ClassKey | "") => void;
+  /** The rows of the register, for the chart of the stake by class. */
+  table: readonly SetRow[] | null;
+}
+
+export function ClassesPanel({ block, state, picked, onPick, table }: ClassesProps) {
+  const view = usePanelView();
   const classes = (block?.data?.classes ?? []).filter((one) => one.rates !== null);
   const max = Math.max(0, ...classes.map((one) => one.hype));
+  const chart = table !== null && classes.length > 0;
   return (
-    <Panel id="set-classes" title="Commission and reward rate" suffix={`${WINDOW_LABEL.month}, active`} {...state} status={block?.data && classes.length === 0 ? "empty" : state.status} emptyLabel="No active validator" skeletonSize={4} legend={classes.length > 0 && (<><Key ink="blue">Stake of the class</Key><Key>The rate is net of commission, lowest to highest of the class</Key><ReadNotes block={block} /></>)}>
+    <Panel
+      id="set-classes"
+      title={view === "charts" ? LOW_COMMISSION : "Commission and reward rate"}
+      suffix={view === "charts" ? "active" : `${WINDOW_LABEL.month}, active`}
+      {...state}
+      status={block?.data && classes.length === 0 ? "empty" : state.status}
+      emptyLabel="No active validator"
+      skeletonSize={4}
+      legend={
+        classes.length > 0 && (
+          <>
+            {view !== "tables" && chart && <Key>A dot is one active validator, at its stake; the tick is the median stake of the class. The scale starts at zero</Key>}
+            {view !== "tables" && chart && table.some((row) => row.status === "active" && row.group) && <Key>Grey dots: validators with a common name</Key>}
+            {view !== "charts" && <Key ink="blue">Stake of the class</Key>}
+            {view !== "charts" && <Key>The rate is net of commission, lowest to highest of the class</Key>}
+            <ReadNotes block={block} />
+          </>
+        )
+      }
+    >
       {classes.length > 0 && (
-        <ul className="grid gap-x-3 text-[13px] leading-[18px]" style={{ gridTemplateColumns: "max-content minmax(max-content,1fr) max-content max-content" }}>
-          <li className="col-span-full grid grid-cols-subgrid pb-2 text-[12px] leading-4 text-text-secondary">
-            <span>Commission</span>
-            <span><span className="max-[760px]:hidden">Validators</span><span className="min-[761px]:hidden">Count</span></span>
-            <span className="text-right">Stake<span className="max-[760px]:hidden">, HYPE</span></span>
-            <span className="text-right">Rate</span>
-          </li>
-          {classes.map((one) => (
-            <li key={one.key} className="col-span-full grid grid-cols-subgrid items-center border-t border-border-subtle">
-              <button type="button" aria-pressed={picked === one.key} title={picked === one.key ? "Show every validator in the table" : "Show these in the table"} onClick={() => onPick(picked === one.key ? "" : one.key)} className={`focus-ring col-span-full grid grid-cols-subgrid items-center rounded-[2px] py-2 text-left hover:bg-surface-2 max-[760px]:min-h-11 ${picked === one.key ? "bg-surface-2" : ""}`}>
-                <span>{CLASS_LABEL[one.key]}</span>
-                <span className="flex items-center gap-3"><span className="mono w-5 text-right">{countText(one.validators)}</span><RowBar value={one.hype} max={max} className="max-[760px]:hidden" /></span>
-                <span className="mono text-right">{hypeText(one.hype)}</span>
-                <span className="mono text-right">{classRange(one, "month")}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
+        <div className={view === "both" ? "grid grid-cols-2 items-start gap-x-10 gap-y-5 max-[900px]:grid-cols-1" : undefined}>
+          <ChartPart>
+            <div className="min-w-0">
+              {view === "both" && <SubHead>{LOW_COMMISSION}</SubHead>}
+              {chart ? <CommissionDots rows={table} classes={classes} /> : <p className="py-6 text-[13px] leading-5 text-text-secondary">The list of validators is not read: no dot can be drawn.</p>}
+            </div>
+          </ChartPart>
+          <TablePart>
+            <ul className="grid gap-x-3 text-[13px] leading-[18px]" style={{ gridTemplateColumns: "max-content minmax(max-content,1fr) max-content max-content" }}>
+              <li className="col-span-full grid grid-cols-subgrid pb-2 text-[12px] leading-4 text-text-secondary">
+                <span>Commission</span>
+                <span><span className="max-[760px]:hidden">Validators</span><span className="min-[761px]:hidden">Count</span></span>
+                <span className="text-right">Stake<span className="max-[760px]:hidden">, HYPE</span></span>
+                <span className="text-right">Rate</span>
+              </li>
+              {classes.map((one) => (
+                <li key={one.key} className="col-span-full grid grid-cols-subgrid items-center border-t border-border-subtle">
+                  <button type="button" aria-pressed={picked === one.key} title={picked === one.key ? "Show every validator in the table" : "Show these in the table"} onClick={() => onPick(picked === one.key ? "" : one.key)} className={`focus-ring col-span-full grid grid-cols-subgrid items-center rounded-[2px] py-2 text-left hover:bg-surface-2 max-[760px]:min-h-11 ${picked === one.key ? "bg-surface-2" : ""}`}>
+                    <span>{CLASS_LABEL[one.key]}</span>
+                    <span className="flex items-center gap-3"><span className="mono w-5 text-right">{countText(one.validators)}</span><RowBar value={one.hype} max={max} className="max-[760px]:hidden" /></span>
+                    <span className="mono text-right">{hypeText(one.hype)}</span>
+                    <span className="mono text-right">{classRange(one, "month")}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </TablePart>
+        </div>
       )}
+    </Panel>
+  );
+}
+
+const OWN_HEIGHT = 310;
+
+/** Who has their own HYPE at stake, against the documented minimum. Drawn from the rows of the table. */
+export function OwnStakePanel({ block, state }: PanelOf<{ rows: SetRow[] }>) {
+  const rows = block?.data?.rows ?? [];
+  const ranked = [...rows].sort((a, b) => a.rank - b.rank);
+  const of = ownSummary(rows);
+  const read = of.active + of.outside;
+  const fig = (label: string, total: number, under: number) =>
+    total > 0 && <Fig label={label} value={`${countText(total - under)} of ${countText(total)}`} sub={`hold ${countText(MINIMUM_OWN_HYPE)} HYPE or more`} />;
+  return (
+    <Panel
+      id="set-own"
+      title="Who has their own HYPE at stake?"
+      suffix="self-delegation"
+      {...state}
+      reserveHeight={OWN_HEIGHT}
+      figures={
+        read > 0 && (
+          <Figs>
+            {fig("Active validators", of.active, of.activeUnder)}
+            {fig("Outside the group", of.outside, of.outsideUnder)}
+            {of.largest && <Fig label="Most held" value={hypeText(of.largest.ownHype)} sub={nameText(of.largest.validator)} />}
+          </Figs>
+        )
+      }
+      legend={
+        read > 0 && (
+          <>
+            <Key ink="blue">Active</Key>
+            <Key ink="grey">Outside the group</Key>
+            <Key ink="amber">Under the minimum</Key>
+            <Key>{`HYPE the validator’s own address delegates to itself, by rank of total stake. The documentation requires ${countText(MINIMUM_OWN_HYPE)}; other wallets of an operator are not counted`}</Key>
+            {of.notRead > 0 && <Key>{`${plural(of.notRead, "validator")} not read: hatched, not a zero`}</Key>}
+            <ReadNotes block={block} />
+          </>
+        )
+      }
+    >
+      {block?.data &&
+        (read > 0 ? (
+          <div className="flex min-h-0 flex-1 flex-col">
+            <ChartFill height={OWN_HEIGHT}>{(height) => <OwnStakeChart rows={ranked} height={height} />}</ChartFill>
+          </div>
+        ) : (
+          <p className="py-6 text-[13px] leading-5 text-text-secondary">The own stake of the validators is not read yet.</p>
+        ))}
+    </Panel>
+  );
+}
+
+function AwayBars({ away, height }: { away: readonly Away[]; height: number }) {
+  const most = away[0]?.minutes ?? 0;
+  return (
+    <ul data-chart="validators-away" style={{ minHeight: height }} className="grid auto-rows-fr grid-cols-[fit-content(46%)_minmax(0,1fr)_max-content] gap-x-3 text-[13px] leading-[18px]">
+      {away.map(({ row, minutes }) => (
+        <li key={row.validator.address} className="col-span-full grid min-h-7 grid-cols-subgrid items-center border-t border-border-subtle py-0.5">
+          <span className="min-w-0"><Name of={row.validator} wrap /></span>
+          <span aria-hidden className="block">
+            <i style={{ width: `${most > 0 ? (minutes / most) * 100 : 0}%` }} className={`block h-2.5 min-w-0.5 ${INK.blue.bg}`} />
+          </span>
+          <span className="mono text-right">{durationText(minutes)}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Which validators were away, and how long: the uptime of the table as time. Active validators only, the others have none. */
+export function AwayPanel({ block, state }: PanelOf<{ rows: SetRow[] }>) {
+  const phone = useIsPhone();
+  const of = awayRows(block?.data?.rows ?? []);
+  const height = of.away.length * 28;
+  return (
+    <Panel
+      id="set-away"
+      title="Which validators were away?"
+      suffix="30 days, active"
+      {...state}
+      reserveHeight={OWN_HEIGHT}
+      figures={
+        of.read > 0 && (
+          <Figs>
+            <Fig label="Missed time" value={countText(of.away.length)} sub={`of ${plural(of.read, "active validator")}`} />
+            {of.away[0] && <Fig label="Longest away" value={durationText(of.away[0].minutes)} sub={nameText(of.away[0].row.validator)} />}
+          </Figs>
+        )
+      }
+      legend={
+        of.read > 0 && (
+          <>
+            <Key>{`Time away: the share of 30 days left out of the uptime Hyperliquid gives (1% is 7h 12m). ${countText(of.whole)} were at 100%`}</Key>
+            <ReadNotes block={block} />
+          </>
+        )
+      }
+    >
+      {block?.data &&
+        (of.away.length > 0 ? (
+          <div className="flex min-h-0 flex-1 flex-col">
+            {phone ? <AwayBars away={of.away} height={0} /> : <ChartFill height={height}>{(tall) => <AwayBars away={of.away} height={tall} />}</ChartFill>}
+          </div>
+        ) : (
+          <p className="py-6 text-[13px] leading-5 text-text-secondary">{of.read > 0 ? "Every active validator was at 100% over 30 days." : "No uptime of an active validator is read."}</p>
+        ))}
     </Panel>
   );
 }

@@ -19,6 +19,9 @@ export function hypeText(n: number | null | undefined): string {
   if (abs >= 9_999.5) return `${sign}${(abs / 1e3).toFixed(1)}K`;
   return `${sign}${formatCount(Math.round(abs))}`;
 }
+const TWO_FIGURES = new Intl.NumberFormat("en-US", { notation: "compact", maximumSignificantDigits: 2 });
+/** The bound of a step, on two figures: 1.3, 13, 1.3K, 10K. A mark of a scale, never a reading. */
+export const roundHypeText = (n: number) => TWO_FIGURES.format(n);
 export const signedHypeText = (n: number | null | undefined) => (n != null && n > 0 ? `+${hypeText(n)}` : hypeText(n));
 /** The amount with its unit, as a sentence says it. */
 export const hypeWords = (n: number) => `${hypeText(n)} HYPE`;

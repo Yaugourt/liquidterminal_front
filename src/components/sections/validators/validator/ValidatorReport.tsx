@@ -1,20 +1,23 @@
 "use client";
 
+import { SOURCES } from "@/components/socle/sources";
 import { truncateAddress } from "@/lib/formatters/numberFormatting";
-import type { ValidatorDetails } from "@/services/validators";
+import type { ValidatorDetails, ValidatorsSet } from "@/services/validators";
 import { nameText, Val } from "../shared/bits";
 import { eventColumns, eventId, REST_NOTE } from "../shared/columns";
 import { pastText } from "../shared/days";
 import { againstMedianText, countText, dayText, hypeText, hypeWords, INACTIVE_NOTE, JAILED_NOTE, newcomerText, pctText, plural, scopeLine, scopeText, signedHypeText, stampText, STATUS_LABEL, WINDOW_WORDS } from "../shared/format";
 import { BarRows, type HeadFigure } from "../shared/HeadFigures";
 import { reasonText } from "../shared/labels";
-import { ChapterTable, NAMES_TEXT, PAIR_COLUMNS, ValidatorsReport, validatorsSources, type PairRow, type ValidatorsChapter } from "../shared/report";
-import { delegatorColumns, shareText } from "./columns";
+import { ChapterTable, DAYS, NAMES_TEXT, PAIR_COLUMNS, ValidatorsReport, validatorsSources, type PairRow, type ValidatorsChapter } from "../shared/report";
+import { originBars } from "./charts";
+import { againstGroup, isSplit, neighbours, origin } from "./charts-model";
+import { delegatorColumns, measureColumns, neighbourColumns, readingColumns, readingRows, shareText } from "./columns";
 import { againstLast, earnedReason } from "./panels";
 
 const LISTED = 10;
 
-export function ValidatorReport({ data, onRetry }: { data: ValidatorDetails; onRetry: () => void }) {
+export function ValidatorReport({ data, set, onRetry }: { data: ValidatorDetails; /** The register of the Set tab; null while it is not read. */ set: ValidatorsSet | null; onRetry: () => void }) {
   const sources = validatorsSources();
   const chapters: ValidatorsChapter[] = [];
   const figures: HeadFigure[] = [];
@@ -112,7 +115,8 @@ export function ValidatorReport({ data, onRetry }: { data: ValidatorDetails; onR
   if (delegators.data) {
     const d = delegators.data;
     const cite = sources.cite("known", `delegations and histories of the ${countText(d.scope.read)} addresses`, delegators);
-    if (d.rows.some((row) => (row.shareOfItsStake ?? 0) >= 0.0001)) figures.push({ id: "delegators", caption: "Where its stake comes from, as far as the addresses read go", note: `${scopeLine(d.scope)}. ${cite}`, drawing: <BarRows max={1} rows={d.rows.filter((row) => (row.shareOfItsStake ?? 0) >= 0.0001).slice(0, 5).map((row) => ({ id: row.address, label: truncateAddress(row.address), parts: [{ value: row.shareOfItsStake ?? 0, ink: "blue" as const }], value: pctText(row.shareOfItsStake) }))} heads={{ label: "Address", value: "Of its stake" }} /> });
+    const parts = g && who ? origin(d, own.data, g.hype, who.validator.address) : null;
+    if (isSplit(parts)) figures.push({ id: "delegators", caption: "Who is behind its stake, as far as the addresses read go", note: `Of theirs: share of all that the address delegates. ${scopeLine(d.scope)}. ${cite}`, drawing: <BarRows max={1} rows={originBars(parts)} heads={{ label: "From", value: "Of its stake", more: "Of theirs" }} /> });
     chapters.push({
       id: "delegators",
       subject: "Known delegators",
@@ -134,7 +138,51 @@ export function ValidatorReport({ data, onRetry }: { data: ValidatorDetails; onR
       figure: d.total === 0 ? null : <ChapterTable n={++n} caption={rows.length < d.total ? `The ${countText(rows.length)} largest of ${countText(d.total)} events` : "Every event"} note={`${rows.some((row) => row.rest) ? `${REST_NOTE}. ` : ""}${sources.cite("known", `delegations and histories of the ${countText(d.scope.read)} addresses`, events)}`} columns={eventColumns(d.validators)} rows={rows} rowId={eventId} />,
     });
   }
+  const rows = set?.table.data?.rows ?? null;
+  if (set && rows && who) {
+    const around = neighbours(rows, who.validator.address, g?.againstLastActive?.rank ?? null);
+    const measures = againstGroup(rows, who.validator.address);
+    const cite = () => sources.cite("set", "register of validators, every one", set.table);
+    if (around) {
+      const rank = around.find((one) => one.self)?.row.rank ?? 0;
+      const above = around.find((one) => one.row.rank === rank - 1);
+      const below = around.find((one) => one.row.rank === rank + 1);
+      chapters.push({
+        id: "standing",
+        wide: true,
+        subject: "Where it stands",
+        title: above
+          ? `It holds ${hypeText(above.gap)} HYPE less than the validator ranked above it${below ? `, and ${hypeText(-below.gap)} HYPE more than the one ranked below.` : ", and it is the last of the register."}`
+          : below
+            ? `No validator holds more: it has ${hypeText(-below.gap)} HYPE more than the one ranked second.`
+            : "It is the only registered validator.",
+        text: "The validators ranked around it, and the last of the active group.",
+        figure: <ChapterTable n={++n} caption="The validators ranked around it" note={cite()} columns={neighbourColumns()} rows={around} rowId={(one) => one.row.validator.address} />,
+      });
+      if (measures.length > 0) {
+        const commission = measures.find((one) => one.id === "commission");
+        chapters.push({
+          id: "group",
+          wide: true,
+          subject: "Against the active group",
+          title: commission ? `It asks ${pctText(commission.own)} of commission; the median of the active validators is ${pctText(commission.median)}.` : "Beside the active validators.",
+          text: "Commission, net reward rate over 24 hours and uptime over 30 days. A validator outside the active group has no rate and no uptime.",
+          figure: <ChapterTable n={++n} caption="This validator against the active group" note={cite()} columns={measureColumns()} rows={measures} rowId={(row) => row.id} />,
+        });
+      }
+    }
+  }
   const kept = history.data;
+  if (kept && kept.points.length > 0) {
+    chapters.push({
+      id: "days",
+      wide: true,
+      subject: "Day by day",
+      title: `${plural(kept.points.length, "daily reading")} of its stake ${kept.points.length === 1 ? "is" : "are"} kept, since ${dayText(kept.since)}.`,
+      text: "The stake holds the rewards paid in between: a change is not a net flow.",
+      figure: <ChapterTable n={++n} caption="Its stake, status and commission at each reading, the newest first" note={sources.cite("days", kept.points.some((point) => point.status === null) ? `daily readings of the register, and the history of ${SOURCES.hypedexer.label} before them` : "daily readings of the register", history, DAYS)} columns={readingColumns} rows={readingRows(kept.points)} rowId={(row) => String(row.at)} />,
+    });
+  }
   return (
     <ValidatorsReport
       page={data.page}

@@ -190,6 +190,7 @@ export const ENDPOINTS = {
   VALIDATORS_SET: '/validators/set',
   VALIDATORS_STAKERS: '/validators/stakers',
   VALIDATORS_FLOWS: '/validators/flows',
+  VALIDATORS_QUEUE_HISTORY: '/validators/queue/history',
   VALIDATORS_VALIDATOR: '/validators/validator',
   // DAT page (docs/DATA_BUDGET.md FR-260)
   DAT_OVERVIEW: '/dat/overview',
