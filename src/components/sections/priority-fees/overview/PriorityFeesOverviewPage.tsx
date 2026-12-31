@@ -86,7 +86,7 @@ const HEIGHTS = {
 /**
  * The Priority fees Overview. One read (`/priority-fees/overview`, every 20 s while mounted, a 304 when nothing changed)
  * feeds every panel and the Report but two, the payers and the gossip burn day by day, which have their own read (once
- * every 10 min; the gossip one only while its panel is drawn or in the Report); the switches read nothing. Order priority first (glance, burn, use, payers, fills), the gossip priority apart (auctions
+ * every 10 min, only while their panels are drawn or in the Report); the switches read nothing. Order priority first (glance, burn, use, payers, fills), the gossip priority apart (auctions
  * running, prices, winners). A block the back could not read is one line under the panels, in every view, never an empty
  * box. On a phone the glance is open and every other panel is folded under its summary.
  */
@@ -96,8 +96,9 @@ function PriorityFeesBody() {
   const heights = HEIGHTS[useIsPhone() ? "phone" : "desk"];
   const hook = usePriorityFeesOverview();
   const read = useReadState(hook);
-  const payersDaily = useReadState(usePayersDaily());
-  const gossipDaily = useReadState(useGossipDaily(usePanelShows("chart")));
+  const charts = usePanelShows("chart");
+  const payersDaily = useReadState(usePayersDaily(charts));
+  const gossipDaily = useReadState(useGossipDaily(charts));
   const data = read.data;
   const summary = summaries(data);
   const payersLine = payersDailyLine(payersDaily.data) !== null;
