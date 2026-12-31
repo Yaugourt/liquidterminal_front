@@ -1,16 +1,22 @@
 "use client";
 
 import { Panel } from "@/components/socle/Panel";
+import { ChartPart, TablePart, usePanelShows } from "@/components/socle/PanelView";
 import { HL_SECTIONS, menuHref } from "@/lib/sidebar-config";
-import type { HlpBook, HlpComposition, HlpGlance } from "@/services/vaults";
+import type { HlpBook, HlpComposition, HlpGlance, HlpPart } from "@/services/vaults";
+import { cn } from "@/lib/utils";
+import { NoData } from "../../perpetuals/shared/checkup/NoData";
 import { Fig, Figs, hasNotes, PartsStrip, QuietButton, ReadNotes, Return, Signed, Tile, Tiles } from "../shared/bits";
 import { positionColumns } from "../shared/columns";
 import { FoldTable } from "../shared/FoldTable";
-import { countText, plural, shareText, usdText } from "../shared/format";
-import { Key } from "../shared/ink";
+import { countText, plural, shareText, signedUsdText, usdText } from "../shared/format";
+import { Key, type InkId } from "../shared/ink";
 import { reasonText } from "../shared/labels";
 import type { PanelOf } from "../shared/panel";
-import { partColumns } from "./columns";
+import { BarsFill, ZeroBars } from "../shared/SideBars";
+import { PART_INK, partColumns } from "./columns";
+import { partKind } from "./labels";
+import { partGains, type PartGains } from "./money";
 
 const STABLECOINS = HL_SECTIONS.find((section) => section.id === "stablecoins");
 
@@ -36,25 +42,64 @@ export function HlpGlancePanel({ block, state }: PanelOf<HlpGlance>) {
   );
 }
 
-/** The value of HLP, part by part. */
-export function CompositionPanel({ block, state }: PanelOf<HlpComposition>) {
+const BARS_HEIGHT = 280;
+const NO_PART_GAINS = "The gain of the parts is not read";
+
+/** What each part made over 30 days, as bars from one zero. A gain takes the colour of its part, when the parts are told apart. */
+function PartGainBars({ gains, told }: { gains: PartGains; told: boolean }) {
+  const ink = (row: HlpPart): InkId => ((row.gain30dUsd ?? 0) < 0 ? "loss" : told ? PART_INK[partKind(row) ?? "inner"] : "blue");
+  return (
+    <BarsFill rows={gains.rows.length} height={BARS_HEIGHT}>
+      {(height) => (
+        <ZeroBars
+          height={height}
+          caption="Gain of each part of HLP over 30 days"
+          head={{ name: "Part", value: "Gain, 30d" }}
+          rows={gains.rows.map((row) => ({
+            id: row.address,
+            name: <span className="truncate">{row.name}</span>,
+            value: row.gain30dUsd,
+            text: row.gain30dUsd === null ? <NoData reason="Not read" /> : signedUsdText(row.gain30dUsd),
+            ink: ink(row),
+          }))}
+        />
+      )}
+    </BarsFill>
+  );
+}
+
+/** The value of HLP part by part and what each part made over 30 days: the bars in Charts, the table in Tables, both in All. */
+export function CompositionPanel({ block, state, hlpGainUsd }: PanelOf<HlpComposition> & { hlpGainUsd: number | null }) {
+  const chart = usePanelShows("chart");
+  const table = usePanelShows("table");
   const d = block?.data ?? null;
   const own = d?.rows.find((row) => row.kind === "own");
   const inner = d ? d.rows.filter((row) => row.kind === "inner") : [];
   const read = d !== null && d.earnUsd !== null && d.otherInnerUsd !== null;
+  const gains = d ? partGains(d) : null;
   return (
     <Panel
       id="hlp-composition"
-      title="Where the money sits"
-      suffix={d ? `${plural(inner.length, "inner vault")} and the parent's account` : undefined}
+      title={table ? "Where the money sits" : "Which part of HLP earned?"}
+      suffix={!table ? "30 days" : d ? `${plural(inner.length, "inner vault")} and the parent's account` : undefined}
       {...state}
       skeletonSize={8}
       figures={
-        d &&
-        read && (
+        ((table && read) || (chart && gains)) && (
           <Figs>
-            <Fig lead label="Lent in Earn" value={usdText(d.earnUsd)} sub={`${shareText(d.earnShare)} of HLP, as USDC`} />
-            <Fig label="Other inner vaults" value={usdText(d.otherInnerUsd)} sub={`${shareText(d.otherInnerShare)} of HLP, in perp accounts`} />
+            {table && d && read && (
+              <>
+                <Fig lead label="Lent in Earn" value={usdText(d.earnUsd)} sub={`${shareText(d.earnShare)} of HLP, as USDC`} />
+                <Fig label="Other inner vaults" value={usdText(d.otherInnerUsd)} sub={`${shareText(d.otherInnerShare)} of HLP, in perp accounts`} />
+              </>
+            )}
+            {chart && gains && (
+              <>
+                {hlpGainUsd !== null && <Fig lead={!table} label="Gain of HLP, 30d" value={signedUsdText(hlpGainUsd)} sub="deposits left out" />}
+                {gains.sumUsd !== null && <Fig label="The parts added up, 30d" value={signedUsdText(gains.sumUsd)} sub="read minutes apart" />}
+                <Fig label="Parts that gained, 30d" value={`${countText(gains.up)} of ${countText(gains.rows.length)}`} />
+              </>
+            )}
           </Figs>
         )
       }
@@ -68,7 +113,13 @@ export function CompositionPanel({ block, state }: PanelOf<HlpComposition>) {
                 <Key ink="violet">{"HLP's own account"}</Key>
               </>
             )}
-            {own && own.gainReason && <Key>Since creation the parts do not add up to HLP: its own account has a gain over 30 days only</Key>}
+            {chart && gains && (
+              <>
+                {!read && <Key ink="blue">Gained</Key>}
+                <Key ink="loss">Lost</Key>
+              </>
+            )}
+            {table && own?.gainReason ? <Key>Since creation the parts do not add up to HLP: its own account has a gain over 30 days only</Key> : chart && gains && <Key>30 days only: since creation the parts do not add up to HLP</Key>}
             <ReadNotes block={block} />
           </>
         )
@@ -77,12 +128,17 @@ export function CompositionPanel({ block, state }: PanelOf<HlpComposition>) {
     >
       {d && (
         <>
-          {read && (
-            <div className="mb-3">
-              <PartsStrip parts={[{ value: d.earnUsd ?? 0, ink: "blue" }, { value: d.otherInnerUsd ?? 0, ink: "indigo" }, { value: own?.valueUsd ?? 0, ink: "violet" }]} />
+          <ChartPart>{gains ? <PartGainBars gains={gains} told={read} /> : <p className="text-[13px] leading-5 text-text-secondary">{`${NO_PART_GAINS}.`}</p>}</ChartPart>
+          <TablePart>
+            <div className={cn(chart && "mt-4")}>
+              {read && (
+                <div className="mb-3">
+                  <PartsStrip parts={[{ value: d.earnUsd ?? 0, ink: "blue" }, { value: d.otherInnerUsd ?? 0, ink: "indigo" }, { value: own?.valueUsd ?? 0, ink: "violet" }]} />
+                </div>
+              )}
+              <FoldTable caption="The parts of the value of HLP" columns={partColumns({ max: Math.max(0, ...d.rows.map((row) => row.valueUsd)), report: false })} rows={d.rows} rowId={(row) => row.address} />
             </div>
-          )}
-          <FoldTable caption="The parts of the value of HLP" columns={partColumns({ max: Math.max(0, ...d.rows.map((row) => row.valueUsd)), report: false })} rows={d.rows} rowId={(row) => row.address} />
+          </TablePart>
         </>
       )}
     </Panel>

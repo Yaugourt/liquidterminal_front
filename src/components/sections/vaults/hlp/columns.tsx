@@ -8,7 +8,8 @@ import { NoData } from "../../perpetuals/shared/checkup/NoData";
 import { reasonText } from "../shared/labels";
 import { HOLDS, partKind } from "./labels";
 
-const INK = { earn: "blue", inner: "indigo", own: "violet" } as const;
+/** The colour of a part in the drawings, by what it holds. */
+export const PART_INK = { earn: "blue", inner: "indigo", own: "violet" } as const;
 
 export function partColumns({ max, report }: { max: number; report: boolean }): FoldColumn<HlpPart>[] {
   return [
@@ -24,7 +25,7 @@ export function partColumns({ max, report }: { max: number; report: boolean }): 
       },
     }]),
     { id: "value", header: "Value", width: "auto", numeric: true, phone: true, cell: (row) => usdText(row.valueUsd) },
-    ...(report ? [] : [{ id: "bar", header: "", width: "minmax(60px,1fr)", desktopOnly: true, captureHide: true, cell: (row: HlpPart) => <RowBar value={row.valueUsd} max={max} ink={INK[partKind(row) ?? "inner"]} /> }]),
+    ...(report ? [] : [{ id: "bar", header: "", width: "minmax(60px,1fr)", desktopOnly: true, captureHide: true, cell: (row: HlpPart) => <RowBar value={row.valueUsd} max={max} ink={PART_INK[partKind(row) ?? "inner"]} /> }]),
     { id: "share", header: "Share of HLP", width: "auto", numeric: true, phone: true, cell: (row) => <Val text={shareText(row.shareOfHlp)} reason="The value of HLP is not read" /> },
     { id: "gain30", header: "Gain, 30d", width: "auto", numeric: true, cell: (row) => <Signed value={row.gain30dUsd} reason={row.kind === "own" ? "Not read" : reasonText(row.gainReason, "This vault is not read")} /> },
     { id: "gainAll", header: "Gain since creation", width: "auto", numeric: true, cell: (row) => <Signed value={row.gainSinceCreationUsd} reason={reasonText(row.gainReason, "This vault is not read")} /> },

@@ -33,6 +33,13 @@ export function dayGains(points: readonly (readonly [number, number, number])[])
   });
 }
 
+/** The results on the calendar days `daySlots` draws: that of the newest day and those of the `most - 1` days before it. */
+export function lastDays<T extends { day: string }>(days: readonly T[], most: number): T[] {
+  if (days.length === 0) return [];
+  const from = Date.parse(days[days.length - 1].day) - (most - 1) * DAY_MS;
+  return days.filter((row) => Date.parse(row.day) >= from);
+}
+
 /** One slot a day from the first result to the last, a day without one left empty. `most`: the newest days kept. */
 export function daySlots(days: readonly DayResult[], most: number): DaySlot[] {
   if (days.length === 0) return [];

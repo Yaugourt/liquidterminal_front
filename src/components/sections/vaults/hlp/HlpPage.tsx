@@ -22,8 +22,8 @@ import { noDays, noLiquidationDays } from "./daily";
 import { HLP_FAQ } from "./faq";
 import { HlpReport } from "./HlpReport";
 import { accountNames } from "./labels";
-import { FallFigures, FallNote, FallPanel, LeaversPanel, NO_LEAVERS, NO_PART_GAINS, PartGainsPanel, ValueGainPanel } from "./MoneyPanels";
-import { fallsOf, leaversOf, partGains } from "./money";
+import { FallFigures, FallNote, FallPanel, LeaversPanel, NO_LEAVERS, ValueGainPanel } from "./MoneyPanels";
+import { fallsOf, leaversOf } from "./money";
 import { CompositionPanel, HlpGlancePanel, HlpPositionsPanel } from "./panels";
 
 const WAIT = "Loading";
@@ -48,7 +48,10 @@ function Content() {
   const followersOff = daily.data?.followers.reasons.includes(HLP_DAILY_REASON.OFF) ?? false;
   const month = d?.history.data?.windows.month ?? null;
   // In Tables the falls have no panel of their own: their figures stand over the four windows.
-  const tables = usePanelView() === "tables";
+  const view = usePanelView();
+  const tables = view === "tables";
+  // In Charts the parts of HLP are their gains over 30 days: the panel is named after what it then shows.
+  const charts = view === "charts";
   const falls = d?.history.data ? fallsOf(d.history.data) : null;
   const rows: PanelRowEntry[] = [
     { variant: "full", panels: [{ block: "glance", kind: "figures", title: "HLP at a glance", summary: WAIT, node: <HlpGlancePanel {...panelOf(read, d?.glance)} /> }] },
@@ -86,17 +89,20 @@ function Content() {
       panels: [
         {
           block: "composition",
-          kind: "table",
-          title: "Where the money sits",
-          summary: d?.composition.data ? (d.composition.data.earnShare === null ? "Earn not read" : `${shareText(d.composition.data.earnShare)} lent in Earn`) : WAIT,
-          node: <CompositionPanel {...panelOf(read, d?.composition)} />,
+          kind: "mixed",
+          // The bars read well at half a page, beside the withdrawals; the table needs the width.
+          size: charts ? "medium" : "wide",
+          title: charts ? "Which part of HLP earned?" : "Where the money sits",
+          summary: charts
+            ? month ? `${signedUsdText(month.gainUsd)} for HLP over 30 days` : WAIT
+            : d?.composition.data ? (d.composition.data.earnShare === null ? "Earn not read" : `${shareText(d.composition.data.earnShare)} lent in Earn`) : WAIT,
+          node: <CompositionPanel {...panelOf(read, d?.composition)} hlpGainUsd={month?.gainUsd ?? null} />,
         },
       ],
     },
     {
-      variant: "halves",
+      variant: "full",
       panels: [
-        { block: "composition", key: "part-gains", kind: "chart", title: "Which part of HLP earned?", summary: month ? `${signedUsdText(month.gainUsd)} for HLP over 30 days` : WAIT, nothing: d?.composition.data && !partGains(d.composition.data) ? NO_PART_GAINS : null, node: <PartGainsPanel {...panelOf(read, d?.composition)} hlpGainUsd={month?.gainUsd ?? null} /> },
         { block: "flows", key: "leavers", kind: "chart", title: "Many leaving, or a few large ones?", summary: windows?.month ? `${plural(windows.month.withdrawals, "withdrawal")} over 30 days` : WAIT, nothing: windows && !leaversOf(windows.month) ? NO_LEAVERS : null, node: <LeaversPanel {...flows} windows={windows} /> },
       ],
     },

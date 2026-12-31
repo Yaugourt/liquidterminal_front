@@ -49,7 +49,7 @@ const { listText } = await load("components/sections/vaults/shared/columns.tsx")
 const { cohortTotals, openedIn, quarterText } = await load("components/sections/vaults/user-vaults/cohorts.ts");
 const { flowAxis, flowOf, flowWindow, gainWindow, riskOf } = await load("components/sections/vaults/overview/results.ts");
 const { sidesOf, spreadOf } = await load("components/sections/vaults/shared/spread.ts");
-const { dayGains, dayHoursText, daySlots } = await load("components/sections/vaults/shared/days.ts");
+const { dayGains, dayHoursText, daySlots, lastDays } = await load("components/sections/vaults/shared/days.ts");
 const { fallsOf, leaversOf, partGains } = await load("components/sections/vaults/hlp/money.ts");
 const { readVaults } = await load("components/sections/vaults/user-vaults/read-vaults.ts");
 const { looksLikeAddress } = await load("components/sections/vaults/user-vaults/labels.ts");
@@ -245,6 +245,17 @@ check("the gain day by day adds up to the series, and nothing is spread over a h
   assert.equal(holed.length, days.length - 2);
   assert.equal(daySlots(holed, 31).filter((slot) => slot.value === null).length, 2);
   assert.match(dayHoursText(days), /^A day runs between two readings, \d+ to \d+ hours apart$/);
+});
+check("HLP day by day: the table and the figures hold the days of the title, a hole included", () => {
+  // 120 days, the newest last, with three days of the last ninety without a result.
+  const all = Array.from({ length: 120 }, (_, i) => ({ day: new Date(Date.UTC(2026, 0, 1 + i)).toISOString().slice(0, 10), usd: 1 })).filter((_, i) => ![100, 101, 102].includes(i));
+  const shown = lastDays(all, 90);
+  const slots = daySlots(shown, 90);
+  assert.deepEqual([slots.length, shown.length], [90, 87]);
+  assert.deepEqual([shown[0].day, shown.at(-1).day], [slots[0].day, slots.at(-1).day]);
+  assert.equal(slots.filter((slot) => slot.value !== null).length, shown.length);
+  assert.equal(lastDays(all.slice(0, 59), 90).length, 59);
+  assert.deepEqual(lastDays([], 90), []);
 });
 check("HLP: the falls of its gain, its parts, its withdrawals", () => {
   const { history, composition, flows } = body("hlp.ok.json").data;
