@@ -197,3 +197,6 @@ for (const against of ["volume", "account"]) {
 }
 assert.deepEqual([labels.signedShareText(-0.02), labels.signedShareText(0.02), labels.signedShareText(-0.0001), labels.signedShareText(null)], ["-2.0%", "+2.0%", "-<0.1%", ""]);
 console.log("ok   leaderboard: the median result keeps its sign");
+// Each dashed line is named by the share it stands for.
+assert.deepEqual([0.0001, 0.001, 0.01, 0.1, 1, 10].map(labels.ratioText), ["0.01%", "0.1%", "1%", "10%", "100%", "1000%"]);
+console.log("ok   leaderboard: the lines are named by their share");

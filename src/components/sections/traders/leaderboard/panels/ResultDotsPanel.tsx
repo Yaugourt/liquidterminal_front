@@ -11,7 +11,7 @@ import { DotChart } from "../../../hype/shared/DotChart";
 import { Key } from "../../../hype/shared/ink";
 import { useBlockPanel } from "../../../perpetuals/shared/useBlockPanel";
 import { logAxis, ratioRules } from "../../shared/axes";
-import { countText, pctText, signedShareText, signedUsdText, usdText, WINDOW_SHORT } from "../../shared/labels";
+import { countText, ratioText, signedShareText, signedUsdText, usdText, WINDOW_SHORT } from "../../shared/labels";
 import { medianShare, middle, resultDots, SORT_TEXT, type Against } from "../model";
 import type { LeaderboardRead } from "../read";
 
@@ -41,7 +41,7 @@ export function ResultDotsPanel({ read, against }: { read: LeaderboardRead; agai
     const [gains, losses] = [dots.filter((dot) => dot.gain).length, dots.filter((dot) => !dot.gain).length];
     const x = logAxis(dots.map((dot) => dot.x), usdText, WORDS[against].axis);
     const y = logAxis(dots.map((dot) => dot.size), usdText, losses === 0 ? "Gain" : gains === 0 ? "Loss" : "Gain or loss");
-    const rules = ratioRules(x, y, WORDS[against].ratios.map((ratio) => ({ ratio, text: `${pctText(ratio).replace(".0%", "%")}` })));
+    const rules = ratioRules(x, y, WORDS[against].ratios.map((ratio) => ({ ratio, text: ratioText(ratio) })));
     return { dots, left, gains, losses, chart: { x, y, rules, dots: dots.map((dot) => ({ id: dot.row.address, x: dot.x, y: dot.size, ink: dot.gain ? ("blue" as const) : ("amber" as const) })) } };
   }, [table, against]);
   const share = drawing ? medianShare(drawing.dots) : null;
