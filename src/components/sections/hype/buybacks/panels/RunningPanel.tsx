@@ -17,7 +17,7 @@ import { DAYS_NEEDED, runningTotal } from "../prices";
 
 const HEIGHT = 240;
 
-/** How much has the fund bought in all since the first day we keep? */
+/** How much has the fund bought since the first day we keep? Not since it began. */
 export function RunningPanel({ block, state }: { block: HypeBlock<BuybackDays> | null; state: HypePanelProps }) {
   const [measure, setMeasure] = useState<"hype" | "usd">("hype");
   const data = block?.data;
@@ -26,7 +26,7 @@ export function RunningPanel({ block, state }: { block: HypeBlock<BuybackDays> |
   return (
     <Panel
       id="buybacks-running"
-      title="How much has the fund bought in all?"
+      title="How much has the fund bought over the days we keep?"
       suffix={view ? `since ${dayText(view.days[0])}` : undefined}
       {...state}
       status={data && !view ? "empty" : state.status}

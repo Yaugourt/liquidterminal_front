@@ -77,7 +77,7 @@ function Content() {
       variant: "halves",
       panels: [
         { block: "besideIncome", title: "Does the income go into HYPE?", kind: "chart", summary: d?.besideIncome.data ? `${usdText(d.besideIncome.data.totals.boughtUsd)} bought, ${usdText(d.besideIncome.data.totals.incomeUsd)} of income` : wait, node: <BesideIncomePanel block={d?.besideIncome ?? null} state={income} /> },
-        { block: "days", id: "running", title: "How much has the fund bought in all?", kind: "chart", summary: few(running && `${hypeText(running.totalHype)} HYPE since the first day kept`), node: <RunningPanel block={d?.days ?? null} state={days} /> },
+        { block: "days", id: "running", title: "How much has the fund bought over the days we keep?", kind: "chart", summary: few(running && `${hypeText(running.totalHype)} HYPE since the first day kept`), node: <RunningPanel block={d?.days ?? null} state={days} /> },
       ],
     },
     {
