@@ -39,6 +39,7 @@ const distribution = await load("src/components/sections/traders/distribution/mo
 const leaderboard = await load("src/components/sections/traders/leaderboard/model.ts");
 const overview = await load("src/components/sections/traders/overview/model.ts");
 const { parsePortfolio } = await load("src/services/traders/portfolio.ts");
+const labels = await load("src/components/sections/traders/shared/labels.ts");
 
 const series = json("traders/activity-all-1h.json").response.body.data.series.data;
 const days = activity.dayCounts(series);
@@ -172,3 +173,47 @@ const distance = book.distance.data;
 const outside = Object.fromEntries(exposure.outsideBuckets(rows).map((row) => [row.key, row.positions]));
 assert.deepEqual([outside.above ?? 0, outside.past ?? 0, outside.none ?? 0], [distance.above, distance.pastMark, distance.noPrice]);
 console.log(`ok   exposure: ${books.length} wallets, ${markets.length} market lines, liquidation curves`);
+
+// The closed days that did not come back are never said to be "not collected", and a read on its way is not one that failed.
+const closed = json("traders/days-normal.json").response.body.data;
+assert.deepEqual([overview.noLiquidationDays(null, false), overview.noLiquidationDays(null, true)], ["loading", "unread"]);
+assert.deepEqual(closed.liquidated.reasons, ["TRADERS_LIQUIDATED_DAYS_EMPTY"]);
+assert.equal(overview.noLiquidationDays(closed, false), "none");
+assert.equal(overview.noLiquidationDays({ ...closed, liquidated: { ...closed.liquidated, reasons: [] } }, false), "unread");
+// The 24 hour figures date the panel, however many days are kept under them.
+assert.equal(overview.liquidatedStandsOn(true, 30, true), "figures");
+assert.equal(overview.liquidatedStandsOn(false, 30, false), "days");
+assert.equal(overview.liquidatedStandsOn(false, 0, true), "days");
+assert.equal(overview.liquidatedStandsOn(false, 0, false), "figures");
+console.log("ok   liquidated: what the days part says, and which read dates the panel");
+
+// The median result keeps its sign: over a table of losses it is a loss.
+const losses = json("traders/leaderboard-losses-day.json").response.body.data.table.data.rows;
+for (const against of ["volume", "account"]) {
+  const { dots } = leaderboard.resultDots(losses, against);
+  const share = leaderboard.medianShare(dots);
+  close(share, middle(losses.flatMap((row) => { const x = against === "volume" ? row.volume : row.account; return x > 0 && row.result !== 0 ? [row.result / x] : []; })), `median of the ${against}`);
+  assert.ok(share < 0 && labels.signedShareText(share).startsWith("-"), `${against}: ${labels.signedShareText(share)}`);
+}
+assert.deepEqual([labels.signedShareText(-0.02), labels.signedShareText(0.02), labels.signedShareText(-0.0001), labels.signedShareText(null)], ["-2.0%", "+2.0%", "-<0.1%", ""]);
+console.log("ok   leaderboard: the median result keeps its sign");
+// Each dashed line is named by the share it stands for.
+assert.deepEqual([0.0001, 0.001, 0.01, 0.1, 1, 10].map(labels.ratioText), ["0.01%", "0.1%", "1%", "10%", "100%", "1000%"]);
+console.log("ok   leaderboard: the lines are named by their share");
+// Two halves are compared from 14 days, on the screen and in the Report alike.
+const some = (length) => Array.from({ length }, (_, n) => ({ day: at(n), move: (n % 2 ? -1 : 1) * n * 0.001, count: 100 + n }));
+assert.deepEqual([activity.moveHalves(some(2)), activity.moveHalves(some(13))], [null, null]);
+assert.deepEqual([activity.moveHalves(some(14)).calm.days, activity.moveHalves(some(14)).moving.days], [7, 7]);
+console.log("ok   activity: halves of the BTC moves only from 14 days");
+// "BTC moves against traders" is credited to both its sources and dated by the older of its two reads.
+const counted = { status: "stale", readAt: 1_000, source: ["liquidterminal", "hypedexer"], reasons: ["TRADERS_DAYS_STALE"], data: { rows: [] } };
+const closes = { status: "ok", readAt: 2_000, source: ["hyperliquid"], reasons: [], data: { rows: [] } };
+const moved = activity.movesBlock(counted, closes);
+assert.deepEqual([moved.status, moved.readAt, moved.source, moved.data], ["stale", 1_000, ["liquidterminal", "hypedexer", "hyperliquid"], closes.data]);
+assert.equal(activity.movesBlock({ ...counted, status: "unavailable", readAt: null, data: null }, closes).data, null);
+console.log("ok   activity: the BTC moves panel stands on both its reads");
+// Daily samples that could not be read are not days that are not stored.
+assert.equal(labels.reasonText(["TRADERS_SAMPLES_NOT_READ"]), "The daily samples could not be read");
+const unread = { status: "unavailable", readAt: null, source: [], reasons: ["TRADERS_SAMPLES_NOT_READ"], data: null };
+assert.deepEqual([overview.samplesUnread(closed), overview.samplesUnread(null), overview.samplesUnread({ ...closed, active: unread, fees: unread })], [false, false, true]);
+console.log("ok   days: unread samples are said to be unread");

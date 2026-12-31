@@ -26,10 +26,11 @@ import {
   pctText,
   signedUsdText,
   stampText,
+  reasonText,
   usdText,
   WINDOW_TEXT,
 } from "../../shared/labels";
-import { reportDays, type ReportDay } from "../model";
+import { reportDays, samplesUnread, type ReportDay } from "../model";
 
 const tone = (value: number) =>
   value > 0 ? "text-up" : value < 0 ? "text-down" : undefined;
@@ -153,7 +154,8 @@ const CONCENTRATION_COLUMNS: DataTableColumn<ConcentrationRow>[] = [
 ];
 
 const dash = (reason: string) => <NoData reason={reason} />;
-const DAY_COLUMNS: DataTableColumn<ReportDay>[] = [
+/** The columns of the days, each dash saying why: a block that was not read is never said to be a day not stored. */
+const dayColumns = (days: TradersDays | null): DataTableColumn<ReportDay>[] => [
   {
     id: "day",
     header: "Day (UTC)",
@@ -167,7 +169,14 @@ const DAY_COLUMNS: DataTableColumn<ReportDay>[] = [
     numeric: true,
     cell: (row) =>
       row.wallets === null
-        ? dash("Not every hour of this day is stored")
+        ? dash(
+            days?.liquidated.data
+              ? "Not every hour of this day is stored"
+              : reasonText(
+                  days?.liquidated.reasons ?? [],
+                  "The liquidations by day could not be read"
+                )
+          )
         : countText(row.wallets),
   },
   {
@@ -177,7 +186,14 @@ const DAY_COLUMNS: DataTableColumn<ReportDay>[] = [
     numeric: true,
     cell: (row) =>
       row.count === null
-        ? dash("No sample for this day")
+        ? dash(
+            days?.active.data
+              ? "No sample for this day"
+              : reasonText(
+                  days?.active.reasons ?? [],
+                  "The daily counts could not be read"
+                )
+          )
         : countText(row.count),
   },
   {
@@ -186,7 +202,19 @@ const DAY_COLUMNS: DataTableColumn<ReportDay>[] = [
     width: "minmax(72px,1fr)",
     numeric: true,
     cell: (row) =>
-      row.each === null ? dash("No sample for this day") : usdText(row.each),
+      row.each === null
+        ? dash(
+            days?.fees.data && days.active.data
+              ? "No sample for this day"
+              : reasonText(
+                  [
+                    ...(days?.fees.reasons ?? []),
+                    ...(days?.active.reasons ?? []),
+                  ],
+                  "The daily fees could not be read"
+                )
+          )
+        : usdText(row.each),
   },
 ];
 
@@ -431,7 +459,7 @@ export function TradersReport({
             >
               <ReportTable
                 caption="Wallets liquidated, addresses that traded and fees of an address, by UTC day"
-                columns={DAY_COLUMNS}
+                columns={dayColumns(days)}
                 rows={closed}
                 rowId={(row) => String(row.day)}
               />
@@ -440,7 +468,7 @@ export function TradersReport({
         }
       >
         {closed.length > 0 ? (
-          <p>{`Table 4 gives the last ${countText(closed.length)} closed UTC days. A day that is not stored whole shows a dash.`}</p>
+          <p>{`Table 4 gives the last ${countText(closed.length)} closed UTC days. A day that is not stored whole shows a dash.${samplesUnread(days) ? " The addresses that traded and the fees could not be read for this Report." : ""}`}</p>
         ) : (
           notRead("The closed days")
         )}

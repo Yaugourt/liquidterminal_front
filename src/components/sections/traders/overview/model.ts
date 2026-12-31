@@ -1,4 +1,6 @@
 import type { ActiveDays, Block, FeesDays, TradersActiveSeries, TradersDays, TradersOverview } from "@/services/traders";
+// From the file itself: the checks of scripts/ load this one without the HTTP layer.
+import { TRADERS_REASON } from "@/services/traders/types";
 
 /**
  * The pure model of the Traders Overview: what the panels and the Report take from the answer, with no React in it. A
@@ -77,6 +79,28 @@ export interface FeesDay {
   /** Fees over addresses, dollars. */
   each: number;
 }
+
+/**
+ * Why there is no day of liquidations to draw. `none` only when the days were read and none is stored yet; a read on its
+ * way is `loading`, and a read or a block that failed is `unread`: neither is ever said to be not collected.
+ */
+export function noLiquidationDays(days: TradersDays | null, failed: boolean): "loading" | "unread" | "none" {
+  if (days === null) return failed ? "unread" : "loading";
+  return days.liquidated.data !== null || days.liquidated.reasons.includes(TRADERS_REASON.liquidatedDaysEmpty) ? "none" : "unread";
+}
+
+/**
+ * Which of its two reads the liquidated panel takes its state and its read time from. The figures at the top are those of
+ * the last 24 hours, so as soon as they are read the panel is dated by them, never by the closed days under them.
+ * With no figure and no day, a read of the overview still on its way is what the panel waits for.
+ */
+export function liquidatedStandsOn(hasFigures: boolean, days: number, overviewRead: boolean): "figures" | "days" {
+  if (hasFigures) return "figures";
+  return days > 0 || overviewRead ? "days" : "figures";
+}
+
+/** True when the back could not read the daily samples: the counts and the fees are then unread, not missing days. */
+export const samplesUnread = (days: TradersDays | null) => [days?.active, days?.fees].some((block) => block?.reasons.includes(TRADERS_REASON.samplesNotRead));
 
 /** The days that have both samples: a day without its count is left out, never divided by the count of another day. */
 export function feesPerTrader(fees: FeesDays["rows"], active: ActiveDays["rows"]): FeesDay[] {

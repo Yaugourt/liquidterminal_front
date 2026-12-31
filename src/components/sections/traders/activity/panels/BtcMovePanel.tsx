@@ -13,13 +13,12 @@ import { useBlockPanel } from "../../../perpetuals/shared/useBlockPanel";
 import { evenAxis } from "../../shared/axes";
 import { dayKey, type DaysRead } from "../../shared/days";
 import { compactCountText, countText, pctSignedText, pctText } from "../../shared/labels";
-import { DAY_CHART_HEIGHT, moveDays, moveHalves } from "../model";
+import { DAY_CHART_HEIGHT, moveDays, moveHalves, movesBlock } from "../model";
 
-const pick = (answer: TradersDays) => answer.btc;
+// The counts are HypeDexer's and the closes Hyperliquid's: the panel stands on both.
+const pick = (answer: TradersDays) => movesBlock(answer.active, answer.btc);
 const EXPECTED = ["liquidterminal", "hypedexer", "hyperliquid"] as const;
 const isEmpty = (data: BtcDays) => data.rows.length < 2;
-/** Under this many days the two halves are not compared: a median of five days is an anecdote. */
-const ENOUGH = 14;
 
 /**
  * Do more people trade when Bitcoin moves: each closed day as a dot, how far BTC's daily close moved either way across,
@@ -33,7 +32,7 @@ export function BtcMovePanel({ read }: { read: DaysRead }) {
   const drawing = useMemo(() => {
     const days = active && btc ? moveDays(active, btc) : [];
     if (days.length === 0) return null;
-    const halves = days.length >= ENOUGH ? moveHalves(days) : null;
+    const halves = moveHalves(days);
     const x = evenAxis(days.map(({ move }) => Math.abs(move)), pctText, "BTC close against the day before, either way", { zero: true });
     const y = evenAxis(days.map(({ count }) => count), compactCountText, "Addresses that traded that day");
     const rules: DotRule[] =
@@ -66,7 +65,7 @@ export function BtcMovePanel({ read }: { read: DaysRead }) {
         <>
           <Key ink="blue">BTC up that day</Key>
           <Key ink="amber">BTC down</Key>
-          <Key ink="white">Median of each half</Key>
+          {halves && <Key ink="white">Median of each half</Key>}
           <Key>Counts not from zero. Neither is shown to cause the other</Key>
         </>
       }

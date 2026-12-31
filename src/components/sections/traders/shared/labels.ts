@@ -41,6 +41,7 @@ export const SIZE_TEXT: Record<SizeClassKey, string> = {
 /** Why a figure is missing, in words, from the reasons of its block. */
 export function reasonText(reasons: readonly string[], fallback = "This figure was not read"): string {
   const r = TRADERS_REASON;
+  if (reasons.includes(r.samplesNotRead)) return "The daily samples could not be read";
   if (reasons.includes(r.fileNoCopy)) return "Hyperliquid's ranking file could not be read";
   if (reasons.includes(r.activeNotRead)) return "The 24 hour count could not be read from the data source";
   if (reasons.includes(r.rankingNotRead)) return "A ranking could not be read from the data source";
@@ -64,3 +65,10 @@ export const NAME_NOTE = "Name set by the holder in Hyperliquid's ranking file";
 
 export const compactCountText = (value: number) => compactCount(value, { fallback: "" });
 export const pctSignedText = (fraction: number | null | undefined) => formatPct(fraction, { decimals: 1, signed: true, fallback: "" });
+
+/** A share with its sign, one decimal; one that is not zero and rounds to 0.0% reads `+<0.1%` or `-<0.1%`. */
+export const signedShareText = (fraction: number | null | undefined) =>
+  typeof fraction === "number" && fraction !== 0 && Math.abs(fraction) < 0.0005 ? `${fraction > 0 ? "+" : "-"}<0.1%` : pctSignedText(fraction);
+
+/** A round ratio written whole, for the name of a line: 0.0001 is `0.01%`, never `<0.1%`. */
+export const ratioText = (ratio: number) => formatPct(ratio, { decimals: 2, fallback: "" }).replace(/\.00%$/, "%").replace(/(\.\d)0%$/, "$1%");

@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { Faq } from "@/components/socle/Faq";
 import { useReportReadTime } from "@/components/socle/page-chrome";
 import { PERPETUALS_PHOTO } from "@/components/socle/photos/perpetuals";
@@ -9,7 +10,7 @@ import { usePanelView } from "@/components/socle/PanelView";
 import type { PanelView } from "@/components/socle/panel-view";
 import { SectionHeader } from "@/components/socle/SectionHeader";
 import { StatusLine } from "@/components/socle/StatusLine";
-import { ReportOnly, ScreenOnly, ViewModeProvider } from "@/components/socle/ViewMode";
+import { ReportOnly, ScreenOnly, useViewMode, ViewModeProvider } from "@/components/socle/ViewMode";
 import type { ViewMode } from "@/components/socle/view-mode";
 import { HL_SECTIONS, rebuiltGroup } from "@/lib/sidebar-config";
 import { useCohortHistory, useTradersExposure, type Block, type TradersExposure } from "@/services/traders";
@@ -59,9 +60,21 @@ function summaries(data: TradersExposure | null) {
 }
 
 /**
+ * Says whether what it stands beside is on screen. In a view that leaves it out, or in a phone fold that is closed, it is
+ * not mounted or its effects are stopped (see `KeptMounted`): the page then knows the read behind it has no reader.
+ */
+function OnScreen({ onChange }: { onChange: (shown: boolean) => void }) {
+  useEffect(() => {
+    onChange(true);
+    return () => onChange(false);
+  }, [onChange]);
+  return null;
+}
+
+/**
  * The Traders Exposure: what a group of top traders holds on native perpetual markets. One read (`/traders/exposure`,
- * again every 60 s) feeds every panel but the history of the group (the Positioning route) and the Report; each panel
- * says its own read time. A block that was not read is one line, never an empty box. On a phone the glance comes first
+ * again every 60 s) feeds every panel but the history of the group (the Positioning route, read only while its panel is
+ * on screen or for the Report) and the Report; each panel says its own read time. A block that was not read is one line, never an empty box. On a phone the glance comes first
  * and every other panel is folded.
  */
 function ExposureBody() {
@@ -72,7 +85,9 @@ function ExposureBody() {
   const read = useReadState(hook);
   const data = read.data;
   const to = data ? readTo([data.glance, data.leverage, data.distance, data.positions, data.markets, data.funding, data.liquidated]) : null;
-  const history = useReadState(useCohortHistory());
+  const report = useViewMode() === "report";
+  const [historyShown, setHistoryShown] = useState(false);
+  const history = useReadState(useCohortHistory(report || historyShown));
   const summary = summaries(data);
 
   useReportReadTime(to);
@@ -84,10 +99,13 @@ function ExposureBody() {
   const positionsLine = lineFor(read, WHOLE, "positions", "The open positions", data?.positions);
   const marketsLine = lineFor(read, WHOLE, "markets", "The markets", data?.markets);
   const books = data?.positions.data ? walletBooks(data.positions.data).length : null;
+  const historyLine = lineFor(history, { id: "history", name: "The history of the group" }, "hours", "The history of the group", history.data?.history);
+  // Beside the panel, or beside the line that stands in for it: both are read by someone.
+  const historyReader = <OnScreen onChange={setHistoryShown} />;
 
   const rows = sectionRows([
     { variant: "full", panels: [{ key: "glance", kind: "figures", node: <ExposureGlancePanel read={read} />, line: lineFor(read, WHOLE, "glance", "The exposure figures", data?.glance) }] },
-    { variant: "full", panels: [{ key: "history", kind: "chart", size: "wide", node: <HistoryPanel read={history} />, line: lineFor(history, { id: "history", name: "The history of the group" }, "hours", "The history of the group", history.data?.history), fold: { title: "Have they been adding or cutting?", summary: "Long and short, hour by hour" } }] },
+    { variant: "full", panels: [{ key: "history", kind: "chart", size: "wide", node: <>{historyReader}<HistoryPanel read={history} /></>, line: historyLine && { id: historyLine.id, node: <>{historyReader}{historyLine.node}</> }, fold: { title: "Have they been adding or cutting?", summary: "Long and short, hour by hour" } }] },
     { variant: "full", panels: [{ key: "entries", kind: "chart", size: "wide", node: <EntriesPanel read={read} />, line: positionsLine ?? marketsLine, fold: { title: "Are they in profit on what they hold?", summary: summary.entries } }] },
     {
       variant: "halves",
@@ -134,7 +152,8 @@ function ExposureBody() {
         </PanelStack>
       </ScreenOnly>
       <ReportOnly>
-        <PanelStack>{data && to ? <ExposureReport data={data} history={history.data?.history.data ?? null} readAt={to} /> : <ReportWaiting failed={read.hasError && !read.isLoading} onRetry={retry} loadingText="Reading the positions" />}</PanelStack>
+        {/* The Report waits for the hours too: it may be the first to ask for them, and they are not unread while on their way. */}
+        <PanelStack>{data && to && !(history.data === null && history.isLoading) ? <ExposureReport data={data} history={history.data?.history.data ?? null} readAt={to} /> : <ReportWaiting failed={read.hasError && !read.isLoading} onRetry={retry} loadingText="Reading the positions" />}</PanelStack>
       </ReportOnly>
     </>
   );

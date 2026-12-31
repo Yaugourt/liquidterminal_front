@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 import type { BoardPanel, BoardRow } from "@/components/socle/PanelBoard";
 import { PhoneFold } from "@/components/socle/PhoneFold";
-import type { Block } from "@/services/traders";
+import { StatusLine } from "@/components/socle/StatusLine";
+import { TRADERS_REASON, type Block } from "@/services/traders";
 import { BlockLine } from "../../hip3/shared/BlockLine";
 import type { ReadState } from "../../perpetuals/shared/read";
 
@@ -63,11 +64,28 @@ export function sectionRows(rows: readonly SectionRow[]): BoardRow[] {
   });
 }
 
+/** Reasons that say the read went well and found nothing stored yet. */
+const NOT_STORED: readonly string[] = [TRADERS_REASON.seriesEmpty, TRADERS_REASON.feesEmpty, TRADERS_REASON.liquidatedDaysEmpty];
+
 /**
  * The line of a panel whose block did not come back, or null when there is something to draw or to wait for. When the
  * whole read failed, every panel of it gives the same line (`whole`), so the page says it once.
  */
 export function lineFor<A>(read: ReadState<A>, whole: { id: string; name: string }, id: string, name: string, block: Block<unknown> | undefined): SectionPanel["line"] {
   if (read.data === null) return read.hasError && !read.isLoading ? { id: whole.id, node: <BlockLine name={whole.name} block={undefined} onRetry={read.refetch} /> } : null;
-  return block !== undefined && block.data === null ? { id: `${whole.id}-${id}`, node: <BlockLine name={name} block={block} onRetry={read.refetch} /> } : null;
+  if (block === undefined || block.data !== null) return null;
+  // A read that failed on the back's side is worded as one: nothing says the days are not stored.
+  const node = block.reasons.includes(TRADERS_REASON.samplesNotRead) ? (
+    <StatusLine title={`${name} could not be read`} action={{ label: "Retry", onClick: read.refetch }}>
+      The daily samples did not come back.
+    </StatusLine>
+  ) : NOT_STORED.some((reason) => block.reasons.includes(reason)) ? (
+    // Read, and nothing is stored: asking again would change nothing.
+    <StatusLine title={`${name} ${name.endsWith("s") ? "are" : "is"} not collected yet`}>
+      Recorded day by day, from the first closed UTC day on.
+    </StatusLine>
+  ) : (
+    <BlockLine name={name} block={block} onRetry={read.refetch} />
+  );
+  return { id: `${whole.id}-${id}`, node };
 }
