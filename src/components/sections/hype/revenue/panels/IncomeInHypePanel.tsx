@@ -28,7 +28,8 @@ export function IncomeInHypePanel({ block, state }: { block: HypeBlock<RevenueDa
   const [range, setRange] = useState<HypeRange>("all");
   const data = block?.data;
   const all = data ? incomeInHype(data) : [];
-  const rows = hypeRange(all, range);
+  // The range is a control of the chart: the table holds every quarter, and its figures are those of every day.
+  const rows = chart ? hypeRange(all, range) : all;
   const s = incomeHypeSummary(all, rows);
   const held = heldTop(rows.flatMap((row) => row.hype ?? []));
   return (
