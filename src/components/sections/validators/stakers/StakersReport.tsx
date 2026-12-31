@@ -5,7 +5,9 @@ import { Val } from "../shared/bits";
 import { countText, dayText, hypeText, hypeWords, newcomerText, pctText, plural, scopeLine, stampText } from "../shared/format";
 import { BarRows, type HeadFigure } from "../shared/HeadFigures";
 import { ChapterTable, EVERY_ADDRESS, NAMES_TEXT, PAIR_COLUMNS, ValidatorsReport, validatorsSources, type ValidatorsChapter } from "../shared/report";
-import { backingColumns, hasAll, NOT_COUNTED_NOTE, stakerColumns, tierColumns, tierRows, topBars } from "./columns";
+import { tierSplit } from "../shared/charts-model";
+import { spread } from "./charts-model";
+import { backingColumns, hasAll, NOT_COUNTED_NOTE, spreadColumns, stakerColumns, tierColumns, tierRows, topBars } from "./columns";
 
 const LISTED = 30;
 
@@ -66,6 +68,17 @@ export function StakersReport({ data, onRetry }: { data: ValidatorsStakers; onRe
       figure: <ChapterTable n={++n} caption={`The ${countText(rows.length)} largest of the addresses read`} note={cite()} columns={stakerColumns(list.data.scope.read, false)} rows={rows} rowId={(row) => row.address} />,
     });
   }
+  const spreads = list.data ? spread(list.data.rows) : null;
+  if (list.data && spreads) {
+    const [one] = spreads.slots;
+    chapters.push({
+      id: "spread",
+      subject: "Validators per address",
+      title: `${countText(one.addresses)} of the ${countText(spreads.delegating)} addresses read that delegate use one validator only; they hold ${pctText(one.shareOfHype)} of what these addresses delegate.`,
+      text: "The number of validators an address delegates to, by address and by HYPE. Other stakers are not counted.",
+      figure: <ChapterTable n={++n} caption="The addresses read by the number of validators they use" note={cite()} columns={spreadColumns(spreads.slots.length)} rows={spreads.slots} rowId={(row) => String(row.validators)} />,
+    });
+  }
   if (backing.data) {
     const d = backing.data;
     chapters.push({
@@ -82,11 +95,12 @@ export function StakersReport({ data, onRetry }: { data: ValidatorsStakers; onRe
     const known = (key: string) => rows.find((row) => row.key === key)?.known ?? null;
     const [diamond, platinum] = [known("diamond"), known("platinum")];
     const withAll = hasAll(rows);
+    const [top] = tierSplit(rows, all.data?.underLowestTier ?? null) ?? [];
     chapters.push({
       id: "tiers",
       subject: "Staking tiers",
       title: diamond !== null && platinum !== null ? `${countText(diamond)} of the addresses read reach the Diamond tier and ${countText(platinum)} the Platinum tier.` : "What a stake takes off the trading fees.",
-      text: `A tier is reached above its threshold and takes a part off the trading fees.${withAll ? " The last two columns count every staker." : ""}`,
+      text: `A tier is reached above its threshold and takes a part off the trading fees.${withAll ? " The last two columns count every staker." : ""}${top ? ` The ${top.label} tier is ${pctText(top.shareOfAddresses)} of the addresses and holds ${pctText(top.shareOfHype)} of the stake.` : ""}`,
       figure: <ChapterTable n={++n} caption="The staking tiers and the addresses that reach them" note={`${NOT_COUNTED_NOTE}. Thresholds and discounts: Hyperliquid documentation. ${withAll ? sources.cite("all", "all stakers", all, EVERY_ADDRESS) : cite()}`} columns={tierColumns(scope?.read ?? null, withAll)} rows={tierRows(rows, all.data?.underLowestTier ?? null)} rowId={(row) => row.key} />,
     });
   }

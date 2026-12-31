@@ -2,10 +2,13 @@
 
 import { useState } from "react";
 import { AlertBell } from "@/components/socle/AlertBell";
+import { Bars } from "@/components/socle/charts/Bars";
 import { Panel } from "@/components/socle/Panel";
 import { PanelSegment } from "@/components/socle/PanelSegment";
+import { ChartFill, ChartPart, TablePart, usePanelShows, usePanelView, useViewRows } from "@/components/socle/PanelView";
 import { TipFigure, TipLine, TipTitle } from "@/components/socle/RowTip";
-import type { InterestLedger, OtherInterestAccounts, Reserve, ReserveDays, YieldFigures } from "@/services/stable";
+import { formatUsdAxis } from "@/lib/formatters/numberFormatting";
+import type { InterestLedger, OtherInterestAccounts, Payment, Reserve, ReserveDays, YieldFigures } from "@/services/stable";
 import { StatusLine } from "../../perpetuals/shared/checkup/StatusLine";
 import { Address, Fig, Figs, PartsStrip, ReadNotes, Remark, SUPPLY_DOOR, Tile, Tiles, Val } from "../shared/bits";
 import { FoldTable } from "../shared/FoldTable";
@@ -17,7 +20,7 @@ import { paymentColumns } from "../shared/report-tables";
 import { AccountsTable } from "../shared/reserve-table";
 import { SeriesChart } from "../shared/SeriesChart";
 import { INFERRED_TEXT, nextStateText } from "../shared/yield-bits";
-import { Calendar } from "./Calendar";
+import { Calendar, calendarHeight } from "./Calendar";
 import { largeRows, ledgerColumns, ledgerRowId, rateColumns } from "./columns";
 
 const REVENUE_DOOR = { label: "HYPE revenue", href: "/hype/financials" };
@@ -70,13 +73,49 @@ export function YieldGlancePanel({ block, state }: PanelOf<YieldFigures>) {
   );
 }
 
+/** The most payments drawn: the newest ones. */
+const DRAWN = 12;
+/** Under this many, the legend says that no trend can be read. */
+const TREND_FROM = 6;
+const intervalWords = (row: Payment) => (row.interval ? `For ${dayText(dayMs(row.interval.from))} to ${dayYearText(dayMs(row.interval.to))}` : "No interval of the inferred rule fits it");
+
+/** One bar a payment, from zero: what it brought. No line is drawn through them. */
+function PaymentColumns({ payments, height }: { payments: readonly Payment[]; height: number }) {
+  return (
+    <Bars
+      bars={payments.map((row) => ({ key: String(row.paidAt), value: row.usd }))}
+      label="The payments of the reserve yield, one bar each, under it the day it was paid"
+      axisText={formatUsdAxis}
+      slotText={(index) => dayText(payments[index].paidAt)}
+      tip={(index) => {
+        const row = payments[index];
+        return (
+          <>
+            <TipTitle>{`Paid ${dayYearText(row.paidAt)} ${clockText(row.paidAt)} UTC`}</TipTitle>
+            <TipLine>
+              <TipFigure label="Received" value={exactUsdText(row.usd)} />
+            </TipLine>
+            <TipLine>{intervalWords(row)}</TipLine>
+          </>
+        );
+      }}
+      valueText={usdText}
+      from="end"
+      height={height}
+    />
+  );
+}
+
 export function PaymentsPanel({ block, state }: PanelOf<YieldFigures>) {
+  const view = usePanelView();
+  const drawn = usePanelShows("chart");
+  const pageSize = useViewRows(12, 25);
   const d = block?.data ?? null;
   const kept = d ? d.payments.reduce((sum, row) => sum + (row.keptUsd ?? 0), 0) : 0;
   return (
     <Panel
       id="yield-payments"
-      title="Payments"
+      title={view === "charts" ? "What each payment brought" : "Payments"}
       suffix="to the interest account of USDC"
       {...state}
       status={d && d.payments.length === 0 ? "empty" : state.status}
@@ -96,6 +135,8 @@ export function PaymentsPanel({ block, state }: PanelOf<YieldFigures>) {
       legend={
         d && (
           <>
+            {drawn && d.payments.length > 0 && <Key ink="blue">One payment, under it the day it was paid</Key>}
+            {drawn && d.payments.length > 0 && d.payments.length < TREND_FROM && <Key>{`${plural(d.payments.length, "payment")} so far: too few to read a trend`}</Key>}
             <Key>
               <span className="inline-flex flex-wrap items-center gap-x-1.5">Interest account <Address address={d.interestAccount} /></span>
             </Key>
@@ -108,13 +149,31 @@ export function PaymentsPanel({ block, state }: PanelOf<YieldFigures>) {
       }
       door={REVENUE_DOOR}
     >
-      {d && d.payments.length > 0 && <FoldTable caption="The payments of the reserve yield" columns={paymentColumns(false)} rows={[...d.payments].reverse()} rowId={(row) => String(row.paidAt)} rowHeight={38} pageSize={12} />}
+      {d && d.payments.length > 0 && (
+        // In All the bars stand beside the table, so the page does not grow by their height.
+        <div className={view === "both" ? "grid grid-cols-[minmax(0,1fr)_minmax(0,3fr)] items-center gap-x-8 gap-y-4 max-[1200px]:grid-cols-1" : "flex min-h-0 flex-1 flex-col"}>
+          <div className={view === "charts" ? "flex min-h-0 flex-1 flex-col" : "min-w-0"}>
+            <ChartPart>
+              <ChartFill height={view === "both" ? 170 : 200}>{(tall) => <PaymentColumns payments={d.payments.slice(-DRAWN)} height={tall} />}</ChartFill>
+            </ChartPart>
+          </div>
+          <div className="min-w-0">
+            <TablePart>
+              <FoldTable caption="The payments of the reserve yield" columns={paymentColumns(false)} rows={[...d.payments].reverse()} rowId={(row) => String(row.paidAt)} rowHeight={38} pageSize={pageSize} />
+            </TablePart>
+          </div>
+        </div>
+      )}
     </Panel>
   );
 }
 
 /** Until a day is recorded the rate is one line; then the days and, once an interval has enough of them, its implied rate. */
 export function RatePanel({ block, state }: PanelOf<ReserveDays>) {
+  const view = usePanelView();
+  const drawn = usePanelShows("chart");
+  const tabled = usePanelShows("table");
+  const pageSize = useViewRows(6, 25);
   const d = block?.data ?? null;
   if (d && d.days.length === 0) {
     return (
@@ -130,16 +189,16 @@ export function RatePanel({ block, state }: PanelOf<ReserveDays>) {
   return (
     <Panel
       id="yield-rate"
-      title="Implied rate"
-      suffix="an estimate"
+      title={view === "charts" ? "Reserve, day by day" : "Implied rate"}
+      suffix={view === "charts" ? "as recorded" : "an estimate"}
       {...state}
       status={d && state.status === "partial" ? "ready" : state.status}
       reserveHeight={280}
       legend={
         d && (
           <>
-            {values.length > 1 && <Key ink="blue">Reserve at 00:00 UTC</Key>}
-            <Key>Payment over the average of the whole reserve, brought to 365 days, not compounded</Key>
+            {drawn && values.length > 1 && <Key ink="blue">Reserve at 00:00 UTC</Key>}
+            {tabled && <Key>Payment over the average of the whole reserve, brought to 365 days, not compounded</Key>}
             {d.firstDay && <Key>{`Recorded since ${dayYearText(dayMs(d.firstDay))}`}</Key>}
             <ReadNotes block={block} />
           </>
@@ -147,24 +206,34 @@ export function RatePanel({ block, state }: PanelOf<ReserveDays>) {
       }
     >
       {d && first !== null && (
-        <div className="space-y-5">
-          <FoldTable caption="The implied rate of each paid interval" columns={rateColumns} rows={[...d.intervals].reverse()} rowId={(row) => String(row.index)} pageSize={6} />
+        <div className="flex min-h-0 flex-1 flex-col">
+          <TablePart>
+            <div className={view === "both" ? "mb-5" : undefined}>
+              <FoldTable caption="The implied rate of each paid interval" columns={rateColumns} rows={[...d.intervals].reverse()} rowId={(row) => String(row.index)} pageSize={pageSize} />
+            </div>
+          </TablePart>
           {values.length > 1 && (
-            <SeriesChart
-              from={first}
-              step={DAY_MS}
-              values={values}
-              kind="bars"
-              ink="blue"
-              height={180}
-              label="The USDC reserve, one reading a UTC day"
-              tip={(index) => (
-                <>
-                  <TipTitle>{dayYearText(first + index * DAY_MS)}</TipTitle>
-                  <TipLine>{values[index] === null ? "No reading that day" : <TipFigure label="Reserve" value={usdText(values[index])} />}</TipLine>
-                </>
-              )}
-            />
+            <ChartPart>
+              <ChartFill height={180}>
+                {(tall) => (
+                  <SeriesChart
+                    from={first}
+                    step={DAY_MS}
+                    values={values}
+                    kind="bars"
+                    ink="blue"
+                    height={tall}
+                    label="The USDC reserve, one reading a UTC day"
+                    tip={(index) => (
+                      <>
+                        <TipTitle>{dayYearText(first + index * DAY_MS)}</TipTitle>
+                        <TipLine>{values[index] === null ? "No reading that day" : <TipFigure label="Reserve" value={usdText(values[index])} />}</TipLine>
+                      </>
+                    )}
+                  />
+                )}
+              </ChartFill>
+            </ChartPart>
           )}
         </div>
       )}
@@ -236,13 +305,18 @@ export function CalendarPanel({ block, state }: PanelOf<YieldFigures>) {
         )
       }
     >
-      {d && <Calendar figures={d} now={now} />}
+      {d && (
+        <div className="flex min-h-0 flex-1 flex-col">
+          <ChartFill height={calendarHeight(d)}>{(tall) => <Calendar figures={d} now={now} height={tall} />}</ChartFill>
+        </div>
+      )}
     </Panel>
   );
 }
 
 export function LedgerPanel({ block, state, assistanceFund, others }: PanelOf<InterestLedger> & { assistanceFund: string | null; others: OtherInterestAccounts | null }) {
   const [all, setAll] = useState<"large" | "all">("large");
+  const pageSize = useViewRows(12, 25);
   const d = block?.data ?? null;
   const rows = d ? (all === "all" ? d.rows : largeRows(d)) : [];
   const quiet = others?.rows.filter((row) => row.transfers === 0).map((row) => row.symbol) ?? [];
@@ -281,7 +355,7 @@ export function LedgerPanel({ block, state, assistanceFund, others }: PanelOf<In
     >
       {d && d.total > 0 && (
         <>
-          <FoldTable key={all} caption="The transfers of the interest account of USDC" columns={ledgerColumns(assistanceFund)} rows={rows} rowId={ledgerRowId} pageSize={12} />
+          <FoldTable key={all} caption="The transfers of the interest account of USDC" columns={ledgerColumns(assistanceFund)} rows={rows} rowId={ledgerRowId} pageSize={pageSize} />
           {d.otherTokens.map((row) => (
             <Remark key={ledgerRowId(row)}>
               <span className="inline-flex flex-wrap items-center gap-x-1.5">

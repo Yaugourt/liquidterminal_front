@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useDataFetching } from "@/hooks/useDataFetching";
 import { isDocumentHidden } from "@/lib/visibility";
-import { fetchStablecoin, fetchStableFlows, fetchStableOverview, fetchStablePeg, fetchStableReserveYield, fetchStableSupply, isSwitchedOff, notReadySeconds } from "../api";
+import { fetchFlowsHistory, fetchStablecoin, fetchStableFlows, fetchStableOverview, fetchStablePeg, fetchStableReserveYield, fetchStableSupply, isSwitchedOff, notReadySeconds } from "../api";
 import type { HistoryRange, StableFlows } from "../types";
 
 /** The pages whose supplies and books the back reads every minute. */
@@ -51,6 +51,8 @@ export const useStableReserveYield = () => useServiceState(useDataFetching({ fet
 export const useStablePeg = (range: HistoryRange) => useLastAnswer(useServiceState(useDataFetching({ fetchFn: (signal) => fetchStablePeg(range, signal), dependencies: [range], ...POLL })));
 /** The 90 days of the peg, for the panel that sets them by hour of the day: that panel's own read (FR-242). */
 export const useStablePegHours = () => useServiceState(useDataFetching({ fetchFn: (signal) => fetchStablePeg("90d", signal), dependencies: [], ...HOUR_POLL }));
+/** The flows by day, for the panel that draws them: that panel's own read (FR-308). */
+export const useFlowsHistory = () => useServiceState(useDataFetching({ fetchFn: fetchFlowsHistory, dependencies: [], ...HOUR_POLL }));
 
 export const isReadingFlows = (data: StableFlows | null): boolean => data !== null && [data.glance, data.hours, data.largest].some((block) => block.reasons.includes(FLOWS_READING));
 /** Flows; while its first 24 hours are being read it is asked again every 30 seconds. */

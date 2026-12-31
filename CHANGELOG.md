@@ -10,6 +10,10 @@ How to use it: every pull request whose change is visible to a user adds one lin
 
 ### Added
 
+- Validators, every page: "All", "Charts" and "Tables" under the title show the page as a whole, its charts or its tables. The page fills the space each time, and what you sorted or searched stays.
+- Validators, new charts. Overview: who holds the stake, and whether the largest stakers are undelegating. Validators: stake against commission, each validator's own stake against the 10,000 HYPE asked, and time away. Flows: which validators win stake from the others, how much of the queue the largest withdrawals hold, and the queue by day once our record holds seven days. Stakers: how many validators each address uses, whether the larger ones use more, how many addresses back each validator, and whether stakers stop just over a fee tier. One validator: where it stands, who is behind its stake, and how it compares with the active group.
+- Stablecoins, every page: "All", "Charts" and "Tables" under the title show the page as a whole, its charts or its tables. The page fills the space each time, and what you sorted or searched stays.
+- Stablecoins, new charts. Overview: how spot balances change from one day to the next, and the depth of the order books on both sides of $1. Supply: the ERC-20 supply held for HyperCore against the rest, and one balance chart per coin. Peg: what an order costs by size, both books, and hours by distance from $1. Flows: the running net, transfers per hour, each large credit, and the flows by day once our record holds seven days. Reserve yield: what each payment brought. One coin: its depth, its costs, its volume by day and the HIP-3 DEXs that use it.
 - Bar charts of the new pages can be read with the keyboard: Tab reaches the chart, the arrow keys go from bar to bar, and a screen reader says each one.
 - Traders: "All", "Charts" and "Tables" under the title work on the five pages, and each page now has charts to show.
 - Traders Overview: how many wallets are liquidated each day, what an active trader pays a day in fees, the share of accounts in gain and in loss over four windows, and accounts against money by account size.
@@ -101,6 +105,7 @@ How to use it: every pull request whose change is visible to a user adds one lin
 
 - Vaults, Overview and HLP: a panel with nothing to show is one line, and its neighbour takes the whole row. "Net flow" opens on 30 days when nothing moved over 7 days.
 - Portfolio margin, on a phone: "HYPE funding against the USDC loan" has its title once.
+- Charts of the new pages: the figures of the scale have their own column on the left. They no longer sit on the first bars, or on the start of a line.
 - A panel that could not be read stays short beside a tall neighbour, instead of an empty box of the same height.
 - On a phone, an open panel no longer has an empty line above its figures: Capture and the alert bell sit beside its title.
 - Daily bar charts: the dates under a long series no longer overlap.

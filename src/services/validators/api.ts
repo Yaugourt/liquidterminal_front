@@ -1,8 +1,8 @@
 import { get } from "@/services/api/axios-config";
 import { ENDPOINTS } from "@/services/api/constants";
 import { withErrorHandling } from "@/services/api/error-handler";
-import { parseFlows, parseOverview, parseSet, parseStakers, parseValidator } from "./parse";
-import type { ValidatorRead, ValidatorsFlows, ValidatorsOverview, ValidatorsSet, ValidatorsStakers } from "./types";
+import { parseFlows, parseOverview, parseQueueHistory, parseSet, parseStakers, parseValidator } from "./parse";
+import type { QueueHistory, ValidatorRead, ValidatorsBlock, ValidatorsFlows, ValidatorsOverview, ValidatorsSet, ValidatorsStakers } from "./types";
 
 interface Envelope {
   data: unknown;
@@ -54,6 +54,9 @@ export const fetchOverview = (signal?: AbortSignal): Promise<ValidatorsOverview>
 export const fetchSet = (signal?: AbortSignal): Promise<ValidatorsSet> => read(ENDPOINTS.VALIDATORS_SET, parseSet, "fetching the validator set", signal);
 export const fetchStakers = (signal?: AbortSignal): Promise<ValidatorsStakers> => read(ENDPOINTS.VALIDATORS_STAKERS, parseStakers, "fetching the stakers", signal);
 export const fetchFlows = (signal?: AbortSignal): Promise<ValidatorsFlows> => read(ENDPOINTS.VALIDATORS_FLOWS, parseFlows, "fetching the staking flows", signal);
+
+/** The unstaking queue, one reading a day, from our own record. */
+export const fetchQueueHistory = (signal?: AbortSignal): Promise<ValidatorsBlock<QueueHistory>> => read(ENDPOINTS.VALIDATORS_QUEUE_HISTORY, parseQueueHistory, "fetching the unstaking queue by day", signal);
 
 /** One validator, by its address or its signer's; no address, the largest one. An address no validator has (404) and a text that is not an address (400) come back as an answer. */
 export const fetchValidator = (address: string, signal?: AbortSignal): Promise<ValidatorRead> =>

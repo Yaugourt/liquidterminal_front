@@ -3,7 +3,10 @@
 import type { Stablecoin } from "@/services/stable";
 import { depthWord } from "../overview/columns";
 import { costText, countText, dayMs, dayYearText, depthText, gapWords, plural, priceText, REQUIREMENT, shareText, sizeText, unitsText, usdText } from "../shared/format";
+import { gapBands } from "../shared/charts-model";
 import { DEVIATION_COLUMNS, deviationRows } from "../shared/deviation-rows";
+import { GapBandsFigure } from "../shared/panels/GapPanel";
+import { TradedFigure } from "../shared/panels/TradedPanel";
 import { erc20Figure, paymentsFigure, reserveFigure, spotFigure } from "../shared/figures";
 import { BarRows, type HeadFigure } from "../shared/HeadFigures";
 import { reasonText } from "../shared/labels";
@@ -12,6 +15,7 @@ import { AMOUNT_COLUMNS, paymentColumns, reserveRows, windowColumns, windowRows 
 import { PROOF_TEXT } from "../shared/SupplyWalk";
 import { INFERRED_TEXT, nextSentence } from "../shared/yield-bits";
 import { SYMBOL_INK } from "../supply/panels";
+import { openInterestSplit } from "./charts-model";
 import { dexColumns } from "./panels";
 import { Address, Val } from "../shared/bits";
 import type { FoldColumn } from "../shared/FoldTable";
@@ -70,6 +74,9 @@ export function StablecoinReport({ data, onRetry }: { data: Stablecoin; onRetry:
         { label: "Within 1%, bids / asks", value: both(d.within100bp) },
         { label: `$1M a side`, value: words(d.within100bp) },
         { label: "Traded, 24 hours", value: <Val text={usdText(d.volume24hUsd)} reason="Not read" /> },
+        ...(["sell", "buy"] as const).flatMap((side) =>
+          d[side].map((order) => ({ label: `${side === "sell" ? "Selling" : "Buying"} ${sizeText(order.orderUsd)}, bp of the mid`, value: <Val text={costText(order.bp)} reason={reasonText(order.reason)} /> }))
+        ),
       ]),
     });
   }
@@ -86,11 +93,13 @@ export function StablecoinReport({ data, onRetry }: { data: Stablecoin; onRetry:
   }
   if (role.data) {
     const d = role.data;
+    const split = openInterestSplit(d);
+    const largest = split ? ` ${split.rows[0].name ?? split.rows[0].dex} holds ${shareText(split.rows[0].openInterestUsd / split.totalUsd)} of the ${usdText(split.totalUsd)} of open interest on them.` : "";
     chapters.push({
       id: "role",
       subject: "Role on Hyperliquid",
       title: `${symbol} prices ${plural(d.pairs, "spot pair")}, ${shareText(d.shareOfSpotVolume) || "an unknown share"} of the spot volume of 24 hours${d.hip3 ? `, and backs ${plural(d.hip3.liveMarkets, "live HIP-3 market")}` : ""}.`,
-      text: `${countText(d.activePairs)} of these pairs traded in 24 hours. Whether it is an aligned stablecoin is not said: no source lists them.`,
+      text: `${countText(d.activePairs)} of these pairs traded in 24 hours. Whether it is an aligned stablecoin is not said: no source lists them.${largest}`,
       figure:
         d.dexs && d.dexs.length > 0 ? (
           <ChapterTable n={++n} caption="The HIP-3 DEXs that use it as collateral" note={sources.cite("role", "spot pairs and HIP-3 DEXs", role)} columns={dexColumns} rows={d.dexs} rowId={(row) => row.dex} />
@@ -162,6 +171,19 @@ export function StablecoinReport({ data, onRetry }: { data: Stablecoin; onRetry:
   }
   if (reserveYield?.data && reserveYield.data.payments.length > 0) figures.push(paymentsFigure(reserveYield.data.payments, usdText, sources.cite("yield", "ledger of the interest account", reserveYield)));
   if (spotBalances.data) figures.push(...spotFigure(symbol, spotBalances.data, SYMBOL_INK[symbol], sources.cite("balances", "spot balances by day", spotBalances, SERIES)));
+  // The drawings of the closes stand beside their table, numbered after the ones of the head.
+  const closes = chapters.find((chapter) => chapter.id === "deviation");
+  if (closes && deviation?.data) {
+    const source = sources.cite("deviation", `candles of ${symbol}`, deviation);
+    const bands = gapBands(deviation.data) !== null;
+    closes.figure = (
+      <div className="grid min-w-0 grid-cols-1 gap-7">
+        {closes.figure}
+        <GapBandsFigure deviation={deviation.data} label={`Figure ${figures.length + 1}`} source={source} />
+        <TradedFigure deviation={deviation.data} label={`Figure ${figures.length + (bands ? 2 : 1)}`} source={source} />
+      </div>
+    );
+  }
   return (
     <StableReport
       page={data.page}

@@ -2,6 +2,7 @@
 
 import { useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { RowTipCard, type TipAnchor } from "../RowTip";
+import { SCALE_PAD, scaleGutter } from "./scale-gutter";
 import { niceTicks, useMeasuredWidth } from "./useMeasuredWidth";
 
 export interface LineChartProps {
@@ -27,7 +28,7 @@ export interface LineChartProps {
   scale?: "zero" | "fit";
   /** Slots the chart points out with a dashed line over the plot (a step of the series), and a word above it when given. */
   events?: ReadonlyArray<{ index: number; label?: string }>;
-  /** Pixels kept free on the left for the labels of the scale, so the line does not run through them (0: it starts at the edge). */
+  /** The least width of the column kept on the left for the marks of the scale. It is always as wide as the longest of them; charts that must line up give the same. */
   gutter?: number;
 }
 
@@ -36,13 +37,13 @@ const BOTTOM = 24;
 
 /**
  * A line of one series in time, drawn at the real pixel size of its box (so its 12 px text stays 12 px): grid
- * lines with their values above them, a dotted line at zero when the series crosses it, and the time axis from
+ * lines with their values in a column on the left, a dotted line at zero when the series crosses it, and the time axis from
  * the marks the caller gives. A run of consecutive values is one line; a hole breaks it and a single value
  * between two holes is a dot, so the picture never says more than the data does. Fewer than one value draws
  * only the axis. The tip follows the pointer along the slots; the arrow keys, Home and End move a cursor when
  * the chart has the focus.
  */
-export function LineChart({ values, marks, formatValue, tip, describe, label, height = 220, scale = "zero", events = [], gutter = 0 }: LineChartProps) {
+export function LineChart({ values, marks, formatValue, tip, describe, label, height = 220, scale = "zero", events = [], gutter: least = 0 }: LineChartProps) {
   const [boxRef, width] = useMeasuredWidth<HTMLDivElement>();
   const [cursor, setCursor] = useState<number | null>(null);
   const [anchor, setAnchor] = useState<TipAnchor | null>(null);
@@ -60,33 +61,34 @@ export function LineChart({ values, marks, formatValue, tip, describe, label, he
   // A word over a dashed line needs its own row above the plot.
   const top = events.some((event) => event.label) ? TOP + 16 : TOP;
   const plot = height - top - BOTTOM;
-  const step = count > 1 ? Math.max(0, width - gutter) / (count - 1) : 0;
-  const x = (index: number) => (count > 1 ? gutter + index * step : width / 2);
   const y = (value: number) => top + plot * (1 - (value - low) / (high - low));
+  // A tick whose label reads the same as the one before says nothing (a flat line on a fitted scale gave "44.6%"
+  // three times): only the first of such a run is drawn.
+  const ticks = niceTicks(low, high, 4)
+    .filter((tick) => y(tick) - top > 14 && y(tick) < height - BOTTOM - 2)
+    .filter((tick, index, all) => index === 0 || formatValue(tick) !== formatValue(all[index - 1]));
+  const gutter = Math.max(least, scaleGutter(ticks.map(formatValue)));
+  const step = count > 1 ? Math.max(0, width - gutter) / (count - 1) : 0;
+  const x = (index: number) => (count > 1 ? gutter + index * step : (gutter + width) / 2);
   // Every mark keeps its tick, but a label that would touch the one before is left out (seven days on a phone): a
   // label of the 12 px mono face takes about 7.4 px a character, plus 10 px of air.
   const labelled = new Set<number>();
   let lastRight = -Infinity;
   for (const mark of marks) {
     const half = (mark.label.length * 7.4) / 2;
-    const at = Math.min(Math.max(x(mark.index), 22), width - 22);
+    const at = Math.min(Math.max(x(mark.index), gutter + 22), width - 22);
     if (at - half >= lastRight + 10) {
       labelled.add(mark.index);
       lastRight = at + half;
     }
   }
-  // A tick whose label reads the same as the one before says nothing (a flat line on a fitted scale gave "44.6%"
-  // three times): only the first of such a run is drawn.
-  const ticks = niceTicks(low, high, 4)
-    .filter((tick) => y(tick) - top > 14 && y(tick) < height - BOTTOM - 2)
-    .filter((tick, index, all) => index === 0 || formatValue(tick) !== formatValue(all[index - 1]));
 
   // The words of the events, the latest first: one that would be written over another is left out, its line stays.
   const words: Array<{ index: number; label: string; x: number; half: number }> = [];
   for (const event of [...events].sort((a, b) => b.index - a.index)) {
     if (!event.label) continue;
     const half = (event.label.length * 7.4) / 2;
-    const at = Math.min(Math.max(x(event.index), half), Math.max(half, width - half));
+    const at = Math.min(Math.max(x(event.index), gutter + half), Math.max(gutter + half, width - half));
     if (words.every((other) => Math.abs(other.x - at) >= other.half + half + 6)) words.push({ index: event.index, label: event.label, x: at, half });
   }
 
@@ -145,9 +147,9 @@ export function LineChart({ values, marks, formatValue, tip, describe, label, he
       {width > 0 && (
         <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} aria-hidden className="block overflow-visible">
           {ticks.map((tick) => (
-            <line key={tick} x1={0} x2={width} y1={y(tick)} y2={y(tick)} className="stroke-border-subtle" strokeWidth={1} />
+            <line key={tick} x1={gutter} x2={width} y1={y(tick)} y2={y(tick)} className="stroke-border-subtle" strokeWidth={1} />
           ))}
-          {low < 0 && high > 0 && <line x1={0} x2={width} y1={y(0)} y2={y(0)} className="stroke-border-strong" strokeWidth={1} strokeDasharray="2 3" />}
+          {low < 0 && high > 0 && <line x1={gutter} x2={width} y1={y(0)} y2={y(0)} className="stroke-border-strong" strokeWidth={1} strokeDasharray="2 3" />}
           {events.map((event) => (
             <line key={`e${event.index}`} data-mark x1={x(event.index)} x2={x(event.index)} y1={top - 4} y2={height - BOTTOM} strokeWidth={1} strokeDasharray="3 3" className="stroke-text-secondary" />
           ))}
@@ -163,7 +165,7 @@ export function LineChart({ values, marks, formatValue, tip, describe, label, he
             <circle key={index} cx={x(index)} cy={y(values[index] as number)} r={2} className="fill-text-primary" />
           ))}
           {ticks.map((tick) => (
-            <text key={`t${tick}`} x={0} y={y(tick) - 6} className="mono fill-text-secondary text-[12px] [paint-order:stroke] [stroke-linejoin:round] [stroke-width:5px] stroke-surface">
+            <text key={`t${tick}`} x={gutter - SCALE_PAD} y={y(tick) + 4} textAnchor="end" data-axis-label className="mono fill-text-secondary text-[12px]">
               {formatValue(tick)}
             </text>
           ))}
@@ -177,7 +179,7 @@ export function LineChart({ values, marks, formatValue, tip, describe, label, he
             <g key={mark.index}>
               <line x1={x(mark.index)} x2={x(mark.index)} y1={height - BOTTOM} y2={height - BOTTOM + 4} className="stroke-border-strong" strokeWidth={1} />
               {labelled.has(mark.index) && (
-                <text x={Math.min(Math.max(x(mark.index), 22), width - 22)} y={height - 6} textAnchor="middle" className="mono fill-text-secondary text-[12px]">
+                <text x={Math.min(Math.max(x(mark.index), gutter + 22), width - 22)} y={height - 6} textAnchor="middle" className="mono fill-text-secondary text-[12px]">
                   {mark.label}
                 </text>
               )}

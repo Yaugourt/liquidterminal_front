@@ -1,8 +1,8 @@
 import { get } from "@/services/api/axios-config";
 import { ENDPOINTS } from "@/services/api/constants";
 import { withErrorHandling } from "@/services/api/error-handler";
-import { parseStablecoin, parseStableFlows, parseStableOverview, parseStablePeg, parseStableReserveYield, parseStableSupply } from "./parse";
-import type { HistoryRange, StablecoinRead, StableFlows, StableOverview, StablePeg, StableReserveYield, StableSupply } from "./types";
+import { parseFlowsHistory, parseStablecoin, parseStableFlows, parseStableOverview, parseStablePeg, parseStableReserveYield, parseStableSupply } from "./parse";
+import type { FlowsHistory, HistoryRange, StableBlock, StablecoinRead, StableFlows, StableOverview, StablePeg, StableReserveYield, StableSupply } from "./types";
 
 interface Envelope {
   data: unknown;
@@ -55,6 +55,8 @@ export const fetchStableSupply = (signal?: AbortSignal): Promise<StableSupply> =
 /** @param range The series drawn; the figures of the five windows come with every answer. */
 export const fetchStablePeg = (range: HistoryRange, signal?: AbortSignal): Promise<StablePeg> => read(`${ENDPOINTS.STABLE_PEG}?history=${range}`, parseStablePeg, "fetching the stablecoin pairs", signal);
 export const fetchStableFlows = (signal?: AbortSignal): Promise<StableFlows> => read(ENDPOINTS.STABLE_FLOWS, parseStableFlows, "fetching the stablecoin flows", signal);
+/** The same route by day and by hour, from our own record. */
+export const fetchFlowsHistory = (signal?: AbortSignal): Promise<StableBlock<FlowsHistory>> => read(ENDPOINTS.STABLE_FLOWS_HISTORY, parseFlowsHistory, "fetching the stablecoin flows by day", signal);
 export const fetchStableReserveYield = (signal?: AbortSignal): Promise<StableReserveYield> => read(ENDPOINTS.STABLE_RESERVE_YIELD, parseStableReserveYield, "fetching the reserve yield", signal);
 
 /** One stablecoin. A listed one that is not counted and a symbol no stablecoin has (404) come back as answers. */

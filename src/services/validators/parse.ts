@@ -2,10 +2,12 @@ import type * as z from "@/lib/zod-mini";
 import {
   FLOWS_BLOCKS,
   OVERVIEW_BLOCKS,
+  queueHistorySchema,
   SET_BLOCKS,
   STAKERS_BLOCKS,
   VALIDATOR_BLOCKS,
   validatorsPageSchema,
+  type QueueHistory,
   type ValidatorDetails,
   type ValidatorsAnswer,
   type ValidatorsBlock,
@@ -43,3 +45,9 @@ export const parseSet = (raw: unknown): ValidatorsSet => parseAnswer(SET_BLOCKS,
 export const parseStakers = (raw: unknown): ValidatorsStakers => parseAnswer(STAKERS_BLOCKS, raw);
 export const parseFlows = (raw: unknown): ValidatorsFlows => parseAnswer(FLOWS_BLOCKS, raw);
 export const parseValidator = (raw: unknown): ValidatorDetails => parseAnswer(VALIDATOR_BLOCKS, raw);
+
+/** One block alone: in an unknown shape it is unavailable, like a block of a page. */
+export function parseQueueHistory(raw: unknown): ValidatorsBlock<QueueHistory> {
+  const parsed = queueHistorySchema.safeParse(raw);
+  return parsed.success ? parsed.data : mismatch();
+}

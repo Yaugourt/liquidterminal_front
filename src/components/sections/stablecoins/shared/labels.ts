@@ -10,6 +10,7 @@ const REASON: Record<string, string> = {
   STABLE_BOOKS_NO_DATA: "The order books are not read",
   STABLE_CANDLES_NO_DATA: "The hourly candles are not read",
   STABLE_FLOWS_NO_DATA: "The credits are not read",
+  STABLE_FLOWS_HISTORY_OFF: "Our hourly record of the flows is switched off",
   [FLOWS_READING]: "The 24 hours are being read, page after page",
   STABLE_LEDGER_NO_DATA: "The ledger of the interest account is not read",
   STABLE_MINTS_NO_DATA: "The mints and burns are not read",
