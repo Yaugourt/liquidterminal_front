@@ -26,6 +26,7 @@ import {
   pctText,
   signedUsdText,
   stampText,
+  reasonText,
   usdText,
   WINDOW_TEXT,
 } from "../../shared/labels";
@@ -153,7 +154,8 @@ const CONCENTRATION_COLUMNS: DataTableColumn<ConcentrationRow>[] = [
 ];
 
 const dash = (reason: string) => <NoData reason={reason} />;
-const DAY_COLUMNS: DataTableColumn<ReportDay>[] = [
+/** The columns of the days, each dash saying why: a block that was not read is never said to be a day not stored. */
+const dayColumns = (days: TradersDays | null): DataTableColumn<ReportDay>[] => [
   {
     id: "day",
     header: "Day (UTC)",
@@ -167,7 +169,14 @@ const DAY_COLUMNS: DataTableColumn<ReportDay>[] = [
     numeric: true,
     cell: (row) =>
       row.wallets === null
-        ? dash("Not every hour of this day is stored")
+        ? dash(
+            days?.liquidated.data
+              ? "Not every hour of this day is stored"
+              : reasonText(
+                  days?.liquidated.reasons ?? [],
+                  "The liquidations by day could not be read"
+                )
+          )
         : countText(row.wallets),
   },
   {
@@ -431,7 +440,7 @@ export function TradersReport({
             >
               <ReportTable
                 caption="Wallets liquidated, addresses that traded and fees of an address, by UTC day"
-                columns={DAY_COLUMNS}
+                columns={dayColumns(days)}
                 rows={closed}
                 rowId={(row) => String(row.day)}
               />

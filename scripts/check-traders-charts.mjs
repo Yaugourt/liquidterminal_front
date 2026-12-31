@@ -172,3 +172,16 @@ const distance = book.distance.data;
 const outside = Object.fromEntries(exposure.outsideBuckets(rows).map((row) => [row.key, row.positions]));
 assert.deepEqual([outside.above ?? 0, outside.past ?? 0, outside.none ?? 0], [distance.above, distance.pastMark, distance.noPrice]);
 console.log(`ok   exposure: ${books.length} wallets, ${markets.length} market lines, liquidation curves`);
+
+// The closed days that did not come back are never said to be "not collected", and a read on its way is not one that failed.
+const closed = json("traders/days-normal.json").response.body.data;
+assert.deepEqual([overview.noLiquidationDays(null, false), overview.noLiquidationDays(null, true)], ["loading", "unread"]);
+assert.deepEqual(closed.liquidated.reasons, ["TRADERS_LIQUIDATED_DAYS_EMPTY"]);
+assert.equal(overview.noLiquidationDays(closed, false), "none");
+assert.equal(overview.noLiquidationDays({ ...closed, liquidated: { ...closed.liquidated, reasons: [] } }, false), "unread");
+// The 24 hour figures date the panel, however many days are kept under them.
+assert.equal(overview.liquidatedStandsOn(true, 30, true), "figures");
+assert.equal(overview.liquidatedStandsOn(false, 30, false), "days");
+assert.equal(overview.liquidatedStandsOn(false, 0, true), "days");
+assert.equal(overview.liquidatedStandsOn(false, 0, false), "figures");
+console.log("ok   liquidated: what the days part says, and which read dates the panel");
