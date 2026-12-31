@@ -183,6 +183,7 @@ export const ENDPOINTS = {
   STABLE_SUPPLY: '/stablecoins/supply',
   STABLE_PEG: '/stablecoins/peg',
   STABLE_FLOWS: '/stablecoins/flows',
+  STABLE_FLOWS_HISTORY: '/stablecoins/flows/history',
   STABLE_RESERVE_YIELD: '/stablecoins/reserve-yield',
   STABLE_STABLECOIN: '/stablecoins/stablecoin',
   // Validators section

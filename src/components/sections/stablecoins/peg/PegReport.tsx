@@ -2,7 +2,10 @@
 
 import { useMemo } from "react";
 import { useStablePegHours, type DepthSides, type StablePeg } from "@/services/stable";
+import { gapBands } from "../shared/charts-model";
 import { costText, countText, dayText, depthText, gapWords, plural, REQUIREMENT, shareText, sizeText, usdText } from "../shared/format";
+import { GapBandsFigure } from "../shared/panels/GapPanel";
+import { TradedFigure } from "../shared/panels/TradedPanel";
 import { ChapterTable, StableReport, stableSources, type StableChapter } from "../shared/report";
 import { DEVIATION_COLUMNS, deviationRows } from "../shared/deviation-rows";
 import { SYMBOL_INK } from "../supply/panels";
@@ -22,6 +25,10 @@ export function PegReport({ data, onRetry }: { data: StablePeg; onRetry: () => v
   const { glance, books, deviation, trading } = data;
   const pairs = books.data?.rows.filter((row) => !row.thin) ?? [];
   let n = 0;
+  const soldFirst = pairs.flatMap((row) => { const order = row.sell[0]; return order && order.bp !== null ? [{ row, bp: order.bp, size: sizeText(order.orderUsd) }] : []; });
+  const windows = deviation.data?.rows.flatMap((row) => (row.windows["14d"] ? [{ row, w: row.windows["14d"] }] : [])) ?? [];
+  // The drawings of the head come first; the ones beside a chapter are numbered after them.
+  let drawn = (pairs.length > 0 ? 1 : 0) + (soldFirst.length > 0 ? 1 : 0) + (windows.length > 0 ? 1 : 0);
 
   if (pairs.length > 0) {
     const thin = (books.data?.rows.length ?? 0) - pairs.length;
@@ -49,7 +56,12 @@ export function PegReport({ data, onRetry }: { data: StablePeg; onRetry: () => v
       subject: "Deviation from one dollar",
       title: glance.data?.hours14d ? `Over 14 days, ${countText(glance.data.hours14d.beyond20bp)} of the ${countText(glance.data.hours14d.counted)} hourly closes counted ${glance.data.hours14d.beyond20bp === 1 ? "was" : "were"} more than 0.2% from one dollar.` : "How far the closes sat from one dollar.",
       text: `${over.map(({ row, figures }) => `${row.symbol}: ${countText(figures?.counted)} of ${countText(figures?.slots)} hours count, ${countText(figures?.withoutTrade)} had no trade`).join(". ")}. A close counts from ${rows[0].countedFrom.trades} trades and ${sizeText(rows[0].countedFrom.usd)}.`,
-      figure: <ChapterTable n={++n} caption="The closes of each pair, by window" note={`Hourly closes up to 90 days, daily closes over every day. ${sources.cite("deviation", "candles of the pairs", deviation)}`} columns={DEVIATION_COLUMNS} rows={rows.flatMap((row) => deviationRows(row, true))} rowId={(row) => row.id} />,
+      figure: (
+        <div className="grid min-w-0 grid-cols-1 gap-7">
+          <ChapterTable n={++n} caption="The closes of each pair, by window" note={`Hourly closes up to 90 days, daily closes over every day. ${sources.cite("deviation", "candles of the pairs", deviation)}`} columns={DEVIATION_COLUMNS} rows={rows.flatMap((row) => deviationRows(row, true))} rowId={(row) => row.id} />
+          {rows.map((row) => (gapBands(row) ? <GapBandsFigure key={row.symbol} deviation={row} label={`Figure ${++drawn}`} source={sources.cite("deviation", "candles of the pairs", deviation)} /> : null))}
+        </div>
+      ),
     });
   }
   if (trading.data && trading.data.rows.length > 0) {
@@ -59,7 +71,14 @@ export function PegReport({ data, onRetry }: { data: StablePeg; onRetry: () => v
       subject: "Trading behind the price",
       title: `${rows.map((row) => `${row.symbol} traded ${usdText(row.volume14dUsd)}`).join(" and ")} over 14 days.`,
       text: rows.map((row) => `${row.symbol}: ${row.volume24hUsd === null ? "the last 24 hours are not read" : `${usdText(row.volume24hUsd)} over 24 hours${row.volumeShareOfRealSupply === null ? "" : `, ${shareText(row.volumeShareOfRealSupply)} of its real supply`}`}`).join(". ") + ".",
-      figure: <ChapterTable n={++n} caption="The trading of each pair" note={sources.cite("trading", "candles and volumes of the pairs", trading)} columns={tradingColumns} rows={rows} rowId={(row) => row.symbol} />,
+      figure: (
+        <div className="grid min-w-0 grid-cols-1 gap-7">
+          <ChapterTable n={++n} caption="The trading of each pair" note={sources.cite("trading", "candles and volumes of the pairs", trading)} columns={tradingColumns} rows={rows} rowId={(row) => row.symbol} />
+          {deviation.data?.rows.map((row) => (
+            <TradedFigure key={row.symbol} deviation={row} label={`Figure ${++drawn}`} source={sources.cite("deviation", "candles of the pairs", deviation)} />
+          ))}
+        </div>
+      ),
     });
   }
   if (history && hours) {
@@ -81,7 +100,7 @@ export function PegReport({ data, onRetry }: { data: StablePeg; onRetry: () => v
       note: `≥ is a floor. The documentation asks ${sizeText(pairs[0].within20bp.requiredUsd)} on each side. ${source}`,
       drawing: <BarRows rows={pairs.map((row) => { const side = smallerSide(row.within20bp); return { id: row.coin, label: `${row.symbol}, smaller side`, parts: [{ value: side.usd, ink: inkOf(row.symbol) }], value: depthText(side), more: REQUIREMENT[side.requirement] }; })} />,
     });
-    const sold = pairs.flatMap((row) => { const order = row.sell[0]; return order && order.bp !== null ? [{ row, bp: order.bp, size: sizeText(order.orderUsd) }] : []; });
+    const sold = soldFirst;
     if (sold.length > 0) {
       figures.push({
         id: "cost",
@@ -91,7 +110,6 @@ export function PegReport({ data, onRetry }: { data: StablePeg; onRetry: () => v
       });
     }
   }
-  const windows = deviation.data?.rows.flatMap((row) => (row.windows["14d"] ? [{ row, w: row.windows["14d"] }] : [])) ?? [];
   if (windows.length > 0) {
     const { trades, usd } = windows[0].row.countedFrom;
     figures.push({

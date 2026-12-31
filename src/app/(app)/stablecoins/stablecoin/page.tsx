@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { StablecoinPage } from "@/components/sections/stablecoins/stablecoin/StablecoinPage";
+import { parsePanelView } from "@/components/socle/panel-view";
 import { parseViewMode } from "@/components/socle/view-mode";
 import { HL_SECTIONS, isPublic } from "@/lib/sidebar-config";
 
@@ -15,12 +16,12 @@ export const metadata: Metadata = {
 };
 
 interface StablecoinRouteProps {
-  searchParams: Promise<{ symbol?: string | string[]; view?: string | string[] }>;
+  searchParams: Promise<{ symbol?: string | string[]; view?: string | string[]; show?: string | string[] }>;
 }
 
-/** The page of the stablecoin given by `?symbol=` (any case; USDC without one); `?view=` opens on the Report. */
+/** The page of the stablecoin given by `?symbol=` (any case; USDC without one); `?view=` opens on the Report, `?show=` on its charts or its tables. */
 export default async function StablecoinRoute({ searchParams }: StablecoinRouteProps) {
-  const { symbol, view } = await searchParams;
+  const { symbol, view, show } = await searchParams;
   const one = (Array.isArray(symbol) ? symbol[0] : symbol)?.trim().toUpperCase();
-  return <StablecoinPage symbol={one || "USDC"} initialView={parseViewMode(view)} />;
+  return <StablecoinPage symbol={one || "USDC"} initialView={parseViewMode(view)} initialShow={parsePanelView(show)} />;
 }
