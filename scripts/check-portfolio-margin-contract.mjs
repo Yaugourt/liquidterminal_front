@@ -46,7 +46,7 @@ const { parsePmOverview, parsePmAccountsPage, parsePmHistory, CONTRACT_MISMATCH 
 
 const { fallDays, largestStep, pastAt, pastCountText, pastNear, pastText, stepText } = await import(pathToFileURL(path.resolve("src/components/sections/portfolio-margin/overview/model.ts")).href);
 
-const { coverOf, dailyRows, daySlotsOf, daysPastKink, rateAt } = await import(pathToFileURL(path.resolve("src/components/sections/portfolio-margin/overview/daily.ts")).href);
+const { countedText, coverOf, dailyRows, daySlotsOf, daysPastKink, grownDays, rateAt } = await import(pathToFileURL(path.resolve("src/components/sections/portfolio-margin/overview/daily.ts")).href);
 
 const fixtureDir = path.resolve("scripts/fixtures/portfolio-margin");
 const recording = (name) => JSON.parse(readFileSync(path.join(fixtureDir, `${name}.json`), "utf8"));
@@ -249,6 +249,23 @@ check("normal: the borrowers' cover on HYPE, from the 20 rows of the page", () =
   assert.deepEqual([Math.round(cover.rows[0].heldUsd / 1e5) / 10, cover.rows[0].shortUsd], [33.9, 0]);
   assert.equal(Math.round(cover.rows[1].shortUsd / 1e5) / 10, 21.6);
   assert.equal(coverOf(normal.accounts.data.borrowers, "NONE"), null);
+});
+
+check("normal: the cover says it counts the first page of borrowers, out of how many", () => {
+  const { borrowers, stats } = normal.accounts.data;
+  assert.ok(stats.withDebt > borrowers.length, "the recording holds more borrowers than a page");
+  assert.equal(countedText(borrowers.length, stats.withDebt), `of the 20 largest by debt, ${stats.withDebt} borrowers in all`);
+  assert.equal(countedText(7, 7), "of the 7 largest by debt");
+});
+check("history-usdc: the day still running is not one of the days the supply grew on", () => {
+  const { points, readAt } = { points: answer("history-usdc").history.data.points, readAt: answer("history-usdc").history.readAt };
+  const days = dailyRows(points);
+  const today = days.at(-1);
+  assert.ok(today.at + 86_400_000 > readAt && today.suppliedChange !== null, "the last day of the recording is running");
+  const whole = days.slice(1, -1);
+  assert.deepEqual(grownDays(days, readAt), { grew: whole.filter((day) => day.suppliedChange > 0).length, of: whole.length });
+  // Once the day is over it counts.
+  assert.equal(grownDays(days, today.at + 86_400_000).of, whole.length + 1);
 });
 
 console.log(failures.length === 0 ? "\nall checks pass" : `\n${failures.length} check(s) failed`);

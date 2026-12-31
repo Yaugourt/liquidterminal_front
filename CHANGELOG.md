@@ -99,6 +99,7 @@ How to use it: every pull request whose change is visible to a user adds one lin
 
 ### Fixed
 
+- Portfolio margin: "Are the borrowers betting on HYPE, or covered?" now says it counts only the largest borrowers by debt, and out of how many; "Days supply grew" leaves out today, which is not over.
 - Vaults, Overview and HLP: a panel with nothing to show is one line, and its neighbour takes the whole row. "Net flow" opens on 30 days when nothing moved over 7 days.
 - Portfolio margin, on a phone: "HYPE funding against the USDC loan" has its title once.
 - A panel that could not be read stays short beside a tall neighbour, instead of an empty box of the same height.

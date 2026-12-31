@@ -22,6 +22,7 @@ import { useReadState } from "../../perpetuals/shared/read";
 import { ReportWaiting } from "../../perpetuals/shared/report-parts";
 import { useTopOnViewSwitch } from "../../perpetuals/shared/useTopOnViewSwitch";
 import { OwnHeight } from "../../vaults/shared/OwnHeight";
+import { countedText } from "./daily";
 import { PM_FAQ } from "./faq";
 import { oldestReadAt, pastNear, pastText, pctText, reservesByRole, usdText } from "./model";
 import { AccountsPanel } from "./panels/AccountsPanel";
@@ -45,7 +46,10 @@ function summaries(data: PmOverview | null) {
   const first = lent[0];
   const stats = data?.accounts.data?.stats ?? null;
   const stress = data?.stress.data ?? null;
+  const accounts = data?.accounts.data ?? null;
+  const token = stress?.token ?? "HYPE";
   return {
+    cover: `${token} posted against ${token} shorts${accounts ? `, ${countedText(accounts.borrowers.length, accounts.stats.withDebt)}` : ""}`,
     reserves: reserves.length > 0 ? `${formatCount(reserves.length)} reserves${first && first.utilization !== null ? `, ${first.name} ${pctText(first.utilization)} borrowed` : ""}` : "Every reserve",
     rates: first ? `${first.name} rates and utilization, every 4h` : "Rates and utilization, every 4h",
     amounts: "Supplied and borrowed against the caps",
@@ -134,7 +138,7 @@ function PmBody() {
       variant: "halves",
       panels: [
         ...(histories ? [panel("in-out", "chart", "Is money coming in, or leaving?", "Change by day, in units", <InOutPanel reserves={rows} />)] : []),
-        ...(accountsLine ? [] : [panel("cover", "chart", `Are the borrowers betting on ${token}, or covered?`, `${token} posted against ${token} shorts`, <CoverPanel read={read} token={token} />)]),
+        ...(accountsLine ? [] : [panel("cover", "chart", `Are the borrowers betting on ${token}, or covered?`, summary.cover, <CoverPanel read={read} token={token} />)]),
       ],
     },
     ...(tables ? [] : pair([...supplyPrice, ...stress])),

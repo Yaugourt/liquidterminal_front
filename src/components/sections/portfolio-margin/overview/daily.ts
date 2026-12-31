@@ -1,4 +1,5 @@
 import type { DaySlot } from "@/components/socle/charts/DayBars";
+import { formatCount } from "@/lib/formatters/numberFormatting";
 import type { PmAccountRow, PmHistoryPoint } from "@/services/portfolio-margin";
 
 /*
@@ -76,6 +77,15 @@ export function daySlotsOf(rows: readonly PmDay[], value: (row: PmDay) => number
   });
 }
 
+/**
+ * Among the days with a change that were over when the samples were read, those the supply grew on. The day still
+ * running is not one of them, whatever it shows so far.
+ */
+export function grownDays(rows: readonly PmDay[], readAt: number): { grew: number; of: number } {
+  const whole = rows.flatMap((row) => (row.suppliedChange !== null && row.at + DAY_MS <= readAt ? [row.suppliedChange] : []));
+  return { grew: whole.filter((change) => change > 0).length, of: whole.length };
+}
+
 /** The days a lent reserve went past the bend of its curve at one reading or more. */
 export function daysPastKink(points: readonly PmHistoryPoint[]): { past: number; days: number } {
   const days = new Map<number, boolean>();
@@ -100,7 +110,13 @@ export interface Cover {
   /** Borrowers without any short on the coin. */
   bare: number;
 }
-/** The borrowers that post `token` as collateral, by debt, with their short on it. Null when none does. */
+/**
+ * Which borrowers the cover is counted on: the answer holds the first ones by debt only. `read`: how many it holds;
+ * `withDebt`: how many were found, said beside it when there are more.
+ */
+export const countedText = (read: number, withDebt: number): string => `of the ${formatCount(read)} largest by debt${withDebt > read ? `, ${formatCount(withDebt)} borrowers in all` : ""}`;
+
+/** Those of `borrowers` that post `token` as collateral, by debt, with their short on it. Null when none does. */
 export function coverOf(borrowers: readonly PmAccountRow[], token: string): Cover | null {
   const rows = borrowers.flatMap((row): CoverRow[] => {
     const held = row.collateral.filter((part) => part.name === token);
