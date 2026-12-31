@@ -258,7 +258,7 @@ export function CoverPanel({ read, token }: { read: PmRead; token: string }) {
     <Panel
       id="pm-cover"
       title={`Are the borrowers betting on ${token}, or covered?`}
-      suffix={data ? countedText(counted, withDebt) : "largest by debt"}
+      suffix={data ? `largest ${countedText(counted, withDebt)}` : "largest by debt"}
       figures={
         cover && (
           <Figures>

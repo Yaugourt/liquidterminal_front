@@ -49,7 +49,7 @@ function summaries(data: PmOverview | null) {
   const accounts = data?.accounts.data ?? null;
   const token = stress?.token ?? "HYPE";
   return {
-    cover: `${token} posted against ${token} shorts${accounts ? `, ${countedText(accounts.borrowers.length, accounts.stats.withDebt)}` : ""}`,
+    cover: accounts ? `Largest borrowers: ${countedText(accounts.borrowers.length, accounts.stats.withDebt)}` : `${token} posted against ${token} shorts`,
     reserves: reserves.length > 0 ? `${formatCount(reserves.length)} reserves${first && first.utilization !== null ? `, ${first.name} ${pctText(first.utilization)} borrowed` : ""}` : "Every reserve",
     rates: first ? `${first.name} rates and utilization, every 4h` : "Rates and utilization, every 4h",
     amounts: "Supplied and borrowed against the caps",

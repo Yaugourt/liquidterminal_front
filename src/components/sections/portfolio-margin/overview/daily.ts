@@ -114,7 +114,7 @@ export interface Cover {
  * Which borrowers the cover is counted on: the answer holds the first ones by debt only. `read`: how many it holds;
  * `withDebt`: how many were found, said beside it when there are more.
  */
-export const countedText = (read: number, withDebt: number): string => `of the ${formatCount(read)} largest by debt${withDebt > read ? `, ${formatCount(withDebt)} borrowers in all` : ""}`;
+export const countedText = (read: number, withDebt: number): string => `${formatCount(read)}${withDebt > read ? ` of ${formatCount(withDebt)}` : ""}, by debt`;
 
 /** Those of `borrowers` that post `token` as collateral, by debt, with their short on it. Null when none does. */
 export function coverOf(borrowers: readonly PmAccountRow[], token: string): Cover | null {

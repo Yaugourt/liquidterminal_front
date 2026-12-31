@@ -254,8 +254,8 @@ check("normal: the borrowers' cover on HYPE, from the 20 rows of the page", () =
 check("normal: the cover says it counts the first page of borrowers, out of how many", () => {
   const { borrowers, stats } = normal.accounts.data;
   assert.ok(stats.withDebt > borrowers.length, "the recording holds more borrowers than a page");
-  assert.equal(countedText(borrowers.length, stats.withDebt), `of the 20 largest by debt, ${stats.withDebt} borrowers in all`);
-  assert.equal(countedText(7, 7), "of the 7 largest by debt");
+  assert.equal(countedText(borrowers.length, stats.withDebt), `20 of ${stats.withDebt}, by debt`);
+  assert.equal(countedText(7, 7), "7, by debt");
 });
 check("history-usdc: the day still running is not one of the days the supply grew on", () => {
   const { points, readAt } = { points: answer("history-usdc").history.data.points, readAt: answer("history-usdc").history.readAt };
