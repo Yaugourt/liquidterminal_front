@@ -205,3 +205,10 @@ const some = (length) => Array.from({ length }, (_, n) => ({ day: at(n), move: (
 assert.deepEqual([activity.moveHalves(some(2)), activity.moveHalves(some(13))], [null, null]);
 assert.deepEqual([activity.moveHalves(some(14)).calm.days, activity.moveHalves(some(14)).moving.days], [7, 7]);
 console.log("ok   activity: halves of the BTC moves only from 14 days");
+// "BTC moves against traders" is credited to both its sources and dated by the older of its two reads.
+const counted = { status: "stale", readAt: 1_000, source: ["liquidterminal", "hypedexer"], reasons: ["TRADERS_DAYS_STALE"], data: { rows: [] } };
+const closes = { status: "ok", readAt: 2_000, source: ["hyperliquid"], reasons: [], data: { rows: [] } };
+const moved = activity.movesBlock(counted, closes);
+assert.deepEqual([moved.status, moved.readAt, moved.source, moved.data], ["stale", 1_000, ["liquidterminal", "hypedexer", "hyperliquid"], closes.data]);
+assert.equal(activity.movesBlock({ ...counted, status: "unavailable", readAt: null, data: null }, closes).data, null);
+console.log("ok   activity: the BTC moves panel stands on both its reads");

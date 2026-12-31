@@ -1,4 +1,4 @@
-import type { ActiveDays, ActiveRow, ActivityHours, ActivityPoint, ActivitySeries, ActivitySeriesWindow, BtcDays } from "@/services/traders";
+import type { ActiveDays, ActiveRow, ActivityHours, ActivityPoint, ActivitySeries, ActivitySeriesWindow, Block, BtcDays } from "@/services/traders";
 
 const HOUR = 3_600_000;
 
@@ -137,6 +137,24 @@ export function moveDays(active: ActiveDays["rows"], btc: BtcDays["rows"]): Move
 
 /** Under this many days the two halves are not compared: a median of five days is an anecdote. */
 const HALVES_FROM = 14;
+
+const WORST_FIRST = ["unavailable", "stale", "partial", "ok"] as const;
+
+/**
+ * The two blocks "BTC moves against traders" stands on, as one: the sources of both, the older of their read times and the
+ * worse of their states. A count that is old or was not read is never passed off under the date of the closes.
+ */
+export function movesBlock(active: Block<ActiveDays>, btc: Block<BtcDays>): Block<BtcDays> {
+  const both = [active, btc];
+  const times = both.flatMap(({ readAt }) => (readAt === null ? [] : [readAt]));
+  return {
+    status: WORST_FIRST.find((status) => both.some((block) => block.status === status)) ?? "ok",
+    readAt: times.length > 0 ? Math.min(...times) : null,
+    source: [...new Set(both.flatMap(({ source }) => source))],
+    reasons: both.flatMap(({ reasons }) => reasons ?? []),
+    data: active.data && btc.data,
+  };
+}
 
 /** The days cut in two at the median move, whichever way it went, with the median count of each half; null under `HALVES_FROM` days. */
 export function moveHalves(days: readonly MoveDay[]) {
