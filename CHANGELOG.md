@@ -99,6 +99,8 @@ How to use it: every pull request whose change is visible to a user adds one lin
 
 ### Fixed
 
+- HYPE, figures that said more or other than they held: the concentration now says which share counts the three special addresses; months up, best and worst count whole months only; a launch wallet counts as kept from 90% of its balance; partial months, estimates and the days the fund’s running total covers are said as such; and Supply no longer reads as a page of an earlier day while the launch wallets wait for their daily check.
+
 - Vaults, Overview and HLP: a panel with nothing to show is one line, and its neighbour takes the whole row. "Net flow" opens on 30 days when nothing moved over 7 days.
 - Portfolio margin, on a phone: "HYPE funding against the USDC loan" has its title once.
 - A panel that could not be read stays short beside a tall neighbour, instead of an empty box of the same height.
