@@ -13,7 +13,7 @@ import { RowFill } from "../../shared/RowFill";
 import { sourceStarts, type NewSource } from "../trends";
 
 const HEIGHT = 280;
-const SOURCE: Record<NewSource, { label: string; ink: InkId }> = {
+export const SOURCE: Record<NewSource, { label: string; ink: InkId }> = {
   hip3: { label: "HIP-3 auctions", ink: "violet" },
   priority: { label: "Priority fees burned", ink: "amber" },
   hip4: { label: "HIP-4 fees", ink: "blue" },

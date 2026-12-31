@@ -7,7 +7,7 @@ import { ViewModeProvider } from "@/components/socle/ViewMode";
 import type { ViewMode } from "@/components/socle/view-mode";
 import { useHypeRevenue } from "@/services/hype";
 import { useReadState } from "../../perpetuals/shared/read";
-import { changeText, dayText, hypeText, usdText } from "../shared/format";
+import { changeText, dayText, hypeText, plural, usdText } from "../shared/format";
 import { HypeShell, type PanelRowEntry } from "../shared/HypeShell";
 import { useTwinPart } from "../shared/Twin";
 import { useHypePanel } from "../shared/panel";
@@ -19,7 +19,7 @@ import { DailyPanel } from "./panels/DailyPanel";
 import { DayTablePanel } from "./panels/DayTablePanel";
 import { IncomeInHypePanel } from "./panels/IncomeInHypePanel";
 import { MonthsPanel } from "./panels/MonthsPanel";
-import { NewSourcesPanel } from "./panels/NewSourcesPanel";
+import { NewSourcesPanel, SOURCE } from "./panels/NewSourcesPanel";
 import { QuartersPanel } from "./panels/QuartersPanel";
 import { RecipientsPanel } from "./panels/RecipientsPanel";
 import { ReservePanel } from "./panels/ReservePanel";
@@ -85,7 +85,7 @@ function Content() {
       variant: "halves",
       panels: [
         { block: "daily", id: "weekdays", title: "Which day of the week earns the most?", kind: "chart", summary: d ? "The last 26 weeks" : wait, node: <WeekdaysPanel block={d?.daily ?? null} state={daily} /> },
-        { block: "daily", id: "newSources", title: "Which new source of income grew fastest?", kind: "chart", summary: few(source && `${usdText(source.totalUsd)} in ${source.running.length} days for the first`), node: <NewSourcesPanel block={d?.daily ?? null} state={daily} /> },
+        { block: "daily", id: "newSources", title: "Which new source of income grew fastest?", kind: "chart", summary: few(source && `${SOURCE[source.id].label}: ${usdText(source.totalUsd)} in ${plural(source.running.length, "day")}`), node: <NewSourcesPanel block={d?.daily ?? null} state={daily} /> },
       ],
     },
     { variant: "full", panels: [{ block: "reserveYield", title: RESERVE_TITLE[chart ? "chart" : "table"], kind: "mixed", size: "wide", summary: d?.reserveYield.data ? `Next ${nextPaymentText(d.reserveYield.data, d.reserveYield.readTo)}` : wait, node: <ReservePanel block={d?.reserveYield ?? null} state={reserve} /> }] },
