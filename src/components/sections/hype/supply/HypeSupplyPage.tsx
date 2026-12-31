@@ -57,7 +57,7 @@ function Content() {
       variant: "halves",
       panels: [
         { block: "buysVsRewards", title: "Does the fund buy more HYPE than staking creates?", kind: "chart", summary: bought ? `${hypeText(bought.meanBoughtHype)} bought a day, ${hypeText(bought.rewards.perDayHype)} of rewards` : wait, node: <BuysVsRewardsPanel block={d?.buysVsRewards ?? null} state={buys} /> },
-        { block: "glance", id: "circulating", title: "Where does the circulating HYPE sit?", kind: "chart", summary: where ? `${shareText(where[0].share)} of it is staked` : wait, node: <CirculatingPanel glance={d?.glance ?? null} staking={d?.staking ?? null} state={glance} /> },
+        { block: "glance", id: "circulating", title: "Where does the circulating HYPE sit?", kind: "chart", summary: where ? `${shareText(where[0].share)} of it is staked` : d ? "The stake or the HyperEVM balance was not read" : wait, node: <CirculatingPanel glance={d?.glance ?? null} staking={d?.staking ?? null} state={glance} /> },
       ],
     },
     { variant: "full", panels: [{ block: "walk", title: TITLE.walk[part], kind: "mixed", size: "wide", summary: d?.walk.data ? "Each part taken from the maximum" : wait, node: <WalkPanel block={d?.walk ?? null} state={walk} /> }] },
