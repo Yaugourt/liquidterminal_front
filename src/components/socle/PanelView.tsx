@@ -79,7 +79,8 @@ export function ChartFill({ height, children }: { height: number; children: (hei
   return <GrowingChart own={height} least={Math.max(height, CHART_HEIGHT[size])}>{children}</GrowingChart>;
 }
 
-function GrowingChart({ own, least, children }: { own: number; least: number; children: (height: number) => ReactNode }) {
+/** The growing box itself, for the kit only: a page uses `ChartFill`, or `EvenFill` for a chart that shares its row. */
+export function GrowingChart({ own, least, children }: { own: number; least: number; children: (height: number) => ReactNode }) {
   const [box, measured] = useMeasuredHeight<HTMLDivElement>();
   // The chart is laid over the box, never inside its flow: its own height would otherwise set the height it reads.
   // A Capture gives the box the chart's own height while it copies the panel (`data-capture-height`), as in All: a

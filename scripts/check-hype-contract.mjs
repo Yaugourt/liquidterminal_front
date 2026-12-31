@@ -46,7 +46,8 @@ const { incomeMonths, lastMonthText, partMonthsText, sourceStarts, twoYears, wil
 const { byWeekday } = await load("components/sections/hype/shared/weekdays.ts");
 const { nextPayment } = await load("components/sections/hype/shared/reserve.ts");
 const { freshnessReading, mayClaimFresh } = await load("components/sections/hype/shared/freshness.ts");
-const { chartCap, rangeMarks } = await load("components/sections/hype/shared/scale.ts");
+const { chartCap } = await load("components/sections/hype/shared/scale.ts");
+const { rangeMarks } = await load("components/socle/charts/measured-axis.ts");
 const { formatUsdFigure } = await load("lib/formatters/numberFormatting.ts");
 
 const dir = path.resolve("scripts/fixtures/hype");

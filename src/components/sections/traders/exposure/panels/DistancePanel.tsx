@@ -42,8 +42,8 @@ export function DistancePanel({ read }: { read: ExposureRead }) {
       x: { from: 0, to: MOVE_REACH, name: "Move of the price against the position", ticks: [0, 0.1, 0.2, 0.3, 0.4, 0.5].map((at) => ({ at, text: `${Math.round(at * 100)}%` })) },
       y: evenAxis([0, curveAt(long, MOVE_REACH), curveAt(short, MOVE_REACH)], usdText, undefined, { zero: true }),
       curves: [
-        { id: "long", name: "Longs", ink: "up" as const, points: long },
-        { id: "short", name: "Shorts", ink: "down" as const, points: short },
+        { id: "long", name: "Longs", ink: "gain" as const, points: long },
+        { id: "short", name: "Shorts", ink: "loss" as const, points: short },
       ],
     };
   }, [rows]);
