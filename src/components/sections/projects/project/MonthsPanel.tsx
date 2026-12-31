@@ -16,7 +16,8 @@ import { useBlockPanel } from "../../perpetuals/shared/useBlockPanel";
 import { SignedColumns } from "../../traders/shared/charts/SignedColumns";
 import { Gap } from "../shared/Gap";
 import { dayText, INDEX_LABEL, usdText } from "../shared/labels";
-import { monthMoves, monthRows, monthUnderWay, type MonthMove, type MonthRow } from "./growth";
+import { hypeNotRead } from "../shared/reasons";
+import { endsItsMonth, monthMoves, monthRows, monthUnderWay, type MonthMove, type MonthRow } from "./growth";
 
 export const MONTHS_TITLE = "Which months did it grow?";
 const pick = (answer: ProjectPage) => answer.history;
@@ -31,26 +32,29 @@ const moveText = (value: number) => `${value > 0 ? "+" : ""}${compactHype(value,
 /** A mark of the scale: "-2M", "0". */
 const axisText = (value: number) => compactHype(value, { decimals: 1 }).replace(".0", "");
 const changeCell = (value: number | null) => (value === null ? <Gap text="none" title="No figure at the end of the month before" /> : changeText(value));
+const unreadHype = <Gap text="not read" title="HYPE's daily closes could not be read" />;
 const CHART_HEIGHT = 260;
 
 /** What it held at the end of each month, in dollars and counted in HYPE, the newest first. */
-function MonthsTable({ rows }: { rows: readonly MonthRow[] }) {
+function MonthsTable({ rows, unpriced }: { rows: readonly MonthRow[]; unpriced: boolean }) {
   const phone = useIsPhone();
-  const running = monthUnderWay(rows);
+  const running = monthUnderWay(rows, Date.now());
+  /** A month still running, or one whose stored days stop before its end. */
+  const mark = (row: MonthRow) => (row === running ? ", so far" : endsItsMonth(row) ? null : ", in part");
   const columns: DataTableColumn<MonthRow>[] = [
-    { id: "month", header: "End of", width: "minmax(84px,1fr)", cell: (row) => (row === running ? <span title={`Its last stored day is ${dayText(row.day)}`}>{monthText(row.month)}<span className="text-text-secondary">, so far</span></span> : monthText(row.month)) },
+    { id: "month", header: "End of", width: "minmax(84px,1fr)", cell: (row) => (mark(row) ? <span title={`Its last stored day is ${dayText(row.day)}`}>{monthText(row.month)}<span className="text-text-secondary">{mark(row)}</span></span> : monthText(row.month)) },
     { id: "usd", header: "TVL", width: "minmax(72px,auto)", numeric: true, cell: (row) => usdText(row.usd) },
     { id: "usdChange", header: "Change", width: "minmax(72px,auto)", numeric: true, cell: (row) => changeCell(row.usdChange) },
-    { id: "hype", header: "In HYPE", width: "minmax(88px,auto)", numeric: true, cell: (row) => (row.hype === null ? <Gap text="no price" title="HYPE has no daily close for this day" /> : `${compactCount(row.hype)} HYPE`) },
-    { id: "hypeChange", header: "Change in HYPE", width: "minmax(104px,auto)", numeric: true, cell: (row) => changeCell(row.hypeChange) },
+    { id: "hype", header: "In HYPE", width: "minmax(88px,auto)", numeric: true, cell: (row) => (unpriced ? unreadHype : row.hype === null ? <Gap text="no price" title="HYPE has no daily close for this day" /> : `${compactCount(row.hype)} HYPE`) },
+    { id: "hypeChange", header: "Change in HYPE", width: "minmax(104px,auto)", numeric: true, cell: (row) => (unpriced ? unreadHype : changeCell(row.hypeChange)) },
   ];
   return <DataTable caption="Value deposited at the end of each month" columns={phone ? columns.filter((column) => column.id !== "usdChange" && column.id !== "hype") : columns} rows={rows} rowId={(row) => row.month} rowHeight={32} pageSize={10} captureRows={10} />;
 }
 
-function MoveTip({ move, running }: { move: MonthMove; running: boolean }) {
+function MoveTip({ move, unfinished }: { move: MonthMove; unfinished: boolean }) {
   return (
     <>
-      <TipTitle>{`${monthText(move.month)}${running && move.row ? `, to ${dayText(move.row.day)}` : ""}`}</TipTitle>
+      <TipTitle>{`${monthText(move.month)}${unfinished && move.row ? `, to ${dayText(move.row.day)}` : ""}`}</TipTitle>
       {move.row === null ? (
         <TipLine>No figure stored for this month</TipLine>
       ) : (
@@ -79,8 +83,10 @@ export function MonthsPanel({ read }: { read: ReadState<ProjectPage> }) {
   const moves = useMemo(() => (data ? monthMoves(data) : []), [data]);
   const drawn = moves.length > 0;
   const table = view === "tables" || !drawn;
-  const running = monthUnderWay(rows);
-  const whole = moves.filter((move): move is MonthMove & { change: number } => move.change !== null && move.month !== running?.month);
+  const running = monthUnderWay(rows, Date.now());
+  const cut = (move: MonthMove) => move.row !== null && move.month !== running?.month && !endsItsMonth(move.row);
+  const unfinished = (move: MonthMove) => move.month === running?.month || cut(move);
+  const whole = moves.filter((move): move is MonthMove & { change: number } => move.change !== null && !unfinished(move));
   const up = whole.filter((move) => move.change > 0).length;
   const most = whole.reduce<(typeof whole)[number] | null>((best, move) => (best === null || Math.abs(move.change) > Math.abs(best.change) ? move : best), null);
   return (
@@ -103,6 +109,7 @@ export function MonthsPanel({ read }: { read: ReadState<ProjectPage> }) {
             ...(!table && up > 0 ? [{ label: "Gained", tone: "up" as const }] : []),
             ...(!table && up < whole.length ? [{ label: "Lost", tone: "down" as const }] : []),
             ...(!table && running ? [{ label: `Under way, to ${dayText(running.day)}`, tone: "grey" as const }] : []),
+            ...(!table && moves.some(cut) ? [{ label: "A month stored in part only", tone: "grey" as const }] : []),
             { label: "Stablecoin deposits fall in the HYPE count when its price rises" },
             { label: `Source: Hyperliquid for HYPE's price, ${INDEX_LABEL.toLowerCase()} for the TVL` },
           ]}
@@ -120,13 +127,13 @@ export function MonthsPanel({ read }: { read: ReadState<ProjectPage> }) {
             {(height) => (
               <SignedColumns
                 height={height}
-                columns={moves.map((move) => ({ key: move.month, value: move.change, tone: move.month === running?.month ? "quiet" : (move.change ?? 0) >= 0 ? "up" : "down" }))}
+                columns={moves.map((move) => ({ key: move.month, value: move.change, tone: unfinished(move) ? "quiet" : (move.change ?? 0) >= 0 ? "up" : "down" }))}
                 label="Change of the project's value on Hyperliquid in each month, counted in HYPE"
                 axisText={axisText}
                 slotText={(index) => shortMonth(moves[index].month)}
                 from="end"
                 describe={(index) => `${monthText(moves[index].month)}: ${moves[index].change === null ? "no figure" : moveText(moves[index].change as number)}`}
-                tip={(index) => <MoveTip move={moves[index]} running={moves[index].month === running?.month} />}
+                tip={(index) => <MoveTip move={moves[index]} unfinished={unfinished(moves[index])} />}
               />
             )}
           </ChartFill>
@@ -135,7 +142,7 @@ export function MonthsPanel({ read }: { read: ReadState<ProjectPage> }) {
       {/* All shows the chart alone, as the other pairs of the page: the table is one click away, in Tables. */}
       {rows.length > 0 && table && (
         <TablePart>
-          <MonthsTable rows={rows} />
+          <MonthsTable rows={rows} unpriced={hypeNotRead(read.data?.history)} />
         </TablePart>
       )}
     </Panel>

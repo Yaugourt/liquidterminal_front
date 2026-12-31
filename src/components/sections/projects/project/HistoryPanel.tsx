@@ -13,6 +13,7 @@ import { LinesChart } from "../../hype/shared/LinesChart";
 import type { ReadState } from "../../perpetuals/shared/read";
 import { useBlockPanel } from "../../perpetuals/shared/useBlockPanel";
 import { dayText, INDEX_LABEL } from "../shared/labels";
+import { hypeNotRead } from "../shared/reasons";
 import { growthOf } from "./growth";
 
 export const HISTORY_TITLE = "Has it grown, or did HYPE go up?";
@@ -23,10 +24,12 @@ const isEmpty = (data: ProjectHistory) => growthOf(data) === null;
 /**
  * The value of the project on Hyperliquid from a common start, in dollars and counted in HYPE. The two lines part by the
  * price of HYPE alone: where only the dollars rise, nobody deposited. The page leaves the panel out without enough days
- * for a curve; the months, in the panel beside it, stay true with fewer.
+ * for a curve; the months, in the panel beside it, stay true with fewer. When HYPE's price was not read, the panel stays
+ * and says it could not load.
  */
 export function HistoryPanel({ read }: { read: ReadState<ProjectPage> }) {
-  const state = useBlockPanel(read, pick, { expected: NO_FOOT_SOURCE, isEmpty });
+  const block = useBlockPanel(read, pick, { expected: NO_FOOT_SOURCE, isEmpty });
+  const state = hypeNotRead(read.data?.history) ? { ...block, status: "error" as const } : block;
   const data = read.data?.history.data ?? null;
   const growth = useMemo(() => (data ? growthOf(data) : null), [data]);
   const day = (index: number) => (growth ? dayText(growth.days[index]) : "");

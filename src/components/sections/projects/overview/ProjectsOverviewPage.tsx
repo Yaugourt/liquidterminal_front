@@ -22,7 +22,7 @@ import { useTopOnViewSwitch } from "../../perpetuals/shared/useTopOnViewSwitch";
 import { changeText } from "../../hip3/shared/labels";
 import { dayText, projectsText } from "../shared/labels";
 import { PROJECTS_FAQ } from "./faq";
-import { weekCount } from "./figures";
+import { lastWeek } from "./figures";
 import { newestReadAt } from "./model";
 import { BatchesPanel } from "./panels/BatchesPanel";
 import { ByValuePanel } from "./panels/ByValuePanel";
@@ -43,7 +43,7 @@ function summaries(data: ProjectsOverview | null) {
   const index = data?.byValue.data;
   const moves = data?.moves.data;
   const history = data?.history.data;
-  const week = history && history.weekDays.length > 1 ? weekCount(history.weeks, history.weekDays.length - 2) : null;
+  const week = history ? lastWeek(history) : null;
   return {
     gainers: week ? `${formatCount(week.up)} of ${formatCount(week.read)} gained last week, counted in HYPE` : "Week by week, counted in HYPE",
     moves: moves ? `HYPE ${changeText(moves.hype.change)} in ${moves.days} days, ${projectsText(moves.rows.length)} compared` : "TVL against HYPE, 30 days",
@@ -83,7 +83,7 @@ function ProjectsBody() {
   const batches = part("The creation days", data?.batches, { key: "batches", kind: "table", size: "medium", node: <PhoneFold title="Added to the directory" summary={summary.batches}><BatchesPanel read={read} /></PhoneFold> });
   const categories = part("The categories", data?.byCategory, { key: "categories", kind: "mixed", size: "medium", node: <PhoneFold title="Projects by category" summary={summary.categories}><CategoriesPanel read={read} /></PhoneFold> });
   // The index line above says it once: a chart of its figures has nothing to add.
-  const earners: BoardPanel[] = lineOf(data?.byValue) ? [] : [{ key: "earners", kind: "chart", node: <PhoneFold title={EARNERS_TITLE} summary="Fees of a day per $1M deposited"><EarnersPanel read={read} /></PhoneFold> }];
+  const earners: BoardPanel[] = lineOf(data?.byValue) ? [] : [{ key: "earners", kind: "chart", node: <PhoneFold title={EARNERS_TITLE} summary="Fees of a day per $1M of TVL"><EarnersPanel read={read} /></PhoneFold> }];
 
   // The stored days: three states of their own. Not in the answer (an older back): nothing. None stored yet: said once.
   const history = data?.history;

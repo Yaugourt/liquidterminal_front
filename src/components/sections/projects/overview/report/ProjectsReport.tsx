@@ -155,7 +155,7 @@ export function ProjectsReport({ data, onRetry }: { data: ProjectsOverview; onRe
       id: "index",
       subject: "Third-party index",
       title: `${formatCount(index.withTvl)} of the ${formatCount(index.linked)} linked projects report a TVL on Hyperliquid in a third-party index.`,
-      text: `The ${formatCount(largest.length)} largest are listed, sorted by that figure. The list carries no rank and is never added up. ${formatCount(index.underFloor)} figures under ${usdText(index.floorUsd)} are not shown.${each === null ? "" : ` The median project brings ${usdText(each)} in fees a day for each $1M deposited.`}`,
+      text: `The ${formatCount(largest.length)} largest are listed, sorted by that figure. The list carries no rank and is never added up. ${formatCount(index.underFloor)} figures under ${usdText(index.floorUsd)} are not shown.${each === null ? "" : ` The median project brings ${usdText(each)} in fees a day for each $1M of TVL.`}`,
       figure: { caption: "Linked projects by TVL on Hyperliquid, third-party index", note: `Source ${indexSource}.`, node: <ReportTable caption="Linked projects by TVL on Hyperliquid" columns={phone ? indexColumns.filter((column) => column.id !== "fees") : indexColumns} rows={largest} rowId={(row) => String(row.projectId)} /> },
     });
   }

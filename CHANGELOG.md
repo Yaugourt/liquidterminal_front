@@ -99,6 +99,7 @@ How to use it: every pull request whose change is visible to a user adds one lin
 
 ### Fixed
 
+- Projects: when the third-party index or HYPE's price could not be read, the panels say so instead of showing 0; the figure per $1M is named per $1M of TVL; a month is "so far" only while it is the current one.
 - Vaults, Overview and HLP: a panel with nothing to show is one line, and its neighbour takes the whole row. "Net flow" opens on 30 days when nothing moved over 7 days.
 - Portfolio margin, on a phone: "HYPE funding against the USDC loan" has its title once.
 - A panel that could not be read stays short beside a tall neighbour, instead of an empty box of the same height.

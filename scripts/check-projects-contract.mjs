@@ -309,8 +309,9 @@ check("publicgoods-summary-error: a 500 with its code, no data", () => {
 
 // ---- What the charts of the three views take from the answers (recorded on 2026-12-29), counted another way ----
 const load = (name) => import(pathToFileURL(path.resolve("src/components/sections/projects", name)).href);
-const { earnRows, medianOf, peaksView, weekCount } = await load("overview/figures.ts");
-const { growthOf, monthMoves, monthRows, monthUnderWay } = await load("project/growth.ts");
+const { earnRows, lastWeek, medianOf, peaksView, weekCount } = await load("overview/figures.ts");
+const { indexNotRead, hypeNotRead } = await load("shared/reasons.ts");
+const { endsItsMonth, growthOf, monthMoves, monthRows, monthUnderWay } = await load("project/growth.ts");
 const near = (a, b) => assert.ok(Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(b)), `${a} ${b}`);
 
 check("history: a project's part of its best day, the nearest first, and its weeks counted in HYPE", () => {
@@ -374,8 +375,9 @@ check("project-history: both lines start at 100 on one day, HYPE's part taken ou
   const moves = monthMoves(h);
   assert.deepEqual(moves.map((move) => move.month), months.slice(0, 12).map((row) => row.month).reverse());
   moves.forEach((move, i) => near(move.change, months[11 - i].hype - months[12 - i].hype));
-  assert.equal(monthUnderWay(months)?.month, "2026-12");
-  assert.equal(monthUnderWay(months.slice(1)), null);
+  const inDecember = Date.parse("2026-12-20T12:00:00Z");
+  assert.equal(monthUnderWay(months, inDecember)?.month, "2026-12");
+  assert.equal(monthUnderWay(months.slice(1), inDecember), null);
   // A month with no figure: no move for it nor for the next one, never the move of two months.
   const holed = { ...h, tvlUsd: h.tvlUsd.map((value, i) => (h.days[i].startsWith("2026-06") ? null : value)) };
   assert.deepEqual(monthMoves(holed).filter((move) => move.change === null).map((move) => move.month), ["2026-06", "2026-07"]);
@@ -384,6 +386,27 @@ check("project-history: both lines start at 100 on one day, HYPE's part taken ou
   const peers = raw.peers.data.rows;
   assert.equal(peers.filter((row) => row.self).length, 1);
   peers.forEach((row, i) => assert.ok(i === 0 || row.rank > peers[i - 1].rank));
+});
+
+check("months: the month under way is that of today, so stored days that stop in a past month are a part of it, not a running month", () => {
+  const h = file("project-history").response.body.data.history.data;
+  const upTo = h.days.indexOf("2026-10-12") + 1;
+  const stopped = monthRows({ ...h, days: h.days.slice(0, upTo), tvlUsd: h.tvlUsd.slice(0, upTo), inHype: h.inHype.slice(0, upTo) });
+  assert.equal(monthUnderWay(stopped, Date.parse("2026-12-31T12:00:00Z")), null);
+  assert.equal(monthUnderWay(stopped, Date.parse("2026-10-31T23:59:00Z"))?.month, "2026-10");
+  assert.deepEqual([endsItsMonth(stopped[0]), endsItsMonth(stopped[1])], [false, true]);
+});
+check("index not read: the list says so, so no count of its figures is made", () => {
+  assert.equal(indexNotRead(file("directory-index-missing").response.body.data.list), true);
+  assert.equal(indexNotRead(file("directory-figures").response.body.data.list), false);
+});
+check("weeks not computed: without HYPE's price there is no count of last week, never 0 of 0", () => {
+  const h = answer("history").history.data;
+  assert.deepEqual(lastWeek(h), weekCount(h.weeks, h.weekDays.length - 2));
+  // What the back sends without the closes: no price, no week.
+  assert.equal(lastWeek({ weeks: [], weekDays: h.weekDays }), null);
+  assert.equal(hypeNotRead({ reasons: [types.PROJECTS_REASON.historyNoHype] }), true);
+  assert.equal(hypeNotRead(answer("history").history), false);
 });
 
 if (failures.length > 0) {

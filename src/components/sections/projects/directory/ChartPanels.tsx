@@ -16,6 +16,7 @@ import type { ReadState } from "../../perpetuals/shared/read";
 import { useBlockPanel } from "../../perpetuals/shared/useBlockPanel";
 import { INDEX_LABEL, projectsText, usdText } from "../shared/labels";
 import { cutName } from "../shared/names";
+import { indexNotRead } from "../shared/reasons";
 
 /*
  * What the filtered list says at a glance: which rows hold money, which earn fees, which can be checked. The three read the
@@ -43,10 +44,19 @@ const earners = (list: DirectoryList) => holders(list).filter((row) => row.fees2
 const noHolder = (list: DirectoryList) => holders(list).length === 0;
 const noEarner = (list: DirectoryList) => earners(list).length === 0;
 
+/**
+ * The panel of a figure of the index. When the index was not read the list is still there, its figures are not: the panel
+ * says it could not load, with its Retry, and counts nothing.
+ */
+function useIndexFigures(read: DirectoryRead, isEmpty: (list: DirectoryList) => boolean) {
+  const state = useBlockPanel(read, pick, { expected: NO_FOOT_SOURCE, isEmpty });
+  const unread = indexNotRead(read.data?.list);
+  return { state: unread ? { ...state, status: "error" as const } : state, list: unread ? null : (read.data?.list.data ?? null) };
+}
+
 /** The rows with a TVL on Hyperliquid, the largest first. A row without one is not in it: that is no figure, not zero. */
 export function HoldersPanel({ read }: { read: DirectoryRead }) {
-  const state = useBlockPanel(read, pick, { expected: NO_FOOT_SOURCE, isEmpty: noHolder });
-  const list = read.data?.list.data ?? null;
+  const { state, list } = useIndexFigures(read, noHolder);
   const rows = list ? holders(list) : [];
   return (
     <Panel
@@ -74,8 +84,7 @@ export function HoldersPanel({ read }: { read: DirectoryRead }) {
 
 /** The rows that earned fees on Hyperliquid in the last day, the most first. */
 export function EarnersPanel({ read }: { read: DirectoryRead }) {
-  const state = useBlockPanel(read, pick, { expected: NO_FOOT_SOURCE, isEmpty: noEarner });
-  const list = read.data?.list.data ?? null;
+  const { state, list } = useIndexFigures(read, noEarner);
   const rows = useMemo(() => (list ? earners(list) : []), [list]);
   return (
     <Panel
