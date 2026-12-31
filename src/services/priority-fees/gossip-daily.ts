@@ -53,4 +53,5 @@ export const fetchGossipDaily = (signal?: AbortSignal): Promise<GossipDaily> =>
 
 /** A day is added once a day: a read every ten minutes is a 304 but for one (docs/DATA_BUDGET.md FR-315). */
 export const GOSSIP_DAILY_POLL_MS = 600_000;
-export const useGossipDaily = () => useDataFetching<GossipDaily>({ fetchFn: fetchGossipDaily, refreshInterval: GOSSIP_DAILY_POLL_MS, dependencies: [], maxRetries: 0 });
+/** `enabled` false while nothing on screen draws it: nothing asked, nothing polled. */
+export const useGossipDaily = (enabled = true) => useDataFetching<GossipDaily>({ fetchFn: fetchGossipDaily, refreshInterval: GOSSIP_DAILY_POLL_MS, dependencies: [], maxRetries: 0, enabled });

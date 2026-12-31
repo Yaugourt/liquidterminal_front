@@ -7,7 +7,7 @@ import { PERPETUALS_PHOTO } from "@/components/socle/photos/perpetuals";
 import { PanelBoard, type BoardPanel, type BoardRow } from "@/components/socle/PanelBoard";
 import type { PanelView } from "@/components/socle/panel-view";
 import { PanelStack, type PanelRowVariant } from "@/components/socle/PanelRow";
-import { usePanelView } from "@/components/socle/PanelView";
+import { usePanelShows, usePanelView } from "@/components/socle/PanelView";
 import { PhoneFold, useIsPhone } from "@/components/socle/PhoneFold";
 import { SectionHeader } from "@/components/socle/SectionHeader";
 import { StatusLine } from "@/components/socle/StatusLine";
@@ -38,8 +38,7 @@ import { GossipCostsPanel } from "./panels/GossipCostsPanel";
 import { GossipWinnersPanel } from "./panels/GossipWinnersPanel";
 import { MovesPanel } from "./panels/MovesPanel";
 import { PayersByDayPanel } from "./panels/PayersByDay";
-import { PayersEachPanel } from "./panels/PayersEachPanel";
-import { PayersPanel } from "./panels/PayersPanel";
+import { PayersPanel, payersTitle } from "./panels/PayersPanel";
 import { TotalPanel } from "./panels/TotalPanel";
 import { UsePanel } from "./panels/UsePanel";
 import { WeekdayPanel } from "./panels/WeekdayPanel";
@@ -87,7 +86,7 @@ const HEIGHTS = {
 /**
  * The Priority fees Overview. One read (`/priority-fees/overview`, every 20 s while mounted, a 304 when nothing changed)
  * feeds every panel and the Report but two, the payers and the gossip burn day by day, which have their own read (once
- * every 10 min); the switches read nothing. Order priority first (glance, burn, use, payers, fills), the gossip priority apart (auctions
+ * every 10 min, only while their panels are drawn or in the Report); the switches read nothing. Order priority first (glance, burn, use, payers, fills), the gossip priority apart (auctions
  * running, prices, winners). A block the back could not read is one line under the panels, in every view, never an empty
  * box. On a phone the glance is open and every other panel is folded under its summary.
  */
@@ -97,8 +96,9 @@ function PriorityFeesBody() {
   const heights = HEIGHTS[useIsPhone() ? "phone" : "desk"];
   const hook = usePriorityFeesOverview();
   const read = useReadState(hook);
-  const payersDaily = useReadState(usePayersDaily());
-  const gossipDaily = useReadState(useGossipDaily());
+  const charts = usePanelShows("chart");
+  const payersDaily = useReadState(usePayersDaily(charts));
+  const gossipDaily = useReadState(useGossipDaily(charts));
   const data = read.data;
   const summary = summaries(data);
   const payersLine = payersDailyLine(payersDaily.data) !== null;
@@ -153,12 +153,9 @@ function PriorityFeesBody() {
       !out.daily && { key: "use", kind: "chart", node: fold("Fills and addresses that pay", summary.use, <UsePanel read={read} height={heights.use} />) },
       !out.daily && { key: "cost", kind: "chart", node: fold("Is going first getting dearer?", summary.cost, <CostPanel read={read} height={heights.cost} />) }
     ),
-    row("full", !out.payers && { key: "payers", kind: "table", node: fold("Payers", summary.payers, <PayersPanel read={read} />) }),
-    row(
-      "halves",
-      !out.payers && { key: "each", kind: "chart", node: fold("Do large payers pay more each time?", summary.each, <PayersEachPanel read={read} height={heights.payers} />) },
-      !out.daily && { key: "total", kind: "chart", node: fold("How much has it burned in all?", summary.total, <TotalPanel read={read} height={heights.payers} />) }
-    ),
+    // Its chart shares a row in Charts, its table does not.
+    row("full", !out.payers && { key: "payers", kind: "mixed", size: view === "tables" ? "wide" : "medium", node: fold(payersTitle(view), view === "charts" ? summary.each : summary.payers, <PayersPanel read={read} height={heights.payers} />) }),
+    row("full", !out.daily && { key: "total", kind: "chart", node: fold("How much has it burned in all?", summary.total, <TotalPanel read={read} height={heights.payers} />) }),
     row("full", {
       key: "payers-daily",
       kind: "chart",

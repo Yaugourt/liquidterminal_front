@@ -56,4 +56,5 @@ export const fetchPayersDaily = (signal?: AbortSignal): Promise<PayersDaily> =>
 
 /** A day is added once a day: a read every ten minutes is a 304 but for one (docs/DATA_BUDGET.md FR-305). */
 export const PAYERS_DAILY_POLL_MS = 600_000;
-export const usePayersDaily = () => useDataFetching<PayersDaily>({ fetchFn: fetchPayersDaily, refreshInterval: PAYERS_DAILY_POLL_MS, dependencies: [], maxRetries: 0 });
+/** `enabled` false while nothing on screen draws it: nothing asked, nothing polled. */
+export const usePayersDaily = (enabled = true) => useDataFetching<PayersDaily>({ fetchFn: fetchPayersDaily, refreshInterval: PAYERS_DAILY_POLL_MS, dependencies: [], maxRetries: 0, enabled });

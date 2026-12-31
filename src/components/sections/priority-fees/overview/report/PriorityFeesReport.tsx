@@ -16,7 +16,7 @@ import { GossipCostsChart, slotInk } from "../panels/GossipCostsChart";
 import { costText, FillCostChart } from "../panels/CostPanel";
 import { MovesChart } from "../panels/MovesChart";
 import { PayersByDayCharts } from "../panels/PayersByDay";
-import { PayerDotsChart } from "../panels/PayersEachPanel";
+import { PayerDotsChart } from "../panels/PayerDotsChart";
 import { RunningBurnChart } from "../panels/TotalPanel";
 import { UseCharts } from "../panels/UseCharts";
 import { WeekdayBurnDots } from "../panels/WeekdayPanel";
