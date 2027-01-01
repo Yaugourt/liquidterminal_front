@@ -15,7 +15,7 @@ export const DISTRIBUTION_FAQ: readonly FaqEntry[] = [
     a: "No. An account that lost is placed by what it has left, so losing accounts end up in the low classes by construction. The panel shows how the results of each class add up, not a cause.",
   },
   {
-    q: "What does \"Half of the value\" count?",
+    q: "What does \"Half the value\" count?",
     a: "The fewest accounts that together hold half of the total, the largest first. For the value it is among the listed accounts that have traded and are worth more than $0; the legend gives the same for all the listed accounts. For the volume, the gains and the losses it is among the accounts that traded in the window, in gain or in loss.",
   },
   {

@@ -30,12 +30,14 @@ export function LossesPanel({ window }: { window: FileWindow }) {
   const read = useReadState(useTradersLeaderboard(query));
   const state = useBlockPanel(read, pick, { expected: EXPECTED, isEmpty });
   const table = read.data?.table.data ?? null;
+  // While another window loads, the rows are still those of the window before: the title follows the rows.
+  const w = WINDOW_SHORT[table?.window ?? window];
   const columns: DataTableColumn<LeaderboardRow>[] = table ? leaderboardColumns(table, phone) : [];
   return (
     <Panel
       id="traders-largest-losses"
       title="The other end: the largest losses"
-      suffix={`listed accounts, ${WINDOW_SHORT[window]}`}
+      suffix={`listed accounts, ${w}`}
       capture={{ filename: "traders-largest-losses" }}
       legend={<Legend items={[{ label: "Result: PnL of the window in Hyperliquid's ranking file" }, { label: "Follows the window of the leaderboard" }]} />}
       emptyLabel="No listed account lost in this window"
@@ -43,7 +45,7 @@ export function LossesPanel({ window }: { window: FileWindow }) {
       reserveHeight={360}
       {...state}
     >
-      {table && <DataTable caption={`Largest losses of the listed accounts, ${WINDOW_SHORT[window]}`} columns={columns} rows={table.rows.slice(0, LOSSES_ROWS)} rowId={(row) => row.address} rowHeight={32} phoneColumns={KEPT} />}
+      {table && <DataTable caption={`Largest losses of the listed accounts, ${w}`} columns={columns} rows={table.rows.slice(0, LOSSES_ROWS)} rowId={(row) => row.address} rowHeight={32} phoneColumns={KEPT} />}
     </Panel>
   );
 }

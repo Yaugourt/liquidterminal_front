@@ -77,7 +77,7 @@ function DistributionBody() {
           size: "medium",
           node: <ConcentrationPanel read={read} window={concentrationWindow} onWindow={setConcentrationWindow} phone={phone} />,
           line: lineFor(read, WHOLE, "concentration", "The concentration", data?.concentration),
-          fold: { title: "How few accounts make most of it?", summary: held?.measure.half != null ? `Half of the value in ${countText(held.measure.half)} accounts${held.traded ? " that have traded" : ""}` : "Share held by the largest" },
+          fold: { title: "How few accounts make most of it?", summary: held?.measure.half != null ? `Half the value in ${countText(held.measure.half)}${held.traded ? " that have traded" : " accounts"}` : "Share held by the largest" },
         },
       ],
     },
