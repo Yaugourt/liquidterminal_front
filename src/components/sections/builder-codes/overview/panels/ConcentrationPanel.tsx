@@ -81,7 +81,7 @@ export function ConcentrationPanel({ read }: { read: BuilderCodesRead }) {
     { id: "volume", header: "Volume", width: "minmax(112px,auto)", numeric: true, cell: (row) => share(row.volume) },
     { id: "fees", header: "Builder fees", width: "minmax(96px,auto)", numeric: true, cell: (row) => share(row.builderFees) },
   ];
-  const claim = top10?.value != null ? `The ten largest builders hold ${pctText(top10.value)} of builder volume over 30 days.` : undefined;
+  const claim = top10Fees?.value != null ? `The ten builders with the most fees hold ${pctText(top10Fees.value)} of builder fees over 30 days.` : undefined;
 
   return (
     <Panel

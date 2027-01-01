@@ -18,7 +18,7 @@ import { CardValue, PhoneCard, PhoneCards } from "../../../perpetuals/shared/che
 import { useIsPhone } from "../../../perpetuals/shared/checkup/PhoneFold";
 import { useBlockPanel } from "../../../perpetuals/shared/useBlockPanel";
 import { Gap } from "../../shared/Gap";
-import { GAP_TEXT, GAP_TITLE, INDEX_LABEL, usdText } from "../../shared/labels";
+import { GAP_TEXT, GAP_TITLE, INDEX_LABEL, LENDING_NOTE, usdText, weekNote } from "../../shared/labels";
 import { cutName } from "../../shared/names";
 import type { ProjectsRead } from "../read";
 
@@ -90,6 +90,7 @@ export function ByValuePanel({ read }: { read: ProjectsRead }) {
     </>
   );
 
+  const week = view === "charts" ? null : weekNote(data?.change7dTo);
   const top = rows[0];
   const claim = top && data ? `Among the ${formatCount(data.linked)} projects linked to a third-party index, ${formatCount(data.withTvl)} report a TVL on Hyperliquid.` : undefined;
 
@@ -113,7 +114,9 @@ export function ByValuePanel({ read }: { read: ProjectsRead }) {
           items={[
             { label: `Source: ${INDEX_LABEL.toLowerCase()}, not measured by Liquid Terminal` },
             { label: rows.length < all ? `The ${rows.length} largest of ${formatCount(all)}, not added up` : "Sorted by TVL on Hyperliquid, not added up" },
-            { label: view === "charts" ? "On Hyperliquid only" : "Both figures on Hyperliquid only" },
+            { label: "On Hyperliquid only" },
+            { label: LENDING_NOTE },
+            ...(week ? [{ label: week }] : []),
           ]}
         />
       }

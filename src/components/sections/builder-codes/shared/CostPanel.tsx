@@ -18,7 +18,8 @@ import { costRows, cutTo, heldScale } from "./ratios";
 export const BAR_ROW = 28;
 
 /**
- * What a user pays on each app, in basis points of what they trade: the app's own fee, then the exchange's. Two columns of
+ * What a user pays on each app, in basis points of what they trade: the app's own fee, then the rest (Hyperliquid's, and
+ * the part of a HIP-3 or spot market's deployer). Two columns of
  * the ranking the page already reads, divided; averages of all the users of an app, over everything they trade there.
  */
 export function CostPanel({ id, rows, population, rankedBy, state }: { id: string; rows: readonly BuilderRow[]; population: string; rankedBy: string; state: BlockPanelProps }) {
@@ -48,7 +49,7 @@ export function CostPanel({ id, rows, population, rankedBy, state }: { id: strin
         <Legend
           items={[
             { label: "The app's fee", tone: "hip3" },
-            { label: "The exchange's fee", tone: "muted" },
+            { label: "The rest: Hyperliquid's fee and the market deployer's part", tone: "muted" },
             { label: `The largest by ${rankedBy}` },
             { label: "Averages of all its users: your own rate depends on your volume and the market" },
             ...(scale.held > 0 ? [{ label: `${scale.held} past the scale, held at the edge` }] : []),

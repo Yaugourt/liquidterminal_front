@@ -52,7 +52,7 @@ export function HistoryPanel({ read }: { read: ReadState<ProjectPage> }) {
         <>
           <Key ink="blue">In dollars</Key>
           <Key ink="amber">Counted in HYPE</Key>
-          <Legend items={[{ label: "Both start at 100" }, { label: "Stablecoin deposits fall in the HYPE count when its price rises" }, { label: `Source: Hyperliquid for HYPE's price, ${INDEX_LABEL.toLowerCase()} for the TVL` }]} />
+          <Legend items={[{ label: "Both start at 100; the scale does not start at zero" }, { label: "Stablecoin deposits fall in the HYPE count when its price rises, and rise when it falls" }, { label: `Source: Hyperliquid for HYPE's price, ${INDEX_LABEL.toLowerCase()} for the TVL` }]} />
         </>
       }
       emptyLabel="No day is stored for this project"

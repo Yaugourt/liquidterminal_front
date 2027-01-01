@@ -55,7 +55,7 @@ export function PeersPanel({ read }: { read: ReadState<ProjectPage> }) {
         <Legend
           items={[
             ...(data && data.withFigure > rows.length ? [{ label: `${rows.length} of ${formatCount(data.withFigure)} shown` }] : []),
-            ...(data ? [{ label: `${formatCount(data.total - data.withFigure)} other rows of the category have no TVL: no figure, not zero` }] : []),
+            ...(data && data.total > data.withFigure ? [{ label: `${formatCount(data.total - data.withFigure)} other rows of the category show no TVL: no figure, or under $1,000` }] : []),
             { label: `${INDEX_LABEL}, TVL on Hyperliquid` },
           ]}
         />

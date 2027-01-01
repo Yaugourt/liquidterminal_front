@@ -54,10 +54,13 @@ export interface HeatWeek {
   total: number;
 }
 
-/** Each of the largest builders' part of the fees of each week, Monday to Sunday. A week with a day not read is left out: a part of it would be a part of less than a week. */
-export function weekShares(data: BuilderCodesDailyFees): { weeks: HeatWeek[]; shares: number[][]; most: number; left: number } {
+/**
+ * Each of the largest builders' part of the fees of each week, Monday to Sunday. A week with a day not read is left out: a
+ * part of it would be a part of less than a week. Null for a builder whose own file was not read on one of the days.
+ */
+export function weekShares(data: BuilderCodesDailyFees): { weeks: HeatWeek[]; shares: Array<Array<number | null>>; most: number; left: number } {
   const weeks: HeatWeek[] = [];
-  const shares: number[][] = data.builders.map(() => []);
+  const shares: Array<Array<number | null>> = data.builders.map(() => []);
   let left = 0;
   for (let at = data.days.findIndex((day) => weekday(day) === 0); at >= 0 && at + 7 <= data.days.length; at += 7) {
     const indexes = Array.from({ length: 7 }, (_, step) => at + step);
@@ -67,10 +70,12 @@ export function weekShares(data: BuilderCodesDailyFees): { weeks: HeatWeek[]; sh
       continue;
     }
     weeks.push({ start: data.days[at], end: data.days[at + 6], total });
-    // The whole table was read those days: a builder without a figure on one of them had none.
-    data.builders.forEach((builder, row) => shares[row].push(indexes.reduce((sum, index) => sum + (builder.fees[index] ?? 0), 0) / total));
+    data.builders.forEach((builder, row) => {
+      const own = sumWhole(builder.fees, indexes);
+      shares[row].push(own === null ? null : own / total);
+    });
   }
-  return { weeks, shares, most: Math.max(0, ...shares.flat()), left };
+  return { weeks, shares, most: Math.max(0, ...shares.flat().filter((share) => share !== null)), left };
 }
 
 export interface TrendsDayRow {

@@ -28,7 +28,7 @@ export const BUILDER_CODES_FAQ: readonly FaqEntry[] = [
   },
   {
     q: "How is a builder ranked?",
-    a: "The data source sorts its own ranking by the measure you pick: builder fees, volume or users. The page never re-sorts a shorter list.",
+    a: "The data source sorts its own ranking by the measure you pick: builder fees, volume or users, and the page keeps that order. The charts of the cost and of the fees per user take the builders listed and sort those alone by what they draw: their legends say so.",
   },
   {
     q: "Where does a builder's name come from?",
@@ -40,6 +40,6 @@ export const BUILDER_CODES_FAQ: readonly FaqEntry[] = [
   },
   {
     q: "What are protocol fees?",
-    a: "Every fee paid on the fills that carried a builder code, minus the builder fees: the part that goes to Hyperliquid.",
+    a: "Every fee paid on the fills that carried a builder code, minus the builder fees. They go to Hyperliquid and, on a HIP-3 market or a spot market whose deployer takes a share, in part to that deployer. The figures do not split the two.",
   },
 ];

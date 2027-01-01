@@ -19,11 +19,11 @@ export const appShare = (row: Row) => over(row.builderFees, row.totalFees);
 export const feesPerUser = (row: Row) => over(row.builderFees, row.users);
 export const volumePerFill = (row: Row) => over(row.volume, row.fills);
 
-/** What users pay on each app: the app's fee and the exchange's, in basis points of the volume, the dearest app first. */
+/** What users pay on each app: the app's fee and the rest, in basis points of the volume, the dearest app first. */
 export interface CostRow<T extends Row> {
   row: T;
   app: number;
-  /** The exchange's part. Below zero when it pays its users back more than it takes (rebates). */
+  /** The rest: Hyperliquid's fee, and the part of a HIP-3 or spot market's deployer. Below zero when it pays its users back more than it takes (rebates). */
   exchange: number;
   all: number;
   share: number | null;

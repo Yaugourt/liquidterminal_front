@@ -91,7 +91,7 @@ export function FeeSplitPanel({ read }: { read: BuilderCodesRead }) {
           </Figures>
         )
       }
-      legend={<Legend items={[{ label: "Builder fees", tone: "hip3" }, { label: "Protocol fees", tone: "muted" }, { label: charts ? "Per day: the total of the window over its days" : "Total fees include the builder fee" }]} />}
+      legend={<Legend items={[{ label: "Builder fees", tone: "hip3" }, { label: "Protocol fees: Hyperliquid's part and the market deployer's", tone: "muted" }, { label: charts ? "Per day: the total of the window over its days" : "Total fees include the builder fee" }]} />}
       emptyLabel="No fee was read"
       skeletonSize={3}
       {...state}

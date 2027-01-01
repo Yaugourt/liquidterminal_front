@@ -385,12 +385,16 @@ check("trends normal: 13 weeks, newest first; figures only on complete weeks; a 
     assert.equal(row.complete, row.daysRead === 7);
     if (row.complete) assert.ok(row.builderFees.value > 0 && row.pairsPerDay.value > 0, row.start);
     else {
-      assert.deepEqual(row.builderFees, { value: null, reason: R.WEEK_PARTIAL });
-      assert.deepEqual(row.change, { value: null, reason: R.WEEK_PARTIAL });
+      const reason = row.daysRead < row.daysDue ? R.WEEK_PARTIAL : R.WEEK_RUNNING;
+      assert.deepEqual(row.builderFees, { value: null, reason });
+      assert.deepEqual(row.change, { value: null, reason });
     }
     if (row.change.value !== null) assert.ok(row.complete && rows[i + 1].complete, row.start);
   });
-  assert.equal(tn.weeks.data.complete + tn.weeks.data.partial, 13);
+  // The newest week is not over: all its days so far were read, so nothing of it is missing.
+  assert.deepEqual([rows[0].daysRead, rows[0].daysDue, rows[0].builderFees.reason], [6, 6, R.WEEK_RUNNING]);
+  assert.equal(tn.weeks.data.partial, rows.filter((row) => row.daysRead < row.daysDue).length);
+  assert.equal(tn.weeks.data.complete + tn.weeks.data.partial, 12);
 });
 check("trends normal: three recent windows from the data source, the 7 day change withheld like the Overview's", () => {
   const rows = tn.recent.data.rows;
@@ -545,6 +549,10 @@ check("trends new pairs: a new pair is one of the day's pairs, the table has eve
   const { weeks, shares, left } = tables.weekShares(raw.fees.data);
   assert.deepEqual([weeks.length, left, weeks.every((week) => new Date(week.start).getUTCDay() === 1)], [3, 0, true]);
   weeks.forEach((_, i) => assert.ok(shares.reduce((sum, row) => sum + row[i], 0) <= 1 + 1e-9));
+  // A builder whose own file was not read on a day of a week has no part of that week: null, never 0.
+  const late = { ...raw.fees.data, builders: raw.fees.data.builders.map((row, i) => (i === 0 ? { ...row, fees: row.fees.map((value, day) => (raw.fees.data.days[day] === weeks[1].end ? null : value)) } : row)) };
+  assert.deepEqual(tables.weekShares(late).shares[0].map((share) => share === null), [false, true, false]);
+  assert.deepEqual(tables.weekShares(late).shares.slice(1), shares.slice(1));
   // Days not read: no part of a week is drawn as a week.
   assert.ok(tables.weekShares(tp.fees.data).left > 0);
   assert.ok(tables.dayRows(tp).filter((row) => tp.coverage.data.missingDays.includes(row.day)).every((row) => row.fees === null && row.pairs === null && row.perPair === null));

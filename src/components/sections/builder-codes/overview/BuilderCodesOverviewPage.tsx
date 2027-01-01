@@ -43,12 +43,12 @@ const noTopByFees = (answer: BuilderCodesTopBuilders) => !answer.builderFees?.ro
 function summaries(data: BuilderCodesOverview | null) {
   const month = data?.windows.data?.rows.find((row) => row.window === "30d") ?? null;
   const first = data?.topBuilders.data?.builderFees?.rows[0] ?? null;
-  const top10 = data?.concentration.data?.volume?.tiers.find((tier) => tier.top === 10)?.share.value ?? null;
+  const top10 = data?.concentration.data?.builderFees?.tiers.find((tier) => tier.top === 10)?.share.value ?? null;
   const split = data?.feeSplit.data?.rows.find((row) => row.window === "24h")?.builderShare.value ?? null;
   return {
     windows: month ? `${usdText(month.builderFees)} in builder fees over 30 days` : "1 hour, 7 days, 30 days",
     top: first ? `Most fees in 24h: ${builderLabel(first)}` : "The largest builders, 24h",
-    concentration: top10 !== null ? `Top 10 hold ${pctText(top10)} of 30 day volume` : "Share held by the largest builders",
+    concentration: top10 !== null ? `Top 10 hold ${pctText(top10)} of 30 day builder fees` : "Share held by the largest builders",
     split: split !== null ? `Builder share of fees, 24h: ${pctText(split)}` : "Builder and protocol fees",
   };
 }
@@ -92,7 +92,7 @@ function BuilderCodesBody() {
   const concentration = part("concentration", lines.concentration, "The concentration", data?.concentration, { key: "concentration", kind: "mixed", size: "medium", node: <PhoneFold title="How many apps make most of the money?" summary={summary.concentration}><ConcentrationPanel read={read} /></PhoneFold> });
   const costs: BoardPanel[] = lines.top
     ? []
-    : [{ key: "cost", kind: "chart", node: <PhoneFold title={COST_TITLE} summary="The app's fee and the exchange's, in basis points"><CostPanel id="builder-codes-cost" rows={data?.topBuilders.data?.builderFees?.rows ?? []} population="10 largest, 24 hours" rankedBy="builder fees" state={cost} /></PhoneFold> }];
+    : [{ key: "cost", kind: "chart", node: <PhoneFold title={COST_TITLE} summary="The app's fee and the rest, in basis points"><CostPanel id="builder-codes-cost" rows={data?.topBuilders.data?.builderFees?.rows ?? []} population="10 largest, 24 hours" rankedBy="builder fees" state={cost} /></PhoneFold> }];
   const rows: BoardRow[] = tables
     ? [{ panels: [activity] }, { panels: [windows] }, { panels: [top] }, { variant: "halves", panels: [split, concentration] }]
     : [{ panels: [activity] }, { variant: "main-side", panels: [windows, split] }, { panels: [top] }, { variant: "halves", panels: [...costs, concentration] }];

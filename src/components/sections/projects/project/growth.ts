@@ -80,6 +80,8 @@ export interface MonthMove {
   month: string;
   /** What the project holds at its end, or null for a month with no figure. */
   row: MonthRow | null;
+  /** False when the month before it is stored in part: its change then starts before the month does. */
+  startsWhole: boolean;
   /** The HYPE it is worth at its end, less what it was worth at the end of the month before. */
   change: number | null;
 }
@@ -104,7 +106,7 @@ export function monthMoves(history: ProjectHistory): MonthMove[] {
   for (let month = newest; moves.length < MOST_MONTHS; month = monthBefore(month)) {
     const [row, before] = [rows.get(month) ?? null, rows.get(monthBefore(month)) ?? null];
     const change = row === null || before === null || row.hype === null || before.hype === null ? null : row.hype - before.hype;
-    moves.unshift({ month, row, change });
+    moves.unshift({ month, row, startsWhole: before === null || endsItsMonth(before), change });
   }
   // The months before its first known move are no gap: it had none yet.
   const first = moves.findIndex((move) => move.change !== null);

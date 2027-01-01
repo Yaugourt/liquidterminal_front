@@ -11,7 +11,7 @@ import type { ReadState } from "../../perpetuals/shared/read";
 import { useBlockPanel } from "../../perpetuals/shared/useBlockPanel";
 import { Gap } from "../shared/Gap";
 import { STATE_TEXT } from "../shared/IndexCell";
-import { GAP_TEXT, GAP_TITLE, usdText } from "../shared/labels";
+import { dayText, GAP_TEXT, GAP_TITLE, usdText } from "../shared/labels";
 
 const pick = (answer: ProjectPage) => answer.index;
 // The figures are a third party's: no source of ours in the foot, the legend says where they come from.
@@ -38,6 +38,7 @@ export function IndexPanel({ read, wide = false }: { read: ReadState<ProjectPage
       <Figure
         label="Change, 7 days"
         size="sm"
+        sub={index.change7d !== null && data?.change7dTo ? `to ${dayText(data.change7dTo)}, in dollars` : undefined}
         tone={index.change7d === null ? "neutral" : index.change7d < 0 ? "down" : "up"}
         value={index.change7d === null ? <Gap text={GAP_TEXT[index.change7dGap ?? "not_reported"]} title={GAP_TITLE[index.change7dGap ?? "not_reported"]} /> : changeText(index.change7d)}
       />

@@ -52,7 +52,7 @@ export function BatchesPanel({ read }: { read: ProjectsRead }) {
           </Figures>
         )
       }
-      legend={<Legend items={[{ label: "Newest first" }, { label: "A day is a batch, not a launch" }]} />}
+      legend={<Legend items={[{ label: data && data.days > data.rows.length ? `The ${formatCount(data.rows.length)} newest of ${formatCount(data.days)} days` : "Newest first" }, { label: "A day is a batch, not a launch" }]} />}
       door={{ label: "Directory", href: "/projects/directory" }}
       emptyLabel="No project is listed"
       skeletonSize={8}

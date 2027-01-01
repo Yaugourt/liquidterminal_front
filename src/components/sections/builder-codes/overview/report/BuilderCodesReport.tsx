@@ -124,7 +124,7 @@ export function BuilderCodesReport({ data, onRetry }: { data: BuilderCodesOvervi
       id: "split",
       subject: "Fee split",
       title: day?.builderShare.value != null ? `Builder fees were ${pctText(day.builderShare.value)} of the fees paid on builder fills` : "The fees paid on builder fills",
-      text: "Total fees include the builder fee; protocol fees are the rest.",
+      text: "Total fees include the builder fee; protocol fees are the rest: Hyperliquid's part and, on HIP-3 and some spot markets, that of the market's deployer.",
       label: label(),
       caption: "Fees paid on builder fills",
       note: `Source ${statsSource()}.`,
