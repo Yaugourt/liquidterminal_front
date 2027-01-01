@@ -29,7 +29,7 @@ const BURN_MECHANISMS: { title: string; desc: string }[] = [
   },
   {
     title: "Gossip priority",
-    desc: "Two Dutch auctions on a three-minute cycle sell faster market-data reads. Each resets at ten times its last winning bid, floors at 0.1 HYPE, and the winning bid is burned from spot balance.",
+    desc: "Three Dutch auctions on a three-minute cycle sell faster market-data reads. Each resets at ten times its last winning bid, floors at 0.1 HYPE, and the winning bid is burned from spot balance.",
   },
 ];
 

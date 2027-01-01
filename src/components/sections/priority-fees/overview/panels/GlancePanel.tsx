@@ -11,7 +11,7 @@ import type { PfWindow, PriorityFeesOverview } from "@/services/priority-fees";
 import { NoData } from "../../../perpetuals/shared/checkup/NoData";
 import { useIsPhone } from "../../../perpetuals/shared/checkup/PhoneFold";
 import { useBlockPanel } from "../../../perpetuals/shared/useBlockPanel";
-import { countText, hypeText, payersOff, payerSplit, shareText, usdText } from "../model";
+import { absentSlots, absentWords, countText, hypeText, payersOff, payerSplit, shareText, usdText } from "../model";
 import { WINDOW_OPTIONS, type PfRead, type PfWindowKey } from "../read";
 
 const EXPECTED = ["hypedexer"] as const;
@@ -50,6 +50,7 @@ export function GlancePanel({ read }: { read: PfRead }) {
       : data.payers7d.data
     : null;
   const gossip = data?.gossipCycles.data ?? null;
+  const absent = data ? absentSlots(data) : [];
   if (!w) return null;
 
   const split = payers ? payerSplit(payers.rows, w.hype) : null;
@@ -248,18 +249,22 @@ export function GlancePanel({ read }: { read: PfRead }) {
             ? []
             : [
                 {
-                  label: "Auctions over",
+                  // The image has no legend: the slots counted are said in the cell when one is missing.
+                  label:
+                    absent.length > 0
+                      ? `Auctions, slots\u00a0${gossip.bySlot.map((row) => row.slot).join(",\u00a0")}`
+                      : "Auctions over",
                   value:
                     gossip.unpriced > 0
                       ? `${countText(gossip.auctions)}, ${countText(gossip.unpriced)} unpriced`
                       : countText(gossip.auctions),
                 },
                 {
-                  label: "Since",
+                  label: "Since, UTC",
                   value: (
                     <span
                       title={spanWords(gossip.from, gossip.to)}
-                    >{`${formatUtcDay(gossip.from)} ${formatUtcClock(gossip.from)} UTC`}</span>
+                    >{`${formatUtcDay(gossip.from)} ${formatUtcClock(gossip.from)}`}</span>
                   ),
                 },
               ]
@@ -295,6 +300,9 @@ export function GlancePanel({ read }: { read: PfRead }) {
               label:
                 "Gossip: its own window, whatever the one chosen; never added",
             },
+            ...absentWords(absent).map((words) => ({
+              label: `Gossip, ${words.toLowerCase()}`,
+            })),
             ...(gossip && gossip.unpriced > 0
               ? [
                   {

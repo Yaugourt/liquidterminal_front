@@ -34,8 +34,9 @@ export function rateBp(fill: PfFill, hypeUsd: number | null): number | null {
 export const bpText = (bp: number | null) => (bp === null ? "" : bp < 0.01 ? "< 0.01" : bp.toFixed(bp < 10 ? 2 : 1));
 
 /**
- * The classes of the rate histogram, in basis points: the bounds are those of the axis. 8 bp is not a cap: a higher rate, up
- * to 100%, is no faster and only breaks ties between orders received at a similar time (Hyperliquid docs, priority fees).
+ * The classes of the rate histogram, in basis points: the bounds are those of the axis. 8 bp is not a cap: for an IOC order a
+ * higher rate, up to 100%, is no faster and only breaks ties between orders received at a similar time; for an ALO order the
+ * rate sets the place in the queue (Hyperliquid docs, priority fees).
  */
 export const RATE_BOUNDS = [0, 0.1, 0.5, 1, 2, 4, 8] as const;
 
@@ -244,8 +245,7 @@ export interface GossipPrices {
   from: number;
   to: number;
   auctions: number;
-  /** The slots the stored readings hold, and the figures of those with a price. */
-  read: number[];
+  /** The figures of the slots with a price. */
   slots: { slot: number; median: number; lowest: number; highest: number }[];
   stored: number;
   recovered: number;
@@ -270,7 +270,6 @@ export function gossipPrices(costs: PfGossipCosts | undefined): GossipPrices | n
     from: Math.min(...starts),
     to: Math.max(...starts),
     auctions: all.length,
-    read: costs.slots.map((slot) => slot.slot),
     slots: costs.slots.flatMap(({ slot }) => {
       const prices = rows.filter((row) => row.slot === slot).map((row) => row.price);
       return prices.length === 0 ? [] : [{ slot, median: median(prices) ?? 0, lowest: Math.min(...prices), highest: Math.max(...prices) }];
@@ -282,6 +281,18 @@ export function gossipPrices(costs: PfGossipCosts | undefined): GossipPrices | n
     unread: without("unread"),
   };
 }
+
+/**
+ * The slots with an auction running that the stored readings do not hold: a sum over the readings leaves them out. Hyperliquid
+ * runs three, the readings of the source had two when this was written. None when either block was not read.
+ */
+export function absentSlots({ gossipLive, gossipCycles }: Pick<PriorityFeesOverview, "gossipLive" | "gossipCycles">): number[] {
+  const held = gossipCycles.data?.bySlot.map((row) => row.slot);
+  return held && gossipLive.data ? gossipLive.data.slots.map((row) => row.slot).filter((slot) => !held.includes(slot)) : [];
+}
+
+/** "Slot 2: not in the stored readings", or nothing. */
+export const absentWords = (slots: readonly number[]): string[] => (slots.length === 0 ? [] : [`${slots.length === 1 ? "Slot" : "Slots"} ${slots.join(", ")}: not in the stored readings`]);
 
 /** Why the other auctions have no dot, one sentence a reason. */
 export function unpricedWords(view: GossipPrices): string[] {

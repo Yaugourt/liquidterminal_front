@@ -55,9 +55,10 @@ export const PriorityMechanismsCard = memo(function PriorityMechanismsCard({
             </span>
           </div>
           <p className="text-[11px] leading-relaxed text-text-secondary">
-            A rate of notional the order sets, charged from undelegated staking balance. Up to 8
-            bps a higher rate is faster; above, it only breaks ties. A resting order pays it
-            whether or not it fills. Everything above measures this.
+            A rate of notional the order sets, charged from undelegated staking balance. On an IOC
+            order a higher rate is faster up to 8 bps and only breaks ties above. On a resting
+            order it sets the place in the queue, and is paid whether or not the order fills.
+            Everything above measures this.
           </p>
         </div>
 
@@ -70,7 +71,7 @@ export const PriorityMechanismsCard = memo(function PriorityMechanismsCard({
             </span>
           </div>
           <p className="text-[11px] leading-relaxed text-text-secondary">
-            Dutch auctions on a three-minute cycle selling faster market-data reads, charged from
+            Three Dutch auctions on a three-minute cycle selling faster market-data reads, charged from
             spot balance, each resetting at 10x its last winning bid above a 0.1 HYPE floor. Buys
             queue position on the read path.
           </p>

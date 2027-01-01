@@ -23,7 +23,7 @@ import { WeekdayBurnDots } from "../panels/WeekdayPanel";
 import { Key } from "../../../hype/shared/ink";
 import { WEEKDAYS } from "../../../traders/activity/model";
 import { COST_WINDOW, fillCosts, payerDots, PAYERS_TOP, runningBurn, TOTAL_RECENT, weekdayBurn, WEEKDAY_RECENT } from "../charts-model";
-import { burnAndMoves, countText, dailyMedian, gossipPrices, hypeText, MOVE_RECENT, newestReadAt, PAYERS_OFF_LINE, payersOff, payerSplit, priorityUse, shareText, unpricedWords, usdText } from "../model";
+import { absentSlots, burnAndMoves, countText, dailyMedian, gossipPrices, hypeText, MOVE_RECENT, newestReadAt, PAYERS_OFF_LINE, payersOff, payerSplit, priorityUse, shareText, unpricedWords, usdText } from "../model";
 import { spanWords } from "../panels/GlancePanel";
 import { freshText, payersDailyLine, PAYERS_WINDOW, withoutShare } from "../payers-daily";
 
@@ -206,8 +206,9 @@ export function PriorityFeesReport({ data, payersDaily, gossipDaily, onRetry }: 
     const n = sources.cite("gossip", `${indexer}, stored readings of the gossip auctions${at(data.gossipCycles.readAt)}.`);
     const prices = gossipPrices(gossip.costs);
     const without = prices ? unpricedWords(prices) : [];
+    const absent = absentSlots(data);
     const perSlot = prices ? ` ${prices.slots.map((slot) => `The median auction of slot ${slot.slot} cost ${hypeText(slot.median)} HYPE, from ${hypeText(slot.lowest)} to ${hypeText(slot.highest)}.`).join(" ")}` : "";
-    chapters.push({ id: "gossip", subject: "Gossip priority", title: `Gossip auctions burned ${gossip.unpriced > 0 ? "at least " : ""}${hypeText(gossip.burned)} HYPE`, text: `${countText(gossip.auctions)} gossip auctions started ${spanWords(gossip.from, gossip.to)} and ended.${gossip.unpriced > 0 ? ` ${countText(gossip.unpriced)} ${gossip.unpriced === 1 ? "has" : "have"} no known price and ${gossip.unpriced === 1 ? "adds" : "add"} nothing, so the figure is a floor.` : ""}${perSlot} It is another mechanism than the order priority and is never added to it. Source ${n}.`,
+    chapters.push({ id: "gossip", subject: "Gossip priority", title: `Gossip auctions burned ${gossip.unpriced > 0 || absent.length > 0 ? "at least " : ""}${hypeText(gossip.burned)} HYPE`, text: `${countText(gossip.auctions)} gossip auctions started ${spanWords(gossip.from, gossip.to)} and ended.${gossip.unpriced > 0 ? ` ${countText(gossip.unpriced)} ${gossip.unpriced === 1 ? "has" : "have"} no known price and ${gossip.unpriced === 1 ? "adds" : "add"} nothing, so the figure is a floor.` : ""}${absent.length > 0 ? ` Slot ${absent.join(", ")} is not in the stored readings, so its burn is not counted.` : ""}${perSlot} It is another mechanism than the order priority and is never added to it. Source ${n}.`,
       figure: prices && (
         <ReportFigure label={figureLabel()} caption={`Price of each gossip auction started ${spanWords(prices.from, prices.to)}, in HYPE`} note={`One dot per auction, on a scale that grows by ratio. ${countText(prices.stored)} prices were stored by the source; ${countText(prices.recovered)} are a tenth of the start of the next auction of the slot, the rule of Hyperliquid.${without.length > 0 ? ` ${without.join(". ")}.` : ""}`}>
           <GossipCostsChart view={prices} height={260} />

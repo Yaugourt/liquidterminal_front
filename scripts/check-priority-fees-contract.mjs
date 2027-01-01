@@ -41,7 +41,7 @@ const types = await import(pathToFileURL(path.join(dir, "types.ts")).href);
 const { parsePriorityFeesOverview, CONTRACT_MISMATCH } = await import(pathToFileURL(path.join(dir, "parse.ts")).href);
 
 const overviewDir = path.resolve("src/components/sections/priority-fees/overview");
-const { gossipPrices, payersOff, priorityUse, unpricedWords, USE_DAYS } = await import(pathToFileURL(path.join(overviewDir, "model.ts")).href);
+const { absentSlots, absentWords, gossipPrices, payersOff, priorityUse, unpricedWords, USE_DAYS } = await import(pathToFileURL(path.join(overviewDir, "model.ts")).href);
 const { priorityFeesFaq } = await import(pathToFileURL(path.join(overviewDir, "faq.ts")).href);
 
 const fixtureDir = path.resolve("scripts/fixtures/priority-fees");
@@ -199,6 +199,10 @@ check("gossip prices: a price is the one of the recent auctions, and the totals 
     assert.deepEqual([slot.lowest, slot.highest], [Math.min(...prices), Math.max(...prices)]);
   }
   assert.deepEqual(unpricedWords(view), []);
+  // Three slots run, two are in the stored readings: every panel that adds them up says which one is missing.
+  assert.deepEqual(absentSlots(normal), [2]);
+  assert.deepEqual(absentWords([2]), ["Slot 2: not in the stored readings"]);
+  assert.deepEqual([absentSlots({ ...normal, gossipLive: { ...normal.gossipLive, data: null } }), absentWords([])], [[], []]);
   console.log(`     ${view.slots.map((s) => `slot ${s.slot}: median ${s.median}, ${s.lowest} to ${s.highest}`).join("; ")}`);
 });
 check("gossip prices: an auction that waits for the next one has no price, and an older back gives no panel", () => {

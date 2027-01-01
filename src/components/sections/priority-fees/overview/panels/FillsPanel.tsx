@@ -100,7 +100,8 @@ export function FillsPanel({ read, height }: { read: PfRead; height: number }) {
           <Legend
             items={[
               { label: "Rate: HYPE paid at the price of the read, over the value" },
-              { label: "Above 8 bp a higher rate is no faster, it only breaks ties" },
+              { label: "Immediate orders (IOC): above 8 bp, no faster, it only breaks ties" },
+              { label: "Resting orders (ALO): the rate sets the place in the queue" },
               ...(view === "charts" && rates.length > 0 ? [{ label: BARS }] : []),
               ...(view !== "charts" && dollarsFold && hypeUsd !== null ? [{ label: "Dollars folded: every fill paid under $0.01" }] : []),
             ]}

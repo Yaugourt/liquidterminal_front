@@ -13,7 +13,7 @@ import { NoData } from "../../../perpetuals/shared/checkup/NoData";
 import { CardValue, PhoneCard, PhoneCards } from "../../../perpetuals/shared/checkup/PhoneCards";
 import { useIsPhone } from "../../../perpetuals/shared/checkup/PhoneFold";
 import { useBlockPanel } from "../../../perpetuals/shared/useBlockPanel";
-import { countText, hypeText } from "../model";
+import { absentSlots, absentWords, countText, hypeText } from "../model";
 import type { PfRead } from "../read";
 import { spanWords } from "./GlancePanel";
 
@@ -93,6 +93,7 @@ export function GossipWinnersPanel({ read }: { read: PfRead }) {
           items={[
             { label: "Winner: the IP the next auction of the slot names" },
             ...(data && data.unpriced > 0 ? [{ label: `${countText(data.unpriced)} ${data.unpriced === 1 ? "auction has" : "auctions have"} no known price: the burn is a floor` }] : []),
+            ...(read.data ? absentWords(absentSlots(read.data)).map((label) => ({ label })) : []),
             ...(data ? data.byDay.map((d) => ({ label: `${formatUtcDay(d.day)}: ${hypeText(d.burned)} HYPE over ${countText(d.auctions)} auctions` })) : []),
           ]}
         />
