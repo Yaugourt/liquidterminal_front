@@ -9,6 +9,9 @@ import { blockSchema, type Block } from "@/services/perps/types";
 
 export type { Block };
 
+/** The reason of the two blocks of payers while their ranking, a paid read, is switched off on the service (off by default). A known state, not a failure. */
+export const PAYERS_OFF_REASON = "PF_PAYERS_OFF";
+
 const count = z.int();
 const time = z.int();
 const nullableNumber = z.nullable(z.number());

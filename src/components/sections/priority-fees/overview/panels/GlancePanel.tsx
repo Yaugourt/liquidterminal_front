@@ -11,7 +11,7 @@ import type { PfWindow, PriorityFeesOverview } from "@/services/priority-fees";
 import { NoData } from "../../../perpetuals/shared/checkup/NoData";
 import { useIsPhone } from "../../../perpetuals/shared/checkup/PhoneFold";
 import { useBlockPanel } from "../../../perpetuals/shared/useBlockPanel";
-import { countText, hypeText, payerSplit, shareText, usdText } from "../model";
+import { countText, hypeText, payersOff, payerSplit, shareText, usdText } from "../model";
 import { WINDOW_OPTIONS, type PfRead, type PfWindowKey } from "../read";
 
 const EXPECTED = ["hypedexer"] as const;
@@ -32,7 +32,8 @@ export function spanWords(from: number, to: number): string {
 /**
  * Priority at a glance: the order priority of the window (burned, fills, payers, concentration, largest fill) and, apart,
  * the gossip burn of the auctions read. The window switch reads nothing: both windows are in the answer. A figure the back
- * could not read is an en dash with its reason, never 0. The median of a day and the payer ranking live in their panels.
+ * could not read is an en dash with its reason, never 0. While the ranking of payers is switched off, the concentration gives
+ * its cell to what one address pays on average, from the window itself. The median of a day and the payer ranking live in their panels.
  */
 export function GlancePanel({ read }: { read: PfRead }) {
   const [win, setWin] = useState<PfWindowKey>("24h");
@@ -138,8 +139,28 @@ export function GlancePanel({ read }: { read: PfRead }) {
       />
     </>
   );
-  const secondCells = (
-    <>
+  const concentration =
+    payersOff(data) && w.payers > 0 ? (
+      <RibbonCell
+        label="Mean per payer, HYPE"
+        value={hypeText(w.hype / w.payers)}
+        lines={[
+          {
+            label: "Dollars, est.",
+            value:
+              usd === null ? (
+                <NoData reason="No HYPE price in this read" />
+              ) : (
+                usdText(usd / w.payers)
+              ),
+          },
+          {
+            label: "Paid fills per payer",
+            value: countText(Math.round(w.fills / w.payers)),
+          },
+        ]}
+      />
+    ) : (
       <RibbonCell
         label="Top 10 payers"
         value={
@@ -178,6 +199,10 @@ export function GlancePanel({ read }: { read: PfRead }) {
           },
         ]}
       />
+    );
+  const secondCells = (
+    <>
+      {concentration}
       <RibbonCell
         label="Largest fill, HYPE"
         value={

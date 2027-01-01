@@ -40,7 +40,9 @@ const dir = path.resolve("src/services/priority-fees");
 const types = await import(pathToFileURL(path.join(dir, "types.ts")).href);
 const { parsePriorityFeesOverview, CONTRACT_MISMATCH } = await import(pathToFileURL(path.join(dir, "parse.ts")).href);
 
-const { gossipPrices, priorityUse, unpricedWords, USE_DAYS } = await import(pathToFileURL(path.resolve("src/components/sections/priority-fees/overview/model.ts")).href);
+const overviewDir = path.resolve("src/components/sections/priority-fees/overview");
+const { gossipPrices, payersOff, priorityUse, unpricedWords, USE_DAYS } = await import(pathToFileURL(path.join(overviewDir, "model.ts")).href);
+const { priorityFeesFaq } = await import(pathToFileURL(path.join(overviewDir, "faq.ts")).href);
 
 const fixtureDir = path.resolve("scripts/fixtures/priority-fees");
 /** The recording: the request, the clock, and the response the route gave (status, headers, body). */
@@ -58,7 +60,7 @@ const check = (label, fn) => {
 };
 
 const blockNames = Object.keys(types.PRIORITY_FEES_BLOCK_SCHEMAS);
-for (const name of ["normal", "stale", "partial"]) {
+for (const name of ["normal", "stale", "partial", "payers-off"]) {
   const raw = answer(name);
   for (const block of blockNames) check(`${name}: ${block} fits its schema`, () => types.PRIORITY_FEES_BLOCK_SCHEMAS[block].parse(raw[block]));
   check(`${name}: parsePriorityFeesOverview keeps every block as the back sent it`, () => {
@@ -213,6 +215,22 @@ check("partial: the blocks with no copy are unavailable with their reason, the o
     assert.deepEqual(partial[block].reasons, [reason], block);
   }
   for (const block of ["window24h", "hourly", "gossipLive"]) assert.ok(partial[block].data !== null, block);
+});
+
+check("payers off: the two rankings say they are switched off, and only that reason is a switch", () => {
+  const off = answer("payers-off");
+  for (const block of ["payers24h", "payers7d"]) assert.deepEqual(off[block], { status: "unavailable", readAt: null, source: [], reasons: [types.PAYERS_OFF_REASON], data: null }, block);
+  assert.equal(payersOff(parsePriorityFeesOverview(off)), true);
+  // A ranking that could not be read is a failure with its Retry, and a page with no answer yet says nothing.
+  for (const name of ["normal", "stale", "partial"]) assert.equal(payersOff(answer(name)), false, name);
+  assert.equal(payersOff(null), false);
+  assert.equal(payersOff({ ...normal, payers24h: off.payers24h }), false, "one window still has its ranking");
+});
+check("payers off: the questions about the ranking leave the page, the others stay", () => {
+  const all = priorityFeesFaq(false).map((entry) => entry.q);
+  const left = priorityFeesFaq(true).map((entry) => entry.q);
+  assert.deepEqual(all.filter((q) => !left.includes(q)), ["Do the largest payers pay more each time?", "Who are the payers?"]);
+  assert.ok(left.every((q) => all.includes(q)));
 });
 
 check("not modified: 304 with no body and the ETag of the normal answer", () => {
