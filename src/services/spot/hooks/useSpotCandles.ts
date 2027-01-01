@@ -11,6 +11,8 @@ export const SPOT_CANDLES_POLL_MS: Readonly<Record<SpotCandleInterval, number>> 
 /** While the backend says it has not read them yet, they are asked again this soon, at most this many times. */
 export const SPOT_CANDLES_FIRST_MS = 5_000;
 export const SPOT_CANDLES_FIRST_TRIES = 5;
+/** Past those tries, as long as it has none to give: it reads them as soon as it has room, and the panel has nothing to show. */
+export const SPOT_CANDLES_WAIT_MS = 15_000;
 
 /** An answer is of the pair and interval asked: while another one's is still held, this one has not come back. */
 const isOf = (read: SpotCandlesRead | null, pair: string | null, interval: SpotCandleInterval) =>
@@ -19,7 +21,7 @@ const isOf = (read: SpotCandlesRead | null, pair: string | null, interval: SpotC
 /**
  * The candles of the pair shown: read once, then every 2 minutes (hours) or 10 (days) while their panel is on screen and
  * the browser tab visible. The first ask of a pair starts the backend's own read: as long as the answer says so, it is
- * asked again after 5 s, five times at most. A failed read keeps the candles held for this pair and interval.
+ * asked again after 5 s, five times at most, then every 15 s. A failed read keeps the candles held for this pair and interval.
  * @param index The token's index.
  * @param pair The coin of the pair shown; null asks nothing.
  * @param onScreen Whether the panel is in the window.
@@ -71,9 +73,10 @@ export function useSpotCandles(index: number, pair: string | null, interval: Spo
       const timer = setTimeout(ask, SPOT_CANDLES_FIRST_MS);
       return () => clearTimeout(timer);
     }
+    const period = notRead ? SPOT_CANDLES_WAIT_MS : SPOT_CANDLES_POLL_MS[interval];
     // Back on screen after more than a period: ask at once.
-    if (Date.now() - asked.current.at >= SPOT_CANDLES_POLL_MS[interval]) ask();
-    return setVisibleInterval(ask, SPOT_CANDLES_POLL_MS[interval]);
+    if (Date.now() - asked.current.at >= period) ask();
+    return setVisibleInterval(ask, period);
   }, [enabled, onScreen, isLoading, answer, notRead, key, pair, interval, beat, refetch]);
 
   return {

@@ -9,11 +9,13 @@ export const HIP4_CANDLES_POLL_MS = 120_000;
 /** While the backend says it has not read them yet, they are asked again this soon, at most this many times. */
 export const HIP4_CANDLES_FIRST_MS = 4_000;
 export const HIP4_CANDLES_FIRST_TRIES = 5;
+/** Past those tries, as long as it has none to give: it reads them as soon as it has room, and the panel has nothing to show. */
+export const HIP4_CANDLES_WAIT_MS = 15_000;
 
 /**
  * The trade prices of one outcome: read once when the panel first shows, then every 2 minutes while it is on screen (and
  * the browser tab visible). The first ask of an outcome starts the backend's own read: as long as the answer says so, it
- * is asked again after 4 s, five times at most. A failed read keeps the candles held for this outcome.
+ * is asked again after 4 s, five times at most, then every 15 s. A failed read keeps the candles held for this outcome.
  * @param market The market of the page.
  * @param outcomeId The chosen outcome.
  * @param onScreen Whether the panel is in the window.
@@ -54,9 +56,10 @@ export function useHip4MarketCandles(market: Hip4MarketRef, outcomeId: number, o
       const timer = setTimeout(ask, HIP4_CANDLES_FIRST_MS);
       return () => clearTimeout(timer);
     }
+    const period = notRead ? HIP4_CANDLES_WAIT_MS : HIP4_CANDLES_POLL_MS;
     // Back on screen after more than a period: ask at once.
-    if (Date.now() - asked.current.at >= HIP4_CANDLES_POLL_MS) ask();
-    return setVisibleInterval(ask, HIP4_CANDLES_POLL_MS);
+    if (Date.now() - asked.current.at >= period) ask();
+    return setVisibleInterval(ask, period);
   }, [onScreen, isLoading, current, notRead, outcomeId, beat, refetch]);
 
   return {
