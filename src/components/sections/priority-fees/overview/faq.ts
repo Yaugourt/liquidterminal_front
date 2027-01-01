@@ -16,6 +16,6 @@ export const PRIORITY_FEES_FAQ: readonly FaqEntry[] = [
   { q: "Why does a gossip auction have no price?", a: "The data source stores the closing price of some auctions only. The burn adds those and counts the others, so it is a floor." },
   { q: "How is the price of the other auctions known?", a: "From the next one: Hyperliquid starts each auction at 10 times the previous winning price of its slot, so a tenth of that start is the price. It needs a next auction that was read and names a winner. An auction sold to nobody and the newest of each slot have no price, and the panel counts them." },
   { q: "How is the gossip burn of a day counted?", a: "Each auction is recorded as it ends, about 1,440 a day on three slots, and the prices are added by UTC day. An auction that was not read is not in the sum, so a day is a floor. The chart is drawn from 14 whole days on." },
-  { q: "Why are IPs masked?", a: "A gossip auction is won by the IP of a node, not by a wallet. The page hides the last number of each IP." },
+  { q: "Why are IPs masked?", a: "A gossip auction is won by the IP of a node, not by a wallet. The last number of each IP is hidden before it reaches your browser. Winners are counted on the whole address, so two lines with the same masked IP are two different addresses." },
   { q: "How fresh are the figures?", a: "Each panel shows when its data was read. The live auctions are read every 20 seconds, the last fills every minute, the 24 hour window every 5 minutes, the daily series every hour." },
 ];

@@ -3,7 +3,7 @@ import type { Block, PfCostKnown, PfDay, PfFill, PfGossipCosts, PfPayer, Priorit
 
 /*
  * Pure helpers of the Priority fees Overview: the texts of HYPE, dollar and rate figures, the shares of the payers, the
- * classes of the rate histogram, the masking of IPs and the rank correlation of the Report. No clock, no I/O.
+ * classes of the rate histogram and the rank correlation of the Report. No clock, no I/O.
  */
 
 /** HYPE with the precision its size needs: four decimals under 1, two under 100, compact above. Never a dash. */
@@ -78,18 +78,6 @@ export function payerSplit(rows: readonly PfPayer[], total: number) {
     hundredth: rows.length >= 100 ? rows[99].hype : null,
   };
 }
-
-/** Masks the last number of an IPv4 address (`198.51.100.x`); an address in another shape is cut after its fourth group. */
-export function maskIp(ip: string): string {
-  const v4 = ip.split(".");
-  if (v4.length === 4) return `${v4.slice(0, 3).join(".")}.x`;
-  const v6 = ip.split(":");
-  return v6.length > 4 ? `${v6.slice(0, 4).join(":")}:x` : ip;
-}
-
-/** The one switch of the page: IPs are shown masked. The route serves them whole. */
-export const MASK_IPS = true;
-export const ipText = (ip: string) => (MASK_IPS ? maskIp(ip) : ip);
 
 /** Median of the full days (the running one left out). */
 export function dailyMedian(days: readonly PfDay[]): number | null {

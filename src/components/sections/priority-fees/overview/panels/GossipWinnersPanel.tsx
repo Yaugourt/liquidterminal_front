@@ -13,7 +13,7 @@ import { NoData } from "../../../perpetuals/shared/checkup/NoData";
 import { CardValue, PhoneCard, PhoneCards } from "../../../perpetuals/shared/checkup/PhoneCards";
 import { useIsPhone } from "../../../perpetuals/shared/checkup/PhoneFold";
 import { useBlockPanel } from "../../../perpetuals/shared/useBlockPanel";
-import { countText, hypeText, ipText } from "../model";
+import { countText, hypeText } from "../model";
 import type { PfRead } from "../read";
 import { spanWords } from "./GlancePanel";
 
@@ -33,7 +33,8 @@ const unknownWinner = <NoData reason="The next auction of the slot was not read"
 /**
  * The gossip auctions over in the window read: by IP (auctions won, read from the next auction of each slot, and the HYPE
  * burned by those with a stored closing price) or auction by auction. The title writes the real window of the copy, which
- * can be shorter than 24 hours while it fills. An auction without a stored price adds nothing: the burn is a floor.
+ * can be shorter than 24 hours while it fills. An auction without a stored price adds nothing: the burn is a floor. The API
+ * masks the IPs and gives each winner a key: two rows with the same masked IP are two addresses.
  */
 export function GossipWinnersPanel({ read }: { read: PfRead }) {
   const phone = useIsPhone();
@@ -48,7 +49,7 @@ export function GossipWinnersPanel({ read }: { read: PfRead }) {
   const maxWon = winners[0]?.won ?? 0;
 
   const ipColumns: DataTableColumn<PfWinner>[] = [
-    { id: "ip", header: "IP", width: "minmax(130px,1fr)", cell: (w) => <span className="mono">{ipText(w.ip)}</span> },
+    { id: "ip", header: "IP", width: "minmax(130px,1fr)", cell: (w) => <span className="mono">{w.ip}</span> },
     {
       id: "won",
       header: "Auctions won",
@@ -70,7 +71,7 @@ export function GossipWinnersPanel({ read }: { read: PfRead }) {
     { id: "start", header: "Auction start, UTC", width: "136px", sortValue: (c) => c.start, firstDirection: "desc", cell: (c) => <span className="mono">{when(c.start)}</span> },
     { id: "slot", header: "Slot", width: "56px", numeric: true, cell: (c) => <span className="mono">{c.slot}</span> },
     { id: "price", header: "Closing price, HYPE", width: "136px", numeric: true, sortValue: (c) => c.price, cell: (c) => (c.price === null ? unpriced : <span className="mono">{hypeText(c.price)}</span>) },
-    { id: "winner", header: "Winner", width: "minmax(130px,1fr)", cell: (c) => (c.winner === null ? unknownWinner : <span className="mono">{ipText(c.winner)}</span>) },
+    { id: "winner", header: "Winner", width: "minmax(130px,1fr)", cell: (c) => (c.winner === null ? unknownWinner : <span className="mono">{c.winner}</span>) },
   ];
 
   const title = data ? spanWords(data.from, data.to) : "";
@@ -105,18 +106,18 @@ export function GossipWinnersPanel({ read }: { read: PfRead }) {
         phone ? (
           <PhoneCards
             rows={winners}
-            rowId={(w) => w.ip}
+            rowId={(w) => w.key}
             title="Gossip winners by IP"
             description="The IPs that won gossip auctions in the window read."
             card={(w) => (
               <PhoneCard
-                head={<span className="mono min-w-0 truncate">{ipText(w.ip)}</span>}
+                head={<span className="mono min-w-0 truncate">{w.ip}</span>}
                 values={[<CardValue key="w" label="Auctions won" value={countText(w.won)} />, <CardValue key="b" label="HYPE burned, priced" value={w.priced === 0 ? <NoData reason="No stored price" /> : hypeText(w.burned)} />, <CardValue key="l" label="Last win" value={when(w.lastWin)} />]}
               />
             )}
           />
         ) : (
-          <DataTable caption="Gossip auctions won by IP" columns={ipColumns} rows={winners} rowId={(w) => w.ip} rowHeight={32} captureRows={10} emptyLabel="No auction has a known winner yet" />
+          <DataTable caption="Gossip auctions won by IP" columns={ipColumns} rows={winners} rowId={(w) => w.key} rowHeight={32} captureRows={10} emptyLabel="No auction has a known winner yet" />
         )
       ) : phone ? (
         <PhoneCards
@@ -132,7 +133,7 @@ export function GossipWinnersPanel({ read }: { read: PfRead }) {
                   <span className="text-text-secondary">slot {c.slot}</span>
                 </>
               }
-              values={[<CardValue key="p" label="Closing price, HYPE" value={c.price === null ? unpriced : hypeText(c.price)} />, <CardValue key="w" label="Winner" value={c.winner === null ? unknownWinner : ipText(c.winner)} />]}
+              values={[<CardValue key="p" label="Closing price, HYPE" value={c.price === null ? unpriced : hypeText(c.price)} />, <CardValue key="w" label="Winner" value={c.winner === null ? unknownWinner : c.winner} />]}
             />
           )}
         />

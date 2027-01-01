@@ -7,7 +7,7 @@ import { formatUtcClock } from "@/lib/formatters/dateFormatting";
 import type { PfGossipLive, PriorityFeesOverview } from "@/services/priority-fees";
 import { NoData } from "../../../perpetuals/shared/checkup/NoData";
 import { useBlockPanel } from "../../../perpetuals/shared/useBlockPanel";
-import { hypeText, ipText } from "../model";
+import { hypeText } from "../model";
 import type { PfRead } from "../read";
 
 const EXPECTED = ["hyperliquid"] as const;
@@ -55,7 +55,7 @@ export function GossipAuctionsPanel({ read }: { read: PfRead }) {
             lines={[
               { label: "Started at", value: `${hypeText(slot.startPrice)}${atFloor(slot.startPrice) ? " (floor)" : ""}` },
               { label: "Ends", value: `${formatUtcClock(slot.start + slot.durationSeconds * 1000)} UTC` },
-              { label: "Previous winner", value: slot.previousWinner === null ? <NoData reason="No winner yet at the floor" /> : <span className="mono">{ipText(slot.previousWinner)}</span> },
+              { label: "Previous winner", value: slot.previousWinner === null ? <NoData reason="No winner yet at the floor" /> : <span className="mono">{slot.previousWinner}</span> },
             ]}
           />
         ))}

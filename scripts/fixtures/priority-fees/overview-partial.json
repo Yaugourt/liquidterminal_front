@@ -9,7 +9,7 @@
   "response": {
     "status": 200,
     "headers": {
-      "etag": "W/\"priority-fees-overview-69d79727597bf64f\"",
+      "etag": "W/\"priority-fees-overview-daa1a80719de4c4c\"",
       "cache-control": "no-cache",
       "content-type": "application/json; charset=utf-8"
     },
@@ -256,7 +256,8 @@
                 "durationSeconds": 180,
                 "startPrice": 11.3173562,
                 "price": 3.25170318,
-                "previousWinner": "198.51.100.20"
+                "previousWinner": "198.51.100.x",
+                "previousWinnerKey": "012f2ee9fcf68cc1"
               },
               {
                 "slot": 1,
@@ -264,7 +265,8 @@
                 "durationSeconds": 180,
                 "startPrice": 1.2678669,
                 "price": 0.42813167,
-                "previousWinner": "192.0.2.10"
+                "previousWinner": "192.0.2.x",
+                "previousWinnerKey": "3d36bf434d4e610e"
               },
               {
                 "slot": 2,
@@ -272,7 +274,8 @@
                 "durationSeconds": 180,
                 "startPrice": 0.1,
                 "price": 0.1,
-                "previousWinner": null
+                "previousWinner": null,
+                "previousWinnerKey": null
               }
             ],
             "floor": 0.1
