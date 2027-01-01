@@ -14,7 +14,7 @@ import type { HypePanelProps } from "../../shared/panel";
 import { RowFill } from "../../shared/RowFill";
 import { Twin, useTwinPart } from "../../shared/Twin";
 import { MONTH_COLUMNS } from "../columns";
-import { incomeMonths, monthText, partMonthsText, type IncomeMonth } from "../trends";
+import { incomeMonths, monthText, noWholeDayText, partMonthsText, type IncomeMonth } from "../trends";
 
 const HEIGHT = 230;
 function MonthsChart({ months, height }: { months: readonly IncomeMonth[]; height: number }) {
@@ -58,7 +58,7 @@ export function MonthsPanel({ block, state }: { block: HypeBlock<RevenueDaily> |
       suffix="calendar months, UTC"
       {...state}
       status={data && months.length === 0 ? "empty" : state.status}
-      emptyLabel="No day has its whole income"
+      emptyLabel={(data && noWholeDayText(data)) ?? undefined}
       capture={{ filename: "hype-income-by-month" }}
       figures={
         best && last ? (
@@ -73,7 +73,7 @@ export function MonthsPanel({ block, state }: { block: HypeBlock<RevenueDaily> |
           {part === "chart" && <><Key ink="blue">Measured</Key><Key ink="blue" fill="estimated">Estimated</Key></>}
           <Key>Without the reserve payments</Key>
           {partMonths && <Key>{`${part === "chart" ? "Drawn lighter, not a whole month" : "Not a whole month"}: ${partMonths}`}</Key>}
-          <ReadNotes block={block} />
+          <ReadNotes block={block} income />
         </>
       }
       skeleton="block"

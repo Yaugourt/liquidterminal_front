@@ -66,7 +66,7 @@ export function SignedBars({ bars, label, axisText, valueText, tip, height = 230
   };
 
   return (
-    <div ref={ref} role="group" aria-label={label} tabIndex={0} style={{ height }} className="focus-ring relative w-full touch-pan-y rounded-[2px]" onPointerMove={at} onPointerDown={at} onPointerLeave={(event) => event.pointerType === "mouse" && setAnchor(null)} onBlur={() => setAnchor(null)} onKeyDown={onKey}>
+    <div ref={ref} data-chart="hype-signed-bars" role="group" aria-label={label} tabIndex={0} style={{ height }} className="focus-ring relative w-full touch-pan-y rounded-[2px]" onPointerMove={at} onPointerDown={at} onPointerLeave={(event) => event.pointerType === "mouse" && setAnchor(null)} onBlur={() => setAnchor(null)} onKeyDown={onKey}>
       {width > 0 && count > 0 && (
         <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} role="img" aria-label={label} className="block text-[12px]">
           {niceTicks(low, high, 5).filter((tick) => tick >= low && tick <= high).map((tick) => (

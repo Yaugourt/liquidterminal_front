@@ -24,7 +24,7 @@ const stepName: FoldColumn<WalkStep> = {
   header: "Step",
   width: "minmax(230px,1fr)",
   cell: (row) => (
-    <RowName mark={<Swatch ink={STEP[row.key].ink} />} sub={row.address && <Address address={row.address} />}>
+    <RowName mark={<Swatch ink={STEP[row.key].ink} />} sub={row.address && <span className="[[data-capture-frame]_&]:hidden"><Address address={row.address} /></span>}>
       <span className={row.sign === "minus" ? undefined : "font-semibold"}>{STEP[row.key].label}</span>
     </RowName>
   ),
@@ -84,7 +84,7 @@ export const LAUNCH_COLUMNS: readonly FoldColumn<LaunchRow>[] = [
 
 type Holder = SupplyTopHolders["rows"][number];
 export const HOLDER_COLUMNS: readonly FoldColumn<Holder>[] = [
-  { id: "address", header: "Address", width: "minmax(0,1fr)", cell: (row) => <RowName sub={row.role && <span className="pl-7">{ROLE[row.role]}</span>}><span className="flex h-[18px] items-center gap-2"><span className="mono w-5 text-right text-[12px] text-text-secondary">{row.rank}</span><Address address={row.address} /></span></RowName> },
+  { id: "address", header: "Address", width: "minmax(0,1fr)", cell: (row) => <RowName sub={row.role && <span className="pl-7 [[data-capture-frame]_&]:pl-0">{ROLE[row.role]}</span>}><span className="flex h-[18px] items-center gap-2"><span className="mono w-5 text-right text-[12px] text-text-secondary">{row.rank}</span><Address address={row.address} /></span></RowName> },
   { id: "hype", header: "HYPE", width: "minmax(100px,auto)", numeric: true, phone: true, cell: (row) => hypeText(row.hype) },
   { id: "staked", header: "Of which staked", width: "minmax(120px,auto)", numeric: true, cell: (row) => hypeText(row.stakedHype) },
   { id: "share", header: "Of max supply", width: "minmax(110px,auto)", numeric: true, cell: (row) => shareText(row.shareOfMax) || <NoData reason="Maximum supply not read" /> },
@@ -98,7 +98,7 @@ export const holderBarColumns = (max: number): FoldColumn<Holder>[] => {
     header: "",
     width: "minmax(0,1fr)",
     desktopOnly: true,
-    cell: (row) => <span aria-hidden className="block h-1.5 w-full min-w-[80px]">{row.hype / max >= 0.015 && <i style={{ width: `${((row.hype / max) * 100).toFixed(1)}%` }} className={cn("block h-full rounded-[1px]", INK.blue.bg)} />}</span>,
+    cell: (row) => <span aria-hidden className="block h-1.5 w-full min-w-[80px] [[data-capture-frame]_&]:min-w-0">{row.hype / max >= 0.015 && <i style={{ width: `${((row.hype / max) * 100).toFixed(1)}%` }} className={cn("block h-full rounded-[1px]", INK.blue.bg)} />}</span>,
   };
   return [{ ...address, width: "auto" }, bar, ...figures];
 };

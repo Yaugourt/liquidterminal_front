@@ -20,7 +20,7 @@ export function DayTablePanel({ block, origins, state }: { block: HypeBlock<Reve
   const start = feesStart(origins);
   const rows = data ? dailyRows(data, "all", start).reverse() : [];
   return (
-    <Panel id="revenue-days" title="Day by day" suffix="income by origin, UTC days" {...state} capture={{ filename: "hype-income-day-by-day" }} legend={<>{start && <Key>{`From ${dayYearText(start)}, the first day the fees are known`}</Key>}<Key>Est.: worked out, not counted</Key><ReadNotes block={block} /></>} skeletonSize={8} reserveHeight={340}>
+    <Panel id="revenue-days" title="Day by day" suffix="income by origin, UTC days" {...state} capture={{ filename: "hype-income-day-by-day" }} legend={<>{start && <Key>{`From ${dayYearText(start)}, the first day the fees are known`}</Key>}<Key>Est.: worked out, not counted</Key><ReadNotes block={block} income /></>} skeletonSize={8} reserveHeight={340}>
       {data && (
         <>
           <FoldTable caption="Income of the protocol by day and by origin" columns={dayColumns(rows)} rows={rows.slice(0, shown)} rowId={(row) => row.day} />

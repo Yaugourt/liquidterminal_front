@@ -13,7 +13,7 @@ import { countText, dayText, hypeText, plural, stampText, usdText } from "../../
 import { Key } from "../../shared/ink";
 import type { HypePanelProps } from "../../shared/panel";
 import { RowFill } from "../../shared/RowFill";
-import { paceHours } from "../model";
+import { paceFigures, paceHours } from "../model";
 
 type WindowKey = BuybackPace["windows"][number]["key"];
 type Measure = "usd" | "hype" | "fills";
@@ -27,6 +27,8 @@ export function PacePanel({ block, state }: { block: HypeBlock<BuybackPace> | nu
   const w = data?.windows.find((window) => window.key === key) ?? null;
   const month = data?.windows.find((window) => window.key === "30d");
   const hours = data && w ? paceHours(data, w.from) : [];
+  const pace = paceFigures(hours, measure);
+  const text = (value: number | undefined) => (value === undefined ? "" : TEXT[measure](measure === "fills" ? Math.round(value) : value));
   const notRead = hours.filter((slot) => slot.hour === null).length;
   // No closed hour and no running one: 0 of 0 hours says nothing, and the chart has no bar to draw.
   const none = data != null && !hours.some((slot) => slot.hour !== null);
@@ -50,15 +52,15 @@ export function PacePanel({ block, state }: { block: HypeBlock<BuybackPace> | nu
       figures={
         w ? (
           <Figs>
-            <Fig lead label="Average an hour" value={<Val text={usdText(w.meanHourUsd)} reason="No closed hour was read" />} sub={plural(w.closedHours, "closed hour")} />
-            <Fig label="Busiest hour" value={<Val text={w.busiestHour ? usdText(w.busiestHour.usd) : ""} reason="No closed hour was read" />} sub={w.busiestHour && stampText(w.busiestHour.at)} />
+            <Fig lead label="Average an hour" value={<Val text={text(pace?.mean)} reason="No closed hour was read" />} sub={`${UNIT[measure].slice(3)}, ${plural(w.closedHours, "closed hour")}`} />
+            <Fig label="Busiest hour" value={<Val text={text(pace?.busiest.value)} reason="No closed hour was read" />} sub={pace && stampText(pace.busiest.at)} />
             <Fig label="Hours with no purchase" value={<Val text={w.closedHours > 0 ? countText(w.hoursWithoutBuy) : ""} reason="No closed hour was read" />} sub={`of ${countText(w.closedHours)}`} />
           </Figs>
         ) : null
       }
       legend={
         <>
-          <Key ink="violet">Bought, per hour</Key>
+          <Key ink="violet">{`Bought per hour, ${UNIT[measure]}`}</Key>
           {hours.some((slot) => slot.hour?.inProgress) && <Key ink="violet" fill="running">Hour in progress</Key>}
           {notRead > 0 && <Key ink="dim" fill="gap">{`${plural(notRead, "hour")} not read`}</Key>}
           {notRead === 0 && month && month.hoursNotRead > 0 && <Key>{`Over 30 days, ${plural(month.hoursNotRead, "hour")} not read`}</Key>}

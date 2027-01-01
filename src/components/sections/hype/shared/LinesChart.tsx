@@ -102,7 +102,7 @@ export function LinesChart({ days, series, level, label, axisText, tip, describe
     if (describe) setSpoken(describe(index));
   };
   return (
-    <div ref={ref} role="group" aria-label={label} tabIndex={0} style={{ height }} className="focus-ring relative w-full touch-pan-y rounded-[2px]" onPointerMove={at} onPointerDown={at} onPointerLeave={(event) => event.pointerType === "mouse" && setAnchor(null)} onBlur={() => setAnchor(null)} onKeyDown={onKey}>
+    <div ref={ref} data-chart="hype-lines" role="group" aria-label={label} tabIndex={0} style={{ height }} className="focus-ring relative w-full touch-pan-y rounded-[2px]" onPointerMove={at} onPointerDown={at} onPointerLeave={(event) => event.pointerType === "mouse" && setAnchor(null)} onBlur={() => setAnchor(null)} onKeyDown={onKey}>
       {width > 0 && count > 1 && (
         <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} role="img" aria-label={label} className="block">
           {niceTicks(low, high, 4).filter((tick) => tick >= low && tick <= high).map((tick) => (

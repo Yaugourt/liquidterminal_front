@@ -75,6 +75,7 @@ export function LaunchPanel({ block, state }: { block: HypeBlock<SupplyLaunch> |
             {part === "chart" && LAUNCH_STATE.map((one) => <Key key={one.id} ink={one.ink}>{one.label}</Key>)}
             <Key>Moved is not sold: HYPE sent to HyperEVM or to another wallet of the same owner is not seen here</Key>
             <Key>{launchCoverage(data)}</Key>
+            <Key>Launch balances: list of a public block explorer</Key>
             {one && one.hype / data.totals.hype > 0.25 && <Key>{`One wallet, ${truncateAddress(one.address)}, holds ${hypeText(one.hype)} of what is left`}</Key>}
             <ReadNotes block={block} />
           </>

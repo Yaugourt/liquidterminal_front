@@ -11,7 +11,7 @@ import { Key } from "../../shared/ink";
 import { LinesChart } from "../../shared/LinesChart";
 import type { HypePanelProps } from "../../shared/panel";
 import { RowFill } from "../../shared/RowFill";
-import { twoYears } from "../trends";
+import { twoYears, whyNoTwoYears } from "../trends";
 
 const HEIGHT = 280;
 
@@ -26,7 +26,7 @@ export function TwoYearsPanel({ block, state }: { block: HypeBlock<RevenueDaily>
       title="Does Hyperliquid earn more than a year ago?"
       {...state}
       status={data && !view ? "empty" : state.status}
-      emptyLabel="Two years of income are needed"
+      emptyLabel={data && !view ? whyNoTwoYears(data) : undefined}
       capture={{ filename: "hype-income-against-last-year" }}
       figures={
         view && (
@@ -44,7 +44,7 @@ export function TwoYearsPanel({ block, state }: { block: HypeBlock<RevenueDaily>
             <Key ink="grey">The 365 days before</Key>
             <Key>Running totals, without the reserve payments</Key>
             {view.notRead > 0 && <Key>{`${plural(view.notRead, "day")} not read: the totals lack them`}</Key>}
-            <ReadNotes block={block} />
+            <ReadNotes block={block} income />
           </>
         )
       }

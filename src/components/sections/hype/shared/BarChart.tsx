@@ -4,7 +4,7 @@ import { useId, useState, type KeyboardEvent, type ReactNode } from "react";
 import { niceTicks, useMeasuredWidth } from "@/components/socle/charts/useMeasuredWidth";
 import { RowTipCard, type TipAnchor } from "@/components/socle/RowTip";
 import { INK, type InkId } from "./ink";
-import { chartCap } from "./scale";
+import { chartCap, markedSlots } from "./scale";
 
 export interface BarSegmentSpec {
   value: number;
@@ -89,7 +89,7 @@ export function BarChart({ slots, label, axisText, totalText, tip, height = 210,
   // The last mark is pushed left to stay inside the box when its slot is narrower than its text.
   const textPx = Math.max(0, ...slots.map((slot) => slot.mark.length)) * 7.3;
   const markPx = textPx + 14 + Math.max(0, (textPx - step) / 2);
-  const every = step > 0 ? Math.max(1, Math.ceil(markPx / step)) : 1;
+  const marked = markedSlots(slots.map((slot) => slot.mark), step, markPx);
 
   const gaps: { from: number; to: number }[] = [];
   slots.forEach((slot, index) => {
@@ -178,7 +178,7 @@ export function BarChart({ slots, label, axisText, totalText, tip, height = 210,
             </text>
           ))}
           {slots.map((slot, index) => {
-            if ((count - 1 - index) % every !== 0) return null;
+            if (!marked.has(index)) return null;
             const half = slot.mark.length * 3.65;
             const x = GUTTER + (index + 0.5) * step;
             // A mark whose middle is too far left of its slot would name another one.

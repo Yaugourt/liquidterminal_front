@@ -36,17 +36,17 @@ const load = (file) => import(pathToFileURL(path.resolve("src", file)).href);
 
 const types = await load("services/hype/types.ts");
 const parse = await load("services/hype/parse.ts");
-const { buybackSlots, halvesText, hoursOfDay, paceHours, shareSlots } = await load("components/sections/hype/buybacks/model.ts");
-const { circulatingParts, concentrationSummary, concentrationText, keptWallets, launchRows, shareAtRank, walkSteps } = await load("components/sections/hype/supply/model.ts");
+const { buybackSlots, halvesText, hoursOfDay, paceFigures, paceHours, shareSlots } = await load("components/sections/hype/buybacks/model.ts");
+const { circulatingParts, cohortRange, concentrationSummary, concentrationText, keptWallets, launchRows, shareAtRank, walkSteps } = await load("components/sections/hype/supply/model.ts");
 const { btcFalls, overviewFundSlots } = await load("components/sections/hype/overview/model.ts");
-const { dailyRows, feesStart, heldTop, hypeRange, incomeHypeQuarters, incomeHypeSummary, incomeInHype } = await load("components/sections/hype/revenue/model.ts");
+const { dailyRows, feesStart, feesStartIn, heldTop, hypeRange, incomeHypeQuarters, incomeHypeSummary, incomeInHype, quarterLacks } = await load("components/sections/hype/revenue/model.ts");
 const { correlation, dayRanges, drawdown, monthsUpText, priceMonths, volatility, wholeMonths } = await load("components/sections/hype/overview/trends.ts");
 const { dips, placeInRange, priceBins, runningTotal } = await load("components/sections/hype/buybacks/prices.ts");
-const { incomeMonths, lastMonthText, partMonthsText, sourceStarts, twoYears, wildDays } = await load("components/sections/hype/revenue/trends.ts");
+const { atSameAge, incomeMonths, lastMonthText, newSourcesNotRead, noWholeDayText, partMonthsText, sourceStarts, twoYears, whyNoIncomeInHype, whyNoNewSources, whyNoTwoYears, whyNoWeekdays, whyNoWildDays, wildDays } = await load("components/sections/hype/revenue/trends.ts");
 const { byWeekday } = await load("components/sections/hype/shared/weekdays.ts");
 const { nextPayment } = await load("components/sections/hype/shared/reserve.ts");
 const { freshnessReading, mayClaimFresh } = await load("components/sections/hype/shared/freshness.ts");
-const { chartCap } = await load("components/sections/hype/shared/scale.ts");
+const { chartCap, markedSlots } = await load("components/sections/hype/shared/scale.ts");
 const { rangeMarks } = await load("components/socle/charts/measured-axis.ts");
 const { formatUsdFigure } = await load("lib/formatters/numberFormatting.ts");
 
@@ -434,6 +434,78 @@ check("weekdays: each day sits in its own lane, Monday first, and too few of the
   const lanes = byWeekday(readings);
   assert.deepEqual(lanes.map((lane) => [lane.weekday, lane.median, lane.days.length]), ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"].map((name, i) => [name, i, 10]));
   assert.equal(byWeekday(readings.slice(0, 30)), null);
+});
+check("revenue: an empty panel names the origins never read, and never asks for days that are there", () => {
+  const daily = body("revenue.partial.json").data.daily.data;
+  const never = "No day has its whole income: HIP-3 auctions and priority fees were never read";
+  assert.ok(daily.days.length > 730);
+  assert.equal(noWholeDayText(daily), never);
+  for (const why of [whyNoTwoYears, whyNoWeekdays, whyNoWildDays, whyNoIncomeInHype]) assert.equal(why(daily), never, why.name);
+  assert.deepEqual(newSourcesNotRead(daily), ["hip3", "priority"]);
+  const three = { ...daily, usd: { ...daily.usd, hip4: daily.days.map(() => null) }, incompleteDays: daily.days.map((day) => ({ day, missing: ["hip4", "hip3", "priority"] })) };
+  assert.equal(noWholeDayText(three), "No day has its whole income: HIP-4 fees, HIP-3 auctions and priority fees were never read");
+  assert.equal(whyNoNewSources(three), "HIP-4 fees, HIP-3 auctions and priority fees were never read");
+});
+check("revenue: with whole days, an empty panel says how many it needs and what it has", () => {
+  const daily = body("revenue.ok.json").data.daily.data;
+  assert.equal(noWholeDayText(daily), null);
+  const last = (count) => ({ ...daily, totalExcludingReserve: daily.totalExcludingReserve.map((usd, i) => (i >= daily.days.length - count ? usd : null)) });
+  const few = last(12);
+  assert.equal(twoYears(few), null);
+  assert.equal(whyNoTwoYears(few), "Two years of whole days are needed, the first known is 25 Nov 2026");
+  assert.equal(whyNoWeekdays(few), "Five of each day of the week are needed, 12 whole days known");
+  assert.equal(whyNoWildDays(few), "30 days with an income and a range of BTC are needed, 12 are known");
+  assert.equal(whyNoWildDays({ ...daily, btcRange: daily.days.map(() => null) }), "The highest and lowest prices of BTC were not read");
+  assert.equal(whyNoIncomeInHype(few), "Under 20 of the last 30 days have their whole income and a close");
+  assert.equal(whyNoIncomeInHype({ ...daily, closeUsd: daily.days.map(() => null) }), "The closes of HYPE were not read");
+});
+check("revenue: a quarter that is over is not complete without all its origins", () => {
+  const notRead = (data) => data.windows.data.origins.filter((meta) => meta.state === "not_read").map((meta) => meta.origin);
+  const partial = body("revenue.partial.json").data;
+  const whole = partial.quarters.data.quarters.filter((q) => q.whole).at(-1);
+  assert.deepEqual(quarterLacks(whole, notRead(partial)), { short: "2 origins not read", names: "HIP-3 auctions and priority fees" });
+  const ok = body("revenue.ok.json").data;
+  const good = ok.quarters.data.quarters.filter((q) => q.whole).at(-1);
+  assert.equal(quarterLacks(good, notRead(ok)), null);
+  assert.deepEqual(quarterLacks({ ...good, completeDays: good.days - 2 }, []), { short: `2 of ${good.days} days lack an origin`, names: null });
+  const start = feesStart(ok.windows.data.origins);
+  assert.deepEqual(ok.quarters.data.quarters.filter((q) => feesStartIn(q, start)).map((q) => q.quarter), ["2024-Q4"]);
+});
+check("revenue: the newer sources are ranked at the same age, whatever their totals", () => {
+  const source = (id, running) => ({ id, firstDay: "2026-01-01", running, totalUsd: running.filter((usd) => usd !== null).at(-1) });
+  const view = atSameAge([source("hip3", [1, 2, 3, 4, 5, 6, 700]), source("hip4", [10, 20, 30, 40, 50, null]), source("priority", [900])]);
+  assert.equal(view.age, 6);
+  assert.deepEqual(view.rows.map((row) => [row.source.id, row.usd]), [["hip4", 50], ["hip3", 6]]);
+  assert.equal(atSameAge([source("priority", [900])]), null);
+});
+check("buybacks: the figures of the pace are those of the bars, in the unit chosen", () => {
+  const { pace } = body("buybacks.partial.json").data;
+  for (const window of pace.data.windows) {
+    const hours = paceHours(pace.data, window.from);
+    const usd = paceFigures(hours, "usd");
+    if (window.closedHours === 0) {
+      assert.equal(usd, null);
+      continue;
+    }
+    assert.equal(usd.closed, window.closedHours, window.key);
+    assert.ok(Math.abs(usd.mean - window.meanHourUsd) < 0.02, `${usd.mean} ${window.meanHourUsd}`);
+    near(usd.busiest.value, window.busiestHour.usd);
+    const closed = hours.flatMap(({ hour }) => (hour && !hour.inProgress ? [hour.hype] : []));
+    near(paceFigures(hours, "hype").mean, total(closed) / closed.length);
+    near(paceFigures(hours, "fills").busiest.value, Math.max(...hours.flatMap(({ hour }) => (hour && !hour.inProgress ? [hour.fills] : []))));
+  }
+});
+check("supply: a class of holders between two others has two ends", () => {
+  const classes = [100000, 10000, 1000, 100, 0].map((minHype) => ({ minHype }));
+  assert.deepEqual(classes.map((_, i) => cohortRange(classes, i)), ["100K and over", "10K to 100K", "1K to 10K", "100 to 1K", "under 100"]);
+});
+check("axis: a month written under days is written once, and marks that differ stay evenly spaced", () => {
+  const months = Array.from({ length: 400 }, (_, i) => new Date(Date.UTC(2025, 10, 27 + i)).toISOString().slice(0, 7));
+  const shown = [...markedSlots(months, 2.5, 82)].map((i) => months[i]);
+  assert.equal(new Set(shown).size, shown.length);
+  assert.ok(shown.length > 5);
+  assert.deepEqual([...markedSlots(["a", "b", "c", "d", "e", "f", "g"], 10, 25)], [6, 3, 0]);
+  assert.equal(markedSlots(["a", "b"], 0, 25).size, 0);
 });
 
 if (failures.length > 0) {

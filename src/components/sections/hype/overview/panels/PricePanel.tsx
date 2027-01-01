@@ -60,6 +60,7 @@ export function PricePanel({ block, state }: { block: HypeBlock<HypePrice> | nul
       legend={
         <>
           {against ? COINS.map((coin) => <Key key={coin.id} ink={COIN_INK[coin.id]}>{coin.label}</Key>) : <Key>HYPE/USDC spot</Key>}
+          {!against && <Key>The scale does not start at zero</Key>}
           {data && <Key>{against && view ? `Change since the close of ${dayYearText(view.days[0])}` : `Ends ${dayText(data.lastFullDay)}: a day in progress is not drawn`}</Key>}
           <ReadNotes block={block} />
         </>

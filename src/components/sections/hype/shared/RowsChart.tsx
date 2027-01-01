@@ -92,8 +92,9 @@ export function RowsChart({ rows, max, label, tip, rowHeight = 34, phoneRowHeigh
                 )}
               >
                 <span className={cn("min-w-0", row.strong && "font-semibold")}>
-                  <span className="block">{row.label}</span>
-                  {row.sub && <span className="block text-[12px] font-normal leading-4 text-text-secondary">{row.sub}</span>}
+                  {/* A Capture has rows of one line: the second one goes beside the first. */}
+                  <span className="block [[data-capture-frame]_&]:inline">{row.label}</span>
+                  {row.sub && <span className="block text-[12px] font-normal leading-4 text-text-secondary [[data-capture-frame]_&]:ml-2 [[data-capture-frame]_&]:inline">{row.sub}</span>}
                 </span>
                 <span aria-hidden className={cn("grid h-full gap-0.5", phone && "order-last col-span-full h-auto")} style={phone ? undefined : { paddingBlock: Math.max(5, (height / rows.length) * 0.22, (height / rows.length - row.bars.length * THICK) / 2) }}>
                   {row.bars.map((bar, at) => (

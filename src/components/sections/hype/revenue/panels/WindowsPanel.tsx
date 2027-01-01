@@ -11,7 +11,7 @@ export function WindowsPanel({ block, state }: { block: HypeBlock<RevenueWindows
   const d = block?.data;
   const label = (key: string, from: string, to: string) => (key === "lastFullDay" ? `Last full day, ${dayText(to)}` : key === "7d" ? "Last 7 days" : key === "30d" ? "Last 30 days" : key === "52w" ? "Last 52 weeks" : `Since ${dayYearText(from)}`);
   return (
-    <Panel id="revenue-glance" title="Protocol income at a glance" suffix={d ? `to ${dayText(d.lastDay)}` : undefined} flush {...state} capture={{ filename: "hype-protocol-income" }} legend={<><Key ink="blue">Measured</Key><Key ink="blue" fill="estimated">Estimated</Key><Key>What the protocol takes in, not what holders receive</Key><ReadNotes block={block} /></>} door={sectionDoor("perpetuals")} skeleton="kpis" skeletonSize={5} reserveHeight={180}>
+    <Panel id="revenue-glance" title="Protocol income at a glance" suffix={d ? `to ${dayText(d.lastDay)}` : undefined} flush {...state} capture={{ filename: "hype-protocol-income" }} legend={<><Key ink="blue">Measured</Key><Key ink="blue" fill="estimated">Estimated</Key><Key>What the protocol takes in, not what holders receive</Key><ReadNotes block={block} income /></>} door={sectionDoor("perpetuals")} skeleton="kpis" skeletonSize={5} reserveHeight={180}>
       {d && (
         <Tiles columns={5}>
           {d.windows.map((w) => (

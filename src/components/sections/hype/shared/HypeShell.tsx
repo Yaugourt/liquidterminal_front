@@ -56,7 +56,7 @@ function FreshnessLine({ page, oldest, refreshFailed, titles, onRetry }: { page:
   const parts: string[] = [];
   if (oldest.at !== null && oldest.block) parts.push(`Oldest: ${name(oldest.block)}, read ${stampText(oldest.at)}.`);
   if (others.length > 0) parts.push(`Also old: ${others.map(name).join(", ")}.`);
-  if (page.unavailableBlocks.length > 0) parts.push(`Not read: ${page.unavailableBlocks.map(name).join(", ")}.`);
+  if (page.unavailableBlocks.length > 0) parts.push(`Missing: ${page.unavailableBlocks.map(name).join(", ")}.`);
   if (page.newestReadAt !== null) parts.push(`Newest reading: ${stampText(page.newestReadAt)}.`);
   const title = refreshFailed ? "The last refresh failed" : page.stale ? "Some figures are old" : page.unavailableBlocks.length > 0 ? "Some figures are missing" : "Readings of an earlier day";
   return (
@@ -68,13 +68,16 @@ function FreshnessLine({ page, oldest, refreshFailed, titles, onRetry }: { page:
   );
 }
 
-/** Why a block has nothing, in one sentence. */
-const missingText = (reasons: readonly string[]) =>
-  reasons.includes(CONTRACT_MISMATCH)
-    ? "The answer has a shape this page cannot read."
-    : reasons.includes("HYPE_LAUNCH_NO_DATA")
-      ? "Not collected yet: the wallets are checked once a day."
-      : "The service has no reading of it. It is asked again by itself.";
+/** Why a block has nothing: two words after its name, then one sentence. */
+function missingText(reasons: readonly string[]): { what: string; why: string } {
+  if (reasons.includes(CONTRACT_MISMATCH)) return { what: "not read", why: "The answer has a shape this page cannot read." };
+  if (reasons.includes("HYPE_LAUNCH_NO_DATA")) return { what: "not read", why: "Not collected yet: the wallets are checked once a day." };
+  // Both sides were read, and no day has the two whole.
+  if (reasons.includes("HYPE_INCOME_ORIGIN_NOT_READ")) return { what: "no day to compare", why: "At least one origin of the income was not read, so no day has its whole income." };
+  if (reasons.includes("HYPE_INCOME_DAYS_INCOMPLETE")) return { what: "no day to compare", why: "No day the fund was read has its whole income." };
+  if (reasons.includes("HYPE_FUND_DAYS_MISSING")) return { what: "no day to compare", why: "No day of the income shown was read for the fund." };
+  return { what: "not read", why: "The service has no reading of it. It is asked again by itself." };
+}
 
 interface HypeShellProps<A extends { page: HypePage }> {
   read: ReadState<A>;
@@ -122,11 +125,14 @@ export function HypeShell<A extends { page: HypePage }>({ read, href, subject, r
   const said = new Set<string>();
   const lines = entries
     .filter((entry) => missing(entry) && kindInView(entry.kind, view) && !said.has(entry.block) && said.add(entry.block))
-    .map((entry) => (
-      <StatusLine key={keyOf(entry)} title={`${nameOf(entry)}: not read`} action={{ label: "Retry", onClick: refetch }}>
-        {missingText(blockOf(entry.block)?.reasons ?? [])}
-      </StatusLine>
-    ));
+    .map((entry) => {
+      const { what, why } = missingText(blockOf(entry.block)?.reasons ?? []);
+      return (
+        <StatusLine key={keyOf(entry)} title={`${nameOf(entry)}: ${what}`} action={{ label: "Retry", onClick: refetch }}>
+          {why}
+        </StatusLine>
+      );
+    });
   const freshness = data !== null && oldest !== null && !fresh && <FreshnessLine page={data.page} oldest={oldest} refreshFailed={isStale} titles={titles} onRetry={refetch} />;
 
   return (

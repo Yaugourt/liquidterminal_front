@@ -11,7 +11,8 @@ import { PART_COLUMNS } from "./panels/SupplyPartsPanel";
 import { correlation, CORRELATION_DAYS, drawdown, priceMonths, VOLATILITY_DAYS, volatility, wholeMonths } from "./trends";
 import { INCOME_ORIGINS, type HypeOverview } from "@/services/hype";
 import { changeText, countText, dayText, dayYearText, hypeText, plural, priceText, shareText, usdText } from "../shared/format";
-import { ORIGIN_INK, ORIGIN_LABEL } from "../shared/labels";
+import { originsLacking } from "../shared/income";
+import { ORIGIN_INK, ORIGIN_LABEL, originNames } from "../shared/labels";
 import { Key, Swatch } from "../shared/ink";
 import { RowName, type FoldColumn } from "../shared/FoldTable";
 import { ChapterTable, HypeReport, hypeSources, PAIR_COLUMNS, type HypeChapter, type PairRow } from "../shared/report";
@@ -120,6 +121,7 @@ export function OverviewReport({ data, onRetry }: { data: HypeOverview; onRetry:
     const week = incomeWindow(i, "7d");
     const month = incomeWindow(i, "30d");
     if (month) {
+      const lacks = originsLacking(month, i.origins);
       const origins = INCOME_ORIGINS.map((origin) => ({ origin, week: week?.byOrigin[origin] ?? null, month: month.byOrigin[origin] }));
       const columns: readonly FoldColumn<(typeof origins)[number]>[] = [
         { id: "origin", header: "Origin", width: "minmax(0,1fr)", cell: (row) => <RowName mark={<Swatch ink={ORIGIN_INK[row.origin].ink} fill={ORIGIN_INK[row.origin].estimated ? "estimated" : "plain"} />}>{ORIGIN_LABEL[row.origin]}</RowName> },
@@ -129,10 +131,10 @@ export function OverviewReport({ data, onRetry }: { data: HypeOverview; onRetry:
       chapters.push({
         id: "income",
         subject: "Protocol income",
-        title: `The protocol took in ${usdText(month.totalUsd)} in 30 days`,
+        title: `The protocol took in ${usdText(month.totalUsd)} in 30 days${lacks.length > 0 ? `, ${plural(lacks.length, "origin")} not read` : ""}`,
         text: (
           <>
-            Over the 30 days to {dayText(i.lastDay)} the protocol income was {usdText(month.totalUsd)}, of which {usdText(month.measuredUsd)} measured and {usdText(month.estimatedUsd)} estimated.
+            Over the 30 days to {dayText(i.lastDay)} the protocol income was {usdText(month.totalUsd)}, of which {usdText(month.measuredUsd)} measured and {usdText(month.estimatedUsd)} estimated.{lacks.length > 0 && <> That total is not complete, it lacks what was not read: {originNames(lacks)}.</>}
             {month.reserveUsd > 0 && <> Without the reserve payment of {usdText(month.reserveUsd)} it was {usdText(month.totalExcludingReserveUsd)}{month.perDayExcludingReserveUsd !== null && <>, or {usdText(month.perDayExcludingReserveUsd)} a day</>}.</>} This is what the protocol takes in, not what holders receive. {sources.cite("income", "Income by origin", income)}
           </>
         ),
@@ -176,13 +178,13 @@ export function OverviewReport({ data, onRetry }: { data: HypeOverview; onRetry:
           {h && <>{countText(h.holders)} addresses hold HYPE, spot plus staked. An address is not a person. {sources.cite("holders", "Holders", holders)}</>}
         </>
       ),
-      figure: pairs(n(), "Staking and holders", "Staked share: of the total supply. Reward: predicted by the validators.", [
+      figure: pairs(n(), "Staking and holders", "Staked share: of the total supply. Reward: an estimate of Hyperliquid, before the commission.", [
         ...(s ? [
           { label: "Staked, HYPE", value: hypeText(s.stakedHype) },
           { label: "Of total supply", value: shareText(s.shareOfTotalSupply) },
           { label: "Active validators", value: `${s.validators.active} of ${s.validators.total}` },
           { label: "Top 5, of active stake", value: shareText(s.top5ShareOfActiveStake) },
-          { label: "Reward a year, estimate", value: shareText(s.rewardYearEstimate) || <NoData reason="No validator gives a prediction" /> },
+          { label: "Reward a year, estimate", value: shareText(s.rewardYearEstimate) || <NoData reason="Hyperliquid gives no rate" /> },
         ] : []),
         ...(h ? [{ label: "Addresses with HYPE", value: countText(h.holders) }] : []),
       ]),
