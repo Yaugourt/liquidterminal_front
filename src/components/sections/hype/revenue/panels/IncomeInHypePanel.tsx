@@ -13,6 +13,7 @@ import { RowFill } from "../../shared/RowFill";
 import { Twin, useTwinPart } from "../../shared/Twin";
 import { HYPE_COLUMNS } from "../columns";
 import { heldTop, hypeRange, incomeHypeQuarters, incomeHypeSummary, incomeInHype, type HypeRange } from "../model";
+import { whyNoIncomeInHype } from "../trends";
 import { IncomeHypeChart } from "./IncomeHypeChart";
 
 const RANGES: ReadonlyArray<{ value: HypeRange; label: string }> = [
@@ -36,10 +37,10 @@ export function IncomeInHypePanel({ block, state }: { block: HypeBlock<RevenueDa
     <Panel
       id="revenue-in-hype"
       title={chart ? "How much HYPE does a day of income buy?" : "Income in HYPE by quarter"}
-      suffix={chart ? "at the close of its day" : "the median day"}
+      suffix={chart ? "at its close" : "the median day"}
       {...state}
       status={data && !s ? "empty" : state.status}
-      emptyLabel="No day has both its whole income and a close"
+      emptyLabel={data && !s ? whyNoIncomeInHype(data) : undefined}
       controlWraps
       control={chart ? <PanelSegment label="Range" options={RANGES} value={range} onChange={setRange} /> : undefined}
       capture={{ filename: "hype-income-in-hype" }}
@@ -63,7 +64,7 @@ export function IncomeInHypePanel({ block, state }: { block: HypeBlock<RevenueDa
             {s.estimatedShare !== null && <Key>{`${shareText(s.estimatedShare)} of this income is estimated`}</Key>}
             <Key>Without the reserve payments</Key>
             <Key>When HYPE costs more, the same income buys less</Key>
-            <ReadNotes block={block} />
+            <ReadNotes block={block} income />
           </>
         )
       }

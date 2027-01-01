@@ -55,13 +55,13 @@ export function SupplyReport({ data, onRetry }: { data: HypeSupply; onRetry: () 
       title: `${shareText(s.shareOfTotalSupply)} of the total supply is staked`,
       text: <>{hypeText(s.stakedHype)} HYPE is staked with {s.validators.active} active validators.{s.nonCirculatingAddressDelegated && <> Of it, {hypeText(s.nonCirculatingAddressDelegated.hype)} belongs to the non-circulating address, so the share is given of the total supply and not of the circulating one.</>} {sources.cite("staking", "Validators and delegations", staking)}</>,
       figure: (
-        <ChapterTable n={n()} caption="Staked HYPE" note="Reward: predicted by the validators, not a promise." columns={PAIR_COLUMNS} rowId={(row) => row.label}
+        <ChapterTable n={n()} caption="Staked HYPE" note="Reward: an estimate of Hyperliquid, before the commission, not a promise." columns={PAIR_COLUMNS} rowId={(row) => row.label}
           rows={[
             { label: "Staked, HYPE", value: hypeText(s.stakedHype) },
             { label: "Of total supply", value: shareText(s.shareOfTotalSupply) },
             { label: "Of which the non-circulating address", value: hypeText(s.nonCirculatingAddressDelegated?.hype) || <NoData reason="Its delegations were not read" /> },
             { label: "Of which the Assistance Fund", value: hypeText(s.assistanceFundDelegated?.hype) || <NoData reason="Its delegations were not read" /> },
-            { label: "Reward a year, estimate", value: shareText(s.rewardYearEstimate) || <NoData reason="No validator gives a prediction" /> },
+            { label: "Reward a year, estimate", value: shareText(s.rewardYearEstimate) || <NoData reason="Hyperliquid gives no rate" /> },
           ]}
         />
       ),

@@ -11,7 +11,7 @@ import type { HypePanelProps } from "../../shared/panel";
 import { WeekdayRows } from "../../shared/WeekdayRows";
 import { heldTop } from "../../shared/stats";
 import { byWeekday } from "../../shared/weekdays";
-import { incomeReadings } from "../trends";
+import { incomeReadings, whyNoWeekdays } from "../trends";
 
 /** Is a weekend quieter? Each day of the last 26 weeks as a dot in the lane of its day of the week. */
 export function WeekdaysPanel({ block, state }: { block: HypeBlock<RevenueDaily> | null; state: HypePanelProps }) {
@@ -29,7 +29,7 @@ export function WeekdaysPanel({ block, state }: { block: HypeBlock<RevenueDaily>
       suffix="UTC days"
       {...state}
       status={data && !lanes ? "empty" : state.status}
-      emptyLabel="Five weeks of days are needed"
+      emptyLabel={data && !lanes ? whyNoWeekdays(data) : undefined}
       capture={{ filename: "hype-income-by-weekday" }}
       figures={
         first && last ? (
@@ -46,7 +46,7 @@ export function WeekdaysPanel({ block, state }: { block: HypeBlock<RevenueDaily>
             <Key>{`One dot a day, ${plural(values.length, "day")}${start ? ` from ${dayYearText(start)}` : ""}; line: median`}</Key>
             {held && <Key>{`${plural(held.held, "day")} past the scale: open dots on the edge`}</Key>}
             <Key>Without the reserve payments</Key>
-            <ReadNotes block={block} />
+            <ReadNotes block={block} income />
           </>
         )
       }

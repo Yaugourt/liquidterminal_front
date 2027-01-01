@@ -11,7 +11,7 @@ import { dayYearText, plural, shareText, usdText } from "../../shared/format";
 import { Key, type InkId } from "../../shared/ink";
 import type { HypePanelProps } from "../../shared/panel";
 import { RowFill } from "../../shared/RowFill";
-import { wildDays, type WildDays } from "../trends";
+import { whyNoWildDays, wildDays, type WildDays } from "../trends";
 
 const HEIGHT = 280;
 export const THIRDS: ReadonlyArray<{ id: "calm" | "middle" | "wild"; ink: InkId; label: string }> = [
@@ -62,7 +62,7 @@ export function WildDaysPanel({ block, state }: { block: HypeBlock<RevenueDaily>
       title="Does Hyperliquid earn more when BTC is wild?"
       {...state}
       status={data && !view ? "empty" : state.status}
-      emptyLabel="Too few days with an income and a BTC price range"
+      emptyLabel={data && !view ? whyNoWildDays(data) : undefined}
       capture={{ filename: "hype-income-on-wild-days" }}
       figures={
         view && (
@@ -80,7 +80,7 @@ export function WildDaysPanel({ block, state }: { block: HypeBlock<RevenueDaily>
             <Key>{`${plural(view.dots.length, "UTC day")} from ${dayYearText(view.dots[0].day)}; heavy lines: medians`}</Key>
             <Key>Both scales: equal steps are equal ratios. Without the reserve payments</Key>
             {view.notKnown > 0 && <Key>{`${plural(view.notKnown, "day")} without a BTC range: not drawn`}</Key>}
-            <ReadNotes block={block} />
+            <ReadNotes block={block} income />
           </>
         )
       }

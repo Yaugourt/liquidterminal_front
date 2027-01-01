@@ -38,7 +38,7 @@ export function GlancePanel({ block, state }: { block: HypeBlock<SupplyGlance> |
         <Tiles columns={5}>
           <Tile label="Total supply" value={hypeText(d.totalHype)} bar={strip(d.totalShareOfMax, "grey")} lines={[{ label: "Of max supply", value: shareText(d.totalShareOfMax) }]} />
           <Tile label="Max supply" value={hypeText(d.maxHype)} lines={[]} />
-          <Tile label="Emissions reserve" value={hypeText(d.emissionsReserveHype)} bar={strip(d.emissionsReserveShareOfMax, "indigo")} lines={[{ label: "Of max supply", value: shareText(d.emissionsReserveShareOfMax) }]} />
+          <Tile label="Emissions reserve" value={hypeText(d.emissionsReserveHype)} bar={strip(d.emissionsReserveShareOfMax, "grey")} lines={[{ label: "Of max supply", value: shareText(d.emissionsReserveShareOfMax) }]} />
           <Tile label="Removed from max supply" value={hypeText(d.removedFromMaxHype)} lines={[{ label: "Of max supply", value: shareText(d.removedShareOfMax) }]} />
           <Tile label="At the system address" value={d.systemAddress ? hypeText(d.systemAddress.hype) : <NoData reason="The system address was not read" />} bar={d.systemAddress?.shareOfCirculating != null ? strip(d.systemAddress.shareOfCirculating, "blue") : undefined} lines={d.systemAddress ? [{ label: "Of circulating", value: <Val text={shareText(d.systemAddress.shareOfCirculating)} reason="Not read" /> }] : []} />
         </Tiles>

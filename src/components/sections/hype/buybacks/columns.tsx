@@ -15,13 +15,14 @@ export const everyDay = (days: BuybackDays, prices: BuybackPrices | null): Every
   return [...days.days].reverse().map((row) => ({ ...row, price: byDay.get(row.day) ?? null }));
 };
 const NO_CANDLE = "The prices of the day were not read";
+// The image has room for six: the place in the day is made of the two it leaves out.
 export const EVERY_DAY_COLUMNS: readonly FoldColumn<EveryDayRow>[] = [
   { id: "day", header: "Day", width: "minmax(0,1fr)", cell: (row) => dayYearText(row.day) },
   { id: "usd", header: "Spent", width: "auto", numeric: true, phone: true, cell: (row) => usdText(row.usd) },
   { id: "hype", header: "HYPE bought", width: "auto", numeric: true, cell: (row) => hypeText(row.hype) },
   { id: "paid", header: "Average price", width: "auto", numeric: true, cell: (row) => (row.hype > 0 ? priceText(row.usd / row.hype) : <NoData reason="No purchase" />) },
-  { id: "low", header: "Lowest of the day", width: "auto", numeric: true, cell: (row) => priceText(row.price?.lowUsd) || <NoData reason={NO_CANDLE} /> },
-  { id: "high", header: "Highest", width: "auto", numeric: true, cell: (row) => priceText(row.price?.highUsd) || <NoData reason={NO_CANDLE} /> },
+  { id: "low", header: "Lowest of the day", width: "auto", numeric: true, captureHide: true, cell: (row) => priceText(row.price?.lowUsd) || <NoData reason={NO_CANDLE} /> },
+  { id: "high", header: "Highest", width: "auto", numeric: true, captureHide: true, cell: (row) => priceText(row.price?.highUsd) || <NoData reason={NO_CANDLE} /> },
   { id: "place", header: "Place in the day", width: "auto", numeric: true, cell: (row) => shareText(row.price && placeInRange(row.price)) || <NoData reason={NO_CANDLE} /> },
   { id: "change", header: "HYPE that day", width: "auto", numeric: true, cell: (row) => (row.price?.change == null ? <NoData reason={NO_CANDLE} /> : <span className={row.price.change < 0 ? "text-down" : "text-up"}>{changeText(row.price.change)}</span>) },
 ];

@@ -96,12 +96,15 @@ export function FoldTable<T>({ caption, columns, rows, rowId, rowHeight = 32, un
   );
 }
 
+/** A cell of two lines, drawn on one in a Capture: the rows of its tables are one line high. */
+export const ONE_LINE_IN_CAPTURE = "[[data-capture-frame]_&]:flex [[data-capture-frame]_&]:items-baseline [[data-capture-frame]_&]:gap-2";
+
 /** The name of a row, with a second line when it has one. */
 export function RowName({ children, sub, mark }: { children: ReactNode; sub?: ReactNode; mark?: ReactNode }) {
   return (
     <span className="flex min-w-0 items-start gap-2">
       {mark && <span className="flex h-[18px] items-center">{mark}</span>}
-      <span className="min-w-0 max-[760px]:whitespace-normal">
+      <span className={cn("min-w-0 max-[760px]:whitespace-normal", ONE_LINE_IN_CAPTURE)}>
         <span className="block leading-[18px]">{children}</span>
         {sub && <span className="flex h-4 items-center text-[12px] leading-4 text-text-secondary">{sub}</span>}
       </span>

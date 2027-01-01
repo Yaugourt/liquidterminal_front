@@ -11,6 +11,7 @@ import { Key } from "../../shared/ink";
 import type { HypePanelProps } from "../../shared/panel";
 import { RowFill } from "../../shared/RowFill";
 import { dailyRows, feesStart, type DailyRange } from "../model";
+import { noWholeDayText } from "../trends";
 
 const RANGES: ReadonlyArray<{ value: DailyRange; label: string }> = [
   { value: "30d", label: "30d" },
@@ -27,7 +28,7 @@ export function DailyPanel({ block, origins, state }: { block: HypeBlock<Revenue
   const notRead = originsNotRead(origins);
   const stats = data?.stats.find((row) => row.key === range) ?? null;
   const reserve = rows.some((row) => (row.byOrigin.reserve ?? 0) > 0);
-  const none = "No day has all its origins";
+  const none = (data && noWholeDayText(data)) ?? "No day of this range has all its origins";
   const dated = (day: string) => (range === "30d" || range === "90d" ? dayText(day) : dayYearText(day));
   return (
     <Panel
@@ -53,7 +54,7 @@ export function DailyPanel({ block, origins, state }: { block: HypeBlock<Revenue
           <OriginLegend days={rows} notRead={notRead} />
           {reserve && <Key>Median, lowest and highest: without the reserve payments</Key>}
           {range === "all" && start && <Key>{`Fees are known from ${dayYearText(start)}`}</Key>}
-          <ReadNotes block={block} />
+          <ReadNotes block={block} income />
         </>
       }
       door={hypeDoor("Buybacks")}

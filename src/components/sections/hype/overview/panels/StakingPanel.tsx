@@ -21,7 +21,7 @@ export function StakingPanel({ block, state }: { block: HypeBlock<Staking> | nul
         data && v ? (
           <Figs>
             <Fig lead label="Active validators" value={v.active} sub={`of ${v.total}, ${v.jailed} jailed, ${v.inactive} inactive`} />
-            <Fig label="Reward a year, estimate" value={<Val text={shareText(data.rewardYearEstimate)} reason="No validator gives a prediction" />} sub="predicted by the validators" />
+            <Fig label="Reward a year, estimate" value={<Val text={shareText(data.rewardYearEstimate)} reason="Hyperliquid gives no rate" />} sub="by Hyperliquid, before the commission" />
           </Figs>
         ) : null
       }

@@ -56,7 +56,7 @@ export function DaysPanel({ block, today, state }: { block: HypeBlock<BuybackDay
           </Figs>
         ) : null
       }
-      legend={<>{measure === "price" ? <Key>Dollars spent over HYPE bought, per UTC day</Key> : <FundLegend slots={slots} />}<ReadNotes block={block} /></>}
+      legend={<>{measure === "price" ? <><Key>Dollars spent over HYPE bought, per UTC day</Key><Key>The scale does not start at zero</Key></> : <FundLegend slots={slots} />}<ReadNotes block={block} /></>}
       skeleton="block"
       reserveHeight={240}
     >
