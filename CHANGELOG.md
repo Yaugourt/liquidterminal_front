@@ -153,6 +153,7 @@ How to use it: every pull request whose change is visible to a user adds one lin
 
 ### Changed
 
+- Priority fees: when the ranking of payers is switched off on the service, which is its default, the page and its Report say so in one line, and "Priority at a glance" gives what one address pays on average in place of the share of the ten largest.
 - New pages: a panel or a Report that gets no answer says so after 15 seconds, with a button to try again, instead of staying empty for up to 50 seconds. It also says so while the site is still trying by itself. If the answer comes later, it is shown.
 - Wallet tracker: the totals of the first row say what they add up (the top 50 traders, the 100 most active addresses). They read as totals of the whole market.
 - New landing page: it presents the sections of the terminal, each with a link and most with a figure (30 full days of fees or income, HYPE staked, money held in vaults), three live figures with their source and read time, the tools and the related products. It replaces the summer page, its old screenshots and its sample alerts.

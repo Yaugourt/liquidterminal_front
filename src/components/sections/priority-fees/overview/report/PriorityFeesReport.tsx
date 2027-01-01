@@ -23,7 +23,7 @@ import { WeekdayBurnDots } from "../panels/WeekdayPanel";
 import { Key } from "../../../hype/shared/ink";
 import { WEEKDAYS } from "../../../traders/activity/model";
 import { COST_WINDOW, fillCosts, payerDots, PAYERS_TOP, runningBurn, TOTAL_RECENT, weekdayBurn, WEEKDAY_RECENT } from "../charts-model";
-import { burnAndMoves, countText, dailyMedian, gossipPrices, hypeText, MOVE_RECENT, newestReadAt, payerSplit, priorityUse, shareText, unpricedWords, usdText } from "../model";
+import { burnAndMoves, countText, dailyMedian, gossipPrices, hypeText, MOVE_RECENT, newestReadAt, PAYERS_OFF_LINE, payersOff, payerSplit, priorityUse, shareText, unpricedWords, usdText } from "../model";
 import { spanWords } from "../panels/GlancePanel";
 import { freshText, payersDailyLine, PAYERS_WINDOW, withoutShare } from "../payers-daily";
 
@@ -42,7 +42,8 @@ interface Chapter {
 
 /**
  * The Report of the Priority fees Overview: the same answer written as findings. Each chapter is written only from a
- * block the back could read; a missing block leaves its chapter out. The title never carries the BTC relation: it is a
+ * block the back could read; a missing block leaves its chapter out. While the ranking of payers is switched off, the chapter
+ * on the payers keeps to the window, and the method says that the ranking is off. The title never carries the BTC relation: it is a
  * finding with its coefficient, a rank correlation over the days read, not a cause.
  */
 export function PriorityFeesReport({ data, payersDaily, gossipDaily, onRetry }: { data: PriorityFeesOverview; payersDaily: PayersDaily | null; gossipDaily: GossipDaily | null; onRetry: () => void }) {
@@ -58,6 +59,7 @@ export function PriorityFeesReport({ data, payersDaily, gossipDaily, onRetry }: 
   const payers = data.payers24h.data;
   const daily = data.daily.data;
   const gossip = data.gossipCycles.data;
+  const noRanking = payersOff(data);
 
   if (w) {
     const n = sources.cite("window", `${indexer}, order priority and fills of the last 24 hours${at(data.window24h.readAt)}.`);
@@ -91,6 +93,11 @@ export function PriorityFeesReport({ data, payersDaily, gossipDaily, onRetry }: 
         </ReportFigure>
       ),
     });
+  }
+  if (w && noRanking && w.payers > 0) {
+    const n = sources.cite("window", `${indexer}, order priority and fills of the last 24 hours${at(data.window24h.readAt)}.`);
+    const of = w.allTraders ? `, ${shareText(w.payers / w.allTraders)} of the addresses that traded` : "";
+    chapters.push({ id: "payers", subject: "Payers", title: `${countText(w.payers)} addresses paid in 24 hours`, text: `${countText(w.payers)} addresses paid an order priority fee in the last 24 hours${of}, for ${hypeText(w.hype / w.payers)} HYPE each on average. How much the largest of them paid is not known here: their ranking is switched off. Addresses are not people. Source ${n}.` });
   }
   const each = payers ? payerDots(payers.rows) : null;
   if (payers && each) {
@@ -241,6 +248,7 @@ export function PriorityFeesReport({ data, payersDaily, gossipDaily, onRetry }: 
           <h3 className="mb-1 text-[15px] font-semibold leading-6">Method</h3>
           <div className="max-w-[72ch] space-y-3 text-[14px] leading-[22px] text-text-secondary">
             <p>Order priority: the HYPE paid by the fills that paid a priority fee, summed by the data source. Whether a resting order that paid without filling is counted is to verify. Dollar figures are estimates at the HYPE price of the read or the close of the day.</p>
+            {noRanking && <p>{`${PAYERS_OFF_LINE.title}. ${PAYERS_OFF_LINE.text}`}</p>}
             <p>Gossip priority: the burn adds each auction once, at the closing price the source stored. The price of the others is a tenth of the start of the next auction of the slot, since Hyperliquid starts each one at 10 times the previous winning price; an auction sold to nobody has none. The winner is the IP the next auction names. IPs are masked.</p>
           </div>
         </section>

@@ -1,5 +1,6 @@
 import { compactCount, compactHype, compactUsd, formatPct } from "@/lib/formatters/numberFormatting";
 import type { Block, PfCostKnown, PfDay, PfFill, PfGossipCosts, PfPayer, PriorityFeesOverview } from "@/services/priority-fees";
+import { PAYERS_OFF_REASON } from "@/services/priority-fees/types";
 
 /*
  * Pure helpers of the Priority fees Overview: the texts of HYPE, dollar and rate figures, the shares of the payers, the
@@ -57,6 +58,11 @@ export function quantile(values: readonly number[], q: number): number | null {
   const sorted = [...values].sort((a, b) => a - b);
   return sorted[Math.min(sorted.length - 1, Math.max(0, Math.ceil(q * sorted.length) - 1))];
 }
+
+/** The ranking of payers is switched off on the service: nothing failed, and asking again would not bring it. */
+export const payersOff = (data: PriorityFeesOverview | null): boolean => data !== null && [data.payers24h, data.payers7d].every((block) => block.data === null && block.reasons.includes(PAYERS_OFF_REASON));
+/** What the page and the Report say in place of the ranking while it is switched off. */
+export const PAYERS_OFF_LINE = { title: "The ranking of payers is switched off", text: "The service does not read which addresses paid most, so their table and their chart are not shown." };
 
 /** How the HYPE of the payers read splits by rank: 1, 2 to 10, 11 to 100. Shares of the window's total. */
 export function payerSplit(rows: readonly PfPayer[], total: number) {
