@@ -27,14 +27,25 @@ export function DistributionGlancePanel({ read }: { read: DistributionRead }) {
       skeleton="kpis"
       skeletonSize={5}
       emptyLabel="No account is listed"
-      capture={{ filename: "traders-distribution-glance", claim: g.millionPlus.valueShare !== null ? `${pctText(g.millionPlus.valueShare)} of the value listed on Hyperliquid's ranking file sits in accounts of $1M or more.` : undefined }}
-      legend={<Legend items={[{ label: "Listed: rows of Hyperliquid's ranking file" }, { label: "Accounts, not traders" }, { label: "Value now" }]} />}
+      capture={{ filename: "traders-distribution-glance", claim: g.neverTraded?.valueShare != null ? `${countText(g.neverTraded.accounts)} accounts that never traded hold ${pctText(g.neverTraded.valueShare)} of the value listed in Hyperliquid's ranking file.` : g.millionPlus.valueShare !== null ? `${pctText(g.millionPlus.valueShare)} of the value listed on Hyperliquid's ranking file sits in accounts of $1M or more.` : undefined }}
+      legend={<Legend items={[{ label: "Listed: rows of Hyperliquid's ranking file" }, { label: "Accounts, not traders" }, { label: "Value now" }, ...(g.neverTraded ? [{ label: "Never traded: no volume in any window of the file, all time included" }] : [])]} />}
       door={{ label: "Leaderboard", href: "/traders/leaderboard" }}
       {...state}
     >
       <Ribbon count={5}>
         <RibbonCell label="Accounts listed" value={countText(g.listed)} lines={[]} />
-        <RibbonCell label="Value listed" value={usdText(g.valueListed)} lines={[]} />
+        <RibbonCell
+          label="Value listed"
+          value={usdText(g.valueListed)}
+          lines={
+            g.neverTraded
+              ? [
+                  { label: "Never traded", value: countText(g.neverTraded.accounts) },
+                  { label: "They hold", value: pctText(g.neverTraded.valueShare) },
+                ]
+              : []
+          }
+        />
         <RibbonCell
           label="Median listed account"
           value={usdText(g.median)}

@@ -54,14 +54,20 @@ export function measureOf(row: LeaderboardRow, sort: LeaderboardSort): number {
   return row.result;
 }
 
-/** What the ranking answers, by its order: the title of its drawing. */
-export const RANK_QUESTION: Record<LeaderboardSort, string> = {
+/** What the ranking answers, by its order. */
+const RANK_QUESTION: Record<LeaderboardSort, string> = {
   gains: "Who won the most?",
   losses: "Who lost the most?",
   volume: "Who traded the most?",
-  value: "Who holds the largest account?",
+  value: "Who trades with the largest account?",
   roi: "Who had the best return?",
 };
+
+/** The title of a drawing: by account value, the accounts with no volume are another question. */
+export const rankQuestion = ({ sort, noVolume }: Pick<LeaderboardQuery, "sort" | "noVolume">) => (sort === "value" && noVolume ? "Who holds the most without trading?" : RANK_QUESTION[sort]);
+
+/** Who a ranking is made of. The listed accounts with no volume in the window are never ranked with the ones that traded. */
+export const populationText = ({ source, noVolume }: Pick<LeaderboardQuery, "source" | "noVolume">) => (source === "ranked" ? "all addresses" : noVolume ? "listed accounts with no volume" : "listed accounts that traded");
 
 /** What a result is set against: the volume that made it, or the size of the account. */
 export type Against = "volume" | "account";

@@ -1,6 +1,6 @@
 import { formatReadTime } from "@/lib/formatters/dateFormatting";
 import { compactCount, compactUsd, formatCount, formatPct, signedCompactUsd } from "@/lib/formatters/numberFormatting";
-import type { FileWindow, SizeClassKey } from "@/services/traders";
+import type { Block, FileWindow, SizeClassKey } from "@/services/traders";
 // From the file itself: the checks of scripts/ load this one without the HTTP layer.
 import { TRADERS_REASON } from "@/services/traders/types";
 
@@ -9,8 +9,23 @@ import { TRADERS_REASON } from "@/services/traders/types";
  * the cell then draws `NoData` with its reason, never a dash typed by hand and never 0.
  */
 
-export const usdText = (value: number | null | undefined) => compactUsd(value, { fallback: "" });
-export const signedUsdText = (value: number | null | undefined) => signedCompactUsd(value, { fallback: "" });
+/** From here up a sum is written in trillions (`$12.77T`), which the shared formatter does not do. Under it, rounding still gives billions. */
+const TRILLIONS_FROM = 999.995e9;
+const trillionsText = (value: number) => `$${(Math.abs(value) / 1e12).toFixed(2)}T`;
+const isNumber = (value: number | null | undefined): value is number => typeof value === "number" && Number.isFinite(value);
+
+/** Dollars; nothing at all is `$0`, never `$0.00`, which reads as a rounded amount. */
+export function usdText(value: number | null | undefined): string {
+  if (!isNumber(value)) return "";
+  if (value === 0) return "$0";
+  return Math.abs(value) >= TRILLIONS_FROM ? `${value < 0 ? "-" : ""}${trillionsText(value)}` : compactUsd(value, { fallback: "" });
+}
+/** Dollars with their sign; zero has none. */
+export function signedUsdText(value: number | null | undefined): string {
+  if (!isNumber(value)) return "";
+  if (value === 0) return "$0";
+  return Math.abs(value) >= TRILLIONS_FROM ? `${value < 0 ? "-" : "+"}${trillionsText(value)}` : signedCompactUsd(value, { fallback: "" });
+}
 export const countText = (value: number | null | undefined) => formatCount(value, { fallback: "" });
 
 /** A fraction as a percent with one decimal; a share above zero that rounds to 0.0% reads `<0.1%`. */
@@ -41,7 +56,7 @@ export const SIZE_TEXT: Record<SizeClassKey, string> = {
 /** Why a figure is missing, in words, from the reasons of its block. */
 export function reasonText(reasons: readonly string[], fallback = "This figure was not read"): string {
   const r = TRADERS_REASON;
-  if (reasons.includes(r.samplesNotRead)) return "The daily samples could not be read";
+  if (reasons.includes(r.samplesNotRead)) return "Our stored samples could not be read";
   if (reasons.includes(r.fileNoCopy)) return "Hyperliquid's ranking file could not be read";
   if (reasons.includes(r.activeNotRead)) return "The 24 hour count could not be read from the data source";
   if (reasons.includes(r.rankingNotRead)) return "A ranking could not be read from the data source";
@@ -56,6 +71,26 @@ export function reasonText(reasons: readonly string[], fallback = "This figure w
   if (reasons.includes(r.cohortNoCopy)) return "The positioning cohort has not been read yet";
   return fallback;
 }
+
+/** Reasons that say the read went well and found nothing stored yet. */
+const NOT_STORED: readonly string[] = [TRADERS_REASON.seriesEmpty, TRADERS_REASON.feesEmpty, TRADERS_REASON.liquidatedDaysEmpty];
+
+/** True when a block was read and nothing is stored yet; a read that failed is never that. */
+export const notStoredYet = (reasons: readonly string[]) => !reasons.includes(TRADERS_REASON.samplesNotRead) && NOT_STORED.some((reason) => reasons.includes(reason));
+
+/** The line of a Report chapter without figures: none stored yet, or a read that failed, never one for the other. */
+export const missingText = (what: string, block?: Block<unknown> | null) => (block && notStoredYet(block.reasons) ? `${reasonText(block.reasons)}.` : `${what} could not be read for this Report.`);
+
+/**
+ * The sentence a Report adds to figures that are out of date, where the Screen marks the panel; empty when they are not.
+ * `at` is the time of the figures when it is not the time of their read: the last sample of a series that stopped.
+ */
+export function oldText(block: Block<unknown> | null | undefined, at: number | null = block?.readAt ?? null): string {
+  return block?.status === "stale" && block.data !== null && at !== null ? ` Out of date: these figures are of ${stampText(at)}.` : "";
+}
+
+/** What to add to a count of liquidations when hours of its window hold none in our table; null when they all hold some. */
+export const shortCountText = (read: { hours: number; emptyHours?: number | null }) => (read.emptyHours ? `${read.emptyHours} of the ${read.hours} hours hold no liquidation in our table: the counts may be short` : null);
 
 /** The note under a list whose vault marks are missing. */
 export const vaultsMissing = (reasons: readonly string[]) => reasons.includes(TRADERS_REASON.vaultsNoCopy);

@@ -364,7 +364,7 @@
                 "side": "short",
                 "value": 60206686.5517,
                 "vault": false,
-                "name": "BobbyBigSize"
+                "name": "holder-01"
               },
               {
                 "address": "0xf517639a8872e756ac98d3c65507d2ebc25cc032",
@@ -372,7 +372,7 @@
                 "side": "short",
                 "value": 37299598.80292,
                 "vault": false,
-                "name": "NMTD -Thank you Jeff"
+                "name": "holder-06"
               },
               {
                 "address": "0x9e2cbb5d800181c1ef21b25010dc4ea80eeb5508",
@@ -396,7 +396,7 @@
                 "side": "long",
                 "value": 18638627.74452,
                 "vault": false,
-                "name": "NMTD -Thank you Jeff"
+                "name": "holder-06"
               }
             ]
           }

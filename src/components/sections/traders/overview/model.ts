@@ -1,6 +1,7 @@
 import type { ActiveDays, Block, FeesDays, TradersActiveSeries, TradersDays, TradersOverview } from "@/services/traders";
 // From the file itself: the checks of scripts/ load this one without the HTTP layer.
 import { TRADERS_REASON } from "@/services/traders/types";
+import { DAY_MS } from "../shared/days";
 
 /**
  * The pure model of the Traders Overview: what the panels and the Report take from the answer, with no React in it. A
@@ -38,6 +39,8 @@ export interface SeriesView {
   change: number | null;
   peak: SeriesPoint | null;
   low: SeriesPoint | null;
+  /** The first complete hour when the record starts a day or more after the window does: the figures then name it. */
+  startsAt: number | null;
 }
 
 export function seriesView(series: TradersActiveSeries, hours: number): SeriesView {
@@ -53,7 +56,8 @@ export function seriesView(series: TradersActiveSeries, hours: number): SeriesVi
     if (!low || point.value < low.value) low = point;
   }
   const change = first && last && first !== last && first.value > 0 ? last.value / first.value - 1 : null;
-  return { points, first, last, change, peak, low };
+  const startsAt = first && first.time - since > DAY_MS ? first.time : null;
+  return { points, first, last, change, peak, low, startsAt };
 }
 
 /** The hourly slots of a window, oldest first, a missing hour a gap (`null`): the line never bridges a hole. */

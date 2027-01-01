@@ -18,6 +18,7 @@ export type { Block };
 
 const int = z.int();
 const nullableNumber = z.nullable(z.number());
+const nullableInt = z.nullable(int);
 
 export const tradersAsOfSchema = z.object({ fileAt: z.nullable(int), ranking7dAt: z.nullable(int) });
 export type TradersAsOf = z.infer<typeof tradersAsOfSchema>;
@@ -61,6 +62,13 @@ export type TradersWinners = z.infer<typeof tradersWinnersSchema>;
 export const SIZE_CLASS_KEYS = ["under1k", "1kTo10k", "10kTo100k", "100kTo1m", "1mTo10m", "10mPlus"] as const;
 export type SizeClassKey = (typeof SIZE_CLASS_KEYS)[number];
 
+/**
+ * Accounts of the ranking file with no volume in any of its windows, all time included. The file does not say who they
+ * are. Every field that carries this is absent from the answer of an older back: the panels then say nothing of it.
+ */
+export const neverTradedSchema = z.object({ accounts: int, value: z.number() });
+export type NeverTraded = z.infer<typeof neverTradedSchema>;
+
 export const sizeClassSchema = z.object({
   key: z.enum(SIZE_CLASS_KEYS),
   min: z.number(),
@@ -69,6 +77,7 @@ export const sizeClassSchema = z.object({
   value: z.number(),
   tradedWeek: int,
   atZero: int,
+  neverTraded: z.optional(neverTradedSchema),
 });
 export type SizeClass = z.infer<typeof sizeClassSchema>;
 export const tradersAccountSizeSchema = z.object({ listed: int, valueListed: z.number(), classes: z.array(sizeClassSchema) });
@@ -108,6 +117,8 @@ export const tradersLiquidatedSchema = z.object({
   largest: z.number(),
   wallets: int,
   walletsRepeat: int,
+  /** Hours of the window our table holds no liquidation for: above 0 the counts may be short. Null: not counted. */
+  emptyHours: z.optional(nullableInt),
 });
 export type TradersLiquidated = z.infer<typeof tradersLiquidatedSchema>;
 
@@ -164,7 +175,7 @@ export const TRADERS_REASON = {
   ratesNoCopy: "TRADERS_RATES_NO_COPY",
   ratesStale: "TRADERS_RATES_STALE",
   feesEmpty: "TRADERS_FEES_EMPTY",
-  /** The daily samples could not be read: not the same as read with no day stored (`seriesEmpty`, `feesEmpty`). */
+  /** Our stored samples, hourly or daily, could not be read: not the same as read with none stored (`seriesEmpty`, `feesEmpty`). */
   samplesNotRead: "TRADERS_SAMPLES_NOT_READ",
   daysStale: "TRADERS_DAYS_STALE",
   liquidatedDaysEmpty: "TRADERS_LIQUIDATED_DAYS_EMPTY",

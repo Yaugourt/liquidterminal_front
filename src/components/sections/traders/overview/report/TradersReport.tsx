@@ -9,6 +9,7 @@ import {
 import { SplitBar } from "@/components/socle/SplitBar";
 import { formatUtcDay } from "@/lib/formatters/dateFormatting";
 import type {
+  Block,
   ConcentrationRow,
   TradersDays,
   TradersOverview,
@@ -23,13 +24,17 @@ import {
 import {
   BAR_FLOOR,
   countText,
+  missingText,
+  oldText,
   pctText,
+  shortCountText,
   signedUsdText,
   stampText,
   reasonText,
   usdText,
   WINDOW_TEXT,
 } from "../../shared/labels";
+import { neverTradedOf, neverTradedText } from "../../shared/sizes";
 import { reportDays, samplesUnread, type ReportDay } from "../model";
 
 const tone = (value: number) =>
@@ -265,8 +270,10 @@ export function TradersReport({
   const liq = data.liquidated.data;
   const positions = data.positions.data;
   const closed = reportDays(days);
-  const notRead = (what: string) => (
-    <p className="text-text-secondary">{`${what} could not be read for this Report.`}</p>
+  const never = size ? neverTradedOf(size.classes) : null;
+  const short = liq && shortCountText(liq);
+  const notRead = (what: string, block?: Block<unknown> | null) => (
+    <p className="text-text-secondary">{missingText(what, block)}</p>
   );
 
   const findings: ReportFinding[] = [
@@ -290,7 +297,7 @@ export function TradersReport({
       ? [
           {
             id: "concentration",
-            text: `The 10 largest listed accounts hold ${pctText(top10.volumeShare)} of the week's listed volume.`,
+            text: `The 10 listed accounts with the most volume made ${pctText(top10.volumeShare)} of the week's listed volume.`,
           },
         ]
       : []),
@@ -298,7 +305,7 @@ export function TradersReport({
       ? [
           {
             id: "liquidated",
-            text: `${countText(liq.wallets)} wallets were liquidated in ${liq.hours} hours.`,
+            text: `${short ? "At least " : ""}${countText(liq.wallets)} wallets were liquidated in ${liq.hours} hours.`,
           },
         ]
       : []),
@@ -359,9 +366,10 @@ export function TradersReport({
               <NoData reason="The 24 hour count was not read" />
             )}
             {counts.length > 1 ? " The longer windows are in Table 1." : ""}
+            {oldText(data.glance)}
           </p>
         ) : (
-          notRead("The counts of addresses")
+          notRead("The counts of addresses", data.glance)
         )}
       </ReportChapter>
       <ReportChapter
@@ -388,9 +396,9 @@ export function TradersReport({
         }
       >
         {week && size ? (
-          <p>{`Hyperliquid's ranking file lists ${countText(size.listed)} accounts worth ${usdText(size.valueListed)} now. Over 7 days ${countText(week.traded)} of them traded: ${countText(week.inGain)} are in gain and ${countText(week.inLoss)} in loss, for a net of ${signedUsdText(week.net)}.`}</p>
+          <p>{`Hyperliquid's ranking file lists ${countText(size.listed)} accounts worth ${usdText(size.valueListed)} now.${never ? ` ${neverTradedText(never, size.valueListed)}.` : ""} Over 7 days ${countText(week.traded)} of them traded: ${countText(week.inGain)} are in gain and ${countText(week.inLoss)} in loss, for a net of ${signedUsdText(week.net)}.${oldText(data.winners)}`}</p>
         ) : (
-          notRead("The ranking file")
+          notRead("The ranking file", data.winners)
         )}
       </ReportChapter>
       <ReportChapter
@@ -416,9 +424,9 @@ export function TradersReport({
         }
       >
         {top10 && top10.volumeShare !== null && top10.gainsShare !== null ? (
-          <p>{`Among the listed accounts that traded this week, the 10 largest by volume hold ${pctText(top10.volumeShare)} of the volume, and the 10 largest by gains hold ${pctText(top10.gainsShare)} of the gains.`}</p>
+          <p>{`Among the listed accounts that traded this week, the 10 largest by volume hold ${pctText(top10.volumeShare)} of the volume, and the 10 largest by gains hold ${pctText(top10.gainsShare)} of the gains.${oldText(data.concentration)}`}</p>
         ) : (
-          notRead("The concentration")
+          notRead("The concentration", data.concentration)
         )}
       </ReportChapter>
       <ReportChapter
@@ -428,9 +436,9 @@ export function TradersReport({
         title="Wallets liquidated"
       >
         {liq ? (
-          <p>{`In the last ${liq.hours} hours our liquidation table records ${countText(liq.events)} events (${countText(liq.longs)} longs, ${countText(liq.shorts)} shorts) for ${usdText(liq.notional)}, on ${countText(liq.wallets)} wallets, ${countText(liq.walletsRepeat)} of them more than once. The largest event is ${usdText(liq.largest)}.`}</p>
+          <p>{`In the last ${liq.hours} hours our liquidation table records ${countText(liq.events)} events (${countText(liq.longs)} longs, ${countText(liq.shorts)} shorts) for ${usdText(liq.notional)}, on ${countText(liq.wallets)} wallets, ${countText(liq.walletsRepeat)} of them more than once. The largest event is ${usdText(liq.largest)}.${short ? ` ${short}.` : ""}${oldText(data.liquidated)}`}</p>
         ) : (
-          notRead("The liquidation table")
+          notRead("The liquidation table", data.liquidated)
         )}
       </ReportChapter>
       <ReportChapter
@@ -440,9 +448,9 @@ export function TradersReport({
         title="Open positions of the cohort"
       >
         {positions ? (
-          <p>{`The positioning loop read ${countText(positions.addressesRead)} of the ${countText(positions.cohortSize)} addresses it picked from the 24 hour lists. They hold ${countText(positions.positionsOpen)} open positions on native perpetuals. This is a cohort of top traders, not the market.`}</p>
+          <p>{`The positioning loop read ${countText(positions.addressesRead)} of the ${countText(positions.cohortSize)} addresses it picked from the 24 hour lists. They hold ${countText(positions.positionsOpen)} open positions on native perpetuals. This is a cohort of top traders, not the market.${oldText(data.positions)}`}</p>
         ) : (
-          notRead("The cohort")
+          notRead("The cohort", data.positions)
         )}
       </ReportChapter>
       <ReportChapter
@@ -468,9 +476,9 @@ export function TradersReport({
         }
       >
         {closed.length > 0 ? (
-          <p>{`Table 4 gives the last ${countText(closed.length)} closed UTC days. A day that is not stored whole shows a dash.${samplesUnread(days) ? " The addresses that traded and the fees could not be read for this Report." : ""}`}</p>
+          <p>{`Table 4 gives the last ${countText(closed.length)} closed UTC days. A day that is not stored whole shows a dash.${samplesUnread(days) ? " The addresses that traded and the fees could not be read for this Report." : ""}${[days?.active, days?.fees, days?.liquidated].some((block) => block?.status === "stale") ? " At least one of its columns stopped before the last closed day." : ""}`}</p>
         ) : (
-          notRead("The closed days")
+          notRead("The closed days", days?.active)
         )}
       </ReportChapter>
     </ReportSheet>

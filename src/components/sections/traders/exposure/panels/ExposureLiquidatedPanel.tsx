@@ -6,7 +6,7 @@ import { Panel } from "@/components/socle/Panel";
 import { SplitBar } from "@/components/socle/SplitBar";
 import type { TradersExposure, TradersLiquidated } from "@/services/traders";
 import { useBlockPanel } from "../../../perpetuals/shared/useBlockPanel";
-import { countText, pctText, usdText } from "../../shared/labels";
+import { countText, pctText, shortCountText, usdText } from "../../shared/labels";
 import type { ExposureRead } from "../read";
 
 const pick = (answer: TradersExposure) => answer.liquidated;
@@ -22,13 +22,14 @@ export function ExposureLiquidatedPanel({ read }: { read: ExposureRead }) {
   const state = useBlockPanel(read, pick, { expected: EXPECTED, isEmpty });
   const data = read.data?.liquidated.data ?? null;
   if (!data) return <Panel id="traders-exposure-liquidated" title="Liquidated wallets" skeleton="kpis" skeletonSize={4} {...state} />;
+  const short = shortCountText(data);
   return (
     <Panel
       id="traders-exposure-liquidated"
       title="Liquidated wallets"
       suffix={`${data.hours}h`}
-      capture={{ filename: "traders-exposure-liquidated", claim: `${countText(data.wallets)} wallets were liquidated on Hyperliquid in ${data.hours} hours, for ${usdText(data.notional)}.` }}
-      legend={<Legend items={[{ label: "Longs liquidated", tone: "up" }, { label: "Shorts liquidated", tone: "down" }, { label: "All wallets of Hyperliquid, not the cohort" }, { label: "Event: one address in one transaction" }]} />}
+      capture={{ filename: "traders-exposure-liquidated", claim: `${short ? "At least " : ""}${countText(data.wallets)} wallets were liquidated on Hyperliquid in ${data.hours} hours, for ${usdText(data.notional)}.` }}
+      legend={<Legend items={[{ label: "Longs liquidated", tone: "up" }, { label: "Shorts liquidated", tone: "down" }, { label: "All wallets of Hyperliquid, not the cohort" }, { label: "Event: one address in one transaction" }, ...(short ? [{ label: short }] : [])]} />}
       emptyLabel="No liquidation in the window"
       skeleton="kpis"
       skeletonSize={4}

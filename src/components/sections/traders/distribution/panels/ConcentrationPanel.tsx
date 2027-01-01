@@ -14,7 +14,7 @@ import { useBlockPanel } from "../../../perpetuals/shared/useBlockPanel";
 import { CurveChart, type Curve } from "../../shared/charts/CurveChart";
 import { countText, pctText, WINDOW_SHORT } from "../../shared/labels";
 import { Twin, useTwin } from "../../shared/Twin";
-import { CHART_HEIGHT, concentrationPoints, topText, WINDOW_OPTIONS } from "../model";
+import { CHART_HEIGHT, concentrationPoints, topText, valueMeasure, WINDOW_OPTIONS } from "../model";
 import type { DistributionRead } from "../read";
 
 const pick = (answer: TradersDistribution) => answer.concentration;
@@ -40,6 +40,8 @@ const Y_AXIS = { from: 0, to: 1, name: "Share held", ticks: [0, 0.25, 0.5, 0.75,
 /**
  * How few listed accounts hold the value, the volume, the gains and the losses: the fewest that hold half, then the share
  * of the largest 10 to 10,000, as four curves and in Tables as figures. A rank that reaches the accounts of a measure is a dash: all of them hold all of it.
+ * The volume, the gains and the losses are of accounts that traded, so the value is too: a few wallets that never traded hold
+ * most of the value listed, and the figure of all the listed accounts is given beside.
  */
 export function ConcentrationPanel({ read, window, onWindow, phone }: { read: DistributionRead; window: FileWindow; onWindow: (window: FileWindow) => void; phone: boolean }) {
   const form = useTwin("chart");
@@ -47,9 +49,10 @@ export function ConcentrationPanel({ read, window, onWindow, phone }: { read: Di
   const data = read.data?.concentration.data ?? null;
   const w = data?.windows[window] ?? null;
   const short = WINDOW_SHORT[window];
-  const measures: Record<Measure, DistributionMeasure> | null = data && w ? { value: data.value, volume: w.volume, gains: w.gains, losses: w.losses } : null;
+  const held = data ? valueMeasure(data) : null;
+  const measures: Record<Measure, DistributionMeasure> | null = held && w ? { value: held.measure, volume: w.volume, gains: w.gains, losses: w.losses } : null;
   const rows: TopRow[] = measures
-    ? data!.value.tops.map((entry, i) => ({
+    ? measures.value.tops.map((entry, i) => ({
         top: entry.top,
         shares: Object.fromEntries((Object.keys(measures) as Measure[]).map((m) => [m, { share: measures[m].tops[i]?.share ?? null, population: measures[m].population }])) as TopRow["shares"],
       }))
@@ -57,7 +60,7 @@ export function ConcentrationPanel({ read, window, onWindow, phone }: { read: Di
   const curves = useMemo((): Curve[] => {
     const own = data?.windows[window];
     if (!data || !own) return [];
-    const all = { value: data.value, volume: own.volume, gains: own.gains, losses: own.losses };
+    const all = { value: valueMeasure(data).measure, volume: own.volume, gains: own.gains, losses: own.losses };
     return LINES.map(({ id, name, ink }) => ({ id, name, ink, dots: true, points: concentrationPoints(all[id]) }));
   }, [data, window]);
   const shareCell = (row: TopRow, m: Measure) => (row.shares[m].share === null ? <NoData reason={`The largest ${countText(row.top)} reach all ${countText(row.shares[m].population)} accounts`} /> : pctText(row.shares[m].share));
@@ -84,14 +87,14 @@ export function ConcentrationPanel({ read, window, onWindow, phone }: { read: Di
       figures={
         measures && (
           <Figures>
-            {half("Half the value", measures.value, "listed")}
-            {half("Half the volume", measures.volume, "traded")}
+            {half("Half the value", measures.value, "worth over $0")}
+            {half("Half the volume", measures.volume, "that traded")}
             {half("Half the gains", measures.gains, "in gain")}
             {half("Half the losses", measures.losses, "in loss")}
           </Figures>
         )
       }
-      legend={<Legend items={[{ label: "Of the accounts listed, not of the market" }, { label: "Value: now; others: over the window" }]} />}
+      legend={<Legend items={[{ label: "Of the accounts listed, not of the market" }, { label: "Value: now; others: over the window" }, ...(held?.traded && data?.value.half != null ? [{ label: `Value: accounts that have traded. Of all the listed ones, ${countText(data.value.half)} hold half of it` }] : [])]} />}
       door={{ label: "Leaderboard", href: "/traders/leaderboard" }}
       emptyLabel="No account is listed"
       skeletonSize={4}

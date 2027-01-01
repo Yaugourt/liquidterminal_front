@@ -14,7 +14,7 @@ import type { LiquidatedDay, LiquidatedDays, TradersDays, TradersLiquidated, Tra
 import { NoData } from "../../../perpetuals/shared/checkup/NoData";
 import { useBlockPanel } from "../../../perpetuals/shared/useBlockPanel";
 import { dayKey, daySlots, type DaysRead } from "../../shared/days";
-import { countText, stampText, usdText } from "../../shared/labels";
+import { countText, shortCountText, stampText, usdText } from "../../shared/labels";
 import { Twin, useTwin } from "../../shared/Twin";
 import { DAYS_DRAWN, DAYS_FIRST_ROWS, DAYS_HEIGHT, liquidatedStandsOn, noLiquidationDays } from "../model";
 import type { TradersRead } from "../read";
@@ -55,6 +55,7 @@ export function LiquidatedPanel({ read, days }: { read: TradersRead; days: DaysR
   const both = now !== null && kept > 0;
   const state = both ? { ...own, source: [...new Set([...nowState.source, ...daysState.source])] } : own;
   const missing = kept > 0 ? null : noLiquidationDays(days.data, days.hasError && !days.isLoading);
+  const short = now && shortCountText(now);
   const daysRead = both && daysState.readAt !== null ? `Days read ${stampText(daysState.readAt)}${daysState.status === "stale" ? ", out of date" : ""}` : null;
 
   return (
@@ -62,7 +63,7 @@ export function LiquidatedPanel({ read, days }: { read: TradersRead; days: DaysR
       id="traders-liquidated"
       title={form === "chart" ? "How many wallets are liquidated each day?" : "Liquidated wallets"}
       suffix="per UTC day"
-      capture={{ filename: "traders-liquidated", claim: now ? `${countText(now.wallets)} wallets were liquidated on Hyperliquid in ${now.hours} hours, for ${usdText(now.notional)}.` : undefined }}
+      capture={{ filename: "traders-liquidated", claim: now ? `${short ? "At least " : ""}${countText(now.wallets)} wallets were liquidated on Hyperliquid in ${now.hours} hours, for ${usdText(now.notional)}.` : undefined }}
       figures={
         now && (
           <Figures>
@@ -72,7 +73,7 @@ export function LiquidatedPanel({ read, days }: { read: TradersRead; days: DaysR
           </Figures>
         )
       }
-      legend={<Legend items={[...(form === "chart" ? [{ label: "Wallets liquidated at least once that day", tone: "hip3" as const }] : []), { label: "Event: one address in one transaction" }, ...(daysRead ? [{ label: daysRead }] : []), ...((history?.leftOut.length ?? 0) > 0 ? [{ label: `${countText(history?.leftOut.length)} ${history?.leftOut.length === 1 ? "day" : "days"} with hours missing, left out` }] : [])]} />}
+      legend={<Legend items={[...(form === "chart" ? [{ label: "Wallets liquidated at least once that day", tone: "hip3" as const }] : []), { label: "Event: one address in one transaction" }, ...(short ? [{ label: short }] : []), ...(daysRead ? [{ label: daysRead }] : []), ...((history?.leftOut.length ?? 0) > 0 ? [{ label: `${countText(history?.leftOut.length)} ${history?.leftOut.length === 1 ? "day" : "days"} with hours missing, left out` }] : [])]} />}
       door={{ label: "Exposure", href: "/traders/exposure" }}
       emptyLabel="No liquidation in the window"
       skeletonSize={DAYS_FIRST_ROWS}

@@ -20,7 +20,7 @@ import { useTopOnViewSwitch } from "../../perpetuals/shared/useTopOnViewSwitch";
 import { lineFor, sectionRows } from "../shared/board";
 import { countText, pctText, stampText, usdText } from "../shared/labels";
 import { EXPOSURE_FAQ } from "./faq";
-import { bookResult, hourText, NATIVE_NOTE, TOP_TRADERS_NOTE, walletBooks } from "./model";
+import { bookResult, DISTANCE_QUESTION, hourText, NATIVE_NOTE, TOP_TRADERS_NOTE, walletBooks } from "./model";
 import { DistancePanel } from "./panels/DistancePanel";
 import { EntriesPanel } from "./panels/EntriesPanel";
 import { ExposureGlancePanel } from "./panels/ExposureGlancePanel";
@@ -118,7 +118,7 @@ function ExposureBody() {
       variant: "halves",
       panels: [
         { key: "leverage", kind: "mixed", size: "medium", node: <LeveragePanel read={read} />, line: lineFor(read, WHOLE, "leverage", "The leverage", data?.leverage), fold: { title: "How much leverage do they use?", summary: summary.leverage } },
-        { key: "distance", kind: "mixed", size: "medium", node: <DistancePanel read={read} />, line: lineFor(read, WHOLE, "distance", "The distances to liquidation", data?.distance), fold: { title: "How far is their liquidation?", summary: summary.distance } },
+        { key: "distance", kind: "mixed", size: "medium", node: <DistancePanel read={read} />, line: lineFor(read, WHOLE, "distance", "The distance to liquidation", data?.distance), fold: { title: DISTANCE_QUESTION, summary: summary.distance } },
       ],
     },
     {
@@ -153,7 +153,7 @@ function ExposureBody() {
       </ScreenOnly>
       <ReportOnly>
         {/* The Report waits for the hours too: it may be the first to ask for them, and they are not unread while on their way. */}
-        <PanelStack>{data && to && !(history.data === null && history.isLoading) ? <ExposureReport data={data} history={history.data?.history.data ?? null} readAt={to} /> : <ReportWaiting failed={read.hasError && !read.isLoading} onRetry={retry} loadingText="Reading the positions" />}</PanelStack>
+        <PanelStack>{data && to && !(history.data === null && history.isLoading) ? <ExposureReport data={data} history={history.data?.history ?? null} readAt={to} /> : <ReportWaiting failed={read.hasError && !read.isLoading} onRetry={retry} loadingText="Reading the positions" />}</PanelStack>
       </ReportOnly>
     </>
   );

@@ -39,6 +39,9 @@ export function ActivePanel({ read }: { read: TradersRead }) {
     return d.getUTCHours() === 0 && d.getUTCDate() % every === 0 ? [{ index, label: formatUtcDay(time) }] : [];
   });
 
+  // A record shorter than the window is never given the name of the window.
+  const over = view.startsAt === null ? `, ${window}` : ` since ${formatUtcDay(view.startsAt)}`;
+
   return (
     <Panel
       id="traders-active"
@@ -48,9 +51,9 @@ export function ActivePanel({ read }: { read: TradersRead }) {
       capture={{ filename: "traders-active" }}
       figures={
         <Figures>
-          <Figure label={`Change, ${window}`} value={pctSignedText(view.change)} sub={view.first && view.last ? `${countText(view.first.value)} to ${countText(view.last.value)}` : "Not enough complete hours"} />
-          <Figure label={`Peak, ${window}`} size="sm" value={countText(view.peak?.value)} sub={stampText(view.peak?.time)} />
-          <Figure label={`Low, ${window}`} size="sm" value={countText(view.low?.value)} sub={stampText(view.low?.time)} />
+          <Figure label={`Change${over}`} value={pctSignedText(view.change)} sub={view.first && view.last ? `${countText(view.first.value)} to ${countText(view.last.value)}` : "Not enough complete hours"} />
+          <Figure label={`Peak${over}`} size="sm" value={countText(view.peak?.value)} sub={stampText(view.peak?.time)} />
+          <Figure label={`Low${over}`} size="sm" value={countText(view.low?.value)} sub={stampText(view.low?.time)} />
         </Figures>
       }
       legend={<Legend items={[{ label: "Point: addresses with a fill in the 24 hours before" }, { label: "Complete hours only in the figures" }, { label: "Scale fitted, not from zero" }]} />}
