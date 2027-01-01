@@ -31,7 +31,8 @@ export function spanWords(from: number, to: number): string {
 
 /**
  * Priority at a glance: the order priority of the window (burned, fills, payers, concentration, largest fill) and, apart,
- * the gossip burn of the auctions read. The window switch reads nothing: both windows are in the answer. A figure the back
+ * the gossip burn of the auctions read, which cover 24 hours at most and do not follow the switch: the cell says since
+ * when. The window switch reads nothing: both windows are in the answer. A figure the back
  * could not read is an en dash with its reason, never 0. While the ranking of payers is switched off, the concentration gives
  * its cell to what one address pays on average, from the window itself. The median of a day and the payer ranking live in their panels.
  */
@@ -234,7 +235,7 @@ export function GlancePanel({ read }: { read: PfRead }) {
         ]}
       />
       <RibbonCell
-        label="Gossip burned, HYPE, floor"
+        label="Gossip burned in 24h at most, HYPE"
         value={
           gossip === null ? (
             <NoData reason="The gossip auctions were not read" />
@@ -248,14 +249,17 @@ export function GlancePanel({ read }: { read: PfRead }) {
             : [
                 {
                   label: "Auctions over",
-                  value: countText(gossip.auctions),
+                  value:
+                    gossip.unpriced > 0
+                      ? `${countText(gossip.auctions)}, ${countText(gossip.unpriced)} unpriced`
+                      : countText(gossip.auctions),
                 },
                 {
                   label: "Since",
                   value: (
                     <span
                       title={spanWords(gossip.from, gossip.to)}
-                    >{`${formatUtcClock(gossip.from)} UTC`}</span>
+                    >{`${formatUtcDay(gossip.from)} ${formatUtcClock(gossip.from)} UTC`}</span>
                   ),
                 },
               ]
@@ -287,7 +291,18 @@ export function GlancePanel({ read }: { read: PfRead }) {
           items={[
             { label: "Filled orders counted" },
             { label: "Resting-order fees: to verify" },
-            { label: "Gossip: shown apart, never added" },
+            {
+              label:
+                "Gossip: its own window, whatever the one chosen; never added",
+            },
+            ...(gossip && gossip.unpriced > 0
+              ? [
+                  {
+                    label:
+                      "Unpriced: no known price, so the gossip burn is a floor",
+                  },
+                ]
+              : []),
             { label: "Burned, per the Hyperliquid docs" },
           ]}
         />

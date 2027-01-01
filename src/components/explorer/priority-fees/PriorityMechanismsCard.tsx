@@ -55,9 +55,9 @@ export const PriorityMechanismsCard = memo(function PriorityMechanismsCard({
             </span>
           </div>
           <p className="text-[11px] leading-relaxed text-text-secondary">
-            Up to 8 bps of notional, charged from undelegated staking balance and taken whether or
-            not the order fills. Buys queue position on the write path. Everything above measures
-            this.
+            A rate of notional the order sets, charged from undelegated staking balance. Up to 8
+            bps a higher rate is faster; above, it only breaks ties. A resting order pays it
+            whether or not it fills. Everything above measures this.
           </p>
         </div>
 

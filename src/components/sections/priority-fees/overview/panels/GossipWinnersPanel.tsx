@@ -27,13 +27,13 @@ const VIEWS = [
 ];
 const MIN_BAR = 0.01;
 const when = (ms: number) => `${formatUtcDay(ms)} ${formatUtcClock(ms)}`;
-const unpriced = <NoData reason="The source stored no closing price for this auction" />;
+const unpriced = <NoData reason="Sold to nobody, or its price is not known" />;
 const unknownWinner = <NoData reason="The next auction of the slot was not read" />;
 
 /**
  * The gossip auctions over in the window read: by IP (auctions won, read from the next auction of each slot, and the HYPE
- * burned by those with a stored closing price) or auction by auction. The title writes the real window of the copy, which
- * can be shorter than 24 hours while it fills. An auction without a stored price adds nothing: the burn is a floor. The API
+ * they burned) or auction by auction, at the prices of "Gossip auction prices". The title writes the real window of the copy,
+ * which can be shorter than 24 hours while it fills. An auction without a known price adds nothing: the burn is a floor. The API
  * masks the IPs and gives each winner a key: two rows with the same masked IP are two addresses.
  */
 export function GossipWinnersPanel({ read }: { read: PfRead }) {
@@ -63,14 +63,14 @@ export function GossipWinnersPanel({ read }: { read: PfRead }) {
         </span>
       ),
     },
-    { id: "burned", header: "HYPE burned, priced", width: "136px", numeric: true, sortValue: (w) => w.burned, cell: (w) => (w.priced === 0 ? <NoData reason="None of its auctions has a stored price" /> : <span className="mono">{hypeText(w.burned)}</span>) },
-    { id: "priced", header: "With a price", width: "96px", numeric: true, sortValue: (w) => w.priced, cell: (w) => <span className="mono">{countText(w.priced)}</span> },
+    { id: "burned", header: "HYPE burned", width: "112px", numeric: true, sortValue: (w) => w.burned, cell: (w) => (w.priced === 0 ? <NoData reason="None of its auctions has a known price" /> : <span className="mono">{hypeText(w.burned)}</span>) },
+    { id: "priced", header: "With a price", width: "96px", captureHide: true, numeric: true, sortValue: (w) => w.priced, cell: (w) => <span className="mono">{countText(w.priced)}</span> },
     { id: "last", header: "Last win, UTC", width: "116px", sortValue: (w) => w.lastWin, cell: (w) => <span className="mono">{when(w.lastWin)}</span> },
   ];
   const cycleColumns: DataTableColumn<PfCycle>[] = [
     { id: "start", header: "Auction start, UTC", width: "136px", sortValue: (c) => c.start, firstDirection: "desc", cell: (c) => <span className="mono">{when(c.start)}</span> },
     { id: "slot", header: "Slot", width: "56px", numeric: true, cell: (c) => <span className="mono">{c.slot}</span> },
-    { id: "price", header: "Closing price, HYPE", width: "136px", numeric: true, sortValue: (c) => c.price, cell: (c) => (c.price === null ? unpriced : <span className="mono">{hypeText(c.price)}</span>) },
+    { id: "price", header: "Price, HYPE", width: "136px", numeric: true, sortValue: (c) => c.price, cell: (c) => (c.price === null ? unpriced : <span className="mono">{hypeText(c.price)}</span>) },
     { id: "winner", header: "Winner", width: "minmax(130px,1fr)", cell: (c) => (c.winner === null ? unknownWinner : <span className="mono">{c.winner}</span>) },
   ];
 
@@ -92,7 +92,7 @@ export function GossipWinnersPanel({ read }: { read: PfRead }) {
         <Legend
           items={[
             { label: "Winner: the IP the next auction of the slot names" },
-            { label: data ? `${countText(data.unpriced)} auctions have no stored price: the burn is a floor` : "Some auctions have no stored price" },
+            ...(data && data.unpriced > 0 ? [{ label: `${countText(data.unpriced)} ${data.unpriced === 1 ? "auction has" : "auctions have"} no known price: the burn is a floor` }] : []),
             ...(data ? data.byDay.map((d) => ({ label: `${formatUtcDay(d.day)}: ${hypeText(d.burned)} HYPE over ${countText(d.auctions)} auctions` })) : []),
           ]}
         />
@@ -112,7 +112,7 @@ export function GossipWinnersPanel({ read }: { read: PfRead }) {
             card={(w) => (
               <PhoneCard
                 head={<span className="mono min-w-0 truncate">{w.ip}</span>}
-                values={[<CardValue key="w" label="Auctions won" value={countText(w.won)} />, <CardValue key="b" label="HYPE burned, priced" value={w.priced === 0 ? <NoData reason="No stored price" /> : hypeText(w.burned)} />, <CardValue key="l" label="Last win" value={when(w.lastWin)} />]}
+                values={[<CardValue key="w" label="Auctions won" value={countText(w.won)} />, <CardValue key="b" label="HYPE burned" value={w.priced === 0 ? <NoData reason="No known price" /> : hypeText(w.burned)} />, <CardValue key="l" label="Last win" value={when(w.lastWin)} />]}
               />
             )}
           />
@@ -133,7 +133,7 @@ export function GossipWinnersPanel({ read }: { read: PfRead }) {
                   <span className="text-text-secondary">slot {c.slot}</span>
                 </>
               }
-              values={[<CardValue key="p" label="Closing price, HYPE" value={c.price === null ? unpriced : hypeText(c.price)} />, <CardValue key="w" label="Winner" value={c.winner === null ? unknownWinner : c.winner} />]}
+              values={[<CardValue key="p" label="Price, HYPE" value={c.price === null ? unpriced : hypeText(c.price)} />, <CardValue key="w" label="Winner" value={c.winner === null ? unknownWinner : c.winner} />]}
             />
           )}
         />

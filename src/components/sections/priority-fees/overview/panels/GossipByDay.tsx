@@ -3,7 +3,6 @@
 import { Figure, Figures } from "@/components/socle/Figure";
 import { Panel } from "@/components/socle/Panel";
 import type { PanelStatus } from "@/components/socle/panel-state";
-import { ChartFill } from "@/components/socle/PanelView";
 import { useIsPhone } from "@/components/socle/PhoneFold";
 import { TipFigure, TipLine, TipTitle } from "@/components/socle/RowTip";
 import { StatusLine } from "@/components/socle/StatusLine";
@@ -12,6 +11,7 @@ import type { GossipByDay, GossipDaily } from "@/services/priority-fees/gossip-d
 import { BarChart, type BarSlot } from "../../../hype/shared/BarChart";
 import { Key } from "../../../hype/shared/ink";
 import type { ReadState } from "../../../perpetuals/shared/read";
+import { EvenFill } from "../../shared/Twin";
 import { gossipDailyLine } from "../gossip-daily";
 import { countText, hypeText, shareText } from "../model";
 import { slotInk } from "./GossipCostsChart";
@@ -69,7 +69,7 @@ export function GossipByDayPanel({ read, height }: { read: ReadState<GossipDaily
     <Panel
       id="pf-gossip-daily"
       title={TITLE}
-      suffix={data && !phone ? "per full UTC day" : undefined}
+      suffix={data && !phone ? "UTC days" : undefined}
       source={["hyperliquid", "liquidterminal"]}
       status={status}
       readAt={block?.readAt ?? null}
@@ -97,7 +97,7 @@ export function GossipByDayPanel({ read, height }: { read: ReadState<GossipDaily
         )
       }
     >
-      {data && <ChartFill height={height}>{(tall) => <GossipDayBars data={data} height={tall} />}</ChartFill>}
+      {data && <EvenFill height={height}>{(tall) => <GossipDayBars data={data} height={tall} />}</EvenFill>}
     </Panel>
   );
 }

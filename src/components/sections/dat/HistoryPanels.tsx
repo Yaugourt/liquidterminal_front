@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import { Panel } from "@/components/socle/Panel";
 import { TipFigure, TipLine, TipTitle } from "@/components/socle/RowTip";
 import { formatUtcDay } from "@/lib/formatters/dateFormatting";
+import { cn } from "@/lib/utils";
 import { Fig, Figs } from "../hype/shared/bits";
 import { DotChart, type DotRule } from "../hype/shared/DotChart";
 import { Key, type InkId } from "../hype/shared/ink";
@@ -24,6 +25,8 @@ export const checkedText = (checkedOn: string) => `Entered by hand from public d
 
 const HEAD = 24;
 const GAP = 16;
+/** Least height of one chart: under it the marks of its scale sit on one another. */
+const LEAST = 84;
 
 /** The statement a day falls under. */
 const underWay = (line: HeldLine, day: string) => line.stated.findLast((row) => row.asOf <= day);
@@ -31,9 +34,11 @@ const underWay = (line: HeldLine, day: string) => line.stated.findLast((row) => 
 /** Is each company adding HYPE? One small chart a company, on the same days and each on its own scale from zero: one is over a hundred times another. */
 export function HeldCharts({ held, height }: { held: HeldHistory; height: number }) {
   const { days, lines } = held;
-  const each = Math.max(84, Math.floor((height - lines.length * HEAD - (lines.length - 1) * GAP) / lines.length));
+  const room = Math.floor((height - lines.length * HEAD - (lines.length - 1) * GAP) / lines.length);
+  const each = Math.max(LEAST, room);
   return (
-    <div className="grid gap-4">
+    // Short of room (the image of the panel), the charts keep their height and stand closer.
+    <div data-chart="dat-held" className={cn("grid", room < LEAST ? "gap-1" : "gap-4")}>
       {lines.map((line, i) => {
         const latest = line.stated[line.stated.length - 1];
         return (
@@ -79,23 +84,25 @@ export function ValueLine({ value, height }: { value: ValueHistory; height: numb
   const { days, closes, held, values, counted, dots } = value;
   const stated = new Set(dots);
   return (
-    <LinesChart
-      days={days}
-      series={[{ id: "value", ink: "white", values, dots }]}
-      scale="zero"
-      axisText={(tick) => (tick === 0 ? "$0" : `$${Number((tick / 1e9).toFixed(2))}B`)}
-      label={`Declared HYPE at the daily close, ${daySpanText(days[0], days[days.length - 1])}`}
-      height={height}
-      describe={(i) => `${dayText(days[i])}: ${usdText(values[i])}, ${axisHype(held[i])} HYPE at $${closes[i].toFixed(2)}${stated.has(i) ? ", a figure is stated for this day" : ""}`}
-      tip={(i) => (
-        <>
-          <TipTitle>{dayText(days[i])}</TipTitle>
-          <TipLine><TipFigure label="Value, est." value={usdText(values[i])} /></TipLine>
-          <TipLine>{`About ${axisHype(held[i])} HYPE of ${counted[i]} ${counted[i] === 1 ? "company" : "companies"} at $${closes[i].toFixed(2)}`}</TipLine>
-          {stated.has(i) && <TipLine>A figure is stated for this day</TipLine>}
-        </>
-      )}
-    />
+    <div data-chart="dat-value">
+      <LinesChart
+        days={days}
+        series={[{ id: "value", ink: "white", values, dots }]}
+        scale="zero"
+        axisText={(tick) => (tick === 0 ? "$0" : `$${Number((tick / 1e9).toFixed(2))}B`)}
+        label={`Declared HYPE at the daily close, ${daySpanText(days[0], days[days.length - 1])}`}
+        height={height}
+        describe={(i) => `${dayText(days[i])}: ${usdText(values[i])}, ${axisHype(held[i])} HYPE at $${closes[i].toFixed(2)}${stated.has(i) ? ", a figure is stated for this day" : ""}`}
+        tip={(i) => (
+          <>
+            <TipTitle>{dayText(days[i])}</TipTitle>
+            <TipLine><TipFigure label="Value, est." value={usdText(values[i])} /></TipLine>
+            <TipLine>{`About ${axisHype(held[i])} HYPE of ${counted[i]} ${counted[i] === 1 ? "company" : "companies"} at $${closes[i].toFixed(2)}`}</TipLine>
+            {stated.has(i) && <TipLine>A figure is stated for this day</TipLine>}
+          </>
+        )}
+      />
+    </div>
   );
 }
 
@@ -179,20 +186,22 @@ export function DelayChart({ all, height }: { all: Delays; height: number }) {
   const of = (index: number) => rows[rows.length - drawn.dots[index].y];
   const waited = (days: number) => (days === 0 ? "the same day" : `${days} ${days === 1 ? "day" : "days"} later`);
   return (
-    <DotChart
-      {...drawn}
-      height={height}
-      radius={4}
-      label="Each statement: the day its figure is for and the day its document is published. Left and right move through the days."
-      describe={(index) => `${of(index).row.company.ticker}, figure of ${dayText(of(index).row.asOf)}, published ${dayText(of(index).row.publishedOn)}, ${waited(of(index).days)}`}
-      tip={(index) => (
-        <>
-          <TipTitle>{`${of(index).row.company.ticker}, ${amountText(of(index).row)} HYPE`}</TipTitle>
-          <TipLine>{`Figure of ${dayText(of(index).row.asOf)}`}</TipLine>
-          <TipLine>{`Published ${dayText(of(index).row.publishedOn)}, ${waited(of(index).days)}`}</TipLine>
-        </>
-      )}
-    />
+    <div data-chart="dat-delay">
+      <DotChart
+        {...drawn}
+        height={height}
+        radius={4}
+        label="Each statement: the day its figure is for and the day its document is published. Left and right move through the days."
+        describe={(index) => `${of(index).row.company.ticker}, figure of ${dayText(of(index).row.asOf)}, published ${dayText(of(index).row.publishedOn)}, ${waited(of(index).days)}`}
+        tip={(index) => (
+          <>
+            <TipTitle>{`${of(index).row.company.ticker}, ${amountText(of(index).row)} HYPE`}</TipTitle>
+            <TipLine>{`Figure of ${dayText(of(index).row.asOf)}`}</TipLine>
+            <TipLine>{`Published ${dayText(of(index).row.publishedOn)}, ${waited(of(index).days)}`}</TipLine>
+          </>
+        )}
+      />
+    </div>
   );
 }
 

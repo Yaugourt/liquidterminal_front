@@ -103,6 +103,11 @@ How to use it: every pull request whose change is visible to a user adds one lin
 
 ### Fixed
 
+- Priority fees: a median of an even number of values is now between the two middle ones, where the page took the lower of the two. What the ten largest payers pay a fill was given about a tenth too low; the other medians move by less.
+- Priority fees: the page said that Hyperliquid caps the rate of an order at 8 basis points. It does not: above 8 a higher rate is no faster and only breaks ties between orders received at a similar time.
+- Priority fees: the gossip burn adds every auction with a known price, so it agrees with "Gossip auction prices", and its tile says since when it counts: it does not follow the 7 days switch.
+- Priority fees and DAT: the bars of "Burn over time", of the rates paid and of "How fast do the holdings change?" give their figures on a tap and with the arrow keys, not only under a mouse. On "All", the small days of April and May are drawn too.
+- Priority fees and DAT: the image a panel gives no longer cuts the right side of a wide chart, nor prints the lines of the DAT tables over one another.
 - Spot token and HIP-4 market pages: candles the server has not read yet are asked for again every 15 seconds, no longer every 2 or 10 minutes, so the price, the hours and the order size appear as soon as it has them.
 - Priority fees: "Payers" and "Do large payers pay more each time?" are one panel with one 24h / 7d switch, so the chart and the table can no longer show two different windows.
 - HYPE, figures that said more or other than they held: the concentration now says which share counts the three special addresses; months up, best and worst count whole months only; a launch wallet counts as kept from 90% of its balance; partial months, estimates and the days the fund’s running total covers are said as such; and Supply no longer reads as a page of an earlier day while the launch wallets wait for their daily check.

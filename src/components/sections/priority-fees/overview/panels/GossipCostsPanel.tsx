@@ -3,11 +3,11 @@
 import { useMemo } from "react";
 import { Figure, Figures } from "@/components/socle/Figure";
 import { Panel } from "@/components/socle/Panel";
-import { ChartFill } from "@/components/socle/PanelView";
 import type { PfGossipCycles, PriorityFeesOverview } from "@/services/priority-fees";
 import { Key } from "../../../hype/shared/ink";
 import { useIsPhone } from "../../../perpetuals/shared/checkup/PhoneFold";
 import { useBlockPanel } from "../../../perpetuals/shared/useBlockPanel";
+import { EvenFill } from "../../shared/Twin";
 import { countText, gossipPrices, hypeText, unpricedWords } from "../model";
 import type { PfRead } from "../read";
 import { spanWords } from "./GlancePanel";
@@ -60,7 +60,7 @@ export function GossipCostsPanel({ read, height }: { read: PfRead; height: numbe
       reserveHeight={height}
       {...state}
     >
-      {view && <ChartFill height={height}>{(tall) => <GossipCostsChart view={view} height={tall} />}</ChartFill>}
+      {view && <EvenFill height={height}>{(tall) => <GossipCostsChart view={view} height={tall} />}</EvenFill>}
     </Panel>
   );
 }

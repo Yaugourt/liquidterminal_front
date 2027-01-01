@@ -41,6 +41,7 @@ export function MovesPanel({ read, height }: { read: PfRead; height: number }) {
             { label: `The latest ${MOVE_RECENT} days`, tone: "hip3" },
             { label: "The days before", tone: "muted" },
             { label: "Range: high minus low, over the open" },
+            { label: "Both scales grow by ratio" },
             { label: "Two things that move together, not a cause" },
           ]}
         />

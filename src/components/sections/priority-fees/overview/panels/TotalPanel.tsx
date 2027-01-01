@@ -23,23 +23,25 @@ const pick = (answer: PriorityFeesOverview) => answer.daily;
 export function RunningBurnChart({ burn, height }: { burn: RunningBurn; height: number }) {
   const { days, totalUsd } = burn;
   return (
-    <LinesChart
-      days={days.map((day) => day.day)}
-      series={[{ id: "total", ink: "white", values: days.map((day) => day.total) }]}
-      scale="zero"
-      axisText={(tick) => (tick >= 1000 ? `${tick / 1000}K` : String(tick))}
-      describe={(index) => `${formatUtcDay(days[index].day)}: ${hypeText(days[index].total)} HYPE burned so far`}
-      tip={(index) => (
-        <>
-          <TipTitle>{formatUtcDay(days[index].day)}</TipTitle>
-          <TipLine><TipFigure label="So far" value={`${hypeText(days[index].total)} HYPE`} /></TipLine>
-          {totalUsd !== null && <TipLine><TipFigure label="Dollars, est." value={usdText(days[index].totalUsd)} /></TipLine>}
-          <TipLine>{days[index].hype === null ? "This day was not served" : <TipFigure label="That day" value={`${hypeText(days[index].hype)} HYPE`} />}</TipLine>
-        </>
-      )}
-      label={`HYPE burned as order priority, added up from ${formatUtcDay(days[0].day)} to ${formatUtcDay(days[days.length - 1].day)}`}
-      height={height}
-    />
+    <div data-chart="pf-total">
+      <LinesChart
+        days={days.map((day) => day.day)}
+        series={[{ id: "total", ink: "white", values: days.map((day) => day.total) }]}
+        scale="zero"
+        axisText={(tick) => (tick >= 1000 ? `${tick / 1000}K` : String(tick))}
+        describe={(index) => `${formatUtcDay(days[index].day)}: ${hypeText(days[index].total)} HYPE burned so far`}
+        tip={(index) => (
+          <>
+            <TipTitle>{formatUtcDay(days[index].day)}</TipTitle>
+            <TipLine><TipFigure label="So far" value={`${hypeText(days[index].total)} HYPE`} /></TipLine>
+            {totalUsd !== null && <TipLine><TipFigure label="Dollars, est." value={usdText(days[index].totalUsd)} /></TipLine>}
+            <TipLine>{days[index].hype === null ? "This day was not served" : <TipFigure label="That day" value={`${hypeText(days[index].hype)} HYPE`} />}</TipLine>
+          </>
+        )}
+        label={`HYPE burned as order priority, added up from ${formatUtcDay(days[0].day)} to ${formatUtcDay(days[days.length - 1].day)}`}
+        height={height}
+      />
+    </div>
   );
 }
 
