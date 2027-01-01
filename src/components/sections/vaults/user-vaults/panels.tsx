@@ -12,6 +12,7 @@ import { Key } from "../shared/ink";
 import type { PanelOf } from "../shared/panel";
 import { BarsFill, MirrorBars, ZeroBars } from "../shared/SideBars";
 import { Twin, useTwinPart } from "../shared/Twin";
+import { DEFAULT_FLOOR_USD, floorAt, floorsOf, gainScope, orMore } from "./gains";
 import { ageColumns, gainColumns, leaderColumns, leaderShareColumns } from "./columns";
 import { AGE_LABEL, GAIN_LABEL, LEADER_SHARE_LABEL } from "./labels";
 
@@ -225,33 +226,37 @@ export function LeaderSharesPanel({ block, state }: PanelOf<LeaderShares>) {
 }
 
 /** "$100K+", or "All open" for the floor at zero. */
-const floorLabel = (usd: number) => (usd <= 0 ? "All open" : `${usdText(usd).replace(/\.0+(?=[KM])/, "")}+`);
+const floorLabel = (usd: number) => (usd <= 0 ? "All open" : orMore(usd).replace(" or more", "+"));
 
-export function UserGainsPanel({ block, state }: PanelOf<UserGains>) {
-  const [chosen, setChosen] = useState("10000");
+/** What the vaults gained since creation. It opens on every open vault, says who is counted, and how many closed vaults are not. */
+export function UserGainsPanel({ block, state, closed }: PanelOf<UserGains> & { closed: number | null }) {
+  const [chosen, setChosen] = useState(DEFAULT_FLOOR_USD);
   const d = block?.data ?? null;
-  const now = d ? (d.floors.find((floor) => String(floor.floorUsd) === chosen) ?? d.floors[0] ?? null) : null;
+  const now = floorAt(d, chosen);
   const classes = now?.classes.filter((row) => row.key !== "none" || row.vaults > 0) ?? [];
   const part = useTwinPart("table");
+  const shareOfThem = (vaults: number) => (now && now.vaults > 0 ? `${shareText(vaults / now.vaults)} of ${countText(now.vaults)}, ` : "");
   return (
     <Panel
       id="user-vaults-gains"
       title={TWIN_TITLES.gains[part]}
+      suffix={part === "table" ? "open vaults" : "open vaults, since creation"}
       {...state}
       skeletonSize={9}
       controlWraps
-      control={d && <PanelSegment label="Value of a vault" options={d.floors.map((floor) => ({ value: String(floor.floorUsd), label: floorLabel(floor.floorUsd) }))} value={now ? String(now.floorUsd) : chosen} onChange={setChosen} />}
+      control={d && <PanelSegment label="Value of a vault" options={floorsOf(d).map((floor) => ({ value: String(floor.floorUsd), label: floorLabel(floor.floorUsd) }))} value={String(now?.floorUsd ?? chosen)} onChange={(value) => setChosen(Number(value))} />}
       figures={
         now && (
           <Figs>
-            <Fig lead label="Net gain" value={signedUsdText(now.netUsd)} sub={`of ${plural(now.vaults, "vault")}`} />
-            <Fig label="Gained" value={countText(now.gained.vaults)} sub={`${signedUsdText(now.gained.usd)} in all`} />
-            <Fig label="Lost" value={countText(now.lost.vaults)} sub={`${signedUsdText(now.lost.usd)} in all`} />
+            <Fig lead label="Gained" value={countText(now.gained.vaults)} sub={`${shareOfThem(now.gained.vaults)}${signedUsdText(now.gained.usd)}`} />
+            <Fig label="Lost" value={countText(now.lost.vaults)} sub={`${shareOfThem(now.lost.vaults)}${signedUsdText(now.lost.usd)}`} />
+            <Fig label="Net gain" value={signedUsdText(now.netUsd)} sub="all of them together" />
           </Figs>
         )
       }
       legend={
-        d && (
+        d &&
+        now && (
           <>
             {part === "chart" && (
               <>
@@ -259,6 +264,9 @@ export function UserGainsPanel({ block, state }: PanelOf<UserGains>) {
                 <Key ink="loss">Vaults that lost</Key>
               </>
             )}
+            {gainScope(d, now, closed).map((line) => (
+              <Key key={line}>{line}</Key>
+            ))}
             <Key>Past gain in dollars, deposits left out. The bar is the number of vaults</Key>
             <ReadNotes block={block} />
           </>

@@ -29,6 +29,8 @@ import { VaultReport } from "./VaultReport";
 
 const WAIT = "Loading";
 const LINK = "focus-ring rounded-[2px] font-medium text-text-primary underline decoration-text-tertiary underline-offset-[3px] hover:text-brand";
+/** A block that is not a panel of its own in every view: the name the freshness line gives it. */
+const NAMES = { sameLeader: "Same leader" };
 const QUEUED = ["history", "drawdown", "terms", "depositors", "positions", "flows"] as const;
 
 /** An address that has no page of its own: one line that says what it is and where to go. */
@@ -184,11 +186,11 @@ function Vault({ address }: { address: string }) {
   const lead = (
     <>
       <VaultLead identity={identity} />
-      {hook.queued && <StatusLine title="First reading of this vault under way">{`Its ${countText(QUEUED.length)} other panels wait for their turn at Hyperliquid. The page asks again every 10 seconds.`}</StatusLine>}
+      {hook.queued && <StatusLine title="First reading of this vault under way">Its other panels wait for their turn at Hyperliquid. The page asks again every 10 seconds.</StatusLine>}
     </>
   );
   return (
-    <VaultsShell read={read} notReady={hook.notReady} href={USER_VAULTS_HREF} subject="This vault" lead={lead} silent={hook.queued ? QUEUED : []} rows={rows} faq={VAULT_FAQ} report={(data) => <VaultReport data={data} onRetry={read.refetch} />} />
+    <VaultsShell read={read} notReady={hook.notReady} href={USER_VAULTS_HREF} subject="This vault" lead={lead} silent={hook.queued ? QUEUED : []} names={NAMES} rows={rows} faq={VAULT_FAQ} report={(data) => <VaultReport data={data} onRetry={read.refetch} />} />
   );
 }
 

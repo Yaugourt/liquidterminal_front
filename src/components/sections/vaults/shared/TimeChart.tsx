@@ -3,7 +3,7 @@
 import { useState, type KeyboardEvent, type ReactNode } from "react";
 import { useMeasuredWidth } from "@/components/socle/charts/useMeasuredWidth";
 import { RowTipCard, type TipAnchor } from "@/components/socle/RowTip";
-import { placeMarks, timeMarks, valueTicks } from "./chart-frame";
+import { placeMarks, scaleOf, timeMarks, valueTicks } from "./chart-frame";
 import { usdAxis } from "./format";
 import { INK, type InkId } from "./ink";
 
@@ -17,7 +17,7 @@ interface TimeChartProps {
   tip: (index: number) => ReactNode;
   ink?: InkId;
   height?: number;
-  /** Keeps zero inside the scale (a gain, a fall); without it the scale is fitted to the values. */
+  /** Keeps zero inside the scale (a gain, a fall); without it the scale is fitted to the values, and the panel says so (`leavesZeroOut`). */
   zero?: boolean;
   /** A second line on the same scale and at the same times, dotted so that it is told apart without its colour. The pale area is then the space between the two. */
   other?: { values: readonly number[]; ink: InkId };
@@ -31,14 +31,7 @@ export function TimeChart({ points, label, tip, ink = "white", height = 240, zer
   const [ref, width] = useMeasuredWidth<HTMLDivElement>();
   const [anchor, setAnchor] = useState<(TipAnchor & { index: number }) | null>(null);
   const count = points.length;
-  const values = [...points.map((point) => point[1]), ...(other?.values ?? [])];
-  let low = Math.min(...values, ...(zero ? [0] : []));
-  let high = Math.max(...values, ...(zero ? [0] : []));
-  if (count === 0) [low, high] = [0, 1];
-  if (high === low) high = low + (Math.abs(low) * 0.01 || 1);
-  const pad = (high - low) * 0.06;
-  const floor = zero && low === 0 ? 0 : low - pad;
-  const top = zero && high === 0 ? 0 : high + pad;
+  const { low: floor, high: top } = scaleOf([...points.map((point) => point[1]), ...(other?.values ?? [])], zero);
   const ticks = valueTicks(floor, top);
   const axis = usdAxis(ticks);
   const gutter = Math.max(44, ...ticks.map((tick) => axis(tick).length * 7.4 + 10));

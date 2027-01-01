@@ -29,6 +29,22 @@ export function timeMarks(from: number, to: number, width: number, markPx = 74, 
   }
 }
 
+/** The two ends of a value axis, a little wider than the values. `zero` keeps zero inside (a gain, a fall); without it the scale is fitted to them. */
+export function scaleOf(values: readonly number[], zero: boolean): { low: number; high: number } {
+  if (values.length === 0) return { low: -0.06, high: 1.06 };
+  const low = Math.min(...values, ...(zero ? [0] : []));
+  let high = Math.max(...values, ...(zero ? [0] : []));
+  if (high === low) high = low + (Math.abs(low) * 0.01 || 1);
+  const pad = (high - low) * 0.06;
+  return { low: zero && low === 0 ? 0 : low - pad, high: zero && high === 0 ? 0 : high + pad };
+}
+/** What a drawing says when its scale leaves zero out: a small move then climbs the whole height. */
+export const NOT_FROM_ZERO = "The scale does not start at zero";
+export function leavesZeroOut(values: readonly number[], zero = false): boolean {
+  const { low, high } = scaleOf(values, zero);
+  return low > 0 || high < 0;
+}
+
 /** The marks of a value axis inside `low..high`: at least two when the span allows it. */
 export const valueTicks = (low: number, high: number, count = 4) => niceTicks(low, high, count).filter((tick) => tick >= low - 1e-9 && tick <= high + 1e-9);
 

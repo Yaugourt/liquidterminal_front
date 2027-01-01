@@ -33,6 +33,8 @@ export interface PartGains {
   /** Their sum; null while a part is missing, so that it is never read as the gain of HLP. */
   sumUsd: number | null;
   up: number;
+  /** Of how many parts: the ones read. */
+  read: number;
 }
 /** What each part of HLP made over 30 days. Null when no part is read. Never since creation: over that time the parts do not add up to HLP. */
 export function partGains({ rows }: HlpComposition): PartGains | null {
@@ -43,7 +45,15 @@ export function partGains({ rows }: HlpComposition): PartGains | null {
     rows: [...read.sort((a, b) => (b.gain30dUsd ?? 0) - (a.gain30dUsd ?? 0)), ...missing],
     sumUsd: missing.length > 0 ? null : read.reduce((sum, row) => sum + (row.gain30dUsd ?? 0), 0),
     up: read.filter((row) => (row.gain30dUsd ?? 0) > 0).length,
+    read: read.length,
   };
+}
+
+/** Why the gains since creation do not add up to HLP. Null when its own account has one of its own. */
+export function ownGainNote({ rows }: HlpComposition): string | null {
+  const own = rows.find((row) => row.kind === "own");
+  if (!own?.gainReason) return null;
+  return own.gain30dUsd === null ? "The gains of the parts do not add up to HLP: the one of its own account is not read" : "Since creation the parts do not add up to HLP: its own account has a gain over 30 days only";
 }
 
 export interface Leavers {
