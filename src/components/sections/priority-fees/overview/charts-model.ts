@@ -1,5 +1,5 @@
 import type { PfDay, PfPayer } from "@/services/priority-fees";
-import { quantile } from "./model";
+import { median, quantile } from "./model";
 
 /*
  * The charts of the Priority fees Overview drawn from the daily block and the rankings of the payers. Pure: no clock, no
@@ -52,7 +52,7 @@ export function fillCosts(all: readonly PfDay[]): FillCosts | null {
   const days: CostDay[] = [];
   const middle = (key: CostUnit) => {
     const seen = days.slice(-COST_WINDOW).flatMap((day) => (day[key] === null ? [] : [day[key]]));
-    return seen.length < COST_WINDOW_NEEDS ? null : quantile(seen, 0.5);
+    return seen.length < COST_WINDOW_NEEDS ? null : median(seen);
   };
   for (let ms = Date.parse(priced[0].day); ms <= Date.parse(full[full.length - 1].day); ms += DAY_MS) {
     const row = byDay.get(isoDay(ms));
@@ -66,11 +66,11 @@ export function fillCosts(all: readonly PfDay[]): FillCosts | null {
   const summary = (key: CostUnit): CostSummary | null => {
     const known = days.flatMap((day) => (day[key] === null ? [] : [{ day: day.day, value: day[key] }]));
     if (known.length === 0) return null;
-    const median = (list: readonly { value: number }[]) => quantile(list.map((one) => one.value), 0.5) ?? 0;
+    const middleOf = (list: readonly { value: number }[]) => median(list.map((one) => one.value)) ?? 0;
     return {
       days: Math.min(COST_DAYS, known.length),
-      latest: median(known.slice(-COST_DAYS)),
-      before: known.length >= 2 * COST_DAYS ? median(known.slice(-2 * COST_DAYS, -COST_DAYS)) : null,
+      latest: middleOf(known.slice(-COST_DAYS)),
+      before: known.length >= 2 * COST_DAYS ? middleOf(known.slice(-2 * COST_DAYS, -COST_DAYS)) : null,
       highest: known.reduce((best, one) => (one.value > best.value ? one : best)),
     };
   };
@@ -124,8 +124,8 @@ export function weekdayBurn(all: readonly PfDay[]): WeekdayBurn | null {
   const days = kept.map((day): BurnDay => ({ day: day.day, hype: day.hype, recent: Date.parse(day.day) > last - WEEKDAY_RECENT * DAY_MS }));
   const lanes = [0, 1, 2, 3, 4, 5, 6].flatMap((weekday): BurnWeekday[] => {
     const own = days.filter((day) => weekdayOf(day.day) === weekday);
-    const median = quantile(own.map((day) => day.hype), 0.5);
-    return median === null ? [] : [{ weekday, days: own, median }];
+    const middle = median(own.map((day) => day.hype));
+    return middle === null ? [] : [{ weekday, days: own, median: middle }];
   });
   const values = days.map((day) => day.hype);
   const largest = Math.max(...values);
@@ -172,7 +172,7 @@ export interface PayerDots {
 export function payerDots(payers: readonly PfPayer[]): PayerDots | null {
   const rows = payers.map(({ address, hype, fills }, index) => ({ address, rank: index + 1, hype, fills, each: fills > 0 ? hype / fills : 0 })).filter((row) => row.each > 0);
   if (rows.length < PAYERS_NEEDS) return null;
-  const middle = (list: readonly PayerDot[]): PayerMiddle => ({ fills: quantile(list.map((row) => row.fills), 0.5) ?? 0, each: quantile(list.map((row) => row.each), 0.5) ?? 0 });
+  const middle = (list: readonly PayerDot[]): PayerMiddle => ({ fills: median(list.map((row) => row.fills)) ?? 0, each: median(list.map((row) => row.each)) ?? 0 });
   return { rows, top: middle(rows.filter((row) => row.rank <= PAYERS_TOP)), others: middle(rows.filter((row) => row.rank > PAYERS_TOP)) };
 }
 

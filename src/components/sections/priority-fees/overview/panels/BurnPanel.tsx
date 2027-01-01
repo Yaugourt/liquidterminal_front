@@ -10,7 +10,7 @@ import { formatUtcClock, formatUtcDay } from "@/lib/formatters/dateFormatting";
 import type { Block, PfDaily, PfHourly, PriorityFeesOverview } from "@/services/priority-fees";
 import { NoData } from "../../../perpetuals/shared/checkup/NoData";
 import { useBlockPanel } from "../../../perpetuals/shared/useBlockPanel";
-import { countText, dailyMedian, hypeText, quantile, usdText } from "../model";
+import { countText, dailyMedian, hypeText, median, usdText } from "../model";
 import type { PfRead } from "../read";
 import { Twin, useTwinPart } from "../../shared/Twin";
 import { BurnBars, type TimeBar } from "./BurnBars";
@@ -57,7 +57,7 @@ export function BurnPanel({ read, height }: { read: PfRead; height: number }) {
       const slices = hourlyData.slices;
       const bars: TimeBar[] = slices.map((s) => {
         const value = measure === "hype" ? s.hype : s.fills;
-        return { start: s.start, end: s.end, value, title: `${formatUtcClock(s.start)} to ${formatUtcClock(s.end)} UTC: ${measure === "hype" ? `${hypeText(value)} HYPE` : `${countText(value)} fills`}` };
+        return { start: s.start, end: s.end, value, name: `${formatUtcClock(s.start)} to ${formatUtcClock(s.end)} UTC`, facts: [measure === "hype" ? { label: "Burned", value: `${hypeText(value)} HYPE` } : { label: "Fills that paid", value: countText(value) }] };
       });
       const values = bars.map((b) => b.value);
       const peak = bars.reduce((p, b) => (b.value > p.value ? b : p), bars[0]);
@@ -67,7 +67,7 @@ export function BurnPanel({ read, height }: { read: PfRead; height: number }) {
         to: slices[slices.length - 1].end,
         total: values.reduce((s, v) => s + v, 0),
         median: null as number | null,
-        typical: quantile(values, 0.5),
+        typical: median(values),
         peak,
         peakText: `${formatUtcClock(peak.start)} UTC`,
         axis: (ms: number) => formatUtcClock(ms),
@@ -85,7 +85,8 @@ export function BurnPanel({ read, height }: { read: PfRead; height: number }) {
       end: dayMs(d.day) + DAY_MS,
       value: d.hype,
       partial: d.partial,
-      title: `${formatUtcDay(d.day)}: ${hypeText(d.hype)} HYPE${d.closeUsd !== null ? `, ${usdText(d.hype * d.closeUsd)} est. at the close` : ""}${d.partial ? " (day running)" : ""}`,
+      name: formatUtcDay(d.day),
+      facts: [{ label: "Burned", value: `${hypeText(d.hype)} HYPE` }, ...(d.closeUsd !== null ? [{ label: "At the close, est.", value: usdText(d.hype * d.closeUsd) }] : [])],
     }));
     const full = days.filter((d) => !d.partial);
     const peakDay = full.reduce((p, d) => (d.hype > p.hype ? d : p), full[0] ?? days[0]);
@@ -96,9 +97,10 @@ export function BurnPanel({ read, height }: { read: PfRead; height: number }) {
       total: full.reduce((s, d) => s + d.hype, 0),
       median: dailyMedian(days),
       typical: null as number | null,
-      peak: { start: dayMs(peakDay.day), end: dayMs(peakDay.day) + DAY_MS, value: peakDay.hype, title: "" },
+      peak: { value: peakDay.hype },
       peakText: formatUtcDay(peakDay.day),
-      axis: (ms: number) => formatUtcDay(ms),
+      // The right end of the axis is the end of the last day: it is named by that day, not by the next one.
+      axis: (ms: number) => formatUtcDay(ms === last ? last - DAY_MS : ms),
       partial: days.some((d) => d.partial),
       days,
       served: days.length,
@@ -141,7 +143,7 @@ export function BurnPanel({ read, height }: { read: PfRead; height: number }) {
       legend={
         <Legend
           items={[
-            { label: hourly ? "A slice not answered is covered by its wider neighbour" : part === "table" ? "A day the source does not serve has no row" : "Hatched: a day the source does not serve" },
+            ...(hourly ? (hourlyData && hourlyData.answered < hourlyData.expected ? [{ label: "A slice not answered is covered by its wider neighbour" }] : []) : coverage ? [{ label: part === "table" ? "A day the source does not serve has no row" : "Hatched: a day the source does not serve" }] : []),
             ...(view?.partial && part === "chart" ? [{ label: "Lighter: the day still running" }] : []),
             ...(part === "table" ? [{ label: hourly ? "Dollars: est., at the HYPE price of the read" : "Dollars: est., at the close of HYPE that day" }, { label: "A fill: the HYPE burned over the fills that paid, an average" }, { label: "Dash: not read for that day" }] : []),
             { label: part === "table" ? "Gossip burn not in it: another mechanism" : "Gossip burn not drawn: another mechanism" },

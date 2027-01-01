@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import { TipFigure, TipLine, TipTitle } from "@/components/socle/RowTip";
 import { truncateAddress } from "@/lib/formatters/numberFormatting";
 import { DotChart, type DotRule } from "../../../hype/shared/DotChart";
+import type { InkId } from "../../../hype/shared/ink";
 import { PAYERS_TOP, type PayerDots } from "../charts-model";
 import { countText, hypeText } from "../model";
 import { logTicks } from "./MovesChart";
@@ -14,6 +15,9 @@ const powers = (marks: readonly number[]) => marks.filter((mark) => Number.isInt
 
 /** Where a value stands between two ends of a scale that grows by ratio, 0 to 1. */
 const along = (value: number, low: number, high: number) => Math.log(value / low) / Math.log(high / low);
+
+/** The colours of the ranks, the same as on the bar that splits the HYPE by rank. */
+const inkOf = (rank: number): InkId => (rank === 1 ? "white" : rank <= PAYERS_TOP ? "blue" : "grey");
 
 /** One dot a payer: the fills it paid on across, the HYPE it paid on each up. A dashed line joins what costs the same in all. */
 export function PayerDotsChart({ payers, height }: { payers: PayerDots; height: number }) {
@@ -44,25 +48,27 @@ export function PayerDotsChart({ payers, height }: { payers: PayerDots; height: 
       ];
     });
     // The ten largest are drawn last, over the others.
-    const dots = [...rows].reverse().map((row) => ({ id: row.address, x: row.fills, y: row.each, ink: row.rank <= PAYERS_TOP ? ("blue" as const) : ("grey" as const) }));
+    const dots = [...rows].reverse().map((row) => ({ id: row.address, x: row.fills, y: row.each, ink: inkOf(row.rank) }));
     return { x, y, rules, dots };
   }, [rows]);
   const at = (index: number) => rows[rows.length - 1 - index];
   return (
-    <DotChart
-      {...drawn}
-      height={height}
-      radius={4}
-      label="The largest payers: how many fills each paid priority on, and how much HYPE on each. Left and right move from the fewest fills to the most."
-      describe={(index) => `Rank ${at(index).rank}, ${truncateAddress(at(index).address)}: ${countText(at(index).fills)} fills, ${hypeText(at(index).each)} HYPE a fill, ${hypeText(at(index).hype)} HYPE in all`}
-      tip={(index) => (
-        <>
-          <TipTitle>{`Rank ${at(index).rank}, ${truncateAddress(at(index).address)}`}</TipTitle>
-          <TipLine><TipFigure label="Fills that paid" value={countText(at(index).fills)} /></TipLine>
-          <TipLine><TipFigure label="HYPE a fill" value={hypeText(at(index).each)} /></TipLine>
-          <TipLine><TipFigure label="In all" value={`${hypeText(at(index).hype)} HYPE`} /></TipLine>
-        </>
-      )}
-    />
+    <div data-chart="pf-payers">
+      <DotChart
+        {...drawn}
+        height={height}
+        radius={4}
+        label="The largest payers: how many fills each paid priority on, and how much HYPE on each. Left and right move from the fewest fills to the most."
+        describe={(index) => `Rank ${at(index).rank}, ${truncateAddress(at(index).address)}: ${countText(at(index).fills)} fills, ${hypeText(at(index).each)} HYPE a fill, ${hypeText(at(index).hype)} HYPE in all`}
+        tip={(index) => (
+          <>
+            <TipTitle>{`Rank ${at(index).rank}, ${truncateAddress(at(index).address)}`}</TipTitle>
+            <TipLine><TipFigure label="Fills that paid" value={countText(at(index).fills)} /></TipLine>
+            <TipLine><TipFigure label="HYPE a fill" value={hypeText(at(index).each)} /></TipLine>
+            <TipLine><TipFigure label="In all" value={`${hypeText(at(index).hype)} HYPE`} /></TipLine>
+          </>
+        )}
+      />
+    </div>
   );
 }

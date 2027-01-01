@@ -7,8 +7,11 @@ const { COST_DAYS, COST_WINDOW, fillCosts, payerDots, PAYERS_TOP, runningBurn, T
 
 const DAY = 86_400_000;
 const close = (a, b) => Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(b));
-/** The median the page uses: the smallest value with at least half at or under it. */
-const middle = (list) => [...list].sort((a, b) => a - b).find((value, index, all) => index + 1 >= all.length / 2);
+/** The median, another way: half of the smallest value with at least half at or under it plus the largest with at least half at or over it. */
+const middle = (list) => {
+  const sorted = [...list].sort((a, b) => a - b);
+  return (sorted.find((_, index) => index + 1 >= sorted.length / 2) + sorted.findLast((_, index) => sorted.length - index >= sorted.length / 2)) / 2;
+};
 
 const data = answer("priority-fees/overview-normal.json");
 const days = data.daily.data.days;
@@ -77,6 +80,8 @@ for (const payers of [data.payers24h.data.rows, data.payers7d.data.rows]) {
   assert.equal(dots.top.fills, middle(payers.slice(0, PAYERS_TOP).map((payer) => payer.fills)));
 }
 assert.equal(payerDots(data.payers24h.data.rows.slice(0, 19)), null);
+// Ten values have two middle ones, 0.02478 and 0.03112: the median is between them, not the lower of the two.
+assert.equal(payerDots(data.payers24h.data.rows).top.each.toFixed(4), "0.0279");
 
 // The running total: its last value is the sum, it never goes down, a day not served adds nothing and is counted.
 {

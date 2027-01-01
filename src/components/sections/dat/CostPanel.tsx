@@ -2,14 +2,13 @@
 
 import { Panel } from "@/components/socle/Panel";
 import type { PanelStatus } from "@/components/socle/panel-state";
-import { ChartFill } from "@/components/socle/PanelView";
 import { TipFigure, TipLine, TipTitle } from "@/components/socle/RowTip";
 import type { DatOverview } from "@/services/dat";
 import { Fig, Figs } from "../hype/shared/bits";
 import { Key, type InkId } from "../hype/shared/ink";
 import { LinesChart } from "../hype/shared/LinesChart";
 import { NoData } from "../perpetuals/shared/checkup/NoData";
-import { Twin, useTwinPart } from "../priority-fees/shared/Twin";
+import { EvenFill, Twin, useTwinPart } from "../priority-fees/shared/Twin";
 import { AsOf, Company } from "./bits";
 import { PUBLISHED_COST } from "./columns";
 import { closeOverCost, costChart, costRows, type CostChart, type CostRow } from "./costs";
@@ -32,26 +31,28 @@ export function CostLines({ chart, height }: { chart: CostChart; height: number 
     return value === null || !from ? [] : [{ ticker: company.ticker, value, asOf: from.asOf }];
   });
   return (
-    <LinesChart
-      days={chart.days}
-      series={[
-        { id: "close", ink: "white", values: chart.closes },
-        ...chart.lines.map(({ company, stated, values, dots }, i) => ({ id: company.id, ink: INKS[i % INKS.length], values, dots, step: true, end: { text: company.ticker, under: stated[stated.length - 1].perHypeUsd < lastClose } })),
-      ]}
-      label={`Daily close of HYPE and the cost each company states, ${dayText(chart.days[0])} to ${dayText(chart.days[chart.days.length - 1])}`}
-      axisText={(value) => `$${value}`}
-      height={height}
-      describe={(i) => [`${dayText(chart.days[i])}: close ${priceText(chart.closes[i])}`, ...costs(i).map((one) => `${one.ticker} cost ${costEachText(one.value)}, as of ${dayText(one.asOf)}`)].join("; ")}
-      tip={(i) => (
-        <>
-          <TipTitle>{dayText(chart.days[i])}</TipTitle>
-          <TipLine><TipFigure label="Close of HYPE" value={priceText(chart.closes[i])} /></TipLine>
-          {costs(i).map((one) => (
-            <TipLine key={one.ticker}><TipFigure label={`${one.ticker}, as of ${dayText(one.asOf)}`} value={costEachText(one.value)} /></TipLine>
-          ))}
-        </>
-      )}
-    />
+    <div data-chart="dat-cost">
+      <LinesChart
+        days={chart.days}
+        series={[
+          { id: "close", ink: "white", values: chart.closes },
+          ...chart.lines.map(({ company, stated, values, dots }, i) => ({ id: company.id, ink: INKS[i % INKS.length], values, dots, step: true, end: { text: company.ticker, under: stated[stated.length - 1].perHypeUsd < lastClose } })),
+        ]}
+        label={`Daily close of HYPE and the cost each company states, ${dayText(chart.days[0])} to ${dayText(chart.days[chart.days.length - 1])}`}
+        axisText={(value) => `$${value}`}
+        height={height}
+        describe={(i) => [`${dayText(chart.days[i])}: close ${priceText(chart.closes[i])}`, ...costs(i).map((one) => `${one.ticker} cost ${costEachText(one.value)}, as of ${dayText(one.asOf)}`)].join("; ")}
+        tip={(i) => (
+          <>
+            <TipTitle>{dayText(chart.days[i])}</TipTitle>
+            <TipLine><TipFigure label="Close of HYPE" value={priceText(chart.closes[i])} /></TipLine>
+            {costs(i).map((one) => (
+              <TipLine key={one.ticker}><TipFigure label={`${one.ticker}, as of ${dayText(one.asOf)}`} value={costEachText(one.value)} /></TipLine>
+            ))}
+          </>
+        )}
+      />
+    </div>
   );
 }
 
@@ -126,7 +127,7 @@ export function CostPanel({ data, status, onRetry, height }: { data: DatOverview
       skeleton="block"
       reserveHeight={height}
     >
-      {data && <Twin part={part} chart={chart && <ChartFill height={height}>{(tall) => <CostLines chart={chart} height={tall} />}</ChartFill>} table={<CostTable rows={rows} />} />}
+      {data && <Twin part={part} chart={chart && <EvenFill height={height}>{(tall) => <CostLines chart={chart} height={tall} />}</EvenFill>} table={<CostTable rows={rows} />} />}
     </Panel>
   );
 }

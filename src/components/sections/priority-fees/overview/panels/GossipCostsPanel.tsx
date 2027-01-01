@@ -3,12 +3,12 @@
 import { useMemo } from "react";
 import { Figure, Figures } from "@/components/socle/Figure";
 import { Panel } from "@/components/socle/Panel";
-import { ChartFill } from "@/components/socle/PanelView";
 import type { PfGossipCycles, PriorityFeesOverview } from "@/services/priority-fees";
 import { Key } from "../../../hype/shared/ink";
 import { useIsPhone } from "../../../perpetuals/shared/checkup/PhoneFold";
 import { useBlockPanel } from "../../../perpetuals/shared/useBlockPanel";
-import { countText, gossipPrices, hypeText, unpricedWords } from "../model";
+import { EvenFill } from "../../shared/Twin";
+import { absentSlots, absentWords, countText, gossipPrices, hypeText, unpricedWords } from "../model";
 import type { PfRead } from "../read";
 import { spanWords } from "./GlancePanel";
 import { GossipCostsChart, slotInk } from "./GossipCostsChart";
@@ -25,9 +25,8 @@ export function GossipCostsPanel({ read, height }: { read: PfRead; height: numbe
   const phone = useIsPhone();
   const state = useBlockPanel(read, pick, { expected: EXPECTED, isEmpty });
   const cycles = read.data?.gossipCycles.data ?? null;
-  const live = read.data?.gossipLive.data ?? null;
   const view = useMemo(() => gossipPrices(cycles?.costs), [cycles]);
-  const absent = view && live ? live.slots.map((slot) => slot.slot).filter((slot) => !view.read.includes(slot)) : [];
+  const absent = read.data ? absentWords(absentSlots(read.data)) : [];
   return (
     <Panel
       id="pf-gossip-costs"
@@ -51,7 +50,7 @@ export function GossipCostsPanel({ read, height }: { read: PfRead; height: numbe
             {phone && <Key>{`Auctions started ${spanWords(view.from, view.to)}`}</Key>}
             {view.recovered > 0 && <Key>{`${countText(view.recovered)} prices read from the next auction, which starts at 10x the winning price`}</Key>}
             {unpricedWords(view).map((words) => <Key key={words}>{words}</Key>)}
-            {absent.length > 0 && <Key>{`${absent.length === 1 ? "Slot" : "Slots"} ${absent.join(", ")}: not in the stored readings`}</Key>}
+            {absent.map((words) => <Key key={words}>{words}</Key>)}
           </>
         )
       }
@@ -60,7 +59,7 @@ export function GossipCostsPanel({ read, height }: { read: PfRead; height: numbe
       reserveHeight={height}
       {...state}
     >
-      {view && <ChartFill height={height}>{(tall) => <GossipCostsChart view={view} height={tall} />}</ChartFill>}
+      {view && <EvenFill height={height}>{(tall) => <GossipCostsChart view={view} height={tall} />}</EvenFill>}
     </Panel>
   );
 }

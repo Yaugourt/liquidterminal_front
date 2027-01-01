@@ -79,8 +79,8 @@ function summaries(data: PriorityFeesOverview | null) {
 
 /** Heights of the charts, px. Two panels of a row are given the same one; they then grow together (see `EvenFill`). */
 const HEIGHTS = {
-  desk: { burn: 200, moves: 320, use: 404, cost: 404, payers: 320, fills: 132, gossip: 280 },
-  phone: { burn: 200, moves: 300, use: 384, cost: 280, payers: 300, fills: 132, gossip: 280 },
+  desk: { burn: 200, moves: 320, use: 404, cost: 404, payers: 320, byDay: 434, fills: 132, gossip: 280 },
+  phone: { burn: 200, moves: 300, use: 384, cost: 280, payers: 300, byDay: 394, fills: 132, gossip: 280 },
 };
 
 /**
@@ -161,7 +161,7 @@ function PriorityFeesBody() {
       key: "payers-daily",
       kind: "chart",
       size: "wide",
-      node: payersLine ? <PayersByDayPanel read={payersDaily} /> : fold("Who pays, day by day", topTen === null ? "The largest payers over time" : `Ten addresses pay ${shareText(topTen)} on a median day`, <PayersByDayPanel read={payersDaily} />),
+      node: payersLine ? <PayersByDayPanel read={payersDaily} height={heights.byDay} /> : fold("Who pays, day by day", topTen === null ? "The largest payers over time" : `Ten addresses pay ${shareText(topTen)} on a median day`, <PayersByDayPanel read={payersDaily} height={heights.byDay} />),
     }),
     // Its chart shares a row, its table does not.
     row("full", !out.fills && { key: "fills", kind: "mixed", size: view === "tables" ? "wide" : "medium", node: fold("Fills paying priority", summary.fills, <FillsPanel read={read} height={heights.fills} />) }),

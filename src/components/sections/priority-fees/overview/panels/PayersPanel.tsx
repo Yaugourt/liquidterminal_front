@@ -39,7 +39,10 @@ export function AddressCell({ address }: { address: string }) {
       <Link href={`/explorer/address/${address}`} className="mono focus-ring min-w-0 truncate rounded-control text-text-primary hover:underline" title={address}>
         {truncateAddress(address)}
       </Link>
-      <TrackButton address={address} variant="icon" />
+      {/* Nothing to press in an image, and taller than its rows. */}
+      <span data-capture-hide className="inline-flex shrink-0">
+        <TrackButton address={address} variant="icon" />
+      </span>
     </span>
   );
 }
@@ -110,7 +113,7 @@ export function PayersPanel({ read, height }: { read: PfRead; height: number }) 
                   parts={[
                     { value: ranks.first, tone: "native" },
                     { value: ranks.next, tone: "hip3" },
-                    { value: ranks.rest, tone: "up" },
+                    { value: ranks.rest, tone: "grey" },
                     { value: ranks.others, tone: "muted" },
                   ]}
                 />
@@ -119,7 +122,7 @@ export function PayersPanel({ read, height }: { read: PfRead; height: number }) 
                     items={[
                       { label: `Rank 1: ${shareText(ranks.firstShare)}`, tone: "native" },
                       { label: `Ranks 2 to 10: ${shareText(ranks.top10Share !== null && ranks.firstShare !== null ? ranks.top10Share - ranks.firstShare : null)}`, tone: "hip3" },
-                      { label: `Ranks 11 to 100: ${shareText(ranks.restShare)}`, tone: "up" },
+                      { label: `Ranks 11 to 100: ${shareText(ranks.restShare)}`, tone: "grey" },
                       { label: `Every other payer: ${shareText(ranks.othersShare)}`, tone: "muted" },
                     ]}
                   />
@@ -133,7 +136,8 @@ export function PayersPanel({ read, height }: { read: PfRead; height: number }) 
         <>
           {each && (
             <span data-capture-hide={notInImage} className="flex flex-wrap items-center gap-x-4 gap-y-1">
-              <Key ink="blue">{`The ${PAYERS_TOP} addresses that paid most HYPE`}</Key>
+              <Key ink="white">The address that paid most HYPE</Key>
+              <Key ink="blue">{`Ranks 2 to ${PAYERS_TOP}`}</Key>
               <Key ink="grey">{`Ranks ${PAYERS_TOP + 1} to ${countText(rows.length)}`}</Key>
               <Key>Dashed: the same HYPE in all</Key>
               <Key>HYPE a fill and fills: the median of each group</Key>

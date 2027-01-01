@@ -33,10 +33,14 @@ export function rateBp(fill: PfFill, hypeUsd: number | null): number | null {
 
 export const bpText = (bp: number | null) => (bp === null ? "" : bp < 0.01 ? "< 0.01" : bp.toFixed(bp < 10 ? 2 : 1));
 
-/** The classes of the rate histogram, in basis points: the bounds are those of the axis. The rate is capped at 8 bp by Hyperliquid. */
+/**
+ * The classes of the rate histogram, in basis points: the bounds are those of the axis. 8 bp is not a cap: for an IOC order a
+ * higher rate, up to 100%, is no faster and only breaks ties between orders received at a similar time; for an ALO order the
+ * rate sets the place in the queue (Hyperliquid docs, priority fees).
+ */
 export const RATE_BOUNDS = [0, 0.1, 0.5, 1, 2, 4, 8] as const;
 
-/** Fills per class: the last class holds 8 bp and anything above (rounding of the estimate). */
+/** Fills per class: the last class holds 8 bp and anything above. */
 export function rateClasses(rates: readonly number[]): number[] {
   const counts = new Array<number>(RATE_BOUNDS.length).fill(0);
   for (const rate of rates) {
@@ -52,7 +56,15 @@ export function rateClasses(rates: readonly number[]): number[] {
   return counts;
 }
 
-/** The value at a fraction of the sorted values (nearest rank); null when there is none. */
+/** The middle value; between the two middle ones when their number is even. Null when there is none. */
+export function median(values: readonly number[]): number | null {
+  if (values.length === 0) return null;
+  const sorted = [...values].sort((a, b) => a - b);
+  const half = sorted.length / 2;
+  return (sorted[Math.ceil(half) - 1] + sorted[Math.floor(half)]) / 2;
+}
+
+/** The value at a fraction of the sorted values (nearest rank), for a share of them such as 9 in 10: a median is `median`. Null when there is none. */
 export function quantile(values: readonly number[], q: number): number | null {
   if (values.length === 0) return null;
   const sorted = [...values].sort((a, b) => a - b);
@@ -88,7 +100,7 @@ export function payerSplit(rows: readonly PfPayer[], total: number) {
 /** Median of the full days (the running one left out). */
 export function dailyMedian(days: readonly PfDay[]): number | null {
   const full = days.filter((d) => !d.partial).map((d) => d.hype);
-  return quantile(full, 0.5);
+  return median(full);
 }
 
 /** Spearman rank correlation of two series of the same length (ties get their mean rank). Null under 10 pairs. */
@@ -151,11 +163,11 @@ export function burnAndMoves(all: readonly PfDay[]): BurnAndMoves | null {
   const third = Math.floor(days.length / 3);
   const calm = byMove.slice(0, third);
   const wild = byMove.slice(-third);
-  const median = (list: readonly MoveDay[]) => quantile(list.map((day) => day.hype), 0.5) ?? 0;
+  const middle = (list: readonly MoveDay[]) => median(list.map((day) => day.hype)) ?? 0;
   return {
     days,
-    calm: { hype: median(calm), upTo: calm[third - 1].btcRange },
-    wild: { hype: median(wild), from: wild[0].btcRange },
+    calm: { hype: middle(calm), upTo: calm[third - 1].btcRange },
+    wild: { hype: middle(wild), from: wild[0].btcRange },
     rho: spearman(days.map((day) => day.hype), days.map((day) => day.btcRange)),
   };
 }
@@ -206,14 +218,14 @@ export function priorityUse(all: readonly PfDay[]): PriorityUse | null {
     const day = new Date(ms).toISOString().slice(0, 10);
     days.push(byDay.get(day) ?? { day, fills: null, allFills: null, share: null, payers: null });
   }
-  const median = (list: readonly PriorityUse["last"][]): UseMedian => ({ days: list.length, share: quantile(list.map((day) => day.share), 0.5) ?? 0, payers: quantile(list.map((day) => day.payers), 0.5) ?? 0 });
+  const middle = (list: readonly PriorityUse["last"][]): UseMedian => ({ days: list.length, share: median(list.map((day) => day.share)) ?? 0, payers: median(list.map((day) => day.payers)) ?? 0 });
   return {
     days,
     notCounted: days.filter((day) => day.share === null || day.payers === null).length,
     last: counted[counted.length - 1],
     highest: counted.reduce((best, day) => (day.share > best.share ? day : best)),
-    latest: median(counted.slice(-USE_DAYS)),
-    first: counted.length >= 2 * USE_DAYS ? median(counted.slice(0, USE_DAYS)) : null,
+    latest: middle(counted.slice(-USE_DAYS)),
+    first: counted.length >= 2 * USE_DAYS ? middle(counted.slice(0, USE_DAYS)) : null,
   };
 }
 
@@ -233,8 +245,7 @@ export interface GossipPrices {
   from: number;
   to: number;
   auctions: number;
-  /** The slots the stored readings hold, and the figures of those with a price. */
-  read: number[];
+  /** The figures of the slots with a price. */
   slots: { slot: number; median: number; lowest: number; highest: number }[];
   stored: number;
   recovered: number;
@@ -259,10 +270,9 @@ export function gossipPrices(costs: PfGossipCosts | undefined): GossipPrices | n
     from: Math.min(...starts),
     to: Math.max(...starts),
     auctions: all.length,
-    read: costs.slots.map((slot) => slot.slot),
     slots: costs.slots.flatMap(({ slot }) => {
       const prices = rows.filter((row) => row.slot === slot).map((row) => row.price);
-      return prices.length === 0 ? [] : [{ slot, median: quantile(prices, 0.5) ?? 0, lowest: Math.min(...prices), highest: Math.max(...prices) }];
+      return prices.length === 0 ? [] : [{ slot, median: median(prices) ?? 0, lowest: Math.min(...prices), highest: Math.max(...prices) }];
     }),
     stored,
     recovered: rows.length - stored,
@@ -271,6 +281,18 @@ export function gossipPrices(costs: PfGossipCosts | undefined): GossipPrices | n
     unread: without("unread"),
   };
 }
+
+/**
+ * The slots with an auction running that the stored readings do not hold: a sum over the readings leaves them out. Hyperliquid
+ * runs three, the readings of the source had two when this was written. None when either block was not read.
+ */
+export function absentSlots({ gossipLive, gossipCycles }: Pick<PriorityFeesOverview, "gossipLive" | "gossipCycles">): number[] {
+  const held = gossipCycles.data?.bySlot.map((row) => row.slot);
+  return held && gossipLive.data ? gossipLive.data.slots.map((row) => row.slot).filter((slot) => !held.includes(slot)) : [];
+}
+
+/** "Slot 2: not in the stored readings", or nothing. */
+export const absentWords = (slots: readonly number[]): string[] => (slots.length === 0 ? [] : [`${slots.length === 1 ? "Slot" : "Slots"} ${slots.join(", ")}: not in the stored readings`]);
 
 /** Why the other auctions have no dot, one sentence a reason. */
 export function unpricedWords(view: GossipPrices): string[] {

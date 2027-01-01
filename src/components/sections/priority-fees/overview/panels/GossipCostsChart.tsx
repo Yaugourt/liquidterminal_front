@@ -36,19 +36,21 @@ export function GossipCostsChart({ view, height }: { view: GossipPrices; height:
   }, [view, rows, floor]);
   const when = (ms: number) => `${formatUtcDay(ms)} ${formatUtcClock(ms)} UTC`;
   return (
-    <DotChart
-      {...drawn}
-      height={height}
-      radius={rows.length > 200 ? 3 : 4}
-      label={`Price of each gossip auction started ${when(view.from)} to ${when(view.to)}, in HYPE, by slot. Left and right move through the auctions.`}
-      describe={(i) => `Slot ${rows[i].slot}, ${when(rows[i].start)}: ${hypeText(rows[i].price)} HYPE`}
-      tip={(i) => (
-        <>
-          <TipTitle>{`Slot ${rows[i].slot}, ${when(rows[i].start)}`}</TipTitle>
-          <TipLine><TipFigure label="Price" value={`${hypeText(rows[i].price)} HYPE`} /></TipLine>
-          <TipLine>{rows[i].stored ? "Stored by the data source" : "A tenth of the start of the next auction"}</TipLine>
-        </>
-      )}
-    />
+    <div data-chart="pf-gossip-prices">
+      <DotChart
+        {...drawn}
+        height={height}
+        radius={rows.length > 200 ? 3 : 4}
+        label={`Price of each gossip auction started ${when(view.from)} to ${when(view.to)}, in HYPE, by slot. Left and right move through the auctions.`}
+        describe={(i) => `Slot ${rows[i].slot}, ${when(rows[i].start)}: ${hypeText(rows[i].price)} HYPE`}
+        tip={(i) => (
+          <>
+            <TipTitle>{`Slot ${rows[i].slot}, ${when(rows[i].start)}`}</TipTitle>
+            <TipLine><TipFigure label="Price" value={`${hypeText(rows[i].price)} HYPE`} /></TipLine>
+            <TipLine>{rows[i].stored ? "Stored by the data source" : "A tenth of the start of the next auction"}</TipLine>
+          </>
+        )}
+      />
+    </div>
   );
 }

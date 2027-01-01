@@ -2,7 +2,9 @@
 
 import { useMemo } from "react";
 import { niceTicks, useMeasuredWidth } from "@/components/socle/charts/useMeasuredWidth";
+import { useSlotCursor } from "@/components/socle/charts/useSlotCursor";
 import { Panel } from "@/components/socle/Panel";
+import { TipFigure, TipLine, TipTitle } from "@/components/socle/RowTip";
 import { formatUtcDay } from "@/lib/formatters/dateFormatting";
 import { Fig, Figs } from "../hype/shared/bits";
 import { Key } from "../hype/shared/ink";
@@ -21,7 +23,7 @@ const TOP = 24;
 const FOOT = 22;
 const about = (pace: Pace) => (isAbout(pace) ? "about " : "");
 
-/** One bar between two statements, as wide as the time between them, up when the company states more HYPE and down when less. */
+/** One bar between two statements, as wide as the time between them, up when the company states more HYPE and down when less. The pointer, a tap and the arrow keys move one tip. */
 export function PaceBars({ rows, height }: { rows: readonly Pace[]; height: number }) {
   const [ref, width] = useMeasuredWidth<HTMLDivElement>();
   const [from, to] = [Date.parse(rows[0].from), Date.parse(rows[rows.length - 1].to)];
@@ -39,24 +41,40 @@ export function PaceBars({ rows, height }: { rows: readonly Pace[]; height: numb
     if (isLast) return [...kept.filter((mark) => at - mark.at >= 50), { day, at }];
     return kept.length > 0 && at - kept[kept.length - 1].at < 50 ? kept : [...kept, { day, at }];
   }, []);
+  const span = (row: Pace) => [x(Date.parse(row.from)) + 1, x(Date.parse(row.to)) - 1] as const;
+  const { index: active, box, tip } = useSlotCursor({
+    count: rows.length,
+    label: `Change of the HYPE ${rows[0].company.name} states, a day, between two statements, ${daySpanText(rows[0].from, rows[rows.length - 1].to)}`,
+    slotAt: (px) => {
+      const after = rows.findIndex((row) => span(row)[1] >= px);
+      return after === -1 ? rows.length - 1 : after;
+    },
+    placeOf: (i) => ({ x: (span(rows[i])[0] + span(rows[i])[1]) / 2, y: y(Math.max(0, rows[i].perDay)) - 16 }),
+    tip: (i) => (
+      <>
+        <TipTitle>{daySpanText(rows[i].from, rows[i].to)}</TipTitle>
+        <TipLine><TipFigure label="HYPE a day" value={`${about(rows[i])}${paceText(rows[i])}`} /></TipLine>
+        <TipLine><TipFigure label={`In ${rows[i].days} ${rows[i].days === 1 ? "day" : "days"}`} value={rows[i].hype === 0 ? "same figure" : `${about(rows[i])}${signedDigits(rows[i])} HYPE`} /></TipLine>
+      </>
+    ),
+  });
   return (
-    <div ref={ref} style={{ height }} className="relative w-full">
+    <div ref={ref} data-chart="dat-pace" {...box} style={{ height }} className="focus-ring relative w-full touch-pan-y rounded-[2px]">
       {width > 0 && (
-        <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} role="img" aria-label={rows.map((row) => `${daySpanText(row.from, row.to)}: ${about(row)}${paceText(row)} HYPE a day`).join("; ")} className="block text-[12px]">
+        <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} aria-hidden className="block text-[12px]">
           {niceTicks(low, high, 4).map((tick) => (
             <g key={tick}>
               <line x1={LEFT} x2={width - RIGHT} y1={y(tick)} y2={y(tick)} strokeWidth={1} className={tick === 0 ? "stroke-border-strong" : "stroke-border-subtle"} />
               <text x={LEFT - 6} y={y(tick) + 4} textAnchor="end" className="mono fill-text-secondary">{axisHype(tick)}</text>
             </g>
           ))}
+          {active !== null && <rect x={span(rows[active])[0]} y={TOP} width={Math.max(1, span(rows[active])[1] - span(rows[active])[0])} height={base - TOP} fillOpacity={0.1} className="fill-text-primary" />}
           {rows.map((row) => {
-            const [left, right] = [x(Date.parse(row.from)) + 1, x(Date.parse(row.to)) - 1];
+            const [left, right] = span(row);
             const [top, foot] = [y(Math.max(0, row.perDay)), y(Math.min(0, row.perDay))];
             return (
               <g key={row.id}>
-                <rect x={left} y={top} width={Math.max(1, right - left)} height={Math.max(1, foot - top)} className={row.perDay < 0 ? "fill-series-3" : "fill-series-1"}>
-                  <title>{`${daySpanText(row.from, row.to)}, ${row.days} days: ${about(row)}${signedDigits(row)} HYPE, ${about(row)}${paceText(row)} a day`}</title>
-                </rect>
+                <rect x={left} y={top} width={Math.max(1, right - left)} height={Math.max(1, foot - top)} className={row.perDay < 0 ? "fill-series-3" : "fill-series-1"} />
                 <text x={(left + right) / 2} y={row.perDay < 0 ? foot + 14 : top - 6} textAnchor="middle" className="mono fill-text-primary">{paceText(row)}</text>
               </g>
             );
@@ -66,6 +84,7 @@ export function PaceBars({ rows, height }: { rows: readonly Pace[]; height: numb
           ))}
         </svg>
       )}
+      {tip}
     </div>
   );
 }

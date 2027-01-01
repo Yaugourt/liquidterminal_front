@@ -27,7 +27,7 @@ export function payersDailyLine(answer: PayersDaily | null): string | null {
   if (!answer) return null;
   const { block, collecting } = answer;
   if (block.data === null) {
-    if (block.reasons.includes(PAYERS_DAILY_REASON.OFF)) return "Not collected yet. It will show how much the ten largest payers pay each day, and how many payers are new.";
+    if (block.reasons.includes(PAYERS_DAILY_REASON.OFF)) return "Not collected: this reading is switched off. It shows how much the ten largest payers pay each day, and how many payers are new.";
     return block.reasons.includes(PAYERS_DAILY_REASON.WAITING) ? "The first day is not kept yet: one is added after each midnight UTC." : null;
   }
   const { days, summary } = block.data;
