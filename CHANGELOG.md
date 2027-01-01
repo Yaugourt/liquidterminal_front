@@ -103,6 +103,7 @@ How to use it: every pull request whose change is visible to a user adds one lin
 
 ### Fixed
 
+- Spot token and HIP-4 market pages: candles the server has not read yet are asked for again every 15 seconds, no longer every 2 or 10 minutes, so the price, the hours and the order size appear as soon as it has them.
 - Priority fees: "Payers" and "Do large payers pay more each time?" are one panel with one 24h / 7d switch, so the chart and the table can no longer show two different windows.
 - HYPE, figures that said more or other than they held: the concentration now says which share counts the three special addresses; months up, best and worst count whole months only; a launch wallet counts as kept from 90% of its balance; partial months, estimates and the days the fund’s running total covers are said as such; and Supply no longer reads as a page of an earlier day while the launch wallets wait for their daily check.
 - Traders: a figure that could not be read now says so, with a retry, instead of "not collected yet". The 24 hour liquidation figures carry their own read time, the median result of the Leaderboard shows losses as negative, the 0.01% line has its right name, "BTC moves" credits HypeDexer beside Hyperliquid, and the Activity Report compares busy and calm days only from 14 days, as the page does.
