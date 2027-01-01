@@ -9,7 +9,7 @@
   "response": {
     "status": 200,
     "headers": {
-      "etag": "W/\"priority-fees-overview-b31591dc3266cbca\"",
+      "etag": "W/\"priority-fees-overview-69d79727597bf64f\"",
       "cache-control": "no-cache",
       "content-type": "application/json; charset=utf-8"
     },
@@ -256,7 +256,7 @@
                 "durationSeconds": 180,
                 "startPrice": 11.3173562,
                 "price": 3.25170318,
-                "previousWinner": "18.180.228.50"
+                "previousWinner": "198.51.100.20"
               },
               {
                 "slot": 1,
@@ -264,7 +264,7 @@
                 "durationSeconds": 180,
                 "startPrice": 1.2678669,
                 "price": 0.42813167,
-                "previousWinner": "13.158.244.192"
+                "previousWinner": "192.0.2.10"
               },
               {
                 "slot": 2,
