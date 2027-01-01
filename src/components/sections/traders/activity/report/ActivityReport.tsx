@@ -3,11 +3,14 @@
 import type { DataTableColumn } from "@/components/socle/DataTable";
 import { ReportChapter, ReportSheet, type ReportFinding } from "@/components/socle/ReportSheet";
 import { formatUtcDay } from "@/lib/formatters/dateFormatting";
-import type { TradersActivity, TradersDays } from "@/services/traders";
+import type { Block, TradersActivity, TradersDays } from "@/services/traders";
 import { ReportFigure, ReportTable } from "../../../perpetuals/shared/report-parts";
-import { changePercentText, countText, pctText, stampText } from "../../shared/labels";
-import { asDayCounts, dayCounts, judgedDays, moveDays, moveHalves, WEEKDAYS, weekdayHabits } from "../model";
+import { changePercentText, countText, missingText, oldText, pctText, stampText } from "../../shared/labels";
+import { asDayCounts, judgedDays, moveDays, moveHalves, WEEKDAYS, weekdayHabits } from "../model";
 import { WeekdayDots } from "../panels/WeekdayDots";
+
+/** The count of a day is the sample of its last hour. */
+const LAST_HOUR = 23 * 3_600_000;
 
 interface CountRow {
   id: string;
@@ -24,11 +27,12 @@ const COUNT_COLUMNS: DataTableColumn<CountRow>[] = [
 export function ActivityReport({ data, closed, readAt }: { data: TradersActivity; closed: TradersDays | null; readAt: number }) {
   const g = data.glance.data;
   const s = data.series.data;
-  const days = s ? dayCounts(s) : [];
   const active = closed?.active.data?.rows ?? [];
-  const last = judgedDays(asDayCounts(active)).at(-1);
+  // The closed days of the Screen, not the days of the hourly window above: one base for both, so one busiest weekday.
+  const days = asDayCounts(active);
+  const last = judgedDays(days).at(-1);
   const halves = moveHalves(moveDays(active, closed?.btc.data?.rows ?? []));
-  const notRead = (what: string) => <p className="text-text-secondary">{`${what} could not be read for this Report.`}</p>;
+  const notRead = (what: string, block: Block<unknown> | null | undefined) => <p className="text-text-secondary">{missingText(what, block)}</p>;
   const counts: CountRow[] = g
     ? [
         ...(g.traded24h ? [{ id: "24h", label: "24 hours", count: g.traded24h.count }] : []),
@@ -73,22 +77,23 @@ export function ActivityReport({ data, closed, readAt }: { data: TradersActivity
             {g.traded24h ? `${countText(g.traded24h.count)} addresses traded in the last 24 hours` : "The 24 hour count was not read"}
             {g.traded7d && g.shares.dayOfWeek !== null ? `, ${pctText(g.shares.dayOfWeek)} of the ${countText(g.traded7d.count)} that traded in 7 days` : ""}.
             {counts.length > 1 ? " The 30 day and all-time counts are in Table 1." : ""}
+            {oldText(data.glance)}
           </p>
         ) : (
-          notRead("The counts")
+          notRead("The counts", data.glance)
         )}
       </ReportChapter>
       <ReportChapter id="series" n={2} subject="Hourly samples" title="The 24 hour count over time">
         {s ? (
-          <p>{`The API keeps one sample an hour since ${formatUtcDay(s.keptFrom)}. Over the window shown, the count peaked at ${countText(s.peak?.value)} (${stampText(s.peak?.time)}) and was lowest at ${countText(s.low?.value)} (${stampText(s.low?.time)}).${s.missingHours > 0 ? ` ${countText(s.missingHours)} hours have no sample.` : ""}`}</p>
+          <p>{`The API keeps one sample an hour since ${formatUtcDay(s.keptFrom)}. Over the window shown, the count peaked at ${countText(s.peak?.value)} (${stampText(s.peak?.time)}) and was lowest at ${countText(s.low?.value)} (${stampText(s.low?.time)}).${s.missingHours > 0 ? ` ${countText(s.missingHours)} hours have no sample.` : ""}${oldText(data.series, s.points.at(-1)?.time ?? null)}`}</p>
         ) : (
-          notRead("The hourly samples")
+          notRead("The hourly samples", data.series)
         )}
       </ReportChapter>
       <ReportChapter
         id="weekday"
         n={3}
-        subject="Hourly samples"
+        subject="Closed days"
         title="By weekday"
         figure={
           sorted.length > 1 && (
@@ -99,9 +104,9 @@ export function ActivityReport({ data, closed, readAt }: { data: TradersActivity
         }
       >
         {sorted.length > 1 ? (
-          <p>{`Over ${countText(days.length)} UTC days, the median day is highest on ${WEEKDAYS[sorted[0].weekday]} (${countText(Math.round(sorted[0].median))}) and lowest on ${WEEKDAYS[sorted[sorted.length - 1].weekday]} (${countText(Math.round(sorted[sorted.length - 1].median))}). Each day is the count at its last hour, which covers that day alone.`}</p>
+          <p>{`Over the ${countText(days.length)} closed UTC days stored since ${formatUtcDay(days[0].day)}, the median day is highest on ${WEEKDAYS[sorted[0].weekday]} (${countText(Math.round(sorted[0].median))}) and lowest on ${WEEKDAYS[sorted[sorted.length - 1].weekday]} (${countText(Math.round(sorted[sorted.length - 1].median))}). Each day is the count at its last hour, which covers that day alone.${oldText(closed?.active, days[days.length - 1].day + LAST_HOUR)}`}</p>
         ) : (
-          notRead("The days")
+          notRead("The days", closed?.active)
         )}
       </ReportChapter>
       <ReportChapter id="last-day" n={4} subject="Closed days" title="The last closed day">
@@ -114,7 +119,7 @@ export function ActivityReport({ data, closed, readAt }: { data: TradersActivity
               : ""}
           </p>
         ) : (
-          notRead("The closed days")
+          notRead("The closed days", closed?.active)
         )}
       </ReportChapter>
     </ReportSheet>

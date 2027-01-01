@@ -213,7 +213,65 @@ assert.deepEqual([moved.status, moved.readAt, moved.source, moved.data], ["stale
 assert.equal(activity.movesBlock({ ...counted, status: "unavailable", readAt: null, data: null }, closes).data, null);
 console.log("ok   activity: the BTC moves panel stands on both its reads");
 // Daily samples that could not be read are not days that are not stored.
-assert.equal(labels.reasonText(["TRADERS_SAMPLES_NOT_READ"]), "The daily samples could not be read");
+assert.equal(labels.reasonText(["TRADERS_SAMPLES_NOT_READ"]), "Our stored samples could not be read");
 const unread = { status: "unavailable", readAt: null, source: [], reasons: ["TRADERS_SAMPLES_NOT_READ"], data: null };
 assert.deepEqual([overview.samplesUnread(closed), overview.samplesUnread(null), overview.samplesUnread({ ...closed, active: unread, fees: unread })], [false, false, true]);
 console.log("ok   days: unread samples are said to be unread");
+// The same words in a Report: none stored yet is not a read that failed, and figures out of date say of when.
+assert.equal(labels.missingText("The hourly samples", { ...unread, reasons: ["TRADERS_SERIES_EMPTY"] }), "No hourly sample is stored yet.");
+assert.equal(labels.missingText("The hourly samples", unread), "The hourly samples could not be read for this Report.");
+assert.equal(labels.missingText("The hourly samples", null), "The hourly samples could not be read for this Report.");
+assert.equal(labels.oldText(counted, null), "");
+assert.equal(labels.oldText(counted, 0), ` Out of date: these figures are of ${labels.stampText(0)}.`);
+assert.equal(labels.oldText(closes), "");
+assert.equal(exposure.historyMissingText(null), "The hourly history could not be read for this Report.");
+assert.equal(exposure.historyMissingText({ ...unread, reasons: ["POSITIONING_HISTORY_WARMING"] }), "No hour of this group is stored yet.");
+assert.deepEqual([labels.shortCountText({ hours: 24, emptyHours: 0 }), labels.shortCountText({ hours: 24, emptyHours: null }), labels.shortCountText({ hours: 24 })], [null, null, null]);
+assert.ok(labels.shortCountText({ hours: 24, emptyHours: 5 }).startsWith("5 of the 24 hours hold no liquidation"));
+console.log("ok   reports: unread, not stored and out of date are three different things");
+// Dollars: trillions are written as such, and nothing is $0.
+assert.deepEqual([12_772_540_000_000, 999_990_000_000, 999_999_000_000, -2e12, 0, -0.001, 1234].map(labels.usdText), ["$12.77T", "$999.99B", "$1.00T", "-$2.00T", "$0", "$0.00", "$1.2K"]);
+assert.deepEqual([0, 2e12, -2e12, 1500, -1500, null].map(labels.signedUsdText), ["$0", "+$2.00T", "-$2.00T", "+$1.5K", "-$1.5K", ""]);
+console.log("ok   labels: trillions and zero");
+// Without the accounts that never traded: taken out of each class and of both totals, and no reading from an older back.
+const sizes = await load("src/components/sections/traders/shared/sizes.ts");
+const classes = [
+  { key: "under1k", accounts: 10, value: 100, neverTraded: { accounts: 4, value: 40 } },
+  { key: "10mPlus", accounts: 2, value: 900, neverTraded: { accounts: 1, value: 800 } },
+];
+assert.deepEqual(sizes.neverTradedOf(classes), { accounts: 5, value: 840 });
+assert.deepEqual(sizes.classesOf(classes, "traded").rows.map(({ accounts, value, accountShare, valueShare }) => [accounts, value, accountShare, valueShare]), [[6, 60, 6 / 7, 0.375], [1, 100, 1 / 7, 0.625]]);
+assert.deepEqual([sizes.classesOf(classes, "listed").accounts, sizes.classesOf(classes, "listed").value], [12, 1000]);
+assert.equal(sizes.neverTradedOf(classes.map((row) => ({ ...row, neverTraded: undefined }))), null);
+assert.equal(sizes.neverTradedText({ accounts: 5, value: 840 }, 1000), "5 accounts that never traded hold 84.0% of the value");
+const whole = json("traders/distribution-never-traded.json").response.body.data;
+const real = whole.sizes.data.classes;
+const never = sizes.neverTradedOf(real);
+assert.equal(sizes.neverTradedOf(spread.sizes.data.classes), null);
+{
+  const total = real.reduce((sum, row) => sum + row.value, 0);
+  close(sizes.classesOf(real, "traded").value + never.value, total, "both parts of the value");
+  close(never.accounts, whole.glance.data.neverTraded.accounts, "never traded");
+  close(total - never.value, whole.concentration.data.valueTraded.total, "the value of the accounts that have traded");
+  assert.ok(whole.concentration.data.valueTraded.half > whole.concentration.data.value.half, "the value is less concentrated without them");
+  assert.deepEqual([distribution.valueMeasure(whole.concentration.data).traded, distribution.valueMeasure(spread.concentration.data).traded], [true, false]);
+}
+console.log(`ok   sizes: the accounts that have traded, ${never.accounts} without a trade`);
+// The liquidation curves say how many positions they hold and where the others are: the parts add up to the read.
+const parts = exposure.drawnPositions(rows);
+assert.equal(parts.drawn + parts.above + parts.none + parts.past + parts.further, rows.length);
+assert.deepEqual([parts.above, parts.none, parts.past, parts.drawn + parts.further], [distance.above, distance.noPrice, distance.pastMark, distance.counted]);
+assert.equal(parts.within("long", 0.5) + parts.within("short", 0.5), parts.drawn);
+assert.deepEqual(exposure.walletsReadRange([null, 30, 12, null]), { least: 12, most: 30 });
+assert.equal(exposure.walletsReadRange([null]), null);
+console.log(`ok   liquidation curves: ${parts.drawn} of ${parts.read} positions. ${exposure.notDrawnText(parts)}`);
+// A record shorter than its window is dated by its first hour; a whole one is not.
+const HOUR = 3_600_000;
+const hoursOf = (count) => ({ hourInProgress: at(0), points: Array.from({ length: count }, (_, n) => ({ time: at(0) - (count - 1 - n) * HOUR, value: 100 + n })) });
+assert.equal(overview.seriesView(hoursOf(720), 720).startsAt, null);
+assert.equal(overview.seriesView(hoursOf(200), 720).startsAt, at(0) - 199 * HOUR);
+assert.equal(overview.seriesView(hoursOf(200), 168).startsAt, null);
+// The order by account value ranks accounts that traded: its title says so, and the others are another question.
+assert.deepEqual([leaderboard.rankQuestion({ sort: "value", noVolume: false }), leaderboard.rankQuestion({ sort: "value", noVolume: true }), leaderboard.rankQuestion({ sort: "gains", noVolume: true })], ["Who trades with the largest account?", "Who holds the most without trading?", "Who won the most?"]);
+assert.deepEqual([leaderboard.populationText({ source: "listed", noVolume: false }), leaderboard.populationText({ source: "ranked", noVolume: false })], ["listed accounts that traded", "all addresses"]);
+console.log("ok   overview and leaderboard: a short record and a ranking are named for what they are");

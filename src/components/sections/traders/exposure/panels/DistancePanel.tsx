@@ -14,7 +14,7 @@ import { evenAxis } from "../../shared/axes";
 import { CurveChart } from "../../shared/charts/CurveChart";
 import { countText, pctText, usdText } from "../../shared/labels";
 import { Twin, useTwin } from "../../shared/Twin";
-import { CHART_HEIGHT, curveAt, DISTANCE_TEXT, INDICATIVE_NOTE, liquidationCurve, MOVE_REACH, MOVE_STOPS, outsideBuckets } from "../model";
+import { CHART_HEIGHT, curveAt, DISTANCE_QUESTION, DISTANCE_TEXT, drawnPositions, INDICATIVE_NOTE, liquidationCurve, MOVE_REACH, MOVE_STOPS, notDrawnText, outsideBuckets } from "../model";
 import type { ExposureRead } from "../read";
 import { BucketTable } from "./BucketTable";
 
@@ -25,7 +25,7 @@ const isEmpty = (data: ExposureDistance) => data.counted + data.noPrice + data.a
 /**
  * Open positions by distance from the mark to the liquidation price. Only positions with a price and a distance up to 100%
  * are bucketed; those without a price and those above 100% (indicative with cross margin) are counted apart, never mixed in.
- * The chart adds the same distances up on each side: how much stands within a move against them.
+ * The chart adds the same distances up on each side, each market taken alone: how much stands within a move against it.
  */
 export function DistancePanel({ read }: { read: ExposureRead }) {
   const phone = useIsPhone();
@@ -39,7 +39,8 @@ export function DistancePanel({ read }: { read: ExposureRead }) {
     return {
       long,
       short,
-      x: { from: 0, to: MOVE_REACH, name: "Move of the price against the position", ticks: [0, 0.1, 0.2, 0.3, 0.4, 0.5].map((at) => ({ at, text: `${Math.round(at * 100)}%` })) },
+      counts: drawnPositions(rows),
+      x: { from: 0, to: MOVE_REACH, name: "Move of its own market against the position", ticks: [0, 0.1, 0.2, 0.3, 0.4, 0.5].map((at) => ({ at, text: `${Math.round(at * 100)}%` })) },
       y: evenAxis([0, curveAt(long, MOVE_REACH), curveAt(short, MOVE_REACH)], usdText, undefined, { zero: true }),
       curves: [
         { id: "long", name: "Longs", ink: "gain" as const, points: long },
@@ -49,20 +50,22 @@ export function DistancePanel({ read }: { read: ExposureRead }) {
   }, [rows]);
   if (!data) return <Panel id="traders-exposure-distance" title="Distance to liquidation" skeletonSize={5} reserveHeight={CHART_HEIGHT} {...state} />;
   const form = drawing ? twin : "table";
+  const counts = drawing?.counts ?? null;
+  const positionsText = (count: number) => `${countText(count)} ${count === 1 ? "position" : "positions"}`;
   const all = data.counted + data.noPrice + data.above + data.pastMark;
 
   return (
     <Panel
       id="traders-exposure-distance"
-      title={form === "chart" ? "How far is their liquidation?" : "Distance to liquidation"}
+      title={form === "chart" ? DISTANCE_QUESTION : "Distance to liquidation"}
       suffix="top traders, native"
       capture={{ filename: "traders-exposure-distance" }}
       figures={
-        form === "chart" && drawing ? (
+        form === "chart" && drawing && counts ? (
           <Figures>
-            <Figure label="Longs within 10%" value={usdText(curveAt(drawing.long, 0.1))} sub={`${usdText(curveAt(drawing.long, 0.2))} within 20%`} />
-            <Figure label="Shorts within 10%" size="sm" value={usdText(curveAt(drawing.short, 0.1))} sub={`${usdText(curveAt(drawing.short, 0.2))} within 20%`} />
-            <Figure label="Without a price" size="sm" value={countText(data.noPrice)} sub={`of ${countText(all)} positions`} />
+            <Figure label="Longs within 10%" value={usdText(curveAt(drawing.long, 0.1))} sub={`${positionsText(counts.within("long", 0.1))}; ${usdText(curveAt(drawing.long, 0.2))} within 20%`} />
+            <Figure label="Shorts within 10%" size="sm" value={usdText(curveAt(drawing.short, 0.1))} sub={`${positionsText(counts.within("short", 0.1))}; ${usdText(curveAt(drawing.short, 0.2))} within 20%`} />
+            <Figure label="Positions drawn" size="sm" value={countText(counts.drawn)} sub={`of ${countText(counts.read)}`} />
           </Figures>
         ) : (
           <Figures>
@@ -75,12 +78,12 @@ export function DistancePanel({ read }: { read: ExposureRead }) {
       }
       legend={
         form === "chart" ? (
-          <Legend items={[{ label: "If every market moved against them at once, with no margin added" }, { label: INDICATIVE_NOTE }]}>
-            <DotKey tone="up">Longs, prices falling</DotKey>
-            <DotKey tone="down">Shorts, prices rising</DotKey>
+          <Legend items={[{ label: "Each market moving alone, no margin added" }, { label: "If all moved at once, cross margin positions would be liquidated sooner" }, ...(counts ? [{ label: notDrawnText(counts) }] : [])]}>
+            <DotKey tone="up">Longs, price falling</DotKey>
+            <DotKey tone="down">Shorts, price rising</DotKey>
           </Legend>
         ) : (
-          <Legend items={[{ label: "From the mark of the same read, on the losing side" }, { label: INDICATIVE_NOTE }]} />
+          <Legend items={[{ label: "From the mark of the same read, its own market moving alone" }, { label: INDICATIVE_NOTE }]} />
         )
       }
       emptyLabel="No open position"
@@ -100,15 +103,16 @@ export function DistancePanel({ read }: { read: ExposureRead }) {
                   y={drawing.y}
                   stops={MOVE_STOPS}
                   height={height}
-                  label="Value of the positions whose liquidation price stands within a move against them"
+                  label="Value of the positions whose liquidation price stands within a move of their own market against them, each market taken alone"
                   describe={(index) => `${pctText(MOVE_STOPS[index])}: longs ${usdText(curveAt(drawing.long, MOVE_STOPS[index]))}, shorts ${usdText(curveAt(drawing.short, MOVE_STOPS[index]))}`}
                   tip={(index) => (
                     <>
-                      <TipTitle>{`Within ${Math.round(MOVE_STOPS[index] * 100)}% of the mark`}</TipTitle>
+                      <TipTitle>{`Within ${Math.round(MOVE_STOPS[index] * 100)}% of the mark of its market`}</TipTitle>
                       <TipLine>
                         <TipFigure label="Longs" value={usdText(curveAt(drawing.long, MOVE_STOPS[index]))} tone="up" />
                         <TipFigure label="Shorts" value={usdText(curveAt(drawing.short, MOVE_STOPS[index]))} tone="down" />
                       </TipLine>
+                      <TipLine>{`${countText(drawing.counts.within("long", MOVE_STOPS[index]))} long and ${countText(drawing.counts.within("short", MOVE_STOPS[index]))} short positions`}</TipLine>
                     </>
                   )}
                 />

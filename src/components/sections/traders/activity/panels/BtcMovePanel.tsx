@@ -56,8 +56,8 @@ export function BtcMovePanel({ read }: { read: DaysRead }) {
       figures={
         halves && (
           <Figures>
-            <Figure label={`Days BTC moved ${pctText(halves.cut)} or more`} value={countText(Math.round(halves.moving.median ?? 0))} sub={`median of ${countText(halves.moving.days)} days${more === null ? "" : `, ${pctSignedText(more)} on the calmer ones`}`} />
-            <Figure label="Calmer days" size="sm" value={countText(Math.round(halves.calm.median ?? 0))} sub={`median of ${countText(halves.calm.days)} days`} />
+            <Figure label={`Addresses, BTC moved ${pctText(halves.cut)} or more`} value={countText(Math.round(halves.moving.median ?? 0))} sub={`median of ${countText(halves.moving.days)} days${more === null ? "" : `, ${pctSignedText(more)} on the calmer ones`}`} />
+            <Figure label="Addresses, calmer days" size="sm" value={countText(Math.round(halves.calm.median ?? 0))} sub={`median of ${countText(halves.calm.days)} days`} />
           </Figures>
         )
       }

@@ -12,7 +12,7 @@ export const LEADERBOARD_FAQ: readonly FaqEntry[] = [
   },
   {
     q: "Are sub-accounts counted?",
-    a: "Yes, for the listed accounts. Hyperliquid's file has one row for a main account, with the value, the result and the volume of its sub-accounts added, and does not list a sub-account on its own. The page of an address shows that address alone, so it can show less. \"All addresses\" ranks each address apart, sub-accounts included.",
+    a: "Yes, for the listed accounts. Hyperliquid's file has one row for a main account, with the value, the result and the volume of its sub-accounts added, and does not list a sub-account on its own. Hyperliquid does not document it: we measured it, on accounts whose row equals the sum of the address and its sub-accounts. The page of an address shows that address alone, so it can show less. \"All addresses\" ranks each address apart, sub-accounts included.",
   },
   {
     q: "Why is ROI empty for some accounts?",
@@ -32,7 +32,7 @@ export const LEADERBOARD_FAQ: readonly FaqEntry[] = [
   },
   {
     q: "What are the no-volume accounts?",
-    a: "Listed accounts with no volume in the window. Their result comes from a position held or from funding, not from trading in the window, so they are never ranked with the others: the switch shows them apart.",
+    a: "Listed accounts with no volume in the window. Their result comes from what they hold, not from trading in the window: a position, its funding, spot tokens or a deposit in a vault. So they are never ranked with the others: the switch shows them apart.",
   },
   {
     q: "Where does the split between perps and the rest come from?",

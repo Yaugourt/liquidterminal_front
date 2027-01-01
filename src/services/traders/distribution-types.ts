@@ -1,6 +1,6 @@
 import * as z from "@/lib/zod-mini";
 import { blockSchema, type Block } from "@/services/perps/types";
-import { SIZE_CLASS_KEYS } from "./types";
+import { neverTradedSchema, SIZE_CLASS_KEYS } from "./types";
 
 /**
  * Contract of `GET /traders/distribution`: the front's copy of the backend schema (`src/contracts/traders/distribution.ts`
@@ -20,6 +20,7 @@ export const distributionGlanceSchema = z.object({
   mean: z.number(),
   atZero: int,
   millionPlus: z.object({ accounts: int, value: z.number(), accountShare: nullableNumber, valueShare: nullableNumber }),
+  neverTraded: z.optional(z.object({ accounts: int, value: z.number(), valueShare: nullableNumber })),
 });
 export type DistributionGlance = z.infer<typeof distributionGlanceSchema>;
 
@@ -33,6 +34,7 @@ export const distributionSizeClassSchema = z.object({
   accountShare: nullableNumber,
   valueShare: nullableNumber,
   vaults: z.nullable(int),
+  neverTraded: z.optional(neverTradedSchema),
 });
 export type DistributionSizeClass = z.infer<typeof distributionSizeClassSchema>;
 export const distributionSizesSchema = z.object({ classes: z.array(distributionSizeClassSchema) });
@@ -47,6 +49,8 @@ export const distributionMeasureSchema = z.object({
 export type DistributionMeasure = z.infer<typeof distributionMeasureSchema>;
 export const distributionConcentrationSchema = z.object({
   value: distributionMeasureSchema,
+  /** The value again, without the accounts that never traded. */
+  valueTraded: z.optional(distributionMeasureSchema),
   windows: windowsOf(z.object({ volume: distributionMeasureSchema, gains: distributionMeasureSchema, losses: distributionMeasureSchema })),
 });
 export type DistributionConcentration = z.infer<typeof distributionConcentrationSchema>;

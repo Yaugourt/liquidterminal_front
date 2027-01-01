@@ -368,11 +368,12 @@ check("activity: 304 with the normal ETag, 503 with Retry-After when nothing is 
 });
 
 // ---- GET /traders/distribution (scripts/fixtures/traders/distribution-*.json: Hyperliquid's ranking file and vault
-// list read 2026-12-18, through the API's real router).
+// list read 2026-12-18, through the API's real router; "never-traded" from both files read 2027-01-01, through the API's
+// own calculation: the first recording with the accounts that never traded counted apart).
 const distAnswer = (name) => recording(name, "distribution").response.body.data;
 const distBlocks = Object.keys(dist.TRADERS_DISTRIBUTION_BLOCK_SCHEMAS);
 const WINDOWS = ["day", "week", "month", "allTime"];
-for (const name of ["normal", "stale", "vaults-missing"]) {
+for (const name of ["normal", "stale", "vaults-missing", "never-traded"]) {
   const raw = distAnswer(name);
   check(`distribution ${name}: every block fits, the parser keeps it, data null exactly when unavailable`, () => {
     const parsed = parseTradersDistribution(raw);
@@ -422,6 +423,21 @@ check("distribution, each window: results by size, the spread and the concentrat
       if (m.half !== null) assert.ok(m.half >= 1 && m.half <= m.population, w);
     }
   }
+});
+check("distribution never-traded: the classes, the glance and the second concentration count the same accounts", () => {
+  const { glance, sizes, concentration } = distAnswer("never-traded");
+  const never = glance.data.neverTraded;
+  const sum = (key) => sizes.data.classes.reduce((total, c) => total + c.neverTraded[key], 0);
+  assert.equal(sum("accounts"), never.accounts);
+  assert.ok(Math.abs(sum("value") - never.value) < 1);
+  for (const c of sizes.data.classes) assert.ok(c.neverTraded.accounts <= c.accounts && c.neverTraded.value <= c.value + 1e-6, c.key);
+  assert.ok(Math.abs(concentration.data.value.total - never.value - concentration.data.valueTraded.total) < 1);
+});
+check("liquidated wallets: the hours without a liquidation are kept, and an answer without them is still read", () => {
+  const raw = recording("normal").response.body.data;
+  const withHours = { ...raw, liquidated: { ...raw.liquidated, data: { ...raw.liquidated.data, emptyHours: 5 } } };
+  assert.equal(parseTradersOverview(withHours).liquidated.data.emptyHours, 5);
+  assert.equal(parseTradersOverview(raw).liquidated.data.emptyHours, undefined);
 });
 check("distribution: stale keeps the figures, no vault list leaves the vault counts null, 304, 503 when the file is missing or the section off", () => {
   const stale = distAnswer("stale");

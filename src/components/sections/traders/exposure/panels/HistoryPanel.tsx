@@ -15,6 +15,7 @@ import { evenAxis } from "../../shared/axes";
 import { CurveChart } from "../../shared/charts/CurveChart";
 import { DAY_MS } from "../../shared/days";
 import { countText, pctSignedText, pctText, stampText, usdText } from "../../shared/labels";
+import { walletsReadRange } from "../model";
 
 const pick = (answer: PerpsPositioning) => answer.history;
 const EXPECTED = ["hypedexer"] as const;
@@ -24,8 +25,8 @@ const everyDays = (hours: number) => (hours <= 240 ? 1 : 4);
 
 /**
  * Have they been adding or cutting: what the cohort held long and short, hour by hour over 30 days, from the history the
- * Positioning tab keeps. The group is picked again every hour, so a step can be a wallet that joined or left: the legend
- * gives how many did over the window.
+ * Positioning tab keeps. The group is picked again at each reading, so a step can be a wallet that joined or left: the
+ * legend gives how many did over the window, and how many wallets were read an hour.
  */
 export function HistoryPanel({ read }: { read: ReadState<PerpsPositioning> }) {
   const state = useBlockPanel(read, pick, { expected: EXPECTED, isEmpty });
@@ -38,6 +39,7 @@ export function HistoryPanel({ read }: { read: ReadState<PerpsPositioning> }) {
     const times = series.times.slice(first, last + 1);
     const long = series.longNotional.slice(first, last + 1);
     const short = series.shortNotional.slice(first, last + 1);
+    const wallets = series.tradersScanned.slice(first, last + 1);
     const values = [...long, ...short].filter((value): value is number => value !== null);
     const ticks = times.flatMap((at) => (at % DAY_MS === 0 && Math.floor(at / DAY_MS) % everyDays(times.length) === 0 ? [{ at, text: formatUtcDay(at) }] : []));
     // Null without a stored group: the count of who came in is then not said, never zero.
@@ -47,6 +49,8 @@ export function HistoryPanel({ read }: { read: ReadState<PerpsPositioning> }) {
       times,
       long,
       short,
+      wallets,
+      walletsRange: walletsReadRange(wallets),
       joined,
       x: { from: times[0], to: times[times.length - 1], ticks },
       y: evenAxis(values, usdText, undefined, { zero: true }),
@@ -61,6 +65,7 @@ export function HistoryPanel({ read }: { read: ReadState<PerpsPositioning> }) {
     return first && last !== null ? last / first - 1 : null;
   };
   const end = (values: readonly (number | null)[]) => values[values.length - 1];
+  const range = drawing?.walletsRange ?? null;
   const days = drawing ? Math.max(1, Math.round((drawing.times.length - 1) / 24)) : 30;
 
   return (
@@ -82,7 +87,8 @@ export function HistoryPanel({ read }: { read: ReadState<PerpsPositioning> }) {
         <Legend
           items={[
             { label: "Value of the open positions" },
-            ...(drawing ? [{ label: `The group is picked again every hour${drawing.joined !== null ? ` (${countText(drawing.joined)} entries in ${days} days)` : ""}: a step can be a wallet that came or went` }] : []),
+            ...(drawing ? [{ label: `The group is picked again at each reading${drawing.joined !== null ? ` (${countText(drawing.joined)} entries in ${days} days)` : ""}: a step can be a wallet that came or went` }] : []),
+            ...(range ? [{ label: range.least === range.most ? `${countText(range.most)} wallets read each hour` : `${countText(range.least)} to ${countText(range.most)} wallets read an hour: fewer can look like a cut` }] : []),
             ...((series?.coverage.missingHours ?? 0) > 0 ? [{ label: `${countText(series?.coverage.missingHours)} hours missing, not joined` }] : []),
           ]}
         >
@@ -116,6 +122,7 @@ export function HistoryPanel({ read }: { read: ReadState<PerpsPositioning> }) {
                     <TipLine>
                       <TipFigure label="Long" value={usdText(drawing.long[index])} tone="up" />
                       <TipFigure label="Short" value={usdText(drawing.short[index])} tone="down" />
+                      {drawing.wallets[index] !== null && <TipFigure label="Wallets read" value={countText(drawing.wallets[index])} />}
                     </TipLine>
                   )}
                 </>

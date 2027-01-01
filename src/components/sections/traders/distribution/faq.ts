@@ -4,7 +4,7 @@ import type { FaqEntry } from "@/components/socle/Faq";
 export const DISTRIBUTION_FAQ: readonly FaqEntry[] = [
   {
     q: "Which accounts are counted?",
-    a: "The rows of the ranking file Hyperliquid publishes, and only them. The file does not list every address, so every share on this page is a share of the listed accounts, never of all of Hyperliquid. A main account is one row, with its sub-accounts added to its value, its volume and its result.",
+    a: "The rows of the ranking file Hyperliquid publishes, and only them. The file does not list every address, so every share on this page is a share of the listed accounts, never of all of Hyperliquid. A main account is one row, with its sub-accounts added to its value, its volume and its result: Hyperliquid does not document it, we measured it on accounts whose row equals the sum of the address and its sub-accounts.",
   },
   {
     q: "Why does the size of an account mean its value now?",
@@ -16,7 +16,11 @@ export const DISTRIBUTION_FAQ: readonly FaqEntry[] = [
   },
   {
     q: "What does \"Half of the value\" count?",
-    a: "The fewest listed accounts that together hold half of the total, the largest first. For the volume, the gains and the losses it is among the accounts that traded in the window, in gain or in loss.",
+    a: "The fewest accounts that together hold half of the total, the largest first. For the value it is among the listed accounts that have traded and are worth more than $0; the legend gives the same for all the listed accounts. For the volume, the gains and the losses it is among the accounts that traded in the window, in gain or in loss.",
+  },
+  {
+    q: "Who are the accounts that never traded?",
+    a: "Accounts with no volume in any window of Hyperliquid's file, all time included. They are few and hold most of the value listed, so they bend every share of it: the size panel can leave them out, and the concentration of the value does. The file does not say who they are, and neither does this page. HLP is one of them, because its trades are made by its inner vaults, which have rows of their own.",
   },
   {
     q: "Why is a cell of the concentration table a dash?",
@@ -24,7 +28,7 @@ export const DISTRIBUTION_FAQ: readonly FaqEntry[] = [
   },
   {
     q: "Where are the vaults?",
-    a: "Vaults are accounts of the file like the others. The tip of a size class gives how many vaults it holds, as a count only; no vault and no address is named on this page.",
+    a: "Vaults are accounts of the file like the others. Hyperliquid counts what an account holds in vaults in the value of that account, so the money deposited in a vault is in the file twice: in the row of the vault and in the rows of its depositors. The tip of a size class gives how many vaults it holds, as a count only; none is named on this page.",
   },
   {
     q: "How is the concentration curve read?",

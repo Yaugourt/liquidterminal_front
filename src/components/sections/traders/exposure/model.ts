@@ -1,6 +1,6 @@
 import { compactUsd, formatMarketPrice, signedCompactUsd } from "@/lib/formatters/numberFormatting";
 import type { PositioningSeries } from "@/services/perps";
-import type { ExposureFunding, ExposureLeverage, ExposureMarkets, ExposurePositionRow, ExposurePositions, ExposureWallet } from "@/services/traders";
+import type { Block, ExposureFunding, ExposureLeverage, ExposureMarkets, ExposurePositionRow, ExposurePositions, ExposureWallet } from "@/services/traders";
 
 /** The words of the leverage buckets the API cuts at (whole leverage steps). */
 export const LEVERAGE_TEXT: Record<string, string> = { "1to3": "1x to 3x", "4to5": "4x to 5x", "6to10": "6x to 10x", "11to20": "11x to 20x", "21plus": "21x and above" };
@@ -15,6 +15,8 @@ export const WHY_NO_PRICE = "Hyperliquid gives no liquidation price for this pos
 export const NATIVE_NOTE = "Native markets only";
 export const TOP_TRADERS_NOTE = "Top traders, not the market";
 export const INDICATIVE_NOTE = "Indicative with cross margin";
+/** The question of the liquidation curves, one title for the panel and for its fold on a phone. */
+export const DISTANCE_QUESTION = "How far is each liquidation price?";
 
 export const priceText = (value: number | null) => (value === null ? "" : formatMarketPrice(value, { fallback: "" }));
 
@@ -219,13 +221,34 @@ export function marketResults(positions: readonly ExposurePositionRow[], each = 
 export const MOVE_REACH = 0.5;
 export const MOVE_STOPS = Array.from({ length: 11 }, (_, index) => index * 0.05);
 
+/** The positions the liquidation curves are made of: a price on the losing side, within the furthest move drawn. */
+const withinReach = (row: ExposurePositionRow, move = MOVE_REACH): row is ExposurePositionRow & { distance: number } => row.distance !== null && row.distance >= 0 && row.distance <= move + 1e-9;
+
+/** How many positions stand within a move, and how many of the ones read no curve can hold: written beside the amounts. */
+export function drawnPositions(positions: readonly ExposurePositionRow[]) {
+  const within = (side: "long" | "short", move: number) => positions.filter((row) => row.side === side && withinReach(row, move)).length;
+  const drawn = positions.filter((row) => withinReach(row)).length;
+  const above = positions.filter((row) => row.distance !== null && row.distance > 1).length;
+  const none = positions.filter((row) => row.distance === null).length;
+  const past = positions.filter((row) => row.distance !== null && row.distance < 0).length;
+  return { within, read: positions.length, drawn, above, none, past, further: positions.length - drawn - above - none - past };
+}
+
+/** Why the other positions are not in the curves, in words. */
+export function notDrawnText({ above, none, past, further }: ReturnType<typeof drawnPositions>): string {
+  const parts = [...(above > 0 ? [`${above} above 100%`] : []), ...(none > 0 ? [`${none} without a price`] : []), ...(further > 0 ? [`${further} at 50% to 100%`] : []), ...(past > 0 ? [`${past} past the mark`] : [])];
+  return parts.length === 0 ? "Every position read is drawn" : `Not drawn: ${parts.join(", ")}`;
+}
+
 /**
  * The dollars of a side whose liquidation price stands within a move of the mark, for every distance where one more
- * position is reached. It assumes every market moves together and no wallet adds margin: the panel says so.
+ * position is reached. Hyperliquid gives each price for its own market alone, the rest of the account unchanged, so the
+ * curve is one market at a time and never the sum of a fall of them all: with cross margin that fall would reach these
+ * positions sooner, by an amount that needs the margin of each wallet, which the answer does not hold.
  */
 export function liquidationCurve(positions: readonly ExposurePositionRow[], side: "long" | "short"): Array<{ x: number; y: number }> {
   const reached = positions
-    .filter((row): row is ExposurePositionRow & { distance: number } => row.side === side && row.distance !== null && row.distance >= 0 && row.distance <= MOVE_REACH)
+    .filter((row): row is ExposurePositionRow & { distance: number } => row.side === side && withinReach(row))
     .sort((a, b) => a.distance - b.distance);
   let total = 0;
   const points = [{ x: 0, y: 0 }, ...reached.map((row) => ({ x: row.distance, y: (total += row.value) }))];
@@ -244,6 +267,18 @@ export function outsideBuckets(positions: readonly ExposurePositionRow[]) {
 
 /** The value of a curve at a move: the last step at or under it. */
 export const curveAt = (curve: ReadonlyArray<{ x: number; y: number }>, move: number) => curve.reduce((value, point) => (point.x <= move + 1e-9 ? point.y : value), 0);
+
+/** The fewest and the most wallets read in an hour of the history; null when no hour says it. */
+export function walletsReadRange(read: readonly (number | null)[]): { least: number; most: number } | null {
+  const known = read.filter((count): count is number => count !== null);
+  return known.length === 0 ? null : { least: Math.min(...known), most: Math.max(...known) };
+}
+
+/** Why the Report has no history: an hour not stored yet is never said to be a read that failed. */
+export function historyMissingText(block: Block<PositioningSeries> | null): string {
+  if (block === null || (block.data === null && !block.reasons.includes("POSITIONING_HISTORY_WARMING"))) return "The hourly history could not be read for this Report.";
+  return block.data === null ? "No hour of this group is stored yet." : "Fewer than two hours of this group are stored: there is nothing to compare yet.";
+}
 
 /** The first and the last hour of the history that hold both sides; null with fewer than two. */
 export function historyEnds(series: PositioningSeries | null) {
