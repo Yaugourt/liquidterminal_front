@@ -17,7 +17,7 @@ import { NOTHING } from "./labels";
 import { OverviewReport } from "./OverviewReport";
 import { FlowRankPanel, GainRankPanel, GlancePanel, LargestPanel, RiskPanel, SizesPanel, TWIN_TITLES, WhyPanel } from "./panels";
 import { flowOf, flowWindow, gainWindow, riskOf } from "./results";
-import { MonthPanel, SizeReturnPanel } from "./SpreadPanels";
+import { SizeReturnPanel } from "./SpreadPanels";
 import { whyMoved } from "./why";
 
 const WAIT = "Loading";
@@ -74,10 +74,9 @@ function Content() {
       ],
     },
     {
-      variant: "halves",
+      variant: "full",
       panels: [
-        { block: "results", key: "size-return", kind: "chart", title: "Do bigger vaults do better?", summary: spread ? `${plural(spread.rows.length, "vault")}, by value and return` : WAIT, nothing: tooFew, node: <SizeReturnPanel {...panelOf(read, d?.results)} /> },
-        { block: "results", key: "month", kind: "chart", title: "How did the vaults do?", summary: spread ? `Median ${returnText(spread.median)} over 30 days, ${countText(spread.up)} of ${countText(spread.rows.length)} up` : WAIT, nothing: tooFew, node: <MonthPanel {...panelOf(read, d?.results)} /> },
+        { block: "results", key: "size-return", kind: "chart", title: "Do bigger vaults do better?", summary: spread ? `Median ${returnText(spread.median)} over 30 days, ${countText(spread.up)} of ${countText(spread.rows.length)} up` : WAIT, nothing: tooFew, node: <SizeReturnPanel {...panelOf(read, d?.results)} /> },
       ],
     },
     { variant: "full", panels: [{ block: "largest", kind: "table", title: "Largest user vaults", summary: d?.glance.data ? `Ten vaults, ${shareText(d.glance.data.topTen.shareOfUserVaults)} of the value` : "The ten largest", node: <LargestPanel {...panelOf(read, d?.largest)} /> }] },

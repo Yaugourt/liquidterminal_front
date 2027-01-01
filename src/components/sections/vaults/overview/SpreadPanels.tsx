@@ -6,7 +6,6 @@ import { ChartFill } from "@/components/socle/PanelView";
 import type { VaultResult, VaultResults } from "@/services/vaults";
 import { Fig, Figs, ReadNotes, USER_VAULTS_DOOR, Val } from "../shared/bits";
 import { DotField, DotMark } from "../shared/DotField";
-import { DotStack } from "../shared/DotStack";
 import { countText, plural, returnText, usdText } from "../shared/format";
 import { Key } from "../shared/ink";
 import type { PanelOf } from "../shared/panel";
@@ -46,7 +45,7 @@ function useResults(results: VaultResults | null) {
 }
 const describe = (row: (VaultResult & { return: number }) | undefined) => (row ? `${row.name}: ${usdText(row.valueUsd)}, return ${returnText(row.return)}` : "");
 
-/** Do bigger vaults do better: the value of each vault read against its return of 30 days. */
+/** Do bigger vaults do better: the value of each vault read against its return of 30 days, with the median of all of them as a line. */
 export function SizeReturnPanel({ block, state }: PanelOf<VaultResults>) {
   const d = block?.data ?? null;
   const { spread, byId } = useResults(d);
@@ -70,6 +69,8 @@ export function SizeReturnPanel({ block, state }: PanelOf<VaultResults>) {
           <Figs>
             <SideFig lead label={`Median return, ${roundUsd(BIG_USD)} or more`} side={sides.first} />
             <SideFig label={`Median return, ${floor} to ${roundUsd(BIG_USD)}`} side={sides.other} />
+            <Fig label="Median of them all" value={returnText(spread.median)} sub="half did better, half worse" />
+            <Fig label="Ended higher" value={`${countText(spread.up)} of ${countText(spread.rows.length)}`} sub={`${countText(spread.down)} ended lower`} />
           </Figs>
         )
       }
@@ -91,69 +92,9 @@ export function SizeReturnPanel({ block, state }: PanelOf<VaultResults>) {
               dots={dots}
               x={axes.x}
               y={axes.y}
+              guide={{ from: [axes.x.from, spread.median], to: [axes.x.to, spread.median], name: `Median ${returnText(spread.median, true)}` }}
               height={height}
               label={`Return over 30 days against the value of the vault, ${plural(spread.rows.length, "vault")}. Left and right arrows read them one by one`}
-              tip={(id) => {
-                const row = byId.get(id);
-                return row ? <VaultTip row={row} /> : null;
-              }}
-              describe={(id) => describe(byId.get(id))}
-            />
-          )}
-        </ChartFill>
-      )}
-    </Panel>
-  );
-}
-
-/** How the vaults did over 30 days, one dot each: the spread an average hides. */
-export function MonthPanel({ block, state }: PanelOf<VaultResults>) {
-  const d = block?.data ?? null;
-  const { spread, byId } = useResults(d);
-  const dots = useMemo(() => (spread?.rows ?? []).map((row) => ({ id: row.address, value: row.return, ink: inkOf(row.return) })), [spread]);
-  const axis = useMemo(() => (spread ? returnAxis(spread.reach) : null), [spread]);
-  return (
-    <Panel
-      id="vaults-month"
-      title="How did the vaults do?"
-      suffix="30 days"
-      {...state}
-      status={d && !spread ? "empty" : state.status}
-      emptyLabel={NOTHING.few}
-      skeleton="block"
-      reserveHeight={HEIGHT}
-      figures={
-        spread && (
-          <Figs>
-            <Fig lead label="Median vault" value={returnText(spread.median)} sub="half did better, half worse" />
-            <Fig label="Ended higher" value={plural(spread.up, "vault")} sub={`of ${countText(spread.rows.length)}`} />
-            <Fig label="Ended lower" value={plural(spread.down, "vault")} />
-          </Figs>
-        )
-      }
-      legend={
-        spread && (
-          <>
-            <SpreadKeys spread={spread} />
-            <Key>{`One dot per vault worth ${roundUsd(d?.set.floorUsd ?? 0)} or more now, whatever its size. Return time weighted, deposits left out`}</Key>
-            <ReadNotes block={block} />
-          </>
-        )
-      }
-      door={USER_VAULTS_DOOR}
-    >
-      {spread && axis && (
-        <ChartFill height={HEIGHT}>
-          {(height) => (
-            <DotStack
-              dots={dots}
-              reach={spread.reach}
-              ticks={axis.ticks}
-              format={axis.format}
-              name={axis.name}
-              mark={{ value: spread.median, text: `Median ${returnText(spread.median, true)}` }}
-              height={height}
-              label={`Return of each vault over 30 days, ${plural(spread.rows.length, "vault")}. Left and right arrows read them one by one`}
               tip={(id) => {
                 const row = byId.get(id);
                 return row ? <VaultTip row={row} /> : null;

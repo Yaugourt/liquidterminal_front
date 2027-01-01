@@ -5,7 +5,7 @@ import { dayYearText } from "../shared/format";
 /* The days of HLP, pure: what an absence says, the scale of the dots, and the two lines as changes from one day. */
 
 export const DAILY_EMPTY: Readonly<Record<string, string>> = {
-  [HLP_DAILY_REASON.OFF]: "Not collected yet",
+  [HLP_DAILY_REASON.OFF]: "Not collected",
   [HLP_DAILY_REASON.WAITING]: "The first reading is not made yet",
   [HLP_DAILY_REASON.NOT_COVERED]: "The data source does not cover HLP",
   [HLP_DAILY_REASON.UNREADABLE]: "The data source gives no follower count for HLP",

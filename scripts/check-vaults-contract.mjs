@@ -44,16 +44,19 @@ process.env.NEXT_PUBLIC_PRIVY_AUDIENCE ??= "contract-check";
 const types = await load("services/vaults/types.ts");
 const parse = await load("services/vaults/parse.ts");
 const { usdAxis, eventDayText, shareText } = await load("components/sections/vaults/shared/format.ts");
-const { timeMarks, valueTicks } = await load("components/sections/vaults/shared/chart-frame.ts");
+const { leavesZeroOut, timeMarks, valueTicks } = await load("components/sections/vaults/shared/chart-frame.ts");
 const { listText } = await load("components/sections/vaults/shared/columns.tsx");
 const { cohortTotals, openedIn, quarterText } = await load("components/sections/vaults/user-vaults/cohorts.ts");
 const { flowAxis, flowOf, flowWindow, gainWindow, riskOf } = await load("components/sections/vaults/overview/results.ts");
 const { sidesOf, spreadOf } = await load("components/sections/vaults/shared/spread.ts");
 const { dayGains, dayHoursText, daySlots, lastDays } = await load("components/sections/vaults/shared/days.ts");
-const { fallsOf, leaversOf, partGains } = await load("components/sections/vaults/hlp/money.ts");
+const { fallsOf, leaversOf, ownGainNote, partGains } = await load("components/sections/vaults/hlp/money.ts");
+const { floorAt, floorsOf, gainScope } = await load("components/sections/vaults/user-vaults/gains.ts");
+const { absentIn } = await load("components/sections/vaults/shared/absent.ts");
 const { readVaults } = await load("components/sections/vaults/user-vaults/read-vaults.ts");
 const { looksLikeAddress } = await load("components/sections/vaults/user-vaults/labels.ts");
 const { OverviewReport } = await load("components/sections/vaults/overview/OverviewReport.tsx");
+const { UserVaultsReport } = await load("components/sections/vaults/user-vaults/UserVaultsReport.tsx");
 const { createElement } = await import("react");
 const { renderToStaticMarkup } = await import("react-dom/server");
 
@@ -283,6 +286,51 @@ check("user vaults: the curve of who holds the money rises to the whole, through
   near(concentration.at(-1)[1], 1, 1e-9, "the whole");
   const { data, readAt } = body("user-vaults.ok.json").data.table;
   assert.equal(readVaults(data, readAt).length, data.rows.filter((row) => row.reading !== null).length);
+});
+check("user vaults: the gains open on every open vault, and say how many closed ones are not counted", () => {
+  const { gains, cohorts, glance } = body("user-vaults.ok.json").data;
+  const all = floorAt(gains.data);
+  assert.deepEqual([all.floorUsd, all.vaults, all.gained.vaults, all.lost.vaults], [0, glance.data.open, 525, 2238]);
+  assert.deepEqual(floorsOf(gains.data).map((floor) => floor.floorUsd), [0, 1e3, 1e4, 1e5]);
+  const { closed } = cohortTotals(cohorts.data.quarters);
+  assert.deepEqual(gainScope(gains.data, all, closed), ["Counted: the 3,005 open vaults. The 6,469 closed ones are not"]);
+  // A higher floor says what it leaves out: 2,238 lost in all, 89 of them above it.
+  assert.deepEqual(gainScope(gains.data, floorAt(gains.data, 1e4), closed), ["Counted: the 182 open vaults worth $10K or more now. The 6,469 closed ones are not", "Left out too: 2,823 open vaults worth less, 2,149 of which lost"]);
+  assert.deepEqual(gainScope(gains.data, all, null), ["Counted: the 3,005 open vaults. Closed vaults are not counted"]);
+  // An answer without the floor at zero opens on the widest it has, and says which.
+  const cut = { floors: gains.data.floors.filter((floor) => floor.floorUsd > 0) };
+  assert.match(gainScope(cut, floorAt(cut), closed)[0], /^Counted: the 400 open vaults worth \$1K or more now\./);
+  const report = renderToStaticMarkup(createElement(UserVaultsReport, { data: parse.parseUserVaults(body("user-vaults.ok.json").data), onRetry: () => {} }));
+  assert.match(report, /525 of the 3,005 open user vaults gained/);
+  assert.match(report, /The 6,469 closed ones are not/);
+});
+check("a value drawn on a fitted scale says that it does not start at zero; a gain and a whole life do start there", () => {
+  const { series } = body("hlp.ok.json").data.history.data;
+  const values = (window, column) => series[window].map((point) => point[column]);
+  assert.equal(leavesZeroOut(values("week", 1)), true);
+  assert.equal(leavesZeroOut(values("week", 2), true), false);
+  assert.equal(leavesZeroOut(values("allTime", 1), true), false);
+  // A vault that went from nothing to something: the fitted scale holds zero.
+  assert.equal(leavesZeroOut([0, 50, 100]), false);
+  assert.equal(leavesZeroOut([]), false);
+});
+check("HLP with a part not read: the parts are counted among those read, and no note speaks of a figure that is missing", () => {
+  const { composition } = body("hlp.partial.json").data;
+  const parts = partGains(composition.data);
+  assert.deepEqual([parts.up, parts.read, parts.rows.length, parts.sumUsd], [5, 7, 8, null]);
+  assert.match(ownGainNote(composition.data), /the one of its own account is not read/);
+  const whole = { rows: composition.data.rows.map((row) => (row.kind === "own" ? { ...row, gain30dUsd: 1 } : row)) };
+  assert.equal(partGains(whole).read, 8);
+  assert.match(ownGainNote(whole), /a gain over 30 days only/);
+});
+check("a view says itself what it waits for only when not one of its drawings is left", () => {
+  const entries = [{ kind: "figures", id: "now" }, { kind: "chart", id: "history" }, { kind: "mixed", id: "flows" }, { kind: "table", id: "leader" }];
+  const waiting = (...ids) => (entry) => ids.includes(entry.id);
+  assert.deepEqual(absentIn(entries, "charts", waiting("history", "flows")).map((entry) => entry.id), ["history", "flows"]);
+  assert.deepEqual(absentIn(entries, "tables", waiting("history", "flows")), []);
+  assert.deepEqual(absentIn(entries, "both", waiting("history", "flows", "leader")), []);
+  // A page with no chart at all is left to the kit, which says so.
+  assert.deepEqual(absentIn([entries[0], entries[3]], "charts", waiting()), []);
 });
 check("shares: nothing and the whole say so, a search text that starts like an address is one", () => {
   assert.equal(shareText(1), "100%");

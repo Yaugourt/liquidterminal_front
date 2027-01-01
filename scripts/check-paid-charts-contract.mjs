@@ -86,7 +86,7 @@ check("a sample says it is one", () => {
 check("switched off: no figure, and words for it", () => {
   const { results, followers } = hlpDailySchema.parse(body("hlp-daily.off.json").data);
   assert.equal(followers.data, null);
-  assert.equal(DAILY_EMPTY[followers.reasons[0]], "Not collected yet");
+  assert.equal(DAILY_EMPTY[followers.reasons[0]], "Not collected");
   // The results of HLP are free: they do not wait for the switch.
   assert.equal(results.status, "ok");
   assert.ok(resultDots(results.data).dots.length > 20);

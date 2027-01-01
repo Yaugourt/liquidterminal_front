@@ -15,6 +15,7 @@ import { ChapterTable, PAIR_COLUMNS, VaultsReport, vaultsSources, type VaultsCha
 import { partColumns } from "./columns";
 import { dailyChapters } from "./daily-report";
 import { accountNames } from "./labels";
+import { ownGainNote } from "./money";
 
 export function HlpReport({ data, daily, onRetry }: { data: VaultsHlp; daily: HlpDaily | null; onRetry: () => void }) {
   const sources = vaultsSources();
@@ -62,12 +63,13 @@ export function HlpReport({ data, daily, onRetry }: { data: VaultsHlp; daily: Hl
   if (composition.data) {
     const d = composition.data;
     const own = d.rows.find((row) => row.kind === "own");
+    const ownNote = ownGainNote(d);
     chapters.push({
       id: "composition",
       subject: "Where the money sits",
       title: d.earnUsd === null ? `The value of HLP sits in ${plural(d.rows.length, "account")}; what is lent in Earn is not read.` : `${shareText(d.earnShare)} of HLP is lent as USDC in Earn; ${usdText(d.otherInnerUsd)} sits in the other inner vaults${own ? ` and ${usdText(own.valueUsd)} in the account of the parent` : ""}.`,
       text: "The value of HLP is where its inner vaults and its own account hold it. It is not a statement of what each inner vault does.",
-      figure: <ChapterTable n={++table} caption="The parts of the value of HLP" note={`The parent's own account has a gain over 30 days only: since creation the parts do not add up to HLP. ${sources.cite("composition", "details of the inner vaults, and Earn", composition)}`} columns={partColumns({ max: 0, report: true })} rows={d.rows} rowId={(row) => row.address} />,
+      figure: <ChapterTable n={++table} caption="The parts of the value of HLP" note={`${ownNote ? `${ownNote}. ` : ""}${sources.cite("composition", "details of the inner vaults, and Earn", composition)}`} columns={partColumns({ max: 0, report: true })} rows={d.rows} rowId={(row) => row.address} />,
     });
   }
   if (positions.data && positions.data.total > 0) {

@@ -79,7 +79,7 @@ export function LiquidationDaysPanel({ read }: { read: ReadState<HlpDaily> }) {
   );
 }
 
-/** Are many depositors leaving HLP, or a few large ones? */
+/** The followers and the value of HLP since the first day with both. Two measures side by side: together they do not say who left, since the result of HLP moves the value and a follower can take out a part. */
 export function FollowersPanel({ read }: { read: ReadState<HlpDaily> }) {
   const phone = useIsPhone();
   const block = read.data?.followers;
@@ -118,9 +118,9 @@ export function FollowersPanel({ read }: { read: ReadState<HlpDaily> }) {
       legend={
         lines && (
           <>
-            <Key ink="amber">Followers, as the data source counts them (dotted)</Key>
+            <Key ink="amber">Followers, as the data source counts them (dotted). It does not say who it counts</Key>
             <Key ink="blue">Value of HLP: deposits, withdrawals and its own result</Key>
-            <Key>Fewer followers: many leave. Same followers and less value: a few large ones do.</Key>
+            <Key>{"The two lines do not say who left: HLP's own result moves the value too, and a follower can take out a part only"}</Key>
           </>
         )
       }

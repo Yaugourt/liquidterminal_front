@@ -70,6 +70,8 @@ export function DotField({ dots, x, y, guide, corners, height, label, tip, descr
   const atX = (value: number) => left + toX(value) * (right - left);
   const atY = (value: number) => base - band - toY(value) * (base - TOP - 2 * band);
   // The name of the guide stands under its end, lower by what the line drops over the words it passes above.
+  // A level one has its name inside the right edge, on the side away from zero: the line at zero never runs through it.
+  const level = guide !== undefined && guide.to[1] === guide.from[1];
   const guideName = guide ? Math.min(atX(guide.to[0]) + 6, right - guide.name.length * 6.4) : 0;
   const guideRise = guide && guide.to[0] !== guide.from[0] ? (atY(guide.from[1]) - atY(guide.to[1])) / (atX(guide.to[0]) - atX(guide.from[0])) : 0;
   const placed = useMemo(
@@ -136,7 +138,12 @@ export function DotField({ dots, x, y, guide, corners, height, label, tip, descr
           {guide && (
             <>
               <line x1={atX(guide.from[0])} y1={atY(guide.from[1])} x2={atX(guide.to[0])} y2={atY(guide.to[1])} strokeWidth={1} strokeDasharray="4 4" className="stroke-text-secondary" />
-              <text x={guideName} y={atY(guide.to[1]) + 14 + Math.max(0, atX(guide.to[0]) - guideName) * guideRise} className="fill-text-secondary">
+              <text
+                x={level ? right - 4 : guideName}
+                y={level ? atY(guide.to[1]) + (guide.to[1] < 0 ? 16 : -6) : atY(guide.to[1]) + 14 + Math.max(0, atX(guide.to[0]) - guideName) * guideRise}
+                textAnchor={level ? "end" : undefined}
+                className="fill-text-secondary"
+              >
                 {guide.name}
               </text>
             </>

@@ -11,6 +11,7 @@ import { ReadNotes, Return, Signed, Fig, Figs } from "../bits";
 import { countText, dayYearText, HISTORY_OPTIONS, signedUsdText, pointText, usdText, WINDOW_LABEL } from "../format";
 import { FoldTable } from "../FoldTable";
 import { historyRows, WINDOW_COLUMNS } from "../history-rows";
+import { leavesZeroOut, NOT_FROM_ZERO } from "../chart-frame";
 import { Key } from "../ink";
 import { reasonText } from "../labels";
 import type { PanelOf } from "../panel";
@@ -57,6 +58,8 @@ export function HistoryPanel({ block, state, id, title, suffix, start, figures, 
   const all = window === "allTime";
   const gain = measure === "gain";
   const part = useTwinPart("chart");
+  const drawn = series.map((point) => (gain ? point[2] : point[1]));
+  const zero = gain || all;
 
   return (
     <Panel
@@ -108,6 +111,7 @@ export function HistoryPanel({ block, state, id, title, suffix, start, figures, 
             {note}
             {part === "chart" && <Key>{`${countText(now.points)} points from ${dayYearText(now.from)}, not evenly spaced`}</Key>}
             {!gain && <Key>The value includes deposits and withdrawals</Key>}
+            {part === "chart" && leavesZeroOut(drawn, zero) && <Key>{NOT_FROM_ZERO}</Key>}
             {part === "table" && <Key>Return time weighted, not annualised</Key>}
             {part === "table" && inTables?.note}
             <ReadNotes block={block} />
@@ -124,10 +128,10 @@ export function HistoryPanel({ block, state, id, title, suffix, start, figures, 
             <ChartFill height={height}>
               {(room) => (
         <TimeChart
-          points={series.map((point) => [point[0], gain ? point[2] : point[1]] as const)}
+          points={series.map((point, index) => [point[0], drawn[index]] as const)}
           label={`${gain ? "Gain" : "Value"}, ${all ? "since creation" : label}`}
           height={room}
-          zero={gain || all}
+          zero={zero}
           tip={(index) => {
             const [at, value, gained] = series[index];
             return (

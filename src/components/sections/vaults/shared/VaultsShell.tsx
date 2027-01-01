@@ -18,7 +18,8 @@ import type { VaultsBlock, VaultsPage } from "@/services/vaults";
 import type { ReadState } from "../../perpetuals/shared/read";
 import { ReportWaiting } from "../../perpetuals/shared/report-parts";
 import { useTopOnViewSwitch } from "../../perpetuals/shared/useTopOnViewSwitch";
-import { stampText } from "./format";
+import { absentIn } from "./absent";
+import { plural, stampText } from "./format";
 import { OwnHeight } from "./OwnHeight";
 import { reasonText } from "./labels";
 
@@ -100,6 +101,8 @@ interface VaultsShellProps<A extends { page: VaultsPage }> {
   lead?: ReactNode;
   /** Blocks whose absence the page says once, in `lead`: no line of their own. */
   silent?: readonly string[];
+  /** Names for the freshness line of the blocks that have no panel of their own. */
+  names?: Readonly<Record<string, string>>;
 }
 
 /**
@@ -108,7 +111,7 @@ interface VaultsShellProps<A extends { page: VaultsPage }> {
  * could not read, or that holds nothing its panel can draw, is one line that says so, in the views the panel is in, never an
  * empty box; the board gives its room to the panels left.
  */
-export function VaultsShell<A extends { page: VaultsPage }>({ read, href, subject, rows, faq, report, notReady, lead, silent = [] }: VaultsShellProps<A>) {
+export function VaultsShell<A extends { page: VaultsPage }>({ read, href, subject, rows, faq, report, notReady, lead, silent = [], names }: VaultsShellProps<A>) {
   useTopOnViewSwitch();
   const view = usePanelView();
   const { data, hasError, isLoading, isStale, refetch } = read;
@@ -117,7 +120,7 @@ export function VaultsShell<A extends { page: VaultsPage }>({ read, href, subjec
   useReportReadTime(fresh ? data.page.oldestReadAt : null);
 
   const entries = rows.flatMap((row) => row.panels);
-  const titles = Object.fromEntries(entries.filter((entry) => !entry.key).map((entry) => [entry.block, nameOf(entry)]));
+  const titles = { ...names, ...Object.fromEntries(entries.filter((entry) => !entry.key).map((entry) => [entry.block, nameOf(entry)])) };
   const blockOf = (name: string) => (data ? ((data as unknown as Record<string, VaultsBlock<unknown>>)[name] ?? null) : null);
   const missing = (entry: PanelEntry) => data !== null && blockOf(entry.block)?.data === null;
   const reasonOf = (entry: PanelEntry) => {
@@ -149,6 +152,29 @@ export function VaultsShell<A extends { page: VaultsPage }>({ read, href, subjec
         {`${entry.nothing}.`}
       </StatusLine>
     ));
+  const absent = absentIn(entries, view, (entry) => missing(entry) || Boolean(entry.nothing));
+  const quiet = absent.filter((entry) => missing(entry) && silent.includes(entry.block)).length;
+  // Without one drawing left, the board would say that the page has none. Their lines take their place in it instead.
+  const inBoard = absent.length > 0;
+  if (inBoard) {
+    board.push({
+      variant: "full",
+      panels: [
+        {
+          key: "absent",
+          kind: "mixed",
+          size: "wide",
+          node: (
+            <div data-absent className="flex min-w-0 flex-1 flex-col gap-[var(--page-gut)]">
+              {quiet > 0 && <StatusLine title={`${plural(quiet, view === "charts" ? "chart" : "table")} to come`}>{`${quiet === 1 ? "It takes its" : "They take their"} place here when the first reading is in.`}</StatusLine>}
+              {lines}
+              {nothings}
+            </div>
+          ),
+        },
+      ],
+    });
+  }
   // A page that says itself why its panels are silent does not say it twice.
   const freshness = data !== null && !fresh && (silent.length === 0 || isStale) && <FreshnessLine page={data.page} refreshFailed={isStale} titles={titles} onRetry={refetch} />;
 
@@ -166,8 +192,8 @@ export function VaultsShell<A extends { page: VaultsPage }>({ read, href, subjec
           {lead}
           {freshness}
           {failed ? noData : <PanelBoard rows={board} />}
-          {!failed && lines}
-          {!failed && nothings}
+          {!failed && !inBoard && lines}
+          {!failed && !inBoard && nothings}
           <Faq items={faq} />
         </PanelStack>
       </ScreenOnly>
