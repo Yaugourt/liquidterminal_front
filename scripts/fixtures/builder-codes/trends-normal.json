@@ -35,7 +35,8 @@
             "daysInRange": 30,
             "daysRead": 30,
             "missingDays": [],
-            "tracked": 15
+            "tracked": 15,
+            "behind": null
           }
         },
         "fees": {
@@ -1523,24 +1524,26 @@
                 "start": "2026-12-14",
                 "end": "2026-12-20",
                 "daysRead": 6,
+                "daysDue": 6,
                 "complete": false,
                 "builderFees": {
                   "value": null,
-                  "reason": "BUILDER_CODES_WEEK_PARTIAL"
+                  "reason": "BUILDER_CODES_WEEK_RUNNING"
                 },
                 "pairsPerDay": {
                   "value": null,
-                  "reason": "BUILDER_CODES_WEEK_PARTIAL"
+                  "reason": "BUILDER_CODES_WEEK_RUNNING"
                 },
                 "change": {
                   "value": null,
-                  "reason": "BUILDER_CODES_WEEK_PARTIAL"
+                  "reason": "BUILDER_CODES_WEEK_RUNNING"
                 }
               },
               {
                 "start": "2026-12-07",
                 "end": "2026-12-13",
                 "daysRead": 7,
+                "daysDue": 7,
                 "complete": true,
                 "builderFees": {
                   "value": 2955060.7788589997,
@@ -1559,6 +1562,7 @@
                 "start": "2026-11-30",
                 "end": "2026-12-06",
                 "daysRead": 7,
+                "daysDue": 7,
                 "complete": true,
                 "builderFees": {
                   "value": 5058476.968495999,
@@ -1577,6 +1581,7 @@
                 "start": "2026-11-23",
                 "end": "2026-11-29",
                 "daysRead": 7,
+                "daysDue": 7,
                 "complete": true,
                 "builderFees": {
                   "value": 1336534.533876,
@@ -1595,6 +1600,7 @@
                 "start": "2026-11-16",
                 "end": "2026-11-22",
                 "daysRead": 7,
+                "daysDue": 7,
                 "complete": true,
                 "builderFees": {
                   "value": 1141096.4783080001,
@@ -1613,6 +1619,7 @@
                 "start": "2026-11-09",
                 "end": "2026-11-15",
                 "daysRead": 1,
+                "daysDue": 7,
                 "complete": false,
                 "builderFees": {
                   "value": null,
@@ -1631,6 +1638,7 @@
                 "start": "2026-11-02",
                 "end": "2026-11-08",
                 "daysRead": 0,
+                "daysDue": 7,
                 "complete": false,
                 "builderFees": {
                   "value": null,
@@ -1649,6 +1657,7 @@
                 "start": "2026-10-26",
                 "end": "2026-11-01",
                 "daysRead": 0,
+                "daysDue": 7,
                 "complete": false,
                 "builderFees": {
                   "value": null,
@@ -1667,6 +1676,7 @@
                 "start": "2026-10-19",
                 "end": "2026-10-25",
                 "daysRead": 0,
+                "daysDue": 7,
                 "complete": false,
                 "builderFees": {
                   "value": null,
@@ -1685,6 +1695,7 @@
                 "start": "2026-10-12",
                 "end": "2026-10-18",
                 "daysRead": 0,
+                "daysDue": 7,
                 "complete": false,
                 "builderFees": {
                   "value": null,
@@ -1703,6 +1714,7 @@
                 "start": "2026-10-05",
                 "end": "2026-10-11",
                 "daysRead": 0,
+                "daysDue": 7,
                 "complete": false,
                 "builderFees": {
                   "value": null,
@@ -1721,6 +1733,7 @@
                 "start": "2026-09-28",
                 "end": "2026-10-04",
                 "daysRead": 0,
+                "daysDue": 7,
                 "complete": false,
                 "builderFees": {
                   "value": null,
@@ -1739,6 +1752,7 @@
                 "start": "2026-09-21",
                 "end": "2026-09-27",
                 "daysRead": 0,
+                "daysDue": 7,
                 "complete": false,
                 "builderFees": {
                   "value": null,
@@ -1755,7 +1769,7 @@
               }
             ],
             "complete": 4,
-            "partial": 9
+            "partial": 8
           }
         },
         "recent": {

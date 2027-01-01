@@ -10,7 +10,7 @@ import { Panel } from "@/components/socle/Panel";
 import { RankBar } from "@/components/socle/RankBar";
 import { TipFigure, TipLine, TipTitle } from "@/components/socle/RowTip";
 import { formatCount } from "@/lib/formatters/numberFormatting";
-import type { DirectoryFigure, DirectoryList, ProjectsDirectory } from "@/services/projects";
+import type { DirectoryEarner, DirectoryList, ProjectsDirectory } from "@/services/projects";
 import { pctText } from "../../hip3/shared/labels";
 import type { ReadState } from "../../perpetuals/shared/read";
 import { useBlockPanel } from "../../perpetuals/shared/useBlockPanel";
@@ -30,7 +30,7 @@ const OURS = ["liquidterminal"] as const;
 const ROWS = 10;
 const BAR_ROW = 28;
 
-const nameLink = (row: DirectoryFigure) => (
+const nameLink = (row: { slug: string; title: string }) => (
   <Link href={`/projects/${row.slug}`} title={row.title} className="focus-ring rounded-[2px] hover:underline">
     {cutName(row.title, 18)}
   </Link>
@@ -40,7 +40,9 @@ const nameLink = (row: DirectoryFigure) => (
 const populationText = (list: DirectoryList | null) => (list === null ? "of the list" : list.total === list.listed ? `of all ${projectsText(list.total)}` : `of the ${projectsText(list.total)} shown`);
 
 const holders = (list: DirectoryList) => list.figures ?? [];
-const earners = (list: DirectoryList) => holders(list).filter((row) => row.fees24h !== null && row.fees24h > 0).sort((a, b) => (b.fees24h as number) - (a.fees24h as number));
+/** The rows with fees, a TVL or not: the ones the Overview counts. An older back gives those with a TVL alone. */
+const earners = (list: DirectoryList): DirectoryEarner[] =>
+  list.earners ?? holders(list).flatMap((row) => (row.fees24h !== null && row.fees24h > 0 ? [{ ...row, fees24h: row.fees24h }] : [])).sort((a, b) => b.fees24h - a.fees24h);
 const noHolder = (list: DirectoryList) => holders(list).length === 0;
 const noEarner = (list: DirectoryList) => earners(list).length === 0;
 
@@ -70,7 +72,7 @@ export function HoldersPanel({ read }: { read: DirectoryRead }) {
           </Figures>
         )
       }
-      legend={<Legend items={[...(rows.length > ROWS ? [{ label: `The ${ROWS} largest` }] : []), { label: "No bar: no figure, not zero" }, { label: `${INDEX_LABEL}, on Hyperliquid` }]} />}
+      legend={<Legend items={[...(rows.length > ROWS ? [{ label: `The ${ROWS} largest` }] : []), { label: "Not listed: no figure, or under $1,000" }, { label: `${INDEX_LABEL}, on Hyperliquid` }]} />}
       emptyLabel="No row of this list has a TVL"
       skeletonSize={ROWS}
       reserveHeight={BAR_ROW * ROWS}
@@ -99,14 +101,14 @@ export function EarnersPanel({ read }: { read: DirectoryRead }) {
           </Figures>
         )
       }
-      legend={<Legend items={[...(rows.length > ROWS ? [{ label: `The first ${ROWS}` }] : []), { label: "Among the rows with a TVL" }, { label: `${INDEX_LABEL}, on Hyperliquid` }]} />}
+      legend={<Legend items={[...(rows.length > ROWS ? [{ label: `The first ${ROWS}` }] : []), { label: "Fees paid by users" }, { label: list && !list.earners ? "Among the rows with a TVL" : "With a TVL or not" }, { label: `${INDEX_LABEL}, on Hyperliquid` }]} />}
       emptyLabel="No row of this list reports fees"
       skeletonSize={ROWS}
       reserveHeight={BAR_ROW * ROWS}
       {...state}
       source={NO_FOOT_SOURCE}
     >
-      <RankBar caption="Projects of this list by fees over 24 hours on Hyperliquid" head={["Project", "", "Fees 24h"]} rowHeight={BAR_ROW} rows={rows.slice(0, ROWS).map((row) => ({ id: row.slug, label: nameLink(row), segments: [{ value: row.fees24h as number, tone: "hip3" as const }], value: usdText(row.fees24h) }))} />
+      <RankBar caption="Projects of this list by fees over 24 hours on Hyperliquid" head={["Project", "", "Fees 24h"]} rowHeight={BAR_ROW} rows={rows.slice(0, ROWS).map((row) => ({ id: row.slug, label: nameLink(row), segments: [{ value: row.fees24h, tone: "hip3" as const }], value: usdText(row.fees24h) }))} />
     </Panel>
   );
 }

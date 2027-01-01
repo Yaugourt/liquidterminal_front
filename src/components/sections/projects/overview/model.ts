@@ -27,9 +27,13 @@ export const shareOf = (part: number, whole: number | null | undefined): number 
 /** Categories carried by exactly one row. */
 export const singleProjectCategories = (rows: readonly ProjectsCategoryRow[]) => rows.filter((row) => row.projects === 1).length;
 
-/** The rows of the largest creation days, and how many days that is (at most `n`). */
-export function largestDays(batches: ProjectsBatches, n = 3): { days: number; added: number } {
-  const top = [...batches.rows].sort((a, b) => b.added - a.added).slice(0, n);
+/**
+ * The rows of the largest creation days, and how many days that is (at most `n`). Null when they cannot be known: an
+ * older back sends the newest days alone, and one of the largest may be among those it left out.
+ */
+export function largestDays(batches: ProjectsBatches, n = 3): { days: number; added: number } | null {
+  if (!batches.largest && batches.days > batches.rows.length) return null;
+  const top = [...(batches.largest ?? batches.rows)].sort((a, b) => b.added - a.added).slice(0, n);
   return { days: top.length, added: top.reduce((sum, row) => sum + row.added, 0) };
 }
 

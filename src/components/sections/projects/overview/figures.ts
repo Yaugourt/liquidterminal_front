@@ -14,12 +14,16 @@ export interface EarnRow {
   perMillion: number;
 }
 
+/** The rule of the whole section: fees above zero over 24 hours. */
+const earnsFees = (row: ProjectsIndexRow) => row.fees24h !== null && row.fees24h > 0;
+
 /** The projects by what a million dollars of TVL brings them in fees, the most first. A project without one of the two figures is left out, and counted. */
-export function earnRows(rows: readonly ProjectsIndexRow[]): { rows: EarnRow[]; noFees: number; small: number } {
-  const withFees = rows.filter((row) => row.fees24h !== null);
+export function earnRows(rows: readonly ProjectsIndexRow[]): { rows: EarnRow[]; withFees: number; noFees: number; small: number } {
+  const withFees = rows.filter(earnsFees);
   const large = withFees.filter((row) => row.hlTvl >= EARN_FLOOR_USD);
   return {
     rows: large.map((row) => ({ row, perMillion: ((row.fees24h as number) / row.hlTvl) * 1_000_000 })).sort((a, b) => b.perMillion - a.perMillion),
+    withFees: withFees.length,
     noFees: rows.length - withFees.length,
     small: withFees.length - large.length,
   };
@@ -28,16 +32,44 @@ export function earnRows(rows: readonly ProjectsIndexRow[]): { rows: EarnRow[]; 
 /** A weekly change this large takes the full strength of a cell: past it, one project would leave the others pale. */
 export const WEEK_FULL = 0.2;
 
+/** What a project did over a week. `price`: dollars and HYPE disagree, so the price of HYPE alone may explain the change. */
+export type WeekSide = "gained" | "lost" | "price";
+
+export interface WeekMove {
+  side: WeekSide;
+  /** The change in dollars and the change counted in HYPE, fractions. */
+  usd: number;
+  hype: number;
+  /** The smaller of the two: what moved whether the project holds HYPE or stablecoins. */
+  size: number;
+}
+
+/**
+ * Week `index` of a project. What it holds is not known: dollars that stay put rise in HYPE when its price falls, HYPE
+ * that stays put falls in dollars. So it gained only when it is up in both counts, and lost only when it is down in both.
+ * Null without a figure.
+ */
+export function weekMove(row: ProjectsWeekRow, index: number): WeekMove | null {
+  const [hype, from, to] = [row.changes[index], row.usd[index], row.usd[index + 1]];
+  if (hype == null || from == null || to == null || from <= 0) return null;
+  const usd = to / from - 1;
+  const side = usd > 0 && hype > 0 ? "gained" : usd < 0 && hype < 0 ? "lost" : "price";
+  return { side, usd, hype, size: Math.min(Math.abs(usd), Math.abs(hype)) };
+}
+
 export interface WeekCount {
   up: number;
   down: number;
+  /** Those the price of HYPE alone may explain. */
+  price: number;
   read: number;
 }
 
-/** How many projects gained and lost over week `index`, counted in HYPE. */
+/** How many projects gained and lost over week `index`, whatever they hold. */
 export function weekCount(rows: readonly ProjectsWeekRow[], index: number): WeekCount {
-  const changes = rows.map((row) => row.changes[index]).filter((value): value is number => value != null);
-  return { up: changes.filter((value) => value > 0).length, down: changes.filter((value) => value < 0).length, read: changes.length };
+  const moves = rows.map((row) => weekMove(row, index)).filter((move): move is WeekMove => move !== null);
+  const of = (side: WeekSide) => moves.filter((move) => move.side === side).length;
+  return { up: of("gained"), down: of("lost"), price: of("price"), read: moves.length };
 }
 
 /** The last week of the history. Null when no project has a figure for it: "0 of 0" would read as a count. */

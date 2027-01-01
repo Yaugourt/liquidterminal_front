@@ -138,7 +138,7 @@ export function BuilderCodesBuildersReport({ data, onRetry }: { data: BuilderCod
     const nameColumns: DataTableColumn<NameLine>[] = [
       { id: "l", header: "Name from", width: "minmax(0,1fr)", cell: (row) => row.label },
       { id: "c", header: "Builders", width: "minmax(72px,auto)", numeric: true, cell: (row) => fullCountText(row.count) },
-      { id: "v", header: "Share of volume", width: "minmax(112px,auto)", numeric: true, cell: (row) => (row.volume === null ? <NoData reason={reasonText("BUILDER_CODES_READS_APART")} /> : pctText(row.volume)) },
+      { id: "v", header: "Share of volume", width: "minmax(112px,auto)", numeric: true, cell: (row) => (row.volume === null ? <NoData reason={reasonText(row.reason)} /> : pctText(row.volume)) },
     ];
     const caption = "Where the names of the listed builders come from";
     chapters.push({

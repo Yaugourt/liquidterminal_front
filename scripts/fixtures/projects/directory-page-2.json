@@ -68,12 +68,12 @@
          "AI"
         ],
         "website": {
-         "url": "https://github.com/galleonlabs/hypergrok-trading-desk",
-         "host": "github.com",
+         "url": "https://hypergrok.example.com/",
+         "host": "hypergrok.example.com",
          "secure": null
         },
         "links": {
-         "x": "https://x.com/andrewwilkinson",
+         "x": "https://example.com/x/hypergrok",
          "discord": null,
          "telegram": null
         },
@@ -334,12 +334,12 @@
          "Content Creation"
         ],
         "website": {
-         "url": "https://www.youtube.com/@HyperMeatHYPE",
-         "host": "youtube.com",
+         "url": "https://hypermeat.example.com/",
+         "host": "hypermeat.example.com",
          "secure": null
         },
         "links": {
-         "x": "https://x.com/B33Fbanks",
+         "x": "https://example.com/x/hypermeat",
          "discord": null,
          "telegram": null
         },

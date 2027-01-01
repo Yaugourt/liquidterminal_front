@@ -21,7 +21,7 @@ import { dateText, pctText } from "../../../hip3/shared/labels";
 import { BuilderCell, builderLabel } from "../../shared/BuilderCell";
 import { fullCountText, usdText } from "../../shared/labels";
 import { BuilderDayBars } from "../charts/BuilderDayBars";
-import { builderTone, OTHERS_TONE, RANGES, rangeWords, stackOf, sumOf } from "../model";
+import { builderTone, followedText, OTHERS_TONE, overRange, RANGES, rangeWords, stackOf, sumOf } from "../model";
 import { FILES_SOURCES, type TrendsRead } from "../read";
 import { largestRows, type LargestRow } from "../tables";
 
@@ -29,6 +29,8 @@ const pick = (answer: BuilderCodesTrends) => answer.fees;
 const isEmpty = (data: BuilderCodesDailyFees) => data.days.length === 0;
 /** Builders named one by one in a day's tip; the others of the day are summed on one line. */
 const TIP_BUILDERS = 5;
+
+const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 /** A colour swatch of the legend: the tone of a stack part, with its opacity. */
 export function Swatch({ className, opacity }: { className: string; opacity: number }) {
@@ -95,7 +97,7 @@ export function FeesPanel({ read, range, onRange }: { read: TrendsRead; range: B
   }, [data]);
 
   const words = rangeWords(range);
-  const claim = view && view.days > 0 ? `Builders earned ${usdText(view.total)} in fees over the ${view.days} days read of the last ${words}.` : undefined;
+  const claim = view && view.days > 0 ? `${capital(followedText(read.data))} earned ${usdText(view.total)} in fees over ${view.days} days read, of ${overRange(range)}.` : undefined;
 
   return (
     <Panel
@@ -109,7 +111,7 @@ export function FeesPanel({ read, range, onRange }: { read: TrendsRead; range: B
         view &&
         data && (
           <Figures>
-            <Figure label="Builder fees" value={view.days === 0 ? <NoData reason="No day of this range was read" /> : usdText(view.total)} sub="on the days read" />
+            <Figure label="Builder fees" value={view.days === 0 ? <NoData reason="No day of this range was read" /> : usdText(view.total)} sub={`${followedText(read.data)}, on the days read`} />
             <Figure label="Per day read" size="sm" value={view.days === 0 ? <NoData reason="No day of this range was read" /> : usdText(view.total / view.days)} />
             <Figure
               label="Largest day"
@@ -126,6 +128,7 @@ export function FeesPanel({ read, range, onRange }: { read: TrendsRead; range: B
         ) : view && data ? (
           <>
             <span className="flex items-center gap-1.5 whitespace-nowrap text-text-tertiary">Largest at the bottom</span>
+            <span className="text-text-tertiary">Of the builders followed, not of every builder</span>
             {view.parts.map(({ entry, tone }) => (
               <span key={entry.address} className="flex items-center gap-1.5 whitespace-nowrap">
                 <Swatch className={tone.swatch} opacity={tone.opacity} />

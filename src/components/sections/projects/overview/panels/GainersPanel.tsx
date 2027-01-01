@@ -13,10 +13,10 @@ import { changeText } from "../../../hip3/shared/labels";
 import { NoData } from "../../../perpetuals/shared/checkup/NoData";
 import { useIsPhone } from "../../../perpetuals/shared/checkup/PhoneFold";
 import { useBlockPanel } from "../../../perpetuals/shared/useBlockPanel";
-import { dayText, INDEX_LABEL, usdText } from "../../shared/labels";
+import { dayText, INDEX_LABEL, LENDING_NOTE, usdText } from "../../shared/labels";
 import { cutName } from "../../shared/names";
 import { hypeNotRead } from "../../shared/reasons";
-import { lastWeek, WEEK_FULL } from "../figures";
+import { lastWeek, WEEK_FULL, weekMove, type WeekSide } from "../figures";
 import type { ProjectsRead } from "../read";
 
 export const GAINERS_TITLE = "Who is gaining deposits, week after week?";
@@ -24,11 +24,14 @@ const pick = (answer: ProjectsOverview) => answer.history;
 const NO_FOOT_SOURCE = [] as const;
 const isEmpty = (data: ProjectsHistory) => data.weeks.length === 0;
 const PHONE_ROWS = 14;
+const SIDE_TEXT: Record<WeekSide, string> = { gained: "Gained", lost: "Lost", price: "HYPE's price alone may explain it" };
+/** The palest a gain or a loss is drawn: under it, a cell is one that the price alone may explain. */
+const LEAST_STRENGTH = 0.25;
 
 /**
- * The change of each project's TVL over each of the last twelve weeks, counted in HYPE: a rise of the price alone paints
- * nothing on a project that holds HYPE. A project that holds stablecoins falls in this count when HYPE rises, and the
- * index does not say which is which, so the legend does.
+ * The change of each project's TVL over each of the last twelve weeks. The index does not say what a project holds: HYPE
+ * moves with its price in dollars, stablecoins move against it in HYPE. So a cell is a gain or a loss only when dollars
+ * and HYPE agree, as strong as the smaller of the two; where they do not, the price alone may explain it, and it is pale.
  */
 export function GainersPanel({ read }: { read: ProjectsRead }) {
   const phone = useIsPhone();
@@ -42,8 +45,10 @@ export function GainersPanel({ read }: { read: ProjectsRead }) {
   const noLast = data && (data.hype[weeks] == null || data.hype[weeks - 1] == null) ? "HYPE's price for last week could not be read" : "No project has a figure for last week";
   const paint = useCallback(
     (row: number, column: number) => {
-      const change = rows[row]?.changes[column] ?? null;
-      return change === null ? null : { tone: change >= 0 ? ("series" as const) : ("ink" as const), strength: Math.min(1, Math.abs(change) / WEEK_FULL) };
+      const move = rows[row] ? weekMove(rows[row], column) : null;
+      if (move === null) return null;
+      if (move.side === "price") return { tone: "ink" as const, strength: 0 };
+      return { tone: move.side === "gained" ? ("series" as const) : ("ink" as const), strength: LEAST_STRENGTH + (1 - LEAST_STRENGTH) * Math.min(1, move.size / WEEK_FULL) };
     },
     [rows]
   );
@@ -53,13 +58,14 @@ export function GainersPanel({ read }: { read: ProjectsRead }) {
     <Panel
       id="projects-gainers"
       title={GAINERS_TITLE}
-      suffix={`last ${weeks || 12} weeks, counted in HYPE`}
-      capture={{ filename: "projects-weekly-deposits", claim: last ? `${formatCount(last.up)} of ${formatCount(last.read)} projects gained deposits last week once counted in HYPE, by a third-party index.` : undefined }}
+      suffix={`last ${weeks || 12} weeks`}
+      capture={{ filename: "projects-weekly-deposits", claim: last ? `${formatCount(last.up)} of ${formatCount(last.read)} projects gained value last week in dollars and in HYPE, by a third-party index. HYPE's price alone may explain ${formatCount(last.price)} others.` : undefined }}
       figures={
         data && (
           <Figures>
-            <Figure label="Gained last week" value={last ? `${formatCount(last.up)} of ${formatCount(last.read)}` : <NoData reason={noLast} />} sub="projects, counted in HYPE" />
+            <Figure label="Gained last week" value={last ? `${formatCount(last.up)} of ${formatCount(last.read)}` : <NoData reason={noLast} />} sub="projects, in dollars and in HYPE" />
             {last && <Figure label="Lost last week" size="sm" value={`${formatCount(last.down)} of ${formatCount(last.read)}`} sub={`to ${dayText(data.to)}`} />}
+            {last && last.price > 0 && <Figure label="Price alone may explain" size="sm" value={`${formatCount(last.price)} of ${formatCount(last.read)}`} sub="up in one, not in the other" />}
           </Figures>
         )
       }
@@ -73,10 +79,15 @@ export function GainersPanel({ read }: { read: ProjectsRead }) {
             <i aria-hidden className="inline-block h-2.5 w-2.5 shrink-0 rounded-[2px] bg-text-primary" />
             Lost
           </span>
+          <span className="flex items-center gap-1.5">
+            <i aria-hidden className="inline-block h-2.5 w-2.5 shrink-0 rounded-[2px] bg-text-primary opacity-[0.14]" />
+            HYPE&apos;s price alone may explain it
+          </span>
           <Legend
             items={[
               { label: `Full colour from ${Math.round(WEEK_FULL * 100)}% in a week` },
-              { label: "Stablecoin deposits fall in this count when HYPE rises" },
+              { label: "Gained or lost: in dollars and in HYPE, whatever it holds" },
+              { label: LENDING_NOTE },
               { label: data ? `No cell: under ${usdText(data.floorUsd)} at the start of the week, or no figure` : "No cell: no figure" },
               ...(data && rows.length < data.weeks.length ? [{ label: `The ${rows.length} largest of ${formatCount(data.weeks.length)}` }] : []),
               { label: `Source: Hyperliquid for HYPE's price, ${INDEX_LABEL.toLowerCase()} for the TVL` },
@@ -98,26 +109,30 @@ export function GainersPanel({ read }: { read: ProjectsRead }) {
           rowLabel={(row) => <span title={rows[row].title}>{cutName(rows[row].title, phone ? 14 : 24)}</span>}
           paint={paint}
           axis={Array.from({ length: weeks }, (_, index) => index).flatMap((index) => (index % every === 0 ? [{ index, label: formatUtcDay(data.weekDays[index]) }] : []))}
-          label="Weekly change of the TVL of each project on Hyperliquid, counted in HYPE"
-          describe={(row, column) => `${rows[row].title}, ${spanOf(column)}: ${rows[row].changes[column] === null ? "no figure" : changeText(rows[row].changes[column] as number)}`}
+          label="Weekly change of the TVL of each project on Hyperliquid, in dollars and counted in HYPE"
+          describe={(row, column) => {
+            const move = weekMove(rows[row], column);
+            return `${rows[row].title}, ${spanOf(column)}: ${move === null ? "no figure" : `${SIDE_TEXT[move.side]}, ${changeText(move.usd)} in dollars, ${changeText(move.hype)} in HYPE`}`;
+          }}
           tip={(row, column) => {
             const project = rows[row];
-            const [change, from, to] = [project.changes[column], project.usd[column], project.usd[column + 1]];
+            const move = weekMove(project, column);
             const [before, after] = [data.hype[column], data.hype[column + 1]];
             return (
               <>
                 <TipTitle>{project.title}</TipTitle>
                 <TipLine>{spanOf(column)}</TipLine>
                 <TipLine>
-                  {change === null || from === null || to === null ? (
+                  {move === null ? (
                     "No figure for this week"
                   ) : (
                     <>
-                      <TipFigure label="Counted in HYPE" value={changeText(change)} />
-                      <TipFigure label="In dollars" value={`${usdText(from)} to ${usdText(to)}`} />
+                      <TipFigure label="In dollars" value={changeText(move.usd)} />
+                      <TipFigure label="Counted in HYPE" value={changeText(move.hype)} />
                     </>
                   )}
                 </TipLine>
+                {move !== null && <TipLine>{`${usdText(project.usd[column])} to ${usdText(project.usd[column + 1])}. ${SIDE_TEXT[move.side]}.`}</TipLine>}
                 {before !== null && after !== null && before > 0 && (
                   <TipLine>
                     <TipFigure label="HYPE" value={changeText(after / before - 1)} />

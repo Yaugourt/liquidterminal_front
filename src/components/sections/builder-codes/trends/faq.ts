@@ -4,11 +4,11 @@ import type { FaqEntry } from "@/components/socle/Faq";
 export const BUILDER_CODES_TRENDS_FAQ: readonly FaqEntry[] = [
   {
     q: "Where do the days come from?",
-    a: "Hyperliquid publishes, once a day, a file of every fill that carried a builder code, builder by builder. Liquid Terminal reads those files for the builders it tracks and keeps one line per builder and day. The page draws that history.",
+    a: "Hyperliquid publishes, once a day, a file of every fill that carried a builder code, builder by builder. Liquid Terminal reads those files for the builders it tracks and keeps one line per builder and day. The page draws that history: its sums are those of the builders tracked, not of every builder, so they are under the totals of the recent windows.",
   },
   {
     q: "What is a hatched day?",
-    a: "A day that was not read: its file was not out yet, was being read again, or its total was under 5 % of the median of the 60 read days before it, which says the read is partial. It is hatched and counted as missing, never drawn as zero and never joined to its neighbours.",
+    a: "A day that was not read: its file was not out yet, was being read again, or its total was under 5 % of the median of the 60 read days before it, which says the read is partial. It is hatched and counted as missing, never drawn as zero and never joined to its neighbours. When the files of some builders are not read up to the last day, the panel of the days read says how many and from which day: the sums are then too low.",
   },
   {
     q: "Why do the recent windows sit apart?",
@@ -31,6 +31,10 @@ export const BUILDER_CODES_TRENDS_FAQ: readonly FaqEntry[] = [
     a: "One user who traded through one builder on one day. The page adds them over builders, so a user who used two builders counts twice. It is a measure of activity, not a count of users.",
   },
   {
+    q: "Who is a new user?",
+    a: "A user on the first day they appear in the files read for an app. Those files are read from about the time the app was first seen active, on a check of one day every two months. A user of an earlier, short burst that fell between two checks is then counted as new when they come back, so the part of new users can be too high.",
+  },
+  {
     q: "What does active builders count?",
     a: "The builders of the tracked table with at least one fill on the day. A builder that is not tracked is not counted.",
   },
@@ -40,7 +44,7 @@ export const BUILDER_CODES_TRENDS_FAQ: readonly FaqEntry[] = [
   },
   {
     q: "Why are some weeks without figures?",
-    a: "A week runs Monday to Sunday, UTC. A week has figures only when all seven days were read, and its change is given only against a complete week. The weeks that are not complete are listed on one line.",
+    a: "A week runs Monday to Sunday, UTC. A week has figures only when all seven days were read, and its change is given only against a complete week. The week that is not over says how many of its days are in; the weeks with a day missing are listed on one line.",
   },
   {
     q: "Why does a builder show only an address?",

@@ -15,7 +15,7 @@ import type { ReadState } from "../../perpetuals/shared/read";
 import { useBlockPanel } from "../../perpetuals/shared/useBlockPanel";
 import { SignedColumns } from "../../traders/shared/charts/SignedColumns";
 import { Gap } from "../shared/Gap";
-import { dayText, INDEX_LABEL, usdText } from "../shared/labels";
+import { dayText, INDEX_LABEL, LENDING_NOTE, usdText } from "../shared/labels";
 import { hypeNotRead } from "../shared/reasons";
 import { endsItsMonth, monthMoves, monthRows, monthUnderWay, type MonthMove, type MonthRow } from "./growth";
 
@@ -84,7 +84,8 @@ export function MonthsPanel({ read }: { read: ReadState<ProjectPage> }) {
   const drawn = moves.length > 0;
   const table = view === "tables" || !drawn;
   const running = monthUnderWay(rows, Date.now());
-  const cut = (move: MonthMove) => move.row !== null && move.month !== running?.month && !endsItsMonth(move.row);
+  const lends = (read.data?.index.data?.borrowedUsd ?? 0) > 0;
+  const cut = (move: MonthMove) => move.row !== null && move.month !== running?.month && !(endsItsMonth(move.row) && move.startsWhole);
   const unfinished = (move: MonthMove) => move.month === running?.month || cut(move);
   const whole = moves.filter((move): move is MonthMove & { change: number } => move.change !== null && !unfinished(move));
   const up = whole.filter((move) => move.change > 0).length;
@@ -109,8 +110,10 @@ export function MonthsPanel({ read }: { read: ReadState<ProjectPage> }) {
             ...(!table && up > 0 ? [{ label: "Gained", tone: "up" as const }] : []),
             ...(!table && up < whole.length ? [{ label: "Lost", tone: "down" as const }] : []),
             ...(!table && running ? [{ label: `Under way, to ${dayText(running.day)}`, tone: "grey" as const }] : []),
-            ...(!table && moves.some(cut) ? [{ label: "A month stored in part only", tone: "grey" as const }] : []),
-            { label: "Stablecoin deposits fall in the HYPE count when its price rises" },
+            ...(!table && moves.some(cut) ? [{ label: "A month stored in part, or the one after it", tone: "grey" as const }] : []),
+            { label: "Read at 00:00 UTC of the last day of each month" },
+            { label: "Stablecoin deposits fall in the HYPE count when its price rises, and rise when it falls" },
+            ...(lends ? [{ label: LENDING_NOTE }] : []),
             { label: `Source: Hyperliquid for HYPE's price, ${INDEX_LABEL.toLowerCase()} for the TVL` },
           ]}
         />
