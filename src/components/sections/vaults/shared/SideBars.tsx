@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import { ChartFill } from "@/components/socle/PanelView";
 import { RowTipCard, useRowTip } from "@/components/socle/RowTip";
+import { formatCount } from "@/lib/formatters/numberFormatting";
 import { cn } from "@/lib/utils";
 import { useIsPhone } from "@/components/socle/PhoneFold";
 import { INK, type InkId } from "./ink";
@@ -20,9 +21,30 @@ const CELL = "flex h-[var(--rh)] min-w-0 items-center border-t border-border-sub
 const NAME_LINE = "flex h-6 min-w-0 items-end whitespace-nowrap border-t border-border-subtle [&_a]:!whitespace-nowrap";
 const BAR_LINE = "flex h-7 min-w-0 items-center";
 
+/** The same lines of a `MirrorBars` in the shared image, which is the desktop layout whatever the screen it is made on: one line a row. */
+const IMAGE_GRID = "[[data-capture-frame]_&]:grid-cols-[minmax(0,auto)_auto_minmax(0,1fr)_minmax(0,1fr)_auto]";
+const IMAGE_NAME = "[[data-capture-frame]_&]:col-auto [[data-capture-frame]_&]:h-[var(--rh)] [[data-capture-frame]_&]:items-center [[data-capture-frame]_&]:pr-1";
+const IMAGE_BAR = "[[data-capture-frame]_&]:h-[var(--rh)] [[data-capture-frame]_&]:border-t [[data-capture-frame]_&]:border-t-border-subtle";
+
 /** The room of the bars of this file: never less than their rows need. On a phone every row takes two lines and the drawing its own height. */
 export function BarsFill({ rows, height, children }: { rows: number; height: number; children: (height: number) => ReactNode }) {
   return useIsPhone() ? <>{children(0)}</> : <ChartFill height={Math.max(height, HEAD + rows * LEAST)}>{children}</ChartFill>;
+}
+
+/** Shown in the shared image only. */
+export const IMAGE_ONLY = "hidden [[data-capture-frame]_&]:inline-flex";
+
+/**
+ * How many rows of a `MirrorBars` are drawn, for its legend: `count` on the page. The shared image drops the last rows when
+ * the panel is too tall for it, after the page was copied: there the browser counts the rows that are left.
+ */
+export function DrawnRows({ count }: { count: number }) {
+  return (
+    <>
+      <span data-capture-hide>{formatCount(count)}</span>
+      <span aria-hidden className={cn(IMAGE_ONLY, "after:content-[counter(drawn-rows)]")} />
+    </>
+  );
 }
 
 /** The hover card of a row, for the bars of this file. */
@@ -103,17 +125,17 @@ export function MirrorBars({ rows, height, caption, head, inks = { left: "grey",
     const { value } = row[side];
     return value > 0 ? <i aria-hidden style={{ width: `${Math.max(0.4, (value / most[side]) * 100).toFixed(1)}%` }} className={cn("block h-[var(--bar)] min-w-px rounded-[1px]", INK[inks[side]].bg)} /> : null;
   };
-  const line = phone ? BAR_LINE : CELL;
+  const line = phone ? cn(BAR_LINE, IMAGE_BAR) : CELL;
   return (
-    <div role="table" aria-label={caption} data-chart="vault-mirror-bars" style={{ ["--rh" as string]: `${rowHeight}px`, ["--bar" as string]: `${thickness(rowHeight)}px` }} className={cn("grid min-w-0 gap-x-2 text-[13px] leading-[18px]", phone ? "grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)_auto]" : "grid-cols-[minmax(0,auto)_auto_minmax(0,1fr)_minmax(0,1fr)_auto]")}>
+    <div role="table" aria-label={caption} data-chart="vault-mirror-bars" style={{ ["--rh" as string]: `${rowHeight}px`, ["--bar" as string]: `${thickness(rowHeight)}px` }} className={cn("grid min-w-0 gap-x-2 text-[13px] leading-[18px]", phone ? cn("grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)_auto]", IMAGE_GRID) : "grid-cols-[minmax(0,auto)_auto_minmax(0,1fr)_minmax(0,1fr)_auto]")}>
       <div role="row" className="contents">
-        <span role="columnheader" className={cn(HEAD_CELL, phone && "sr-only")}>{head.name}</span>
+        <span role="columnheader" className={cn(HEAD_CELL, phone && "sr-only [[data-capture-frame]_&]:not-sr-only")}>{head.name}</span>
         <span role="columnheader" style={{ gridColumn: "span 2" }} className={cn(HEAD_CELL, "justify-end")}>{head.left}</span>
         <span role="columnheader" style={{ gridColumn: "span 2" }} className={HEAD_CELL}>{head.right}</span>
       </div>
       {rows.map((row) => (
         <div key={row.id} role="row" className="group/row contents">
-          <span role="rowheader" style={phone ? { gridColumn: "1 / -1" } : undefined} className={phone ? NAME_LINE : cn(CELL, "whitespace-nowrap pr-1")}>{row.name}</span>
+          <span role="rowheader" className={cn("[counter-increment:drawn-rows]", phone ? cn("col-span-full", NAME_LINE, IMAGE_NAME) : cn(CELL, "whitespace-nowrap pr-1"))}>{row.name}</span>
           <span role="cell" className={cn(line, "mono justify-end whitespace-nowrap")}>{row.left.text}</span>
           <span aria-hidden className={cn(line, "justify-end")}>{bar(row, "left")}</span>
           <span aria-hidden className={cn(line, "-ml-2 border-l border-l-border-strong")}>{bar(row, "right")}</span>
