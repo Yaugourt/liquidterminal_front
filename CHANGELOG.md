@@ -104,6 +104,7 @@ How to use it: every pull request whose change is visible to a user adds one lin
 ### Fixed
 
 - Portfolio margin, "Are the borrowers betting on HYPE, or covered?": a short now covers only what its own account posts. The part of a short above that was counted as cover for other accounts: on the accounts read on 18 December the share is 37.0%, not 39.0%.
+- Portfolio margin, Capture of "Are the borrowers betting on HYPE, or covered?": the legend of the image states how many accounts are drawn in it. It said 10 even when the image had room for fewer, and an image made on a phone had no legend.
 - Portfolio margin, day by day: 7D and 30D hold whole days, and the first one is compared with the day before it instead of saying "No reading the day before". Today stays lighter until midnight UTC and is never the "last whole day"; the days past 80% borrowed are counted on whole days only.
 - Portfolio margin, who can use it: the questions, the Report and the page in the menu now say that Hyperliquid also lets in a small account with more than $5M of weighted volume, and that we do not check those. The other rules were read again in Hyperliquid's documentation; the page in the menu no longer says that an account is always liquidated whole.
 - Portfolio margin: when the search for accounts is switched off, the page says so instead of announcing that it will be read by itself. A missing sample leaves a gap in the lines, and what is borrowed keeps one colour from chart to chart.

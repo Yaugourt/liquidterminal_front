@@ -10,7 +10,7 @@ import { formatUtcDay } from "@/lib/formatters/dateFormatting";
 import { formatCount, formatPct, formatUsdAxis, truncateAddress } from "@/lib/formatters/numberFormatting";
 import type { PmOverview, PmReserveRow } from "@/services/portfolio-margin";
 import { useBlockPanel } from "../../../perpetuals/shared/useBlockPanel";
-import { BarsFill, MirrorBars } from "../../../vaults/shared/SideBars";
+import { BarsFill, DrawnRows, IMAGE_ONLY, MirrorBars } from "../../../vaults/shared/SideBars";
 import { Key } from "../../../vaults/shared/ink";
 import { FoldTable, type FoldColumn } from "../../../vaults/shared/FoldTable";
 import { countedText, coverOf, dailyRows, daysIn, daysPastKink, daySlotsOf, grownDays, movedOver, RATE_CURVE, rateAt, type PmDay } from "../daily";
@@ -277,11 +277,14 @@ export function CoverPanel({ read, token }: { read: PmRead; token: string }) {
           <>
             <Key ink="blue">{`${token} posted as collateral`}</Key>
             <Key ink="grey">{`Short on ${token}, on the same scale`}</Key>
-            <Key>{`Covered: a short counts up to what its own account posts${cover.over > 0 ? `, and ${formatCount(cover.over)} of them are short more than that` : ""}`}</Key>
+            <Key>{`Covered: a short counts up to what its own account posts${cover.over > 0 ? `; ${formatCount(cover.over)} ${cover.over === 1 ? "is" : "are"} short more than that` : ""}`}</Key>
             <Key>{`Counted: those that post ${token} among the ${formatCount(counted)} largest by debt`}</Key>
             <Key>Shorts on Hyperliquid only: a hedge elsewhere is not seen</Key>
             {data?.stats.coverage != null && <Key>{`${more ? `All ${formatCount(withDebt)} borrowers found, not only these,` : "The accounts found"} hold ${pctText(data.stats.coverage)} of all that is borrowed`}</Key>}
-            {cover.rows.length > rows.length && <Key>{`Drawn: the ${formatCount(rows.length)} largest by debt`}</Key>}
+            {/* Said in the image even when the page draws them all: the image may keep fewer. */}
+            <span className={cover.rows.length > rows.length ? "inline-flex" : IMAGE_ONLY}>
+              <Key>Drawn: the <DrawnRows count={rows.length} /> largest by debt</Key>
+            </span>
           </>
         )
       }
