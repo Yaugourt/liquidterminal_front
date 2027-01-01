@@ -1,11 +1,13 @@
 // Parses the answers the backend recorded for GET /priority-fees/overview (scripts/fixtures/priority-fees/overview-*.json:
 // the real router, service and pure code of the API repo called in process, with copies made from the upstream answers
-// read on 2026-12-18 between 19:12 and 19:18 UTC, a fake store and a fixed clock) with the front's own copy of the
+// read on 2026-12-18 between 19:12 and 19:18 UTC, a fake store and a fixed clock; the winners of the gossip auctions are
+// addresses kept for documentation, masked and given their key by the code of the API) with the front's own copy of the
 // contract (src/services/priority-fees/types.ts), so a drift between the two repos fails loudly.
 // Run it with `node scripts/check-priority-fees-contract.mjs`.
 import { register } from "node:module";
 import { pathToFileURL } from "node:url";
 import { readFileSync } from "node:fs";
+import { isIP } from "node:net";
 import path from "node:path";
 import assert from "node:assert/strict";
 
@@ -69,6 +71,7 @@ for (const name of ["normal", "stale", "partial"]) {
   check(`${name}: data is null exactly when a block is unavailable`, () => {
     for (const block of blockNames) assert.equal(raw[block].data === null, raw[block].status === "unavailable", block);
   });
+  check(`${name}: no whole IP address in the answer`, () => assert.deepEqual((JSON.stringify(raw).match(/[0-9A-Fa-f:.]{3,}/g) ?? []).filter((text) => isIP(text) !== 0), []));
   check(`${name}: no block outside the contract`, () => assert.deepEqual(Object.keys(raw).sort(), [...blockNames].sort()));
 }
 
@@ -112,8 +115,26 @@ check("normal: days are in order, one per day, the 7 day window is wider than th
   for (let i = 1; i < days.length; i += 1) assert.ok(days[i] > days[i - 1]);
   assert.ok(normal.window7d.data.hype >= normal.window24h.data.hype);
 });
-check("normal: a live slot with no previous winner is null, never an empty string", () => {
-  for (const s of normal.gossipLive.data.slots) assert.ok(s.previousWinner === null || s.previousWinner.length > 0);
+check("normal: a live slot with no previous winner has no key either", () => {
+  const { slots } = normal.gossipLive.data;
+  assert.ok(slots.some((s) => s.previousWinner === null));
+  for (const s of slots) assert.equal(s.previousWinner === null, s.previousWinnerKey === null);
+});
+check("normal: one key per winner, the same in the table, in the auctions over and in the live ones", () => {
+  const { winners, recent } = normal.gossipCycles.data;
+  const ipOf = new Map(winners.map((w) => [w.key, w.ip]));
+  assert.equal(ipOf.size, winners.length);
+  for (const c of recent) if (c.winnerKey !== null) assert.equal(ipOf.get(c.winnerKey), c.winner);
+  for (const s of normal.gossipLive.data.slots) if (s.previousWinnerKey !== null) assert.equal(ipOf.get(s.previousWinnerKey), s.previousWinner);
+});
+check("contract: two winners of one network are two rows, and a whole address is refused", () => {
+  const block = normal.gossipCycles;
+  const [first] = block.data.winners;
+  const twin = { ...first, key: "0123456789abcdef" };
+  const parse = (winners) => parsePriorityFeesOverview({ ...normal, gossipCycles: { ...block, data: { ...block.data, winners } } }).gossipCycles;
+  assert.deepEqual(parse([first, twin]).data.winners, [first, twin]);
+  for (const ip of ["192.0.2.10", "2001:db8::6", "::ffff:192.0.2.10"]) assert.equal(parse([{ ...first, ip }]).reasons[0], CONTRACT_MISMATCH, ip);
+  for (const ip of ["192.0.2.x", "2001:db8:0:1:x", "hidden"]) assert.equal(parse([{ ...first, ip }]).data.winners[0].ip, ip);
 });
 
 // The figures of "Fills and addresses that pay" are worked out again from the raw days, by another way than the page's.

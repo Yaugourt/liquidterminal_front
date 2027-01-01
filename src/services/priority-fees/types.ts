@@ -12,6 +12,12 @@ export type { Block };
 const count = z.int();
 const time = z.int();
 const nullableNumber = z.nullable(z.number());
+/**
+ * The IP of a node, masked by the API: `192.0.2.x`, `2001:db8:0:1:x`, or `hidden` for a name that is not an IP. The pattern refuses
+ * a whole address. Two winners can share one: `winnerKey` tells them apart, and says nothing of the address.
+ */
+const maskedIp = z.string().check(z.regex(/^(?:hidden|[0-9a-f.:]+[.:]x)$/));
+const winnerKey = z.string().check(z.regex(/^[0-9a-f]{16}$/));
 const windowKey = z.enum(["24h", "7d"]);
 
 export const pfWindowSchema = z.object({
@@ -84,17 +90,18 @@ export const pfGossipSlotSchema = z.object({
   durationSeconds: count,
   startPrice: z.number(),
   price: z.number(),
-  previousWinner: z.nullable(z.string()),
+  previousWinner: z.nullable(maskedIp),
+  previousWinnerKey: z.nullable(winnerKey),
 });
 export type PfGossipSlot = z.infer<typeof pfGossipSlotSchema>;
 
 export const pfGossipLiveSchema = z.object({ slots: z.array(pfGossipSlotSchema), floor: z.number() });
 export type PfGossipLive = z.infer<typeof pfGossipLiveSchema>;
 
-export const pfCycleSchema = z.object({ slot: count, start: time, price: nullableNumber, winner: z.nullable(z.string()) });
+export const pfCycleSchema = z.object({ slot: count, start: time, price: nullableNumber, winner: z.nullable(maskedIp), winnerKey: z.nullable(winnerKey) });
 export type PfCycle = z.infer<typeof pfCycleSchema>;
 
-export const pfWinnerSchema = z.object({ ip: z.string(), won: count, priced: count, burned: z.number(), lastWin: time });
+export const pfWinnerSchema = z.object({ key: winnerKey, ip: maskedIp, won: count, priced: count, burned: z.number(), lastWin: time });
 export type PfWinner = z.infer<typeof pfWinnerSchema>;
 
 /**

@@ -165,6 +165,10 @@ How to use it: every pull request whose change is visible to a user adds one lin
 - Search (Ctrl K): what matches the text best comes first. "BTC" opened the address of a deployer on Enter; it now opens BTC.
 - On a phone, the signed-in top bar fits a 360 px screen: the heart, display settings, daily tasks, Telegram and Log out moved into one "More" menu next to your XP and avatar.
 
+### Security
+
+- Priority fees: the IP of a node that won a gossip auction reaches your browser with its last part already hidden. The page used to receive it whole and hide it itself. Winners are still counted on the whole address, so two of them that look alike stay two lines.
+
 ### Added
 
 - HYPE Revenue: "Income in HYPE" shows how much HYPE a day of protocol income buys at the close of that day, since November 2024.
