@@ -58,11 +58,11 @@ export function GlancePanel({ read }: { read: PmRead }) {
       {...state}
     >
       <Ribbon count={cells}>
-        <RibbonCell label="Borrowed" value={g.borrowed.usd === null ? <NoData reason={REASON.noPrice} /> : usdText(g.borrowed.usd)} split={g.borrowed.parts.length > 1 ? g.borrowed.parts.map((part, index) => ({ value: part.usd, tone: index === 0 ? "hip3" : "muted" })) : undefined} lines={partLines(g.borrowed.parts, g.borrowed.usd)} />
+        <RibbonCell label="Borrowed" value={g.borrowed.usd === null ? <NoData reason={REASON.noPrice} /> : usdText(g.borrowed.usd)} split={g.borrowed.parts.length > 1 ? g.borrowed.parts.map((part, index) => ({ value: part.usd, tone: index === 0 ? "native" : "muted" })) : undefined} lines={partLines(g.borrowed.parts, g.borrowed.usd)} />
         <RibbonCell
           label="Supplied to lend"
           value={g.lent.usd === null ? <NoData reason={REASON.noPrice} /> : usdText(g.lent.usd)}
-          split={g.lent.borrowedShare !== null && g.lent.usd !== null && g.borrowed.usd !== null ? [{ value: g.borrowed.usd, tone: "hip3" }, { value: Math.max(0, g.lent.usd - g.borrowed.usd), tone: "muted" }] : undefined}
+          split={g.lent.borrowedShare !== null && g.lent.usd !== null && g.borrowed.usd !== null ? [{ value: g.borrowed.usd, tone: "native" }, { value: Math.max(0, g.lent.usd - g.borrowed.usd), tone: "hip3" }] : undefined}
           lines={[
             ...(g.lent.borrowedShare !== null ? [{ label: "Borrowed of it", value: pctText(g.lent.borrowedShare) }] : []),
             ...(g.lent.usd !== null && g.borrowed.usd !== null ? [{ label: "Free to borrow", value: usdText(Math.max(0, g.lent.usd - g.borrowed.usd)) }] : []),

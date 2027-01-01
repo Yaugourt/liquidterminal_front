@@ -180,6 +180,7 @@ export type PmHistory = z.infer<typeof historySchema>;
 export const PM_REASON = {
   reservesStale: "PM_RESERVES_STALE",
   accountsNoCopy: "PM_ACCOUNTS_NO_COPY",
+  accountsOff: "PM_ACCOUNTS_OFF",
   accountsStale: "PM_ACCOUNTS_STALE",
   ratioNoCopy: "PM_RATIO_NO_COPY",
   ratioStale: "PM_RATIO_STALE",
