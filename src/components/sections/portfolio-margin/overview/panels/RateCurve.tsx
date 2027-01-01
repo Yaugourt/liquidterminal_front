@@ -65,11 +65,11 @@ export function RateCurve({ readings, now, height, label, tip }: RateCurveProps)
           ))}
           <text x={x(1) + 8} y={height - 6} textAnchor="end" className="fill-text-secondary">Share of the reserve that is borrowed</text>
           <line x1={x(RATE_CURVE.kink)} x2={x(RATE_CURVE.kink)} y1={TOP} y2={base} strokeWidth={1} strokeDasharray="3 3" className="stroke-border-strong" />
-          <path d={curve} fill="none" strokeWidth={1.75} strokeLinejoin="round" className="stroke-text-primary" />
+          <path d={curve} fill="none" strokeWidth={1.75} strokeLinejoin="round" className="stroke-border-strong" />
           {readings.map(([u, rate], i) => (
-            <circle key={i} cx={x(u)} cy={y(rate)} r={3} fillOpacity={0.3} className="fill-series-1" />
+            <circle key={i} cx={x(u)} cy={y(rate)} r={3} fillOpacity={0.3} className="fill-text-primary" />
           ))}
-          <circle cx={x(now[0])} cy={y(now[1])} r={5.5} strokeWidth={1.5} className="fill-series-1 stroke-surface" />
+          <circle cx={x(now[0])} cy={y(now[1])} r={5.5} strokeWidth={1.5} className="fill-text-primary stroke-surface" />
           <text x={Math.min(Math.max(x(now[0]), GUTTER + half), x(1) - half)} y={y(now[1]) - 14} textAnchor="middle" className="mono fill-text-primary">{word}</text>
           {at && <circle cx={x(at.u)} cy={y(rateAt(at.u))} r={4} strokeWidth={1.5} className="fill-text-primary stroke-surface" />}
         </svg>

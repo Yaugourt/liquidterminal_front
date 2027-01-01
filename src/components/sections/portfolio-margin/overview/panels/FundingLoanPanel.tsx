@@ -65,7 +65,7 @@ export function FundingLoanPanel() {
               { label: "USDC borrow rate (dotted)", tone: "native" },
               { label: "Daily means of closed days, UTC, on $1 of short and $1 of loan, not compounded" },
               { label: "Fees are not counted" },
-              ...(data.daysMissing > 0 ? [{ label: `${formatCount(data.daysMissing)} ${data.daysMissing === 1 ? "day" : "days"} not read whole, left empty` }] : []),
+              ...(data.daysMissing > 0 ? [{ label: `${formatCount(data.daysMissing)} ${data.daysMissing === 1 ? "day" : "days"} with too few readings, left empty` }] : []),
             ]}
           />
         )

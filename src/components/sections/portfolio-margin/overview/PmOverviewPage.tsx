@@ -16,7 +16,6 @@ import type { ViewMode } from "@/components/socle/view-mode";
 import { formatCount } from "@/lib/formatters/numberFormatting";
 import { HL_SECTIONS, rebuiltGroup } from "@/lib/sidebar-config";
 import { usePmOverview, type Block, type PmOverview } from "@/services/portfolio-margin";
-import { BlockLine } from "../../hip3/shared/BlockLine";
 import { useMinWidth } from "../../perpetuals/shared/useMinWidth";
 import { useReadState } from "../../perpetuals/shared/read";
 import { ReportWaiting } from "../../perpetuals/shared/report-parts";
@@ -24,6 +23,7 @@ import { useTopOnViewSwitch } from "../../perpetuals/shared/useTopOnViewSwitch";
 import { OwnHeight } from "../../vaults/shared/OwnHeight";
 import { countedText } from "./daily";
 import { PM_FAQ } from "./faq";
+import { PmBlockLine } from "./PmBlockLine";
 import { oldestReadAt, pastNear, pastText, pctText, reservesByRole, usdText } from "./model";
 import { AccountsPanel } from "./panels/AccountsPanel";
 import { FundingLoanPanel } from "./panels/FundingLoanPanel";
@@ -95,7 +95,7 @@ function PmBody() {
   const histories = rows.length > 0;
 
   const token = data?.stress.data?.token ?? "HYPE";
-  const line = (key: string, kind: BoardPanel["kind"], name: string, block: Block<unknown> | undefined): BoardPanel => ({ key, kind, size: "wide", node: <BlockLine name={name} block={block} onRetry={retry} /> });
+  const line = (key: string, kind: BoardPanel["kind"], name: string, block: Block<unknown> | undefined): BoardPanel => ({ key, kind, size: "wide", node: <PmBlockLine name={name} block={block} onRetry={retry} /> });
   /** One panel of the board, folded under its summary on a phone. */
   const panel = (key: string, kind: BoardPanel["kind"], title: string, summaryText: string, node: ReactNode, size?: BoardPanel["size"]): BoardPanel => ({ key, kind, size, node: <OwnHeight><PhoneFold title={title} summary={summaryText}>{node}</PhoneFold></OwnHeight> });
   const full = (entry: BoardPanel): BoardRow => ({ variant: "full", panels: [entry] });

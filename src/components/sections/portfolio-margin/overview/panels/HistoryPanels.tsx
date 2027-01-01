@@ -14,7 +14,7 @@ import { usePmHistory, type PmHistory, type PmHistoryPoint, type PmReserveRow } 
 import { useIsPhone } from "../../../perpetuals/shared/checkup/PhoneFold";
 import { useBlockPanel } from "../../../perpetuals/shared/useBlockPanel";
 import { useMatchedReadState } from "../../../perpetuals/shared/read";
-import { amountText, FALL_DAY, fallDays, inRange, unitsAxis, pctText, pricedSpan, RANGES, type RangeId } from "../model";
+import { amountText, FALL_DAY, fallDays, inRange, unitsAxis, pctText, pricedSpan, RANGES, slotAt, slotsOf, type PmSlot, type RangeId } from "../model";
 import { MultiLineChart, type ChartReference, type ChartSeries } from "./MultiLineChart";
 import { PairedLines } from "./PairedLines";
 
@@ -24,18 +24,31 @@ export const isEmpty = (data: { points: readonly PmHistoryPoint[] }) => data.poi
 const RANGE_OPTIONS = RANGES.map(({ value, label }) => ({ value, label }));
 
 /** About five day marks along the axis, whatever the number of samples. */
-function dayMarks(points: readonly PmHistoryPoint[]) {
-  if (points.length < 2) return [];
-  const every = Math.max(1, Math.round(points.length / 5));
+function dayMarks(slots: readonly PmSlot[]) {
+  if (slots.length < 2) return [];
+  const every = Math.max(1, Math.round(slots.length / 5));
   const marks: Array<{ index: number; label: string }> = [];
-  for (let index = 0; index < points.length; index += every) marks.push({ index, label: formatUtcDay(points[index].t) });
+  for (let index = 0; index < slots.length; index += every) marks.push({ index, label: formatUtcDay(slots[index].t) });
   return marks;
 }
+
+/** One value a place of the axis; a sample that is missing breaks the line. */
+const valuesOf = (slots: readonly PmSlot[], value: (point: PmHistoryPoint) => number | null) => slots.map(({ point }) => (point ? value(point) : null));
 
 /** The head says how old the samples are, so a history read days ago is never taken for today's. */
 export const asOf = (answer: PmHistory | null) => (answer?.history.readAt != null ? `history as of ${formatUtcDay(answer.history.readAt)}` : "history");
 
-const when = (point: PmHistoryPoint) => `${formatUtcDay(point.t)}, ${new Date(point.t).toISOString().slice(11, 16)} UTC`;
+const when = (point: { t: number }) => `${formatUtcDay(point.t)}, ${new Date(point.t).toISOString().slice(11, 16)} UTC`;
+
+/** What a place without a sample says, aloud and under the pointer; nothing past the end, when the range has just been cut. */
+const missingLine = (slot: PmSlot | undefined) => (slot ? `${when(slot)}: no sample` : "");
+const missingTip = (slot: PmSlot | undefined) =>
+  slot ? (
+    <>
+      <TipTitle>{when(slot)}</TipTitle>
+      <TipLine>No sample</TipLine>
+    </>
+  ) : null;
 
 /** The head controls of a history panel: which reserve (when there is more than one) and the range. */
 export function Controls({ reserves, token, onToken, range, onRange }: { reserves: readonly PmReserveRow[]; token: number; onToken: (token: number) => void; range: RangeId; onRange: (range: RangeId) => void }) {
@@ -67,13 +80,14 @@ export function RatesPanel({ lent }: { lent: readonly PmReserveRow[] }) {
   const answer = read.data;
   const all = answer?.history.data?.points;
   const points = useMemo(() => (all ? inRange(all, range) : []), [all, range]);
+  const slots = useMemo(() => slotsOf(points), [points]);
   const name = lent.find((row) => row.token === token)?.name ?? answer?.name ?? "";
   const kink = answer?.history.data?.kink ?? null;
 
-  const utilization: ChartSeries[] = [{ id: "utilization", label: "Utilization", stroke: "stroke-series-1", values: points.map((point) => point.utilization) }];
+  const utilization: ChartSeries[] = [{ id: "utilization", label: "Utilization", stroke: "stroke-series-1", values: valuesOf(slots, (point) => point.utilization) }];
   const rates: ChartSeries[] = [
-    { id: "borrow", label: "Borrow rate", stroke: "stroke-text-primary", values: points.map((point) => point.borrowRate) },
-    { id: "supply", label: "Supply rate", stroke: "stroke-border-strong", values: points.map((point) => point.supplyRate) },
+    { id: "borrow", label: "Borrow rate", stroke: "stroke-text-primary", values: valuesOf(slots, (point) => point.borrowRate) },
+    { id: "supply", label: "Supply rate", stroke: "stroke-border-strong", values: valuesOf(slots, (point) => point.supplyRate) },
   ];
   const references: ChartReference[] = kink === null ? [] : [{ value: kink, label: `Kink ${pctText(kink).replace(".0%", "%")}` }];
   const peak = points.reduce<PmHistoryPoint | null>((best, point) => (best === null || point.borrowRate > best.borrowRate ? point : best), null);
@@ -112,17 +126,17 @@ export function RatesPanel({ lent }: { lent: readonly PmReserveRow[] }) {
       <MultiLineChart
         series={utilization}
         references={references}
-        marks={dayMarks(points)}
+        marks={dayMarks(slots)}
         height={height}
         formatValue={(value) => pctText(value).replace(".0%", "%")}
         label={`${name} utilization, every 4 hours`}
         describe={(index) => {
-          const point = points[index];
-          return point ? `${when(point)}: utilization ${pctText(point.utilization)}, borrow ${pctText(point.borrowRate)}, supply ${pctText(point.supplyRate)}` : "";
+          const point = slots[index]?.point;
+          return point ? `${when(point)}: utilization ${pctText(point.utilization)}, borrow ${pctText(point.borrowRate)}, supply ${pctText(point.supplyRate)}` : missingLine(slots[index]);
         }}
         tip={(index) => {
-          const point = points[index];
-          if (!point) return null;
+          const point = slots[index]?.point;
+          if (!point) return missingTip(slots[index]);
           return (
             <>
               <TipTitle>{when(point)}</TipTitle>
@@ -139,17 +153,17 @@ export function RatesPanel({ lent }: { lent: readonly PmReserveRow[] }) {
       <MultiLineChart
         series={rates}
         keepGutter
-        marks={dayMarks(points)}
+        marks={dayMarks(slots)}
         height={height}
         formatValue={(value) => pctText(value).replace(".0%", "%")}
         label={`${name} borrow and supply rates per year, every 4 hours`}
         describe={(index) => {
-          const point = points[index];
-          return point ? `${when(point)}: utilization ${pctText(point.utilization)}, borrow ${pctText(point.borrowRate)}, supply ${pctText(point.supplyRate)}` : "";
+          const point = slots[index]?.point;
+          return point ? `${when(point)}: utilization ${pctText(point.utilization)}, borrow ${pctText(point.borrowRate)}, supply ${pctText(point.supplyRate)}` : missingLine(slots[index]);
         }}
         tip={(index) => {
-          const point = points[index];
-          if (!point) return null;
+          const point = slots[index]?.point;
+          if (!point) return missingTip(slots[index]);
           return (
             <>
               <TipTitle>{when(point)}</TipTitle>
@@ -187,13 +201,14 @@ export function AmountsPanel({ reserves }: { reserves: readonly PmReserveRow[] }
   const answer = read.data;
   const all = answer?.history.data?.points;
   const points = useMemo(() => (all ? inRange(all, range) : []), [all, range]);
+  const slots = useMemo(() => slotsOf(points), [points]);
   const name = reserves.find((row) => row.token === token)?.name ?? answer?.name ?? "";
   const lent = answer?.role === "lent";
   const caps = answer?.history.data?.caps ?? null;
 
   const series: ChartSeries[] = [
-    { id: "supplied", label: "Supplied", stroke: "stroke-series-1", values: points.map((point) => point.supplied) },
-    ...(lent ? [{ id: "borrowed", label: "Borrowed", stroke: "stroke-text-primary", values: points.map((point) => point.borrowed) }] : []),
+    { id: "supplied", label: "Supplied", stroke: "stroke-series-1", values: valuesOf(slots, (point) => point.supplied) },
+    ...(lent ? [{ id: "borrowed", label: "Borrowed", stroke: "stroke-text-primary", values: valuesOf(slots, (point) => point.borrowed) }] : []),
   ];
   const short = (value: number) => unitsAxis(value);
   const references: ChartReference[] = [
@@ -229,17 +244,17 @@ export function AmountsPanel({ reserves }: { reserves: readonly PmReserveRow[] }
       <MultiLineChart
         series={series}
         references={references}
-        marks={dayMarks(points)}
+        marks={dayMarks(slots)}
         height={room}
         formatValue={short}
         label={`${name} supplied and borrowed, every 4 hours`}
         describe={(index) => {
-          const point = points[index];
-          return point ? `${when(point)}: supplied ${amountText(point.supplied, name)}${lent ? `, borrowed ${amountText(point.borrowed, name)}` : ""}` : "";
+          const point = slots[index]?.point;
+          return point ? `${when(point)}: supplied ${amountText(point.supplied, name)}${lent ? `, borrowed ${amountText(point.borrowed, name)}` : ""}` : missingLine(slots[index]);
         }}
         tip={(index) => {
-          const point = points[index];
-          if (!point) return null;
+          const point = slots[index]?.point;
+          if (!point) return missingTip(slots[index]);
           return (
             <>
               <TipTitle>{when(point)}</TipTitle>
@@ -283,14 +298,17 @@ export function SupplyAndPricePanel({ reserve }: { reserve: PmReserveRow }) {
   const answer = read.data;
   const all = answer?.history.data?.points;
   const points = useMemo(() => (all ? inRange(all, range) : []), [all, range]);
+  const slots = useMemo(() => slotsOf(points), [points]);
   const readAt = answer?.history.readAt ?? 0;
   const falls = useMemo(() => fallDays(points, readAt), [points, readAt]);
+  // The same days on the axis of the chart, where a missing sample has its place too.
+  const bands = useMemo(() => falls.map((day) => ({ ...day, from: slotAt(slots, points[day.from].t), to: slotAt(slots, points[day.to].t) })), [falls, slots, points]);
   const span = useMemo(() => pricedSpan(points), [points]);
   const lower = falls.filter((day) => day.supplied < 0).length;
   const supplied = (units: number) => amountText(units, name);
   const line = (index: number) => {
-    const point = points[index];
-    return point ? `${when(point)}: price ${point.oraclePx === null ? "not read" : priceText(point.oraclePx)}, supplied ${supplied(point.supplied)}` : "";
+    const point = slots[index]?.point;
+    return point ? `${when(point)}: price ${point.oraclePx === null ? "not read" : priceText(point.oraclePx)}, supplied ${supplied(point.supplied)}` : missingLine(slots[index]);
   };
 
   return (
@@ -332,18 +350,18 @@ export function SupplyAndPricePanel({ reserve }: { reserve: PmReserveRow }) {
         {(height) => (
       <PairedLines
         lines={[
-          { id: "price", label: "Oracle price", stroke: "stroke-text-primary", values: points.map((point) => point.oraclePx), formatValue: (value) => `$${value}` },
-          { id: "supplied", label: `${name} supplied, in units`, stroke: "stroke-series-1", values: points.map((point) => point.supplied), formatValue: unitsAxis },
+          { id: "price", label: "Oracle price", stroke: "stroke-text-primary", values: valuesOf(slots, (point) => point.oraclePx), formatValue: (value) => `$${value}` },
+          { id: "supplied", label: `${name} supplied, in units`, stroke: "stroke-series-1", values: valuesOf(slots, (point) => point.supplied), formatValue: unitsAxis },
         ]}
-        bands={falls}
-        marks={dayMarks(points)}
+        bands={bands}
+        marks={dayMarks(slots)}
         height={height}
         label={`${name} oracle price, and ${name} supplied in units, every 4 hours`}
         describe={line}
         tip={(index) => {
-          const point = points[index];
-          if (!point) return null;
-          const day = falls.find((entry) => index > entry.from && index <= entry.to);
+          const point = slots[index]?.point;
+          if (!point) return missingTip(slots[index]);
+          const day = bands.find((entry) => index > entry.from && index <= entry.to);
           return (
             <>
               <TipTitle>{when(point)}</TipTitle>
