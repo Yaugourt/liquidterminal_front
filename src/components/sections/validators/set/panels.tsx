@@ -314,8 +314,8 @@ export function OwnStakePanel({ block, state }: PanelOf<{ rows: SetRow[] }>) {
       figures={
         read > 0 && (
           <Figs>
-            {fig("Active validators", of.active, of.activeUnder)}
-            {fig("Outside the group", of.outside, of.outsideUnder)}
+            {fig(of.notRead > 0 ? "Active, read so far" : "Active validators", of.active, of.activeUnder)}
+            {fig(of.notRead > 0 ? "Outside, read so far" : "Outside the group", of.outside, of.outsideUnder)}
             {of.largest && <Fig label="Most held" value={hypeText(of.largest.ownHype)} sub={nameText(of.largest.validator)} />}
           </Figs>
         )

@@ -8,6 +8,7 @@ import { useValidatorsOverview } from "@/services/validators";
 import { useReadState } from "../../perpetuals/shared/read";
 import { nameText, PAGE } from "../shared/bits";
 import { ENOUGH_DAYS } from "../shared/days";
+import { stakersFill } from "../shared/first-fill";
 import { countText, hypeWords, pctText, plural } from "../shared/format";
 import { daysSource, MIXED_SOURCE, panelOf } from "../shared/panel";
 import { ValidatorsShell, type PanelRowEntry } from "../shared/ValidatorsShell";
@@ -31,15 +32,16 @@ function Content() {
   const history = d?.history.data ?? null;
   const spread = d?.concentrationByDay.data ?? null;
   const spreadNow = spread?.points[spread.points.length - 1];
+  const fill = stakersFill(d?.known, ["known"]);
   const rows: PanelRowEntry[] = [
     { variant: "full", panels: [{ block: "glance", kind: "figures", title: "Staking at a glance", summary: WAIT, node: <GlancePanel {...panelOf(read, d?.glance)} /> }] },
     { variant: "full", panels: [{ block: "largest", kind: "mixed", size: "wide", title: "Stake by validator", summary: first ? `Largest: ${nameText(first.validator)}, ${pctText(first.share)}` : WAIT, node: <LargestPanel {...panelOf(read, d?.largest)} concentration={d?.concentration.data ?? null} /> }] },
-    { variant: "full", panels: [{ block: "concentration", kind: "mixed", size: view === "charts" ? "wide" : "medium", title: "Concentration", summary: third ? `${countText(third.validators)} validators over one third` : WAIT, node: <ConcentrationPanel {...panelOf(read, d?.concentration)} /> }] },
+    { variant: "full", panels: [{ block: "concentration", kind: "mixed", size: view === "charts" || fill.none ? "wide" : "medium", title: "Concentration", summary: third ? `${countText(third.validators)} validators over one third` : WAIT, node: <ConcentrationPanel {...panelOf(read, d?.concentration)} /> }] },
     {
       variant: "halves",
       panels: [
         // Not a block of this answer: the panel reads the Flows tab's own, while it is shown.
-        { block: "netDelegation", kind: "chart", title: "Are the largest stakers undelegating?", summary: "The 100 largest addresses, 30 days", node: <FlowNetPanel /> },
+        ...(fill.none ? [] : [{ block: "netDelegation", kind: "chart" as const, title: "Are the largest stakers undelegating?", summary: "The 100 largest addresses, 30 days", node: <FlowNetPanel /> }]),
         {
           block: "known",
           kind: "table",
@@ -66,7 +68,7 @@ kind: "table", size: "wide",
     { variant: "full", panels: [{ block: "history", kind: "chart", size: "wide", title: "Staked HYPE by day", isLine: history !== null && history.points.length < ENOUGH_DAYS, summary: history ? `Since the first reading kept` : WAIT, node: <HistoryPanel {...panelOf(read, d?.history, daysSource(history?.backfilled))} /> }] },
     { variant: "full", panels: [{ block: "concentrationByDay", kind: "chart", size: "wide", title: "Concentration by day", isLine: spread !== null && spread.points.length < ENOUGH_DAYS, summary: spreadNow ? `${spread?.group}: ${pctText(spreadNow.groupShare)} of the stake` : WAIT, node: <ConcentrationDaysPanel {...panelOf(read, d?.concentrationByDay, daysSource(spread?.backfilled))} /> }] },
   ];
-  return <ValidatorsShell read={read} notReady={hook.notReady} isOff={hook.isOff} href={PAGE.overview} subject="The staking overview" rows={rows} faq={OVERVIEW_FAQ} report={(data) => <OverviewReport data={data} onRetry={read.refetch} />} />;
+  return <ValidatorsShell read={read} notReady={hook.notReady} isOff={hook.isOff} href={PAGE.overview} subject="The staking overview" lead={fill.lead} silent={fill.silent} rows={rows} faq={OVERVIEW_FAQ} report={(data) => <OverviewReport data={data} onRetry={read.refetch} />} />;
 }
 
 /** The Overview tab of the Validators section, Screen and Report from one read. */

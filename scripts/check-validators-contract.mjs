@@ -50,6 +50,8 @@ const { crossedAt } = await load("components/sections/validators/shared/chart-bi
 const { nameText } = await load("components/sections/validators/shared/bits.tsx");
 const { sortRows } = await load("components/sections/validators/set/columns.tsx");
 const { classOf } = await load("components/sections/validators/set/labels.ts");
+const { ownSummary } = await load("components/sections/validators/set/charts-model.ts");
+const { besidesOwn, ownStakesFill, saidAbove, stakersFill } = await load("components/sections/validators/shared/first-fill.tsx");
 
 const dir = path.resolve("scripts/fixtures/validators");
 const body = (file) => JSON.parse(readFileSync(path.join(dir, file), "utf8"));
@@ -173,6 +175,30 @@ check("what the addresses read delegate is the same on the stakers and on the pa
   const row = stakers.backing.data.rows.find((one) => one.validator.address === validator.identity.data.validator.address);
   near(row.hype, validator.delegators.data.hype, 0.01, "hype");
   assert.equal(row.addresses, validator.delegators.data.rows.length);
+});
+check("during the first fill a page says how many are read, and nothing once all are", () => {
+  const rows = structuredClone(set.table.data.rows);
+  rows.slice(12).forEach((row) => (row.ownHype = null));
+  const line = (of) => {
+    const { notRead } = ownSummary(of);
+    return ownStakesFill(of.length - notRead, of.length)?.props.title ?? null;
+  };
+  assert.equal(line(rows), "12 of 35 validators read");
+  assert.equal(line(body("set.partial.json").data.table.data.rows), "0 of 35 validators read");
+  assert.equal(line(set.table.data.rows), null);
+  // A panel that draws no own stake is whole, unless something else is missing.
+  const block = { ...set.table, status: "partial", reasons: ["VALIDATORS_OWN_NO_DATA"] };
+  const other = { ...block, reasons: ["VALIDATORS_OWN_NO_DATA", "VALIDATORS_NAMES_NO_DATA"] };
+  assert.deepEqual([saidAbove(block), besidesOwn(block), besidesOwn(other)].map(({ status, reasons }) => [status, reasons.length]), [["partial", 0], ["ok", 0], ["partial", 1]]);
+
+  const made = ["known"];
+  const partial = stakersFill(body("overview.partial.json").data.known, made);
+  assert.deepEqual([partial.lead.props.title, partial.silent, partial.none], ["60 of the 100 largest stakers read", [], false]);
+  const none = { ...overview.known, status: "unavailable", data: null, readAt: null, readTo: null, reasons: ["VALIDATORS_ADDRESSES_NO_DATA"] };
+  const empty = stakersFill(none, made);
+  assert.deepEqual([empty.lead.props.title, empty.silent, empty.none], ["No large staker read yet", made, true]);
+  // A register that is not read is another matter: the blocks say it themselves.
+  for (const block of [overview.known, body("overview.register-down.json").data.known, null]) assert.deepEqual(stakersFill(block, made), { lead: null, silent: [], none: false });
 });
 check("amounts, shares and gaps are written one way", () => {
   assert.deepEqual([0, 0.4, 48.07, 2995.2, 9999.7, 92_300, 999_960, 54_140_000, 999_996_000].map(hypeText), ["0", "<1", "48", "2,995", "10.0K", "92.3K", "1.00M", "54.14M", "1.00B"]);

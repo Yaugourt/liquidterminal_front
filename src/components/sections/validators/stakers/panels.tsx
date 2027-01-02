@@ -19,6 +19,8 @@ import { BackingDots, SizeDots, SizeSteps, sizeUnder, SpreadCharts, TierShares }
 import { backingColumns, hasAll, nearColumns, NOT_COUNTED_NOTE, stakerColumns, TIER_LABEL, tierColumns, tierRows, topBars } from "./columns";
 
 const NOTHING = "These addresses delegate nothing";
+/** What the lanes take together beside ten rows: four of 96, and as much while few stakers are read and there are fewer lanes. */
+const BESIDE_HEIGHT = 384;
 
 export function GlancePanel({ block, state }: PanelOf<StakersGlance>) {
   const d = block?.data ?? null;
@@ -129,7 +131,7 @@ export function BackingPanel({ block, state }: PanelOf<Backing>) {
             lanes.length > 0 && (
               <>
                 <SubHead>Share of their stake from these addresses, by how many of them back each</SubHead>
-                <BackingDots lanes={lanes} lane={beside ? 96 : 48} />
+                <BackingDots lanes={lanes} lane={beside ? Math.max(96, BESIDE_HEIGHT / lanes.length) : 48} />
               </>
             )
           }

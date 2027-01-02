@@ -11,6 +11,7 @@ import { StatusLine } from "../../perpetuals/shared/checkup/StatusLine";
 import { useReadState } from "../../perpetuals/shared/read";
 import { PAGE } from "../shared/bits";
 import { ENOUGH_DAYS } from "../shared/days";
+import { besidesOwn, stakersFill } from "../shared/first-fill";
 import { countText, hypeText, hypeWords, pctText, plural } from "../shared/format";
 import { WITHHELD } from "../shared/labels";
 import { daysSource, MIXED_SOURCE, panelOf } from "../shared/panel";
@@ -65,6 +66,7 @@ function Content({ address }: { address: string }) {
   const events = d?.events.data ?? null;
   const history = d?.history.data ?? null;
   const set = setRead.data;
+  const fill = stakersFill(d?.delegators, ["delegators", "events"]);
   const validatorAddress = identity?.validator.address ?? null;
   const short = history !== null && history.points.length < ENOUGH_DAYS;
   const drawsOrigin = delegators !== null && glance !== null && validatorAddress !== null && isSplit(origin(delegators, own, glance.hype, validatorAddress));
@@ -76,13 +78,13 @@ function Content({ address }: { address: string }) {
     withheld
       ? { variant: "full", panels: [ownEntry] }
       : { variant: "halves", panels: [ownEntry, { block: "about", kind: "table", size: "medium", title: "About", summary: "Written by the validator", node: <AboutPanel {...panelOf(read, d?.about)} /> }] },
-    { variant: "full", panels: [{ block: "set", key: "standing", kind: "mixed", size: "wide", title: "Where it stands", summary: glance ? `Rank ${countText(glance.rank)} of ${countText(glance.registered)} by stake` : WAIT, node: <StandingPanel {...panelOf(setRead, set?.table)} address={validatorAddress} lastActiveRank={glance?.againstLastActive?.rank ?? null} /> }] },
+    { variant: "full", panels: [{ block: "set", key: "standing", kind: "mixed", size: "wide", title: "Where it stands", summary: glance ? `Rank ${countText(glance.rank)} of ${countText(glance.registered)} by stake` : WAIT, node: <StandingPanel {...panelOf(setRead, besidesOwn(set?.table))} address={validatorAddress} lastActiveRank={glance?.againstLastActive?.rank ?? null} /> }] },
     { variant: "full", panels: [{ block: "delegators", kind: delegators !== null && !drawsOrigin ? "table" : "mixed", size: "wide", isLine: delegators?.rows.length === 0 && !drawsOrigin, title: "Who is behind its stake?", summary: delegators ? `${countText(delegators.rows.length)} addresses, ${hypeText(delegators.hype)} HYPE` : WAIT, node: <DelegatorsPanel {...panelOf(read, d?.delegators)} own={own} stake={glance?.hype ?? null} address={validatorAddress} /> }] },
     { variant: "full", panels: [{ block: "events", kind: events?.total === 0 ? "table" : "mixed", size: "wide", isLine: events?.total === 0, title: "Delegation events", summary: events ? `${plural(events.total, "event")} over 30 days` : WAIT, node: <EventsPanel {...panelOf(read, d?.events)} address={validatorAddress} /> }] },
-    { variant: "full", panels: [{ block: "set", key: "group", kind: "mixed", size: "wide", title: "Against the active group", summary: glance ? `Commission ${pctText(glance.commission)}` : WAIT, node: <GroupPanel {...panelOf(setRead, set?.table)} address={validatorAddress} /> }] },
+    { variant: "full", panels: [{ block: "set", key: "group", kind: "mixed", size: "wide", title: "Against the active group", summary: glance ? `Commission ${pctText(glance.commission)}` : WAIT, node: <GroupPanel {...panelOf(setRead, besidesOwn(set?.table))} address={validatorAddress} /> }] },
     { variant: "full", panels: [{ block: "history", kind: "mixed", size: "wide", isLine: short && view === "charts", title: "Its stake by day", summary: glance ? `${hypeText(glance.hype)}, ${pctText(glance.share) || "outside the active group"}` : WAIT, node: <HistoryPanel {...panelOf(read, d?.history, daysSource(history?.points.filter((point) => point.status === null).length))} /> }] },
   ];
-  return <ValidatorsShell read={read} notReady={hook.notReady} isOff={hook.isOff} href={PAGE.set} subject="This validator" lead={<ValidatorLead identity={identity} />} rows={rows} faq={VALIDATOR_FAQ} report={(data) => <ValidatorReport data={data} set={set} onRetry={read.refetch} />} />;
+  return <ValidatorsShell read={read} notReady={hook.notReady} isOff={hook.isOff} href={PAGE.set} subject="This validator" lead={<><ValidatorLead identity={identity} />{fill.lead}</>} silent={fill.silent} rows={rows} faq={VALIDATOR_FAQ} report={(data) => <ValidatorReport data={data} set={set} onRetry={read.refetch} />} />;
 }
 
 /** The page of one validator, by its address or its signer's, Screen and Report from one read. */

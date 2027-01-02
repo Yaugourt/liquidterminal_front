@@ -69,7 +69,7 @@ export function SetReport({ data, onRetry }: { data: ValidatorsSet; onRetry: () 
     const own = ownSummary(rows);
     const { away, read } = awayRows(rows);
     const said = [
-      own.active > 0 && `${countText(own.active - own.activeUnder)} of the ${countText(own.active)} active validators hold at least the ${countText(MINIMUM_OWN_HYPE)} HYPE of their own that the documentation requires.`,
+      own.active > 0 && `${countText(own.active - own.activeUnder)} of the ${countText(own.active)} active validators${own.notRead > 0 ? " whose own stake is read" : ""} hold at least the ${countText(MINIMUM_OWN_HYPE)} HYPE of their own that the documentation requires.`,
       away.length > 0 && `Over 30 days ${countText(away.length)} of ${countText(read)} missed time, the most ${nameText(away[0].row.validator)}: ${durationText(away[0].minutes)}, its share of the 30 days left out of its uptime.`,
     ].filter(Boolean);
     chapters.push({

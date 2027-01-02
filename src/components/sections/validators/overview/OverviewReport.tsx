@@ -85,7 +85,7 @@ export function OverviewReport({ data, onRetry }: { data: ValidatorsOverview; on
     chapters.push({
       id: "known",
       subject: "The largest stakers",
-      title: `The ${countText(d.scope.addresses)} addresses read delegate ${pctText(d.shareOfActive) || hypeWords(d.activeHype)} of the active stake and have ${hypeWords(d.waitingHype)} waiting to leave.`,
+      title: `The ${plural(d.scope.read, "address", "addresses")} read ${d.scope.read === 1 ? "delegates" : "delegate"} ${pctText(d.shareOfActive) || hypeWords(d.activeHype)} of the active stake and ${d.scope.read === 1 ? "has" : "have"} ${hypeWords(d.waitingHype)} waiting to leave.`,
       text: `${scopeLine(d.scope)}. ${newcomerText(d.scope)}.${all ? ` Over every address, ${hypeWords(all.hype)} is waiting.` : ""}`,
       figure: (
         <ChapterTable

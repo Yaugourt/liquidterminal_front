@@ -208,7 +208,7 @@ export function KnownPanel({ block, state }: PanelOf<Known>) {
             <Fig label="Delegated by them" value={<Val text={pctText(d.shareOfActive)} reason="No active stake read" />} sub={`${hypeText(d.activeHype)} HYPE of the active stake`} />
             <Fig label="Waiting to leave" value={hypeText(d.waitingHype)} sub={`HYPE of ${plural(d.waitingAddresses, "address", "addresses")}`} />
           </Figs>
-          <Remark>{`The ${countText(d.scope.addresses)} addresses that staked the most on ${dayText(d.scope.listedAt)}, read again one by one.`}</Remark>
+          <Remark>{`The ${countText(d.scope.addresses)} addresses that staked the most on ${dayText(d.scope.listedAt)}, ${d.scope.read < d.scope.addresses ? `${countText(d.scope.read)} of them read so far` : "read again one by one"}.`}</Remark>
         </>
       )}
     </Panel>
