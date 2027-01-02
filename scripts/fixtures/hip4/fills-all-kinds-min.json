@@ -1,0 +1,105 @@
+{
+  "scenario": "Technical lines included (kind=all), at least 100 USDC a line.",
+  "request": {
+    "method": "GET",
+    "path": "/hip4/fills?kind=all&min=100&limit=10",
+    "headers": {}
+  },
+  "clockMs": 1796676308065,
+  "response": {
+    "status": 200,
+    "headers": {
+      "etag": "W/\"hip4-fills-377987621bc9e80a\"",
+      "cache-control": "no-cache",
+      "content-type": "application/json; charset=utf-8"
+    },
+    "body": {
+      "success": true,
+      "data": {
+        "filters": {
+          "market": null,
+          "deployer": null,
+          "min": 100,
+          "kind": "all",
+          "limit": 10
+        },
+        "fills": {
+          "status": "ok",
+          "readAt": 1796676298430,
+          "source": [
+            "hypedexer"
+          ],
+          "reasons": [],
+          "data": {
+            "rows": [
+              {
+                "time": 1796676298430,
+                "coin": "#622181",
+                "outcomeId": 62218,
+                "outcomeSide": 1,
+                "kind": "negate",
+                "dir": null,
+                "px": 1,
+                "sz": 216,
+                "notionalUsdc": 216,
+                "feeUsdc": 0,
+                "user": "0x2d6efe282a247e5968022154de935130e945e1e1",
+                "tid": 993072756064824,
+                "crossed": null,
+                "market": {
+                  "kind": "question",
+                  "id": 804,
+                  "title": "UEFA Europa League Matchday 6: Bayer 04 Leverkusen v Besiktas JK",
+                  "outcomeName": "Bayer 04 Leverkusen"
+                },
+                "deployer": "out"
+              },
+              {
+                "time": 1796676297632,
+                "coin": "#600511",
+                "outcomeId": 60051,
+                "outcomeSide": 1,
+                "kind": "trade",
+                "dir": "Sell",
+                "px": 0.75969,
+                "sz": 153,
+                "notionalUsdc": 116.23257,
+                "feeUsdc": 0.15923861,
+                "user": "0x7bfee91193d9df2ac0bfe90191d40f23c773c060",
+                "tid": 406415376595559,
+                "crossed": null,
+                "market": {
+                  "kind": "question",
+                  "id": 784,
+                  "title": "UEFA Champions League Matchday 6: Napoli v Club Brugge",
+                  "outcomeName": "Club Brugge"
+                },
+                "deployer": "out"
+              },
+              {
+                "time": 1796676294259,
+                "coin": "#629150",
+                "outcomeId": 62915,
+                "outcomeSide": 0,
+                "kind": "trade",
+                "dir": "Buy",
+                "px": 0.999,
+                "sz": 119,
+                "notionalUsdc": 118.881,
+                "feeUsdc": 0,
+                "user": "0xab30a9c41b1093098d1669d62b5f9daf96fe1b42",
+                "tid": 1002001711415543,
+                "crossed": null,
+                "market": null,
+                "deployer": null
+              }
+            ],
+            "source": "stream",
+            "since": 1796676285000,
+            "gap": null
+          }
+        }
+      }
+    }
+  }
+}

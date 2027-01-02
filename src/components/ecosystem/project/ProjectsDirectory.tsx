@@ -111,7 +111,7 @@ export const ProjectsDirectory = memo(function ProjectsDirectory() {
     const matches = (p: Project): boolean => {
       if (categoryFilter && categoryLabelOf(p) !== categoryFilter) return false;
       if (!q) return true;
-      return p.title.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q);
+      return [p.title, p.desc, ...(p.alsoKnownAs ?? [])].some((text) => text.toLowerCase().includes(q));
     };
 
     const filtered = projects.filter(matches);

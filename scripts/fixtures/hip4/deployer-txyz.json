@@ -1,0 +1,182 @@
+{
+  "scenario": "Reading of 2026-12-21: market list at 08:45:33 UTC, contexts at 08:45:35 UTC, template registry of 2026-12-07; the request is made at 08:45:35. The live fills are on and no trade of this reading is recorded: every price is null with HIP4_NO_TRADE_SEEN.",
+  "request": {
+    "method": "GET",
+    "path": "/hip4/deployers/txyz",
+    "headers": {}
+  },
+  "clockMs": 1797842735000,
+  "response": {
+    "status": 200,
+    "headers": {
+      "etag": "W/\"hip4-deployer-45adb3b78ccbff71\"",
+      "cache-control": "no-cache",
+      "content-type": "application/json; charset=utf-8"
+    },
+    "body": {
+      "success": true,
+      "data": {
+        "deployer": "txyz",
+        "asOf": {
+          "marketsAt": 1797842733000,
+          "contextsAt": 1797842735000,
+          "templatesAt": 1797842733000
+        },
+        "head": {
+          "status": "ok",
+          "readAt": 1797842733000,
+          "source": [
+            "hyperliquid"
+          ],
+          "reasons": [],
+          "data": {
+            "deployer": "txyz",
+            "inRegistry": true,
+            "address": "0x7aca09667816a4817b8bc697fb239ad42ff9f553",
+            "marketsOpen": 0,
+            "outcomesOpen": 0,
+            "contracts24h": 0,
+            "shareOfContracts": 0,
+            "questions": 0,
+            "isolated": 0,
+            "collateralUsdc": 0,
+            "shares": {
+              "markets": 0,
+              "outcomes": 0,
+              "contracts24h": 0,
+              "collateralUsdc": 0
+            },
+            "feeScale": null,
+            "delegates": 2,
+            "delegatesAll": 2,
+            "nullBecause": {}
+          }
+        },
+        "markets": {
+          "status": "ok",
+          "readAt": 1797842733000,
+          "source": [
+            "hyperliquid"
+          ],
+          "reasons": [],
+          "data": {
+            "total": 0,
+            "bound": 300,
+            "rows": []
+          }
+        },
+        "delegations": {
+          "status": "ok",
+          "readAt": 1797842733000,
+          "source": [
+            "hyperliquid"
+          ],
+          "reasons": [],
+          "data": {
+            "permissions": [
+              "registerStandaloneOutcomeFromTemplate",
+              "registerQuestionFromTemplate",
+              "registerAndAssociateNamedOutcomeFromTemplate",
+              "settleOutcome",
+              "settleQuestion"
+            ],
+            "addresses": [
+              {
+                "address": "0x786864b48a102a047b9796c2541256e5f08bbe70",
+                "permissions": {
+                  "registerStandaloneOutcomeFromTemplate": true,
+                  "registerQuestionFromTemplate": true,
+                  "registerAndAssociateNamedOutcomeFromTemplate": true,
+                  "settleOutcome": true,
+                  "settleQuestion": true
+                }
+              },
+              {
+                "address": "0x8ef95fa212d22448c9c7eafa277b4c8bbf3f9d57",
+                "permissions": {
+                  "registerStandaloneOutcomeFromTemplate": true,
+                  "registerQuestionFromTemplate": true,
+                  "registerAndAssociateNamedOutcomeFromTemplate": true,
+                  "settleOutcome": true,
+                  "settleQuestion": true
+                }
+              }
+            ],
+            "byPermission": [
+              {
+                "permission": "registerStandaloneOutcomeFromTemplate",
+                "holders": [
+                  "0x786864b48a102a047b9796c2541256e5f08bbe70",
+                  "0x8ef95fa212d22448c9c7eafa277b4c8bbf3f9d57"
+                ]
+              },
+              {
+                "permission": "registerQuestionFromTemplate",
+                "holders": [
+                  "0x786864b48a102a047b9796c2541256e5f08bbe70",
+                  "0x8ef95fa212d22448c9c7eafa277b4c8bbf3f9d57"
+                ]
+              },
+              {
+                "permission": "registerAndAssociateNamedOutcomeFromTemplate",
+                "holders": [
+                  "0x786864b48a102a047b9796c2541256e5f08bbe70",
+                  "0x8ef95fa212d22448c9c7eafa277b4c8bbf3f9d57"
+                ]
+              },
+              {
+                "permission": "settleOutcome",
+                "holders": [
+                  "0x786864b48a102a047b9796c2541256e5f08bbe70",
+                  "0x8ef95fa212d22448c9c7eafa277b4c8bbf3f9d57"
+                ]
+              },
+              {
+                "permission": "settleQuestion",
+                "holders": [
+                  "0x786864b48a102a047b9796c2541256e5f08bbe70",
+                  "0x8ef95fa212d22448c9c7eafa277b4c8bbf3f9d57"
+                ]
+              }
+            ]
+          }
+        },
+        "fees": {
+          "status": "partial",
+          "readAt": 1797842733000,
+          "source": [
+            "hyperliquid"
+          ],
+          "reasons": [
+            "HIP4_FEES_NOT_BUILT"
+          ],
+          "data": {
+            "ladder": [],
+            "notWritten": {
+              "outcomes": 0,
+              "markets": 0
+            },
+            "scale": null,
+            "feesPaidUsdc": null,
+            "deployerEstimateUsdc": null,
+            "fillsCounted": null,
+            "nullBecause": {
+              "feesPaidUsdc": "HIP4_FEES_NOT_BUILT",
+              "deployerEstimateUsdc": "HIP4_FEES_NOT_BUILT",
+              "fillsCounted": "HIP4_FEES_NOT_BUILT"
+            }
+          }
+        },
+        "settlements": {
+          "status": "unavailable",
+          "readAt": null,
+          "source": [],
+          "reasons": [
+            "HIP4_SETTLEMENTS_NOT_BUILT"
+          ],
+          "data": null
+        }
+      }
+    }
+  }
+}

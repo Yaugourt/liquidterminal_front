@@ -7,6 +7,7 @@ import { useHoldersStats, useValidators } from "@/services/explorer/validator";
 import { useHypeOverview } from "@/services/market/hype";
 import { compactHype, compactCount, formatPct } from "@/lib/formatters/numberFormatting";
 import { fmtUsd } from "./format";
+import { currentHref } from "@/lib/moved-pages";
 
 /**
  * HypeStakingCard — HYPE secured in proof-of-stake. Staked HYPE is locked and
@@ -66,7 +67,7 @@ export const HypeStakingCard = memo(function HypeStakingCard() {
       title="Staking & Security"
       tag={totalStaked != null ? `${compactHype(totalStaked)} HYPE staked` : undefined}
       viewAllLabel="All validators"
-      href="/explorer/validator"
+      href={currentHref("/explorer/validator")}
     >
       <div className="p-3.5">
         <KpiRibbon cells={cells} columns="grid-cols-1 xl:grid-cols-5" />

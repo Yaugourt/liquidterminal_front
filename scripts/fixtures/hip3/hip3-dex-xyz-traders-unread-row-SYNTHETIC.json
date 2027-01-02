@@ -1,0 +1,51 @@
+{
+  "success": true,
+  "data": {
+    "updatedAt": 1796735741843,
+    "dex": "xyz",
+    "status": "active",
+    "traders": {
+      "status": "partial",
+      "readAt": 1796735741843,
+      "source": [
+        "hypedexer"
+      ],
+      "reasons": [
+        "HIP3_TRADERS_ROWS_UNREAD"
+      ],
+      "data": {
+        "window": "rolling",
+        "rows": [
+          {
+            "rank": 1,
+            "address": "0x46921f6961bdb411b756c9712f6bdb58fbd9164f",
+            "zeroAddress": false,
+            "volumeUsd": 4568598359.722247,
+            "feesUsd": 125560.47740900025,
+            "trades": 2516002,
+            "realizedPnlUsd": 18187266.130631953
+          },
+          {
+            "rank": 3,
+            "address": "0x25773676902085225ae5751075e4161369334897",
+            "zeroAddress": false,
+            "volumeUsd": 1773845615.7595313,
+            "feesUsd": 51217.306289999986,
+            "trades": 823858,
+            "realizedPnlUsd": 1378154.9460810088
+          },
+          {
+            "rank": 4,
+            "address": "0x5c9b84105d63f0c8ed35fd62f66d9b8c6800ce01",
+            "zeroAddress": false,
+            "volumeUsd": 1669455582.605509,
+            "feesUsd": 14270.870553999992,
+            "trades": 348094,
+            "realizedPnlUsd": -1711028.8822179262
+          }
+        ],
+        "unreadRows": 1
+      }
+    }
+  }
+}

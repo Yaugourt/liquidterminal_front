@@ -96,20 +96,14 @@
     },
     {
       "id": 9,
-      "title": "Stablecoins & USDH",
+      "title": "Stablecoins",
       "description": "Every derivatives venue is ultimately denominated in something. Hyperliquid's answer evolved from simply using USDC to creating a protocol-native stablecoin standard whose economics flow back to the network rather than to an external issuer.",
       "subChapters": [
-        {
-          "id": "usdh",
-          "title": "USDH",
-          "subtitle": "The native stablecoin, decided by governance",
-          "description": "USDH is Hyperliquid's native stablecoin ticker, and the way it was assigned is as interesting as the asset itself. Rather than partnering privately with an issuer, the protocol put the ticker to a validator governance vote, with competing proposals from established stablecoin players and newcomers.\n\nNative Markets won. The winning proposal committed to routing reserve yield back into the Hyperliquid ecosystem rather than retaining it as issuer profit — the decisive argument, since it converts a cost centre (collateral sitting in an issuer's T-bills) into value that returns to the network.\n\nUSDH now serves as settlement collateral across the ecosystem, notably for several HIP-3 deployers who chose it over USDC or USDT for their markets."
-        },
         {
           "id": "aligned-quote-assets",
           "title": "Aligned Quote Assets",
           "subtitle": "Making stablecoin issuers pay rent to the network",
-          "description": "Aligned Quote Assets (AQA) generalizes the USDH idea into a standing primitive. A stablecoin issuer that wants its asset to be a first-class quote currency on Hyperliquid stakes 1,000,000 HYPE and, in exchange, earns protocol-level fee advantages for markets denominated in it.\n\nThe effect is a competitive market between issuers — USDC, USDT0, USDH, USDe and others all circulate as collateral in different corners of the ecosystem — where the privilege of being quote currency is bought with an aligned, locked stake rather than granted by a listing agreement.\n\nFor traders this means collateral choice is now a real decision: different HIP-3 markets settle in different stablecoins, and some collateral (like yield-bearing USDe) earns while it backs a position."
+          "description": "Aligned Quote Assets (AQA) is a standing primitive. A stablecoin issuer that wants its asset to be a first-class quote currency on Hyperliquid stakes 1,000,000 HYPE and, in exchange, earns protocol-level fee advantages for markets denominated in it.\n\nThe effect is a competitive market between issuers — USDC, USDT0, USDe and others all circulate as collateral in different corners of the ecosystem — where the privilege of being quote currency is bought with an aligned, locked stake rather than granted by a listing agreement.\n\nFor traders this means collateral choice is now a real decision: different HIP-3 markets settle in different stablecoins, and some collateral (like yield-bearing USDe) earns while it backs a position."
         }
       ]
     },
@@ -159,7 +153,7 @@
           "id": "hip-3",
           "title": "HIP-3",
           "subtitle": "Builder-deployed perpetuals",
-          "description": "HIP-3, live since October 2025, turned the platform from a curated exchange into permissionless perpetual-futures infrastructure — the most significant decentralization milestone in Hyperliquid's history.\n\nAny builder staking 500,000 HYPE can deploy a perpetual market for any asset — crypto, equities, commodities, rates — and capture 50% of the trading fees it generates. The protocol supplies the matching engine, risk engine, margin system and liquidation flow; the builder supplies the oracle, the product thesis and the distribution. Validators can slash 20–100% of a deployer's stake for technical failure or oracle manipulation, and slashed HYPE is burned rather than redistributed.\n\nThe result is a competitive market of market operators. TradeXYZ dominates by volume with equities, indices and commodities; Dreamcash settles RWAs in USDT0; Felix and Ventuals build on USDH, the latter listing pre-IPO names like SpaceX and OpenAI; HyENA runs crypto majors on yield-bearing USDe collateral. Note the pattern: each deployer picks its own collateral, which is why stablecoin choice became a strategic question."
+          "description": "HIP-3, live since October 2025, turned the platform from a curated exchange into permissionless perpetual-futures infrastructure — the most significant decentralization milestone in Hyperliquid's history.\n\nAny builder staking 500,000 HYPE can deploy a perpetual market for any asset — crypto, equities, commodities, rates — and capture 50% of the trading fees it generates. The protocol supplies the matching engine, risk engine, margin system and liquidation flow; the builder supplies the oracle, the product thesis and the distribution. Validators can slash 20–100% of a deployer's stake for technical failure or oracle manipulation, and slashed HYPE is burned rather than redistributed.\n\nThe result is a competitive market of market operators. TradeXYZ dominates by volume with equities, indices and commodities; Dreamcash settles RWAs in USDT0; Ventuals listed pre-IPO names like SpaceX and OpenAI; HyENA runs crypto majors on yield-bearing USDe collateral. Note the pattern: each deployer picks its own collateral, which is why stablecoin choice became a strategic question."
         },
         {
           "id": "hip-4",

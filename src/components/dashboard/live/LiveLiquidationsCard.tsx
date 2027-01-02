@@ -6,6 +6,7 @@ import { Card } from "@/components/ui/card";
 import { CardHead, DataStatus, ModuleTable, ModuleTableRow, SideBadge, TokenAvatar, type ModuleColumn } from "@/components/common";
 import { compactUsd } from "@/lib/formatters/numberFormatting";
 import { useLiveLiquidations } from "@/services/dashboard/live/useLiveLiquidations";
+import { currentHref } from "@/lib/moved-pages";
 
 // The wallet column shows while the card spans the row (sm to xl); from 2xl the
 // card is a third of the row and the market name needs the room.
@@ -35,7 +36,7 @@ function short(addr: string): string {
  * the transaction, the coin its market, the address the liquidated wallet.
  */
 export const LiveLiquidationsCard = memo(function LiveLiquidationsCard() {
-  const { rows, connected } = useLiveLiquidations(12);
+  const { rows, connected, seedState } = useLiveLiquidations(12);
   const [now, setNow] = useState(() => Date.now());
 
   // Ages tick on their own; the list itself only changes on a push.
@@ -49,12 +50,14 @@ export const LiveLiquidationsCard = memo(function LiveLiquidationsCard() {
       <CardHead
         title="Liquidations"
         actions={<DataStatus variant="live" connected={connected} />}
-        href="/explorer/liquidations"
+        href={currentHref("/explorer/liquidations")}
         viewAllLabel="All"
       />
       <div className="h-[364px] overflow-y-auto scrollbar-brand">
         {rows.length === 0 ? (
-          <div className="h-full grid place-items-center text-[12px] text-text-tertiary">Loading liquidations…</div>
+          <div className="h-full grid place-items-center text-[12px] text-text-tertiary">
+            {seedState === "loading" ? "Loading liquidations…" : connected ? "Waiting for the next liquidation…" : seedState === "failed" ? "Liquidations unavailable right now" : "No recent liquidation"}
+          </div>
         ) : (
           <ModuleTable columns={COLUMNS} density="compact">
             {rows.map((l) => (

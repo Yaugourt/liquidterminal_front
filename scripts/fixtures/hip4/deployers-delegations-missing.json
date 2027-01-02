@@ -1,0 +1,455 @@
+{
+  "scenario": "A market list copy written before the delegations were kept: delegations unavailable (HIP4_DELEGATIONS_NOT_IN_COPY), delegates null, the rest unchanged.",
+  "request": {
+    "method": "GET",
+    "path": "/hip4/deployers",
+    "headers": {}
+  },
+  "clockMs": 1796633807000,
+  "response": {
+    "status": 200,
+    "headers": {
+      "etag": "W/\"hip4-deployers-85b3c8da3dc8a37c\"",
+      "cache-control": "no-cache",
+      "content-type": "application/json; charset=utf-8"
+    },
+    "body": {
+      "success": true,
+      "data": {
+        "asOf": {
+          "marketsAt": 1796633807000,
+          "contextsAt": 1796633802000,
+          "templatesAt": 1796633807000
+        },
+        "glance": {
+          "status": "partial",
+          "readAt": 1796633802000,
+          "source": [
+            "hyperliquid"
+          ],
+          "reasons": [
+            "HIP4_DELEGATIONS_NOT_IN_COPY"
+          ],
+          "data": {
+            "registry": {
+              "entries": 4,
+              "withOpenMarkets": 3,
+              "withoutOpenMarkets": 1
+            },
+            "marketsOpen": {
+              "total": 206,
+              "byDeployers": 201,
+              "byProtocol": 5
+            },
+            "outcomesOpen": {
+              "total": 328,
+              "byProtocol": 8
+            },
+            "contracts24h": 12958299,
+            "collateralUsdc": {
+              "value": 1198144,
+              "method": "ours"
+            },
+            "delegatedAddresses": null
+          }
+        },
+        "table": {
+          "status": "partial",
+          "readAt": 1796633802000,
+          "source": [
+            "hyperliquid"
+          ],
+          "reasons": [
+            "HIP4_DELEGATIONS_NOT_IN_COPY"
+          ],
+          "data": {
+            "rows": [
+              {
+                "deployer": "skew",
+                "inRegistry": true,
+                "address": "0x08e9c89f46dccee91bdb85c6532eb93a4c335efe",
+                "marketsOpen": 107,
+                "outcomesOpen": 107,
+                "contracts24h": 831,
+                "shareOfContracts": 0.00006412878727370004,
+                "collateralUsdc": 5141,
+                "feeScale": {
+                  "min": 1,
+                  "max": 1,
+                  "atOne": 107,
+                  "absent": 0
+                },
+                "delegates": null,
+                "delegatesAll": null,
+                "nullBecause": {
+                  "delegates": "HIP4_DELEGATIONS_NOT_IN_COPY",
+                  "delegatesAll": "HIP4_DELEGATIONS_NOT_IN_COPY"
+                }
+              },
+              {
+                "deployer": "out",
+                "inRegistry": true,
+                "address": "0x0c46eb73fae2816f219fcf11f50d6d3c59b5819e",
+                "marketsOpen": 80,
+                "outcomesOpen": 199,
+                "contracts24h": 12943720,
+                "shareOfContracts": 0.99887492949499,
+                "collateralUsdc": 1168799,
+                "feeScale": {
+                  "min": 1,
+                  "max": 1,
+                  "atOne": 196,
+                  "absent": 3
+                },
+                "delegates": null,
+                "delegatesAll": null,
+                "nullBecause": {
+                  "delegates": "HIP4_DELEGATIONS_NOT_IN_COPY",
+                  "delegatesAll": "HIP4_DELEGATIONS_NOT_IN_COPY"
+                }
+              },
+              {
+                "deployer": "fox",
+                "inRegistry": true,
+                "address": "0x10f32d13169dace9fa37ad7dcdc9071c290f3c11",
+                "marketsOpen": 14,
+                "outcomesOpen": 14,
+                "contracts24h": 1737,
+                "shareOfContracts": 0.00013404537123275207,
+                "collateralUsdc": 1275,
+                "feeScale": {
+                  "min": null,
+                  "max": null,
+                  "atOne": 0,
+                  "absent": 14
+                },
+                "delegates": null,
+                "delegatesAll": null,
+                "nullBecause": {
+                  "delegates": "HIP4_DELEGATIONS_NOT_IN_COPY",
+                  "delegatesAll": "HIP4_DELEGATIONS_NOT_IN_COPY"
+                }
+              },
+              {
+                "deployer": "txyz",
+                "inRegistry": true,
+                "address": "0x7aca09667816a4817b8bc697fb239ad42ff9f553",
+                "marketsOpen": 0,
+                "outcomesOpen": 0,
+                "contracts24h": 0,
+                "shareOfContracts": 0,
+                "collateralUsdc": 0,
+                "feeScale": null,
+                "delegates": null,
+                "delegatesAll": null,
+                "nullBecause": {
+                  "delegates": "HIP4_DELEGATIONS_NOT_IN_COPY",
+                  "delegatesAll": "HIP4_DELEGATIONS_NOT_IN_COPY"
+                }
+              },
+              {
+                "deployer": "protocol",
+                "inRegistry": false,
+                "address": null,
+                "marketsOpen": 5,
+                "outcomesOpen": 8,
+                "contracts24h": 12011,
+                "shareOfContracts": 0.0009268963465035033,
+                "collateralUsdc": 22929,
+                "feeScale": {
+                  "min": null,
+                  "max": null,
+                  "atOne": 0,
+                  "absent": 8
+                },
+                "delegates": null,
+                "delegatesAll": null,
+                "nullBecause": {
+                  "address": "HIP4_NOT_A_REGISTRY_ENTRY",
+                  "delegates": "HIP4_NOT_A_REGISTRY_ENTRY",
+                  "delegatesAll": "HIP4_NOT_A_REGISTRY_ENTRY"
+                }
+              }
+            ]
+          }
+        },
+        "shares": {
+          "status": "ok",
+          "readAt": 1796633802000,
+          "source": [
+            "hyperliquid"
+          ],
+          "reasons": [],
+          "data": {
+            "markets": {
+              "total": 206,
+              "parts": [
+                {
+                  "deployer": "skew",
+                  "value": 107,
+                  "share": 0.5194174757281553
+                },
+                {
+                  "deployer": "out",
+                  "value": 80,
+                  "share": 0.3883495145631068
+                },
+                {
+                  "deployer": "fox",
+                  "value": 14,
+                  "share": 0.06796116504854369
+                },
+                {
+                  "deployer": "txyz",
+                  "value": 0,
+                  "share": 0
+                },
+                {
+                  "deployer": "protocol",
+                  "value": 5,
+                  "share": 0.024271844660194174
+                }
+              ],
+              "largest": {
+                "deployer": "skew",
+                "share": 0.5194174757281553
+              }
+            },
+            "outcomes": {
+              "total": 328,
+              "parts": [
+                {
+                  "deployer": "skew",
+                  "value": 107,
+                  "share": 0.32621951219512196
+                },
+                {
+                  "deployer": "out",
+                  "value": 199,
+                  "share": 0.6067073170731707
+                },
+                {
+                  "deployer": "fox",
+                  "value": 14,
+                  "share": 0.042682926829268296
+                },
+                {
+                  "deployer": "txyz",
+                  "value": 0,
+                  "share": 0
+                },
+                {
+                  "deployer": "protocol",
+                  "value": 8,
+                  "share": 0.024390243902439025
+                }
+              ],
+              "largest": {
+                "deployer": "out",
+                "share": 0.6067073170731707
+              }
+            },
+            "contracts24h": {
+              "total": 12958299,
+              "parts": [
+                {
+                  "deployer": "skew",
+                  "value": 831,
+                  "share": 0.00006412878727370004
+                },
+                {
+                  "deployer": "out",
+                  "value": 12943720,
+                  "share": 0.99887492949499
+                },
+                {
+                  "deployer": "fox",
+                  "value": 1737,
+                  "share": 0.00013404537123275207
+                },
+                {
+                  "deployer": "txyz",
+                  "value": 0,
+                  "share": 0
+                },
+                {
+                  "deployer": "protocol",
+                  "value": 12011,
+                  "share": 0.0009268963465035033
+                }
+              ],
+              "largest": {
+                "deployer": "out",
+                "share": 0.99887492949499
+              }
+            },
+            "collateralUsdc": {
+              "total": 1198144,
+              "parts": [
+                {
+                  "deployer": "skew",
+                  "value": 5141,
+                  "share": 0.00429080310880829
+                },
+                {
+                  "deployer": "out",
+                  "value": 1168799,
+                  "share": 0.9755079522995567
+                },
+                {
+                  "deployer": "fox",
+                  "value": 1275,
+                  "share": 0.0010641458789594574
+                },
+                {
+                  "deployer": "txyz",
+                  "value": 0,
+                  "share": 0
+                },
+                {
+                  "deployer": "protocol",
+                  "value": 22929,
+                  "share": 0.019137098712675604
+                }
+              ],
+              "largest": {
+                "deployer": "out",
+                "share": 0.9755079522995567
+              }
+            }
+          }
+        },
+        "delegations": {
+          "status": "unavailable",
+          "readAt": null,
+          "source": [],
+          "reasons": [
+            "HIP4_DELEGATIONS_NOT_IN_COPY"
+          ],
+          "data": null
+        },
+        "fees": {
+          "status": "partial",
+          "readAt": 1796633807000,
+          "source": [
+            "hyperliquid"
+          ],
+          "reasons": [
+            "HIP4_FEES_NOT_BUILT"
+          ],
+          "data": {
+            "ladder": [
+              {
+                "scale": 1,
+                "outcomes": 303,
+                "markets": 184,
+                "userPaysMultiple": 2,
+                "deployerShare": 0.5
+              }
+            ],
+            "notWritten": {
+              "outcomes": 25,
+              "markets": 22
+            },
+            "rows": [
+              {
+                "deployer": "skew",
+                "inRegistry": true,
+                "scale": {
+                  "min": 1,
+                  "max": 1,
+                  "atOne": 107,
+                  "absent": 0
+                },
+                "feesPaidUsdc": null,
+                "deployerEstimateUsdc": null,
+                "fillsCounted": null,
+                "nullBecause": {
+                  "feesPaidUsdc": "HIP4_FEES_NOT_BUILT",
+                  "deployerEstimateUsdc": "HIP4_FEES_NOT_BUILT",
+                  "fillsCounted": "HIP4_FEES_NOT_BUILT"
+                }
+              },
+              {
+                "deployer": "out",
+                "inRegistry": true,
+                "scale": {
+                  "min": 1,
+                  "max": 1,
+                  "atOne": 196,
+                  "absent": 3
+                },
+                "feesPaidUsdc": null,
+                "deployerEstimateUsdc": null,
+                "fillsCounted": null,
+                "nullBecause": {
+                  "feesPaidUsdc": "HIP4_FEES_NOT_BUILT",
+                  "deployerEstimateUsdc": "HIP4_FEES_NOT_BUILT",
+                  "fillsCounted": "HIP4_FEES_NOT_BUILT"
+                }
+              },
+              {
+                "deployer": "fox",
+                "inRegistry": true,
+                "scale": {
+                  "min": null,
+                  "max": null,
+                  "atOne": 0,
+                  "absent": 14
+                },
+                "feesPaidUsdc": null,
+                "deployerEstimateUsdc": null,
+                "fillsCounted": null,
+                "nullBecause": {
+                  "feesPaidUsdc": "HIP4_FEES_NOT_BUILT",
+                  "deployerEstimateUsdc": "HIP4_FEE_SCALE_ABSENT",
+                  "fillsCounted": "HIP4_FEES_NOT_BUILT"
+                }
+              },
+              {
+                "deployer": "txyz",
+                "inRegistry": true,
+                "scale": null,
+                "feesPaidUsdc": null,
+                "deployerEstimateUsdc": null,
+                "fillsCounted": null,
+                "nullBecause": {
+                  "feesPaidUsdc": "HIP4_FEES_NOT_BUILT",
+                  "deployerEstimateUsdc": "HIP4_FEES_NOT_BUILT",
+                  "fillsCounted": "HIP4_FEES_NOT_BUILT"
+                }
+              },
+              {
+                "deployer": "protocol",
+                "inRegistry": false,
+                "scale": {
+                  "min": null,
+                  "max": null,
+                  "atOne": 0,
+                  "absent": 8
+                },
+                "feesPaidUsdc": null,
+                "deployerEstimateUsdc": null,
+                "fillsCounted": null,
+                "nullBecause": {
+                  "feesPaidUsdc": "HIP4_FEES_NOT_BUILT",
+                  "deployerEstimateUsdc": "HIP4_FEE_SCALE_ABSENT",
+                  "fillsCounted": "HIP4_FEES_NOT_BUILT"
+                }
+              }
+            ]
+          }
+        },
+        "held": {
+          "status": "unavailable",
+          "readAt": null,
+          "source": [],
+          "reasons": [
+            "HIP4_SETTLEMENTS_NOT_BUILT"
+          ],
+          "data": null
+        }
+      }
+    }
+  }
+}

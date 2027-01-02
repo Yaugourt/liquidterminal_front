@@ -1,6 +1,8 @@
 export interface Project {
   id: number;
   title: string;
+  /** The titles of the rows left out as another spelling of this one. Missing from an older back. */
+  alsoKnownAs?: string[];
   desc: string;
   logo: string;
   banner?: string;
@@ -308,22 +310,9 @@ export interface UseChainStatsResult {
 export interface CreateProjectInput {
   title: string;
   desc: string;
-  logo: string;
-  banner?: string;
-  twitter?: string;
-  discord?: string;
-  telegram?: string;
-  website?: string;
-  token?: string;
-  categoryIds?: number[];
-}
-
-// Nouveau type pour la création avec upload de fichier
-export interface CreateProjectWithUploadInput {
-  title: string;
-  desc: string;
-  logo?: File; // Fichier uploadé
-  banner?: File; // Fichier uploadé
+  /** A link, or the file itself. */
+  logo: string | File;
+  banner?: string | File;
   twitter?: string;
   discord?: string;
   telegram?: string;
@@ -353,7 +342,6 @@ export interface CategoryResponse {
 // Types pour les hooks de mutation
 export interface UseCreateProjectResult {
   createProject: (data: CreateProjectInput) => Promise<Project | null>;
-  createProjectWithUpload: (data: CreateProjectWithUploadInput) => Promise<Project | null>;
   isLoading: boolean;
   error: Error | null;
 }

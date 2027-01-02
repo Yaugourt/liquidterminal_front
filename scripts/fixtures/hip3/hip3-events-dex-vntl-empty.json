@@ -1,0 +1,24 @@
+{
+  "success": true,
+  "data": {
+    "updatedAt": 1796625270000,
+    "query": {
+      "dex": "vntl",
+      "kind": null
+    },
+    "events": {
+      "status": "ok",
+      "readAt": 1796625270000,
+      "source": [
+        "liquidterminal"
+      ],
+      "reasons": [],
+      "data": {
+        "since": 1796614500000,
+        "lookedAt": 1796625300000,
+        "matching": 0,
+        "rows": []
+      }
+    }
+  }
+}

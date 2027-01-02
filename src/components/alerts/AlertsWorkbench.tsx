@@ -23,6 +23,8 @@ import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { CardHead } from "@/components/common";
 import { TelegramLinkCard } from "@/components/profile/TelegramLinkCard";
+import { alertErrorText } from "@/components/socle/alerts/alert-source";
+import { availableAlertTypes, describeAlertRule } from "@/components/socle/alerts/registry";
 import { usePerpMarkets } from "@/services/market/perp/hooks/usePerpMarket";
 import {
   getAlertRules,
@@ -43,57 +45,25 @@ interface TypeDef {
   coin: "required" | "optional" | "none";
 }
 
-const TYPES: TypeDef[] = [
-  { type: "price_cross", label: "Price level", hint: "A perp crosses a price you set.", icon: Target, coin: "required" },
-  { type: "price_move", label: "Price move", hint: "A big % move in 1h or 24h, on one coin or any.", icon: TrendingUp, coin: "optional" },
-  { type: "liq_cascade", label: "Liquidation cascade", hint: "Liquidations piling up within 60 seconds.", icon: Flame, coin: "optional" },
-  { type: "funding", label: "Extreme funding", hint: "Funding past an annualized rate, either side.", icon: Gauge, coin: "optional" },
-  { type: "oi_surge", label: "Open interest surge", hint: "Fresh leverage piling in over the last hour.", icon: Layers, coin: "optional" },
-  { type: "listing", label: "New listings", hint: "A new perp market goes live.", icon: Rocket, coin: "none" },
-  { type: "leverage", label: "Leverage changes", hint: "A market's max leverage is raised or cut.", icon: Activity, coin: "optional" },
-  {
-    type: "reserve_yield",
-    label: "Reserve yield",
-    hint: "The USDC reserve yield reaches the protocol, then the Assistance Fund.",
-    icon: Banknote,
-    coin: "none",
-  },
-];
+const ICONS: Record<AlertRuleType, typeof Target> = {
+  price_cross: Target,
+  price_move: TrendingUp,
+  liq_cascade: Flame,
+  funding: Gauge,
+  oi_surge: Layers,
+  listing: Rocket,
+  leverage: Activity,
+  reserve_yield: Banknote,
+};
+
+// The catalogue is the registry of alert types, shared with the alert bells: a type the backend cannot create yet is not listed.
+const TYPES: TypeDef[] = availableAlertTypes().map((t) => ({ type: t.id, label: t.label, hint: t.hint, icon: ICONS[t.id], coin: t.coin }));
 const TYPE_BY_ID = Object.fromEntries(TYPES.map((t) => [t.type, t])) as Record<AlertRuleType, TypeDef>;
 
 const CASCADE_PRESETS = [250_000, 1_000_000, 5_000_000, 10_000_000];
 const usd = (v: number) =>
   v >= 1e6 ? `$${(v / 1e6).toFixed(v % 1e6 ? 1 : 0)}M` : v >= 1e3 ? `$${(v / 1e3).toFixed(0)}K` : `$${v}`;
 const price = (v: number) => `$${v.toLocaleString("en-US", { maximumSignificantDigits: 6 })}`;
-
-function errorText(err: unknown): string {
-  const data = (err as { response?: { data?: { error?: string; message?: string } } })?.response?.data;
-  return data?.error || data?.message || "Something went wrong. Try again.";
-}
-
-/** One-line reading of a rule's settings, for the list. */
-function describe(rule: AlertRule): string {
-  const p = rule.params;
-  const where = (p.coin as string | null) ?? "Any coin";
-  switch (rule.type) {
-    case "price_cross":
-      return `${where} crosses ${p.direction} ${price(p.level as number)}`;
-    case "price_move":
-      return `${where} ${p.direction === "up" ? "up" : p.direction === "down" ? "down" : "up or down"} ${p.pct}% in ${p.window}`;
-    case "funding":
-      return `${where} funding beyond ${p.aprPct}% APR`;
-    case "oi_surge":
-      return `${where} open interest +${p.pct}% in 1h (min ${usd(p.minOiUsd as number)})`;
-    case "listing":
-      return "Every new perp market";
-    case "leverage":
-      return `${where} max leverage changes`;
-    case "liq_cascade":
-      return `${(p.coin as string | null) ?? "All markets"}: ${usd(p.minUsd as number)}+ liquidated within 60s`;
-    case "reserve_yield":
-      return "Each USDC reserve yield payment, and its transfer to the Assistance Fund";
-  }
-}
 
 /**
  * Alert builder and list for the generic market alerts. Wallet alerts live
@@ -266,7 +236,7 @@ export function NewAlertCard({
       onCreated(rule);
       toast.success(`Alert on: ${rule.name}`);
     } catch (err) {
-      toast.error(errorText(err));
+      toast.error(alertErrorText(err));
     } finally {
       setSaving(false);
     }
@@ -410,7 +380,7 @@ export function RuleRow({ rule, onChange, onDelete }: { rule: AlertRule; onChang
     try {
       onChange(await updateAlertRule(rule.id, { isActive }));
     } catch (err) {
-      toast.error(errorText(err));
+      toast.error(alertErrorText(err));
     } finally {
       setBusy(false);
     }
@@ -421,7 +391,7 @@ export function RuleRow({ rule, onChange, onDelete }: { rule: AlertRule; onChang
       await deleteAlertRule(rule.id);
       onDelete();
     } catch (err) {
-      toast.error(errorText(err));
+      toast.error(alertErrorText(err));
       setBusy(false);
     }
   };
@@ -434,7 +404,7 @@ export function RuleRow({ rule, onChange, onDelete }: { rule: AlertRule; onChang
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-medium text-text-primary">{rule.name}</p>
         <p className="truncate text-xs text-text-tertiary">
-          {def?.label ?? rule.type} · {describe(rule)}
+          {def?.label ?? rule.type} · {describeAlertRule(rule)}
         </p>
       </div>
       <button

@@ -8,7 +8,7 @@ export default function MarketLayout({
 }: {
   children: React.ReactNode;
 }) {
-  // Section tabs come from the shared SectionNav in the header.
+  // Section tabs come from the shared tab bar (`SectionBand`, under the top bar).
   return children;
 }
 

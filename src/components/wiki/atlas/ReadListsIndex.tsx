@@ -29,7 +29,7 @@ function hostnameOf(url: string): string {
  */
 export function ReadListsIndex() {
   const router = useRouter();
-  const { readLists, pagination, loading, updateParams } = usePublicReadLists({ limit: 24 });
+  const { readLists, pagination, loading, error, updateParams } = usePublicReadLists({ limit: 24 });
   const [search, setSearch] = useState("");
   const popular = usePopularWikiResources(5);
 
@@ -97,7 +97,7 @@ export function ReadListsIndex() {
         <div className="min-w-0 space-y-2">
           <TypedDataTable
             title="All lists"
-            tag={`${pagination?.total ?? readLists.length} lists`}
+            tag={error && !readLists.length ? undefined : `${pagination?.total ?? readLists.length} lists`}
             toolbar={
               <TableSearch
                 value={search}
@@ -114,6 +114,7 @@ export function ReadListsIndex() {
             columns={columns}
             getRowKey={(l) => l.id}
             isLoading={loading}
+            emptyMessage={error ? "Read lists unavailable right now" : search ? "No list matches" : "No public list yet"}
             onRowClick={(l) => router.push(detailHref(l))}
           />
 
@@ -138,7 +139,7 @@ export function ReadListsIndex() {
 
           <OverviewModule title="Most saved" tag="read-list saves">
             {popular.resources.length === 0 ? (
-              <p className="px-3.5 py-4 text-[11.5px] text-text-tertiary">No saved resource yet.</p>
+              <p className="px-3.5 py-4 text-[11.5px] text-text-tertiary">{popular.error ? "Saved articles unavailable right now." : "No saved resource yet."}</p>
             ) : (
               popular.resources.map((r, i) => (
                 <a key={r.id} href={safeHref(r.url)} target="_blank" rel="noopener noreferrer" className="block">

@@ -1,0 +1,1 @@
+{"scenario":"The ETag of the answer sent back","request":{"method":"GET","path":"/hip4/settled","headers":{"if-none-match":"W/\"hip4-settled-180bf9848d4a7d74\""}},"clockMs":1797842735000,"response":{"status":304,"headers":{"etag":"W/\"hip4-settled-180bf9848d4a7d74\"","cache-control":"no-cache"},"body":null}}

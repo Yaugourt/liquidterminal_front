@@ -15,6 +15,7 @@ import type { SpotToken } from "@/services/market/spot/types";
 import type { PerpMarketData } from "@/services/market/perp/types";
 import { compactUsd, formatNumber } from "@/lib/formatters/numberFormatting";
 import { useNumberFormat, type NumberFormatType } from "@/store/number-format.store";
+import { currentHref } from "@/lib/moved-pages";
 
 /**
  * MoversCard — top tokens d'un marché (spot OU perp) sur le Dashboard.
@@ -76,7 +77,7 @@ export const MoversCard = memo(function MoversCard({ market }: { market: Market 
   const spot = useTrendingSpotTokens(TOP_N, "volume", "desc");
   const perp = useTrendingPerpMarkets(TOP_N, "volume", "desc");
 
-  const { data, isLoading, isRefreshing, refetch, dataUpdatedAt } =
+  const { data, isLoading, isRefreshing, error, refetch, dataUpdatedAt } =
     market === "spot" ? spot : perp;
   const isSpot = market === "spot";
 
@@ -94,14 +95,15 @@ export const MoversCard = memo(function MoversCard({ market }: { market: Market 
       })
       .sort((a, b) => b.volume - a.volume);
   }, [data, live, isSpot]);
-  const isLive = !isSpot && live !== null;
+  // The socket only refreshes rows the poll brought: with no row, nothing is live.
+  const isLive = !isSpot && live !== null && rows.length > 0;
 
   return (
     <OverviewModule
       title={isSpot ? "Trending Spot" : "Trending Perpetuals"}
-      tag={`${rows.length} markets`}
+      tag={rows.length ? `${rows.length} markets` : undefined}
       viewAllLabel={isSpot ? "All spot" : "All perp"}
-      href={`/market/${market}`}
+      href={currentHref(`/market/${market}`)}
       actions={
         isLive ? (
           <DataStatus variant="live" />
@@ -125,11 +127,12 @@ export const MoversCard = memo(function MoversCard({ market }: { market: Market 
           { header: "Volume", width: 84, className: "hidden sm:table-cell" },
         ]}
       >
-        {isLoading && rows.length === 0 && (
+        {rows.length === 0 && (
           <tr>
-            <td colSpan={4} className="px-4 py-2.5 text-[12px] text-text-tertiary">
-              …
+            <td colSpan={3} className="px-4 py-2.5 text-[12px] text-text-tertiary">
+              {isLoading ? "…" : error ? "Markets unavailable right now" : "No market"}
             </td>
+            <td className="hidden sm:table-cell" />
           </tr>
         )}
         {rows.map((row, idx) => {

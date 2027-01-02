@@ -1,0 +1,17 @@
+{
+  "success": true,
+  "data": {
+    "updatedAt": null,
+    "dex": "xyz",
+    "status": "active",
+    "traders": {
+      "status": "unavailable",
+      "readAt": null,
+      "source": [],
+      "reasons": [
+        "HIP3_TRADERS_OFF"
+      ],
+      "data": null
+    }
+  }
+}

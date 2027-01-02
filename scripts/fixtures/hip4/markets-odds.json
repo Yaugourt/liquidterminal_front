@@ -1,0 +1,1199 @@
+{
+  "scenario": "Hyperliquid's outcomeMeta and spotMetaAndAssetCtxs of 2026-12-29 08:29:16 UTC, read together and turned into the answer by the back's own code; the templates are those of 2026-12-07, the last trades are not read. First page, default sort (contracts).",
+  "request": {
+    "method": "GET",
+    "path": "/hip4/markets",
+    "headers": {}
+  },
+  "clockMs": 1798532956000,
+  "response": {
+    "status": 200,
+    "headers": {
+      "etag": "W/\"hip4-markets-odds\"",
+      "cache-control": "no-cache",
+      "content-type": "application/json; charset=utf-8"
+    },
+    "body": {
+      "success": true,
+      "data": {
+        "asOf": {
+          "marketsAt": 1798532956000,
+          "contextsAt": 1798532956000,
+          "templatesAt": 1798532956000
+        },
+        "filters": {
+          "category": null,
+          "deployer": null,
+          "status": null,
+          "closes": null,
+          "q": null
+        },
+        "glance": {
+          "status": "ok",
+          "readAt": 1798532956000,
+          "source": [
+            "hyperliquid"
+          ],
+          "reasons": [],
+          "data": {
+            "marketsOpen": {
+              "total": 338,
+              "questions": 36,
+              "isolated": 302
+            },
+            "live": {
+              "total": 331,
+              "questions": 36,
+              "isolated": 295
+            },
+            "awaiting": 7,
+            "collateralUsdc": {
+              "total": 1659720,
+              "live": 1658202,
+              "awaiting": 1518,
+              "largest": 166700,
+              "method": "ours"
+            },
+            "contracts24h": {
+              "total": 19527672,
+              "sports": 18632749,
+              "marketsTraded": 222
+            },
+            "closes": {
+              "h1": 20,
+              "h24": 146,
+              "d7": 303,
+              "later": 24,
+              "noKey": 4
+            }
+          }
+        },
+        "schedule": {
+          "status": "ok",
+          "readAt": 1798532956000,
+          "source": [
+            "hyperliquid"
+          ],
+          "reasons": [],
+          "data": {
+            "days": [
+              {
+                "at": 1798502400000,
+                "total": 117,
+                "byCategory": {
+                  "sports": 6,
+                  "price": 111,
+                  "economy": 0,
+                  "recurring": 0,
+                  "other": 0
+                }
+              },
+              {
+                "at": 1798588800000,
+                "total": 44,
+                "byCategory": {
+                  "sports": 20,
+                  "price": 19,
+                  "economy": 0,
+                  "recurring": 5,
+                  "other": 0
+                }
+              },
+              {
+                "at": 1798675200000,
+                "total": 18,
+                "byCategory": {
+                  "sports": 18,
+                  "price": 0,
+                  "economy": 0,
+                  "recurring": 0,
+                  "other": 0
+                }
+              },
+              {
+                "at": 1798761600000,
+                "total": 68,
+                "byCategory": {
+                  "sports": 11,
+                  "price": 57,
+                  "economy": 0,
+                  "recurring": 0,
+                  "other": 0
+                }
+              },
+              {
+                "at": 1798848000000,
+                "total": 11,
+                "byCategory": {
+                  "sports": 11,
+                  "price": 0,
+                  "economy": 0,
+                  "recurring": 0,
+                  "other": 0
+                }
+              },
+              {
+                "at": 1798934400000,
+                "total": 22,
+                "byCategory": {
+                  "sports": 22,
+                  "price": 0,
+                  "economy": 0,
+                  "recurring": 0,
+                  "other": 0
+                }
+              },
+              {
+                "at": 1799020800000,
+                "total": 22,
+                "byCategory": {
+                  "sports": 2,
+                  "price": 20,
+                  "economy": 0,
+                  "recurring": 0,
+                  "other": 0
+                }
+              },
+              {
+                "at": 1799107200000,
+                "total": 1,
+                "byCategory": {
+                  "sports": 1,
+                  "price": 0,
+                  "economy": 0,
+                  "recurring": 0,
+                  "other": 0
+                }
+              },
+              {
+                "at": 1799193600000,
+                "total": 0,
+                "byCategory": {
+                  "sports": 0,
+                  "price": 0,
+                  "economy": 0,
+                  "recurring": 0,
+                  "other": 0
+                }
+              },
+              {
+                "at": 1799280000000,
+                "total": 0,
+                "byCategory": {
+                  "sports": 0,
+                  "price": 0,
+                  "economy": 0,
+                  "recurring": 0,
+                  "other": 0
+                }
+              },
+              {
+                "at": 1799366400000,
+                "total": 23,
+                "byCategory": {
+                  "sports": 0,
+                  "price": 23,
+                  "economy": 0,
+                  "recurring": 0,
+                  "other": 0
+                }
+              },
+              {
+                "at": 1799452800000,
+                "total": 0,
+                "byCategory": {
+                  "sports": 0,
+                  "price": 0,
+                  "economy": 0,
+                  "recurring": 0,
+                  "other": 0
+                }
+              },
+              {
+                "at": 1799539200000,
+                "total": 0,
+                "byCategory": {
+                  "sports": 0,
+                  "price": 0,
+                  "economy": 0,
+                  "recurring": 0,
+                  "other": 0
+                }
+              },
+              {
+                "at": 1799625600000,
+                "total": 0,
+                "byCategory": {
+                  "sports": 0,
+                  "price": 0,
+                  "economy": 0,
+                  "recurring": 0,
+                  "other": 0
+                }
+              }
+            ],
+            "later": {
+              "total": 1,
+              "byCategory": {
+                "sports": 0,
+                "price": 0,
+                "economy": 1,
+                "recurring": 0,
+                "other": 0
+              }
+            },
+            "noKey": {
+              "total": 4,
+              "byCategory": {
+                "sports": 4,
+                "price": 0,
+                "economy": 0,
+                "recurring": 0,
+                "other": 0
+              }
+            }
+          }
+        },
+        "awaiting": {
+          "status": "ok",
+          "readAt": 1798532956000,
+          "source": [
+            "hyperliquid"
+          ],
+          "reasons": [],
+          "data": {
+            "total": 7,
+            "rows": [
+              {
+                "kind": "outcome",
+                "id": 91965,
+                "title": "WTI above 80.19 on Dec 28, 9:45 PM UTC?",
+                "category": "price",
+                "deployer": "fox",
+                "outcomeCount": 1,
+                "contracts24h": 0,
+                "collateralUsdc": 0,
+                "closesAt": 1798494300000,
+                "closesKey": "time",
+                "feeScale": null,
+                "status": "awaiting",
+                "price": {
+                  "outcomeId": 91965,
+                  "outcomeName": null,
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_FILLS_FEED_OFF"
+                },
+                "delayMs": 38656000
+              },
+              {
+                "kind": "outcome",
+                "id": 91998,
+                "title": "WTI above 80.11 on Dec 28, 10:15 PM UTC?",
+                "category": "price",
+                "deployer": "fox",
+                "outcomeCount": 1,
+                "contracts24h": 0,
+                "collateralUsdc": 0,
+                "closesAt": 1798496100000,
+                "closesKey": "time",
+                "feeScale": null,
+                "status": "awaiting",
+                "price": {
+                  "outcomeId": 91998,
+                  "outcomeName": null,
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_FILLS_FEED_OFF"
+                },
+                "delayMs": 36856000
+              },
+              {
+                "kind": "outcome",
+                "id": 92158,
+                "title": "BTC above 48,972.58 on Dec 29, 12:50 AM UTC?",
+                "category": "price",
+                "deployer": "fox",
+                "outcomeCount": 1,
+                "contracts24h": 1540,
+                "collateralUsdc": 944,
+                "closesAt": 1798505400000,
+                "closesKey": "time",
+                "feeScale": null,
+                "status": "awaiting",
+                "price": {
+                  "outcomeId": 92158,
+                  "outcomeName": null,
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_FILLS_FEED_OFF"
+                },
+                "delayMs": 27556000
+              },
+              {
+                "kind": "outcome",
+                "id": 82817,
+                "title": "NBA Regular Season: Minnesota Timberwolves v Denver Nuggets",
+                "category": "sports",
+                "deployer": "port",
+                "outcomeCount": 1,
+                "contracts24h": 395,
+                "collateralUsdc": 574,
+                "closesAt": 1798515000000,
+                "closesKey": "scheduledStart",
+                "feeScale": 1,
+                "status": "awaiting",
+                "price": {
+                  "outcomeId": 82817,
+                  "outcomeName": null,
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_FILLS_FEED_OFF"
+                },
+                "delayMs": 17956000
+              },
+              {
+                "kind": "outcome",
+                "id": 92319,
+                "title": "WTI above 80.79 on Dec 29, 3:45 AM UTC?",
+                "category": "price",
+                "deployer": "fox",
+                "outcomeCount": 1,
+                "contracts24h": 0,
+                "collateralUsdc": 0,
+                "closesAt": 1798515900000,
+                "closesKey": "time",
+                "feeScale": null,
+                "status": "awaiting",
+                "price": {
+                  "outcomeId": 92319,
+                  "outcomeName": null,
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_FILLS_FEED_OFF"
+                },
+                "delayMs": 17056000
+              },
+              {
+                "kind": "outcome",
+                "id": 92394,
+                "title": "WTI above 80.82 on Dec 29, 5:00 AM UTC?",
+                "category": "price",
+                "deployer": "fox",
+                "outcomeCount": 1,
+                "contracts24h": 0,
+                "collateralUsdc": 0,
+                "closesAt": 1798520400000,
+                "closesKey": "time",
+                "feeScale": null,
+                "status": "awaiting",
+                "price": {
+                  "outcomeId": 92394,
+                  "outcomeName": null,
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_FILLS_FEED_OFF"
+                },
+                "delayMs": 12556000
+              },
+              {
+                "kind": "outcome",
+                "id": 92427,
+                "title": "WTI above 80.97 on Dec 29, 5:30 AM UTC?",
+                "category": "price",
+                "deployer": "fox",
+                "outcomeCount": 1,
+                "contracts24h": 0,
+                "collateralUsdc": 0,
+                "closesAt": 1798522200000,
+                "closesKey": "time",
+                "feeScale": null,
+                "status": "awaiting",
+                "price": {
+                  "outcomeId": 92427,
+                  "outcomeName": null,
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_FILLS_FEED_OFF"
+                },
+                "delayMs": 10756000
+              }
+            ]
+          }
+        },
+        "odds": {
+          "status": "ok",
+          "readAt": 1798532956000,
+          "source": [
+            "hyperliquid"
+          ],
+          "reasons": [],
+          "data": {
+            "rows": [
+              {
+                "asset": "BTC",
+                "closesAt": 1798578000000,
+                "deployer": "fox",
+                "unquoted": 0,
+                "points": [
+                  {
+                    "strike": 46500,
+                    "outcomeId": 91902,
+                    "mid": 0.974965,
+                    "contracts24h": 2153,
+                    "inOrder": true
+                  },
+                  {
+                    "strike": 47000,
+                    "outcomeId": 91901,
+                    "mid": 0.973335,
+                    "contracts24h": 136,
+                    "inOrder": true
+                  },
+                  {
+                    "strike": 47500,
+                    "outcomeId": 91899,
+                    "mid": 0.90481,
+                    "contracts24h": 140,
+                    "inOrder": true
+                  },
+                  {
+                    "strike": 48000,
+                    "outcomeId": 91898,
+                    "mid": 0.769845,
+                    "contracts24h": 141,
+                    "inOrder": true
+                  },
+                  {
+                    "strike": 48500,
+                    "outcomeId": 91897,
+                    "mid": 0.55641,
+                    "contracts24h": 3,
+                    "inOrder": true
+                  },
+                  {
+                    "strike": 48600,
+                    "outcomeId": 91880,
+                    "mid": 0.264545,
+                    "contracts24h": 608,
+                    "inOrder": false
+                  },
+                  {
+                    "strike": 49000,
+                    "outcomeId": 91881,
+                    "mid": 0.33297,
+                    "contracts24h": 216,
+                    "inOrder": false
+                  },
+                  {
+                    "strike": 49500,
+                    "outcomeId": 91891,
+                    "mid": 0.159835,
+                    "contracts24h": 85,
+                    "inOrder": true
+                  },
+                  {
+                    "strike": 50000,
+                    "outcomeId": 91883,
+                    "mid": 0.06141,
+                    "contracts24h": 77,
+                    "inOrder": true
+                  },
+                  {
+                    "strike": 50500,
+                    "outcomeId": 91892,
+                    "mid": 0.0158,
+                    "contracts24h": 4,
+                    "inOrder": true
+                  },
+                  {
+                    "strike": 51000,
+                    "outcomeId": 91893,
+                    "mid": 0.01083,
+                    "contracts24h": 4,
+                    "inOrder": true
+                  }
+                ]
+              },
+              {
+                "asset": "ETH",
+                "closesAt": 1798578000000,
+                "deployer": "fox",
+                "unquoted": 0,
+                "points": [
+                  {
+                    "strike": 1360,
+                    "outcomeId": 91912,
+                    "mid": 0.993665,
+                    "contracts24h": 4,
+                    "inOrder": true
+                  },
+                  {
+                    "strike": 1400,
+                    "outcomeId": 91913,
+                    "mid": 0.99376,
+                    "contracts24h": 4,
+                    "inOrder": true
+                  },
+                  {
+                    "strike": 1440,
+                    "outcomeId": 91909,
+                    "mid": 0.99244,
+                    "contracts24h": 4,
+                    "inOrder": true
+                  },
+                  {
+                    "strike": 1480,
+                    "outcomeId": 91910,
+                    "mid": 0.99074,
+                    "contracts24h": 4,
+                    "inOrder": true
+                  },
+                  {
+                    "strike": 1520,
+                    "outcomeId": 91911,
+                    "mid": 0.884165,
+                    "contracts24h": 241,
+                    "inOrder": true
+                  },
+                  {
+                    "strike": 1560,
+                    "outcomeId": 91905,
+                    "mid": 0.468075,
+                    "contracts24h": 400,
+                    "inOrder": true
+                  },
+                  {
+                    "strike": 1600,
+                    "outcomeId": 91906,
+                    "mid": 0.098315,
+                    "contracts24h": 54,
+                    "inOrder": true
+                  },
+                  {
+                    "strike": 1640,
+                    "outcomeId": 91904,
+                    "mid": 0.01197,
+                    "contracts24h": 4,
+                    "inOrder": true
+                  },
+                  {
+                    "strike": 1680,
+                    "outcomeId": 91907,
+                    "mid": 0.00763,
+                    "contracts24h": 4,
+                    "inOrder": true
+                  },
+                  {
+                    "strike": 1720,
+                    "outcomeId": 91908,
+                    "mid": 0.00641,
+                    "contracts24h": 4,
+                    "inOrder": true
+                  }
+                ]
+              },
+              {
+                "asset": "HYPE",
+                "closesAt": 1798578000000,
+                "deployer": "fox",
+                "unquoted": 0,
+                "points": [
+                  {
+                    "strike": 63,
+                    "outcomeId": 91903,
+                    "mid": 0.991445,
+                    "contracts24h": 6,
+                    "inOrder": true
+                  },
+                  {
+                    "strike": 64,
+                    "outcomeId": 91900,
+                    "mid": 0.98761,
+                    "contracts24h": 5,
+                    "inOrder": true
+                  },
+                  {
+                    "strike": 65,
+                    "outcomeId": 91894,
+                    "mid": 0.986265,
+                    "contracts24h": 5,
+                    "inOrder": true
+                  },
+                  {
+                    "strike": 66,
+                    "outcomeId": 91896,
+                    "mid": 0.97499,
+                    "contracts24h": 5,
+                    "inOrder": true
+                  },
+                  {
+                    "strike": 67,
+                    "outcomeId": 91895,
+                    "mid": 0.866665,
+                    "contracts24h": 48,
+                    "inOrder": true
+                  },
+                  {
+                    "strike": 68,
+                    "outcomeId": 91886,
+                    "mid": 0.64282,
+                    "contracts24h": 38,
+                    "inOrder": true
+                  },
+                  {
+                    "strike": 69,
+                    "outcomeId": 91884,
+                    "mid": 0.343555,
+                    "contracts24h": 107,
+                    "inOrder": true
+                  },
+                  {
+                    "strike": 70,
+                    "outcomeId": 91889,
+                    "mid": 0.13139,
+                    "contracts24h": 56,
+                    "inOrder": true
+                  },
+                  {
+                    "strike": 71,
+                    "outcomeId": 91887,
+                    "mid": 0.02742,
+                    "contracts24h": 79,
+                    "inOrder": true
+                  },
+                  {
+                    "strike": 72,
+                    "outcomeId": 91890,
+                    "mid": 0.01125,
+                    "contracts24h": 6,
+                    "inOrder": true
+                  }
+                ]
+              },
+              {
+                "asset": "xyz:CL",
+                "closesAt": 1798581600000,
+                "deployer": "out",
+                "unquoted": 2,
+                "points": [
+                  {
+                    "strike": 77,
+                    "outcomeId": 92015,
+                    "mid": 0.993425,
+                    "contracts24h": 2000,
+                    "inOrder": true
+                  },
+                  {
+                    "strike": 78,
+                    "outcomeId": 92016,
+                    "mid": 0.95762,
+                    "contracts24h": 3109,
+                    "inOrder": true
+                  },
+                  {
+                    "strike": 79,
+                    "outcomeId": 92017,
+                    "mid": 0.86718,
+                    "contracts24h": 4025,
+                    "inOrder": true
+                  },
+                  {
+                    "strike": 80,
+                    "outcomeId": 92018,
+                    "mid": 0.69015,
+                    "contracts24h": 20851,
+                    "inOrder": true
+                  },
+                  {
+                    "strike": 80.115,
+                    "outcomeId": 91994,
+                    "mid": 0.674835,
+                    "contracts24h": 25476,
+                    "inOrder": true
+                  },
+                  {
+                    "strike": 82,
+                    "outcomeId": 92020,
+                    "mid": 0.57553,
+                    "contracts24h": 2240,
+                    "inOrder": true
+                  },
+                  {
+                    "strike": 83,
+                    "outcomeId": 92021,
+                    "mid": 0.058515,
+                    "contracts24h": 4188,
+                    "inOrder": true
+                  }
+                ]
+              },
+              {
+                "asset": "BTC",
+                "closesAt": 1798617600000,
+                "deployer": "skew",
+                "unquoted": 0,
+                "points": [
+                  {
+                    "strike": 47500,
+                    "outcomeId": 92580,
+                    "mid": 0.8055,
+                    "contracts24h": 0,
+                    "inOrder": true
+                  },
+                  {
+                    "strike": 48000,
+                    "outcomeId": 92578,
+                    "mid": 0.6975,
+                    "contracts24h": 0,
+                    "inOrder": true
+                  },
+                  {
+                    "strike": 48500,
+                    "outcomeId": 92576,
+                    "mid": 0.5585,
+                    "contracts24h": 0,
+                    "inOrder": true
+                  },
+                  {
+                    "strike": 49000,
+                    "outcomeId": 92577,
+                    "mid": 0.4055,
+                    "contracts24h": 0,
+                    "inOrder": true
+                  },
+                  {
+                    "strike": 49500,
+                    "outcomeId": 92579,
+                    "mid": 0.2605,
+                    "contracts24h": 0,
+                    "inOrder": true
+                  }
+                ]
+              },
+              {
+                "asset": "BTC",
+                "closesAt": 1798790400000,
+                "deployer": "skew",
+                "unquoted": 0,
+                "points": [
+                  {
+                    "strike": 44000,
+                    "outcomeId": 86965,
+                    "mid": 0.9605,
+                    "contracts24h": 424,
+                    "inOrder": true
+                  },
+                  {
+                    "strike": 46000,
+                    "outcomeId": 86969,
+                    "mid": 0.861,
+                    "contracts24h": 0,
+                    "inOrder": true
+                  },
+                  {
+                    "strike": 48000,
+                    "outcomeId": 86966,
+                    "mid": 0.6095,
+                    "contracts24h": 0,
+                    "inOrder": true
+                  },
+                  {
+                    "strike": 50000,
+                    "outcomeId": 86963,
+                    "mid": 0.2705,
+                    "contracts24h": 77,
+                    "inOrder": true
+                  },
+                  {
+                    "strike": 52000,
+                    "outcomeId": 86967,
+                    "mid": 0.0805,
+                    "contracts24h": 1966,
+                    "inOrder": true
+                  },
+                  {
+                    "strike": 54000,
+                    "outcomeId": 86964,
+                    "mid": 0.0413,
+                    "contracts24h": 680,
+                    "inOrder": true
+                  },
+                  {
+                    "strike": 56000,
+                    "outcomeId": 86968,
+                    "mid": 0.0308,
+                    "contracts24h": 976,
+                    "inOrder": true
+                  }
+                ]
+              },
+              {
+                "asset": "BTC",
+                "closesAt": 1799049600000,
+                "deployer": "skew",
+                "unquoted": 0,
+                "points": [
+                  {
+                    "strike": 45000,
+                    "outcomeId": 90989,
+                    "mid": 0.883,
+                    "contracts24h": 0,
+                    "inOrder": true
+                  },
+                  {
+                    "strike": 46000,
+                    "outcomeId": 90988,
+                    "mid": 0.8085,
+                    "contracts24h": 0,
+                    "inOrder": true
+                  },
+                  {
+                    "strike": 47000,
+                    "outcomeId": 90991,
+                    "mid": 0.711,
+                    "contracts24h": 0,
+                    "inOrder": true
+                  },
+                  {
+                    "strike": 48000,
+                    "outcomeId": 90984,
+                    "mid": 0.585,
+                    "contracts24h": 0,
+                    "inOrder": true
+                  },
+                  {
+                    "strike": 49000,
+                    "outcomeId": 90987,
+                    "mid": 0.461,
+                    "contracts24h": 0,
+                    "inOrder": true
+                  },
+                  {
+                    "strike": 50000,
+                    "outcomeId": 90990,
+                    "mid": 0.3205,
+                    "contracts24h": 0,
+                    "inOrder": true
+                  },
+                  {
+                    "strike": 51000,
+                    "outcomeId": 90992,
+                    "mid": 0.2095,
+                    "contracts24h": 33,
+                    "inOrder": true
+                  }
+                ]
+              },
+              {
+                "asset": "xyz:ANT",
+                "closesAt": 1799442000000,
+                "deployer": "skew",
+                "unquoted": 0,
+                "points": [
+                  {
+                    "strike": 150,
+                    "outcomeId": 87790,
+                    "mid": 0.613615,
+                    "contracts24h": 530,
+                    "inOrder": true
+                  },
+                  {
+                    "strike": 155,
+                    "outcomeId": 87788,
+                    "mid": 0.50297,
+                    "contracts24h": 20,
+                    "inOrder": true
+                  },
+                  {
+                    "strike": 160,
+                    "outcomeId": 87786,
+                    "mid": 0.394425,
+                    "contracts24h": 0,
+                    "inOrder": true
+                  },
+                  {
+                    "strike": 165,
+                    "outcomeId": 87787,
+                    "mid": 0.290765,
+                    "contracts24h": 0,
+                    "inOrder": true
+                  },
+                  {
+                    "strike": 170,
+                    "outcomeId": 87789,
+                    "mid": 0.22778,
+                    "contracts24h": 0,
+                    "inOrder": true
+                  }
+                ]
+              },
+              {
+                "asset": "xyz:DRAM",
+                "closesAt": 1799442000000,
+                "deployer": "skew",
+                "unquoted": 0,
+                "points": [
+                  {
+                    "strike": 36,
+                    "outcomeId": 87804,
+                    "mid": 0.86512,
+                    "contracts24h": 0,
+                    "inOrder": true
+                  },
+                  {
+                    "strike": 38,
+                    "outcomeId": 87802,
+                    "mid": 0.70763,
+                    "contracts24h": 0,
+                    "inOrder": true
+                  },
+                  {
+                    "strike": 40,
+                    "outcomeId": 87800,
+                    "mid": 0.5218,
+                    "contracts24h": 0,
+                    "inOrder": true
+                  },
+                  {
+                    "strike": 42,
+                    "outcomeId": 87801,
+                    "mid": 0.33671,
+                    "contracts24h": 0,
+                    "inOrder": true
+                  },
+                  {
+                    "strike": 44,
+                    "outcomeId": 87803,
+                    "mid": 0.183885,
+                    "contracts24h": 0,
+                    "inOrder": true
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "quotes": {
+          "status": "unavailable",
+          "readAt": null,
+          "source": [],
+          "reasons": [
+            "HIP4_BOOKS_NOT_BUILT"
+          ],
+          "data": null
+        },
+        "table": {
+          "status": "ok",
+          "readAt": 1798532956000,
+          "source": [
+            "hyperliquid"
+          ],
+          "reasons": [],
+          "data": {
+            "total": 338,
+            "page": 1,
+            "size": 25,
+            "sort": "contracts",
+            "dir": "desc",
+            "rows": [
+              {
+                "kind": "question",
+                "id": 911,
+                "title": "English Premier League Matchday 18: Ipswich Town v Chelsea",
+                "category": "sports",
+                "deployer": "out",
+                "outcomeCount": 4,
+                "contracts24h": 2577839,
+                "collateralUsdc": 16826,
+                "closesAt": 1798661700000,
+                "closesKey": "scheduledStart",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "outcomeId": 89443,
+                  "outcomeName": "Draw",
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_FILLS_FEED_OFF"
+                },
+                "sum": {
+                  "value": null,
+                  "reason": "HIP4_BOOKS_NOT_BUILT"
+                }
+              },
+              {
+                "kind": "question",
+                "id": 909,
+                "title": "English Premier League Matchday 18: Aston Villa v Liverpool",
+                "category": "sports",
+                "deployer": "out",
+                "outcomeCount": 4,
+                "contracts24h": 1862023,
+                "collateralUsdc": 18884,
+                "closesAt": 1798661700000,
+                "closesKey": "scheduledStart",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "outcomeId": 89435,
+                  "outcomeName": "Draw",
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_FILLS_FEED_OFF"
+                },
+                "sum": {
+                  "value": null,
+                  "reason": "HIP4_BOOKS_NOT_BUILT"
+                }
+              },
+              {
+                "kind": "question",
+                "id": 907,
+                "title": "English Premier League Matchday 18: Manchester United v Sunderland",
+                "category": "sports",
+                "deployer": "out",
+                "outcomeCount": 4,
+                "contracts24h": 1854656,
+                "collateralUsdc": 20537,
+                "closesAt": 1798659000000,
+                "closesKey": "scheduledStart",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "outcomeId": 89427,
+                  "outcomeName": "Draw",
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_FILLS_FEED_OFF"
+                },
+                "sum": {
+                  "value": null,
+                  "reason": "HIP4_BOOKS_NOT_BUILT"
+                }
+              },
+              {
+                "kind": "question",
+                "id": 908,
+                "title": "English Premier League Matchday 18: Fulham v Arsenal",
+                "category": "sports",
+                "deployer": "out",
+                "outcomeCount": 4,
+                "contracts24h": 1724196,
+                "collateralUsdc": 7489,
+                "closesAt": 1798659000000,
+                "closesKey": "scheduledStart",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "outcomeId": 89432,
+                  "outcomeName": "Arsenal",
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_FILLS_FEED_OFF"
+                },
+                "sum": {
+                  "value": null,
+                  "reason": "HIP4_BOOKS_NOT_BUILT"
+                }
+              },
+              {
+                "kind": "question",
+                "id": 904,
+                "title": "English Premier League Matchday 18: Everton v Manchester City",
+                "category": "sports",
+                "deployer": "out",
+                "outcomeCount": 4,
+                "contracts24h": 1458545,
+                "collateralUsdc": 29935,
+                "closesAt": 1798575300000,
+                "closesKey": "scheduledStart",
+                "feeScale": 1,
+                "status": "live",
+                "price": {
+                  "outcomeId": 89415,
+                  "outcomeName": "Draw",
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_FILLS_FEED_OFF"
+                },
+                "sum": {
+                  "value": null,
+                  "reason": "HIP4_BOOKS_NOT_BUILT"
+                }
+              }
+            ],
+            "counts": {
+              "category": {
+                "all": 338,
+                "values": {
+                  "sports": 96,
+                  "price": 236,
+                  "economy": 1,
+                  "recurring": 5,
+                  "other": 0
+                }
+              },
+              "deployer": {
+                "all": 338,
+                "values": {
+                  "skew": 115,
+                  "out": 156,
+                  "fox": 45,
+                  "port": 17,
+                  "txyz": 0,
+                  "protocol": 5
+                }
+              },
+              "status": {
+                "all": 338,
+                "values": {
+                  "live": 331,
+                  "awaiting": 7
+                }
+              },
+              "closes": {
+                "all": 338,
+                "values": {
+                  "1h": 20,
+                  "24h": 146,
+                  "7d": 303
+                }
+              }
+            },
+            "rules": {
+              "price": "last",
+              "maxSpreadPts": null,
+              "minSize": null
+            }
+          }
+        }
+      }
+    }
+  },
+  "reduced": "the table's rows are cut to the first 5; nothing else is changed"
+}

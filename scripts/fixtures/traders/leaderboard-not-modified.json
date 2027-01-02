@@ -1,0 +1,1 @@
+{"scenario":"The same request again with the ETag of the normal answer.","request":{"method":"GET","path":"/traders/leaderboard","headers":{"If-None-Match":"W/\"traders-leaderboard-ae723ed9624ad235\""}},"clockMs":1797627849978,"response":{"status":304,"headers":{"etag":"W/\"traders-leaderboard-ae723ed9624ad235\"","cache-control":"no-cache"},"body":null}}

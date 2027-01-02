@@ -89,7 +89,7 @@ export function Hip4ReferenceChapter() {
             </p>
             <p>
               For GitBook-style tables and JSON tabs, use{" "}
-              <Link href="/hip4/info-api" className="font-medium text-gold underline-offset-2 hover:underline">
+              <Link href="/hip4/docs/info-api" className="font-medium text-gold underline-offset-2 hover:underline">
                 Info endpoint
               </Link>
               .
@@ -103,7 +103,7 @@ export function Hip4ReferenceChapter() {
         <Hip4DocList className="text-sm text-text-secondary marker:text-gold">
           <li>
             <Link
-              href="/hip4/info-api"
+              href="/hip4/docs/info-api"
               className="font-semibold text-gold underline decoration-gold/50 underline-offset-2 hover:decoration-gold"
             >
               Info endpoint (GitBook-style)
@@ -116,7 +116,7 @@ export function Hip4ReferenceChapter() {
           </li>
           <li>
             <Link
-              href="/hip4/fees"
+              href="/hip4/docs/fees"
               className="font-semibold text-gold underline decoration-gold/50 underline-offset-2 hover:decoration-gold"
             >
               Trading fees (L1)
@@ -167,7 +167,7 @@ export function Hip4ReferenceChapter() {
         <Hip4SectionTitle className="!mb-0">WebSocket channels (summary)</Hip4SectionTitle>
         <Hip4DocLead className="text-xs">
           Channels we used for live HIP-4 book and mark research. Detail and subscribe examples on{" "}
-          <Link href="/hip4/info-api#hip4-ws-block" className="text-brand hover:underline">
+          <Link href="/hip4/docs/info-api#hip4-ws-block" className="text-brand hover:underline">
             Info endpoint
           </Link>
           .
@@ -205,7 +205,7 @@ export function Hip4ReferenceChapter() {
           Eight linked Core addresses traced as one cluster; two roles mapped (HIP-4 operator + oracle),
           six unmapped. Testnet only — mainnet distribution unknown. None overlap the HyperEVM
           parimutuel deployer — see{" "}
-          <Link href="/hip4/core" className="text-brand hover:underline">
+          <Link href="/hip4/docs/core" className="text-brand hover:underline">
             HyperCore (L1)
           </Link>
           .

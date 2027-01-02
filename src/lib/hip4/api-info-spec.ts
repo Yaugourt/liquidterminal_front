@@ -1,6 +1,6 @@
 /**
  * HIP-4 HyperCore / mainnet API — structured for GitBook-style rendering.
- * Canonical narrative: public/hip4/HIP4-research-complete.md
+ * Canonical narrative: docs/hip4/HIP4-research-complete.md
  */
 
 export const HYPERLIQUID_INFO_SPOT_DOC_URL =

@@ -7,7 +7,7 @@ export const metadata: Metadata = generateMetadata(seoConfig.hype);
 
 /**
  * HYPE shell, header and live quote, shared by every chapter. The chapter
- * tabs come from the shared SectionNav in the header.
+ * tabs come from the shared tab bar (`SectionBand`, under the top bar).
  *
  * The price pill sits here rather than on the overview: the quote stays
  * relevant whichever chapter is open. Each chapter route owns its own sections

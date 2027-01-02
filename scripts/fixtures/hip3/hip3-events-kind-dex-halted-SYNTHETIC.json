@@ -1,0 +1,47 @@
+{
+  "success": true,
+  "data": {
+    "updatedAt": 1796625270000,
+    "query": {
+      "dex": null,
+      "kind": "dex_halted"
+    },
+    "events": {
+      "status": "ok",
+      "readAt": 1796625270000,
+      "source": [
+        "liquidterminal"
+      ],
+      "reasons": [],
+      "data": {
+        "since": 1796614500000,
+        "lookedAt": 1796625300000,
+        "matching": 2,
+        "rows": [
+          {
+            "time": 1796616900000,
+            "confirmedAt": 1796617500000,
+            "scope": "dex",
+            "dex": "io",
+            "market": null,
+            "kind": "dex_halted",
+            "from": "active",
+            "to": "halted",
+            "source": "digest"
+          },
+          {
+            "time": 1796616300000,
+            "confirmedAt": 1796616900000,
+            "scope": "dex",
+            "dex": "para",
+            "market": null,
+            "kind": "dex_halted",
+            "from": "active",
+            "to": "halted",
+            "source": "digest"
+          }
+        ]
+      }
+    }
+  }
+}

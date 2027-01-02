@@ -172,6 +172,34 @@ const LOCAL_PCT_RULES = [
 ];
 
 /**
+ * The 12 px floor of the new folders (SOCLE_FOLDERS): `text-2xs` (10 px),
+ * `text-xs` (11 px) and arbitrary `text-[Npx]` under 12 px are banned there.
+ * Legacy pages keep their small sizes until their section is rebuilt, so this
+ * is not part of the global rules. Checks every string, not only `className`,
+ * because these folders build classes through cva() and cn().
+ */
+const MIN_TEXT_SIZE_MESSAGE =
+  "Text under 12 px in a socle or sections folder. Use text-sm (13 px) or larger, or text-[12px] at the minimum.";
+const SMALL_TEXT_CLASS = String.raw`(^|[\s:])text-(2xs|xs|\[(\d|1[01])(\.\d+)?px\])(\s|$)`;
+const MIN_TEXT_SIZE_RULES = [
+  {
+    selector: `Literal[value=/${SMALL_TEXT_CLASS}/]`,
+    message: MIN_TEXT_SIZE_MESSAGE,
+  },
+  {
+    selector: `TemplateElement[value.raw=/${SMALL_TEXT_CLASS}/]`,
+    message: MIN_TEXT_SIZE_MESSAGE,
+  },
+];
+
+/** Folders of the redesign: new primitives, rebuilt sections, and the hidden demo page. */
+const SOCLE_FOLDERS = [
+  "src/components/socle/**/*.{ts,tsx}",
+  "src/components/sections/**/*.{ts,tsx}",
+  "src/app/(app)/socle/**/*.{ts,tsx}",
+];
+
+/**
  * Migration locks: each one was switched on once every occurrence of its
  * pattern was migrated. `lockRules(...exempt)` returns all of them except the
  * named ones, for the few files that legitimately keep a pattern.
@@ -298,6 +326,13 @@ const eslintConfig = [
     // Labs mockups are isolated showcases: no migration lock.
     files: ["src/app/(app)/labs/**/*.{ts,tsx}", "src/components/labs/**/*.{ts,tsx}"],
     rules: { "no-restricted-syntax": ["error", ...DS_SYNTAX_RULES] },
+  },
+  {
+    // Redesign folders: everything above, plus the 12 px floor.
+    files: SOCLE_FOLDERS,
+    rules: {
+      "no-restricted-syntax": ["error", ...DS_SYNTAX_RULES, ...lockRules(), ...MIN_TEXT_SIZE_RULES],
+    },
   },
   /**
    * SSOT overrides — files where the banned patterns are intentional (canonical implementations).

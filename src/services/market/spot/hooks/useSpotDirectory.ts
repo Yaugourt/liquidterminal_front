@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useSpotTokens } from './useSpotMarket';
 import { SpotToken } from '../types';
+import retiredStablecoin from '@/lib/retired-stablecoin.json';
 import strictList from '@/../public/strict.json';
 
 export type SpotDirectoryTab = 'all' | 'strict';
@@ -69,11 +70,15 @@ export function useSpotDirectory(): UseSpotDirectoryResult {
     strict: false,
   });
 
-  // Defensive re-sort — every derivation below assumes volume desc.
-  const allRows = useMemo(
-    () => [...data].sort((a, b) => b.volume - a.volume),
-    [data]
-  );
+  // Defensive re-sort — every derivation below assumes volume desc. A pair quoted in the retired stablecoin (no longer
+  // issued) is dropped when its token has another pair: it would show as a second row of the same name. A token that
+  // trades only against it keeps its row, written by its token name. The total volume comes from the backend as is.
+  const allRows = useMemo(() => {
+    const otherPair = new Set(data.filter((t) => t.quote !== retiredStablecoin.name).map((t) => t.tokenId || t.name));
+    return data
+      .filter((t) => t.quote !== retiredStablecoin.name || !otherPair.has(t.tokenId || t.name))
+      .sort((a, b) => b.volume - a.volume);
+  }, [data]);
 
   const strictSet = useMemo(
     () => new Set((strictList as string[]).map((n) => n.trim())),

@@ -8,7 +8,6 @@
  * - route visits            -> usePathname() vs Mission.trackedRoutes
  * - Privy login             -> "connect-account"
  * - Cmd+K palette opened    -> useGlobalSearch store ("open-search")
- * - sidebar customized      -> useSidebarPreferences subscription ("customize-sidebar")
  * - wallet tracked          -> useWallets store ("track-wallet")
  * - read list created       -> useReadLists store ("create-readlist")
  *
@@ -19,7 +18,6 @@ import { usePathname } from "next/navigation";
 import { usePrivy } from "@/services/auth/privy";
 import { markMissionComplete, useMissionsStore } from "@/store/use-missions";
 import { useGlobalSearch } from "@/store/use-global-search";
-import { useSidebarPreferences } from "@/store/use-sidebar-preferences";
 import { useWallets } from "@/store/use-wallets";
 import { useReadLists } from "@/store/use-readlists";
 import { MISSIONS, matchesTrackedRoute } from "@/services/missions";
@@ -65,22 +63,6 @@ export function MissionTracker() {
   useEffect(() => {
     if (isAuthed && readListCount > 0) markMissionComplete("create-readlist");
   }, [isAuthed, readListCount]);
-
-  // Sidebar customized: any preference change after initialization.
-  // JSON comparison filters out the no-op merge that
-  // initializePreferences() performs on every app boot.
-  useEffect(() => {
-    const unsubscribe = useSidebarPreferences.subscribe((state, prevState) => {
-      if (!prevState.preferences || !state.preferences) return;
-      if (
-        JSON.stringify(prevState.preferences) !==
-        JSON.stringify(state.preferences)
-      ) {
-        markMissionComplete("customize-sidebar");
-      }
-    });
-    return unsubscribe;
-  }, []);
 
   return null;
 }

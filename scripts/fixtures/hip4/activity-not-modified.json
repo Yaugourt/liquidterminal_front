@@ -1,0 +1,19 @@
+{
+  "scenario": "With the ETag of activity-normal.",
+  "request": {
+    "method": "GET",
+    "path": "/hip4/activity",
+    "headers": {
+      "If-None-Match": "W/\"hip4-activity-b891dff693b536e2\""
+    }
+  },
+  "clockMs": 1796676340000,
+  "response": {
+    "status": 304,
+    "headers": {
+      "etag": "W/\"hip4-activity-b891dff693b536e2\"",
+      "cache-control": "no-cache"
+    },
+    "body": null
+  }
+}

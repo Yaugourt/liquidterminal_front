@@ -2,8 +2,7 @@
  * Missions domain types.
  *
  * Missions are the post-onboarding checklist: one-shot tasks that teach the
- * product by doing (visit key pages, use quick search, customize the sidebar,
- * track a wallet...). They kick in AFTER the first-login welcome tour
+ * product by doing (visit key pages, use quick search, track a wallet...). They kick in AFTER the first-login welcome tour
  * (`useOnboardingStore.hasCompletedOnboarding`).
  *
  * Distinct from the XP system's server-side daily tasks / weekly challenges
@@ -14,7 +13,7 @@
 import type { LucideIcon } from "lucide-react";
 
 /** Mission tiers, rendered as groups in the missions widget. */
-export type MissionCategory = "discover" | "personalize" | "engage";
+export type MissionCategory = "discover" | "engage";
 
 /** Closed set of mission ids — keeps `completeMission` calls typo-safe. */
 export type MissionId =
@@ -23,7 +22,6 @@ export type MissionId =
   | "visit-explorer"
   | "visit-wiki"
   | "open-search"
-  | "customize-sidebar"
   | "connect-account"
   | "track-wallet"
   | "create-readlist";

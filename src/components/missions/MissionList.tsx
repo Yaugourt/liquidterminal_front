@@ -2,7 +2,7 @@
 
 /**
  * Shared mission list body — category groups + mission rows.
- * Consumed by <MissionsWidget /> (floating panel).
+ * Consumed by <MissionsWidget /> (panel under the top bar).
  * Handles row affordances: deep link, client actions
  * (open Cmd+K palette, Privy login), locked and completed states.
  */

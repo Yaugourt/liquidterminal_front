@@ -20,7 +20,9 @@ const STALE_AFTER_MS = 30 * 60 * 1000;
  * Hook des stablecoins on-spot (Hypurrscan `/spotUSDC`, lue via le backend).
  *
  * Lit la dernière entrée de la série et la normalise en liste de stablecoins
- * (USDC, USDH, USDT0, USDE) triés par supply décroissante.
+ * (USDC, USDT0, USDE) triés par supply décroissante. A stablecoin that is no
+ * longer issued is left out of the list and of every total, though the series
+ * still carries it.
  */
 export function useSpotStablecoins(refreshInterval = 60000): UseSpotStablecoinsResult {
   const { data, isLoading, isRefreshing, error, isStale: refreshFailed, refetch, dataUpdatedAt } = useDataFetching<SpotUsdcResponse>({
@@ -49,8 +51,7 @@ export function useSpotStablecoins(refreshInterval = 60000): UseSpotStablecoinsR
       value:
         (e.totalSpotUSDC ?? 0) +
         (e.totalSpotUSDT0 ?? 0) +
-        (e.totalSpotUSDE ?? 0) +
-        (e.totalSpotUSDH ?? 0),
+        (e.totalSpotUSDE ?? 0),
     }));
   }, [data]);
 
@@ -64,7 +65,6 @@ export function useSpotStablecoins(refreshInterval = 60000): UseSpotStablecoinsR
     return data.map((e) => ({
       time: e.lastUpdate * 1000,
       USDC: e.totalSpotUSDC ?? 0,
-      USDH: e.totalSpotUSDH ?? 0,
       USDT0: e.totalSpotUSDT0 ?? 0,
       USDE: e.totalSpotUSDE ?? 0,
     }));
@@ -74,7 +74,6 @@ export function useSpotStablecoins(refreshInterval = 60000): UseSpotStablecoinsR
     if (!latest) return [];
     return [
       { symbol: 'USDC', supply: latest.totalSpotUSDC ?? 0, holders: latest.USDC_holdersCount ?? 0 },
-      { symbol: 'USDH', supply: latest.totalSpotUSDH ?? 0, holders: latest.USDH_holdersCount ?? 0 },
       { symbol: 'USDT0', supply: latest.totalSpotUSDT0 ?? 0, holders: latest.USDT0_holdersCount ?? 0 },
       { symbol: 'USDE', supply: latest.totalSpotUSDE ?? 0, holders: latest.USDE_holdersCount ?? 0 },
     ]

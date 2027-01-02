@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { AssetsTable } from "./AssetsTable";
 import { useNumberFormat } from '@/store/number-format.store';
-import { formatAssetValue, formatAssetTokenAmount, formatAssetPercent } from '@/lib/formatters/numberFormatting';
+import { formatAssetValue, formatAssetTokenAmount, formatAssetPercent, formatNumber, formatPrice } from '@/lib/formatters/numberFormatting';
 import { AlertCircle } from "lucide-react";
 import { useWalletData } from './hooks/useWalletData';
 import { useHoldingsConverter } from './hooks/useHoldingsConverter';
@@ -34,6 +34,7 @@ export function AssetsSection({ initialViewType = "spot", addressOverride, focus
     spotBalances,
     perpPositions,
     spotMarketTokens,
+    spotMarks,
     perpMarketTokens,
     isLoading,
     isSpotMarketLoading,
@@ -49,6 +50,7 @@ export function AssetsSection({ initialViewType = "spot", addressOverride, focus
     spotBalances,
     perpPositions,
     spotMarketTokens,
+    spotMarks,
     perpMarketTokens,
     isMounted
   });
@@ -79,7 +81,7 @@ export function AssetsSection({ initialViewType = "spot", addressOverride, focus
       <Card className="p-6">
         <div className="flex items-center justify-center text-danger space-x-2">
           <AlertCircle className="h-5 w-5" />
-          <span className="text-sm">{error.message || "Une erreur est survenue lors du chargement des assets"}</span>
+          <span className="text-sm">{error.message || "The balances could not be loaded"}</span>
         </div>
       </Card>
     );
@@ -94,6 +96,13 @@ export function AssetsSection({ initialViewType = "spot", addressOverride, focus
       activeSortKey={sortConfig.key as SortKey}
       sortDirection={sortConfig.direction}
       formatCurrency={(value) => formatAssetValue(Number(value), format)}
+      formatPrice={(value) =>
+        value >= 1
+          ? formatAssetValue(value, format)
+          : value >= 0.01
+            ? formatNumber(value, format, { currency: '$', showCurrency: true, minimumFractionDigits: 4, maximumFractionDigits: 4 })
+            : formatPrice(value, format)
+      }
       formatTokenAmount={(value) => formatAssetTokenAmount(Number(value), format)}
       formatPercent={(value) => formatAssetPercent(value, format)}
       onViewTypeChange={setViewType}

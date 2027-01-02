@@ -1,0 +1,264 @@
+{
+  "scenario": "Filtered by deployer.",
+  "request": {
+    "method": "GET",
+    "path": "/hip4/fills?deployer=out&limit=10",
+    "headers": {}
+  },
+  "clockMs": 1796676308065,
+  "response": {
+    "status": 200,
+    "headers": {
+      "etag": "W/\"hip4-fills-3cf8488d1dc2c25a\"",
+      "cache-control": "no-cache",
+      "content-type": "application/json; charset=utf-8"
+    },
+    "body": {
+      "success": true,
+      "data": {
+        "filters": {
+          "market": null,
+          "deployer": "out",
+          "min": 0,
+          "kind": "trade",
+          "limit": 10
+        },
+        "fills": {
+          "status": "ok",
+          "readAt": 1796676307065,
+          "source": [
+            "hypedexer"
+          ],
+          "reasons": [],
+          "data": {
+            "rows": [
+              {
+                "time": 1796676307065,
+                "coin": "#621920",
+                "outcomeId": 62192,
+                "outcomeSide": 0,
+                "kind": "trade",
+                "dir": "Sell",
+                "px": 0.24435,
+                "sz": 58,
+                "notionalUsdc": 14.1723,
+                "feeUsdc": 0.00963716,
+                "user": "0x06b79146f1e54ef4e1ab9b1fe2cc4b4576cc33f1",
+                "tid": 860057376734192,
+                "crossed": null,
+                "market": {
+                  "kind": "question",
+                  "id": 800,
+                  "title": "UEFA Europa League Matchday 6: AC Milan v Sunderland",
+                  "outcomeName": "Draw"
+                },
+                "deployer": "out"
+              },
+              {
+                "time": 1796676307065,
+                "coin": "#621920",
+                "outcomeId": 62192,
+                "outcomeSide": 0,
+                "kind": "trade",
+                "dir": "Buy",
+                "px": 0.24435,
+                "sz": 58,
+                "notionalUsdc": 14.1723,
+                "feeUsdc": 0,
+                "user": "0x3bf39e4677efb07a775437b5e4bd6acf12906858",
+                "tid": 860057376734192,
+                "crossed": null,
+                "market": {
+                  "kind": "question",
+                  "id": 800,
+                  "title": "UEFA Europa League Matchday 6: AC Milan v Sunderland",
+                  "outcomeName": "Draw"
+                },
+                "deployer": "out"
+              },
+              {
+                "time": 1796676307065,
+                "coin": "#621920",
+                "outcomeId": 62192,
+                "outcomeSide": 0,
+                "kind": "trade",
+                "dir": "Sell",
+                "px": 0.24435,
+                "sz": 48,
+                "notionalUsdc": 11.7288,
+                "feeUsdc": 0.00797558,
+                "user": "0x06b79146f1e54ef4e1ab9b1fe2cc4b4576cc33f1",
+                "tid": 661336417108820,
+                "crossed": null,
+                "market": {
+                  "kind": "question",
+                  "id": 800,
+                  "title": "UEFA Europa League Matchday 6: AC Milan v Sunderland",
+                  "outcomeName": "Draw"
+                },
+                "deployer": "out"
+              },
+              {
+                "time": 1796676307065,
+                "coin": "#621920",
+                "outcomeId": 62192,
+                "outcomeSide": 0,
+                "kind": "trade",
+                "dir": "Buy",
+                "px": 0.24435,
+                "sz": 48,
+                "notionalUsdc": 11.7288,
+                "feeUsdc": 0,
+                "user": "0x813398db870917367f57a5005e41df886d926194",
+                "tid": 661336417108820,
+                "crossed": null,
+                "market": {
+                  "kind": "question",
+                  "id": 800,
+                  "title": "UEFA Europa League Matchday 6: AC Milan v Sunderland",
+                  "outcomeName": "Draw"
+                },
+                "deployer": "out"
+              },
+              {
+                "time": 1796676307065,
+                "coin": "#621980",
+                "outcomeId": 62198,
+                "outcomeSide": 0,
+                "kind": "trade",
+                "dir": "Sell",
+                "px": 0.21421,
+                "sz": 9,
+                "notionalUsdc": 1.92789,
+                "feeUsdc": 0.00105494,
+                "user": "0x73513a6ab68a8fdc1a6262a4d34962ee9af8590c",
+                "tid": 378566275605637,
+                "crossed": null,
+                "market": {
+                  "kind": "question",
+                  "id": 801,
+                  "title": "UEFA Europa League Matchday 6: Jagiellonia Bialystok v Crystal Palace",
+                  "outcomeName": "Jagiellonia Bialystok"
+                },
+                "deployer": "out"
+              },
+              {
+                "time": 1796676307065,
+                "coin": "#621980",
+                "outcomeId": 62198,
+                "outcomeSide": 0,
+                "kind": "trade",
+                "dir": "Buy",
+                "px": 0.21421,
+                "sz": 9,
+                "notionalUsdc": 1.92789,
+                "feeUsdc": 0,
+                "user": "0xb16e6abb7d88b00035470e7996949dcbfabb55cc",
+                "tid": 378566275605637,
+                "crossed": null,
+                "market": {
+                  "kind": "question",
+                  "id": 801,
+                  "title": "UEFA Europa League Matchday 6: Jagiellonia Bialystok v Crystal Palace",
+                  "outcomeName": "Jagiellonia Bialystok"
+                },
+                "deployer": "out"
+              },
+              {
+                "time": 1796676307065,
+                "coin": "#621920",
+                "outcomeId": 62192,
+                "outcomeSide": 0,
+                "kind": "trade",
+                "dir": "Buy",
+                "px": 0.24436,
+                "sz": 4,
+                "notionalUsdc": 0.97744,
+                "feeUsdc": 0,
+                "user": "0x06b79146f1e54ef4e1ab9b1fe2cc4b4576cc33f1",
+                "tid": 284760593785463,
+                "crossed": null,
+                "market": {
+                  "kind": "question",
+                  "id": 800,
+                  "title": "UEFA Europa League Matchday 6: AC Milan v Sunderland",
+                  "outcomeName": "Draw"
+                },
+                "deployer": "out"
+              },
+              {
+                "time": 1796676307065,
+                "coin": "#621920",
+                "outcomeId": 62192,
+                "outcomeSide": 0,
+                "kind": "trade",
+                "dir": "Sell",
+                "px": 0.24436,
+                "sz": 4,
+                "notionalUsdc": 0.97744,
+                "feeUsdc": 0.00037142,
+                "user": "0x813398db870917367f57a5005e41df886d926194",
+                "tid": 284760593785463,
+                "crossed": null,
+                "market": {
+                  "kind": "question",
+                  "id": 800,
+                  "title": "UEFA Europa League Matchday 6: AC Milan v Sunderland",
+                  "outcomeName": "Draw"
+                },
+                "deployer": "out"
+              },
+              {
+                "time": 1796676307065,
+                "coin": "#621980",
+                "outcomeId": 62198,
+                "outcomeSide": 0,
+                "kind": "trade",
+                "dir": "Buy",
+                "px": 0.21389,
+                "sz": 9,
+                "notionalUsdc": 1.9250099999999999,
+                "feeUsdc": 0,
+                "user": "0x73513a6ab68a8fdc1a6262a4d34962ee9af8590c",
+                "tid": 205571179238942,
+                "crossed": null,
+                "market": {
+                  "kind": "question",
+                  "id": 801,
+                  "title": "UEFA Europa League Matchday 6: Jagiellonia Bialystok v Crystal Palace",
+                  "outcomeName": "Jagiellonia Bialystok"
+                },
+                "deployer": "out"
+              },
+              {
+                "time": 1796676307065,
+                "coin": "#621980",
+                "outcomeId": 62198,
+                "outcomeSide": 0,
+                "kind": "trade",
+                "dir": "Sell",
+                "px": 0.21389,
+                "sz": 9,
+                "notionalUsdc": 1.9250099999999999,
+                "feeUsdc": 0.001309,
+                "user": "0xb16e6abb7d88b00035470e7996949dcbfabb55cc",
+                "tid": 205571179238942,
+                "crossed": null,
+                "market": {
+                  "kind": "question",
+                  "id": 801,
+                  "title": "UEFA Europa League Matchday 6: Jagiellonia Bialystok v Crystal Palace",
+                  "outcomeName": "Jagiellonia Bialystok"
+                },
+                "deployer": "out"
+              }
+            ],
+            "source": "stream",
+            "since": 1796676285000,
+            "gap": null
+          }
+        }
+      }
+    }
+  }
+}

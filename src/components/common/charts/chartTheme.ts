@@ -1,3 +1,5 @@
+import { compactUsd } from "@/lib/formatters/numberFormatting";
+
 // ── Color palette ──────────────────────────────────────────────────────
 // SSOT for chart colors. This is the ONLY file in src/components allowed
 // to contain hex literals (enforced by ESLint override).
@@ -34,8 +36,23 @@ export const chartPalette = {
   gold: chartColors.gold,          // brand-gold
   up: chartColors.emerald,         // candlestick green / positive
   down: chartColors.rose,          // candlestick red / negative
-  success: "#1FB58E",              // V4 --success — match Tailwind `text-success`
-  danger: "#E53E3E",               // V4 --danger  — match Tailwind `text-danger`
+  success: "#1FB58E",              // V4 value, kept for existing charts (Tailwind `text-success` is now an alias of --up)
+  danger: "#E53E3E",               // V4 value, kept for existing charts (Tailwind `text-danger` is now an alias of --down)
+  /**
+   * Design tokens v2 (mirror `--series-1..5`, `--up`, `--down` in globals.css).
+   * New sections read these. The legacy keys around them keep their V4 colours
+   * until the pages that draw them migrate, so `up` / `down` above stay as
+   * they are and the v2 pair is `upV2` / `downV2`.
+   */
+  series: [
+    "#6baffa", // series-1
+    "#7885f8", // series-2
+    "#c369cc", // series-3
+    "#f7b900", // series-4
+    "#848d98", // series-5
+  ] as readonly string[],
+  upV2: "#6eefa0",
+  downV2: "#e5654d",
   violet: "#a78bfa",
   cyanVariant: "#6bd4f0",          // slightly desaturated cyan (chart-specific)
   emeraldLight: "#4ade80",         // emerald-400 (also covers #34d399 close enough)
@@ -109,6 +126,15 @@ export const rechartsXAxisPadding = { left: 20, right: 20 } as const;
  *  - wide     → dual-axis or full magnitudes
  */
 export const rechartsYAxisWidth = { compact: 40, standard: 52, wide: 60 } as const;
+
+/**
+ * Dollar label of a Recharts Y axis: `$1.35M`, `$1.8M`, `$450K`, `$0`.
+ * Recharts puts its ticks on multiples of 5% of a power of ten, so two
+ * decimals name them exactly; the trailing zeros are dropped. Whole units
+ * wrote `$1M` and `$2M` on the gridlines of 1.35M and 1.8M.
+ */
+export const rechartsUsdTick = (value: number): string =>
+  compactUsd(value, { decimals: 2, fallback: "$0" }).replace(/\.00(?=[KMB]?$)|(\.\d)0(?=[KMB]?$)/, "$1");
 
 export const rechartsTooltipContainer =
   "bg-surface border border-border-default rounded-lg px-3 py-2 shadow-md" as const;

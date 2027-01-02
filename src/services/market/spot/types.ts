@@ -20,7 +20,7 @@ export interface SpotToken {
   marketIndex: number;
   tokenId: string;
   /**
-   * Quote token of the pair as Hyperliquid names it (USDC, USDH, USDT0,
+   * Quote token of the pair as Hyperliquid names it (USDC, USDT0,
    * USDE...). Absent from backends that predate it: read it as USDC.
    */
   quote?: string;

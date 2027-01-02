@@ -1,0 +1,19 @@
+{
+  "scenario": "The page of skew with the ETag of deployer-skew.json: 304, no body.",
+  "request": {
+    "method": "GET",
+    "path": "/hip4/deployers/skew",
+    "headers": {
+      "If-None-Match": "W/\"hip4-deployer-25e645da3d490574\""
+    }
+  },
+  "clockMs": 1796633807000,
+  "response": {
+    "status": 304,
+    "headers": {
+      "etag": "W/\"hip4-deployer-25e645da3d490574\"",
+      "cache-control": "no-cache"
+    },
+    "body": null
+  }
+}

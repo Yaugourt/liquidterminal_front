@@ -1,0 +1,131 @@
+{
+ "scenario": "The production read of 2026-12-07: a row linked to the index with its figures.",
+ "request": {
+  "method": "GET",
+  "path": "/projects/kinetiq",
+  "headers": {}
+ },
+ "clockMs": 1796646493000,
+ "response": {
+  "status": 200,
+  "headers": {
+   "etag": "W/\"projects-page-fea6722918c6c5aa\"",
+   "cache-control": "no-cache",
+   "content-type": "application/json; charset=utf-8"
+  },
+  "body": {
+   "success": true,
+   "data": {
+    "asOf": {
+     "directoryAt": 1796646493000,
+     "indexAt": 1796646503000
+    },
+    "facts": {
+     "status": "ok",
+     "readAt": 1796646493000,
+     "source": [
+      "liquidterminal"
+     ],
+     "reasons": [],
+     "data": {
+      "row": {
+       "id": 27,
+       "slug": "kinetiq",
+       "title": "Kinetiq",
+       "logo": "projects/logos/Kinetiq.jpg",
+       "categories": [
+        "DeFi"
+       ],
+       "website": {
+        "url": "https://kinetiq.xyz/",
+        "host": "kinetiq.xyz",
+        "secure": null
+       },
+       "links": {
+        "x": "https://x.com/kinetiq_xyz",
+        "discord": null,
+        "telegram": null
+       },
+       "ticker": null,
+       "addedDay": "2025-08-14",
+       "addedSameDay": 132,
+       "index": {
+        "state": "figures",
+        "hlTvl": 653649831.0162048,
+        "change7d": -0.08607558522218252,
+        "change7dGap": null,
+        "fees24h": 35074.02,
+        "products": null
+       }
+      },
+      "sectionLinks": []
+     }
+    },
+    "index": {
+     "status": "ok",
+     "readAt": 1796646503000,
+     "source": [],
+     "reasons": [],
+     "data": {
+      "index": {
+       "state": "figures",
+       "hlTvl": 653649831.0162048,
+       "change7d": -0.08607558522218252,
+       "change7dGap": null,
+       "fees24h": 35074.02,
+       "products": null
+      },
+      "rank": 1,
+      "withTvl": 26,
+      "linked": 71,
+      "floorUsd": 1000
+     }
+    },
+    "neighbours": {
+     "status": "ok",
+     "readAt": 1796646493000,
+     "source": [
+      "liquidterminal"
+     ],
+     "reasons": [],
+     "data": {
+      "category": "DeFi",
+      "rows": [
+       {
+        "slug": "defi-saver",
+        "title": "DeFi Saver",
+        "logo": "projects/logos/defi-saver-1793562254842-d63b6b0f.png",
+        "addedDay": "2026-11-01"
+       },
+       {
+        "slug": "earn-protect",
+        "title": "Earn & Protect",
+        "logo": "projects/logos/earn-protect-by-atticus-1793562255664-1c3aee21.jpg",
+        "addedDay": "2026-11-01"
+       },
+       {
+        "slug": "entropy",
+        "title": "Entropy",
+        "logo": "projects/logos/entropy-1793562256480-18c76d6e.jpeg",
+        "addedDay": "2026-11-01"
+       },
+       {
+        "slug": "fibrous-finance",
+        "title": "Fibrous Finance",
+        "logo": "projects/logos/fibrous-finance-1793562258392-4b2bf660.png",
+        "addedDay": "2026-11-01"
+       },
+       {
+        "slug": "hyperlynx",
+        "title": "Hyperlynx",
+        "logo": "projects/logos/hyperlynx-1793562311612-4a6a712c.jpg",
+        "addedDay": "2026-11-01"
+       }
+      ],
+      "total": 135
+     }
+    }
+   }
+  }
+ }
+}

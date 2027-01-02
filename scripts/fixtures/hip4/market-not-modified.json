@@ -1,0 +1,19 @@
+{
+ "scenario": "The same request with the ETag of market-question-live.",
+ "request": {
+  "method": "GET",
+  "path": "/hip4/market/question/816",
+  "headers": {
+   "If-None-Match": "W/\"hip4-market-7571a9fb52607139\""
+  }
+ },
+ "clockMs": 1797842735000,
+ "response": {
+  "status": 304,
+  "headers": {
+   "etag": "W/\"hip4-market-7571a9fb52607139\"",
+   "cache-control": "no-cache"
+  },
+  "body": null
+ }
+}

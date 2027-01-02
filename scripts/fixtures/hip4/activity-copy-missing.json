@@ -1,0 +1,153 @@
+{
+  "scenario": "The markets loop has written no copy: where and mostTraded unavailable.",
+  "request": {
+    "method": "GET",
+    "path": "/hip4/activity",
+    "headers": {}
+  },
+  "clockMs": 1796676340000,
+  "response": {
+    "status": 200,
+    "headers": {
+      "etag": "W/\"hip4-activity-a2e2973d89c47eed\"",
+      "cache-control": "no-cache",
+      "content-type": "application/json; charset=utf-8"
+    },
+    "body": {
+      "success": true,
+      "data": {
+        "asOf": {
+          "marketsAt": null,
+          "contextsAt": null,
+          "templatesAt": null
+        },
+        "glance": {
+          "status": "ok",
+          "readAt": 1796676310000,
+          "source": [
+            "hypedexer"
+          ],
+          "reasons": [],
+          "data": {
+            "day": {
+              "fills": 1099416,
+              "buyNotionalUsdc": 9742367.89717001,
+              "feesUsdc": 6649.580701830009,
+              "users": 1953,
+              "at": 1796515200000
+            },
+            "window": {
+              "from": 1794009600000,
+              "to": 1796515200000,
+              "days": 30
+            },
+            "sums": {
+              "fills": 22382904,
+              "buyNotionalUsdc": 298035124.02120006,
+              "feesUsdc": 207745.8347710101
+            },
+            "peak": {
+              "fills": {
+                "at": 1796342400000,
+                "value": 1561148
+              },
+              "buyNotionalUsdc": {
+                "at": 1794614400000,
+                "value": 16360365.708089981
+              },
+              "feesUsdc": {
+                "at": 1794614400000,
+                "value": 12623.438875300028
+              }
+            },
+            "users": {
+              "highest": {
+                "at": 1795651200000,
+                "value": 2047
+              },
+              "lowest": {
+                "at": 1794355200000,
+                "value": 1837
+              }
+            }
+          }
+        },
+        "where": {
+          "status": "unavailable",
+          "readAt": null,
+          "source": [],
+          "reasons": [
+            "HIP4_MARKETS_NO_COPY"
+          ],
+          "data": null
+        },
+        "mostTraded": {
+          "status": "unavailable",
+          "readAt": null,
+          "source": [],
+          "reasons": [
+            "HIP4_MARKETS_NO_COPY",
+            "HIP4_CONTEXTS_NO_COPY"
+          ],
+          "data": null
+        },
+        "sizes": {
+          "status": "partial",
+          "readAt": 1796676307065,
+          "source": [
+            "hypedexer"
+          ],
+          "reasons": [
+            "HIP4_SIZES_SINCE_START"
+          ],
+          "data": {
+            "from": 1796590800000,
+            "to": 1796676340000,
+            "coveredMs": 131167,
+            "gaps": [],
+            "fills": 992,
+            "contracts": 37996,
+            "notionalUsdc": 13573.952849999998,
+            "classes": [
+              {
+                "min": 1,
+                "max": 1,
+                "fills": 16,
+                "contracts": 16,
+                "notionalUsdc": 6.273180000000001
+              },
+              {
+                "min": 2,
+                "max": 9,
+                "fills": 118,
+                "contracts": 646,
+                "notionalUsdc": 253.74241999999998
+              },
+              {
+                "min": 10,
+                "max": 99,
+                "fills": 803,
+                "contracts": 30003,
+                "notionalUsdc": 9909.646119999998
+              },
+              {
+                "min": 100,
+                "max": 999,
+                "fills": 55,
+                "contracts": 7331,
+                "notionalUsdc": 3404.2911299999987
+              },
+              {
+                "min": 1000,
+                "max": null,
+                "fills": 0,
+                "contracts": 0,
+                "notionalUsdc": 0
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

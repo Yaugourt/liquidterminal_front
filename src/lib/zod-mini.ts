@@ -13,6 +13,8 @@ export {
   boolean,
   catchall,
   enum,
+  int,
+  literal,
   null,
   nullable,
   number,
@@ -20,9 +22,11 @@ export {
   omit,
   optional,
   record,
+  refine,
   regex,
   string,
+  tuple,
   union,
   unknown,
 } from "zod/mini";
-export type { ZodMiniType } from "zod/mini";
+export type { infer, ZodMiniType } from "zod/mini";

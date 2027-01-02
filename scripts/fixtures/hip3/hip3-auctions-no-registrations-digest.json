@@ -1,0 +1,356 @@
+{
+  "success": true,
+  "data": {
+    "updatedAt": 1796614500000,
+    "query": {
+      "window": "all",
+      "history": 20
+    },
+    "ribbon": {
+      "status": "partial",
+      "readAt": 1796614440000,
+      "source": [
+        "hyperliquid",
+        "hypedexer"
+      ],
+      "reasons": [
+        "HIP3_REGISTRATIONS_NO_COPY"
+      ],
+      "data": {
+        "slot": {
+          "startsAt": 1796536800000,
+          "endsAt": 1796648400000,
+          "durationS": 111600,
+          "startGasHype": 1000,
+          "floorHype": 500
+        },
+        "priceAtReadHype": 652.1505376344087,
+        "timeLeftAtReadS": 33960,
+        "lastCleared": {
+          "priceHype": 500,
+          "endedAt": 1796536800000
+        },
+        "medianClearedHype": 529.7629425299999,
+        "closed": 16,
+        "expired": 4,
+        "registered30d": null,
+        "failed30d": null
+      }
+    },
+    "current": {
+      "status": "ok",
+      "readAt": 1796614440000,
+      "source": [
+        "hyperliquid"
+      ],
+      "reasons": [],
+      "data": {
+        "slot": {
+          "startsAt": 1796536800000,
+          "endsAt": 1796648400000,
+          "durationS": 111600,
+          "startGasHype": 1000,
+          "floorHype": 500
+        },
+        "status": "open",
+        "priceAtReadHype": 652.1505376344087,
+        "hlCurrentGasHype": 652.1505376344086,
+        "formulaGapHype": 1.1368683772161603e-13,
+        "endGasHype": null,
+        "timeLeftAtReadS": 33960,
+        "cleared": null,
+        "next": {
+          "startsAt": 1796648400000,
+          "startIfTakenAtReadHype": 1304.3010752688174,
+          "startIfExpiredHype": 500,
+          "startHype": null
+        },
+        "lastCleared": {
+          "priceHype": 500,
+          "endedAt": 1796536800000
+        }
+      }
+    },
+    "history": {
+      "status": "ok",
+      "readAt": 1796614440000,
+      "source": [
+        "hypedexer"
+      ],
+      "reasons": [],
+      "data": {
+        "rows": [
+          {
+            "startedAt": 1796425200000,
+            "endedAt": 1796536800000,
+            "durationS": 111600,
+            "startPriceHype": 500,
+            "status": "closed",
+            "clearedPriceHype": 500,
+            "winner": null,
+            "market": null,
+            "takenAfterS": null,
+            "takenAfterEstimated": true
+          },
+          {
+            "startedAt": 1796313600000,
+            "endedAt": 1796425200000,
+            "durationS": 111600,
+            "startPriceHype": 1088.92893992,
+            "status": "expired",
+            "clearedPriceHype": null,
+            "winner": null,
+            "market": null,
+            "takenAfterS": null,
+            "takenAfterEstimated": true
+          },
+          {
+            "startedAt": 1796202000000,
+            "endedAt": 1796313600000,
+            "durationS": 111600,
+            "startPriceHype": 1079.0840412,
+            "status": "closed",
+            "clearedPriceHype": 544.46446996,
+            "winner": null,
+            "market": null,
+            "takenAfterS": 103031,
+            "takenAfterEstimated": true
+          },
+          {
+            "startedAt": 1796090400000,
+            "endedAt": 1796202000000,
+            "durationS": 111600,
+            "startPriceHype": 1000,
+            "status": "closed",
+            "clearedPriceHype": 539.5420206,
+            "winner": "0x8888888c43cbb7e1c4132542e46831bffd866ed3",
+            "market": "para:VAR",
+            "takenAfterS": 102774,
+            "takenAfterEstimated": true
+          },
+          {
+            "startedAt": 1795978800000,
+            "endedAt": 1796090400000,
+            "durationS": 111600,
+            "startPriceHype": 500,
+            "status": "closed",
+            "clearedPriceHype": 500,
+            "winner": "0x320c8988e3d1b5198f335802d7bfd2728a8fcac6",
+            "market": "io:NVDL",
+            "takenAfterS": null,
+            "takenAfterEstimated": true
+          },
+          {
+            "startedAt": 1795867200000,
+            "endedAt": 1795978800000,
+            "durationS": 111600,
+            "startPriceHype": 1000,
+            "status": "expired",
+            "clearedPriceHype": null,
+            "winner": null,
+            "market": null,
+            "takenAfterS": null,
+            "takenAfterEstimated": true
+          },
+          {
+            "startedAt": 1795755600000,
+            "endedAt": 1795867200000,
+            "durationS": 111600,
+            "startPriceHype": 500,
+            "status": "closed",
+            "clearedPriceHype": 500,
+            "winner": null,
+            "market": null,
+            "takenAfterS": null,
+            "takenAfterEstimated": true
+          },
+          {
+            "startedAt": 1795644000000,
+            "endedAt": 1795755600000,
+            "durationS": 111600,
+            "startPriceHype": 1179.02292086,
+            "status": "expired",
+            "clearedPriceHype": null,
+            "winner": null,
+            "market": null,
+            "takenAfterS": null,
+            "takenAfterEstimated": true
+          },
+          {
+            "startedAt": 1795532400000,
+            "endedAt": 1795644000000,
+            "durationS": 111600,
+            "startPriceHype": 1123.97062804,
+            "status": "closed",
+            "clearedPriceHype": 589.51146043,
+            "winner": null,
+            "market": null,
+            "takenAfterS": 95590,
+            "takenAfterEstimated": true
+          },
+          {
+            "startedAt": 1795420800000,
+            "endedAt": 1795532400000,
+            "durationS": 111600,
+            "startPriceHype": 1171.32532528,
+            "status": "closed",
+            "clearedPriceHype": 561.98531402,
+            "winner": null,
+            "market": null,
+            "takenAfterS": 101296,
+            "takenAfterEstimated": true
+          },
+          {
+            "startedAt": 1795309200000,
+            "endedAt": 1795420800000,
+            "durationS": 111600,
+            "startPriceHype": 1039.96772892,
+            "status": "closed",
+            "clearedPriceHype": 585.66266264,
+            "winner": null,
+            "market": null,
+            "takenAfterS": 93895,
+            "takenAfterEstimated": true
+          },
+          {
+            "startedAt": 1795197600000,
+            "endedAt": 1795309200000,
+            "durationS": 111600,
+            "startPriceHype": 1039.95040508,
+            "status": "closed",
+            "clearedPriceHype": 519.98386446,
+            "winner": null,
+            "market": null,
+            "takenAfterS": 107470,
+            "takenAfterEstimated": true
+          },
+          {
+            "startedAt": 1795086000000,
+            "endedAt": 1795197600000,
+            "durationS": 111600,
+            "startPriceHype": 1328.49387192,
+            "status": "closed",
+            "clearedPriceHype": 519.97520254,
+            "winner": "0x320c8988e3d1b5198f335802d7bfd2728a8fcac6",
+            "market": "io:MU",
+            "takenAfterS": 108909,
+            "takenAfterEstimated": true
+          },
+          {
+            "startedAt": 1794974400000,
+            "endedAt": 1795086000000,
+            "durationS": 111600,
+            "startPriceHype": 1168.826964,
+            "status": "closed",
+            "clearedPriceHype": 664.24693596,
+            "winner": null,
+            "market": null,
+            "takenAfterS": 84194,
+            "takenAfterEstimated": true
+          },
+          {
+            "startedAt": 1794862800000,
+            "endedAt": 1794974400000,
+            "durationS": 111600,
+            "startPriceHype": 1103.80446556,
+            "status": "closed",
+            "clearedPriceHype": 584.413482,
+            "winner": "0x320c8988e3d1b5198f335802d7bfd2728a8fcac6",
+            "market": "io:INTC",
+            "takenAfterS": 95998,
+            "takenAfterEstimated": true
+          },
+          {
+            "startedAt": 1794751200000,
+            "endedAt": 1794862800000,
+            "durationS": 111600,
+            "startPriceHype": 1030.9650448,
+            "status": "closed",
+            "clearedPriceHype": 551.90223278,
+            "winner": null,
+            "market": null,
+            "takenAfterS": 100691,
+            "takenAfterEstimated": true
+          },
+          {
+            "startedAt": 1794639600000,
+            "endedAt": 1794751200000,
+            "durationS": 111600,
+            "startPriceHype": 1000,
+            "status": "closed",
+            "clearedPriceHype": 515.4825224,
+            "winner": null,
+            "market": null,
+            "takenAfterS": 108144,
+            "takenAfterEstimated": true
+          },
+          {
+            "startedAt": 1794528000000,
+            "endedAt": 1794639600000,
+            "durationS": 111600,
+            "startPriceHype": 500,
+            "status": "closed",
+            "clearedPriceHype": 500,
+            "winner": null,
+            "market": null,
+            "takenAfterS": null,
+            "takenAfterEstimated": true
+          },
+          {
+            "startedAt": 1794416400000,
+            "endedAt": 1794528000000,
+            "durationS": 111600,
+            "startPriceHype": 1019.96653224,
+            "status": "expired",
+            "clearedPriceHype": null,
+            "winner": null,
+            "market": null,
+            "takenAfterS": null,
+            "takenAfterEstimated": true
+          },
+          {
+            "startedAt": 1794304800000,
+            "endedAt": 1794416400000,
+            "durationS": 111600,
+            "startPriceHype": 1000,
+            "status": "closed",
+            "clearedPriceHype": 509.98326612,
+            "winner": "0x320c8988e3d1b5198f335802d7bfd2728a8fcac6",
+            "market": "io:SKHX",
+            "takenAfterS": 109372,
+            "takenAfterEstimated": true
+          }
+        ],
+        "stats": {
+          "closed": 16,
+          "expired": 4,
+          "medianClearedHype": 529.7629425299999,
+          "highestCleared": {
+            "priceHype": 664.24693596,
+            "endedAt": 1795086000000
+          },
+          "medianTakenAfterS": 102035
+        },
+        "unreadRows": 0
+      }
+    },
+    "byDex": {
+      "status": "unavailable",
+      "readAt": null,
+      "source": [],
+      "reasons": [
+        "HIP3_REGISTRATIONS_NO_COPY"
+      ],
+      "data": null
+    },
+    "causes": {
+      "status": "unavailable",
+      "readAt": null,
+      "source": [],
+      "reasons": [
+        "HIP3_REGISTRATIONS_NO_COPY"
+      ],
+      "data": null
+    }
+  }
+}

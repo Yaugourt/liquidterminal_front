@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { Card } from "@/components/ui/card";
 import { CardHead, TooltipIcon } from "@/components/common";
 import { formatExpiryDate } from "@/lib/hip4/market-formatter";
+import { formatHip4Number } from "@/lib/hip4/market-names";
 import { parseOutcomeDescription } from "@/lib/hip4/outcome-meta";
 import type { Hip4DetailLayout } from "@/lib/hip4/detail-layout";
 import type { Hip4MarketEnrichedRow } from "@/services/indexer/hip4";
@@ -27,11 +28,7 @@ function buildRuleText(market: Hip4MarketEnrichedRow, isPriceBinary: boolean): s
   }
 
   if (isPriceBinary && market.underlying && market.target_price != null && market.expiry) {
-    const price =
-      market.target_price >= 1000
-        ? market.target_price.toLocaleString("en-US", { maximumFractionDigits: 0 })
-        : String(market.target_price);
-    return `This market resolves YES if ${market.underlying} is at or above ${price} at ${formatExpiryDate(
+    return `This market resolves YES if ${market.underlying} is at or above ${formatHip4Number(market.target_price)} at ${formatExpiryDate(
       market.expiry
     )}, and NO otherwise. It settles automatically from the ${market.underlying} oracle price.`;
   }
@@ -66,13 +63,7 @@ export function Hip4RulesCard({ market, layout }: Hip4RulesCardProps) {
   const meta: Array<{ label: string; value: string }> = [];
   if (market.underlying) meta.push({ label: "Underlying", value: market.underlying });
   if (market.target_price != null) {
-    meta.push({
-      label: "Threshold",
-      value:
-        market.target_price >= 1000
-          ? market.target_price.toLocaleString("en-US", { maximumFractionDigits: 0 })
-          : String(market.target_price),
-    });
+    meta.push({ label: "Threshold", value: formatHip4Number(market.target_price) });
   }
   if (market.expiry) meta.push({ label: "Resolves", value: formatExpiryDate(market.expiry) });
   if (market.period || parsed.period)

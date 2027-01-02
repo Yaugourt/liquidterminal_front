@@ -1,12 +1,16 @@
 "use client";
 
 import * as React from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { Copy, Check, ExternalLink } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { truncateAddress } from "@/lib/formatters/numberFormatting";
 import { useHlName } from "@/services/names";
+
+// Loaded only by an address that asks for it: the many legacy uses of this component pay nothing.
+const TrackButton = dynamic(() => import("@/components/socle/TrackButton").then((m) => m.TrackButton), { ssr: false });
 
 interface AddressDisplayProps extends React.HTMLAttributes<HTMLDivElement> {
     address: string;
@@ -22,6 +26,8 @@ interface AddressDisplayProps extends React.HTMLAttributes<HTMLDivElement> {
     externalLinkHref?: string;
     /** Forwarded to the internal `<Link>`; `false` for long lists of rows. */
     prefetch?: boolean;
+    /** Adds the track button (`TrackButton`, icon form) after the copy button. Off by default: nothing changes without it. */
+    trackable?: boolean;
 }
 
 export function AddressDisplay({
@@ -36,6 +42,7 @@ export function AddressDisplay({
     label,
     externalLinkHref,
     prefetch,
+    trackable = false,
     ...props
 }: AddressDisplayProps) {
     const [copied, setCopied] = React.useState(false);
@@ -94,6 +101,8 @@ export function AddressDisplay({
                     )}
                 </button>
             )}
+
+            {trackable && safeAddress && <TrackButton address={safeAddress} />}
 
             {showExternalLink && (
                 externalLinkHref ? (

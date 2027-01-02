@@ -6,16 +6,14 @@ import { useWallets } from "@/store/use-wallets";
 import { useReadLists } from "@/store/use-readlists";
 import { useUserWalletLists } from "@/services/market/tracker/hooks/useWalletLists";
 import { WalletListItem } from "@/services/market/tracker/types";
-import { authService } from "@/services/auth/api";
-import { ReferralStats } from "@/services/auth/types";
 import { useXp } from "@/services/xp";
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { Card } from "@/components/ui/card";
-import { CardHead, KpiRibbon } from "@/components/common";
+import { CardHead } from "@/components/common";
 import { usePageTitle } from "@/store/use-page-title";
 import { XpBadge, XpHistoryList, XpLeaderboard, DailyTasksWidget, WeeklyChallengesCard, XpEarnGuide } from "@/components/xp";
-import { Shield, Users, Wallet, BookOpen, Copy, List, Flame, Send } from "lucide-react";
+import { Shield, Users, Wallet, BookOpen, List, Flame, Send } from "lucide-react";
 import { toast } from "sonner";
 import { LoadingState } from "@/components/ui/loading-state";
 import { InlineSpinner } from "@/components/ui/inline-spinner";
@@ -52,7 +50,6 @@ function ProfileContent({ initialTab }: { initialTab: string }) {
     const [selectedListId, setSelectedListId] = useState<number | null>(null);
     const [activeListItems, setActiveListItems] = useState<WalletListItem[]>([]);
     const [isLoadingListItems, setIsLoadingListItems] = useState(false);
-    const [referralStats, setReferralStats] = useState<ReferralStats | null>(null);
     // Picture URL that failed to load (changed on X since the last login,
     // blocked by an extension): the initial shows instead of a broken image.
     const [failedAvatarUrl, setFailedAvatarUrl] = useState<string | null>(null);
@@ -105,34 +102,12 @@ function ProfileContent({ initialTab }: { initialTab: string }) {
         })).filter(w => w.address);
     }, [selectedListId, wallets, activeListItems]);
 
-    // Récupération des données manquantes (Referrals)
-    useEffect(() => {
-        const fetchExtraData = async () => {
-            try {
-                const stats = await authService.getReferralStats();
-                setReferralStats(stats);
-            } catch (e) {
-                console.error("Failed to load referral stats", e);
-            }
-        };
-
-        if (currentUser) {
-            fetchExtraData();
-        }
-    }, [currentUser]);
-
     // Rank based on XP level
     const getRank = (level: number) => {
         if (level >= 20) return "Whale 🐋";
         if (level >= 10) return "Shark 🦈";
         if (level >= 5) return "Dolphin 🐬";
         return "Shrimp 🦐";
-    };
-
-    const copyReferralLink = () => {
-        const referralLink = `https://liquidterminal.com/ref/${currentUser?.name || "N/A"}`;
-        navigator.clipboard.writeText(referralLink);
-        toast.success("Referral link copied!");
     };
 
     // Helper to get high quality profile picture
@@ -153,7 +128,7 @@ function ProfileContent({ initialTab }: { initialTab: string }) {
                     </div>
                     <h2 className="text-xl font-semibold text-text-primary">Sign in to view your profile</h2>
                     <p className="text-text-secondary text-sm">
-                        Track your XP, missions, referrals and activity across Liquid Terminal.
+                        Track your XP, missions and activity across Liquid Terminal.
                     </p>
                     <Button
                         onClick={() => login()}
@@ -220,42 +195,17 @@ function ProfileContent({ initialTab }: { initialTab: string }) {
                         </div>
                     </div>
                 </div>
-
-                <div className="flex flex-col gap-2 w-full md:w-auto">
-                    <div className="text-xs text-text-secondary font-semibold uppercase tracking-wider mb-1">Your Referral Link</div>
-                    <div className="flex gap-2">
-                        <div className="bg-base px-4 py-2.5 rounded-lg text-text-primary text-sm border border-border-subtle flex-1 truncate">
-                            liquidterminal.com/ref/{currentUser.name}
-                        </div>
-                        <Button onClick={copyReferralLink} size="icon" className="bg-brand hover:bg-brand/90 text-brand-text-on">
-                            <Copy className="h-4 w-4" />
-                        </Button>
-                    </div>
-                </div>
             </Card>
 
             {/* XP Progress Card */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
                 <div className="lg:col-span-2">
                     <XpBadge showStreak className="w-full" />
                 </div>
-                <div className="space-y-4">
-                    <KpiRibbon
-                        columns="grid-cols-1"
-                        cells={[
-                            {
-                                key: "referrals",
-                                label: "Referrals",
-                                value: referralStats?.referralCount ?? 0,
-                                sub: <span className="text-brand">+200 XP each</span>,
-                            },
-                        ]}
-                    />
-                    <TelegramLinkCard
-                        initialTelegramUsername={currentUser?.telegramUsername}
-                        initialLinked={currentUser?.telegramLinked}
-                    />
-                </div>
+                <TelegramLinkCard
+                    initialTelegramUsername={currentUser?.telegramUsername}
+                    initialLinked={currentUser?.telegramLinked}
+                />
             </div>
 
             {/* Tabs for different sections */}

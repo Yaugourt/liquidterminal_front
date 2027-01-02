@@ -75,7 +75,7 @@ export function WikiRail({
               >
                 <Icon className="h-3.5 w-3.5 shrink-0 text-brand/70" />
                 <span className="flex-1 truncate">{topic.chapter.title}</span>
-                <span className="mono shrink-0 text-[11px] text-text-tertiary">{topic.articleCount}</span>
+                <span className="mono shrink-0 text-[11px] text-text-tertiary">{categories.length ? topic.articleCount : "—"}</span>
               </Link>
               {subs.map((sub) => {
                 const names = SUBCHAPTER_CATEGORY_MAP[sub.id] ?? [];
@@ -94,7 +94,7 @@ export function WikiRail({
                   >
                     <span className="flex-1 truncate">{sub.title}</span>
                     <span className={cn("mono shrink-0 text-[11px]", subActive ? "text-brand/80" : "text-text-tertiary")}>
-                      {count}
+                      {categories.length ? count : "—"}
                     </span>
                   </Link>
                 );

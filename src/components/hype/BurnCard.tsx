@@ -25,11 +25,11 @@ const BURN_MECHANISMS: { title: string; desc: string }[] = [
   },
   {
     title: "Order priority",
-    desc: "Traders pay up to 8 bps of notional in HYPE to rank higher in the execution queue. Charged from undelegated stake and burned, whether or not a resting order fills.",
+    desc: "Traders set a rate on notional, paid in HYPE, to go ahead of other orders. For an order that executes at once, a rate above 8 bp is no faster, it only breaks ties. Charged from undelegated stake and burned, whether or not a resting order fills.",
   },
   {
     title: "Gossip priority",
-    desc: "Two Dutch auctions on a three-minute cycle sell faster market-data reads. Each resets at ten times its last winning bid, floors at 0.1 HYPE, and the winning bid is burned from spot balance.",
+    desc: "Three Dutch auctions on a three-minute cycle sell faster market-data reads. Each resets at ten times its last winning bid, floors at 0.1 HYPE, and the winning bid is burned from spot balance.",
   },
 ];
 

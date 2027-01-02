@@ -16,7 +16,7 @@ import { EMPTY, Empty, completeDays, duration } from "./shared";
 export function ElysiumEconomics() {
   const { format } = useNumberFormat();
   const { data, isLoading } = useElysiumEconomics(14);
-  const { data: batches } = useElysiumBatches(20);
+  const { data: batches, error: batchesError } = useElysiumBatches(20);
   const days = completeDays(data?.daily);
   const last = days[days.length - 1];
   const hype = (v: number) => formatNumber(v, format, { maximumFractionDigits: v < 1 ? 4 : 2 });
@@ -62,7 +62,7 @@ export function ElysiumEconomics() {
           <CardHead title="Settlement delay" tag="per batch posted on HyperEVM" />
           <div className="p-3.5 space-y-1.5">
             {!batches ? (
-              <Empty>Loading batches…</Empty>
+              <Empty>{batchesError ? "Batches are unavailable right now." : "Loading batches…"}</Empty>
             ) : (
               batches.slice(0, 10).map((b) => {
                 const max = delays.length ? delays[delays.length - 1] : 1;

@@ -1,0 +1,15 @@
+{
+ "comment": "What the service answers while it records the gossip auctions and no recorded day is over yet: the first day in production.",
+ "data": {
+  "collecting": true,
+  "block": {
+   "status": "unavailable",
+   "readAt": null,
+   "source": [],
+   "reasons": [
+    "PRIORITY_FEES_GOSSIP_DAILY_WAITING"
+   ],
+   "data": null
+  }
+ }
+}

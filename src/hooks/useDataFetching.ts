@@ -1,8 +1,9 @@
-import { useState, useEffect, useLayoutEffect, useRef, useMemo, useCallback } from 'react';
+import { useState, useEffect, useLayoutEffect, useRef, useMemo, useCallback, useContext } from 'react';
 import { getErrorMessage } from '@/services/common/utils';
 import { isTransportRetried } from '@/services/api/axios-config';
 import { runWithRequestPolicy, type RequestPolicy } from '@/services/api/http/request-policy';
 import { setVisibleInterval } from '@/lib/visibility';
+import { LoadingLimitContext, useOverdueRead } from './loadingLimit';
 
 /**
  * A 4xx (except timeout/rate-limit) will not heal by asking again: the
@@ -75,7 +76,15 @@ interface UseDataFetchingOptions<T> {
   maxRetries?: number;
   retryDelay?: number;
   initialData?: T | null;
+  /**
+   * False: ask for nothing, for data no one is looking at (a panel of the other view of a page). Nothing is fetched
+   * and nothing polls; what was already loaded stays, and with nothing loaded the read is still `isLoading`. Back to
+   * true, the answer is asked again only if it is older than one `refreshInterval`, or if a dependency changed.
+   */
+  enabled?: boolean;
 }
+
+const sameList = (a: readonly unknown[] | null, b: readonly unknown[]): boolean => a !== null && a.length === b.length && a.every((value, index) => Object.is(value, b[index]));
 
 export function useDataFetching<T>({
   fetchFn,
@@ -83,7 +92,8 @@ export function useDataFetching<T>({
   dependencies = [],
   maxRetries = 3,
   retryDelay = 1000,
-  initialData = null
+  initialData = null,
+  enabled = true
 }: UseDataFetchingOptions<T>) {
   // States
   const [data, setData] = useState<T | null>(initialData);
@@ -133,9 +143,21 @@ export function useDataFetching<T>({
   const cycleInFlightRef = useRef(false);
   /** Epoch ms the current cycle started (watchdog for `cycleInFlightRef`). */
   const cycleStartedAtRef = useRef(0);
+  /**
+   * The longest a cycle may leave the place empty (`LoadingLimitContext`; null on the pages without one). Past it the
+   * read is published as failed, so the visitor gets a message and a Retry, but the cycle goes on: its answer, if it
+   * comes, replaces the message.
+   */
+  const loadingLimit = useContext(LoadingLimitContext);
+  const limitTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  /** True from the limit to the end of the cycle: the failure is shown and the read is still being asked. */
+  const [isOverdue, setIsOverdue] = useState(false);
   /** Latest `initialData`: what `data` falls back to when a cycle for new
    * dependencies fails (a ref, so an inline literal doesn't rebuild fetchData). */
   const initialDataRef = useRef(initialData);
+  /** What the data on screen was asked with (poll period and dependencies), and when it was fetched. */
+  const askedWithRef = useRef<readonly unknown[] | null>(null);
+  const fetchedAtRef = useRef(0);
   useIsomorphicLayoutEffect(() => {
     initialDataRef.current = initialData;
   }, [initialData]);
@@ -152,6 +174,7 @@ export function useDataFetching<T>({
       if (retryTimeoutRef.current) {
         clearTimeout(retryTimeoutRef.current);
       }
+      clearTimeout(limitTimerRef.current);
       if (abortControllerRef.current) {
         abortControllerRef.current.abort();
       }
@@ -196,6 +219,7 @@ export function useDataFetching<T>({
         clearTimeout(retryTimeoutRef.current);
         retryTimeoutRef.current = null;
       }
+      clearTimeout(limitTimerRef.current);
       if (abortControllerRef.current) {
         abortControllerRef.current.abort();
       }
@@ -240,6 +264,15 @@ export function useDataFetching<T>({
           setIsLoading(true);
           setIsInitialLoading(true);
           setError(null);
+          setIsOverdue(false);
+          if (loadingLimit !== null) {
+            limitTimerRef.current = setTimeout(() => {
+              failWithoutData(new Error('The request is taking too long'));
+              setIsLoading(false);
+              setIsInitialLoading(false);
+              setIsOverdue(true);
+            }, loadingLimit);
+          }
         }
         // New dependencies: the stale flag belonged to the previous data.
         if (!hasInitialDataRef.current) setIsStale(false);
@@ -251,7 +284,8 @@ export function useDataFetching<T>({
         setData(result);
         setError(null);
         setIsStale(false);
-        setDataUpdatedAt(policy.dataTimestamp ?? Date.now());
+        fetchedAtRef.current = policy.dataTimestamp ?? Date.now();
+        setDataUpdatedAt(fetchedAtRef.current);
         hasInitialDataRef.current = true; // Mark that we have data now
       }
     } catch (err) {
@@ -306,14 +340,16 @@ export function useDataFetching<T>({
       // An aborted cycle was superseded: the new one owns the flags.
       if (!retryScheduled && !signal?.aborted) {
         cycleInFlightRef.current = false;
+        clearTimeout(limitTimerRef.current);
       }
       if (mountedRef.current && !retryScheduled && !signal?.aborted) {
         setIsLoading(false);
         setIsInitialLoading(false);
         setIsRefreshing(false);
+        setIsOverdue(false);
       }
     }
-  }, [fetchFn, maxRetries, retryDelay, refreshInterval]);
+  }, [fetchFn, maxRetries, retryDelay, refreshInterval, loadingLimit]);
 
   // Timers and `refetch` call the latest fetchData, so polls use the current
   // fetchFn rather than the one captured when the interval was created.
@@ -333,11 +369,31 @@ export function useDataFetching<T>({
       stopPollingRef.current = null;
     }
 
-    // Reset initial loading state when dependencies change
-    hasInitialDataRef.current = false;
+    if (!enabled) {
+      // Nobody looks: drop the cycle under way. Its data, if any, stays.
+      if (retryTimeoutRef.current) clearTimeout(retryTimeoutRef.current);
+      retryTimeoutRef.current = null;
+      clearTimeout(limitTimerRef.current);
+      abortControllerRef.current?.abort();
+      cycleInFlightRef.current = false;
+      return;
+    }
 
-    // Fetch data when dependencies change
-    fetchData('initial');
+    // The same question as the one already answered: the read was only put away (`enabled`, or a hidden `Activity`,
+    // which stops the effects and starts them again). Keep the answer, and ask again only if a poll is due.
+    const askedWith = [refreshInterval, ...stableDependencies];
+    if (hasInitialDataRef.current && sameList(askedWithRef.current, askedWith)) {
+      cycleInFlightRef.current = false;
+      setIsRefreshing(false);
+      if (refreshInterval > 0 && Date.now() - fetchedAtRef.current >= refreshInterval) fetchData('poll');
+    } else {
+      askedWithRef.current = askedWith;
+      // Reset initial loading state when dependencies change
+      hasInitialDataRef.current = false;
+
+      // Fetch data when dependencies change
+      fetchData('initial');
+    }
 
     // Only poll if refreshInterval is positive. Ticks are skipped while the tab
     // is hidden, with one catch-up poll when it becomes visible again.
@@ -354,10 +410,11 @@ export function useDataFetching<T>({
       }
     };
   // eslint-disable-next-line react-hooks/exhaustive-deps -- fetchData is stable via useCallback; spreading stableDependencies is intentional
-  }, [refreshInterval, ...stableDependencies]);
+  }, [enabled, refreshInterval, ...stableDependencies]);
 
   // Stable identity: safe in effect / memo dependency lists.
   const refetch = useCallback(() => fetchDataRef.current('manual'), []);
+  useOverdueRead(isOverdue && enabled, refetch);
 
   return {
     data,

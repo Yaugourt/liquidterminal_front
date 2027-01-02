@@ -47,7 +47,6 @@ const STABLES = {
   delta24h: 0.8,
   list: [
     { symbol: "USDC", supply: 2_949_693_106, holders: 798_743, pct: 70.0 },
-    { symbol: "USDH", supply: 758_492_513, holders: 124_387, pct: 18.0 },
     { symbol: "USDT0", supply: 421_384_729, holders: 56_420, pct: 10.0 },
     { symbol: "USDE", supply: 84_277_946, holders: 8_931, pct: 2.0 },
   ],

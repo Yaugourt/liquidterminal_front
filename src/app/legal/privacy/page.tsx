@@ -12,7 +12,7 @@ export default function PrivacyPage() {
     <LegalPage
       title="Privacy Policy"
       lastUpdated="May 23, 2026"
-      intro="This Privacy Policy explains how Liquid Terminal (“we”, “us”) collects, uses, shares, and protects personal data when you visit liquidterminal.com or use our services. We aim to comply with the EU General Data Protection Regulation (GDPR) and equivalent frameworks."
+      intro="This Privacy Policy explains how Liquid Terminal (“we”, “us”) collects, uses, shares, and protects personal data when you visit liquidterminal.xyz or use our services. We aim to comply with the EU General Data Protection Regulation (GDPR) and equivalent frameworks."
     >
       <section>
         <h2>1. Data We Collect</h2>

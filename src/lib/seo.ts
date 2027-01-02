@@ -186,7 +186,7 @@ export const seoConfig = {
       "testnet",
       "contest contract",
     ],
-    path: "/hip4",
+    path: "/hip4/docs",
   },
   
   tracker: {
@@ -195,20 +195,6 @@ export const seoConfig = {
     keywords: ["Hyperliquid wallet tracker", "portfolio tracker", "wallet tracker", "multi-wallet", "Hyperliquid tracker"],
     path: "/market/tracker",
     image: "/og/market.png",
-  },
-  
-  api: {
-    title: "Liquid API - Hyperliquid Data API",
-    description: "Access Hyperliquid data via REST API. Free tier available. Real-time market data, blockchain info, and ecosystem metrics for developers.",
-    keywords: ["crypto API", "blockchain API", "Hyperliquid API", "market data API", "REST API"],
-    path: "/products/api",
-  },
-  
-  rpc: {
-    title: "Liquid RPC - Hyperliquid RPC Node Service",
-    description: "Fast and reliable RPC nodes for Hyperliquid. Connect your dApps and tools with low latency and high availability. Free and paid tiers.",
-    keywords: ["RPC node", "blockchain node", "Hyperliquid RPC", "crypto infrastructure", "web3 node"],
-    path: "/products/rpc",
   },
   
   publicLists: {
@@ -584,13 +570,6 @@ export const seoConfig = {
     description: "Turn live Hyperliquid data into branded images ready to post: markets, revenue, liquidations, HYPE, validators and stablecoins, or build your own card.",
     keywords: ["Hyperliquid charts", "Hyperliquid stats image", "share Hyperliquid data"],
     path: "/share",
-  },
-  usdh: {
-    title: "USDH Swap",
-    description: "Swap USDC into USDH between HyperCore and HyperEVM.",
-    path: "/usdh",
-    // USDH is being wound down in favour of USDC: do not promote the swap in search.
-    noIndex: true,
   },
   wikiTopics: {
     title: "Hyperliquid Topics - Wiki Resources by Subject",

@@ -35,7 +35,7 @@ const HIP4_CHAPTER_COMPONENTS: Record<Hip4Slug, ComponentType> = {
   bridge: Hip4BridgeChapter,
   txexamples: Hip4TxexamplesChapter,
   storage: Hip4StorageChapter,
-  docs: Hip4DocsChapter,
+  sources: Hip4DocsChapter,
 };
 
 export function Hip4ChapterRouter({ slug }: { slug: Hip4Slug }) {

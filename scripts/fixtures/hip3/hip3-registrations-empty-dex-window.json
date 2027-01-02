@@ -1,0 +1,29 @@
+{
+  "success": true,
+  "data": {
+    "status": "ok",
+    "readAt": 1796614440000,
+    "source": [
+      "liquidterminal"
+    ],
+    "reasons": [],
+    "query": {
+      "status": "all",
+      "dex": "mkts",
+      "window": "30d"
+    },
+    "windowStartsAt": 1794022440000,
+    "windowEndsAt": 1796614440000,
+    "firstAt": 1761409374051,
+    "truncated": false,
+    "counts": {
+      "ok": 0,
+      "failed": 0
+    },
+    "total": 0,
+    "page": 1,
+    "pageSize": 50,
+    "pages": 0,
+    "rows": []
+  }
+}

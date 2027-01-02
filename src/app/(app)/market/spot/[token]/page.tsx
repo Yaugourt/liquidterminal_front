@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
+import retiredStablecoin from "@/lib/retired-stablecoin.json";
 import { usePageTitle } from "@/store/use-page-title";
 import { useParams, useRouter } from "next/navigation";
 import { SpotToken } from "@/services/market/spot/types";
@@ -19,6 +20,7 @@ import { useTokenHolders } from "@/services/market/spot/hooks/useTokenHolders";
 import { useTokenDetails } from "@/services/market/token";
 import { TradingLayout } from "@/layouts/TradingLayout";
 import { ChartSkeleton, SourceBadge, sourceStatus, type SourceBadgeStatus } from "@/components/common";
+import { currentHref } from "@/lib/moved-pages";
 
 // Lazy load TradingViewChart - it uses lightweight-charts which requires DOM
 const TradingViewChart = dynamic(
@@ -132,7 +134,7 @@ export default function TokenPage() {
     }, [tokenName, lookupRun]);
 
     const handleBackToList = () => {
-        router.push('/market/spot');
+        router.push(currentHref('/market/spot'));
     };
 
     const retryLookup = () => {
@@ -165,7 +167,7 @@ export default function TokenPage() {
                         )}
                         {reason === "unlisted" && (
                             <Button variant="outline" asChild>
-                                <Link href="/market/spot/auction">Spot deploys</Link>
+                                <Link href={currentHref("/market/spot/auction")}>Spot deploys</Link>
                             </Button>
                         )}
                         <Button
@@ -180,8 +182,9 @@ export default function TokenPage() {
         );
     }
 
-    // `getToken` keeps the name's busiest pair, which is not always quoted in USDC.
-    const symbol = `${token.name}/${token.quote ?? "USDC"}`;
+    // `getToken` keeps the name's busiest pair, which is not always quoted in USDC. A pair quoted in the stablecoin
+    // that is no longer issued is written by its token name alone: the market stays, the retired name is never shown.
+    const symbol = token.quote === retiredStablecoin.name ? token.name : `${token.name}/${token.quote ?? "USDC"}`;
 
     return (
         <TradingLayout

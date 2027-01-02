@@ -1,0 +1,19 @@
+{
+  "scenario": "The same request with the ETag of the normal answer: 304, no body.",
+  "request": {
+    "method": "GET",
+    "path": "/hip4/overview",
+    "headers": {
+      "If-None-Match": "W/\"hip4-overview-16807fcc845b2bc3\""
+    }
+  },
+  "clockMs": 1796633807000,
+  "response": {
+    "status": 304,
+    "headers": {
+      "etag": "W/\"hip4-overview-16807fcc845b2bc3\"",
+      "cache-control": "no-cache"
+    },
+    "body": null
+  }
+}

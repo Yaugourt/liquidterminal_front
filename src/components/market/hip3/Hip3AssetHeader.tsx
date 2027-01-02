@@ -5,6 +5,7 @@ import { TokenAvatar } from "@/components/common";
 import { formatPrice } from "@/lib/formatters/numberFormatting";
 import { useNumberFormat } from "@/store/number-format.store";
 import { Hip3AssetView } from "@/services/market/hip3";
+import { currentHref } from "@/lib/moved-pages";
 
 /**
  * Identity and headline price, on a single line.
@@ -32,10 +33,12 @@ export function Hip3AssetHeader({ view }: { view: Hip3AssetView }) {
       <div className="flex items-center gap-2 flex-wrap min-w-0">
         <span className="font-inter text-xl font-semibold text-text-primary tracking-tight">
           {ticker}
-          <span className="text-sm font-normal text-text-tertiary tracking-normal">
-            {" "}
-            / {asset.collateralToken}
-          </span>
+          {asset.collateralToken && (
+            <span className="text-sm font-normal text-text-tertiary tracking-normal">
+              {" "}
+              / {asset.collateralToken}
+            </span>
+          )}
         </span>
 
         <span className="inline-flex items-center text-[10px] px-1.5 py-0.5 rounded bg-brand/10 border border-brand/25 text-brand font-medium">
@@ -44,7 +47,7 @@ export function Hip3AssetHeader({ view }: { view: Hip3AssetView }) {
 
         <span className="text-text-tertiary text-[11px]">·</span>
         <Link
-          href={`/market/perpdex/${view.dexId}`}
+          href={currentHref(`/market/perpdex/${view.dexId}`)}
           className="text-[11.5px] text-text-secondary hover:text-brand transition-colors"
         >
           {venueLabel}

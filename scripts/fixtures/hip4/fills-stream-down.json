@@ -1,0 +1,116 @@
+{
+  "scenario": "The socket down for 61 s: the list is stale and the hole is open.",
+  "request": {
+    "method": "GET",
+    "path": "/hip4/fills?limit=3",
+    "headers": {}
+  },
+  "clockMs": 1796676369065,
+  "response": {
+    "status": 200,
+    "headers": {
+      "etag": "W/\"hip4-fills-005d85c823e08bae\"",
+      "cache-control": "no-cache",
+      "content-type": "application/json; charset=utf-8"
+    },
+    "body": {
+      "success": true,
+      "data": {
+        "filters": {
+          "market": null,
+          "deployer": null,
+          "min": 0,
+          "kind": "trade",
+          "limit": 3
+        },
+        "fills": {
+          "status": "stale",
+          "readAt": 1796676307065,
+          "source": [
+            "hypedexer"
+          ],
+          "reasons": [
+            "HIP4_STREAM_DOWN",
+            "HIP4_FILLS_GAP"
+          ],
+          "data": {
+            "rows": [
+              {
+                "time": 1796676307065,
+                "coin": "#621920",
+                "outcomeId": 62192,
+                "outcomeSide": 0,
+                "kind": "trade",
+                "dir": "Sell",
+                "px": 0.24435,
+                "sz": 58,
+                "notionalUsdc": 14.1723,
+                "feeUsdc": 0.00963716,
+                "user": "0x06b79146f1e54ef4e1ab9b1fe2cc4b4576cc33f1",
+                "tid": 860057376734192,
+                "crossed": null,
+                "market": {
+                  "kind": "question",
+                  "id": 800,
+                  "title": "UEFA Europa League Matchday 6: AC Milan v Sunderland",
+                  "outcomeName": "Draw"
+                },
+                "deployer": "out"
+              },
+              {
+                "time": 1796676307065,
+                "coin": "#621920",
+                "outcomeId": 62192,
+                "outcomeSide": 0,
+                "kind": "trade",
+                "dir": "Buy",
+                "px": 0.24435,
+                "sz": 58,
+                "notionalUsdc": 14.1723,
+                "feeUsdc": 0,
+                "user": "0x3bf39e4677efb07a775437b5e4bd6acf12906858",
+                "tid": 860057376734192,
+                "crossed": null,
+                "market": {
+                  "kind": "question",
+                  "id": 800,
+                  "title": "UEFA Europa League Matchday 6: AC Milan v Sunderland",
+                  "outcomeName": "Draw"
+                },
+                "deployer": "out"
+              },
+              {
+                "time": 1796676307065,
+                "coin": "#621920",
+                "outcomeId": 62192,
+                "outcomeSide": 0,
+                "kind": "trade",
+                "dir": "Sell",
+                "px": 0.24435,
+                "sz": 48,
+                "notionalUsdc": 11.7288,
+                "feeUsdc": 0.00797558,
+                "user": "0x06b79146f1e54ef4e1ab9b1fe2cc4b4576cc33f1",
+                "tid": 661336417108820,
+                "crossed": null,
+                "market": {
+                  "kind": "question",
+                  "id": 800,
+                  "title": "UEFA Europa League Matchday 6: AC Milan v Sunderland",
+                  "outcomeName": "Draw"
+                },
+                "deployer": "out"
+              }
+            ],
+            "source": "stream",
+            "since": 1796676285000,
+            "gap": {
+              "from": 1796676307065,
+              "to": null
+            }
+          }
+        }
+      }
+    }
+  }
+}

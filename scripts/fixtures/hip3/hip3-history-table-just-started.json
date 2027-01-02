@@ -1,0 +1,958 @@
+{
+  "success": true,
+  "data": {
+    "updatedAt": 1796614440000,
+    "range": "30d",
+    "history": {
+      "status": "partial",
+      "readAt": 1796614440000,
+      "source": [
+        "liquidterminal"
+      ],
+      "reasons": [
+        "HIP3_HISTORY_SINCE"
+      ],
+      "data": {
+        "range": "30d",
+        "definition": {
+          "day": "utc",
+          "standingHour": 23,
+          "volume": "rolling-24h-at-day-end",
+          "openInterest": "at-day-end"
+        },
+        "days": [
+          "2026-11-07",
+          "2026-11-08",
+          "2026-11-09",
+          "2026-11-10",
+          "2026-11-11",
+          "2026-11-12",
+          "2026-11-13",
+          "2026-11-14",
+          "2026-11-15",
+          "2026-11-16",
+          "2026-11-17",
+          "2026-11-18",
+          "2026-11-19",
+          "2026-11-20",
+          "2026-11-21",
+          "2026-11-22",
+          "2026-11-23",
+          "2026-11-24",
+          "2026-11-25",
+          "2026-11-26",
+          "2026-11-27",
+          "2026-11-28",
+          "2026-11-29",
+          "2026-11-30",
+          "2026-12-01",
+          "2026-12-02",
+          "2026-12-03",
+          "2026-12-04",
+          "2026-12-05",
+          "2026-12-06",
+          "2026-12-07"
+        ],
+        "incomplete": {
+          "day": "2026-12-07",
+          "asOfMs": 1796612400000
+        },
+        "coverage": {
+          "tableFirstDay": "2026-12-05",
+          "missingDays": 0
+        },
+        "total": {
+          "volumeUsd": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            1644619830.42,
+            1584326300.55,
+            1276713486.68
+          ],
+          "oiUsd": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            4071828479.15,
+            4160754772.91,
+            4172403896.56
+          ],
+          "markets": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            185,
+            185,
+            185
+          ],
+          "coverage": {
+            "firstDay": "2026-12-05",
+            "lastDay": "2026-12-07",
+            "present": 3,
+            "missing": 0
+          },
+          "figures": {
+            "volume": {
+              "totalUsd": 3228946130.97,
+              "dailyMeanUsd": 1614473065.49,
+              "daysInRange": 30,
+              "daysPresent": 2,
+              "lastDay": {
+                "day": "2026-12-06",
+                "volumeUsd": 1584326300.55
+              },
+              "peakDay": {
+                "day": "2026-12-05",
+                "volumeUsd": 1644619830.42
+              },
+              "last7VsPrev7": null,
+              "lastTradedDay": "2026-12-06",
+              "daysWithVolume": 2
+            },
+            "openInterest": {
+              "lastDay": {
+                "day": "2026-12-06",
+                "oiUsd": 4160754772.91
+              },
+              "peakDay": {
+                "day": "2026-12-06",
+                "oiUsd": 4160754772.91
+              }
+            }
+          },
+          "reason": null
+        },
+        "dexes": [
+          {
+            "dex": "xyz",
+            "status": "active",
+            "marketsLive": 128,
+            "volumeUsd": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              1638079345.65,
+              1578025596.94,
+              1271636127.76
+            ],
+            "oiUsd": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              4055635233.85,
+              4144207876.83,
+              4155810673.13
+            ],
+            "markets": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              128,
+              128,
+              128
+            ],
+            "coverage": {
+              "firstDay": "2026-12-05",
+              "lastDay": "2026-12-07",
+              "present": 3,
+              "missing": 0
+            },
+            "figures": {
+              "volume": {
+                "totalUsd": 3216104942.59,
+                "dailyMeanUsd": 1608052471.3,
+                "daysInRange": 30,
+                "daysPresent": 2,
+                "lastDay": {
+                  "day": "2026-12-06",
+                  "volumeUsd": 1578025596.94
+                },
+                "peakDay": {
+                  "day": "2026-12-05",
+                  "volumeUsd": 1638079345.65
+                },
+                "last7VsPrev7": null,
+                "lastTradedDay": "2026-12-06",
+                "daysWithVolume": 2
+              },
+              "openInterest": {
+                "lastDay": {
+                  "day": "2026-12-06",
+                  "oiUsd": 4144207876.83
+                },
+                "peakDay": {
+                  "day": "2026-12-06",
+                  "oiUsd": 4144207876.83
+                }
+              }
+            },
+            "reason": null
+          },
+          {
+            "dex": "io",
+            "status": "active",
+            "marketsLive": 22,
+            "volumeUsd": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              5664746.29,
+              5457070.66,
+              4397525.75
+            ],
+            "oiUsd": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              14025050.08,
+              14331348.77,
+              14371473.14
+            ],
+            "markets": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              22,
+              22,
+              22
+            ],
+            "coverage": {
+              "firstDay": "2026-12-05",
+              "lastDay": "2026-12-07",
+              "present": 3,
+              "missing": 0
+            },
+            "figures": {
+              "volume": {
+                "totalUsd": 11121816.95,
+                "dailyMeanUsd": 5560908.48,
+                "daysInRange": 30,
+                "daysPresent": 2,
+                "lastDay": {
+                  "day": "2026-12-06",
+                  "volumeUsd": 5457070.66
+                },
+                "peakDay": {
+                  "day": "2026-12-05",
+                  "volumeUsd": 5664746.29
+                },
+                "last7VsPrev7": null,
+                "lastTradedDay": "2026-12-06",
+                "daysWithVolume": 2
+              },
+              "openInterest": {
+                "lastDay": {
+                  "day": "2026-12-06",
+                  "oiUsd": 14331348.77
+                },
+                "peakDay": {
+                  "day": "2026-12-06",
+                  "oiUsd": 14331348.77
+                }
+              }
+            },
+            "reason": null
+          },
+          {
+            "dex": "para",
+            "status": "active",
+            "marketsLive": 34,
+            "volumeUsd": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              873967.44,
+              841926.84,
+              678458.32
+            ],
+            "oiUsd": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              2163810.41,
+              2211066.73,
+              2217257.17
+            ],
+            "markets": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              34,
+              34,
+              34
+            ],
+            "coverage": {
+              "firstDay": "2026-12-05",
+              "lastDay": "2026-12-07",
+              "present": 3,
+              "missing": 0
+            },
+            "figures": {
+              "volume": {
+                "totalUsd": 1715894.28,
+                "dailyMeanUsd": 857947.14,
+                "daysInRange": 30,
+                "daysPresent": 2,
+                "lastDay": {
+                  "day": "2026-12-06",
+                  "volumeUsd": 841926.84
+                },
+                "peakDay": {
+                  "day": "2026-12-05",
+                  "volumeUsd": 873967.44
+                },
+                "last7VsPrev7": null,
+                "lastTradedDay": "2026-12-06",
+                "daysWithVolume": 2
+              },
+              "openInterest": {
+                "lastDay": {
+                  "day": "2026-12-06",
+                  "oiUsd": 2211066.73
+                },
+                "peakDay": {
+                  "day": "2026-12-06",
+                  "oiUsd": 2211066.73
+                }
+              }
+            },
+            "reason": null
+          },
+          {
+            "dex": "mkts",
+            "status": "active",
+            "marketsLive": 1,
+            "volumeUsd": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              1771.04,
+              1706.11,
+              1374.85
+            ],
+            "oiUsd": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              4384.81,
+              4480.58,
+              4493.12
+            ],
+            "markets": [
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              1,
+              1,
+              1
+            ],
+            "coverage": {
+              "firstDay": "2026-12-05",
+              "lastDay": "2026-12-07",
+              "present": 3,
+              "missing": 0
+            },
+            "figures": {
+              "volume": {
+                "totalUsd": 3477.15,
+                "dailyMeanUsd": 1738.58,
+                "daysInRange": 30,
+                "daysPresent": 2,
+                "lastDay": {
+                  "day": "2026-12-06",
+                  "volumeUsd": 1706.11
+                },
+                "peakDay": {
+                  "day": "2026-12-05",
+                  "volumeUsd": 1771.04
+                },
+                "last7VsPrev7": null,
+                "lastTradedDay": "2026-12-06",
+                "daysWithVolume": 2
+              },
+              "openInterest": {
+                "lastDay": {
+                  "day": "2026-12-06",
+                  "oiUsd": 4480.58
+                },
+                "peakDay": {
+                  "day": "2026-12-06",
+                  "oiUsd": 4480.58
+                }
+              }
+            },
+            "reason": null
+          },
+          {
+            "dex": "abcd",
+            "status": "halted",
+            "marketsLive": 0,
+            "volumeUsd": [],
+            "oiUsd": [],
+            "markets": [],
+            "coverage": {
+              "firstDay": null,
+              "lastDay": null,
+              "present": 0,
+              "missing": 0
+            },
+            "figures": {
+              "volume": {
+                "totalUsd": null,
+                "dailyMeanUsd": null,
+                "daysInRange": 0,
+                "daysPresent": 0,
+                "lastDay": null,
+                "peakDay": null,
+                "last7VsPrev7": null,
+                "lastTradedDay": null,
+                "daysWithVolume": 0
+              },
+              "openInterest": {
+                "lastDay": null,
+                "peakDay": null
+              }
+            },
+            "reason": "HIP3_HISTORY_DEX_NO_ROWS"
+          },
+          {
+            "dex": "cash",
+            "status": "halted",
+            "marketsLive": 0,
+            "volumeUsd": [],
+            "oiUsd": [],
+            "markets": [],
+            "coverage": {
+              "firstDay": null,
+              "lastDay": null,
+              "present": 0,
+              "missing": 0
+            },
+            "figures": {
+              "volume": {
+                "totalUsd": null,
+                "dailyMeanUsd": null,
+                "daysInRange": 0,
+                "daysPresent": 0,
+                "lastDay": null,
+                "peakDay": null,
+                "last7VsPrev7": null,
+                "lastTradedDay": null,
+                "daysWithVolume": 0
+              },
+              "openInterest": {
+                "lastDay": null,
+                "peakDay": null
+              }
+            },
+            "reason": "HIP3_HISTORY_DEX_NO_ROWS"
+          },
+          {
+            "dex": "flx",
+            "status": "halted",
+            "marketsLive": 0,
+            "volumeUsd": [],
+            "oiUsd": [],
+            "markets": [],
+            "coverage": {
+              "firstDay": null,
+              "lastDay": null,
+              "present": 0,
+              "missing": 0
+            },
+            "figures": {
+              "volume": {
+                "totalUsd": null,
+                "dailyMeanUsd": null,
+                "daysInRange": 0,
+                "daysPresent": 0,
+                "lastDay": null,
+                "peakDay": null,
+                "last7VsPrev7": null,
+                "lastTradedDay": null,
+                "daysWithVolume": 0
+              },
+              "openInterest": {
+                "lastDay": null,
+                "peakDay": null
+              }
+            },
+            "reason": "HIP3_HISTORY_DEX_NO_ROWS"
+          },
+          {
+            "dex": "hyna",
+            "status": "halted",
+            "marketsLive": 0,
+            "volumeUsd": [],
+            "oiUsd": [],
+            "markets": [],
+            "coverage": {
+              "firstDay": null,
+              "lastDay": null,
+              "present": 0,
+              "missing": 0
+            },
+            "figures": {
+              "volume": {
+                "totalUsd": null,
+                "dailyMeanUsd": null,
+                "daysInRange": 0,
+                "daysPresent": 0,
+                "lastDay": null,
+                "peakDay": null,
+                "last7VsPrev7": null,
+                "lastTradedDay": null,
+                "daysWithVolume": 0
+              },
+              "openInterest": {
+                "lastDay": null,
+                "peakDay": null
+              }
+            },
+            "reason": "HIP3_HISTORY_DEX_NO_ROWS"
+          },
+          {
+            "dex": "km",
+            "status": "halted",
+            "marketsLive": 0,
+            "volumeUsd": [],
+            "oiUsd": [],
+            "markets": [],
+            "coverage": {
+              "firstDay": null,
+              "lastDay": null,
+              "present": 0,
+              "missing": 0
+            },
+            "figures": {
+              "volume": {
+                "totalUsd": null,
+                "dailyMeanUsd": null,
+                "daysInRange": 0,
+                "daysPresent": 0,
+                "lastDay": null,
+                "peakDay": null,
+                "last7VsPrev7": null,
+                "lastTradedDay": null,
+                "daysWithVolume": 0
+              },
+              "openInterest": {
+                "lastDay": null,
+                "peakDay": null
+              }
+            },
+            "reason": "HIP3_HISTORY_DEX_NO_ROWS"
+          },
+          {
+            "dex": "vntl",
+            "status": "halted",
+            "marketsLive": 0,
+            "volumeUsd": [],
+            "oiUsd": [],
+            "markets": [],
+            "coverage": {
+              "firstDay": null,
+              "lastDay": null,
+              "present": 0,
+              "missing": 0
+            },
+            "figures": {
+              "volume": {
+                "totalUsd": null,
+                "dailyMeanUsd": null,
+                "daysInRange": 0,
+                "daysPresent": 0,
+                "lastDay": null,
+                "peakDay": null,
+                "last7VsPrev7": null,
+                "lastTradedDay": null,
+                "daysWithVolume": 0
+              },
+              "openInterest": {
+                "lastDay": null,
+                "peakDay": null
+              }
+            },
+            "reason": "HIP3_HISTORY_DEX_NO_ROWS"
+          }
+        ]
+      }
+    }
+  }
+}

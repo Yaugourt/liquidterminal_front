@@ -73,6 +73,8 @@ export function SpotAuctionBand() {
 
   // Position on the dutch curve: 0 = at start gas, 1 = at the floor.
   const curvePos =
+    auctionState.startPrice !== null &&
+    auctionState.currentPrice !== null &&
     auctionState.startPrice > auctionState.floorPrice
       ? Math.min(
           1,
@@ -82,7 +84,9 @@ export function SpotAuctionBand() {
               (auctionState.startPrice - auctionState.floorPrice)
           )
         )
-      : 1;
+      : auctionState.currentPrice === null
+        ? 0
+        : 1;
 
   return (
     // Three columns from xl only: at md-lg a third is too narrow for the
@@ -97,7 +101,7 @@ export function SpotAuctionBand() {
               <span className="w-1.5 h-1.5 rounded-full bg-success animate-pulse" />
               live
             </span>
-          ) : (
+          ) : auctionState.currentPrice === null ? undefined : (
             "between auctions"
           )
         }
@@ -126,7 +130,9 @@ export function SpotAuctionBand() {
               <span className="mono text-text-secondary">
                 {auctionState.isActive
                   ? `in ${auctionState.timeRemaining}`
-                  : `in ${auctionState.nextAuctionStart}`}
+                  : auctionState.nextAuctionStart
+                    ? `in ${auctionState.nextAuctionStart}`
+                    : "—"}
               </span>
             </div>
             {auctionState.isActive && auctionState.etaToLastSold !== "—" && (
@@ -137,10 +143,10 @@ export function SpotAuctionBand() {
             )}
             <div className="flex items-baseline justify-between py-2">
               <span className="text-text-tertiary">
-                Last sold · {auctionState.lastAuctionName}
+                Last sold{auctionState.lastAuctionName ? ` · ${auctionState.lastAuctionName}` : ""}
               </span>
               <span className="mono text-text-secondary">
-                {compactHype(auctionState.lastAuctionPrice)} HYPE
+                {auctionState.lastAuctionPrice === null ? "—" : `${compactHype(auctionState.lastAuctionPrice)} HYPE`}
               </span>
             </div>
           </div>

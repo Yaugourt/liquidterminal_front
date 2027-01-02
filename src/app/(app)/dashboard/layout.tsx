@@ -6,7 +6,7 @@ export const metadata: Metadata = generateMetadata(seoConfig.dashboard);
 
 /**
  * Dashboard shell, shared by the four scopes (Overview · Market · Capital ·
- * Ecosystem); their tabs come from the shared SectionNav in the header.
+ * Ecosystem); their tabs come from the shared tab bar (`SectionBand`, under the top bar).
  * Each scope route owns its own metadata through its nested layout.
  */
 export default function DashboardLayout({

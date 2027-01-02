@@ -1,4 +1,6 @@
 import { SITE_CONFIG } from "@/lib/site-config";
+import { hasMoved } from "@/lib/moved-pages";
+import { publicRebuiltPages } from "@/lib/sidebar-config";
 import { CHAPTER_CATEGORY_MAP, slugify } from "@/components/wiki/hub/topics";
 
 export const revalidate = 3600;
@@ -13,6 +15,12 @@ export async function GET() {
   const chapters = Object.keys(CHAPTER_CATEGORY_MAP)
     .map((title) => `- [${title}](${base}/wiki/learn/${slugify(title)}): curated articles, docs and threads about ${title}`)
     .join("\n");
+
+  // Rebuilt sections that are public (the registry's `status: "v2"`); a `preview` section is not listed.
+  const rebuilt = publicRebuiltPages()
+    .map(({ section, tab }) => `- [${section.name}, ${tab.label}](${base}${tab.href})`)
+    .map((line) => `${line}\n`)
+    .join("");
 
   const body = `# Liquid Terminal
 
@@ -34,7 +42,7 @@ ${chapters}
 These pages are client-rendered dashboards; the numbers below them come from public APIs.
 
 - [Dashboard](${base}/dashboard): the whole ecosystem at a glance, with market, capital and ecosystem scopes
-- [Market overview](${base}/market): every venue on one page: volume, fees, open interest, stablecoins
+${rebuilt}- [Market overview](${base}/market): every venue on one page: volume, fees, open interest, stablecoins
 - [Spot market](${base}/market/spot): HIP-1 tokens, prices, 24h volume, marketcaps. Per-token pages at /market/spot/{TICKER}
 - [Perpetuals](${base}/market/perp): funding rates, open interest, volume. Per-market pages at /market/perp/{COIN}
 - [Perp DEXs (HIP-3)](${base}/market/perpdex): builder-deployed perp venues, their markets and open interest
@@ -54,7 +62,7 @@ These pages are client-rendered dashboards; the numbers below them come from pub
 - [Priority fees](${base}/explorer/priority-fees): priority gas on fills and leaderboards
 - [Explorer](${base}/explorer): HyperCore transactions, blocks, addresses
 - [Ecosystem projects](${base}/ecosystem/project): directory of projects building on Hyperliquid, with TVL and fees
-- [HIP-4 docs](${base}/hip4/home): reverse-engineered prediction-markets documentation
+- [HIP-4 docs](${base}/hip4/docs): reverse-engineered prediction-markets documentation
 
 ## Elysium (Kinetiq L2 testnet on HyperEVM, chain 99801)
 
@@ -76,7 +84,13 @@ These pages are client-rendered dashboards; the numbers below them come from pub
 - [Legal](${base}/legal/terms): terms of use
 `;
 
-  return new Response(body, {
+  // The page of today of a section that is public redirects: its line goes, the rebuilt pages are listed above.
+  const lines = body.split("\n").filter((line) => {
+    const path = line.startsWith(`- [`) ? line.split(`](${base}`)[1]?.split(")")[0] : undefined;
+    return !path || !hasMoved(path);
+  });
+
+  return new Response(lines.join("\n"), {
     headers: {
       "Content-Type": "text/plain; charset=utf-8",
       "Cache-Control": "public, max-age=3600",

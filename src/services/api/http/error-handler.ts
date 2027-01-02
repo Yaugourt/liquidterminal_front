@@ -154,4 +154,12 @@ export const withErrorHandling = async <T>(
     if (isTransportRetried(error)) standardError.transportRetried = true;
     throw standardError;
   }
-}; 
+};
+
+/** The status and `code` of a failed read, or nulls for a failure that carries none (the HTTP layer hands errors over as `StandardError`). */
+export function failureOf(error: unknown): { status: number | null; code: string | null } {
+  const failure = error as Partial<StandardError> | null;
+  const status = failure?.response?.status;
+  const code = (failure?.response?.data as { code?: unknown } | undefined)?.code;
+  return { status: typeof status === 'number' ? status : null, code: typeof code === 'string' ? code : null };
+}

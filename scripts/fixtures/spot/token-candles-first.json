@@ -1,0 +1,1 @@
+{"success":true,"data":{"token":{"index":150,"name":"HYPE"},"pair":{"coin":"@107","name":"HYPE/USDC","base":{"index":150,"name":"HYPE"},"quote":{"index":0,"name":"USDC"}},"interval":"1h","windowMs":1209600000,"candles":{"status":"unavailable","readAt":null,"source":[],"reasons":["SPOT_CANDLES_NOT_READ"],"data":null}}}

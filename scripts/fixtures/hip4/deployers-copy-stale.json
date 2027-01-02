@@ -1,0 +1,569 @@
+{
+  "scenario": "The market list is 3 min 0.001 s old: every block stale (HIP4_MARKETS_STALE), data still served.",
+  "request": {
+    "method": "GET",
+    "path": "/hip4/deployers",
+    "headers": {}
+  },
+  "clockMs": 1796633807000,
+  "response": {
+    "status": 200,
+    "headers": {
+      "etag": "W/\"hip4-deployers-a87296b1f65893d7\"",
+      "cache-control": "no-cache",
+      "content-type": "application/json; charset=utf-8"
+    },
+    "body": {
+      "success": true,
+      "data": {
+        "asOf": {
+          "marketsAt": 1796633626999,
+          "contextsAt": 1796633802000,
+          "templatesAt": 1796633626999
+        },
+        "glance": {
+          "status": "stale",
+          "readAt": 1796633626999,
+          "source": [
+            "hyperliquid"
+          ],
+          "reasons": [
+            "HIP4_MARKETS_STALE"
+          ],
+          "data": {
+            "registry": {
+              "entries": 4,
+              "withOpenMarkets": 3,
+              "withoutOpenMarkets": 1
+            },
+            "marketsOpen": {
+              "total": 206,
+              "byDeployers": 201,
+              "byProtocol": 5
+            },
+            "outcomesOpen": {
+              "total": 328,
+              "byProtocol": 8
+            },
+            "contracts24h": 12958299,
+            "collateralUsdc": {
+              "value": 1198144,
+              "method": "ours"
+            },
+            "delegatedAddresses": {
+              "distinct": 7,
+              "sharedAcrossDeployers": 0,
+              "equalToADeployerAddress": 0
+            }
+          }
+        },
+        "table": {
+          "status": "stale",
+          "readAt": 1796633626999,
+          "source": [
+            "hyperliquid"
+          ],
+          "reasons": [
+            "HIP4_MARKETS_STALE"
+          ],
+          "data": {
+            "rows": [
+              {
+                "deployer": "skew",
+                "inRegistry": true,
+                "address": "0x08e9c89f46dccee91bdb85c6532eb93a4c335efe",
+                "marketsOpen": 107,
+                "outcomesOpen": 107,
+                "contracts24h": 831,
+                "shareOfContracts": 0.00006412878727370004,
+                "collateralUsdc": 5141,
+                "feeScale": {
+                  "min": 1,
+                  "max": 1,
+                  "atOne": 107,
+                  "absent": 0
+                },
+                "delegates": 1,
+                "delegatesAll": 1,
+                "nullBecause": {}
+              },
+              {
+                "deployer": "out",
+                "inRegistry": true,
+                "address": "0x0c46eb73fae2816f219fcf11f50d6d3c59b5819e",
+                "marketsOpen": 80,
+                "outcomesOpen": 199,
+                "contracts24h": 12943720,
+                "shareOfContracts": 0.99887492949499,
+                "collateralUsdc": 1168799,
+                "feeScale": {
+                  "min": 1,
+                  "max": 1,
+                  "atOne": 196,
+                  "absent": 3
+                },
+                "delegates": 3,
+                "delegatesAll": 3,
+                "nullBecause": {}
+              },
+              {
+                "deployer": "fox",
+                "inRegistry": true,
+                "address": "0x10f32d13169dace9fa37ad7dcdc9071c290f3c11",
+                "marketsOpen": 14,
+                "outcomesOpen": 14,
+                "contracts24h": 1737,
+                "shareOfContracts": 0.00013404537123275207,
+                "collateralUsdc": 1275,
+                "feeScale": {
+                  "min": null,
+                  "max": null,
+                  "atOne": 0,
+                  "absent": 14
+                },
+                "delegates": 1,
+                "delegatesAll": 1,
+                "nullBecause": {}
+              },
+              {
+                "deployer": "txyz",
+                "inRegistry": true,
+                "address": "0x7aca09667816a4817b8bc697fb239ad42ff9f553",
+                "marketsOpen": 0,
+                "outcomesOpen": 0,
+                "contracts24h": 0,
+                "shareOfContracts": 0,
+                "collateralUsdc": 0,
+                "feeScale": null,
+                "delegates": 2,
+                "delegatesAll": 2,
+                "nullBecause": {}
+              },
+              {
+                "deployer": "protocol",
+                "inRegistry": false,
+                "address": null,
+                "marketsOpen": 5,
+                "outcomesOpen": 8,
+                "contracts24h": 12011,
+                "shareOfContracts": 0.0009268963465035033,
+                "collateralUsdc": 22929,
+                "feeScale": {
+                  "min": null,
+                  "max": null,
+                  "atOne": 0,
+                  "absent": 8
+                },
+                "delegates": null,
+                "delegatesAll": null,
+                "nullBecause": {
+                  "address": "HIP4_NOT_A_REGISTRY_ENTRY",
+                  "delegates": "HIP4_NOT_A_REGISTRY_ENTRY",
+                  "delegatesAll": "HIP4_NOT_A_REGISTRY_ENTRY"
+                }
+              }
+            ]
+          }
+        },
+        "shares": {
+          "status": "stale",
+          "readAt": 1796633626999,
+          "source": [
+            "hyperliquid"
+          ],
+          "reasons": [
+            "HIP4_MARKETS_STALE"
+          ],
+          "data": {
+            "markets": {
+              "total": 206,
+              "parts": [
+                {
+                  "deployer": "skew",
+                  "value": 107,
+                  "share": 0.5194174757281553
+                },
+                {
+                  "deployer": "out",
+                  "value": 80,
+                  "share": 0.3883495145631068
+                },
+                {
+                  "deployer": "fox",
+                  "value": 14,
+                  "share": 0.06796116504854369
+                },
+                {
+                  "deployer": "txyz",
+                  "value": 0,
+                  "share": 0
+                },
+                {
+                  "deployer": "protocol",
+                  "value": 5,
+                  "share": 0.024271844660194174
+                }
+              ],
+              "largest": {
+                "deployer": "skew",
+                "share": 0.5194174757281553
+              }
+            },
+            "outcomes": {
+              "total": 328,
+              "parts": [
+                {
+                  "deployer": "skew",
+                  "value": 107,
+                  "share": 0.32621951219512196
+                },
+                {
+                  "deployer": "out",
+                  "value": 199,
+                  "share": 0.6067073170731707
+                },
+                {
+                  "deployer": "fox",
+                  "value": 14,
+                  "share": 0.042682926829268296
+                },
+                {
+                  "deployer": "txyz",
+                  "value": 0,
+                  "share": 0
+                },
+                {
+                  "deployer": "protocol",
+                  "value": 8,
+                  "share": 0.024390243902439025
+                }
+              ],
+              "largest": {
+                "deployer": "out",
+                "share": 0.6067073170731707
+              }
+            },
+            "contracts24h": {
+              "total": 12958299,
+              "parts": [
+                {
+                  "deployer": "skew",
+                  "value": 831,
+                  "share": 0.00006412878727370004
+                },
+                {
+                  "deployer": "out",
+                  "value": 12943720,
+                  "share": 0.99887492949499
+                },
+                {
+                  "deployer": "fox",
+                  "value": 1737,
+                  "share": 0.00013404537123275207
+                },
+                {
+                  "deployer": "txyz",
+                  "value": 0,
+                  "share": 0
+                },
+                {
+                  "deployer": "protocol",
+                  "value": 12011,
+                  "share": 0.0009268963465035033
+                }
+              ],
+              "largest": {
+                "deployer": "out",
+                "share": 0.99887492949499
+              }
+            },
+            "collateralUsdc": {
+              "total": 1198144,
+              "parts": [
+                {
+                  "deployer": "skew",
+                  "value": 5141,
+                  "share": 0.00429080310880829
+                },
+                {
+                  "deployer": "out",
+                  "value": 1168799,
+                  "share": 0.9755079522995567
+                },
+                {
+                  "deployer": "fox",
+                  "value": 1275,
+                  "share": 0.0010641458789594574
+                },
+                {
+                  "deployer": "txyz",
+                  "value": 0,
+                  "share": 0
+                },
+                {
+                  "deployer": "protocol",
+                  "value": 22929,
+                  "share": 0.019137098712675604
+                }
+              ],
+              "largest": {
+                "deployer": "out",
+                "share": 0.9755079522995567
+              }
+            }
+          }
+        },
+        "delegations": {
+          "status": "stale",
+          "readAt": 1796633626999,
+          "source": [
+            "hyperliquid"
+          ],
+          "reasons": [
+            "HIP4_MARKETS_STALE"
+          ],
+          "data": {
+            "permissions": [
+              "registerStandaloneOutcomeFromTemplate",
+              "registerQuestionFromTemplate",
+              "registerAndAssociateNamedOutcomeFromTemplate",
+              "settleOutcome",
+              "settleQuestion"
+            ],
+            "rows": [
+              {
+                "deployer": "skew",
+                "address": "0x08e9c89f46dccee91bdb85c6532eb93a4c335efe",
+                "holders": {
+                  "registerStandaloneOutcomeFromTemplate": [
+                    "0x1c867861e0cffb0eba07d9d94f716189c130dac6"
+                  ],
+                  "registerQuestionFromTemplate": [
+                    "0x1c867861e0cffb0eba07d9d94f716189c130dac6"
+                  ],
+                  "registerAndAssociateNamedOutcomeFromTemplate": [
+                    "0x1c867861e0cffb0eba07d9d94f716189c130dac6"
+                  ],
+                  "settleOutcome": [
+                    "0x1c867861e0cffb0eba07d9d94f716189c130dac6"
+                  ],
+                  "settleQuestion": [
+                    "0x1c867861e0cffb0eba07d9d94f716189c130dac6"
+                  ]
+                },
+                "distinct": 1,
+                "holdingAll": 1
+              },
+              {
+                "deployer": "out",
+                "address": "0x0c46eb73fae2816f219fcf11f50d6d3c59b5819e",
+                "holders": {
+                  "registerStandaloneOutcomeFromTemplate": [
+                    "0x6947a610ef50f8b5d4b59abcd94dd75aaaa645b9",
+                    "0xe5051ac5db90efacb1daffd43135dd477e5dbdab",
+                    "0xf1923927d7d2847191fb7ef8b1a16028aa5ae754"
+                  ],
+                  "registerQuestionFromTemplate": [
+                    "0x6947a610ef50f8b5d4b59abcd94dd75aaaa645b9",
+                    "0xe5051ac5db90efacb1daffd43135dd477e5dbdab",
+                    "0xf1923927d7d2847191fb7ef8b1a16028aa5ae754"
+                  ],
+                  "registerAndAssociateNamedOutcomeFromTemplate": [
+                    "0x6947a610ef50f8b5d4b59abcd94dd75aaaa645b9",
+                    "0xe5051ac5db90efacb1daffd43135dd477e5dbdab",
+                    "0xf1923927d7d2847191fb7ef8b1a16028aa5ae754"
+                  ],
+                  "settleOutcome": [
+                    "0x6947a610ef50f8b5d4b59abcd94dd75aaaa645b9",
+                    "0xe5051ac5db90efacb1daffd43135dd477e5dbdab",
+                    "0xf1923927d7d2847191fb7ef8b1a16028aa5ae754"
+                  ],
+                  "settleQuestion": [
+                    "0x6947a610ef50f8b5d4b59abcd94dd75aaaa645b9",
+                    "0xe5051ac5db90efacb1daffd43135dd477e5dbdab",
+                    "0xf1923927d7d2847191fb7ef8b1a16028aa5ae754"
+                  ]
+                },
+                "distinct": 3,
+                "holdingAll": 3
+              },
+              {
+                "deployer": "fox",
+                "address": "0x10f32d13169dace9fa37ad7dcdc9071c290f3c11",
+                "holders": {
+                  "registerStandaloneOutcomeFromTemplate": [
+                    "0x1dad88b30acbdd6f7515e0f5f26e785c5b66b16e"
+                  ],
+                  "registerQuestionFromTemplate": [
+                    "0x1dad88b30acbdd6f7515e0f5f26e785c5b66b16e"
+                  ],
+                  "registerAndAssociateNamedOutcomeFromTemplate": [
+                    "0x1dad88b30acbdd6f7515e0f5f26e785c5b66b16e"
+                  ],
+                  "settleOutcome": [
+                    "0x1dad88b30acbdd6f7515e0f5f26e785c5b66b16e"
+                  ],
+                  "settleQuestion": [
+                    "0x1dad88b30acbdd6f7515e0f5f26e785c5b66b16e"
+                  ]
+                },
+                "distinct": 1,
+                "holdingAll": 1
+              },
+              {
+                "deployer": "txyz",
+                "address": "0x7aca09667816a4817b8bc697fb239ad42ff9f553",
+                "holders": {
+                  "registerStandaloneOutcomeFromTemplate": [
+                    "0x786864b48a102a047b9796c2541256e5f08bbe70",
+                    "0x8ef95fa212d22448c9c7eafa277b4c8bbf3f9d57"
+                  ],
+                  "registerQuestionFromTemplate": [
+                    "0x786864b48a102a047b9796c2541256e5f08bbe70",
+                    "0x8ef95fa212d22448c9c7eafa277b4c8bbf3f9d57"
+                  ],
+                  "registerAndAssociateNamedOutcomeFromTemplate": [
+                    "0x786864b48a102a047b9796c2541256e5f08bbe70",
+                    "0x8ef95fa212d22448c9c7eafa277b4c8bbf3f9d57"
+                  ],
+                  "settleOutcome": [
+                    "0x786864b48a102a047b9796c2541256e5f08bbe70",
+                    "0x8ef95fa212d22448c9c7eafa277b4c8bbf3f9d57"
+                  ],
+                  "settleQuestion": [
+                    "0x786864b48a102a047b9796c2541256e5f08bbe70",
+                    "0x8ef95fa212d22448c9c7eafa277b4c8bbf3f9d57"
+                  ]
+                },
+                "distinct": 2,
+                "holdingAll": 2
+              }
+            ]
+          }
+        },
+        "fees": {
+          "status": "partial",
+          "readAt": 1796633626999,
+          "source": [
+            "hyperliquid"
+          ],
+          "reasons": [
+            "HIP4_MARKETS_STALE",
+            "HIP4_FEES_NOT_BUILT"
+          ],
+          "data": {
+            "ladder": [
+              {
+                "scale": 1,
+                "outcomes": 303,
+                "markets": 184,
+                "userPaysMultiple": 2,
+                "deployerShare": 0.5
+              }
+            ],
+            "notWritten": {
+              "outcomes": 25,
+              "markets": 22
+            },
+            "rows": [
+              {
+                "deployer": "skew",
+                "inRegistry": true,
+                "scale": {
+                  "min": 1,
+                  "max": 1,
+                  "atOne": 107,
+                  "absent": 0
+                },
+                "feesPaidUsdc": null,
+                "deployerEstimateUsdc": null,
+                "fillsCounted": null,
+                "nullBecause": {
+                  "feesPaidUsdc": "HIP4_FEES_NOT_BUILT",
+                  "deployerEstimateUsdc": "HIP4_FEES_NOT_BUILT",
+                  "fillsCounted": "HIP4_FEES_NOT_BUILT"
+                }
+              },
+              {
+                "deployer": "out",
+                "inRegistry": true,
+                "scale": {
+                  "min": 1,
+                  "max": 1,
+                  "atOne": 196,
+                  "absent": 3
+                },
+                "feesPaidUsdc": null,
+                "deployerEstimateUsdc": null,
+                "fillsCounted": null,
+                "nullBecause": {
+                  "feesPaidUsdc": "HIP4_FEES_NOT_BUILT",
+                  "deployerEstimateUsdc": "HIP4_FEES_NOT_BUILT",
+                  "fillsCounted": "HIP4_FEES_NOT_BUILT"
+                }
+              },
+              {
+                "deployer": "fox",
+                "inRegistry": true,
+                "scale": {
+                  "min": null,
+                  "max": null,
+                  "atOne": 0,
+                  "absent": 14
+                },
+                "feesPaidUsdc": null,
+                "deployerEstimateUsdc": null,
+                "fillsCounted": null,
+                "nullBecause": {
+                  "feesPaidUsdc": "HIP4_FEES_NOT_BUILT",
+                  "deployerEstimateUsdc": "HIP4_FEE_SCALE_ABSENT",
+                  "fillsCounted": "HIP4_FEES_NOT_BUILT"
+                }
+              },
+              {
+                "deployer": "txyz",
+                "inRegistry": true,
+                "scale": null,
+                "feesPaidUsdc": null,
+                "deployerEstimateUsdc": null,
+                "fillsCounted": null,
+                "nullBecause": {
+                  "feesPaidUsdc": "HIP4_FEES_NOT_BUILT",
+                  "deployerEstimateUsdc": "HIP4_FEES_NOT_BUILT",
+                  "fillsCounted": "HIP4_FEES_NOT_BUILT"
+                }
+              },
+              {
+                "deployer": "protocol",
+                "inRegistry": false,
+                "scale": {
+                  "min": null,
+                  "max": null,
+                  "atOne": 0,
+                  "absent": 8
+                },
+                "feesPaidUsdc": null,
+                "deployerEstimateUsdc": null,
+                "fillsCounted": null,
+                "nullBecause": {
+                  "feesPaidUsdc": "HIP4_FEES_NOT_BUILT",
+                  "deployerEstimateUsdc": "HIP4_FEE_SCALE_ABSENT",
+                  "fillsCounted": "HIP4_FEES_NOT_BUILT"
+                }
+              }
+            ]
+          }
+        },
+        "held": {
+          "status": "unavailable",
+          "readAt": null,
+          "source": [],
+          "reasons": [
+            "HIP4_SETTLEMENTS_NOT_BUILT"
+          ],
+          "data": null
+        }
+      }
+    }
+  }
+}

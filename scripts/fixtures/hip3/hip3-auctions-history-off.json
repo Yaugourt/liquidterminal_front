@@ -1,0 +1,247 @@
+{
+  "success": true,
+  "data": {
+    "updatedAt": 1796614500000,
+    "query": {
+      "window": "all",
+      "history": 20
+    },
+    "ribbon": {
+      "status": "partial",
+      "readAt": 1796614440000,
+      "source": [
+        "hyperliquid",
+        "liquidterminal"
+      ],
+      "reasons": [
+        "HIP3_AUCTION_HISTORY_OFF"
+      ],
+      "data": {
+        "slot": {
+          "startsAt": 1796536800000,
+          "endsAt": 1796648400000,
+          "durationS": 111600,
+          "startGasHype": 1000,
+          "floorHype": 500
+        },
+        "priceAtReadHype": 652.1505376344087,
+        "timeLeftAtReadS": 33960,
+        "lastCleared": null,
+        "medianClearedHype": null,
+        "closed": null,
+        "expired": null,
+        "registered30d": 1,
+        "failed30d": 1
+      }
+    },
+    "current": {
+      "status": "ok",
+      "readAt": 1796614440000,
+      "source": [
+        "hyperliquid"
+      ],
+      "reasons": [],
+      "data": {
+        "slot": {
+          "startsAt": 1796536800000,
+          "endsAt": 1796648400000,
+          "durationS": 111600,
+          "startGasHype": 1000,
+          "floorHype": 500
+        },
+        "status": "open",
+        "priceAtReadHype": 652.1505376344087,
+        "hlCurrentGasHype": 652.1505376344086,
+        "formulaGapHype": 1.1368683772161603e-13,
+        "endGasHype": null,
+        "timeLeftAtReadS": 33960,
+        "cleared": null,
+        "next": {
+          "startsAt": 1796648400000,
+          "startIfTakenAtReadHype": 1304.3010752688174,
+          "startIfExpiredHype": 500,
+          "startHype": null
+        },
+        "lastCleared": null
+      }
+    },
+    "history": {
+      "status": "unavailable",
+      "readAt": null,
+      "source": [],
+      "reasons": [
+        "HIP3_AUCTION_HISTORY_OFF"
+      ],
+      "data": null
+    },
+    "byDex": {
+      "status": "ok",
+      "readAt": 1796614440000,
+      "source": [
+        "liquidterminal"
+      ],
+      "reasons": [],
+      "data": {
+        "window": "all",
+        "startsAt": null,
+        "endsAt": null,
+        "total": 254,
+        "rows": [
+          {
+            "dex": "xyz",
+            "registered": 119,
+            "share": 0.468503937007874
+          },
+          {
+            "dex": "para",
+            "registered": 38,
+            "share": 0.14960629921259844
+          },
+          {
+            "dex": "hyna",
+            "registered": 21,
+            "share": 0.08267716535433071
+          },
+          {
+            "dex": "km",
+            "registered": 21,
+            "share": 0.08267716535433071
+          },
+          {
+            "dex": "cash",
+            "registered": 17,
+            "share": 0.06692913385826772
+          },
+          {
+            "dex": "vntl",
+            "registered": 14,
+            "share": 0.05511811023622047
+          },
+          {
+            "dex": "flx",
+            "registered": 13,
+            "share": 0.051181102362204724
+          },
+          {
+            "dex": "io",
+            "registered": 9,
+            "share": 0.03543307086614173
+          },
+          {
+            "dex": "abcd",
+            "registered": 1,
+            "share": 0.003937007874015748
+          },
+          {
+            "dex": "mkts",
+            "registered": 1,
+            "share": 0.003937007874015748
+          }
+        ]
+      }
+    },
+    "causes": {
+      "status": "ok",
+      "readAt": 1796614440000,
+      "source": [
+        "liquidterminal"
+      ],
+      "reasons": [],
+      "data": {
+        "window": "all",
+        "startsAt": null,
+        "endsAt": null,
+        "failed": 43,
+        "causes": [
+          {
+            "cause": "below_auction_price",
+            "group": "auction",
+            "count": 10,
+            "share": 0.23255813953488372
+          },
+          {
+            "cause": "invalid_deployer",
+            "group": "deployer",
+            "count": 7,
+            "share": 0.16279069767441862
+          },
+          {
+            "cause": "auction_completed",
+            "group": "auction",
+            "count": 6,
+            "share": 0.13953488372093023
+          },
+          {
+            "cause": "invalid_dex",
+            "group": "deployer",
+            "count": 5,
+            "share": 0.11627906976744186
+          },
+          {
+            "cause": "stake_too_low",
+            "group": "stake",
+            "count": 5,
+            "share": 0.11627906976744186
+          },
+          {
+            "cause": "price_above_max",
+            "group": "auction",
+            "count": 3,
+            "share": 0.06976744186046512
+          },
+          {
+            "cause": "unified_account",
+            "group": "account",
+            "count": 3,
+            "share": 0.06976744186046512
+          },
+          {
+            "cause": "name_charset",
+            "group": "name",
+            "count": 2,
+            "share": 0.046511627906976744
+          },
+          {
+            "cause": "abstractions_enabled",
+            "group": "account",
+            "count": 1,
+            "share": 0.023255813953488372
+          },
+          {
+            "cause": "name_length",
+            "group": "name",
+            "count": 1,
+            "share": 0.023255813953488372
+          }
+        ],
+        "groups": [
+          {
+            "group": "auction",
+            "count": 19,
+            "share": 0.4418604651162791
+          },
+          {
+            "group": "deployer",
+            "count": 12,
+            "share": 0.27906976744186046
+          },
+          {
+            "group": "stake",
+            "count": 5,
+            "share": 0.11627906976744186
+          },
+          {
+            "group": "account",
+            "count": 4,
+            "share": 0.09302325581395349
+          },
+          {
+            "group": "name",
+            "count": 3,
+            "share": 0.06976744186046512
+          }
+        ]
+      }
+    }
+  }
+}

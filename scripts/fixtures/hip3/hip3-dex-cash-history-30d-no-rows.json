@@ -1,0 +1,100 @@
+{
+  "success": true,
+  "data": {
+    "updatedAt": 1796614440000,
+    "range": "30d",
+    "dex": "cash",
+    "history": {
+      "status": "partial",
+      "readAt": 1796614440000,
+      "source": [
+        "liquidterminal"
+      ],
+      "reasons": [
+        "HIP3_HISTORY_DEX_NO_ROWS"
+      ],
+      "data": {
+        "range": "30d",
+        "definition": {
+          "day": "utc",
+          "standingHour": 23,
+          "volume": "rolling-24h-at-day-end",
+          "openInterest": "at-day-end"
+        },
+        "days": [
+          "2026-11-07",
+          "2026-11-08",
+          "2026-11-09",
+          "2026-11-10",
+          "2026-11-11",
+          "2026-11-12",
+          "2026-11-13",
+          "2026-11-14",
+          "2026-11-15",
+          "2026-11-16",
+          "2026-11-17",
+          "2026-11-18",
+          "2026-11-19",
+          "2026-11-20",
+          "2026-11-21",
+          "2026-11-22",
+          "2026-11-23",
+          "2026-11-24",
+          "2026-11-25",
+          "2026-11-26",
+          "2026-11-27",
+          "2026-11-28",
+          "2026-11-29",
+          "2026-11-30",
+          "2026-12-01",
+          "2026-12-02",
+          "2026-12-03",
+          "2026-12-04",
+          "2026-12-05",
+          "2026-12-06",
+          "2026-12-07"
+        ],
+        "incomplete": {
+          "day": "2026-12-07",
+          "asOfMs": 1796612400000
+        },
+        "coverage": {
+          "tableFirstDay": "2026-11-07",
+          "missingDays": 0
+        },
+        "series": {
+          "dex": "cash",
+          "status": "halted",
+          "marketsLive": 0,
+          "volumeUsd": [],
+          "oiUsd": [],
+          "markets": [],
+          "coverage": {
+            "firstDay": null,
+            "lastDay": null,
+            "present": 0,
+            "missing": 0
+          },
+          "figures": {
+            "volume": {
+              "totalUsd": null,
+              "dailyMeanUsd": null,
+              "daysInRange": 0,
+              "daysPresent": 0,
+              "lastDay": null,
+              "peakDay": null,
+              "last7VsPrev7": null,
+              "lastTradedDay": null,
+              "daysWithVolume": 0
+            },
+            "openInterest": {
+              "lastDay": null,
+              "peakDay": null
+            }
+          },
+          "reason": "HIP3_HISTORY_DEX_NO_ROWS"
+        }
+      }
+    }
+  }
+}

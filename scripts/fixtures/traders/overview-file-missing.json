@@ -1,0 +1,245 @@
+{
+  "scenario": "The ranking file could not be downloaded and no copy is held: the listed-account blocks are unavailable, the rest is served.",
+  "request": {
+    "method": "GET",
+    "path": "/traders/overview",
+    "headers": {}
+  },
+  "clockMs": 1797621745853,
+  "response": {
+    "status": 200,
+    "headers": {
+      "etag": "W/\"traders-overview-35d48634d01c1c44\"",
+      "cache-control": "no-cache",
+      "content-type": "application/json; charset=utf-8"
+    },
+    "body": {
+      "success": true,
+      "data": {
+        "asOf": {
+          "fileAt": null,
+          "ranking7dAt": 1797621060000
+        },
+        "glance": {
+          "status": "partial",
+          "readAt": 1797621349903,
+          "source": [
+            "hypedexer"
+          ],
+          "reasons": [
+            "TRADERS_FILE_NO_COPY"
+          ],
+          "data": {
+            "traded24h": {
+              "count": 73713,
+              "changePct": -7.677567225680399,
+              "readAt": 1797621351868
+            },
+            "traded7d": {
+              "count": 173592,
+              "rankedAt": 1797621060000
+            },
+            "traded30d": {
+              "count": 417601,
+              "rankedAt": 1797621060000
+            },
+            "tradedAll": {
+              "count": 1908480,
+              "rankedAt": 1797618060000
+            },
+            "listed": null,
+            "listedValue": null
+          }
+        },
+        "activeSeries": {
+          "status": "unavailable",
+          "readAt": null,
+          "source": [],
+          "reasons": [
+            "TRADERS_SERIES_EMPTY"
+          ],
+          "data": null
+        },
+        "winners": {
+          "status": "unavailable",
+          "readAt": null,
+          "source": [],
+          "reasons": [
+            "TRADERS_FILE_NO_COPY"
+          ],
+          "data": null
+        },
+        "accountSize": {
+          "status": "unavailable",
+          "readAt": null,
+          "source": [],
+          "reasons": [
+            "TRADERS_FILE_NO_COPY"
+          ],
+          "data": null
+        },
+        "concentration": {
+          "status": "unavailable",
+          "readAt": null,
+          "source": [],
+          "reasons": [
+            "TRADERS_FILE_NO_COPY"
+          ],
+          "data": null
+        },
+        "top5": {
+          "status": "partial",
+          "readAt": 1797621350754,
+          "source": [
+            "hypedexer",
+            "hyperliquid"
+          ],
+          "reasons": [
+            "TRADERS_FILE_NO_COPY"
+          ],
+          "data": {
+            "rankedAt": 1797621060000,
+            "rows": [
+              {
+                "rank": 1,
+                "address": "0x15a4f009bb324a3fb9e36137136b201e3fe0dfdb",
+                "net": 27003588.707703106,
+                "volume": 104230186.87467994,
+                "fills": 2798,
+                "roundTrips": 3,
+                "realized": 27024516.978520107,
+                "fees": 20928.270816999964,
+                "vault": false,
+                "name": null
+              },
+              {
+                "rank": 2,
+                "address": "0xb695651daa495f59dd2725c6fe98322d8b51a92d",
+                "net": 7768939.897673995,
+                "volume": 31916786.408340044,
+                "fills": 15218,
+                "roundTrips": 1,
+                "realized": 7771016.315019995,
+                "fees": 2076.4173460000015,
+                "vault": false,
+                "name": null
+              },
+              {
+                "rank": 3,
+                "address": "0x3ff54fd26855db3758d0b5ae7aed47440c47f705",
+                "net": 5392790.434882993,
+                "volume": 613608680.4547893,
+                "fills": 27483,
+                "roundTrips": 0,
+                "realized": 5388185.3979919925,
+                "fees": -4605.03689099999,
+                "vault": false,
+                "name": null
+              },
+              {
+                "rank": 4,
+                "address": "0xdf954bbe619273a56e0cfa90dad8382195dc7d72",
+                "net": 4878410.138731004,
+                "volume": 61443139.00970095,
+                "fills": 207998,
+                "roundTrips": 101,
+                "realized": 4886850.742184004,
+                "fees": 8440.603453000085,
+                "vault": false,
+                "name": null
+              },
+              {
+                "rank": 5,
+                "address": "0x3dc908374e11623d8eb9f07dfc7a2e5e803a54b0",
+                "net": 3186216.5432260013,
+                "volume": 4342077.135409996,
+                "fills": 1439,
+                "roundTrips": 1,
+                "realized": 3187835.0835440014,
+                "fees": 1618.5403179999994,
+                "vault": false,
+                "name": null
+              }
+            ]
+          }
+        },
+        "liquidated": {
+          "status": "ok",
+          "readAt": 1797621353151,
+          "source": [
+            "liquidterminal"
+          ],
+          "reasons": [],
+          "data": {
+            "hours": 24,
+            "events": 1162,
+            "longs": 556,
+            "shorts": 606,
+            "notional": 13235623.17881199,
+            "largest": 1861582.9285500005,
+            "wallets": 1068,
+            "walletsRepeat": 67
+          }
+        },
+        "positions": {
+          "status": "partial",
+          "readAt": 1797621740853,
+          "source": [
+            "hypedexer",
+            "hyperliquid"
+          ],
+          "reasons": [
+            "TRADERS_FILE_NO_COPY"
+          ],
+          "data": {
+            "cohortSize": 80,
+            "addressesRead": 80,
+            "positionsOpen": 1049,
+            "rows": [
+              {
+                "address": "0x7fdafde5cfb5465924316eced2d3715494c517d1",
+                "coin": "BTC",
+                "side": "short",
+                "value": 60206686.5517,
+                "vault": false,
+                "name": null
+              },
+              {
+                "address": "0xf517639a8872e756ac98d3c65507d2ebc25cc032",
+                "coin": "ETH",
+                "side": "short",
+                "value": 37299598.80292,
+                "vault": false,
+                "name": null
+              },
+              {
+                "address": "0x9e2cbb5d800181c1ef21b25010dc4ea80eeb5508",
+                "coin": "BTC",
+                "side": "long",
+                "value": 28600000,
+                "vault": false,
+                "name": null
+              },
+              {
+                "address": "0xecb63caa47c7c4e77f60f1ce858cf28dc2b82b00",
+                "coin": "ETH",
+                "side": "short",
+                "value": 26606946.61464,
+                "vault": false,
+                "name": null
+              },
+              {
+                "address": "0xf517639a8872e756ac98d3c65507d2ebc25cc032",
+                "coin": "HYPE",
+                "side": "long",
+                "value": 18638627.74452,
+                "vault": false,
+                "name": null
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

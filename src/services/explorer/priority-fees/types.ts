@@ -117,7 +117,9 @@ export interface GossipAuctionSnapshot {
   durationSeconds?: number;
   startGas?: number | null;
   endGas?: number | null;
+  /** The IP of a node, masked by the API; `winnerKey` tells two winners apart. */
   winner?: string | null;
+  winnerKey?: string;
   snapshotTs?: string;
 }
 

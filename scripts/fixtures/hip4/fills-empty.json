@@ -1,0 +1,43 @@
+{
+  "scenario": "A filter nothing passes: a complete empty list.",
+  "request": {
+    "method": "GET",
+    "path": "/hip4/fills?min=999999999",
+    "headers": {}
+  },
+  "clockMs": 1796676308065,
+  "response": {
+    "status": 200,
+    "headers": {
+      "etag": "W/\"hip4-fills-fce7f638f2fb5d69\"",
+      "cache-control": "no-cache",
+      "content-type": "application/json; charset=utf-8"
+    },
+    "body": {
+      "success": true,
+      "data": {
+        "filters": {
+          "market": null,
+          "deployer": null,
+          "min": 999999999,
+          "kind": "trade",
+          "limit": 50
+        },
+        "fills": {
+          "status": "ok",
+          "readAt": null,
+          "source": [
+            "hypedexer"
+          ],
+          "reasons": [],
+          "data": {
+            "rows": [],
+            "source": null,
+            "since": 1796676285000,
+            "gap": null
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "scenario": "The markets loop has written no copy: no block has data, 503 with Retry-After.",
+  "request": {
+    "method": "GET",
+    "path": "/hip4/deployers",
+    "headers": {}
+  },
+  "clockMs": 1796633807000,
+  "response": {
+    "status": 503,
+    "headers": {
+      "etag": "W/\"61-rQpnv4Uq69uvIUd1YpDMVH9bbA4\"",
+      "retry-after": "5",
+      "content-type": "application/json; charset=utf-8"
+    },
+    "body": {
+      "success": false,
+      "error": "HIP-4 deployers not available yet",
+      "code": "HIP4_DEPLOYERS_UNAVAILABLE"
+    }
+  }
+}

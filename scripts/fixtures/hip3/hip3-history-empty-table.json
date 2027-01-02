@@ -1,0 +1,16 @@
+{
+  "success": true,
+  "data": {
+    "updatedAt": 1796614440000,
+    "range": "30d",
+    "history": {
+      "status": "unavailable",
+      "readAt": null,
+      "source": [],
+      "reasons": [
+        "HIP3_HISTORY_NO_ROWS"
+      ],
+      "data": null
+    }
+  }
+}

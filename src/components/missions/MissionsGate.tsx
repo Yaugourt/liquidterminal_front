@@ -3,8 +3,7 @@
 /**
  * Single integration mount point for the missions layer.
  *
- * Mount once inside the app shell (e.g. next to <Toaster /> in
- * Providers.tsx — must live under AuthProvider). Renders
+ * Mounted once, in the top bar (`socle/TopBar.tsx`), under AuthProvider. Renders
  * nothing until:
  * - the client has mounted (SSR-safe: persisted stores need localStorage),
  * - the welcome tour is finished (`useOnboardingStore.hasCompletedOnboarding`),

@@ -1,0 +1,19 @@
+{
+  "scenario": "The same request with the ETag of the normal answer: 304, no body.",
+  "request": {
+    "method": "GET",
+    "path": "/priority-fees/overview",
+    "headers": {
+      "If-None-Match": "W/\"priority-fees-overview-b3540483cd2de3e5\""
+    }
+  },
+  "clockMs": 1797621240000,
+  "response": {
+    "status": 304,
+    "headers": {
+      "etag": "W/\"priority-fees-overview-b3540483cd2de3e5\"",
+      "cache-control": "no-cache"
+    },
+    "body": null
+  }
+}

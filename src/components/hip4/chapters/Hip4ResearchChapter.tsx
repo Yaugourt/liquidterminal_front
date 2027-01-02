@@ -22,7 +22,7 @@ export function Hip4ResearchChapter() {
         <Hip4DocList className="text-xs">
           <li>
             <strong className="text-text-primary">Structured API blocks: </strong>
-            <Link href="/hip4/info-api" className="text-brand hover:underline">
+            <Link href="/hip4/docs/info-api" className="text-brand hover:underline">
               Info endpoint
             </Link>
           </li>

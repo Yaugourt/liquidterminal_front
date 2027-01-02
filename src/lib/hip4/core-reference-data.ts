@@ -1,5 +1,5 @@
 /**
- * HyperCore L1 + testnet API reference rows (source: public/hip4/HIP4-research-complete.md).
+ * HyperCore L1 + testnet API reference rows (source: docs/hip4/HIP4-research-complete.md).
  */
 
 const HIP4_INFO_URL = "https://api.hyperliquid.xyz/info";

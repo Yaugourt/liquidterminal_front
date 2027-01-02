@@ -1,0 +1,25 @@
+{
+  "scenario": "A name of 33 characters: refused (400) by the parameter schema before anything is read (the body is the shared validation middleware's, not the section's envelope).",
+  "request": {
+    "method": "GET",
+    "path": "/hip4/deployers/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "headers": {}
+  },
+  "clockMs": 1796633807000,
+  "response": {
+    "status": 400,
+    "headers": {
+      "etag": "W/\"7d-RQwoHdBtVi3WOXk3m4X5BElpr7Y\"",
+      "content-type": "application/json; charset=utf-8"
+    },
+    "body": {
+      "error": "Validation Error",
+      "details": [
+        {
+          "path": "params.venue",
+          "message": "Too big: expected string to have <=32 characters"
+        }
+      ]
+    }
+  }
+}

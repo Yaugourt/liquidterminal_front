@@ -8,6 +8,7 @@ import { resolveBuilderLabel } from "@/components/market/builders";
 import { compactCount, compactUsd } from "@/lib/formatters/numberFormatting";
 import { CardHead, chartPalette, DonutTopN, SourceBadge, combinedSourceStatus } from "@/components/common";
 import type { DonutSlice } from "@/components/common";
+import { currentHref } from "@/lib/moved-pages";
 
 /**
  * BuildersConcentrationCard — "Top 5 vs Rest" donut over 24h builder fees.
@@ -124,12 +125,12 @@ export const BuildersConcentrationCard = memo(function BuildersConcentrationCard
             </span>
           </div>
         }
-        href="/market/builders"
+        href={currentHref("/market/builders")}
       />
 
       {!hasData ? (
         <div className="flex-1 grid place-items-center py-10 text-[11px] text-text-tertiary">
-          {isLoading ? "Loading…" : "No builder fees in the last 24h"}
+          {isLoading ? "Loading…" : global.error || topFeed.error ? "Builder fees unavailable right now" : "No builder fees in the last 24h"}
         </div>
       ) : (
         <>

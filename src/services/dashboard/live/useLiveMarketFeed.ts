@@ -58,6 +58,8 @@ export interface LiveMarketFeed {
   connected: boolean;
   /** True once the REST snapshot of the last five minutes has landed (or failed). */
   seeded: boolean;
+  /** True when that snapshot failed: the tape then only holds what the socket pushed since the page opened. */
+  seedFailed: boolean;
 }
 
 /**
@@ -69,7 +71,7 @@ export interface LiveMarketFeed {
  * second so a busy tape never re-renders the page per trade.
  */
 export function useLiveMarketFeed(tapeCoins: string[], boardCoins: string[]): LiveMarketFeed {
-  const [state, setState] = useState<LiveMarketFeed>({ prints: [], mids: {}, connected: false, seeded: false });
+  const [state, setState] = useState<LiveMarketFeed>({ prints: [], mids: {}, connected: false, seeded: false, seedFailed: false });
 
   const clientRef = useRef<WebSocketClient | null>(null);
   const subscribedRef = useRef<Set<string>>(new Set());
@@ -81,6 +83,7 @@ export function useLiveMarketFeed(tapeCoins: string[], boardCoins: string[]): Li
   const connectedRef = useRef(false);
   const dirtyRef = useRef(false);
   const seededRef = useRef(false);
+  const seedFailedRef = useRef(false);
   const seedStartedRef = useRef(false);
 
   wantedRef.current = tapeCoins;
@@ -164,7 +167,7 @@ export function useLiveMarketFeed(tapeCoins: string[], boardCoins: string[]): Li
       printsRef.current = prints;
       seenRef.current = new Set(prints.map((p) => p.tid));
       dirtyRef.current = false;
-      setState({ prints, mids: { ...midsRef.current }, connected: connectedRef.current, seeded: seededRef.current });
+      setState({ prints, mids: { ...midsRef.current }, connected: connectedRef.current, seeded: seededRef.current, seedFailed: seedFailedRef.current });
     }, FLUSH_MS);
 
     return () => {
@@ -199,6 +202,7 @@ export function useLiveMarketFeed(tapeCoins: string[], boardCoins: string[]): Li
     fetchRecentPrints(wantedRef.current, Date.now() - PRINT_WINDOW_MS, PRINT_FLOOR_USD, merge)
       .catch(() => {
         // Indexer down or rate-limited: the socket alone fills the tape.
+        seedFailedRef.current = true;
       })
       .finally(() => {
         if (cancelled) return;

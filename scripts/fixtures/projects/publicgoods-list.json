@@ -1,0 +1,27 @@
+{
+ "scenario": "The production read of 2026-12-07 12:28 UTC: the approved list, page 1 of 25 rows.",
+ "request": {
+  "method": "GET",
+  "path": "/publicgoods",
+  "headers": {}
+ },
+ "clockMs": 1796646493000,
+ "response": {
+  "status": 200,
+  "headers": {
+   "content-type": "application/json"
+  },
+  "body": {
+   "success": true,
+   "data": [],
+   "pagination": {
+    "total": 0,
+    "page": 1,
+    "limit": 25,
+    "totalPages": 0,
+    "hasNext": false,
+    "hasPrevious": false
+   }
+  }
+ }
+}

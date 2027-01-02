@@ -1,0 +1,112 @@
+{
+  "success": true,
+  "data": {
+    "updatedAt": 1796735744023,
+    "dex": "mkts",
+    "status": "active",
+    "traders": {
+      "status": "ok",
+      "readAt": 1796735744023,
+      "source": [
+        "hypedexer"
+      ],
+      "reasons": [],
+      "data": {
+        "window": "rolling",
+        "rows": [
+          {
+            "rank": 1,
+            "address": "0x0000000000000000000000000000000000000000",
+            "zeroAddress": true,
+            "volumeUsd": 8003053.971746001,
+            "feesUsd": 0,
+            "trades": 509,
+            "realizedPnlUsd": -2.9973534765304066e-10
+          },
+          {
+            "rank": 2,
+            "address": "0xc510a17202d9e5720d43d0306cccfa780163a7ae",
+            "zeroAddress": false,
+            "volumeUsd": 1647387.5251100003,
+            "feesUsd": 142.33423200000001,
+            "trades": 95,
+            "realizedPnlUsd": -28186.31987000018
+          },
+          {
+            "rank": 3,
+            "address": "0xc2b14fde015fe4da3a238aa0e6fb7365af32760b",
+            "zeroAddress": false,
+            "volumeUsd": 1074165,
+            "feesUsd": 0,
+            "trades": 1,
+            "realizedPnlUsd": 1074165
+          },
+          {
+            "rank": 4,
+            "address": "0xf16a8b7e7729cb5d1f8cecfbf0b3f403177fde21",
+            "zeroAddress": false,
+            "volumeUsd": 1029996.18848,
+            "feesUsd": 59.327778,
+            "trades": 8,
+            "realizedPnlUsd": 0
+          },
+          {
+            "rank": 5,
+            "address": "0xeaad1c358354a51ef09265f1b64d6c562d943c26",
+            "zeroAddress": false,
+            "volumeUsd": 1002851.12806,
+            "feesUsd": 0,
+            "trades": 2,
+            "realizedPnlUsd": 1002851.12806
+          },
+          {
+            "rank": 6,
+            "address": "0x989220e972705649eb834d1f989da34cb56aff9b",
+            "zeroAddress": false,
+            "volumeUsd": 967362.4593000009,
+            "feesUsd": 282.05600300000015,
+            "trades": 1862,
+            "realizedPnlUsd": -46.95706000001155
+          },
+          {
+            "rank": 7,
+            "address": "0x7b40d4e9850767a648a2208909e2d76d166af430",
+            "zeroAddress": false,
+            "volumeUsd": 874003.8814900003,
+            "feesUsd": 476.95843400000007,
+            "trades": 1052,
+            "realizedPnlUsd": -9467.517689999995
+          },
+          {
+            "rank": 8,
+            "address": "0x9dead8fffcbf130e7658f672d2c081d91178d617",
+            "zeroAddress": false,
+            "volumeUsd": 772273.14225,
+            "feesUsd": 53.409587,
+            "trades": 152,
+            "realizedPnlUsd": -231341.82721000005
+          },
+          {
+            "rank": 9,
+            "address": "0xaa44894f7c04c77fcf2807576834b93f6a8cb844",
+            "zeroAddress": false,
+            "volumeUsd": 694632.4630499998,
+            "feesUsd": 62.516912999999995,
+            "trades": 19,
+            "realizedPnlUsd": -694632.4630499998
+          },
+          {
+            "rank": 10,
+            "address": "0x5e7ad42187e083fc7615b689650b7b3b46ce4214",
+            "zeroAddress": false,
+            "volumeUsd": 676612.8707199999,
+            "feesUsd": 60.895140999999995,
+            "trades": 33,
+            "realizedPnlUsd": 465.03150000001915
+          }
+        ],
+        "unreadRows": 0
+      }
+    }
+  }
+}

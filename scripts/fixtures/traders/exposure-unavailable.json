@@ -1,0 +1,22 @@
+{
+ "scenario": "SYNTHETIC case: no positions copy and no liquidation count: 503 with Retry-After.",
+ "request": {
+  "method": "GET",
+  "path": "/traders/exposure",
+  "headers": {}
+ },
+ "clockMs": 1797861283417,
+ "response": {
+  "status": 503,
+  "headers": {
+   "etag": "W/\"64-IgPlenZG7i9bMNHfGv6kkMASopU\"",
+   "content-type": "application/json; charset=utf-8",
+   "retry-after": "5"
+  },
+  "body": {
+   "success": false,
+   "error": "Traders exposure not available yet",
+   "code": "TRADERS_EXPOSURE_UNAVAILABLE"
+  }
+ }
+}

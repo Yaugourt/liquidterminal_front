@@ -1,0 +1,1788 @@
+{
+  "scenario": "Reading of 2026-12-21: market list at 08:45:33 UTC, contexts at 08:45:35 UTC, template registry of 2026-12-07; the request is made at 08:45:35. The live fills are on and no trade of this reading is recorded: every price is null with HIP4_NO_TRADE_SEEN.",
+  "request": {
+    "method": "GET",
+    "path": "/hip4/deployers/fox",
+    "headers": {}
+  },
+  "clockMs": 1797842735000,
+  "response": {
+    "status": 200,
+    "headers": {
+      "etag": "W/\"hip4-deployer-c40dab6a89eadf74\"",
+      "cache-control": "no-cache",
+      "content-type": "application/json; charset=utf-8"
+    },
+    "body": {
+      "success": true,
+      "data": {
+        "deployer": "fox",
+        "asOf": {
+          "marketsAt": 1797842733000,
+          "contextsAt": 1797842735000,
+          "templatesAt": 1797842733000
+        },
+        "head": {
+          "status": "ok",
+          "readAt": 1797842733000,
+          "source": [
+            "hyperliquid"
+          ],
+          "reasons": [],
+          "data": {
+            "deployer": "fox",
+            "inRegistry": true,
+            "address": "0x10f32d13169dace9fa37ad7dcdc9071c290f3c11",
+            "marketsOpen": 70,
+            "outcomesOpen": 70,
+            "contracts24h": 774,
+            "shareOfContracts": 6.134847758283828e-05,
+            "questions": 0,
+            "isolated": 70,
+            "collateralUsdc": 535,
+            "shares": {
+              "markets": 0.2147239263803681,
+              "outcomes": 0.17766497461928935,
+              "contracts24h": 6.134847758283828e-05,
+              "collateralUsdc": 0.0004086755322521383
+            },
+            "feeScale": {
+              "min": null,
+              "max": null,
+              "atOne": 0,
+              "absent": 70
+            },
+            "delegates": 1,
+            "delegatesAll": 1,
+            "nullBecause": {}
+          }
+        },
+        "markets": {
+          "status": "ok",
+          "readAt": 1797842733000,
+          "source": [
+            "hyperliquid"
+          ],
+          "reasons": [],
+          "data": {
+            "total": 70,
+            "bound": 300,
+            "rows": [
+              {
+                "kind": "outcome",
+                "id": 81094,
+                "title": "xyz:CL above 80 at Dec 21, 9:00 AM UTC?",
+                "category": "price",
+                "deployer": "fox",
+                "outcomeCount": 1,
+                "contracts24h": 476,
+                "collateralUsdc": 320,
+                "closesAt": 1797843600000,
+                "closesKey": "time",
+                "feeScale": null,
+                "status": "live",
+                "price": {
+                  "outcomeId": 81094,
+                  "outcomeName": null,
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 80405,
+                "title": "BTC above 46,600 at Dec 21, 9:00 PM UTC?",
+                "category": "price",
+                "deployer": "fox",
+                "outcomeCount": 1,
+                "contracts24h": 211,
+                "collateralUsdc": 128,
+                "closesAt": 1797886800000,
+                "closesKey": "time",
+                "feeScale": null,
+                "status": "live",
+                "price": {
+                  "outcomeId": 80405,
+                  "outcomeName": null,
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 81227,
+                "title": "ETH above 1,506.13 on Dec 21, 9:00 AM UTC?",
+                "category": "price",
+                "deployer": "fox",
+                "outcomeCount": 1,
+                "contracts24h": 50,
+                "collateralUsdc": 50,
+                "closesAt": 1797843600000,
+                "closesKey": "time",
+                "feeScale": null,
+                "status": "live",
+                "price": {
+                  "outcomeId": 81227,
+                  "outcomeName": null,
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 81229,
+                "title": "BTC above 45,667.81 on Dec 21, 9:00 AM UTC?",
+                "category": "price",
+                "deployer": "fox",
+                "outcomeCount": 1,
+                "contracts24h": 28,
+                "collateralUsdc": 28,
+                "closesAt": 1797843600000,
+                "closesKey": "time",
+                "feeScale": null,
+                "status": "live",
+                "price": {
+                  "outcomeId": 81229,
+                  "outcomeName": null,
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 81093,
+                "title": "BTC above 45,900 at Dec 21, 9:00 AM UTC?",
+                "category": "price",
+                "deployer": "fox",
+                "outcomeCount": 1,
+                "contracts24h": 9,
+                "collateralUsdc": 9,
+                "closesAt": 1797843600000,
+                "closesKey": "time",
+                "feeScale": null,
+                "status": "live",
+                "price": {
+                  "outcomeId": 81093,
+                  "outcomeName": null,
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 80408,
+                "title": "HYPE above 68 at Dec 21, 9:00 PM UTC?",
+                "category": "price",
+                "deployer": "fox",
+                "outcomeCount": 1,
+                "contracts24h": 0,
+                "collateralUsdc": 0,
+                "closesAt": 1797886800000,
+                "closesKey": "time",
+                "feeScale": null,
+                "status": "live",
+                "price": {
+                  "outcomeId": 80408,
+                  "outcomeName": null,
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 80421,
+                "title": "ETH above 1,560 at Dec 21, 9:00 PM UTC?",
+                "category": "price",
+                "deployer": "fox",
+                "outcomeCount": 1,
+                "contracts24h": 0,
+                "collateralUsdc": 0,
+                "closesAt": 1797886800000,
+                "closesKey": "time",
+                "feeScale": null,
+                "status": "live",
+                "price": {
+                  "outcomeId": 80421,
+                  "outcomeName": null,
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 80424,
+                "title": "HYPE above 69 at Dec 21, 9:00 PM UTC?",
+                "category": "price",
+                "deployer": "fox",
+                "outcomeCount": 1,
+                "contracts24h": 0,
+                "collateralUsdc": 0,
+                "closesAt": 1797886800000,
+                "closesKey": "time",
+                "feeScale": null,
+                "status": "live",
+                "price": {
+                  "outcomeId": 80424,
+                  "outcomeName": null,
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 80425,
+                "title": "BTC above 47,000 at Dec 21, 9:00 PM UTC?",
+                "category": "price",
+                "deployer": "fox",
+                "outcomeCount": 1,
+                "contracts24h": 0,
+                "collateralUsdc": 0,
+                "closesAt": 1797886800000,
+                "closesKey": "time",
+                "feeScale": null,
+                "status": "live",
+                "price": {
+                  "outcomeId": 80425,
+                  "outcomeName": null,
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 80426,
+                "title": "ETH above 1,600 at Dec 21, 9:00 PM UTC?",
+                "category": "price",
+                "deployer": "fox",
+                "outcomeCount": 1,
+                "contracts24h": 0,
+                "collateralUsdc": 0,
+                "closesAt": 1797886800000,
+                "closesKey": "time",
+                "feeScale": null,
+                "status": "live",
+                "price": {
+                  "outcomeId": 80426,
+                  "outcomeName": null,
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 80427,
+                "title": "HYPE above 70 at Dec 21, 9:00 PM UTC?",
+                "category": "price",
+                "deployer": "fox",
+                "outcomeCount": 1,
+                "contracts24h": 0,
+                "collateralUsdc": 0,
+                "closesAt": 1797886800000,
+                "closesKey": "time",
+                "feeScale": null,
+                "status": "live",
+                "price": {
+                  "outcomeId": 80427,
+                  "outcomeName": null,
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 80428,
+                "title": "ETH above 1,640 at Dec 21, 9:00 PM UTC?",
+                "category": "price",
+                "deployer": "fox",
+                "outcomeCount": 1,
+                "contracts24h": 0,
+                "collateralUsdc": 0,
+                "closesAt": 1797886800000,
+                "closesKey": "time",
+                "feeScale": null,
+                "status": "live",
+                "price": {
+                  "outcomeId": 80428,
+                  "outcomeName": null,
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 80429,
+                "title": "HYPE above 71 at Dec 21, 9:00 PM UTC?",
+                "category": "price",
+                "deployer": "fox",
+                "outcomeCount": 1,
+                "contracts24h": 0,
+                "collateralUsdc": 0,
+                "closesAt": 1797886800000,
+                "closesKey": "time",
+                "feeScale": null,
+                "status": "live",
+                "price": {
+                  "outcomeId": 80429,
+                  "outcomeName": null,
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 80430,
+                "title": "HYPE above 72 at Dec 21, 9:00 PM UTC?",
+                "category": "price",
+                "deployer": "fox",
+                "outcomeCount": 1,
+                "contracts24h": 0,
+                "collateralUsdc": 0,
+                "closesAt": 1797886800000,
+                "closesKey": "time",
+                "feeScale": null,
+                "status": "live",
+                "price": {
+                  "outcomeId": 80430,
+                  "outcomeName": null,
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 80431,
+                "title": "ETH above 1,720 at Dec 21, 9:00 PM UTC?",
+                "category": "price",
+                "deployer": "fox",
+                "outcomeCount": 1,
+                "contracts24h": 0,
+                "collateralUsdc": 0,
+                "closesAt": 1797886800000,
+                "closesKey": "time",
+                "feeScale": null,
+                "status": "live",
+                "price": {
+                  "outcomeId": 80431,
+                  "outcomeName": null,
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 80432,
+                "title": "BTC above 47,500 at Dec 21, 9:00 PM UTC?",
+                "category": "price",
+                "deployer": "fox",
+                "outcomeCount": 1,
+                "contracts24h": 0,
+                "collateralUsdc": 0,
+                "closesAt": 1797886800000,
+                "closesKey": "time",
+                "feeScale": null,
+                "status": "live",
+                "price": {
+                  "outcomeId": 80432,
+                  "outcomeName": null,
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 80434,
+                "title": "ETH above 1,680 at Dec 21, 9:00 PM UTC?",
+                "category": "price",
+                "deployer": "fox",
+                "outcomeCount": 1,
+                "contracts24h": 0,
+                "collateralUsdc": 0,
+                "closesAt": 1797886800000,
+                "closesKey": "time",
+                "feeScale": null,
+                "status": "live",
+                "price": {
+                  "outcomeId": 80434,
+                  "outcomeName": null,
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 80435,
+                "title": "BTC above 48,000 at Dec 21, 9:00 PM UTC?",
+                "category": "price",
+                "deployer": "fox",
+                "outcomeCount": 1,
+                "contracts24h": 0,
+                "collateralUsdc": 0,
+                "closesAt": 1797886800000,
+                "closesKey": "time",
+                "feeScale": null,
+                "status": "live",
+                "price": {
+                  "outcomeId": 80435,
+                  "outcomeName": null,
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 80436,
+                "title": "HYPE above 73 at Dec 21, 9:00 PM UTC?",
+                "category": "price",
+                "deployer": "fox",
+                "outcomeCount": 1,
+                "contracts24h": 0,
+                "collateralUsdc": 0,
+                "closesAt": 1797886800000,
+                "closesKey": "time",
+                "feeScale": null,
+                "status": "live",
+                "price": {
+                  "outcomeId": 80436,
+                  "outcomeName": null,
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 80438,
+                "title": "BTC above 48,500 at Dec 21, 9:00 PM UTC?",
+                "category": "price",
+                "deployer": "fox",
+                "outcomeCount": 1,
+                "contracts24h": 0,
+                "collateralUsdc": 0,
+                "closesAt": 1797886800000,
+                "closesKey": "time",
+                "feeScale": null,
+                "status": "live",
+                "price": {
+                  "outcomeId": 80438,
+                  "outcomeName": null,
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 80439,
+                "title": "HYPE above 74 at Dec 21, 9:00 PM UTC?",
+                "category": "price",
+                "deployer": "fox",
+                "outcomeCount": 1,
+                "contracts24h": 0,
+                "collateralUsdc": 0,
+                "closesAt": 1797886800000,
+                "closesKey": "time",
+                "feeScale": null,
+                "status": "live",
+                "price": {
+                  "outcomeId": 80439,
+                  "outcomeName": null,
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 80440,
+                "title": "BTC above 49,000 at Dec 21, 9:00 PM UTC?",
+                "category": "price",
+                "deployer": "fox",
+                "outcomeCount": 1,
+                "contracts24h": 0,
+                "collateralUsdc": 0,
+                "closesAt": 1797886800000,
+                "closesKey": "time",
+                "feeScale": null,
+                "status": "live",
+                "price": {
+                  "outcomeId": 80440,
+                  "outcomeName": null,
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 80442,
+                "title": "HYPE above 75 at Dec 21, 9:00 PM UTC?",
+                "category": "price",
+                "deployer": "fox",
+                "outcomeCount": 1,
+                "contracts24h": 0,
+                "collateralUsdc": 0,
+                "closesAt": 1797886800000,
+                "closesKey": "time",
+                "feeScale": null,
+                "status": "live",
+                "price": {
+                  "outcomeId": 80442,
+                  "outcomeName": null,
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 80443,
+                "title": "HYPE above 76 at Dec 21, 9:00 PM UTC?",
+                "category": "price",
+                "deployer": "fox",
+                "outcomeCount": 1,
+                "contracts24h": 0,
+                "collateralUsdc": 0,
+                "closesAt": 1797886800000,
+                "closesKey": "time",
+                "feeScale": null,
+                "status": "live",
+                "price": {
+                  "outcomeId": 80443,
+                  "outcomeName": null,
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 80444,
+                "title": "BTC above 49,500 at Dec 21, 9:00 PM UTC?",
+                "category": "price",
+                "deployer": "fox",
+                "outcomeCount": 1,
+                "contracts24h": 0,
+                "collateralUsdc": 0,
+                "closesAt": 1797886800000,
+                "closesKey": "time",
+                "feeScale": null,
+                "status": "live",
+                "price": {
+                  "outcomeId": 80444,
+                  "outcomeName": null,
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 80445,
+                "title": "HYPE above 77 at Dec 21, 9:00 PM UTC?",
+                "category": "price",
+                "deployer": "fox",
+                "outcomeCount": 1,
+                "contracts24h": 0,
+                "collateralUsdc": 0,
+                "closesAt": 1797886800000,
+                "closesKey": "time",
+                "feeScale": null,
+                "status": "live",
+                "price": {
+                  "outcomeId": 80445,
+                  "outcomeName": null,
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 80447,
+                "title": "BTC above 50,000 at Dec 21, 9:00 PM UTC?",
+                "category": "price",
+                "deployer": "fox",
+                "outcomeCount": 1,
+                "contracts24h": 0,
+                "collateralUsdc": 0,
+                "closesAt": 1797886800000,
+                "closesKey": "time",
+                "feeScale": null,
+                "status": "live",
+                "price": {
+                  "outcomeId": 80447,
+                  "outcomeName": null,
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 80448,
+                "title": "ETH above 1,760 at Dec 21, 9:00 PM UTC?",
+                "category": "price",
+                "deployer": "fox",
+                "outcomeCount": 1,
+                "contracts24h": 0,
+                "collateralUsdc": 0,
+                "closesAt": 1797886800000,
+                "closesKey": "time",
+                "feeScale": null,
+                "status": "live",
+                "price": {
+                  "outcomeId": 80448,
+                  "outcomeName": null,
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 80451,
+                "title": "BTC above 50,500 at Dec 21, 9:00 PM UTC?",
+                "category": "price",
+                "deployer": "fox",
+                "outcomeCount": 1,
+                "contracts24h": 0,
+                "collateralUsdc": 0,
+                "closesAt": 1797886800000,
+                "closesKey": "time",
+                "feeScale": null,
+                "status": "live",
+                "price": {
+                  "outcomeId": 80451,
+                  "outcomeName": null,
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 80452,
+                "title": "ETH above 1,800 at Dec 21, 9:00 PM UTC?",
+                "category": "price",
+                "deployer": "fox",
+                "outcomeCount": 1,
+                "contracts24h": 0,
+                "collateralUsdc": 0,
+                "closesAt": 1797886800000,
+                "closesKey": "time",
+                "feeScale": null,
+                "status": "live",
+                "price": {
+                  "outcomeId": 80452,
+                  "outcomeName": null,
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 80453,
+                "title": "HYPE above 67 at Dec 21, 9:00 PM UTC?",
+                "category": "price",
+                "deployer": "fox",
+                "outcomeCount": 1,
+                "contracts24h": 0,
+                "collateralUsdc": 0,
+                "closesAt": 1797886800000,
+                "closesKey": "time",
+                "feeScale": null,
+                "status": "live",
+                "price": {
+                  "outcomeId": 80453,
+                  "outcomeName": null,
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 80454,
+                "title": "ETH above 1,840 at Dec 21, 9:00 PM UTC?",
+                "category": "price",
+                "deployer": "fox",
+                "outcomeCount": 1,
+                "contracts24h": 0,
+                "collateralUsdc": 0,
+                "closesAt": 1797886800000,
+                "closesKey": "time",
+                "feeScale": null,
+                "status": "live",
+                "price": {
+                  "outcomeId": 80454,
+                  "outcomeName": null,
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 80455,
+                "title": "HYPE above 66 at Dec 21, 9:00 PM UTC?",
+                "category": "price",
+                "deployer": "fox",
+                "outcomeCount": 1,
+                "contracts24h": 0,
+                "collateralUsdc": 0,
+                "closesAt": 1797886800000,
+                "closesKey": "time",
+                "feeScale": null,
+                "status": "live",
+                "price": {
+                  "outcomeId": 80455,
+                  "outcomeName": null,
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 80456,
+                "title": "BTC above 51,000 at Dec 21, 9:00 PM UTC?",
+                "category": "price",
+                "deployer": "fox",
+                "outcomeCount": 1,
+                "contracts24h": 0,
+                "collateralUsdc": 0,
+                "closesAt": 1797886800000,
+                "closesKey": "time",
+                "feeScale": null,
+                "status": "live",
+                "price": {
+                  "outcomeId": 80456,
+                  "outcomeName": null,
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 80457,
+                "title": "HYPE above 65 at Dec 21, 9:00 PM UTC?",
+                "category": "price",
+                "deployer": "fox",
+                "outcomeCount": 1,
+                "contracts24h": 0,
+                "collateralUsdc": 0,
+                "closesAt": 1797886800000,
+                "closesKey": "time",
+                "feeScale": null,
+                "status": "live",
+                "price": {
+                  "outcomeId": 80457,
+                  "outcomeName": null,
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 80458,
+                "title": "BTC above 51,500 at Dec 21, 9:00 PM UTC?",
+                "category": "price",
+                "deployer": "fox",
+                "outcomeCount": 1,
+                "contracts24h": 0,
+                "collateralUsdc": 0,
+                "closesAt": 1797886800000,
+                "closesKey": "time",
+                "feeScale": null,
+                "status": "live",
+                "price": {
+                  "outcomeId": 80458,
+                  "outcomeName": null,
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 80459,
+                "title": "HYPE above 64 at Dec 21, 9:00 PM UTC?",
+                "category": "price",
+                "deployer": "fox",
+                "outcomeCount": 1,
+                "contracts24h": 0,
+                "collateralUsdc": 0,
+                "closesAt": 1797886800000,
+                "closesKey": "time",
+                "feeScale": null,
+                "status": "live",
+                "price": {
+                  "outcomeId": 80459,
+                  "outcomeName": null,
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 80460,
+                "title": "BTC above 46,500 at Dec 21, 9:00 PM UTC?",
+                "category": "price",
+                "deployer": "fox",
+                "outcomeCount": 1,
+                "contracts24h": 0,
+                "collateralUsdc": 0,
+                "closesAt": 1797886800000,
+                "closesKey": "time",
+                "feeScale": null,
+                "status": "live",
+                "price": {
+                  "outcomeId": 80460,
+                  "outcomeName": null,
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 80461,
+                "title": "ETH above 1,880 at Dec 21, 9:00 PM UTC?",
+                "category": "price",
+                "deployer": "fox",
+                "outcomeCount": 1,
+                "contracts24h": 0,
+                "collateralUsdc": 0,
+                "closesAt": 1797886800000,
+                "closesKey": "time",
+                "feeScale": null,
+                "status": "live",
+                "price": {
+                  "outcomeId": 80461,
+                  "outcomeName": null,
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 80462,
+                "title": "BTC above 46,000 at Dec 21, 9:00 PM UTC?",
+                "category": "price",
+                "deployer": "fox",
+                "outcomeCount": 1,
+                "contracts24h": 0,
+                "collateralUsdc": 0,
+                "closesAt": 1797886800000,
+                "closesKey": "time",
+                "feeScale": null,
+                "status": "live",
+                "price": {
+                  "outcomeId": 80462,
+                  "outcomeName": null,
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 80463,
+                "title": "ETH above 1,920 at Dec 21, 9:00 PM UTC?",
+                "category": "price",
+                "deployer": "fox",
+                "outcomeCount": 1,
+                "contracts24h": 0,
+                "collateralUsdc": 0,
+                "closesAt": 1797886800000,
+                "closesKey": "time",
+                "feeScale": null,
+                "status": "live",
+                "price": {
+                  "outcomeId": 80463,
+                  "outcomeName": null,
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 80464,
+                "title": "BTC above 45,500 at Dec 21, 9:00 PM UTC?",
+                "category": "price",
+                "deployer": "fox",
+                "outcomeCount": 1,
+                "contracts24h": 0,
+                "collateralUsdc": 0,
+                "closesAt": 1797886800000,
+                "closesKey": "time",
+                "feeScale": null,
+                "status": "live",
+                "price": {
+                  "outcomeId": 80464,
+                  "outcomeName": null,
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 80465,
+                "title": "ETH above 1,520 at Dec 21, 9:00 PM UTC?",
+                "category": "price",
+                "deployer": "fox",
+                "outcomeCount": 1,
+                "contracts24h": 0,
+                "collateralUsdc": 0,
+                "closesAt": 1797886800000,
+                "closesKey": "time",
+                "feeScale": null,
+                "status": "live",
+                "price": {
+                  "outcomeId": 80465,
+                  "outcomeName": null,
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 80466,
+                "title": "HYPE above 62 at Dec 21, 9:00 PM UTC?",
+                "category": "price",
+                "deployer": "fox",
+                "outcomeCount": 1,
+                "contracts24h": 0,
+                "collateralUsdc": 0,
+                "closesAt": 1797886800000,
+                "closesKey": "time",
+                "feeScale": null,
+                "status": "live",
+                "price": {
+                  "outcomeId": 80466,
+                  "outcomeName": null,
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 80467,
+                "title": "ETH above 1,480 at Dec 21, 9:00 PM UTC?",
+                "category": "price",
+                "deployer": "fox",
+                "outcomeCount": 1,
+                "contracts24h": 0,
+                "collateralUsdc": 0,
+                "closesAt": 1797886800000,
+                "closesKey": "time",
+                "feeScale": null,
+                "status": "live",
+                "price": {
+                  "outcomeId": 80467,
+                  "outcomeName": null,
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 80468,
+                "title": "HYPE above 63 at Dec 21, 9:00 PM UTC?",
+                "category": "price",
+                "deployer": "fox",
+                "outcomeCount": 1,
+                "contracts24h": 0,
+                "collateralUsdc": 0,
+                "closesAt": 1797886800000,
+                "closesKey": "time",
+                "feeScale": null,
+                "status": "live",
+                "price": {
+                  "outcomeId": 80468,
+                  "outcomeName": null,
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 80469,
+                "title": "BTC above 45,000 at Dec 21, 9:00 PM UTC?",
+                "category": "price",
+                "deployer": "fox",
+                "outcomeCount": 1,
+                "contracts24h": 0,
+                "collateralUsdc": 0,
+                "closesAt": 1797886800000,
+                "closesKey": "time",
+                "feeScale": null,
+                "status": "live",
+                "price": {
+                  "outcomeId": 80469,
+                  "outcomeName": null,
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 80470,
+                "title": "HYPE above 61 at Dec 21, 9:00 PM UTC?",
+                "category": "price",
+                "deployer": "fox",
+                "outcomeCount": 1,
+                "contracts24h": 0,
+                "collateralUsdc": 0,
+                "closesAt": 1797886800000,
+                "closesKey": "time",
+                "feeScale": null,
+                "status": "live",
+                "price": {
+                  "outcomeId": 80470,
+                  "outcomeName": null,
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 80471,
+                "title": "BTC above 44,500 at Dec 21, 9:00 PM UTC?",
+                "category": "price",
+                "deployer": "fox",
+                "outcomeCount": 1,
+                "contracts24h": 0,
+                "collateralUsdc": 0,
+                "closesAt": 1797886800000,
+                "closesKey": "time",
+                "feeScale": null,
+                "status": "live",
+                "price": {
+                  "outcomeId": 80471,
+                  "outcomeName": null,
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 80472,
+                "title": "ETH above 1,440 at Dec 21, 9:00 PM UTC?",
+                "category": "price",
+                "deployer": "fox",
+                "outcomeCount": 1,
+                "contracts24h": 0,
+                "collateralUsdc": 0,
+                "closesAt": 1797886800000,
+                "closesKey": "time",
+                "feeScale": null,
+                "status": "live",
+                "price": {
+                  "outcomeId": 80472,
+                  "outcomeName": null,
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 80473,
+                "title": "BTC above 44,000 at Dec 21, 9:00 PM UTC?",
+                "category": "price",
+                "deployer": "fox",
+                "outcomeCount": 1,
+                "contracts24h": 0,
+                "collateralUsdc": 0,
+                "closesAt": 1797886800000,
+                "closesKey": "time",
+                "feeScale": null,
+                "status": "live",
+                "price": {
+                  "outcomeId": 80473,
+                  "outcomeName": null,
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 80474,
+                "title": "ETH above 1,400 at Dec 21, 9:00 PM UTC?",
+                "category": "price",
+                "deployer": "fox",
+                "outcomeCount": 1,
+                "contracts24h": 0,
+                "collateralUsdc": 0,
+                "closesAt": 1797886800000,
+                "closesKey": "time",
+                "feeScale": null,
+                "status": "live",
+                "price": {
+                  "outcomeId": 80474,
+                  "outcomeName": null,
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 80475,
+                "title": "HYPE above 60 at Dec 21, 9:00 PM UTC?",
+                "category": "price",
+                "deployer": "fox",
+                "outcomeCount": 1,
+                "contracts24h": 0,
+                "collateralUsdc": 0,
+                "closesAt": 1797886800000,
+                "closesKey": "time",
+                "feeScale": null,
+                "status": "live",
+                "price": {
+                  "outcomeId": 80475,
+                  "outcomeName": null,
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 80476,
+                "title": "ETH above 1,360 at Dec 21, 9:00 PM UTC?",
+                "category": "price",
+                "deployer": "fox",
+                "outcomeCount": 1,
+                "contracts24h": 0,
+                "collateralUsdc": 0,
+                "closesAt": 1797886800000,
+                "closesKey": "time",
+                "feeScale": null,
+                "status": "live",
+                "price": {
+                  "outcomeId": 80476,
+                  "outcomeName": null,
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 80477,
+                "title": "HYPE above 59 at Dec 21, 9:00 PM UTC?",
+                "category": "price",
+                "deployer": "fox",
+                "outcomeCount": 1,
+                "contracts24h": 0,
+                "collateralUsdc": 0,
+                "closesAt": 1797886800000,
+                "closesKey": "time",
+                "feeScale": null,
+                "status": "live",
+                "price": {
+                  "outcomeId": 80477,
+                  "outcomeName": null,
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 80478,
+                "title": "BTC above 43,500 at Dec 21, 9:00 PM UTC?",
+                "category": "price",
+                "deployer": "fox",
+                "outcomeCount": 1,
+                "contracts24h": 0,
+                "collateralUsdc": 0,
+                "closesAt": 1797886800000,
+                "closesKey": "time",
+                "feeScale": null,
+                "status": "live",
+                "price": {
+                  "outcomeId": 80478,
+                  "outcomeName": null,
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 80479,
+                "title": "HYPE above 58 at Dec 21, 9:00 PM UTC?",
+                "category": "price",
+                "deployer": "fox",
+                "outcomeCount": 1,
+                "contracts24h": 0,
+                "collateralUsdc": 0,
+                "closesAt": 1797886800000,
+                "closesKey": "time",
+                "feeScale": null,
+                "status": "live",
+                "price": {
+                  "outcomeId": 80479,
+                  "outcomeName": null,
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 80480,
+                "title": "ETH above 1,320 at Dec 21, 9:00 PM UTC?",
+                "category": "price",
+                "deployer": "fox",
+                "outcomeCount": 1,
+                "contracts24h": 0,
+                "collateralUsdc": 0,
+                "closesAt": 1797886800000,
+                "closesKey": "time",
+                "feeScale": null,
+                "status": "live",
+                "price": {
+                  "outcomeId": 80480,
+                  "outcomeName": null,
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 80481,
+                "title": "BTC above 43,000 at Dec 21, 9:00 PM UTC?",
+                "category": "price",
+                "deployer": "fox",
+                "outcomeCount": 1,
+                "contracts24h": 0,
+                "collateralUsdc": 0,
+                "closesAt": 1797886800000,
+                "closesKey": "time",
+                "feeScale": null,
+                "status": "live",
+                "price": {
+                  "outcomeId": 80481,
+                  "outcomeName": null,
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 80482,
+                "title": "ETH above 1,280 at Dec 21, 9:00 PM UTC?",
+                "category": "price",
+                "deployer": "fox",
+                "outcomeCount": 1,
+                "contracts24h": 0,
+                "collateralUsdc": 0,
+                "closesAt": 1797886800000,
+                "closesKey": "time",
+                "feeScale": null,
+                "status": "live",
+                "price": {
+                  "outcomeId": 80482,
+                  "outcomeName": null,
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 80483,
+                "title": "ETH above 1,240 at Dec 21, 9:00 PM UTC?",
+                "category": "price",
+                "deployer": "fox",
+                "outcomeCount": 1,
+                "contracts24h": 0,
+                "collateralUsdc": 0,
+                "closesAt": 1797886800000,
+                "closesKey": "time",
+                "feeScale": null,
+                "status": "live",
+                "price": {
+                  "outcomeId": 80483,
+                  "outcomeName": null,
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 80484,
+                "title": "BTC above 42,500 at Dec 21, 9:00 PM UTC?",
+                "category": "price",
+                "deployer": "fox",
+                "outcomeCount": 1,
+                "contracts24h": 0,
+                "collateralUsdc": 0,
+                "closesAt": 1797886800000,
+                "closesKey": "time",
+                "feeScale": null,
+                "status": "live",
+                "price": {
+                  "outcomeId": 80484,
+                  "outcomeName": null,
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 80485,
+                "title": "ETH above 1,200 at Dec 21, 9:00 PM UTC?",
+                "category": "price",
+                "deployer": "fox",
+                "outcomeCount": 1,
+                "contracts24h": 0,
+                "collateralUsdc": 0,
+                "closesAt": 1797886800000,
+                "closesKey": "time",
+                "feeScale": null,
+                "status": "live",
+                "price": {
+                  "outcomeId": 80485,
+                  "outcomeName": null,
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 80486,
+                "title": "ETH above 1,160 at Dec 21, 9:00 PM UTC?",
+                "category": "price",
+                "deployer": "fox",
+                "outcomeCount": 1,
+                "contracts24h": 0,
+                "collateralUsdc": 0,
+                "closesAt": 1797886800000,
+                "closesKey": "time",
+                "feeScale": null,
+                "status": "live",
+                "price": {
+                  "outcomeId": 80486,
+                  "outcomeName": null,
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 80487,
+                "title": "BTC above 42,000 at Dec 21, 9:00 PM UTC?",
+                "category": "price",
+                "deployer": "fox",
+                "outcomeCount": 1,
+                "contracts24h": 0,
+                "collateralUsdc": 0,
+                "closesAt": 1797886800000,
+                "closesKey": "time",
+                "feeScale": null,
+                "status": "live",
+                "price": {
+                  "outcomeId": 80487,
+                  "outcomeName": null,
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 81095,
+                "title": "xyz:ANT above 150.5 at Dec 21, 9:00 AM UTC?",
+                "category": "price",
+                "deployer": "fox",
+                "outcomeCount": 1,
+                "contracts24h": 0,
+                "collateralUsdc": 0,
+                "closesAt": 1797843600000,
+                "closesKey": "time",
+                "feeScale": null,
+                "status": "live",
+                "price": {
+                  "outcomeId": 81095,
+                  "outcomeName": null,
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 81228,
+                "title": "BTC above 45,667.81 on Dec 21, 8:50 AM UTC?",
+                "category": "price",
+                "deployer": "fox",
+                "outcomeCount": 1,
+                "contracts24h": 0,
+                "collateralUsdc": 0,
+                "closesAt": 1797843000000,
+                "closesKey": "time",
+                "feeScale": null,
+                "status": "live",
+                "price": {
+                  "outcomeId": 81228,
+                  "outcomeName": null,
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 81233,
+                "title": "BTC above 45,700 at Dec 21, 9:00 AM UTC?",
+                "category": "price",
+                "deployer": "fox",
+                "outcomeCount": 1,
+                "contracts24h": 0,
+                "collateralUsdc": 0,
+                "closesAt": 1797843600000,
+                "closesKey": "time",
+                "feeScale": null,
+                "status": "live",
+                "price": {
+                  "outcomeId": 81233,
+                  "outcomeName": null,
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 81234,
+                "title": "xyz:ANT above 150.35 at Dec 21, 9:00 AM UTC?",
+                "category": "price",
+                "deployer": "fox",
+                "outcomeCount": 1,
+                "contracts24h": 0,
+                "collateralUsdc": 0,
+                "closesAt": 1797843600000,
+                "closesKey": "time",
+                "feeScale": null,
+                "status": "live",
+                "price": {
+                  "outcomeId": 81234,
+                  "outcomeName": null,
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 81235,
+                "title": "xyz:CL above 80.5 at Dec 21, 9:00 AM UTC?",
+                "category": "price",
+                "deployer": "fox",
+                "outcomeCount": 1,
+                "contracts24h": 0,
+                "collateralUsdc": 0,
+                "closesAt": 1797843600000,
+                "closesKey": "time",
+                "feeScale": null,
+                "status": "live",
+                "price": {
+                  "outcomeId": 81235,
+                  "outcomeName": null,
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              }
+            ]
+          }
+        },
+        "delegations": {
+          "status": "ok",
+          "readAt": 1797842733000,
+          "source": [
+            "hyperliquid"
+          ],
+          "reasons": [],
+          "data": {
+            "permissions": [
+              "registerStandaloneOutcomeFromTemplate",
+              "registerQuestionFromTemplate",
+              "registerAndAssociateNamedOutcomeFromTemplate",
+              "settleOutcome",
+              "settleQuestion"
+            ],
+            "addresses": [
+              {
+                "address": "0x1dad88b30acbdd6f7515e0f5f26e785c5b66b16e",
+                "permissions": {
+                  "registerStandaloneOutcomeFromTemplate": true,
+                  "registerQuestionFromTemplate": true,
+                  "registerAndAssociateNamedOutcomeFromTemplate": true,
+                  "settleOutcome": true,
+                  "settleQuestion": true
+                }
+              }
+            ],
+            "byPermission": [
+              {
+                "permission": "registerStandaloneOutcomeFromTemplate",
+                "holders": [
+                  "0x1dad88b30acbdd6f7515e0f5f26e785c5b66b16e"
+                ]
+              },
+              {
+                "permission": "registerQuestionFromTemplate",
+                "holders": [
+                  "0x1dad88b30acbdd6f7515e0f5f26e785c5b66b16e"
+                ]
+              },
+              {
+                "permission": "registerAndAssociateNamedOutcomeFromTemplate",
+                "holders": [
+                  "0x1dad88b30acbdd6f7515e0f5f26e785c5b66b16e"
+                ]
+              },
+              {
+                "permission": "settleOutcome",
+                "holders": [
+                  "0x1dad88b30acbdd6f7515e0f5f26e785c5b66b16e"
+                ]
+              },
+              {
+                "permission": "settleQuestion",
+                "holders": [
+                  "0x1dad88b30acbdd6f7515e0f5f26e785c5b66b16e"
+                ]
+              }
+            ]
+          }
+        },
+        "fees": {
+          "status": "partial",
+          "readAt": 1797842733000,
+          "source": [
+            "hyperliquid"
+          ],
+          "reasons": [
+            "HIP4_FEES_NOT_BUILT"
+          ],
+          "data": {
+            "ladder": [],
+            "notWritten": {
+              "outcomes": 70,
+              "markets": 70
+            },
+            "scale": {
+              "min": null,
+              "max": null,
+              "atOne": 0,
+              "absent": 70
+            },
+            "feesPaidUsdc": null,
+            "deployerEstimateUsdc": null,
+            "fillsCounted": null,
+            "nullBecause": {
+              "feesPaidUsdc": "HIP4_FEES_NOT_BUILT",
+              "deployerEstimateUsdc": "HIP4_FEE_SCALE_ABSENT",
+              "fillsCounted": "HIP4_FEES_NOT_BUILT"
+            }
+          }
+        },
+        "settlements": {
+          "status": "unavailable",
+          "readAt": null,
+          "source": [],
+          "reasons": [
+            "HIP4_SETTLEMENTS_NOT_BUILT"
+          ],
+          "data": null
+        }
+      }
+    }
+  }
+}

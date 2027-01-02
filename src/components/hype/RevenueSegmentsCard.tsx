@@ -32,7 +32,7 @@ import { SourceCoverageNote } from "./SourceCoverageNote";
  * runs two priority mechanisms on HyperCore and both burn HYPE: order priority,
  * charged from undelegated staking balance as a fraction of filled notional
  * (IOC) or resting notional (ALO), and gossip priority, charged from spot
- * balance through two Dutch auctions on a three-minute cycle. Only the first is
+ * balance through three Dutch auctions on a three-minute cycle. Only the first is
  * in this number. Calling the line "Priority fees" implied both.
  *
  * https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/priority-fees

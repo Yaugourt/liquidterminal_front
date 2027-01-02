@@ -49,5 +49,6 @@ export function useLiquidationsData(
   const stats: LiquidationStats = periodData?.stats ?? EMPTY_STATS;
   const buckets: ChartDataBucket[] = periodData?.chart?.buckets ?? [];
 
-  return { stats, buckets, isLoading, error, refetch };
+  // `isRead` is false while the zeros of EMPTY_STATS stand in for figures nobody has read.
+  return { stats, buckets, isRead: periodData !== undefined, isLoading, error, refetch };
 }

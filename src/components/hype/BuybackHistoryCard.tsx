@@ -12,7 +12,7 @@ import {
   YAxis,
 } from "recharts";
 import { Card } from "@/components/ui/card";
-import { CardHead, ChartError, KpiRibbon, ChartLoading, chartPalette , rechartsGridDefaults } from "@/components/common";
+import { CardHead, ChartError, KpiRibbon, ChartLoading, chartPalette , rechartsGridDefaults, rechartsUsdTick } from "@/components/common";
 import { compactHype, compactUsd } from "@/lib/formatters/numberFormatting";
 import { useAfBuybacks } from "@/services/market/hype";
 import { useRevenueBreakdown } from "@/services/market/revenue";
@@ -31,9 +31,6 @@ import { SeriesLegend } from "./SeriesLegend";
  * windows. The series is short on purpose: the fund's fills are pulled one UTC
  * day per request, and a deeper history would cost a request per extra day.
  */
-
-const formatUsdAxis = (value: number): string =>
-  compactUsd(value, { decimals: 0, fallback: "$0" });
 
 // UTC: both feeds aggregate by UTC day, so a local label would name the wrong one.
 const formatDay = (ms: number): string =>
@@ -224,7 +221,7 @@ export const BuybackHistoryCard = memo(function BuybackHistoryCard() {
                 minTickGap={44}
               />
               <YAxis
-                tickFormatter={(v) => formatUsdAxis(Number(v))}
+                tickFormatter={(v) => rechartsUsdTick(Number(v))}
                 tick={{ fill: "rgba(255,255,255,0.45)", fontSize: 10 }}
                 axisLine={false}
                 tickLine={false}

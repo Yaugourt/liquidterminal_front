@@ -1,0 +1,22 @@
+{
+  "scenario": "The same for a page: 503, never a 404 (without the registry the route cannot say a name does not exist).",
+  "request": {
+    "method": "GET",
+    "path": "/hip4/deployers/out",
+    "headers": {}
+  },
+  "clockMs": 1796633807000,
+  "response": {
+    "status": 503,
+    "headers": {
+      "etag": "W/\"5f-D86PZ5/cj5KP5BmywT2mdKUJqy4\"",
+      "retry-after": "5",
+      "content-type": "application/json; charset=utf-8"
+    },
+    "body": {
+      "success": false,
+      "error": "HIP-4 deployer not available yet",
+      "code": "HIP4_DEPLOYER_UNAVAILABLE"
+    }
+  }
+}

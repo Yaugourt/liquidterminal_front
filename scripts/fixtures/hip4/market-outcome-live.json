@@ -1,0 +1,150 @@
+{
+ "scenario": "Reading of 2026-12-21 08:45 UTC (list and contexts), templates of 7 Dec, no recorded trade of that day. A live isolated outcome of sport (closing time from scheduledStart).",
+ "request": {
+  "method": "GET",
+  "path": "/hip4/market/outcome/71505",
+  "headers": {}
+ },
+ "clockMs": 1797842735000,
+ "response": {
+  "status": 200,
+  "headers": {
+   "etag": "W/\"hip4-market-9d5b9acdc2e14f1a\"",
+   "cache-control": "no-cache",
+   "content-type": "application/json; charset=utf-8"
+  },
+  "body": {
+   "success": true,
+   "data": {
+    "asOf": {
+     "marketsAt": 1797842733000,
+     "contextsAt": 1797842735000,
+     "templatesAt": 1797842733000
+    },
+    "asked": {
+     "kind": "outcome",
+     "id": 71505
+    },
+    "head": {
+     "status": "ok",
+     "readAt": 1797842733000,
+     "source": [
+      "hyperliquid"
+     ],
+     "reasons": [],
+     "data": {
+      "kind": "outcome",
+      "id": 71505,
+      "title": "NFL Regular Season: Kansas City Chiefs v New England Patriots",
+      "category": "sports",
+      "deployer": {
+       "name": "out",
+       "address": "0x0c46eb73fae2816f219fcf11f50d6d3c59b5819e",
+       "reason": null
+      },
+      "state": "live",
+      "closesAt": 1797902100000,
+      "closesKey": "scheduledStart",
+      "deadline": {
+       "at": 1805678100000,
+       "key": "resolutionDeadline"
+      },
+      "namedOutcomes": null,
+      "contracts24h": 1977332,
+      "contractsRank": 2,
+      "collateralUsdc": 25843,
+      "collateralRank": 15,
+      "marketsOpen": 326
+     }
+    },
+    "outcomes": {
+     "status": "ok",
+     "readAt": 1797842733000,
+     "source": [
+      "hyperliquid"
+     ],
+     "reasons": [],
+     "data": {
+      "rows": [
+       {
+        "outcomeId": 71505,
+        "name": null,
+        "fallback": false,
+        "settled": false,
+        "contracts24h": 1977332,
+        "share": 1,
+        "sides": [
+         {
+          "coin": "#715050",
+          "name": "KC",
+          "price": {
+           "value": null,
+           "kind": null,
+           "at": null,
+           "complement": false,
+           "reason": "HIP4_NO_TRADE_SEEN"
+          }
+         },
+         {
+          "coin": "#715051",
+          "name": "NE",
+          "price": {
+           "value": null,
+           "kind": null,
+           "at": null,
+           "complement": false,
+           "reason": "HIP4_NO_TRADE_SEEN"
+          }
+         }
+        ]
+       }
+      ],
+      "leadOutcomeId": 71505,
+      "sum": null
+     }
+    },
+    "rules": {
+     "status": "ok",
+     "readAt": 1797842733000,
+     "source": [
+      "hyperliquid"
+     ],
+     "reasons": [],
+     "data": {
+      "template": {
+       "id": "sportsContestWinner",
+       "label": "Sports contest winner"
+      },
+      "text": "This Football market has two sides, KC for Kansas City Chiefs and NE for New England Patriots. It covers the Match between Kansas City Chiefs and New England Patriots in the 2026/27 NFL Regular Season, scheduled for Dec 22, 1:15 AM UTC (the \"Contest\"). The Counted Play is the full game including overtime. The Contest Result is the official record of the Counted Play. Play outside the Counted Play, including any extra time, overtime, shoot-out, or tiebreak, is disregarded, and a winner decided by such play is not the winner of the Counted Play, even if any source treats it as part of the Contest. A participant is the sole winner if the Contest Result names it the sole winner of the Counted Play or, where it names none, if it has the better score or placing under the Contest rules when the Counted Play ends. The Contest Result is a draw if it records a draw, tie, or co-winners, or names no winner of the Counted Play with the scores level when it ends. The market resolves to KC if Kansas City Chiefs is the sole winner, and resolves to NE if New England Patriots is the sole winner. The market resolves to 0.5 if the Contest Result is a draw, records a no contest or no winner, names an unlisted winner, or is not established by Mar 22, 1:15 AM UTC. A result that nfl.com records for the Contest by administrative or rules-based decision, including but not limited to a decision following abandonment, walkover, forfeit, disqualification, or retirement, is the Contest Result if the Counted Play was not completed; a completed Counted Play is resolved on its record alone. A postponed, suspended, or rescheduled Contest, or one replayed because the Counted Play was not completed, between the same participants in the same NFL Regular Season remains the Contest, subject to the same rules and deadline. A result or status is established when nfl.com publishes it or, failing that by Mar 22, 1:15 AM UTC, when a clear consensus of independent reputable reporting available by that deadline supports it; otherwise it is not established. The Contest Result is fixed as nfl.com's record stands one hour after nfl.com first publishes on any official channel that the Counted Play is complete, including by recording play beyond it, or that a result has been recorded by decision, or at Mar 22, 1:15 AM UTC if earlier or if it rests on reporting; later appeals, corrections, reversals, or reassignments do not change it. This market is not sponsored by, endorsed by, or affiliated with nfl.com or any competition, league, governing body, organizer, team, club, participant, or other person or entity referenced in this market. All names and trademarks are the property of the respective rights holders and are descriptive only.",
+      "templatesReadAt": 1797842733000,
+      "textReason": null,
+      "raw": "competition:NFL|contestType:Match|countedPlay:the full game including overtime|officialSource:nfl.com|participantA:Kansas City Chiefs|participantB:New England Patriots|resolutionDeadline:20270322-0115|scheduledStart:20261222-0115|season:2026/27|shortNameA:KC|shortNameB:NE|sport:Football|stage:Regular Season",
+      "times": [
+       {
+        "key": "resolutionDeadline",
+        "label": "Resolution deadline",
+        "at": 1805678100000
+       },
+       {
+        "key": "scheduledStart",
+        "label": "Scheduled start",
+        "at": 1797902100000
+       }
+      ],
+      "feeScale": 1,
+      "feeScaleReason": null
+     }
+    },
+    "result": {
+     "status": "unavailable",
+     "readAt": null,
+     "source": [],
+     "reasons": [
+      "HIP4_NO_RESULT"
+     ],
+     "data": null
+    }
+   }
+  }
+ }
+}

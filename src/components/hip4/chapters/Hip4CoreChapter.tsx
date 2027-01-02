@@ -37,7 +37,7 @@ const LIFECYCLE_ASCII = `[1] CREATE
     → markets open ~50/50
 
 [2] TRADE
-    Standard CLOB in USDH
+    Standard CLOB in USDC
     → pair minting: BUY YES @ 0.40 = mirror ASK NO @ 0.60
     → trade until expiry
 
@@ -63,11 +63,11 @@ export function Hip4CoreChapter() {
             </p>
             <p>
               For API field names and examples, pair this page with{" "}
-              <Link href="/hip4/info-api" className="text-brand hover:underline">
+              <Link href="/hip4/docs/info-api" className="text-brand hover:underline">
                 Info endpoint
               </Link>{" "}
               and{" "}
-              <Link href="/hip4/reference" className="text-brand hover:underline">
+              <Link href="/hip4/docs/reference" className="text-brand hover:underline">
                 API & data overview
               </Link>
               .
@@ -104,8 +104,8 @@ export function Hip4CoreChapter() {
         <p className="mt-4 text-xs text-text-tertiary">
           Minimum notional (community formula):{" "}
           <code className="font-mono text-brand">size × min(markPx, 1 − markPx) ≥ $10</code>{" "}
-          USDH — feeds in{" "}
-          <Link href="/hip4/info-api" className="text-brand hover:underline">
+          — feeds in{" "}
+          <Link href="/hip4/docs/info-api" className="text-brand hover:underline">
             Info endpoint
           </Link>
           .
@@ -150,7 +150,7 @@ export function Hip4CoreChapter() {
         </p>
         <p className="text-xs text-text-tertiary">
           Full table + proof link:{" "}
-          <Link href="/hip4/reference#system-wallets" className="text-brand hover:underline">
+          <Link href="/hip4/docs/reference#system-wallets" className="text-brand hover:underline">
             API & data — system wallets
           </Link>
           . On mainnet, duties would likely be distributed across validators — not guaranteed here.

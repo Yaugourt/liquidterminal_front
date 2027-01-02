@@ -6,7 +6,6 @@ import {
     ListPlus,
     Wallet,
     BookOpen,
-    Users,
     CalendarCheck,
     ShieldCheck,
     Zap
@@ -69,14 +68,6 @@ const MISSIONS: MissionItem[] = [
         xp: "+500 XP",
         color: "text-gold",
         bgColor: "bg-gold/10"
-    },
-    {
-        icon: Users,
-        title: "Referral",
-        description: "Invite a friend who becomes active.",
-        xp: "+200 XP",
-        color: "text-brand",
-        bgColor: "bg-brand/10"
     },
     {
         icon: BookOpen,

@@ -8,7 +8,8 @@ import {
   HIP4_CHAPTERS,
   HIP4_NAV_SECTION_LABELS,
   HIP4_NAV_SECTIONS,
-  getHip4SectionForSlug,
+  hip4ChapterAt,
+  hip4ChapterPath,
   type Hip4NavSection,
 } from "@/lib/hip4-chapters";
 import { cn } from "@/lib/utils";
@@ -42,12 +43,10 @@ function NavLink({
 
 function SectionLinks({
   sectionId,
-  base,
   pathname,
   layout,
 }: {
   sectionId: Hip4NavSection;
-  base: string;
   pathname: string;
   layout: "horizontal" | "vertical";
 }) {
@@ -59,7 +58,7 @@ function SectionLinks({
       )}
     >
       {chapters.map(({ slug, title }) => {
-        const href = `${base}/${slug}`;
+        const href = hip4ChapterPath(slug);
         const active = pathname === href;
         return (
           <NavLink
@@ -78,21 +77,17 @@ function SectionLinks({
 
 export function Hip4SubNav() {
   const pathname = usePathname();
-  const base = "/hip4";
-  const slug = pathname.startsWith(`${base}/`)
-    ? pathname.slice(base.length + 1).split("/")[0] ?? "home"
-    : "home";
-  const activeSection = getHip4SectionForSlug(slug);
+  const chapter = hip4ChapterAt(pathname);
 
   return (
     <nav aria-label="HIP-4 documentation chapters">
       {/* Mobile / tablet: accordion by section */}
       <div className="space-y-2 lg:hidden">
         {HIP4_NAV_SECTIONS.map((sectionId) => {
-          const openDefault = activeSection === sectionId;
+          const openDefault = chapter?.section === sectionId;
           return (
             <details
-              key={`${sectionId}-${slug}`}
+              key={`${sectionId}-${chapter?.slug}`}
               className="group rounded-lg border border-border-subtle bg-base/80"
               // Initial state only: the key remounts it per chapter, then the
               // user toggles freely (`defaultOpen` isn't a DOM attribute).
@@ -111,7 +106,6 @@ export function Hip4SubNav() {
               <div className="border-t border-border-subtle px-2 py-2">
                 <SectionLinks
                   sectionId={sectionId as Hip4NavSection}
-                  base={base}
                   pathname={pathname}
                   layout="vertical"
                 />
@@ -130,7 +124,6 @@ export function Hip4SubNav() {
             </div>
             <SectionLinks
               sectionId={sectionId as Hip4NavSection}
-              base={base}
               pathname={pathname}
               layout="vertical"
             />

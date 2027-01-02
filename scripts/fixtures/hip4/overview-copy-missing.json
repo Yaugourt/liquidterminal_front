@@ -1,0 +1,22 @@
+{
+  "scenario": "The markets loop has written no copy (or it left Redis): no block has data, the route answers 503 with Retry-After.",
+  "request": {
+    "method": "GET",
+    "path": "/hip4/overview",
+    "headers": {}
+  },
+  "clockMs": 1796633807000,
+  "response": {
+    "status": 503,
+    "headers": {
+      "etag": "W/\"5f-KtmabsWsVJkHg9eiVyKg0Of2ZcI\"",
+      "retry-after": "5",
+      "content-type": "application/json; charset=utf-8"
+    },
+    "body": {
+      "success": false,
+      "error": "HIP-4 overview not available yet",
+      "code": "HIP4_OVERVIEW_UNAVAILABLE"
+    }
+  }
+}

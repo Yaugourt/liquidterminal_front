@@ -1,0 +1,21 @@
+{
+  "scenario": "HIP4_ENABLED=false: the whole section answers 503 before anything is read.",
+  "request": {
+    "method": "GET",
+    "path": "/hip4/overview",
+    "headers": {}
+  },
+  "clockMs": 1796633807000,
+  "response": {
+    "status": 503,
+    "headers": {
+      "etag": "W/\"48-ntoUtw/LG2iEXx9l863mGsks+LM\"",
+      "content-type": "application/json; charset=utf-8"
+    },
+    "body": {
+      "success": false,
+      "error": "HIP-4 is switched off",
+      "code": "HIP4_DISABLED"
+    }
+  }
+}

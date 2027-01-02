@@ -1,0 +1,22 @@
+{
+  "scenario": "No input can be read: 503 with Retry-After.",
+  "request": {
+    "method": "GET",
+    "path": "/traders/overview",
+    "headers": {}
+  },
+  "clockMs": 1797621745853,
+  "response": {
+    "status": 503,
+    "headers": {
+      "etag": "W/\"64-LQku51r1NMX8KqZcCQhCE6BZEMw\"",
+      "content-type": "application/json; charset=utf-8",
+      "retry-after": "5"
+    },
+    "body": {
+      "success": false,
+      "error": "Traders overview not available yet",
+      "code": "TRADERS_OVERVIEW_UNAVAILABLE"
+    }
+  }
+}

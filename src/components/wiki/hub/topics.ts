@@ -19,7 +19,7 @@ export const CHAPTER_CATEGORY_MAP: Record<string, string[]> = {
   "Trading & Risk": ["Perpetual", "Trading", "Market maker", "Builder codes"],
   "Vaults & HLP": ["Vaults", "HLP"],
   "Spot & Unit": ["Auction", "DEX", "Liquidity"],
-  "Stablecoins & USDH": ["Stablecoin", "USDH", "Lending"],
+  Stablecoins: ["Stablecoin", "Lending"],
   $HYPE: ["HYPE", "Governance", "Farming"],
   "HIP Framework": [
     "HIP-1: Native token standard",
@@ -43,7 +43,6 @@ export const SUBCHAPTER_CATEGORY_MAP: Record<string, string[]> = {
   hlp: ["HLP"],
   "user-vaults": ["Vaults"],
   "spot-and-auctions": ["Auction"],
-  usdh: ["USDH"],
   "aligned-quote-assets": ["Stablecoin"],
   distribution: ["HYPE"],
   "assistance-fund": ["HYPE"],

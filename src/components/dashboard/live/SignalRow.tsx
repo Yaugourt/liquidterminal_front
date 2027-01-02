@@ -18,6 +18,7 @@ import { compactUsd, formatNumber, formatPct } from "@/lib/formatters/numberForm
 import { useNumberFormat } from "@/store/number-format.store";
 import { useHypePriceStore } from "@/services/market/hype/websocket.service";
 import { useVaults } from "@/services/explorer/vault/hooks/useVaults";
+import { currentHref } from "@/lib/moved-pages";
 
 const EMPTY = "—";
 
@@ -97,9 +98,12 @@ export const SignalRow = memo(function SignalRow() {
   const { stats, isLoading: statsLoading } = useDashboardStats();
   const { data: perpMovers } = useTrendingPerpMarkets(1, "change24h", "desc");
   const { data: spotMovers } = useTrendingSpotTokens(1, "change24h", "desc");
-  const { buyPressure, totalBuyValue, totalSellValue } = useHypeBuyPressure();
+  const { buyPressure: pressureUsd, totalBuyValue, totalSellValue, isRead: pressureRead } = useHypeBuyPressure();
+  const buyPressure = pressureRead ? pressureUsd : null;
   const { totalVolume: twapVol, total: twapTotal, metadata: twapMeta } = useTwapOrders({ limit: 100, status: "active" });
-  const { auctionState } = useAuctionTiming();
+  const { auctionState: auction } = useAuctionTiming();
+  // Without a price the auction has not been read.
+  const auctionState = auction.currentPrice != null ? { ...auction, currentPrice: auction.currentPrice } : null;
   const { stats: builders } = useBuildersGlobalStats("24h");
   const { history: feesHistory } = useMetricHistory("total_fees_24h", 168);
   const { trades: bestTrades } = useBiggestTrades("DESC", 1, 24);
@@ -116,7 +120,8 @@ export const SignalRow = memo(function SignalRow() {
   const perpChange = pctDelta(perpMover?.change24h);
   const spotChange = pctDelta(spotMover?.change24h);
   const auctionActive = auctionState?.isActive;
-  const twapCount = twapMeta?.activeOrders ?? twapTotal;
+  // A list that was read and holds nothing is a true zero.
+  const twapCount = twapMeta ? (twapMeta.activeOrders ?? twapTotal) : null;
   const buildersFees = builders?.current?.totalBuilderFees;
   const feesLatest = feesHistory.length ? feesHistory[feesHistory.length - 1].value : undefined;
   const best = bestTrades[0];
@@ -129,14 +134,14 @@ export const SignalRow = memo(function SignalRow() {
       <Signal
         icon={<TrendingUp size={12} />}
         label="Top mover · perp"
-        href={perpMover ? `/market/perp/${encodeURIComponent(perpMover.name)}` : "/market/perp"}
+        href={perpMover ? `/market/perp/${encodeURIComponent(perpMover.name)}` : currentHref("/market/perp")}
         value={perpMover ? <span className="inline-flex items-center gap-1.5"><TokenAvatar assetName={perpMover.name} src={perpMover.logo} size="sm" />{perpMover.name}</span> : EMPTY}
         sub={perpMover ? <span className={perpChange.up ? "text-success" : "text-danger"}>{perpChange.text} <span className="text-text-tertiary">· {compactUsd(perpMover.volume)} vol</span></span> : undefined}
       />
       <Signal
         icon={<TrendingUp size={12} />}
         label="Top mover · spot"
-        href={spotMover ? `/market/spot/${encodeURIComponent(spotMover.name)}` : "/market/spot"}
+        href={spotMover ? `/market/spot/${encodeURIComponent(spotMover.name)}` : currentHref("/market/spot")}
         value={spotMover ? <span className="inline-flex items-center gap-1.5"><TokenAvatar assetName={spotMover.name} src={spotMover.logo} kind="spot" size="sm" />{spotMover.name}</span> : EMPTY}
         sub={spotMover ? <span className={spotChange.up ? "text-success" : "text-danger"}>{spotChange.text} <span className="text-text-tertiary">· {compactUsd(spotMover.volume)} vol</span></span> : undefined}
       />
@@ -146,7 +151,7 @@ export const SignalRow = memo(function SignalRow() {
         href="/hype"
         value={buyPressure != null ? `${buyPressure >= 0 ? "+" : "-"}${compactUsd(Math.abs(buyPressure))}` : EMPTY}
         valueClass={buyPressure == null ? "text-text-primary" : buyPressure >= 0 ? "text-success" : "text-danger"}
-        sub={<span>Buys {compactUsd(totalBuyValue)} · sells {compactUsd(totalSellValue)}</span>}
+        sub={pressureRead ? <span>Buys {compactUsd(totalBuyValue)} · sells {compactUsd(totalSellValue)}</span> : undefined}
         bar={
           flowTotal > 0 ? (
             <div className="h-1.5 rounded-full overflow-hidden flex bg-surface-2">
@@ -160,13 +165,13 @@ export const SignalRow = memo(function SignalRow() {
         icon={<Timer size={12} />}
         label="Active TWAPs"
         href="/dashboard/market"
-        value={twapCount ? count(twapCount) : EMPTY}
+        value={count(twapCount)}
         sub={twapVol ? <span>{compactUsd(twapVol)} in flight</span> : undefined}
       />
       <Signal
         icon={<Gavel size={12} />}
         label={auctionActive ? "Auction · live" : "Next auction"}
-        href="/market/spot/auction"
+        href={currentHref("/market/spot/auction")}
         value={auctionState ? `${formatNumber(auctionState.currentPrice, format)} HYPE` : EMPTY}
         sub={
           auctionState ? (
@@ -202,7 +207,7 @@ export const SignalRow = memo(function SignalRow() {
       <Signal
         icon={<Hammer size={12} />}
         label="Builder fees · 24h"
-        href="/market/builders"
+        href={currentHref("/market/builders")}
         value={buildersFees != null ? compactUsd(buildersFees) : EMPTY}
         sub={builders?.current?.uniqueUsers != null ? <span>{count(builders.current.uniqueUsers)} users routed</span> : undefined}
       />
@@ -217,7 +222,7 @@ export const SignalRow = memo(function SignalRow() {
       <Signal
         icon={<Vault size={12} />}
         label="Vaults TVL"
-        href="/explorer/vaults"
+        href={currentHref("/explorer/vaults")}
         value={statsLoading && !stats ? "…" : compactUsd(stats?.vaultsTvl)}
         sub={
           vaultCount > 0 ? (
@@ -230,7 +235,7 @@ export const SignalRow = memo(function SignalRow() {
       <Signal
         icon={<Coins size={12} />}
         label="HYPE staked"
-        href="/explorer/validator"
+        href={currentHref("/explorer/validator")}
         value={statsLoading && !stats ? "…" : count(stats?.totalHypeStake)}
         sub={stats?.totalHypeStake && hypePx > 0 ? <span>≈ {compactUsd(stats.totalHypeStake * hypePx)} at ${hypePx.toFixed(2)}</span> : undefined}
       />

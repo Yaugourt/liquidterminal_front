@@ -1,0 +1,25 @@
+{
+ "scenario": "An id that is not digits.",
+ "request": {
+  "method": "GET",
+  "path": "/hip4/market/question/abc",
+  "headers": {}
+ },
+ "clockMs": 1797842735000,
+ "response": {
+  "status": 400,
+  "headers": {
+   "etag": "W/\"79-Kn7q7yM/lNXxkoBGQxZVCRBkCek\"",
+   "content-type": "application/json; charset=utf-8"
+  },
+  "body": {
+   "error": "Validation Error",
+   "details": [
+    {
+     "path": "params.id",
+     "message": "Invalid string: must match pattern /^\\d{1,9}$/"
+    }
+   ]
+  }
+ }
+}

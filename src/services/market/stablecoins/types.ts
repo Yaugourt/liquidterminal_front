@@ -2,8 +2,9 @@
  * Types pour les stablecoins on-spot — série Hypurrscan `/spotUSDC`, servie
  * telle quelle par le backend (`/market/stablecoins/history`).
  *
- * Malgré son nom, `/spotUSDC` suit plusieurs stablecoins (USDC, USDT0, USDH,
- * USDE) : supply on-spot, nombre de holders et part HIP-2, en série temporelle.
+ * Malgré son nom, `/spotUSDC` suit plusieurs stablecoins : supply on-spot,
+ * nombre de holders et part HIP-2, en série temporelle. Only USDC, USDT0 and
+ * USDE are read; a stablecoin that is no longer issued is ignored.
  */
 
 /** Une entrée brute de la série `/spotUSDC`. Les champs non-USDC peuvent
@@ -13,15 +14,12 @@ interface SpotUsdcEntry {
   totalSpotUSDC: number;
   totalSpotUSDT0?: number;
   totalSpotUSDE?: number;
-  totalSpotUSDH?: number;
   USDC_holdersCount: number;
   USDT0_holdersCount?: number;
   USDE_holdersCount?: number;
-  USDH_holdersCount?: number;
   USDC_HIP2?: number;
   USDT0_HIP2?: number;
   USDE_HIP2?: number;
-  USDH_HIP2?: number;
 }
 
 export type SpotUsdcResponse = SpotUsdcEntry[];
@@ -45,7 +43,6 @@ export interface StablecoinSupplyPoint {
 export interface StablecoinSupplyByCoinPoint {
   time: number;
   USDC: number;
-  USDH: number;
   USDT0: number;
   USDE: number;
 }

@@ -13,6 +13,7 @@ import { usePerpDexMarketData } from "@/services/market/perpDex/hooks";
 import type { PerpDexWithMarketData } from "@/services/market/perpDex/types";
 import { extractPerpDexAssetTicker } from "@/services/market/perpDex/utils";
 import { compactUsd } from "@/lib/formatters/numberFormatting";
+import { currentHref } from "@/lib/moved-pages";
 
 /**
  * Hip3MarketsPanel — Dashboard card for the HIP-3 ecosystem.
@@ -96,7 +97,7 @@ function fmtAssetPrice(p: number): string {
 }
 
 export const Hip3MarketsPanel = memo(function Hip3MarketsPanel() {
-  const { dexs, isLoading, wsConnected } = usePerpDexMarketData();
+  const { dexs, isLoading, error, wsConnected } = usePerpDexMarketData();
 
   const topMarkets = useMemo(
     () => aggregateMarkets(dexs).slice(0, TOP_MARKETS),
@@ -108,7 +109,7 @@ export const Hip3MarketsPanel = memo(function Hip3MarketsPanel() {
       title="Top HIP-3 Markets"
       tag="by 24h vol"
       viewAllLabel="All perp DEXs"
-      href="/market/perpdex"
+      href={currentHref("/market/perpdex")}
       actions={
         <>
           <DataStatus variant="live" connected={wsConnected} />
@@ -136,14 +137,14 @@ export const Hip3MarketsPanel = memo(function Hip3MarketsPanel() {
         ) : topMarkets.length === 0 ? (
           <tr>
             <td colSpan={4} className="px-4 py-6 text-center text-[11px] text-text-tertiary">
-              No HIP-3 markets
+              {error ? "HIP-3 markets unavailable right now" : "No HIP-3 markets"}
             </td>
           </tr>
         ) : (
           topMarkets.map((m) => (
             <ModuleTableRow
               key={m.ticker}
-              href={`/market/perpdex/${m.primaryDexName}`}
+              href={currentHref(`/market/perpdex/${m.primaryDexName}`)}
               cells={[
                 <ModuleAsset
                   key="ticker"

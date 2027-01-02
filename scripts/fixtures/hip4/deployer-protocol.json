@@ -1,0 +1,245 @@
+{
+  "scenario": "Reading of 2026-12-21: market list at 08:45:33 UTC, contexts at 08:45:35 UTC, template registry of 2026-12-07; the request is made at 08:45:35. The live fills are on and no trade of this reading is recorded: every price is null with HIP4_NO_TRADE_SEEN.",
+  "request": {
+    "method": "GET",
+    "path": "/hip4/deployers/protocol",
+    "headers": {}
+  },
+  "clockMs": 1797842735000,
+  "response": {
+    "status": 200,
+    "headers": {
+      "etag": "W/\"hip4-deployer-ed975ede9cdca15c\"",
+      "cache-control": "no-cache",
+      "content-type": "application/json; charset=utf-8"
+    },
+    "body": {
+      "success": true,
+      "data": {
+        "deployer": "protocol",
+        "asOf": {
+          "marketsAt": 1797842733000,
+          "contextsAt": 1797842735000,
+          "templatesAt": 1797842733000
+        },
+        "head": {
+          "status": "ok",
+          "readAt": 1797842733000,
+          "source": [
+            "hyperliquid"
+          ],
+          "reasons": [],
+          "data": {
+            "deployer": "protocol",
+            "inRegistry": false,
+            "address": null,
+            "marketsOpen": 5,
+            "outcomesOpen": 8,
+            "contracts24h": 9800,
+            "shareOfContracts": 0.000776763669653508,
+            "questions": 1,
+            "isolated": 4,
+            "collateralUsdc": 9630,
+            "shares": {
+              "markets": 0.015337423312883436,
+              "outcomes": 0.02030456852791878,
+              "contracts24h": 0.000776763669653508,
+              "collateralUsdc": 0.007356159580538489
+            },
+            "feeScale": {
+              "min": null,
+              "max": null,
+              "atOne": 0,
+              "absent": 8
+            },
+            "delegates": null,
+            "delegatesAll": null,
+            "nullBecause": {
+              "address": "HIP4_NOT_A_REGISTRY_ENTRY",
+              "delegates": "HIP4_NOT_A_REGISTRY_ENTRY",
+              "delegatesAll": "HIP4_NOT_A_REGISTRY_ENTRY"
+            }
+          }
+        },
+        "markets": {
+          "status": "ok",
+          "readAt": 1797842733000,
+          "source": [
+            "hyperliquid"
+          ],
+          "reasons": [],
+          "data": {
+            "total": 5,
+            "bound": 300,
+            "rows": [
+              {
+                "kind": "outcome",
+                "id": 80962,
+                "title": "BTC above 45,750 on Dec 22 at 6:00 AM UTC?",
+                "category": "recurring",
+                "deployer": "protocol",
+                "outcomeCount": 1,
+                "contracts24h": 9438,
+                "collateralUsdc": 8603,
+                "closesAt": 1797919200000,
+                "closesKey": "expiry",
+                "feeScale": null,
+                "status": "live",
+                "price": {
+                  "outcomeId": 80962,
+                  "outcomeName": null,
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 80977,
+                "title": "HYPE above 67.132 on Dec 22 at 6:00 AM UTC?",
+                "category": "recurring",
+                "deployer": "protocol",
+                "outcomeCount": 1,
+                "contracts24h": 255,
+                "collateralUsdc": 616,
+                "closesAt": 1797919200000,
+                "closesKey": "expiry",
+                "feeScale": null,
+                "status": "live",
+                "price": {
+                  "outcomeId": 80977,
+                  "outcomeName": null,
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 80974,
+                "title": "ETH above 1,514 on Dec 22 at 6:00 AM UTC?",
+                "category": "recurring",
+                "deployer": "protocol",
+                "outcomeCount": 1,
+                "contracts24h": 77,
+                "collateralUsdc": 368,
+                "closesAt": 1797919200000,
+                "closesKey": "expiry",
+                "feeScale": null,
+                "status": "live",
+                "price": {
+                  "outcomeId": 80974,
+                  "outcomeName": null,
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "outcome",
+                "id": 80976,
+                "title": "SOL above 59.228 on Dec 22 at 6:00 AM UTC?",
+                "category": "recurring",
+                "deployer": "protocol",
+                "outcomeCount": 1,
+                "contracts24h": 30,
+                "collateralUsdc": 25,
+                "closesAt": 1797919200000,
+                "closesKey": "expiry",
+                "feeScale": null,
+                "status": "live",
+                "price": {
+                  "outcomeId": 80976,
+                  "outcomeName": null,
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              },
+              {
+                "kind": "question",
+                "id": 881,
+                "title": "BTC price at Dec 22, 6:00 AM UTC",
+                "category": "recurring",
+                "deployer": "protocol",
+                "outcomeCount": 4,
+                "contracts24h": 0,
+                "collateralUsdc": 18,
+                "closesAt": 1797919200000,
+                "closesKey": "expiry",
+                "feeScale": null,
+                "status": "live",
+                "price": {
+                  "outcomeId": 80981,
+                  "outcomeName": "BTC < 44,835",
+                  "value": null,
+                  "kind": null,
+                  "at": null,
+                  "complement": false,
+                  "reason": "HIP4_NO_TRADE_SEEN"
+                }
+              }
+            ]
+          }
+        },
+        "delegations": {
+          "status": "unavailable",
+          "readAt": null,
+          "source": [],
+          "reasons": [
+            "HIP4_NOT_A_REGISTRY_ENTRY"
+          ],
+          "data": null
+        },
+        "fees": {
+          "status": "partial",
+          "readAt": 1797842733000,
+          "source": [
+            "hyperliquid"
+          ],
+          "reasons": [
+            "HIP4_FEES_NOT_BUILT"
+          ],
+          "data": {
+            "ladder": [],
+            "notWritten": {
+              "outcomes": 8,
+              "markets": 5
+            },
+            "scale": {
+              "min": null,
+              "max": null,
+              "atOne": 0,
+              "absent": 8
+            },
+            "feesPaidUsdc": null,
+            "deployerEstimateUsdc": null,
+            "fillsCounted": null,
+            "nullBecause": {
+              "feesPaidUsdc": "HIP4_FEES_NOT_BUILT",
+              "deployerEstimateUsdc": "HIP4_FEE_SCALE_ABSENT",
+              "fillsCounted": "HIP4_FEES_NOT_BUILT"
+            }
+          }
+        },
+        "settlements": {
+          "status": "unavailable",
+          "readAt": null,
+          "source": [],
+          "reasons": [
+            "HIP4_SETTLEMENTS_NOT_BUILT"
+          ],
+          "data": null
+        }
+      }
+    }
+  }
+}

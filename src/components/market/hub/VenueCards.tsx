@@ -7,6 +7,7 @@ import { SpotToken, SpotGlobalStats } from "@/services/market/spot/types";
 import { useNumberFormat } from "@/store/number-format.store";
 import { PerpMarketData, PerpGlobalStats } from "@/services/market/perp/types";
 import { AuctionStrip } from "./AuctionStrip";
+import { currentHref } from "@/lib/moved-pages";
 
 function changeSpan(change: number): React.ReactNode {
   return (
@@ -100,7 +101,7 @@ export function SpotVenueCard({
       title="Spot"
       subtitle={stats ? `${stats.totalPairs} tokens · HIP-1` : "HIP-1"}
       openLabel="Open Spot"
-      openHref="/market/spot"
+      openHref={currentHref("/market/spot")}
       stats={[
         { label: "Volume 24h", value: stats ? compactUsd(stats.totalVolume24h) : "…" },
         { label: "Spot USDC", value: stats ? compactUsd(stats.totalSpotUSDC) : "…" },
@@ -163,7 +164,7 @@ export function PerpVenueCard({
       title="Perpetuals"
       subtitle={stats ? `${stats.totalPairs} core markets` : "core DEX"}
       openLabel="Open Perpetual"
-      openHref="/market/perp"
+      openHref={currentHref("/market/perp")}
       stats={[
         { label: "Volume 24h", value: stats ? compactUsd(stats.totalVolume24h) : "…" },
         { label: "OI", value: stats ? compactUsd(stats.totalOpenInterest) : "…" },

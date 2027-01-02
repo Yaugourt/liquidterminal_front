@@ -9,6 +9,7 @@ import { HlNamesLogo } from "@/components/names/HlNamesLogo";
 import { REFERRAL_DISCOUNT } from "@/services/names/mint";
 import { useOnboardingStore } from "@/store/use-onboarding";
 import { useDonateUi } from "@/store/use-donate-ui";
+import { useSectionTutorials } from "@/store/use-section-tutorials";
 
 const KEY = "lt-hlnames-prompt";
 /** Seconds on the site before it opens, once the welcome tour is done. */
@@ -45,13 +46,15 @@ function markShown() {
 export function HlNamesPrompt() {
   const onboarded = useOnboardingStore((s) => s.hasCompletedOnboarding);
   const donateOpen = useDonateUi((s) => s.open);
+  // A section tutorial open on screen goes first; the invitation comes after it closes.
+  const tutorialOpen = useSectionTutorials((s) => s.openId !== null);
   const pathname = usePathname();
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [label, setLabel] = useState("");
 
   useEffect(() => {
-    if (open || !onboarded || donateOpen || !pathname || pathname.startsWith(NAMES_HREF) || alreadyShown()) return;
+    if (open || !onboarded || donateOpen || tutorialOpen || !pathname || pathname.startsWith(NAMES_HREF) || alreadyShown()) return;
     const reveal = () => {
       if (document.visibilityState !== "visible" || alreadyShown()) return;
       document.removeEventListener("visibilitychange", reveal);
@@ -66,7 +69,7 @@ export function HlNamesPrompt() {
       clearTimeout(t);
       document.removeEventListener("visibilitychange", reveal);
     };
-  }, [open, onboarded, donateOpen, pathname]);
+  }, [open, onboarded, donateOpen, tutorialOpen, pathname]);
 
   const pct = Math.round(REFERRAL_DISCOUNT * 100);
   const clean = label.trim().toLowerCase().replace(/\.hl$/, "").replace(/[\s./?#%]/g, "").slice(0, 30);

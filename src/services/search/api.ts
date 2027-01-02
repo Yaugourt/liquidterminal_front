@@ -1,11 +1,14 @@
 import { fetchSpotTokens } from "@/services/market/spot/api";
 import { fetchPerpMarkets } from "@/services/market/perp/api";
+import { loadAllPerpMetas, loadPerpDexs } from "@/services/market/perpDex/hooks/usePerpDexMarketData";
+import { hip3AssetHref, hip3Ticker } from "@/lib/hip3/coin";
 import { fetchAllValidators } from "@/services/explorer/validator/validators";
 import { fetchVaults } from "@/services/explorer/vault/api";
 import { fetchGlobalAliases } from "@/services/explorer/api";
-import { fetchProjects } from "@/services/ecosystem/project/api";
+import { fetchAllProjects } from "@/services/ecosystem/project/api";
 import { fetchAllWikiResources } from "@/services/wiki/api";
 import type { SearchResult } from "./types";
+import { currentHref } from "@/lib/moved-pages";
 
 /**
  * Global-search index: every corpus the palette can match against.
@@ -20,7 +23,7 @@ let cachedAt = 0;
 let inflight: Promise<SearchResult[]> | null = null;
 
 /** Curated static destinations, always available even if every API is down. */
-export const PAGE_RESULTS: SearchResult[] = [
+const PAGES: SearchResult[] = [
   { id: "page-market", kind: "page", label: "Market overview", sublabel: "/market/spot", href: "/market/spot" },
   { id: "page-spot", kind: "page", label: "Spot markets", sublabel: "/market/spot", href: "/market/spot" },
   { id: "page-perp", kind: "page", label: "Perpetuals", sublabel: "/market/perp", href: "/market/perp" },
@@ -44,6 +47,9 @@ export const PAGE_RESULTS: SearchResult[] = [
   { id: "page-readlists", kind: "page", label: "Read lists", sublabel: "/wiki/readlists", href: "/wiki/readlists" },
   { id: "page-dashboard", kind: "page", label: "Dashboard", sublabel: "/dashboard", href: "/dashboard" },
 ];
+
+/** The pages the palette offers, at the address they answer at now (`moved-pages.json`). */
+export const PAGE_RESULTS: SearchResult[] = PAGES.map((page) => ({ ...page, sublabel: page.sublabel && currentHref(page.sublabel), href: currentHref(page.href) }));
 
 function truncateAddress(address: string): string {
   return address.length > 12 ? `${address.slice(0, 6)}…${address.slice(-4)}` : address;
@@ -71,6 +77,35 @@ async function loadPerpMarkets(): Promise<SearchResult[]> {
   }));
 }
 
+/** The HIP-3 DEXs and their open markets, from the copy the market pages share. */
+async function loadHip3(): Promise<SearchResult[]> {
+  const [dexs, metas] = await Promise.all([loadPerpDexs(), loadAllPerpMetas()]);
+  return dexs.flatMap((dex) => {
+    const markets = metas.dexMetas.get(dex.name)?.filter((market) => !market.isDelisted);
+    // A DEX that never listed a market has nothing to show.
+    if (!markets) return [];
+    const count = markets.length === 0 ? "no open market" : `${markets.length} ${markets.length === 1 ? "market" : "markets"}`;
+    return [
+      {
+        id: `hip3-dex-${dex.name}`,
+        kind: "hip3-dex" as const,
+        label: dex.fullName || dex.name,
+        aliases: [dex.name],
+        sublabel: `${dex.name} · ${count}`,
+        href: currentHref(`/market/perpdex/${encodeURIComponent(dex.name)}`),
+      },
+      ...markets.map((market) => ({
+        id: `hip3-${market.name}`,
+        kind: "perp-market" as const,
+        label: hip3Ticker(market.name),
+        aliases: [market.name],
+        sublabel: `HIP-3 market · ${dex.name}`,
+        href: hip3AssetHref(market.name),
+      })),
+    ];
+  });
+}
+
 async function loadValidators(): Promise<SearchResult[]> {
   const { validators } = await fetchAllValidators();
   return (validators ?? [])
@@ -93,7 +128,7 @@ async function loadVaults(): Promise<SearchResult[]> {
       kind: "vault" as const,
       label: v.summary.name,
       sublabel: truncateAddress(v.summary.vaultAddress),
-      href: `/explorer/vaults/${v.summary.vaultAddress}`,
+      href: currentHref(`/explorer/vaults/${v.summary.vaultAddress}`),
     }));
 }
 
@@ -109,12 +144,13 @@ async function loadAliases(): Promise<SearchResult[]> {
 }
 
 async function loadProjects(): Promise<SearchResult[]> {
-  // The API rejects limit > 100 with a 500.
-  const res = await fetchProjects({ limit: 100 });
-  return (res.data ?? []).map((p) => ({
+  // Every page of the list: the 100 newest rows alone left out most projects, and every one the table holds twice.
+  const projects = await fetchAllProjects();
+  return projects.map((p) => ({
     id: `project-${p.id}`,
     kind: "project" as const,
     label: p.title,
+    aliases: p.alsoKnownAs,
     sublabel: p.desc ? p.desc.slice(0, 80) : "Ecosystem project",
     href: `/ecosystem/project/${p.id}`,
   }));
@@ -150,6 +186,7 @@ export async function loadSearchIndex(): Promise<SearchResult[]> {
     const settled = await Promise.allSettled([
       withTimeout(loadSpotTokens()),
       withTimeout(loadPerpMarkets()),
+      withTimeout(loadHip3()),
       withTimeout(loadValidators()),
       withTimeout(loadVaults()),
       withTimeout(loadAliases()),

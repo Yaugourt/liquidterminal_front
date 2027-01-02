@@ -1,6 +1,7 @@
 import { useState, useCallback } from 'react';
-import { createProject, createProjectWithUpload } from '../api';
-import { CreateProjectInput, CreateProjectWithUploadInput, Project, UseCreateProjectResult } from '../types';
+import { createProject } from '../api';
+import { creationFailure } from '../creation-failure';
+import { CreateProjectInput, Project, UseCreateProjectResult } from '../types';
 
 export const useCreateProject = (): UseCreateProjectResult => {
   const [isLoading, setIsLoading] = useState(false);
@@ -19,28 +20,7 @@ export const useCreateProject = (): UseCreateProjectResult => {
         throw new Error(response.message || 'Failed to create project');
       }
     } catch (err) {
-      const error = err instanceof Error ? err : new Error('Unknown error occurred');
-      setError(error);
-      throw error;
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
-
-  const createProjectWithUploadMutation = useCallback(async (data: CreateProjectWithUploadInput): Promise<Project | null> => {
-    try {
-      setIsLoading(true);
-      setError(null);
-      
-      const response = await createProjectWithUpload(data);
-      
-      if (response.success && response.data) {
-        return response.data;
-      } else {
-        throw new Error(response.message || 'Failed to create project with upload');
-      }
-    } catch (err) {
-      const error = err instanceof Error ? err : new Error('Unknown error occurred');
+      const error = new Error(creationFailure(err), { cause: err });
       setError(error);
       throw error;
     } finally {
@@ -50,7 +30,6 @@ export const useCreateProject = (): UseCreateProjectResult => {
 
   return {
     createProject: createProjectMutation,
-    createProjectWithUpload: createProjectWithUploadMutation,
     isLoading,
     error
   };
