@@ -2,6 +2,7 @@
 
 import { TipFigure, TipLine, TipTitle } from "@/components/socle/RowTip";
 import type { ValueHistory } from "@/services/vaults";
+import { leavesZeroOut, NOT_FROM_ZERO } from "./chart-frame";
 import { pointText, usdText } from "./format";
 import type { HeadFigure } from "./HeadFigures";
 import { TimeChart } from "./TimeChart";
@@ -15,7 +16,7 @@ export function valueFigure(name: string, history: ValueHistory, source: string,
     {
       id: "value",
       caption: `The value of ${name} over 30 days`,
-      note: `Deposits and withdrawals included: not a performance. The scale does not start at zero. ${source}`,
+      note: `Deposits and withdrawals included: not a performance. ${leavesZeroOut(points.map((point) => point[1])) ? `${NOT_FROM_ZERO}. ` : ""}${source}`,
       drawing: (
         <TimeChart
           points={points.map((point) => [point[0], point[1]] as const)}

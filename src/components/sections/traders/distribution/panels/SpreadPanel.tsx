@@ -6,10 +6,11 @@ import { Legend } from "@/components/socle/Legend";
 import { Panel } from "@/components/socle/Panel";
 import { PanelSegment } from "@/components/socle/PanelSegment";
 import { ChartFill } from "@/components/socle/PanelView";
-import { BarCell, RankBar, type RankRow } from "@/components/socle/RankBar";
+import { BarCell } from "@/components/socle/RankBar";
 import type { DistributionSpread, DistributionSpreadClass, FileWindow, TradersDistribution } from "@/services/traders";
 import { NoData } from "../../../perpetuals/shared/checkup/NoData";
 import { useBlockPanel } from "../../../perpetuals/shared/useBlockPanel";
+import { SignedRows, type SignedRow } from "../../shared/charts/SignedRows";
 import { BAR_FLOOR, countText, pctText, signedUsdText, usdText, WINDOW_SHORT } from "../../shared/labels";
 import { Twin, useTwin } from "../../shared/Twin";
 import { resultClassText, SPREAD_HEIGHT, WINDOW_OPTIONS } from "../model";
@@ -20,6 +21,7 @@ const EXPECTED = ["hyperliquid"] as const;
 const isEmpty = (data: DistributionSpread) => data.windows.week.traded === 0 && data.windows.allTime.traded === 0;
 
 const TONE = { loss: "down", zero: "muted", gain: "up" } as const;
+const BAR = { loss: "bg-down", zero: "bg-border-strong", gain: "bg-up" } as const;
 
 /**
  * The results of the listed accounts that traded, in classes of dollars from the largest loss to the largest gain (a
@@ -36,7 +38,7 @@ export function SpreadPanel({ read, window, onWindow }: { read: DistributionRead
   const mostDollars = w ? Math.max(0, ...w.classes.map((c) => Math.abs(c.sum))) : 0;
   const segments = (c: DistributionSpreadClass, value: number, max: number) => (max > 0 && value / max >= BAR_FLOOR ? [{ value, tone: TONE[c.kind] }] : []);
   const share = (c: DistributionSpreadClass) => pctText(w && w.traded > 0 ? c.accounts / w.traded : null);
-  const rows: RankRow[] = (w?.classes ?? []).map((c, i) => ({ id: `${i}`, label: resultClassText(c), segments: segments(c, c.accounts, most), value: countText(c.accounts), share: share(c) }));
+  const rows: SignedRow[] = (w?.classes ?? []).map((c, i) => ({ id: `${i}`, label: resultClassText(c), bars: [{ value: most > 0 && c.accounts / most >= BAR_FLOOR ? c.accounts : 0, className: BAR[c.kind] }], value: countText(c.accounts), share: share(c) }));
   const columns: DataTableColumn<DistributionSpreadClass>[] = [
     { id: "class", header: "Result", width: "minmax(104px,1fr)", cell: resultClassText },
     { id: "accounts", header: "Accounts", width: "72px", numeric: true, cell: (c) => countText(c.accounts) },
@@ -77,17 +79,11 @@ export function SpreadPanel({ read, window, onWindow }: { read: DistributionRead
           chart={
             <ChartFill height={SPREAD_HEIGHT}>
               {(height) => (
-                <RankBar
-                  caption={`Listed accounts that traded, ${short}, by class of result`}
-                  rows={rows}
-                  max={most || 1}
-                  head={["Result", "", "Accounts", "Share"]}
-                  rowHeight={Math.min(40, Math.max(28, Math.floor((height - 24) / Math.max(1, rows.length))))}
-                />
+                <SignedRows caption={`Listed accounts that traded, ${short}, by class of result`} rows={rows} head={["Result", "", "Accounts", "Share"]} height={height} rowHeight={28} tallest={40} valueWidth={64} />
               )}
             </ChartFill>
           }
-          table={<DataTable caption={`Listed accounts that traded, ${short}, and their dollars, by class of result`} columns={columns} rows={w.classes} rowId={resultClassText} rowHeight={28} phoneColumns={["class", "accounts", "sum"]} />}
+          table={<DataTable caption={`Listed accounts that traded, ${short}, and their dollars, by class of result`} columns={columns} rows={w.classes} rowId={resultClassText} rowHeight={28} phoneColumns={["class", "accounts", "sum"]} captureRows={w.classes.length} className="[[data-capture-frame]_&_:has(>[role=table])]:!overflow-visible [[data-capture-frame]_&_[role=table]]:![--rh:15px]" />}
         />
       )}
     </Panel>

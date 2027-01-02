@@ -32,7 +32,7 @@ export function StakingPanel({ block, state }: { block: HypeBlock<SupplyStaking>
         d ? (
           <Figs>
             <Fig lead label="Staked" value={hypeText(d.stakedHype)} sub={`with ${d.validators.active} active validators of ${d.validators.total}`} />
-            <Fig label="Reward a year, estimate" value={<Val text={shareText(d.rewardYearEstimate)} reason="No validator gives a prediction" />} sub="predicted by the validators" />
+            <Fig label="Reward a year, estimate" value={<Val text={shareText(d.rewardYearEstimate)} reason="Hyperliquid gives no rate" />} sub="by Hyperliquid, before the commission" />
           </Figs>
         ) : null
       }

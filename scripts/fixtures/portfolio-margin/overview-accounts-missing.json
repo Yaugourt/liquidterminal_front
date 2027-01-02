@@ -1,5 +1,5 @@
 {
-  "scenario": "The scan holds no account (switched off, or not run since the start): the reserves and the glance are served, the accounts block is unavailable.",
+  "scenario": "The scan holds no account (not run since the start): the reserves and the glance are served, the accounts block is unavailable.",
   "request": {
     "method": "GET",
     "path": "/portfolio-margin/overview",

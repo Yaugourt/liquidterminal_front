@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { Children, type ReactNode } from "react";
 import type { DoorTarget } from "@/components/socle/DoorLink";
 import { TrackButton } from "@/components/socle/TrackButton";
 import { formatCount, truncateAddress } from "@/lib/formatters/numberFormatting";
@@ -36,7 +36,10 @@ export function Address({ address }: { address: string }) {
       <Link href={`/explorer/address/${address}`} title={address} className="mono focus-ring rounded-[2px] text-[12px] text-text-secondary hover:text-text-primary hover:underline">
         {truncateAddress(address)}
       </Link>
-      <TrackButton address={address} variant="icon" />
+      {/* A tool of the page: an image has no use for it. */}
+      <span data-capture-hide className="inline-flex">
+        <TrackButton address={address} variant="icon" />
+      </span>
     </span>
   );
 }
@@ -55,11 +58,14 @@ export function Fig({ label, value, sub, lead = false }: { label: string; value:
   );
 }
 
-/** A grid of tiles separated by hairlines, for any number of them (the kit's `Ribbon` holds one row of cells). */
+/**
+ * A grid of tiles separated by hairlines, for any number of them (the kit's `Ribbon` holds one row of cells). It carries the
+ * marks of the kit's ribbon, so that a Capture lays it out the same way: three to a row, with the room the image takes off.
+ */
 export function Tiles({ columns, children }: { columns: 3 | 5; children: ReactNode }) {
   return (
     <div className="mb-4 mt-4 overflow-hidden border-y border-border-subtle">
-      <div className={cn("-ml-px -mt-px grid [&>*]:border-l [&>*]:border-t [&>*]:border-border-subtle max-[760px]:grid-cols-2 max-[760px]:[&>:last-child:nth-child(odd)]:col-span-2", columns === 5 ? "min-[1181px]:grid-cols-5 min-[761px]:max-[1180px]:grid-cols-6 min-[761px]:max-[1180px]:[&>*]:col-span-2 min-[761px]:max-[1180px]:[&>:nth-child(n+4)]:col-span-3" : "grid-cols-3")}>
+      <div data-ribbon data-cells={Children.toArray(children).length} className={cn("-ml-px -mt-px grid [&>*]:border-l [&>*]:border-t [&>*]:border-border-subtle max-[760px]:grid-cols-2 max-[760px]:[&>:last-child:nth-child(odd)]:col-span-2", columns === 5 ? "min-[1181px]:grid-cols-5 min-[761px]:max-[1180px]:grid-cols-6 min-[761px]:max-[1180px]:[&>*]:col-span-2 min-[761px]:max-[1180px]:[&>:nth-child(n+4)]:col-span-3" : "grid-cols-3")}>
         {children}
       </div>
     </div>
@@ -89,16 +95,22 @@ export function Tile({ label, value, bar, lines }: { label: string; value: React
   );
 }
 
+/** Two inputs read further apart than this are said to be: the foot gives the time of the oldest one only. */
+const APART_MS = 600_000;
+/** What the income takes from a public block explorer: the foot of a panel has no name for it. */
+const INCOME_FROM_EXPLORER = "Perp fees, spot fees and spot auctions: from a public block explorer";
+
 /**
- * What a visitor must know about the reading of a panel, in its legend: the newest input when it was read another day than
- * the oldest one the foot gives, and the reasons of the block that change how a figure is read.
+ * What a visitor must know about the reading of a panel, in its legend: the newest input when it was read well after the
+ * oldest one the foot gives, where an `income` comes from, and the reasons of the block that change how a figure is read.
  */
-export function ReadNotes({ block }: { block: HypeBlock<unknown> | null | undefined }) {
+export function ReadNotes({ block, income = false }: { block: HypeBlock<unknown> | null | undefined; income?: boolean }) {
   if (!block) return null;
-  const apart = block.readAt !== null && block.readTo !== null && block.readTo - block.readAt > 3_600_000;
+  const apart = block.readAt !== null && block.readTo !== null && block.readTo - block.readAt > APART_MS;
   return (
     <>
       {apart && <Key>{`Oldest input read ${stampText(block.readAt as number)}, newest ${stampText(block.readTo as number)}`}</Key>}
+      {income && block.source.includes("explorer") && <Key>{INCOME_FROM_EXPLORER}</Key>}
       {blockNotes(block).map((note) => (
         <Key key={note}>{note}</Key>
       ))}

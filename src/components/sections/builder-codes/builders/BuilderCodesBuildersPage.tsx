@@ -194,7 +194,7 @@ function NamesPanel({ read }: { read: BuildersRead }) {
     { id: "label", header: "Name from", width: "auto", cell: (row) => row.label },
     { id: "bar", header: "", width: "minmax(48px,1fr)", captureHide: true, cell: (row) => (row.volume === null ? <span aria-hidden /> : <BarCell segments={[{ value: row.volume, tone: "hip3" }]} max={1} />) },
     { id: "count", header: "Builders", width: "minmax(72px,auto)", numeric: true, cell: (row) => fullCountText(row.count) },
-    { id: "volume", header: "Share of volume", width: "minmax(112px,auto)", numeric: true, cell: (row) => (row.volume === null ? <NoData reason={reasonText("BUILDER_CODES_READS_APART")} /> : pctText(row.volume)) },
+    { id: "volume", header: "Share of volume", width: "minmax(112px,auto)", numeric: true, cell: (row) => (row.volume === null ? <NoData reason={reasonText(row.reason)} /> : pctText(row.volume)) },
   ];
   return (
     <Panel id="builder-codes-names" title="Names" suffix="of the builders listed" legend={<Legend items={[{ label: "A name is shown only with its source" }]} />} emptyLabel="No builder listed" skeletonSize={3} {...state}>
@@ -250,7 +250,7 @@ function BuildersBody({ initialWindow, initialSort }: { initialWindow: BuilderCo
     {
       variant: "halves",
       panels: [
-        { key: "cost", kind: "chart", node: <PhoneFold title="What part of my fees goes to the app?" summary="The app's fee and the exchange's, in basis points"><CostPanel id="builder-codes-cost" rows={listed.slice(0, bars)} population={`${bars} largest, ${WINDOW_TEXT[window]}`} rankedBy={words} state={state} /></PhoneFold> },
+        { key: "cost", kind: "chart", node: <PhoneFold title="What part of my fees goes to the app?" summary="The app's fee and the rest, in basis points"><CostPanel id="builder-codes-cost" rows={listed.slice(0, bars)} population={`${bars} largest, ${WINDOW_TEXT[window]}`} rankedBy={words} state={state} /></PhoneFold> },
         { key: "fill-size", kind: "mixed", size: "medium", node: <PhoneFold title="Big trades or small ones?" summary="The average fill of each app"><FillSizePanel rows={listed} population={population} rankedBy={words} state={state} /></PhoneFold> },
       ],
     },

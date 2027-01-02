@@ -5,21 +5,22 @@ import { NoData } from "../../perpetuals/shared/checkup/NoData";
 import type { FoldColumn } from "../shared/FoldTable";
 import { changeText, countText, dayText, dayYearText, hypeText, plural, shareText, usdText } from "../shared/format";
 import { BarRows, type HeadFigure } from "../shared/HeadFigures";
-import { ORIGIN_INK, ORIGIN_LABEL } from "../shared/labels";
+import { originsLacking, originsNotRead } from "../shared/income";
+import { ORIGIN_INK, ORIGIN_LABEL, originNames } from "../shared/labels";
 import { ChapterTable, HypeReport, hypeSources, type HypeChapter } from "../shared/report";
 import { nextPayment, nextPaymentText } from "../shared/reserve";
 import { HYPE_COLUMNS, MONTH_COLUMNS, PAYMENT_COLUMNS, paymentRows, RECIPIENT_COLUMNS, statementColumns, statementRows } from "./columns";
-import { feesStart, heldTop, incomeHypeQuarters, incomeHypeSummary, incomeInHype, knownQuarters, quarterText, type Quarter } from "./model";
+import { feesStart, feesStartIn, heldTop, incomeHypeQuarters, incomeHypeSummary, incomeInHype, knownQuarters, quarterLacks, quarterText, type Quarter } from "./model";
 import { IncomeHypeChart } from "./panels/IncomeHypeChart";
 import { THIRDS } from "./panels/WildDaysPanel";
-import { incomeMonths, twoYears, wildDays } from "./trends";
+import { incomeMonths, noWholeDayText, twoYears, wildDays } from "./trends";
 
 /** The months of the table, the newest first: the Screen has them all. */
 const MONTHS = 13;
 const MONTH_REPORT = ["month", "usd", "perDay", "change", "days"];
 
-const QUARTER_COLUMNS: readonly FoldColumn<Quarter>[] = [
-  { id: "quarter", header: "Quarter", width: "minmax(0,1fr)", cell: (row) => (row.whole ? quarterText(row.quarter) : `${quarterText(row.quarter)}, ${dayText(row.from)} to ${dayText(row.to)}`) },
+const quarterColumns = (start: string | null): readonly FoldColumn<Quarter>[] => [
+  { id: "quarter", header: "Quarter", width: "minmax(0,1fr)", cell: (row) => (feesStartIn(row, start) ? `${quarterText(row.quarter)}, fees from ${dayText(start ?? row.from)}` : row.whole ? quarterText(row.quarter) : `${quarterText(row.quarter)}, ${dayText(row.from)} to ${dayText(row.to)}`) },
   { id: "total", header: "Income", width: "auto", numeric: true, phone: true, cell: (row) => usdText(row.totalUsd) },
   { id: "ex", header: "Without reserve", width: "auto", numeric: true, cell: (row) => usdText(row.totalExcludingReserveUsd) },
   { id: "estimated", header: "Estimated", width: "auto", numeric: true, cell: (row) => usdText(row.estimatedUsd) },
@@ -31,22 +32,26 @@ export function RevenueReport({ data, onRetry }: { data: HypeRevenue; onRetry: (
   const chapters: HypeChapter[] = [];
   const n = () => chapters.length + 1;
   const { statement, windows, daily, quarters, recipients, reserveYield } = data;
-  const start = feesStart(windows.data?.origins ?? statement.data?.rows ?? []);
+  const origins = windows.data?.origins ?? statement.data?.rows ?? [];
+  const start = feesStart(origins);
 
   const month = windows.data?.windows.find((window) => window.key === "30d");
   if (statement.data && month) {
     const s = statement.data;
     const top = [...s.rows].map((row) => ({ origin: row.origin, cell: row.cells.find((cell) => cell.key === "30d") })).sort((a, b) => (b.cell?.usd ?? 0) - (a.cell?.usd ?? 0))[0];
     const stats = daily.data?.stats.find((row) => row.key === "30d");
+    const lacks = originsLacking(month, origins);
+    const none = daily.data ? noWholeDayText(daily.data) : null;
     chapters.push({
       id: "statement",
       subject: "Income by origin",
-      title: `${usdText(month.totalUsd)} of protocol income in 30 days`,
+      title: `${usdText(month.totalUsd)} of protocol income in 30 days${lacks.length > 0 ? `, ${plural(lacks.length, "origin")} not read` : ""}`,
       text: (
         <>
-          Over the 30 days to {dayText(month.to)}, {usdText(month.measuredUsd)} was measured and {usdText(month.estimatedUsd)} estimated. {top?.cell?.usd != null && <>{ORIGIN_LABEL[top.origin]} brought in the most, {usdText(top.cell.usd)}, {shareText(top.cell.share)} of the total. </>}
+          Over the 30 days to {dayText(month.to)}, {usdText(month.measuredUsd)} was measured and {usdText(month.estimatedUsd)} estimated. {lacks.length > 0 && <>That total is not complete, it lacks what was not read: {originNames(lacks)}. </>}{top?.cell?.usd != null && <>{ORIGIN_LABEL[top.origin]} brought in the most, {usdText(top.cell.usd)}, {shareText(top.cell.share)} of the total. </>}
           {month.reserveUsd > 0 && <>Without the reserve payment of {usdText(month.reserveUsd)} the total is {usdText(month.totalExcludingReserveUsd)}. </>}
           {stats?.lowestExcludingReserve && stats.highestExcludingReserve && <>Days went from {usdText(stats.lowestExcludingReserve.usd)} to {usdText(stats.highestExcludingReserve.usd)}, the reserve payment aside. </>}
+          {none && <>{none}. This Report then has no average day, no month and no income in HYPE. </>}
           This is what the protocol takes in, not what holders receive. {sources.cite("statement", "Income by origin", statement)}
         </>
       ),
@@ -57,12 +62,14 @@ export function RevenueReport({ data, onRetry }: { data: HypeRevenue; onRetry: (
     const known = knownQuarters(quarters.data.quarters, start);
     const last = known.at(-1);
     if (last) {
+      const lacks = quarterLacks(last, originsNotRead(origins));
+      const lacksText = lacks && (lacks.names ? `${lacks.names} were never read` : lacks.short);
       chapters.push({
         id: "quarters",
         subject: "By quarter",
-        title: `${quarterText(last.quarter)}${last.whole ? "" : " so far"}: ${usdText(last.totalUsd)}`,
-        text: <>{last.whole ? "The last quarter is complete." : `The quarter runs to ${dayText(last.to)} here, so it is not comparable with a full one.`}{last.reserveUsd > 0 && <> It includes {usdText(last.reserveUsd)} of reserve yield; without it the quarter stands at {usdText(last.totalExcludingReserveUsd)}.</>}{start && <> The fees are known from {dayYearText(start)}.</>} {sources.cite("quarters", "Income by quarter", quarters)}</>,
-        figure: <ChapterTable n={n()} caption="Income by calendar quarter" note="Perps: share of the income of the quarter." columns={QUARTER_COLUMNS} rows={[...known].reverse()} rowId={(row) => row.quarter} />,
+        title: `${quarterText(last.quarter)}${last.whole ? "" : " so far"}: ${usdText(last.totalUsd)}${lacks ? `, ${lacks.short}` : ""}`,
+        text: <>{!last.whole ? `The quarter runs to ${dayText(last.to)} here, so it is not comparable with a full one.` : lacksText ? "The last quarter is over." : "The last quarter is complete."}{lacksText && <> Its total is not complete: {lacksText}.</>}{last.reserveUsd > 0 && <> It includes {usdText(last.reserveUsd)} of reserve yield; without it the quarter stands at {usdText(last.totalExcludingReserveUsd)}.</>}{start && <> The fees are known from {dayYearText(start)}{known.some((q) => feesStartIn(q, start)) && <>, so the quarter of that day is not a full one</>}.</>} {sources.cite("quarters", "Income by quarter", quarters)}</>,
+        figure: <ChapterTable n={n()} caption="Income by calendar quarter" note="Perps: share of the income of the quarter." columns={quarterColumns(start)} rows={[...known].reverse()} rowId={(row) => row.quarter} />,
       });
     }
   }
@@ -133,7 +140,7 @@ export function RevenueReport({ data, onRetry }: { data: HypeRevenue; onRetry: (
   const figures: HeadFigure[] = [];
   if (month && windows.data) {
     const read = INCOME_ORIGINS.flatMap((origin) => (month.byOrigin[origin] === null ? [] : [{ origin, usd: month.byOrigin[origin] }]));
-    const lacks = INCOME_ORIGINS.filter((origin) => month.byOrigin[origin] === null);
+    const lacks = originsLacking(month, origins);
     if (read.length > 0) {
       figures.push({
         id: "origins",

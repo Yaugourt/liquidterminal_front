@@ -125,6 +125,28 @@ export function inRange<T extends { t: number }>(points: readonly T[], range: Ra
   return points.filter((point) => point.t >= last - span);
 }
 
+/** A place on the time axis: the sample of that hour, or null when it is missing. */
+export interface PmSlot {
+  t: number;
+  point: PmHistoryPoint | null;
+}
+
+/**
+ * The samples on an even time axis, one place every 4 hours: a missing sample keeps its place, empty, so a line breaks there
+ * instead of joining its neighbours, and the days after it stay under their own date.
+ */
+export function slotsOf(points: readonly PmHistoryPoint[]): PmSlot[] {
+  if (points.length === 0) return [];
+  const from = points[0].t;
+  const placeOf = (t: number) => Math.round((t - from) / SAMPLE_MS);
+  const slots = Array.from({ length: placeOf(points[points.length - 1].t) + 1 }, (_, i): PmSlot => ({ t: from + i * SAMPLE_MS, point: null }));
+  for (const point of points) slots[placeOf(point.t)] = { t: point.t, point };
+  return slots;
+}
+
+/** The place of the sample read at `t` on the axis `slotsOf` gives. */
+export const slotAt = (slots: readonly PmSlot[], t: number): number => slots.findIndex((slot) => slot.t === t);
+
 /** The debt past its line once the price has lost `fall`, and how many accounts hold it. */
 export function pastAt(stress: PmStress, fall: number): { usd: number; accounts: number; last: PmStress["crossings"][number] | null } {
   const past = stress.crossings.filter((entry) => entry.fall <= fall + 1e-9);

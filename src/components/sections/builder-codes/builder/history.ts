@@ -26,6 +26,8 @@ export function historyView({ days, fees, users, newUsers, best, lastDay, recent
     /** Days before it that have no figure all the same. */
     missed: days.filter((day, i) => day <= lastDay && fees[i] === null),
     /** The days the last ones are compared with. */
+    /** How many of the last days were read: the median is over those. */
+    recentRead: fees.filter((_, index) => days[index] <= lastDay).slice(-recentDays).filter((value) => value !== null).length,
     beforeDays: Math.max(0, days.filter((day) => day <= lastDay).length - recentDays),
   };
 }

@@ -130,8 +130,8 @@ function Content() {
       variant: "full",
       panels: [
         followersOff
-          ? { block: "daily-followers", kind: "chart", size: "wide", isLine: true, title: "HLP followers and value", summary: "", node: <StatusLine title="HLP followers and value: not collected yet">The number of depositors day by day is not read. The withdrawals of each day are in the ledger, above.</StatusLine> }
-          : { block: "daily-followers", kind: "chart", size: "wide", title: "HLP followers and value", summary: dailySummary(daily.data?.followers, "Many leaving, or a few large ones"), node: <FollowersPanel read={daily} /> },
+          ? { block: "daily-followers", kind: "chart", size: "wide", isLine: true, title: "HLP followers and value", summary: "", node: <StatusLine title="HLP followers and value: not collected">The daily count of followers is switched off. The withdrawals of each day are in the ledger, above.</StatusLine> }
+          : { block: "daily-followers", kind: "chart", size: "wide", title: "HLP followers and value", summary: dailySummary(daily.data?.followers, "Each against the first day"), node: <FollowersPanel read={daily} /> },
       ],
     },
   ];

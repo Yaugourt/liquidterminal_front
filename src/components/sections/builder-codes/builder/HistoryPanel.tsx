@@ -122,7 +122,7 @@ export function HistoryPanel({ read }: { read: ReadState<BuilderCodesBuilder> })
             fees &&
             users && (
               <Figures>
-                <Figure label={`Median day, last ${data.recentDays} read`} value={fees.recent === null ? few : usdText(fees.recent)} sub={fees.before === null ? "in builder fees" : `${usdText(fees.before)} the ${view.beforeDays} days before`} />
+                <Figure label={`Median day, last ${data.recentDays} days${view.recentRead < data.recentDays ? `, ${view.recentRead} read` : ""}`} value={fees.recent === null ? few : usdText(fees.recent)} sub={fees.before === null ? "in builder fees" : `${usdText(fees.before)} the ${view.beforeDays} days before`} />
                 <Figure label="Change" value={fees.change === null ? few : changeText(fees.change)} sub={data.allFeesMedian.change === null ? undefined : `builders followed: ${changeText(data.allFeesMedian.change)}`} />
                 <Figure label="Best 7 days, of the fees" value={data.best ? pctText(data.best.share) : <NoData reason="Too few days read to say it" />} sub={data.best ? `${pctText(data.best.evenShare)} if every day were equal` : undefined} />
                 <Figure label="Users, median day" value={users.recent === null ? few : fullCountText(Math.round(users.recent))} sub={users.before === null ? undefined : `${fullCountText(Math.round(users.before))} before`} />

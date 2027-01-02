@@ -70,7 +70,9 @@ function LeaderboardBody() {
   const ranked = data?.table.data?.rows ?? [];
   const weekMonth = staying?.pairs.find((pair) => pair.a === "week" && pair.b === "month") ?? null;
   const tableLine = lineFor(read, WHOLE, "table", "The leaderboard", data?.table);
-  const w = WINDOW_SHORT[effective.window];
+  // The panels beside the table draw its rows: they take the source and the window of the answer, not of a choice on its way.
+  const shown = data?.table.data ?? effective;
+  const w = WINDOW_SHORT[shown.window];
 
   const rows = sectionRows([
     { variant: "full", panels: [{ key: "glance", kind: "figures", node: <RankingGlancePanel read={read} />, line: lineFor(read, WHOLE, "glance", "The ranking at a glance", data?.glance) }] },
@@ -92,7 +94,7 @@ function LeaderboardBody() {
           // The panel asks Hyperliquid from the visitor's browser: only once its place is near the screen.
           node: (
             <WhenVisible height={420} margin={200}>
-              <ResultOriginPanel accounts={ranked} source={effective.source} window={effective.window} phone={phone} />
+              <ResultOriginPanel accounts={ranked} source={shown.source} window={shown.window} phone={phone} />
             </WhenVisible>
           ),
           fold: { title: "Where the result came from", summary: "Perps or what they hold, first 5 of the table" },
@@ -120,7 +122,7 @@ function LeaderboardBody() {
       ],
     },
     // The table above already lists the losses when that is its order.
-    { variant: "full", panels: [effective.sort !== "losses" && ranked.length > 0 && { key: "losses", kind: "table", node: <LossesPanel window={effective.window} />, fold: { title: "The other end: the largest losses", summary: `Ten listed accounts, ${w}` } }] },
+    { variant: "full", panels: [effective.sort !== "losses" && ranked.length > 0 && { key: "losses", kind: "table", node: <LossesPanel window={effective.window} />, fold: { title: "The other end: the largest losses", summary: `Ten listed accounts, ${WINDOW_SHORT[effective.window]}` } }] },
   ]);
 
   return (

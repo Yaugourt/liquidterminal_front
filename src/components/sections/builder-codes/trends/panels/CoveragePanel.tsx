@@ -15,6 +15,10 @@ import { FILES_SOURCES, type TrendsRead } from "../read";
 const pick = (answer: BuilderCodesTrends) => answer.coverage;
 const isEmpty = (data: BuilderCodesCoverage) => data.daysInRange === 0;
 
+/** The days whose sums are too low: the files of some builders are not read up to the last day. */
+const behindText = (data: BuilderCodesCoverage) =>
+  data.behind ? ` From ${dateText(data.behind.from)} on the sums are too low: the files of ${fullCountText(data.behind.builders)} of the ${fullCountText(data.tracked)} builders are not read up to the last day.` : "";
+
 /**
  * The days of the range that were read, said once for the whole page: the last day read, how many of the days have a
  * file, the builders of the table, and the days that were not read. The range switch of the page sits here and in the
@@ -48,6 +52,7 @@ export function CoveragePanel({ read, range, onRange }: { read: TrendsRead; rang
       {data && (
         <p className="text-[13px] leading-5 text-text-secondary" data-testid="missing-days">
           {data.missingDays.length === 0 ? "Every day of the range was read." : `Not read: ${missingText(data.missingDays)} (${data.missingDays.length} ${data.missingDays.length === 1 ? "day" : "days"}).`}
+          {behindText(data)}
         </p>
       )}
     </Panel>

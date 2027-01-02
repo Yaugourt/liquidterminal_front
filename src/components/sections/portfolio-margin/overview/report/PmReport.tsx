@@ -10,8 +10,8 @@ import { useFundingLoan } from "@/services/portfolio-margin/funding-loan";
 import { NoData } from "../../../perpetuals/shared/checkup/NoData";
 import { useIsPhone } from "../../../perpetuals/shared/checkup/PhoneFold";
 import { createSourceList, readNote, ReportFigure, ReportTable } from "../../../perpetuals/shared/report-parts";
-import { BlockLine } from "../../../hip3/shared/BlockLine";
 import { debtRoom, fallText, nearLimit, oldestReadAt, pastCountText, pastNear, pastText, pctText, ratioText, REASON, reservesByRole, stepText, usdText } from "../model";
+import { PmBlockLine } from "../PmBlockLine";
 import { FundingLoanChapter, fundingLoanSource } from "./FundingLoanChapter";
 
 const lentOnly = (row: PmReserveRow, value: number | null) => (row.role === "collateral" ? <NoData reason={REASON.collateralNotBorrowed} /> : value === null ? <NoData reason={REASON.noPrice} /> : pctText(value));
@@ -95,7 +95,7 @@ export function PmReport({ data, onRetry }: { data: PmOverview; onRetry: () => v
             </p>
           </ReportChapter>
         ) : (
-          <BlockLine name="The glance figures" block={data.glance} onRetry={onRetry} />
+          <PmBlockLine name="The glance figures" block={data.glance} onRetry={onRetry} />
         )}
         {reserves ? (
           <ReportChapter
@@ -109,10 +109,10 @@ export function PmReport({ data, onRetry }: { data: PmOverview; onRetry: () => v
               </ReportFigure>
             }
           >
-            <p>{`${formatCount(reserves.rows.length)} reserves are read: ${formatCount(lent.length)} lent and borrowed, ${formatCount(reserves.rows.length - lent.length)} posted as collateral only. The borrow rate follows the curve of Hyperliquid's documentation: 5% a year plus 4.75 times the utilization above 80%.`}</p>
+            <p>{`${formatCount(reserves.rows.length)} reserves are read: ${formatCount(lent.length)} lent and borrowed, ${formatCount(reserves.rows.length - lent.length)} posted as collateral only. The borrow rate follows the curve Hyperliquid's documentation gives for stablecoins: 5% a year plus 4.75 times the utilization above 80%.`}</p>
           </ReportChapter>
         ) : (
-          <BlockLine name="The reserves" block={data.reserves} onRetry={onRetry} />
+          <PmBlockLine name="The reserves" block={data.reserves} onRetry={onRetry} />
         )}
         {accounts ? (
           <ReportChapter
@@ -134,7 +134,7 @@ export function PmReport({ data, onRetry }: { data: PmOverview; onRetry: () => v
             {near && <p>{`${formatCount(near.near)} of the ${formatCount(near.of)} largest borrowers read owe within 5 points of what their collateral lets them borrow, or more. It is not a distance to liquidation: perpetual positions and other balances count too.`}</p>}
           </ReportChapter>
         ) : (
-          <BlockLine name="The accounts" block={data.accounts} onRetry={onRetry} />
+          <PmBlockLine name="The accounts" block={data.accounts} onRetry={onRetry} />
         )}
         {stress && accountsSource !== null && (
           <ReportChapter
@@ -160,8 +160,8 @@ export function PmReport({ data, onRetry }: { data: PmOverview; onRetry: () => v
           <div className="col-start-2 max-w-[72ch] space-y-3 text-[14px] leading-[22px] text-text-secondary max-[900px]:col-start-1">
             <p>The reserves are Hyperliquid&apos;s own reading. A reserve with a loan-to-value above 0 is collateral; at 0 it is lent and borrowed. Dollars are the token amounts at the oracle price of the read.</p>
             <p>The caps are the global caps of Hyperliquid&apos;s documentation, on the date given. The liquidation threshold of a collateral is 0.5 + 0.5 × its loan-to-value, as the documentation gives it.</p>
-            <p>The effect of a fall of HYPE follows the documentation&apos;s formula, with the equity of the perpetual positions set against the debt first. The HYPE posted loses value with the price; long and short HYPE positions lose and gain.</p>
-            <p>The accounts are the ones the scan found among the accounts the documented eligibility allows. Their figures are a floor of the whole, never presented as all of it. The liquidations of borrowers are not stored yet and are not shown.</p>
+            <p>The effect of a fall of HYPE follows the documentation&apos;s formula. The equity of the perpetual positions is set against the debt first, since the documentation has the profit and loss of the perpetuals offset what is borrowed. The HYPE posted loses value with the price; long and short HYPE positions lose and gain.</p>
+            <p>The accounts are the ones the scan found among the leaderboard accounts worth $10k to $25M. The documentation also lets in a smaller account with more than $5M of weighted volume: those are not checked. Their figures are a floor of the whole, never presented as all of it. The liquidations of borrowers are not stored yet and are not shown.</p>
           </div>
         </section>
       </ReportSheet>

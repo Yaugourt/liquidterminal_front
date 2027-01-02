@@ -9,7 +9,7 @@ import { PanelRow, PanelStack } from "@/components/socle/PanelRow";
 import { PERPETUALS_PHOTO } from "@/components/socle/photos/perpetuals";
 import { SectionHeader } from "@/components/socle/SectionHeader";
 import { HL_SECTIONS, rebuiltGroup } from "@/lib/sidebar-config";
-import { PROJECT_NOT_FOUND_MESSAGE, useProjectPage, type ProjectPage } from "@/services/projects";
+import { PROJECT_NOT_FOUND_MESSAGE, PROJECTS_REASON, useProjectPage, type ProjectPage } from "@/services/projects";
 import { BlockLine } from "../../hip3/shared/BlockLine";
 import { PhoneFold, useIsPhone } from "@/components/socle/PhoneFold";
 import { StatusLine } from "../../perpetuals/shared/checkup/StatusLine";
@@ -17,6 +17,7 @@ import { useReadState } from "../../perpetuals/shared/read";
 import { useMinWidth } from "../../perpetuals/shared/useMinWidth";
 import { STATE_TEXT } from "../shared/IndexCell";
 import { usdText } from "../shared/labels";
+import { ReadingLine } from "../shared/ReadingLine";
 import { hypeNotRead } from "../shared/reasons";
 import { Views } from "../shared/Views";
 import { FactsPanel } from "./FactsPanel";
@@ -41,8 +42,13 @@ function indexSummary(page: ProjectPage | null): string {
   return index.state === "figures" ? `TVL on Hyperliquid ${usdText(index.hlTvl)}` : STATE_TEXT[index.state].text;
 }
 
+/** Without these days there is nothing to read again, and nothing that failed. */
+const SILENT: readonly string[] = [PROJECTS_REASON.historyNoSeries, PROJECTS_REASON.historyNoDays];
+
 interface ProjectPanels {
   index: BoardPanel;
+  /** The line that says why the two charts of the stored days are not there. */
+  unread: BoardPanel | null;
   history: BoardPanel | null;
   months: BoardPanel | null;
   peers: BoardPanel | null;
@@ -51,15 +57,16 @@ interface ProjectPanels {
 }
 
 /** The panels of a project with stored days or a category to stand in. Each one stands beside the panels of its own height: other ones in Tables than in Both. */
-function ProjectBoard({ panels: { index, history, months, peers, facts, neighbours } }: { panels: ProjectPanels }) {
+function ProjectBoard({ panels: { index, unread, history, months, peers, facts, neighbours } }: { panels: ProjectPanels }) {
   const phone = useIsPhone();
   const three = useMinWidth(THREE_FROM);
   const tables = usePanelView() === "tables";
   const some = (...list: Array<BoardPanel | null>) => list.filter((panel): panel is BoardPanel => panel !== null);
   const rest = some(months, peers, facts);
+  const line: BoardRow[] = unread ? [{ panels: [unread] }] : [];
   const rows: BoardRow[] =
     tables || phone || !history
-      ? [{ panels: [index] }, { variant: "halves", align: "start", panels: some(history, months, peers, facts, neighbours) }]
+      ? [{ panels: [index] }, ...line, { variant: "halves", align: "start", panels: some(history, months, peers, facts, neighbours) }]
       : [
           { panels: [index] },
           { variant: "main-side", align: "start", panels: [history, neighbours] },
@@ -97,10 +104,13 @@ export function ProjectPageView({ slug, initialShow }: { slug: string; initialSh
   const history = stored !== null && (growthOf(stored) !== null || hypeNotRead(data?.history));
   const compared = stored !== null && monthMoves(stored).length > 0;
   const months = stored !== null && monthRows(stored).length > 0;
+  // A project that is not linked, or with no day stored yet, has nothing to say of them. A read that failed has, with its Retry.
+  const unread = (data?.history.data === null && data.history.reasons.some((reason) => !SILENT.includes(reason))) ?? false;
   const charts = peers || history || compared;
   const same = data?.neighbours.data?.category ?? "Other rows of its category";
   const panels: ProjectPanels = {
     index: { key: "index", kind: "figures", node: data && data.index.data === null ? indexNode : <IndexPanel read={read} wide /> },
+    unread: unread ? { key: "unread", kind: "mixed", size: "wide", node: <ReadingLine name="The value of each day" block={data?.history} onRetry={read.refetch} /> } : null,
     history: history ? { key: "history", kind: "chart", size: "wide", node: <PhoneFold title={HISTORY_TITLE} summary="Its deposits in dollars and counted in HYPE"><HistoryPanel read={read} /></PhoneFold> } : null,
     months: months ? { key: "months", kind: compared ? "mixed" : "table", size: "medium", node: <PhoneFold title={MONTHS_TITLE} summary="What it gained or lost each month, in HYPE"><MonthsPanel read={read} /></PhoneFold> } : null,
     peers: peers ? { key: "peers", kind: "mixed", size: "medium", node: <PhoneFold title={PEERS_TITLE} summary={`Among ${data?.peers.data?.category ?? "its category"}, by TVL`}><PeersPanel read={read} /></PhoneFold> } : null,
@@ -132,7 +142,7 @@ export function ProjectPageView({ slug, initialShow }: { slug: string; initialSh
           <StatusLine title="The project could not be read" action={{ label: "Retry", onClick: read.refetch }}>
             It did not come back. It is asked again by itself.
           </StatusLine>
-        ) : charts || months ? (
+        ) : charts || months || unread ? (
           <ProjectBoard panels={panels} />
         ) : phone ? (
           <>

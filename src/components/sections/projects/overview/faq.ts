@@ -27,11 +27,11 @@ export const PROJECTS_FAQ: readonly FaqEntry[] = [
   },
   {
     q: "Where do the TVL and the fees come from?",
-    a: "From a third-party index of protocols, public and free, read through Liquid Terminal. They are not measured by Liquid Terminal, they are labelled as such with their read time, and they are never added up across projects. Both figures are on Hyperliquid only.",
+    a: "From a third-party index of protocols, public and free, read through Liquid Terminal. They are not measured by Liquid Terminal, they are labelled as such with their read time, and they are never added up across projects. Both figures are on Hyperliquid only. The fees are those its users paid, not what the project keeps. For a lending market the TVL is what was deposited less what is borrowed: more borrowing lowers it with no deposit leaving.",
   },
   {
     q: "Why compare a project with HYPE?",
-    a: "TVL is written in dollars. A project that holds HYPE gains value when HYPE rises, with no new deposit. The change of HYPE over the same 30 days says how much of a change the price alone explains. A project that holds stablecoins does not follow HYPE: compare it with zero. The page does not know what each project holds.",
+    a: "TVL is written in dollars. A project that holds HYPE gains value when HYPE rises, with no new deposit. The change of HYPE over the same 30 days says how much of a change the price alone explains. A project that holds stablecoins does not follow HYPE: compare it with zero. The page does not know what each project holds. So week by week a project has gained only when its TVL is up in dollars and in HYPE, and lost only when it is down in both; when the two disagree, HYPE's price alone may explain the change.",
   },
   {
     q: "Which projects are in the 30 day comparison?",
@@ -43,7 +43,7 @@ export const PROJECTS_FAQ: readonly FaqEntry[] = [
   },
   {
     q: "Why is a TVL missing?",
-    a: "The row is not linked to the index, the index gives no figure, or the figure is under $1,000, which the page does not show. A change over 7 days is not shown for a protocol on several chains: the index's change would not be a change on Hyperliquid.",
+    a: "The row is not linked to the index, the index gives no figure, or the figure is under $1,000, which the page does not show. The change over 7 days is computed from the days Liquid Terminal stores, at 00:00 UTC, on Hyperliquid alone; it is missing when one of the two days is not stored or the TVL was under $1,000 at the start.",
   },
   {
     q: "Why is no other section linked?",

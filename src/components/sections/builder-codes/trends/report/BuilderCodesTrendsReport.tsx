@@ -11,10 +11,10 @@ import { createSourceList, readNote, ReportFigure, ReportTable, ReportWaiting } 
 import { changeText, dateText, pctText } from "../../../hip3/shared/labels";
 import { builderLabel } from "../../shared/BuilderCell";
 import { fullCountText, reasonText, usdText, WINDOW_TEXT } from "../../shared/labels";
-import { medianOf, oldestReadAt, rangeWords, sumOf } from "../model";
+import { followedText, medianOf, oldestReadAt, overRange, sumOf } from "../model";
 import { bpText, ratesView } from "../rates";
 import { dayRows, type TrendsDayRow } from "../tables";
-import { weekText } from "../panels/WeeksPanel";
+import { runningLine, weeksView, weekText } from "../panels/WeeksPanel";
 
 const reasoned = (figure: Reasoned, text: (value: number) => string) => (figure.value === null ? <NoData reason={reasonText(figure.reason)} /> : text(figure.value));
 
@@ -46,6 +46,7 @@ export function BuilderCodesTrendsReport({ data, range, onRetry }: { data: Build
   const filesSource = () => sources.cite("files", `Hyperliquid's daily builder fill files, kept by Liquid Terminal one line per builder and day${readNote(data.asOf.historyAt)}.`);
   const statsSource = () => sources.cite("stats", `Data source, builder totals of the last 24 hours, 7 days and 30 days, read through Liquid Terminal${readNote(data.asOf.statsAt)}.`);
   const chapters: Chapter[] = [];
+  const followed = followedText(data);
   let tables = 0;
   const label = () => `Table ${++tables}`;
 
@@ -71,7 +72,8 @@ export function BuilderCodesTrendsReport({ data, range, onRetry }: { data: Build
 
   const weeks = data.weeks.data;
   if (weeks) {
-    const complete = weeks.rows.filter((row) => row.complete);
+    const { complete, running, partial } = weeksView(weeks);
+    const gaps = partial.length;
     const latest = complete[0];
     const columns: DataTableColumn<BuilderCodesWeek>[] = [
       { id: "w", header: "Week, UTC", width: "minmax(0,1fr)", cell: (row) => weekText(row) },
@@ -83,8 +85,8 @@ export function BuilderCodesTrendsReport({ data, range, onRetry }: { data: Build
       chapters.push({
         id: "weeks",
         subject: "Weeks",
-        title: latest.change.value !== null ? `Builder fees ${latest.change.value < 0 ? "fell" : "rose"} ${pctText(Math.abs(latest.change.value))} in the last complete week` : `Builders earned ${usdText(latest.builderFees.value)} in the last complete week`,
-        text: `The last complete week ran ${weekText(latest)}, with ${usdText(latest.builderFees.value)} in builder fees. ${weeks.partial} of the last ${weeks.rows.length} weeks have a day not read and no figure.`,
+        title: latest.change.value !== null ? `Builder fees ${latest.change.value < 0 ? "fell" : "rose"} ${pctText(Math.abs(latest.change.value))} in the last complete week` : `The builders followed earned ${usdText(latest.builderFees.value)} in the last complete week`,
+        text: `The last complete week ran ${weekText(latest)}, with ${usdText(latest.builderFees.value)} in the fees of ${followed}. ${gaps === 0 ? `None of the last ${weeks.rows.length} weeks has a day missing.` : `${gaps} of the last ${weeks.rows.length} weeks ${gaps === 1 ? "has" : "have"} a day not read and no figure.`}${running ? ` ${runningLine(running)}` : ""}`,
         label: label(),
         caption: "Builder fees by complete week",
         note: `A week has figures only when all seven days were read. Source ${filesSource()}.`,
@@ -107,8 +109,8 @@ export function BuilderCodesTrendsReport({ data, range, onRetry }: { data: Build
       chapters.push({
         id: "fees",
         subject: "Builders",
-        title: `The largest builder earned ${pctText(first.total / total)} of the builder fees over ${days} days read`,
-        text: `Over the last ${rangeWords(range)}, ${days} days were read, with ${usdText(total)} in builder fees. The ${fees.builders.length} largest builders are listed; the other ${fullCountText(fees.others.count)} earned ${usdText(fees.others.total)} together.`,
+        title: `The largest builder earned ${pctText(first.total / total)} of the fees of ${followed} over ${days} days read`,
+        text: `Over ${overRange(range)}, ${days} days were read, with ${usdText(total)} in the fees of ${followed}, not of every builder. The ${fees.builders.length} largest builders are listed; the other ${fullCountText(fees.others.count)} earned ${usdText(fees.others.total)} together.`,
         label: label(),
         caption: "Largest builders by builder fees over the days read",
         note: `A builder whose name is not shown is given by its address. Source ${filesSource()}.`,
@@ -153,10 +155,10 @@ export function BuilderCodesTrendsReport({ data, range, onRetry }: { data: Build
       id: "new",
       subject: "New users",
       title: `On the median day, ${pctText(newShare)} of the users of a builder had never used it before`,
-      text: "A pair is one wallet on one builder: a wallet that uses two builders the same day counts in both. New means its first day on that builder.",
+      text: "A pair is one wallet on one builder: a wallet that uses two builders the same day counts in both. New means its first day in the files read for that builder.",
       label: label(),
       caption,
-      note: `The median is over ${rangeWords(range)}. Source ${filesSource()}.`,
+      note: `The median is over ${overRange(range)}. Source ${filesSource()}.`,
       figure: <ReportTable caption={caption} columns={phone ? columns.filter((column) => column.id !== "e") : columns} rows={days.slice(0, PAPER_DAYS)} rowId={(row) => row.day} />,
     });
   }

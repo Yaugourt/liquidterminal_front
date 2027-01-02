@@ -45,7 +45,7 @@ export function CohortsPanel({ block, state }: { block: HypeBlock<SupplyCohorts>
       {...state}
       capture={{ filename: "hype-holders-by-size" }}
       figures={d ? <Figs><Fig lead label="Addresses" value={countText(d.holders)} sub={`hold ${hypeText(d.heldHype)} HYPE`} /></Figs> : null}
-      legend={<>{part === "chart" && <><Key ink="grey">Share of the addresses</Key><Key ink="blue">Share of the HYPE</Key></>}<Key>List of a public block explorer</Key>{r && part === "table" && <Key>{`Supply read ${stampText(r.supplyReadAt)}, holders ${stampText(r.holdersReadAt)}`}</Key>}{!r && <ReadNotes block={block} />}</>}
+      legend={<>{part === "chart" && <><Key ink="grey">Share of the addresses</Key><Key ink="blue">Share of the HYPE</Key></>}<Key>List of a public block explorer</Key>{r && part === "table" && <span data-capture-hide><Key>{`Supply read ${stampText(r.supplyReadAt)}, holders ${stampText(r.holdersReadAt)}`}</Key></span>}{!r && <ReadNotes block={block} />}</>}
       skeletonSize={8}
       reserveHeight={360}
     >
@@ -56,7 +56,8 @@ export function CohortsPanel({ block, state }: { block: HypeBlock<SupplyCohorts>
           table={
             <div className="space-y-6">
               <FoldTable caption="Holders of HYPE by size" columns={COHORT_COLUMNS} rows={cohortRows(d)} rowId={(row) => row.key} rowHeight={38} />
-              {r && <FoldTable caption="Supply against the listed holders" columns={GAP_COLUMNS} rows={gapRows(r)} rowId={(row) => row.label} />}
+              {/* The image holds one of the two tables whole: with both, the last class of holders was left out. */}
+              {r && <div data-capture-hide><FoldTable caption="Supply against the listed holders" columns={GAP_COLUMNS} rows={gapRows(r)} rowId={(row) => row.label} /></div>}
             </div>
           }
         />

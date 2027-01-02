@@ -32,12 +32,12 @@ export function ChangeCell({ change }: { change: DatStatement["change"] }) {
   return change.kind !== "changed" || words ? <span className="font-sans text-[12px] text-text-secondary">{words}</span> : <AmountCell amount={change} signed />;
 }
 
-/** A cell of two lines: what is read first, and a quiet line under it. */
+/** A cell of two lines: what is read first, and a quiet line under it. The image of a panel has room for one line a row: it keeps the first. */
 export function TwoLines({ children, sub, end = false }: { children: ReactNode; sub: ReactNode; end?: boolean }) {
   return (
     <span className={cn("flex flex-col", end && "items-end")}>
       <span className="leading-[18px]">{children}</span>
-      <span className="text-[12px] leading-4 text-text-secondary">{sub}</span>
+      <span data-capture-hide className="text-[12px] leading-4 text-text-secondary">{sub}</span>
     </span>
   );
 }
@@ -69,7 +69,7 @@ export function Company({ company, mark, sub }: { company: DatCompany; mark?: st
         {company.ticker}
         {mark && <em className="rounded-[3px] border border-border-subtle px-1 text-[12px] font-normal not-italic leading-4 text-text-secondary">{mark}</em>}
       </span>
-      <span className="text-[12px] leading-4 text-text-secondary">{sub ?? company.name}</span>
+      <span data-capture-hide className="text-[12px] leading-4 text-text-secondary">{sub ?? company.name}</span>
     </span>
   );
 }

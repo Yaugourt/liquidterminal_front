@@ -29,8 +29,9 @@ export function EarnersPanel({ read }: { read: ProjectsRead }) {
   const rows = view?.rows ?? [];
   const median = medianOf(rows.map((entry) => entry.perMillion));
   const first = rows[0] ?? null;
+  const noTvl = data && view ? Math.max(0, data.withFees - view.withFees) : 0;
   const left = view
-    ? [...(view.noFees > 0 ? [`${formatCount(view.noFees)} without fees in the index`] : []), ...(view.small > 0 ? [`${formatCount(view.small)} under ${usdText(EARN_FLOOR_USD)} of TVL`] : [])]
+    ? [...(noTvl > 0 ? [`${formatCount(noTvl)} with fees and no TVL shown`] : []), ...(view.noFees > 0 ? [`${formatCount(view.noFees)} without fees in the index`] : []), ...(view.small > 0 ? [`${formatCount(view.small)} under ${usdText(EARN_FLOOR_USD)} of TVL`] : [])]
     : [];
   return (
     <Panel

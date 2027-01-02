@@ -44,9 +44,9 @@ const dir = path.resolve("src/services/portfolio-margin");
 const types = await import(pathToFileURL(path.join(dir, "types.ts")).href);
 const { parsePmOverview, parsePmAccountsPage, parsePmHistory, CONTRACT_MISMATCH } = await import(pathToFileURL(path.join(dir, "parse.ts")).href);
 
-const { fallDays, largestStep, pastAt, pastCountText, pastNear, pastText, stepText } = await import(pathToFileURL(path.resolve("src/components/sections/portfolio-margin/overview/model.ts")).href);
+const { fallDays, inRange, largestStep, pastAt, pastCountText, pastNear, pastText, slotAt, slotsOf, stepText } = await import(pathToFileURL(path.resolve("src/components/sections/portfolio-margin/overview/model.ts")).href);
 
-const { countedText, coverOf, dailyRows, daySlotsOf, daysPastKink, grownDays, rateAt } = await import(pathToFileURL(path.resolve("src/components/sections/portfolio-margin/overview/daily.ts")).href);
+const { countedText, coverOf, dailyRows, daysIn, daySlotsOf, daysPastKink, grownDays, movedOver, rateAt } = await import(pathToFileURL(path.resolve("src/components/sections/portfolio-margin/overview/daily.ts")).href);
 
 const fixtureDir = path.resolve("scripts/fixtures/portfolio-margin");
 const recording = (name) => JSON.parse(readFileSync(path.join(fixtureDir, `${name}.json`), "utf8"));
@@ -223,10 +223,10 @@ check("history-hype: the days the price fell 5% or more, and what the supply did
 });
 
 check("history-usdc: every reading is on the documented curve, and the days add up", () => {
-  const points = answer("history-usdc").history.data.points;
+  const { data: { points }, readAt } = answer("history-usdc").history;
   for (const p of points) assert.ok(Math.abs(p.borrowRate - rateAt(p.utilization)) < 1e-6, new Date(p.t).toISOString());
   assert.equal(rateAt(1).toFixed(4), "1.0000");
-  const days = dailyRows(points);
+  const days = dailyRows(points, readAt);
   assert.equal(days.reduce((n, day) => n + day.readings, 0), points.length);
   // The changes of every day but the first are the move from the first day's last reading to the last one.
   const moved = days.slice(1).reduce((total, day) => total + day.suppliedChange, 0);
@@ -236,12 +236,15 @@ check("history-usdc: every reading is on the documented curve, and the days add 
   const list = points.filter((p) => new Date(p.t).toISOString().slice(0, 10) === day.day);
   assert.equal(list.length, 6);
   assert.ok(Math.abs(day.interestUsd - list.reduce((n, p) => n + p.borrowed * p.oraclePx * p.borrowRate, 0) / 6 / 365) < 0.01);
-  assert.deepEqual(daysPastKink(points), { past: 15, days: 76 });
+  // The first day (from 12:00) and the one still running are not whole: neither is among the days counted.
+  assert.deepEqual([days.length, days.filter((row) => row.partial).map((row) => row.day)], [76, ["2026-09-23", "2026-12-07"]]);
+  const pastWhole = days.slice(1, -1).filter((row) => points.some((p) => new Date(p.t).toISOString().slice(0, 10) === row.day && p.utilization > 0.8)).length;
+  assert.deepEqual(daysPastKink(days), { past: pastWhole, days: 74 });
   // A day without a reading is an empty slot, and the day after it has no change.
-  const holed = dailyRows(points.filter((p) => new Date(p.t).toISOString().slice(0, 10) !== day.day));
+  const holed = dailyRows(points.filter((p) => new Date(p.t).toISOString().slice(0, 10) !== day.day), readAt);
   assert.equal(daySlotsOf(holed, (row) => row.interestUsd, 200).filter((slot) => slot.value === null).length, 1);
   assert.equal(holed[10].suppliedChange, null);
-  assert.equal(dailyRows(points.map((p) => ({ ...p, oraclePx: null })))[3].interestUsd, null);
+  assert.equal(dailyRows(points.map((p) => ({ ...p, oraclePx: null })), readAt)[3].interestUsd, null);
 });
 check("normal: the borrowers' cover on HYPE, from the 20 rows of the page", () => {
   const cover = coverOf(normal.accounts.data.borrowers, "HYPE");
@@ -249,6 +252,18 @@ check("normal: the borrowers' cover on HYPE, from the 20 rows of the page", () =
   assert.deepEqual([Math.round(cover.rows[0].heldUsd / 1e5) / 10, cover.rows[0].shortUsd], [33.9, 0]);
   assert.equal(Math.round(cover.rows[1].shortUsd / 1e5) / 10, 21.6);
   assert.equal(coverOf(normal.accounts.data.borrowers, "NONE"), null);
+  // A short covers its own account only. Three accounts are short more than they post: adding the shorts up gives 39.0%.
+  const over = cover.rows.filter((row) => row.shortUsd > row.heldUsd);
+  assert.deepEqual([over.length, cover.over], [3, 3]);
+  for (const row of cover.rows) assert.equal(row.coveredUsd, Math.min(row.heldUsd, row.shortUsd));
+  assert.equal(((100 * cover.rows.reduce((total, row) => total + row.shortUsd, 0)) / cover.heldUsd).toFixed(1), "39.0");
+  assert.equal(((100 * cover.coveredUsd) / cover.heldUsd).toFixed(1), "37.0");
+  assert.equal((cover.coveredUsd / 1e6).toFixed(1), "69.7");
+});
+check("a short larger than what its account posts covers that account alone", () => {
+  const row = (address, held, short) => ({ address, debtUsd: 1, collateral: [{ name: "HYPE", usd: held }], shorts: short > 0 ? [{ coin: "HYPE", notionalUsd: short }] : [] });
+  const cover = coverOf([row("a", 100, 300), row("b", 100, 0)], "HYPE");
+  assert.deepEqual([cover.coveredUsd, cover.heldUsd, cover.over, cover.bare], [100, 200, 1, 1]);
 });
 
 check("normal: the cover says it counts the first page of borrowers, out of how many", () => {
@@ -259,13 +274,55 @@ check("normal: the cover says it counts the first page of borrowers, out of how 
 });
 check("history-usdc: the day still running is not one of the days the supply grew on", () => {
   const { points, readAt } = { points: answer("history-usdc").history.data.points, readAt: answer("history-usdc").history.readAt };
-  const days = dailyRows(points);
+  const days = dailyRows(points, readAt);
   const today = days.at(-1);
   assert.ok(today.at + 86_400_000 > readAt && today.suppliedChange !== null, "the last day of the recording is running");
   const whole = days.slice(1, -1);
   assert.deepEqual(grownDays(days, readAt), { grew: whole.filter((day) => day.suppliedChange > 0).length, of: whole.length });
   // Once the day is over it counts.
   assert.equal(grownDays(days, today.at + 86_400_000).of, whole.length + 1);
+});
+
+check("history-hype: from 20:00 on, the day still running is not a whole day", () => {
+  const { data: { points }, readAt } = answer("history-hype").history;
+  const today = dailyRows(points, readAt).at(-1);
+  assert.deepEqual([today.day, today.readings, today.partial], ["2026-12-07", 6, true]);
+  assert.equal(dailyRows(points, today.at + 86_400_000).at(-1).partial, false);
+});
+check("history-usdc: a range holds whole days, the first compared with the day before it", () => {
+  const { data: { points }, readAt } = answer("history-usdc").history;
+  const all = dailyRows(points, readAt);
+  for (const [range, length] of [["7d", 7], ["30d", 30], ["all", 76]]) {
+    const days = daysIn(all, range);
+    assert.equal(days.length, length, range);
+    assert.deepEqual(days, all.slice(-length), range);
+    // What the head figure says is the sum of the bars.
+    for (const side of ["supplied", "borrowed"]) {
+      const bars = days.reduce((total, row) => total + (row[`${side}Change`] ?? 0), 0);
+      assert.ok(Math.abs(movedOver(days, side).change - bars) < 0.01, `${range} ${side}`);
+    }
+  }
+  const week = daysIn(all, "7d");
+  assert.deepEqual([week[0].readings, week[0].partial, week[0].suppliedChange !== null], [6, false, true]);
+  assert.equal(movedOver([], "supplied"), null);
+});
+check("history-usdc: a missing sample keeps its place on the axis, empty", () => {
+  const { points } = answer("history-usdc").history.data;
+  const whole = slotsOf(points);
+  assert.deepEqual(whole.map((slot) => slot.point), points);
+  const holed = slotsOf(points.filter((_, i) => i < 100 || i > 105));
+  assert.equal(holed.length, points.length);
+  assert.deepEqual(holed.flatMap((slot, i) => (slot.point === null ? [i] : [])), [100, 101, 102, 103, 104, 105]);
+  assert.deepEqual(holed.map((slot) => slot.t), points.map((p) => p.t));
+  assert.equal(slotAt(holed, points[106].t), 106);
+  assert.deepEqual(slotsOf([]), []);
+  assert.equal(slotsOf(inRange(points, "7d")).length, inRange(points, "7d").length);
+});
+check("accounts off: the scan switched off is said in its own words, never as a reading on its way", () => {
+  const off = parsePmOverview(answer("overview-accounts-off"));
+  assert.deepEqual([off.accounts.reasons, off.accounts.data, off.stress.reasons], [[types.PM_REASON.accountsOff], null, [types.PM_REASON.accountsOff]]);
+  assert.equal(off.reserves.status, "ok");
+  assert.deepEqual(parsePmOverview(answer("overview-accounts-missing")).accounts.reasons, [types.PM_REASON.accountsNoCopy]);
 });
 
 console.log(failures.length === 0 ? "\nall checks pass" : `\n${failures.length} check(s) failed`);

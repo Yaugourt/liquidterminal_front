@@ -45,6 +45,18 @@ const check = (label, fn) => {
   }
 };
 
+/** `parsed` with the changes over 7 days of `raw`, once each is checked: kept when the answer says the day they end on, left out with a reason when it does not (an older back relayed the index's own). */
+function changesAs(raw, parsed) {
+  if (!raw) return parsed;
+  const index = (row) => row.index ?? row;
+  parsed.rows.forEach((row, i) => {
+    const [got, sent] = [index(row), index(raw.rows[i])];
+    if (raw.change7dTo !== undefined || sent.change7d === null) assert.deepEqual([got.change7d, got.change7dGap], [sent.change7d, sent.change7dGap], row.title);
+    else assert.deepEqual([got.change7d, got.change7dGap], [null, "not_stored"], row.title);
+  });
+  return { ...parsed, rows: parsed.rows.map((row, i) => (row.index ? { ...row, index: raw.rows[i].index } : { ...row, change7d: raw.rows[i].change7d, change7dGap: raw.rows[i].change7dGap })) };
+}
+
 const everyBlock = Object.keys(types.PROJECTS_OVERVIEW_BLOCK_SCHEMAS);
 // The recordings but `history` are of before the stored days were served: they stand for an older back.
 const blocksOf = (raw) => everyBlock.filter((block) => raw[block] !== undefined);
@@ -64,7 +76,7 @@ for (const name of ["normal", "moves", "history", "index-missing", "stale", "emp
     const parsed = parseProjectsOverview(raw);
     for (const block of blockNames) {
       assert.notEqual(parsed[block].reasons[0], CONTRACT_MISMATCH, `${block} was replaced by a mismatch block`);
-      assert.deepEqual(parsed[block], raw[block], block);
+      assert.deepEqual(block === "byValue" ? { ...parsed[block], data: changesAs(raw[block].data, parsed[block].data) } : parsed[block], raw[block], block);
     }
   });
   check(`${name}: data is null exactly when a block is unavailable`, () => {
@@ -196,7 +208,7 @@ for (const name of ["directory-normal", "directory-figures", "directory-filtered
     cat.DIRECTORY_BLOCK_SCHEMAS.list.parse(raw.list);
     const parsed = parseProjectsDirectory(raw);
     assert.notEqual(parsed.list.reasons[0], CONTRACT_MISMATCH);
-    assert.deepEqual(parsed.list, raw.list);
+    assert.deepEqual({ ...parsed.list, data: changesAs(raw.list.data, parsed.list.data) }, raw.list);
   });
   check(`${name}: a page holds at most its limit, counts come from the rows, no description is sent`, () => {
     const list = raw.list.data;
@@ -251,7 +263,12 @@ for (const name of ["project-linked", "project-history", "project-not-linked", "
         continue;
       }
       cat.PROJECT_PAGE_BLOCK_SCHEMAS[block].parse(raw[block]);
-      assert.deepEqual(parsed[block], raw[block], block);
+      if (block === "index" && raw.index.data && raw.index.data.change7dTo === undefined) {
+        // An older back: its change is the index's own, unchecked, so it is not shown.
+        assert.equal(parsed.index.data.index.change7d, null);
+        assert.equal(parsed.index.data.index.change7dGap, raw.index.data.index.change7d === null ? raw.index.data.index.change7dGap : "not_stored");
+        assert.equal(parsed.index.data.index.hlTvl, raw.index.data.index.hlTvl);
+      } else assert.deepEqual(parsed[block], raw[block], block);
       assert.equal(raw[block].data === null, raw[block].status === "unavailable", block);
     }
     assert.ok(noDescription([raw.facts.data.row]));
@@ -309,7 +326,8 @@ check("publicgoods-summary-error: a 500 with its code, no data", () => {
 
 // ---- What the charts of the three views take from the answers (recorded on 2026-12-29), counted another way ----
 const load = (name) => import(pathToFileURL(path.resolve("src/components/sections/projects", name)).href);
-const { earnRows, lastWeek, medianOf, peaksView, weekCount } = await load("overview/figures.ts");
+const { earnRows, lastWeek, medianOf, peaksView, weekCount, weekMove } = await load("overview/figures.ts");
+const { largestDays } = await load("overview/model.ts");
 const { indexNotRead, hypeNotRead } = await load("shared/reasons.ts");
 const { endsItsMonth, growthOf, monthMoves, monthRows, monthUnderWay } = await load("project/growth.ts");
 const near = (a, b) => assert.ok(Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(b)), `${a} ${b}`);
@@ -331,13 +349,53 @@ check("history: a project's part of its best day, the nearest first, and its wee
     });
   }
   const counted = weekCount(h.weeks, 11);
-  assert.ok(counted.up + counted.down <= counted.read && counted.read <= h.weeks.length);
+  assert.ok(counted.up + counted.down + counted.price === counted.read && counted.read <= h.weeks.length);
   const view = peaksView(h, 10);
   assert.equal(view.rows.length, 10);
   assert.equal(view.half, h.peaks.filter((row) => row.nowUsd * 2 < row.peakUsd).length);
   // The ten drawn are the largest, not the ten nearest to their best day.
   assert.equal(Math.max(...view.rows.map((row) => row.nowUsd)), Math.max(...h.peaks.map((row) => row.nowUsd)));
   assert.ok(byValue.data.rows.length > 10 && byValue.data.rows.length <= 40);
+});
+check("history: a project gained or lost only when dollars and HYPE agree; where they do not, HYPE's price alone may explain it", () => {
+  const h = answer("history").history.data;
+  // HYPE fell 15 % in the week of 2 November: counted in HYPE alone, 12 projects gained, and 11 of them had lost dollars.
+  const fall = h.weekDays.indexOf("2026-11-02");
+  assert.equal(h.weeks.filter((row) => row.changes[fall] > 0).length, 12);
+  assert.deepEqual(weekCount(h.weeks, fall), { up: 1, down: 3, price: 11, read: 15 });
+  // The last week, HYPE rose: 5 of the 9 that lost in HYPE rose in dollars.
+  assert.deepEqual(lastWeek(h), { up: 6, down: 4, price: 5, read: 15 });
+  for (const row of h.weeks) {
+    row.changes.forEach((change, i) => {
+      const move = weekMove(row, i);
+      if (change === null) return assert.equal(move, null);
+      near(move.usd, row.usd[i + 1] / row.usd[i] - 1);
+      assert.equal(move.side, Math.sign(move.usd) !== Math.sign(change) ? "price" : change > 0 ? "gained" : "lost");
+      near(move.size, Math.min(Math.abs(move.usd), Math.abs(change)));
+    });
+  }
+});
+check("history: the change over 7 days is the last week of the stored days, never the index's own", () => {
+  const { byValue, history } = answer("history");
+  assert.equal(byValue.data.change7dTo, history.data.to);
+  let both = 0;
+  for (const row of history.data.weeks) {
+    const listed = byValue.data.rows.find(({ projectId }) => projectId === row.projectId);
+    if (!listed || row.usd[11] === null || row.usd[12] === null) continue;
+    near(listed.change7d, row.usd[12] / row.usd[11] - 1);
+    both += 1;
+  }
+  assert.ok(both >= 10);
+  // The index said -47.2 % for this one the same day.
+  assert.equal(Math.round(byValue.data.rows.find((row) => row.title === "Liminal").change7d * 1000) / 10, -4.4);
+});
+check("batches: the largest days are looked for over every day; an older back that cut the list gives none", () => {
+  const { rows, largest, days } = answer("history").batches.data;
+  assert.deepEqual(largestDays({ rows, largest, days }), { days: 3, added: 127 });
+  assert.deepEqual(largestDays({ rows, days }), { days: 3, added: 127 });
+  // The same days once the two newest alone are sent: the largest of those two is not the largest.
+  assert.deepEqual(largestDays({ rows: rows.slice(0, 2), largest, days }), { days: 3, added: 127 });
+  assert.equal(largestDays({ rows: rows.slice(0, 2), days }), null);
 });
 check("history: the fees of a day per million deposited; a project without fees or under the floor is counted, never drawn at 0", () => {
   const rows = answer("history").byValue.data.rows;
@@ -347,12 +405,22 @@ check("history: the fees of a day per million deposited; a project without fees 
     near(perMillion * row.hlTvl, row.fees24h * 1e6);
     assert.ok(i === 0 || view.rows[i - 1].perMillion >= perMillion);
   });
+  // The rule of the count of the whole section: above zero. The others with fees have no TVL shown.
+  const { withFees } = answer("history").byValue.data;
+  assert.equal(view.withFees, rows.filter((row) => row.fees24h > 0).length);
+  assert.deepEqual([view.withFees, withFees], [14, 19]);
+  assert.equal(earnRows(rows.map((row) => ({ ...row, fees24h: 0 }))).withFees, 0);
   assert.equal(medianOf([]), null);
 });
 check("directory-figures: the figures are those of the whole filtered list, the contacts are parts of it", () => {
   const list = file("directory-figures").response.body.data.list.data;
   assert.equal(list.figures.length, list.attached.withFigures);
   assert.equal(list.contacts.all.rows, list.total);
+  // The rows that earn fees are not those with a TVL: on this page, one earns with none. The list of an answer holds them all.
+  const earning = list.rows.filter((row) => row.index.fees24h > 0).sort((a, b) => b.index.fees24h - a.index.fees24h);
+  assert.deepEqual([earning.length, earning.filter((row) => row.index.hlTvl === null).length], [15, 1]);
+  const earners = earning.map(({ slug, title, index }) => ({ slug, title, hlTvl: index.hlTvl, fees24h: index.fees24h }));
+  assert.deepEqual(cat.directoryListSchema.parse({ ...list, earners }).earners, earners);
   for (const row of [list.contacts.all, ...list.contacts.categories]) for (const [key, value] of Object.entries(row)) if (typeof value === "number") assert.ok(value <= row.rows, key);
 });
 check("project-history: both lines start at 100 on one day, HYPE's part taken out, and the months end on a stored day", () => {
@@ -383,6 +451,9 @@ check("project-history: both lines start at 100 on one day, HYPE's part taken ou
   assert.deepEqual(monthMoves(holed).filter((move) => move.change === null).map((move) => move.month), ["2026-06", "2026-07"]);
   assert.equal(monthRows(holed).find((row) => row.month === "2026-07").hypeChange, null);
   assert.deepEqual(monthMoves({ ...h, days: h.days.slice(-60), tvlUsd: h.tvlUsd.slice(-60), inHype: h.inHype.slice(-60) }), []);
+  // A month stored in part is not whole, and neither is the next one: its change starts before it does.
+  const short = { ...h, tvlUsd: h.tvlUsd.map((value, i) => (h.days[i] > "2026-06-20" && h.days[i] < "2026-07-01" ? null : value)) };
+  assert.deepEqual(monthMoves(short).filter((move) => !endsItsMonth(move.row) || !move.startsWhole).map((move) => move.month), ["2026-06", "2026-07", "2026-12"]);
   const peers = raw.peers.data.rows;
   assert.equal(peers.filter((row) => row.self).length, 1);
   peers.forEach((row, i) => assert.ok(i === 0 || row.rank > peers[i - 1].rank));

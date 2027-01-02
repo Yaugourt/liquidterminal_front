@@ -20,6 +20,12 @@ export interface IncomeBarDay {
 /** The origins that were never read: they leave the chart, and the legend names them. */
 export const originsNotRead = (origins: readonly OriginMeta[]) => origins.filter((meta) => meta.state === "not_read").map((meta) => meta.origin);
 
+/** What the total of a window lacks: the origins with no reading in it. One that starts after the window lacks nothing. */
+export function originsLacking(window: { byOrigin: ByOrigin; to: string }, origins: readonly OriginMeta[]): IncomeOrigin[] {
+  const later = new Set(origins.filter((meta) => meta.firstDay !== null && meta.firstDay > window.to).map((meta) => meta.origin));
+  return INCOME_ORIGINS.filter((origin) => window.byOrigin[origin] === null && !later.has(origin));
+}
+
 /** The stack of a day, from the axis up, the reserve payment last. */
 export const originStack = (byOrigin: ByOrigin) => INCOME_ORIGINS.map((origin) => ({ value: byOrigin[origin] ?? 0, ink: ORIGIN_INK[origin].ink, estimated: ORIGIN_INK[origin].estimated }));
 
@@ -38,10 +44,12 @@ export function IncomeBars({ days, notRead, label, height }: { days: readonly In
       tip={(index) => {
         const row = days[index];
         const lacks = row.missing.map((origin) => ORIGIN_LABEL[origin]);
+        const read = INCOME_ORIGINS.reduce((sum, origin) => sum + (row.byOrigin[origin] ?? 0), 0);
         return (
           <>
             <TipTitle>{dayYearText(row.day)}</TipTitle>
-            {row.totalUsd !== null && <TipLine><TipFigure label="Total" value={usdText(row.totalUsd)} /></TipLine>}
+            {row.totalUsd !== null && lacks.length === 0 && <TipLine><TipFigure label="Total" value={usdText(row.totalUsd)} /></TipLine>}
+            {lacks.length > 0 && read > 0 && <TipLine><TipFigure label="Origins read" value={usdText(read)} /></TipLine>}
             {(row.byOrigin.reserve ?? 0) > 0 && row.totalExcludingReserveUsd !== null && <TipLine><TipFigure label="Without the reserve payment" value={usdText(row.totalExcludingReserveUsd)} /></TipLine>}
             {INCOME_ORIGINS.filter((origin) => (row.byOrigin[origin] ?? 0) > 0).map((origin) => (
               <TipLine key={origin}><TipFigure label={ORIGIN_LABEL[origin]} value={usdText(row.byOrigin[origin])} /></TipLine>

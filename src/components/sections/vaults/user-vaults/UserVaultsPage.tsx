@@ -16,6 +16,7 @@ import { cohortTotals, shareOf } from "./cohorts";
 import { CohortsPanel } from "./CohortsPanel";
 import { ConcentrationPanel } from "./ConcentrationPanel";
 import { USER_VAULTS_FAQ } from "./faq";
+import { floorAt } from "./gains";
 import { AgesPanel, LeadersPanel, LeaderSharesPanel, ReadPanel, TWIN_TITLES, UserGainsPanel, UserGlancePanel } from "./panels";
 import { READ_VAULTS_QUERY } from "./read-vaults";
 import { AgeReturnPanel, LeaderReturnPanel } from "./ReturnPanels";
@@ -45,7 +46,7 @@ function Content() {
     [set]
   );
   const opened = d?.cohorts.data ? cohortTotals(d.cohorts.data.quarters) : null;
-  const floor = d?.gains.data?.floors.find((row) => row.floorUsd === 10_000);
+  const gains = floorAt(d?.gains.data ?? null);
   // An older service does not give the curve: the cohorts then take the whole row.
   const hasCurve = !d?.glance.data || d.glance.data.concentration !== undefined;
   const perVault = d?.read.data ? `${plural(d.read.data.set.read, "vault")}, 30 days` : WAIT;
@@ -77,7 +78,7 @@ function Content() {
     {
       variant: "halves",
       panels: [
-        { block: "gains", kind: "mixed", size: "medium", title: TWIN_TITLES.gains[part], summary: floor ? `${countText(floor.gained.vaults)} gained, ${countText(floor.lost.vaults)} lost, $10K or more` : WAIT, node: <UserGainsPanel {...panelOf(read, d?.gains)} /> },
+        { block: "gains", kind: "mixed", size: "medium", title: TWIN_TITLES.gains[part], summary: gains ? `${countText(gains.gained.vaults)} of ${plural(gains.vaults, "open vault")} gained, ${countText(gains.lost.vaults)} lost` : WAIT, node: <UserGainsPanel {...panelOf(read, d?.gains)} closed={opened?.closed ?? null} /> },
         { block: "leaders", kind: "mixed", size: "medium", title: TWIN_TITLES.leaders[part], summary: d?.leaders.data ? `${plural(d.leaders.data.several.leaders, "address", "addresses")}` : WAIT, node: <LeadersPanel {...panelOf(read, d?.leaders)} onPick={phone ? undefined : (leader) => pick({ leader })} /> },
       ],
     },

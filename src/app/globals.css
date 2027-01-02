@@ -623,3 +623,7 @@ html {
   .socle-dialog,
   .socle-dialog-veil { animation: none !important; transition: none !important; }
 }
+
+/* The shared image of a panel drops the last rows that do not fit. Rows that raise this counter are counted in the
+   image itself, so that a legend under them states the number drawn (`DrawnRows`, vaults/shared/SideBars). */
+[data-capture-content] { counter-reset: drawn-rows; }

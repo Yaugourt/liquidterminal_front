@@ -45,11 +45,13 @@ export const VALUE: Record<SupplyValues["rows"][number]["key"], { label: string;
 };
 
 export const COHORT: Record<SupplyCohorts["cohorts"][number]["key"], string> = { whale: "Whale", shark: "Shark", dolphin: "Dolphin", fish: "Fish", shrimp: "Shrimp" };
-/** "100K and over", or "under 100" for the last class, which starts at nothing. */
+/** "100K and over" for the first class, "10K to 100K" for those between, "under 100" for the last one, which starts at nothing. */
 export function cohortRange(cohorts: SupplyCohorts["cohorts"], index: number): string {
   const short = (n: number) => (n >= 1000 ? `${n / 1000}K` : String(n));
   const row = cohorts[index];
-  return row.minHype > 0 ? `${short(row.minHype)} and over` : index > 0 ? `under ${short(cohorts[index - 1].minHype)}` : "any amount";
+  const end = index > 0 ? cohorts[index - 1].minHype : null;
+  if (row.minHype <= 0) return end === null ? "any amount" : `under ${short(end)}`;
+  return end === null ? `${short(row.minHype)} and over` : `${short(row.minHype)} to ${short(end)}`;
 }
 /** The panels that are a chart in one view and a table in the other: the question the chart answers, and the name of the table. */
 export const TITLE = {

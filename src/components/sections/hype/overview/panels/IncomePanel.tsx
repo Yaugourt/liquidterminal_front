@@ -40,7 +40,7 @@ export function IncomePanel({ block, state }: { block: HypeBlock<HypeOverviewInc
           </Figs>
         ) : null
       }
-      legend={<><OriginLegend days={days} notRead={notRead} /><ReadNotes block={block} /></>}
+      legend={<><OriginLegend days={days} notRead={notRead} /><ReadNotes block={block} income /></>}
       door={hypeDoor("Revenue")}
       skeleton="block"
       reserveHeight={230}

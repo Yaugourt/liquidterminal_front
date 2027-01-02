@@ -4,7 +4,7 @@ import type { FaqEntry } from "@/components/socle/Faq";
 export const EXPOSURE_FAQ: readonly FaqEntry[] = [
   {
     q: "Whose positions are these?",
-    a: "The wallets of the positioning cohort: the first 50 addresses by 24 hour volume, then the best 24 hour results, up to 80. They are top traders, not the market and not \"smart money\". The cohort is picked again at every reading, so a position can leave the page because its wallet left the lists.",
+    a: "The wallets of the positioning cohort: the first 50 addresses by 24 hour volume, then the best 24 hour results, up to 80. They are top traders, not the market and not \"smart money\". A wallet with no volume on native markets over the 24 hours is left out. The cohort is picked again at every reading, once a minute, so a position can leave the page because its wallet left the lists.",
   },
   {
     q: "What does \"in profit since entry\" compare?",
@@ -16,7 +16,7 @@ export const EXPOSURE_FAQ: readonly FaqEntry[] = [
   },
   {
     q: "Which markets are counted?",
-    a: "Native perpetual markets only. The account state Hyperliquid gives carries no HIP-3 market, so no figure here includes one.",
+    a: "Native perpetual markets only. Hyperliquid gives the state of an account one perp DEX at a time, and this page reads the native one: a wallet here can also hold HIP-3 positions, and no figure includes them.",
   },
   {
     q: "Where does the liquidation price come from?",
@@ -40,11 +40,11 @@ export const EXPOSURE_FAQ: readonly FaqEntry[] = [
   },
   {
     q: "Does the history follow the same wallets?",
-    a: "No. The group is picked again every hour from the 24 hour lists, so a rise can be a wallet that joined, not one that added. The legend counts how many entered over the window.",
+    a: "No. The group is picked again at every reading, and the history keeps one reading an hour, so a rise can be a wallet that joined, not one that added. The legend counts how many entered over the window. The number of wallets read also changes from hour to hour: an hour with fewer wallets can look like a cut, so the tip gives it.",
   },
   {
     q: "What does the liquidation curve assume?",
-    a: "That every market moves against the positions by the same share at once, and that no wallet adds margin or closes. It adds up the value of the positions whose liquidation price is within that move. Real liquidations come one market at a time: it measures how far the prices stand, not what will happen.",
+    a: "That one market moves at a time. The liquidation price Hyperliquid gives a position is the price of its own market at which it would be liquidated, the rest of the account unchanged. The curve adds up the value of the positions whose price is within each move, with no margin added and nothing closed. It is not what a fall of the whole market would liquidate: with cross margin, the losses of a wallet's other positions use the same margin, so its positions would be liquidated at smaller moves than drawn. That amount is not estimated here, because the copy of the positions this page reads does not hold the margin of each wallet.",
   },
   {
     q: "What is the unrealized result by market?",

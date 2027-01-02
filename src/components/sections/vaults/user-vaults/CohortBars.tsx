@@ -28,9 +28,10 @@ const TICKS = [0, 0.25, 0.5, 0.75, 1];
 function useWords(floor: string, running: boolean, last: CohortRow | undefined) {
   const name = (row: CohortRow) => `${quarterText(row.from)}${running && row === last ? ", to date" : ""}`;
   const labels = { closed: "Closed", openSmall: `Open, under ${floor}`, openLarge: `Open, ${floor} or more` };
+  const none = (row: CohortRow) => (running && row === last ? "no vault opened yet" : "no vault opened");
   const part = (row: CohortRow, key: keyof typeof labels) => `${countText(row[key])} (${shareText(shareOf(row[key], openedIn(row))) || "no vault"})`;
-  const describe = (row: CohortRow) => (openedIn(row) === 0 ? `${name(row)}: no vault opened` : `${name(row)}: ${plural(openedIn(row), "vault")} opened. ${COHORT_PARTS.map(({ key }) => `${labels[key]}: ${part(row, key)}`).join(", ")}`);
-  return { name, labels, part, describe };
+  const describe = (row: CohortRow) => (openedIn(row) === 0 ? `${name(row)}: ${none(row)}` : `${name(row)}: ${plural(openedIn(row), "vault")} opened. ${COHORT_PARTS.map(({ key }) => `${labels[key]}: ${part(row, key)}`).join(", ")}`);
+  return { name, labels, none, part, describe };
 }
 
 /**
@@ -47,7 +48,7 @@ function CohortColumns({ rows, floor, running, height }: CohortBarsProps) {
   const [cursor, setCursor] = useState<number | null>(null);
   const [anchor, setAnchor] = useState<TipAnchor | null>(null);
   const [spoken, setSpoken] = useState("");
-  const { name, labels, part, describe } = useWords(floor, running, rows[rows.length - 1]);
+  const { name, labels, none, part, describe } = useWords(floor, running, rows[rows.length - 1]);
 
   const slot = rows.length > 0 ? Math.max(0, width - LEFT) / rows.length : 0;
   // Two counts side by side need the width: under it, every other one goes up a line.
@@ -141,8 +142,8 @@ function CohortColumns({ rows, floor, running, height }: CohortBarsProps) {
       <RowTipCard anchor={anchor}>
         {cursor !== null && anchor && rows[cursor] && (
           <>
-            <TipTitle>{`${name(rows[cursor])}: ${plural(openedIn(rows[cursor]), "vault")} opened`}</TipTitle>
-            {[...COHORT_PARTS].reverse().map(({ key }) => (
+            <TipTitle>{`${name(rows[cursor])}: ${openedIn(rows[cursor]) === 0 ? none(rows[cursor]) : `${plural(openedIn(rows[cursor]), "vault")} opened`}`}</TipTitle>
+            {openedIn(rows[cursor]) > 0 && [...COHORT_PARTS].reverse().map(({ key }) => (
               <TipLine key={key}>
                 <TipFigure label={labels[key]} value={part(rows[cursor], key)} />
               </TipLine>

@@ -215,17 +215,18 @@ export function PortfolioMarginView() {
             minus 10% kept by the protocol as a liquidation buffer.
           </p>
           <p>
-            The whole account is liquidated, not one position, once its portfolio margin ratio passes 0.95. Each collateral
-            counts at its liquidation threshold, 0.5 + 0.5 × LTV. Liquidated assets are taken over by the system backstop,
-            without going through the order book.
+            The account is measured as a whole, not position by position: it can be liquidated once its portfolio margin
+            ratio passes 0.95. Each collateral counts at its liquidation threshold, 0.5 + 0.5 × LTV. The backstop liquidator
+            takes over the collateral and the debt directly, 20% at a time or all at once when the account is further under.
           </p>
           <p>
             Hyperliquid has no public list of these accounts. We check the mode of every account between $10k and $25M on the
-            leaderboard, the documented eligibility range, largest first, so the list grows as the scan runs. Sub-accounts are
-            margined separately and are not all on the leaderboard.
+            leaderboard, largest first, so the list grows as the scan runs. The documentation also lets in a smaller account
+            with more than $5M of weighted volume: those are not checked. Sub-accounts are margined separately and are not all
+            on the leaderboard.
           </p>
           <p>
-            Most large borrowers hedge: they short the perp of the coin they post. A liquidation price that ignores the hedge
+            Many large borrowers hedge: they short the perp of the coin they post. A liquidation price that ignores the hedge
             would be wrong, so this page shows Hyperliquid&apos;s own health instead of a price.{" "}
             <a
               href="https://hyperliquid.gitbook.io/hyperliquid-docs/trading/portfolio-margin"

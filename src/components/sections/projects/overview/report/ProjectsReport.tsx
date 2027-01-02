@@ -11,7 +11,7 @@ import type { ChapterText } from "../../../perpetuals/shared/report-parts";
 import { useIsPhone } from "../../../perpetuals/shared/checkup/PhoneFold";
 import { createSourceList, readNote, ReportFigure, ReportTable, ReportWaiting } from "../../../perpetuals/shared/report-parts";
 import { Gap } from "../../shared/Gap";
-import { dayText, GAP_TEXT, projectsText, usdText } from "../../shared/labels";
+import { dayText, GAP_TEXT, LENDING_NOTE, projectsText, usdText, weekNote } from "../../shared/labels";
 import { againstHype, BESIDE_HYPE, largestDays, movesView, oldestReadAt, shareOf, singleProjectCategories } from "../model";
 import { earnRows, medianOf, peaksView } from "../figures";
 
@@ -47,7 +47,7 @@ const moveColumns = (hype: number): DataTableColumn<ProjectsMoveRow>[] => [
 
 const peakColumns: DataTableColumn<ProjectsPeakRow>[] = [
   { id: "project", header: "Project", width: "minmax(0,1fr)", cell: (row) => row.title },
-  { id: "now", header: "TVL", width: "72px", numeric: true, cell: (row) => usdText(row.nowUsd) },
+  { id: "now", header: "Last day", width: "72px", numeric: true, cell: (row) => usdText(row.nowUsd) },
   { id: "best", header: "Best", width: "72px", numeric: true, cell: (row) => usdText(row.peakUsd) },
   { id: "day", header: "On", width: "104px", numeric: true, cell: (row) => dayText(row.peakDay) },
   { id: "share", header: "Of its best", width: "88px", numeric: true, cell: (row) => pctText(row.share) },
@@ -121,7 +121,7 @@ export function ProjectsReport({ data, onRetry }: { data: ProjectsOverview; onRe
       subject: "Best day",
       title: `The median of ${projectsText(history.peaks.length)} holds ${pctText(peaks.median)} of what it held on its best day.`,
       text: `${formatCount(peaks.half)} hold less than half of it. Both figures are in dollars, so HYPE's price moves them too. A best day is looked for in the days kept for each project, since its first one.`,
-      figure: { caption: `The ${formatCount(peaks.rows.length)} largest, on ${dayText(history.to)} and on their best day`, note: `Source ${historySource}.`, node: <ReportTable caption="TVL now and on the best day" columns={phone ? peakColumns.filter((column) => column.id !== "day") : peakColumns} rows={peaks.rows} rowId={(row) => String(row.projectId)} /> },
+      figure: { caption: `The ${formatCount(peaks.rows.length)} largest, on ${dayText(history.to)} and on their best day`, note: `Source ${historySource}.`, node: <ReportTable caption="TVL on the last stored day and on the best day" columns={phone ? peakColumns.filter((column) => column.id !== "day") : peakColumns} rows={peaks.rows} rowId={(row) => String(row.projectId)} /> },
     });
   }
 
@@ -141,9 +141,9 @@ export function ProjectsReport({ data, onRetry }: { data: ProjectsOverview; onRe
     chapters.push({
       id: "batches",
       subject: "Added",
-      title: `The rows were created on ${formatCount(batches.days)} days; the ${formatCount(largest.days)} largest hold ${pctText(shareOf(largest.added, g.listed))} of them.`,
+      title: `The rows were created on ${formatCount(batches.days)} days${largest ? `; the ${formatCount(largest.days)} largest hold ${pctText(shareOf(largest.added, g.listed))} of them` : ""}.`,
       text: "The directory grows by imports: a creation day is a batch, not a launch, so no growth is read from it.",
-      figure: { caption: "Rows by creation day, the newest first", note: `Source ${directorySource}.`, node: <ReportTable caption="Rows by creation day" columns={batchColumns} rows={batches.rows} rowId={(row) => row.day} /> },
+      figure: { caption: batches.days > batches.rows.length ? `Rows by creation day, the ${formatCount(batches.rows.length)} newest of ${formatCount(batches.days)}` : "Rows by creation day, the newest first", note: `Source ${directorySource}.`, node: <ReportTable caption="Rows by creation day" columns={batchColumns} rows={batches.rows} rowId={(row) => row.day} /> },
     });
   }
 
@@ -155,8 +155,8 @@ export function ProjectsReport({ data, onRetry }: { data: ProjectsOverview; onRe
       id: "index",
       subject: "Third-party index",
       title: `${formatCount(index.withTvl)} of the ${formatCount(index.linked)} linked projects report a TVL on Hyperliquid in a third-party index.`,
-      text: `The ${formatCount(largest.length)} largest are listed, sorted by that figure. The list carries no rank and is never added up. ${formatCount(index.underFloor)} figures under ${usdText(index.floorUsd)} are not shown.${each === null ? "" : ` The median project brings ${usdText(each)} in fees a day for each $1M of TVL.`}`,
-      figure: { caption: "Linked projects by TVL on Hyperliquid, third-party index", note: `Source ${indexSource}.`, node: <ReportTable caption="Linked projects by TVL on Hyperliquid" columns={phone ? indexColumns.filter((column) => column.id !== "fees") : indexColumns} rows={largest} rowId={(row) => String(row.projectId)} /> },
+      text: `The ${formatCount(largest.length)} largest are listed, sorted by that figure. The list carries no rank and is never added up. ${formatCount(index.underFloor)} figures under ${usdText(index.floorUsd)} are not shown.${each === null ? "" : ` The median project brings ${usdText(each)} in fees a day, paid by its users, for each $1M of TVL.`} ${LENDING_NOTE}.`,
+      figure: { caption: "Linked projects by TVL on Hyperliquid, third-party index", note: `${weekNote(index.change7dTo) ? `The change is over ${weekNote(index.change7dTo)}. ` : ""}Source ${indexSource}.`, node: <ReportTable caption="Linked projects by TVL on Hyperliquid" columns={phone ? indexColumns.filter((column) => column.id !== "fees") : indexColumns} rows={largest} rowId={(row) => String(row.projectId)} /> },
     });
   }
 

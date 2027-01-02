@@ -40,7 +40,9 @@ const dir = path.resolve("src/services/priority-fees");
 const types = await import(pathToFileURL(path.join(dir, "types.ts")).href);
 const { parsePriorityFeesOverview, CONTRACT_MISMATCH } = await import(pathToFileURL(path.join(dir, "parse.ts")).href);
 
-const { gossipPrices, priorityUse, unpricedWords, USE_DAYS } = await import(pathToFileURL(path.resolve("src/components/sections/priority-fees/overview/model.ts")).href);
+const overviewDir = path.resolve("src/components/sections/priority-fees/overview");
+const { absentSlots, absentWords, gossipPrices, payersOff, priorityUse, unpricedWords, USE_DAYS } = await import(pathToFileURL(path.join(overviewDir, "model.ts")).href);
+const { priorityFeesFaq } = await import(pathToFileURL(path.join(overviewDir, "faq.ts")).href);
 
 const fixtureDir = path.resolve("scripts/fixtures/priority-fees");
 /** The recording: the request, the clock, and the response the route gave (status, headers, body). */
@@ -58,7 +60,7 @@ const check = (label, fn) => {
 };
 
 const blockNames = Object.keys(types.PRIORITY_FEES_BLOCK_SCHEMAS);
-for (const name of ["normal", "stale", "partial"]) {
+for (const name of ["normal", "stale", "partial", "payers-off"]) {
   const raw = answer(name);
   for (const block of blockNames) check(`${name}: ${block} fits its schema`, () => types.PRIORITY_FEES_BLOCK_SCHEMAS[block].parse(raw[block]));
   check(`${name}: parsePriorityFeesOverview keeps every block as the back sent it`, () => {
@@ -139,7 +141,8 @@ check("contract: two winners of one network are two rows, and a whole address is
 
 // The figures of "Fills and addresses that pay" are worked out again from the raw days, by another way than the page's.
 const counted = normal.daily.data.days.filter((d) => !d.partial && d.fills !== null && d.allFills);
-const nearestRank = (values) => values.find((value) => values.filter((other) => other < value).length < values.length / 2 && values.filter((other) => other <= value).length >= values.length / 2);
+const lower = (values) => values.find((value) => values.filter((other) => other < value).length < values.length / 2 && values.filter((other) => other <= value).length >= values.length / 2);
+const middleOf = (values) => (lower(values) - lower(values.map((value) => -value))) / 2;
 check("use: a share is the fills that paid over every fill, and a day without its counts is a hole, never a zero", () => {
   const use = priorityUse(normal.daily.data.days);
   const raw = new Map(normal.daily.data.days.map((d) => [d.day, d]));
@@ -156,8 +159,8 @@ check("use: the medians, the highest day and the last one", () => {
   const latest = counted.slice(-USE_DAYS);
   const first = counted.slice(0, USE_DAYS);
   for (const [median, days] of [[use.latest, latest], [use.first, first]]) {
-    assert.equal(median.share, nearestRank(days.map((d) => d.fills / d.allFills)));
-    assert.equal(median.payers, nearestRank(days.map((d) => d.payers)));
+    assert.equal(median.share, middleOf(days.map((d) => d.fills / d.allFills)));
+    assert.equal(median.payers, middleOf(days.map((d) => d.payers)));
   }
   assert.equal(use.highest.share, Math.max(...counted.map((d) => d.fills / d.allFills)));
   assert.equal(use.last.day, "2026-12-17");
@@ -177,23 +180,29 @@ check("stale: the copies past three cadences are stale with PF_COPY_STALE and ke
   assert.equal(stale.daily.status, "ok", "hourly cadence: not stale after 51 minutes");
 });
 
-check("gossip prices: every stored price is the one of the recent auctions, and the panel adds up", () => {
+check("gossip prices: a price is the one of the recent auctions, and the totals add the same ones", () => {
   const g = normal.gossipCycles.data;
   const view = gossipPrices(g.costs);
   const recent = new Map(g.recent.map((c) => [`${c.slot}|${c.start}`, c.price]));
   for (const row of view.rows) {
     const kept = recent.get(`${row.slot}|${row.start}`);
-    assert.equal(row.stored, kept !== null);
-    if (kept !== null) assert.equal(row.price, kept);
+    assert.equal(row.price, kept);
     assert.ok(row.price >= view.floor);
   }
-  assert.deepEqual([view.auctions, view.rows.length, view.stored, view.recovered], [g.auctions, 40, g.priced, g.unpriced]);
+  assert.deepEqual([view.auctions, view.rows.length, view.stored, view.recovered], [g.auctions, 40, 12, 28]);
+  assert.deepEqual([g.priced, g.unpriced], [view.rows.length + view.unsold, view.waiting + view.unread]);
+  const sum = view.rows.reduce((total, row) => total + row.price, 0);
+  for (const total of [g.burned, ...[g.byDay, g.bySlot, g.winners].map((rows) => rows.reduce((all, row) => all + row.burned, 0))]) assert.ok(Math.abs(total - sum) < 1e-8, `${total} against ${sum}`);
   for (const slot of view.slots) {
     const prices = view.rows.filter((row) => row.slot === slot.slot).map((row) => row.price);
-    assert.equal(slot.median, nearestRank(prices));
+    assert.equal(slot.median, middleOf(prices));
     assert.deepEqual([slot.lowest, slot.highest], [Math.min(...prices), Math.max(...prices)]);
   }
   assert.deepEqual(unpricedWords(view), []);
+  // Three slots run, two are in the stored readings: every panel that adds them up says which one is missing.
+  assert.deepEqual(absentSlots(normal), [2]);
+  assert.deepEqual(absentWords([2]), ["Slot 2: not in the stored readings"]);
+  assert.deepEqual([absentSlots({ ...normal, gossipLive: { ...normal.gossipLive, data: null } }), absentWords([])], [[], []]);
   console.log(`     ${view.slots.map((s) => `slot ${s.slot}: median ${s.median}, ${s.lowest} to ${s.highest}`).join("; ")}`);
 });
 check("gossip prices: an auction that waits for the next one has no price, and an older back gives no panel", () => {
@@ -213,6 +222,22 @@ check("partial: the blocks with no copy are unavailable with their reason, the o
     assert.deepEqual(partial[block].reasons, [reason], block);
   }
   for (const block of ["window24h", "hourly", "gossipLive"]) assert.ok(partial[block].data !== null, block);
+});
+
+check("payers off: the two rankings say they are switched off, and only that reason is a switch", () => {
+  const off = answer("payers-off");
+  for (const block of ["payers24h", "payers7d"]) assert.deepEqual(off[block], { status: "unavailable", readAt: null, source: [], reasons: [types.PAYERS_OFF_REASON], data: null }, block);
+  assert.equal(payersOff(parsePriorityFeesOverview(off)), true);
+  // A ranking that could not be read is a failure with its Retry, and a page with no answer yet says nothing.
+  for (const name of ["normal", "stale", "partial"]) assert.equal(payersOff(answer(name)), false, name);
+  assert.equal(payersOff(null), false);
+  assert.equal(payersOff({ ...normal, payers24h: off.payers24h }), false, "one window still has its ranking");
+});
+check("payers off: the questions about the ranking leave the page, the others stay", () => {
+  const all = priorityFeesFaq(false).map((entry) => entry.q);
+  const left = priorityFeesFaq(true).map((entry) => entry.q);
+  assert.deepEqual(all.filter((q) => !left.includes(q)), ["Do the largest payers pay more each time?", "Who are the payers?"]);
+  assert.ok(left.every((q) => all.includes(q)));
 });
 
 check("not modified: 304 with no body and the ETag of the normal answer", () => {

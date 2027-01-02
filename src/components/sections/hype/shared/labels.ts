@@ -11,6 +11,22 @@ export const ORIGIN_LABEL: Record<IncomeOrigin, string> = {
   reserve: "Reserve yield",
 };
 
+/** The same names inside a sentence. */
+const ORIGIN_NAME: Record<IncomeOrigin, string> = {
+  perp: "perp fees",
+  spot: "spot fees",
+  hip4: "HIP-4 fees",
+  hip1: "spot auctions",
+  hip3: "HIP-3 auctions",
+  priority: "priority fees",
+  reserve: "reserve yield",
+};
+/** "HIP-4 fees, HIP-3 auctions and priority fees", always in the order of the legends. */
+export function originNames(origins: readonly IncomeOrigin[]): string {
+  const names = (Object.keys(ORIGIN_NAME) as IncomeOrigin[]).filter((origin) => origins.includes(origin)).map((origin) => ORIGIN_NAME[origin]);
+  return names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}` : (names[0] ?? "");
+}
+
 /** The colour of an origin, the same on every chart. An estimated origin is always hatched, whatever the chart. */
 export const ORIGIN_INK: Record<IncomeOrigin, { ink: InkId; estimated: boolean }> = {
   perp: { ink: "blue", estimated: false },

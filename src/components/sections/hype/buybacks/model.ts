@@ -36,6 +36,20 @@ export function paceHours(pace: BuybackPace, from: number): { at: number; hour: 
   return out;
 }
 
+export interface PaceFigures {
+  /** The closed hours read. An hour in progress is in none of these figures. */
+  closed: number;
+  mean: number;
+  busiest: { at: number; value: number };
+}
+/** The average and the busiest closed hour of a window, in the unit its bars are drawn in. Null when no closed hour was read. */
+export function paceFigures(hours: readonly { hour: PaceHour | null }[], measure: "usd" | "hype" | "fills"): PaceFigures | null {
+  const closed = hours.flatMap(({ hour }) => (hour && !hour.inProgress ? [hour] : []));
+  if (closed.length === 0) return null;
+  const busiest = closed.reduce((best, row) => (row[measure] > best[measure] ? row : best));
+  return { closed: closed.length, mean: closed.reduce((sum, row) => sum + row[measure], 0) / closed.length, busiest: { at: busiest.at, value: busiest[measure] } };
+}
+
 /* ---- at which hour of the day the fund buys ---- */
 
 /** Under this many closed hours, an hour of the day has no median. */

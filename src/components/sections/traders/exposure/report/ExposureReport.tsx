@@ -3,11 +3,11 @@
 import { RankBar } from "@/components/socle/RankBar";
 import { ReportChapter, ReportSheet, type ReportFinding } from "@/components/socle/ReportSheet";
 import type { PositioningSeries } from "@/services/perps";
-import type { TradersExposure } from "@/services/traders";
+import type { Block, TradersExposure } from "@/services/traders";
 import { useIsPhone } from "../../../perpetuals/shared/checkup/PhoneFold";
 import { ReportFigure } from "../../../perpetuals/shared/report-parts";
-import { countText, pctText, signedUsdText, stampText, usdText } from "../../shared/labels";
-import { bookResult, DISTANCE_TEXT, historyEnds, hourText, LEVERAGE_TEXT, marketResults } from "../model";
+import { countText, missingText, oldText, pctText, shortCountText, signedUsdText, stampText, usdText } from "../../shared/labels";
+import { bookResult, DISTANCE_TEXT, historyEnds, historyMissingText, hourText, LEVERAGE_TEXT, marketResults, outsideBuckets } from "../model";
 import { BucketTable } from "../panels/BucketTable";
 import { EntryDots, useEntryLanes } from "../panels/EntryDots";
 import { FundingKeys, FundingTable } from "../panels/FundingPanel";
@@ -19,7 +19,7 @@ const REPORT_MARKETS = 10;
  * The Report of the Exposure: what the read wallets hold, as sentences about a group of top traders, never about the
  * market and never a signal. A chapter whose block was not read says so in one line.
  */
-export function ExposureReport({ data, history, readAt }: { data: TradersExposure; history: PositioningSeries | null; readAt: number }) {
+export function ExposureReport({ data, history, readAt }: { data: TradersExposure; history: Block<PositioningSeries> | null; readAt: number }) {
   const phone = useIsPhone();
   const g = data.glance.data;
   const lev = data.leverage.data;
@@ -31,9 +31,10 @@ export function ExposureReport({ data, history, readAt }: { data: TradersExposur
   const held = data.positions.data;
   const drawing = useEntryLanes(markets, held);
   const results = held ? marketResults(held.rows) : null;
-  const ends = historyEnds(history);
+  const ends = historyEnds(history?.data ?? null);
   const book = held && held.rows.length > 0 ? bookResult(held.rows) : null;
-  const notRead = (what: string) => <p className="text-text-secondary">{`${what} could not be read for this Report.`}</p>;
+  const notRead = (what: string, block: Block<unknown>) => <p className="text-text-secondary">{missingText(what, block)}</p>;
+  const short = liq && shortCountText(liq);
   const positions = g ? g.longPositions + g.shortPositions : 0;
   const value = g ? g.longValue + g.shortValue : 0;
 
@@ -41,7 +42,7 @@ export function ExposureReport({ data, history, readAt }: { data: TradersExposur
     ...(g ? [{ id: "book", text: `${countText(g.withPosition)} of ${countText(g.addressesRead)} top-trader wallets read hold ${countText(positions)} open positions worth ${usdText(value)}, ${pctText(value > 0 ? g.longValue / value : null)} of it long.` }] : []),
     ...(dist ? [{ id: "distance", text: `Of ${countText(dist.counted + dist.noPrice + dist.above + dist.pastMark)} positions, ${countText(dist.noPrice)} have no liquidation price from Hyperliquid and ${countText(dist.above)} sit above 100% (indicative).` }] : []),
     ...(funding && funding.rows.length > 0 ? [{ id: "funding", text: `At the current funding rate the group ${funding.net >= 0 ? "receives" : "pays"} ${hourText(Math.abs(funding.net))} an hour.` }] : []),
-    ...(liq ? [{ id: "liquidated", text: `${countText(liq.wallets)} wallets were liquidated on Hyperliquid in ${liq.hours} hours.` }] : []),
+    ...(liq ? [{ id: "liquidated", text: `${short ? "At least " : ""}${countText(liq.wallets)} wallets were liquidated on Hyperliquid in ${liq.hours} hours.` }] : []),
   ];
 
   return (
@@ -52,7 +53,7 @@ export function ExposureReport({ data, history, readAt }: { data: TradersExposur
       readAt={new Date(readAt)}
       findings={findings}
       sources={[
-        { n: 1, label: "Hyperliquid, account states of the cohort wallets, read by the positioning loop" },
+        { n: 1, label: "The data source, account states of the cohort wallets as Hyperliquid gives them, read by the positioning loop" },
         { n: 2, label: "Liquid Terminal API, liquidation table (liquidated wallets, 24 hours)" },
         ...(funding ? [{ n: 3, label: "Hyperliquid, current funding rate of the native markets" }] : []),
         ...(ends ? [{ n: funding ? 4 : 3, label: "Liquid Terminal API, hourly history of the cohort" }] : []),
@@ -60,9 +61,9 @@ export function ExposureReport({ data, history, readAt }: { data: TradersExposur
     >
       <ReportChapter id="book" n={1} subject="Open positions" title="The book read">
         {g ? (
-          <p>{`${countText(g.addressesRead)} wallets were read (up to ${countText(g.cohortSize)} are picked), ${countText(g.withPosition)} with a position. They hold ${countText(g.longPositions)} long and ${countText(g.shortPositions)} short positions: ${usdText(g.longValue)} long and ${usdText(g.shortValue)} short.${g.largest ? ` The largest is a ${g.largest.side} on ${g.largest.coin}, ${usdText(g.largest.value)}.` : ""}`}</p>
+          <p>{`${countText(g.addressesRead)} wallets were read (up to ${countText(g.cohortSize)} are picked), ${countText(g.withPosition)} with a position. They hold ${countText(g.longPositions)} long and ${countText(g.shortPositions)} short positions: ${usdText(g.longValue)} long and ${usdText(g.shortValue)} short.${g.largest ? ` The largest is a ${g.largest.side} on ${g.largest.coin}, ${usdText(g.largest.value)}.` : ""}${oldText(data.glance)}`}</p>
         ) : (
-          notRead("The positions")
+          notRead("The positions", data.glance)
         )}
       </ReportChapter>
       <ReportChapter
@@ -85,9 +86,9 @@ export function ExposureReport({ data, history, readAt }: { data: TradersExposur
         }
       >
         {book ? (
-          <p>{`${countText(book.winning)} of ${countText(book.read)} positions are in profit, ${pctText(book.winningShare)} of the value. Together they stand at ${signedUsdText(book.total)} unrealized${book.largest ? `; the largest single result is ${signedUsdText(book.largest.unrealizedPnl)}, on one ${book.largest.coin} ${book.largest.side}` : ""}.`}</p>
+          <p>{`${countText(book.winning)} of ${countText(book.read)} positions are in profit, ${pctText(book.winningShare)} of the value. Together they stand at ${signedUsdText(book.total)} unrealized${book.largest ? `; the largest single result is ${signedUsdText(book.largest.unrealizedPnl)}, on one ${book.largest.coin} ${book.largest.side}` : ""}.${oldText(data.positions)}`}</p>
         ) : (
-          notRead("The entries")
+          notRead("The entries", data.positions)
         )}
       </ReportChapter>
       <ReportChapter
@@ -113,9 +114,9 @@ export function ExposureReport({ data, history, readAt }: { data: TradersExposur
         }
       >
         {funding ? (
-          <p>{`If the current rates held, the positions read would receive ${hourText(funding.received)} and pay ${hourText(-funding.paid)} an hour, on ${usdText(funding.value)} held. ${countText(funding.walletsReceiving)} wallets would receive and ${countText(funding.walletsPaying)} would pay, all their positions together. It is not the funding they paid: the rate changes every hour.`}</p>
+          <p>{`If the current rates held, the positions read would receive ${hourText(funding.received)} and pay ${hourText(-funding.paid)} an hour, on ${usdText(funding.value)} held. ${countText(funding.walletsReceiving)} wallets would receive and ${countText(funding.walletsPaying)} would pay, all their positions together. It is not the funding they paid: the rate changes every hour.${oldText(data.funding)}`}</p>
         ) : (
-          notRead("The funding rates")
+          notRead("The funding rates", data.funding)
         )}
       </ReportChapter>
       <ReportChapter
@@ -135,9 +136,10 @@ export function ExposureReport({ data, history, readAt }: { data: TradersExposur
           <p>
             {lev.median !== null && lev.weightedMedian !== null ? `The median leverage is ${lev.median}x when every position counts once, and ${lev.weightedMedian}x when positions weigh by their value.` : "No position is open."}
             {margin ? ` Cross margin holds ${usdText(margin.cross.value)} in ${countText(margin.cross.positions)} positions, isolated ${usdText(margin.isolated.value)} in ${countText(margin.isolated.positions)}.` : ""}
+            {oldText(data.leverage)}
           </p>
         ) : (
-          notRead("The leverage")
+          notRead("The leverage", data.leverage)
         )}
       </ReportChapter>
       <ReportChapter
@@ -147,8 +149,8 @@ export function ExposureReport({ data, history, readAt }: { data: TradersExposur
         title="Distance to liquidation"
         figure={
           dist && (
-            <ReportFigure label="Table 2" caption="Value held by distance to liquidation" note="Distance from the mark of the same reading, on the side the position loses on.">
-              <BucketTable caption="Open positions by distance to liquidation" head="Distance" rows={dist.buckets.map((row) => ({ key: row.key, label: DISTANCE_TEXT[row.key] ?? row.key, value: row.value, positions: row.positions }))} phone={phone} />
+            <ReportFigure label="Table 2" caption="Value held by distance to liquidation" note="Distance from the mark of the same reading, on the side the position loses on, its own market moving alone. Shares are of every position in the table.">
+              <BucketTable caption="Open positions by distance to liquidation" head="Distance" rows={[...dist.buckets.map((row) => ({ key: row.key, label: DISTANCE_TEXT[row.key] ?? row.key, value: row.value, positions: row.positions })), ...outsideBuckets(held?.rows ?? [])]} phone={phone} />
             </ReportFigure>
           )
         }
@@ -156,10 +158,12 @@ export function ExposureReport({ data, history, readAt }: { data: TradersExposur
         {dist ? (
           <p>
             {`${countText(dist.counted)} positions have a liquidation price within 100% of the mark.`}
-            {` ${countText(dist.noPrice)} have no price from Hyperliquid and ${countText(dist.above)} are above 100%, which with cross margin is indicative only; neither is in the table.`}
+            {` ${countText(dist.noPrice)} have no price from Hyperliquid and ${countText(dist.above)} are above 100%, which with cross margin is indicative only${held ? ": each has its own line in the table" : ""}.`}
+            {` Each price supposes that its own market moves alone and that no margin is added. If every market moved at once, cross margin positions would be liquidated sooner: this Report does not estimate how much.`}
+            {oldText(data.distance)}
           </p>
         ) : (
-          notRead("The distances")
+          notRead("The distances", data.distance)
         )}
       </ReportChapter>
       <ReportChapter
@@ -188,33 +192,33 @@ export function ExposureReport({ data, history, readAt }: { data: TradersExposur
         }
       >
         {markets ? (
-          <p>{`${countText(markets.markets)} markets are held.${markets.largest ? ` The largest is ${markets.largest.coin} at ${usdText(markets.largest.value)}.` : ""}${markets.topTenShare !== null ? ` The ten largest hold ${pctText(markets.topTenShare)} of the value read.` : ""} ${countText(markets.singleAddress)} markets are held by one address only.`}</p>
+          <p>{`${countText(markets.markets)} markets are held.${markets.largest ? ` The largest is ${markets.largest.coin} at ${usdText(markets.largest.value)}.` : ""}${markets.topTenShare !== null ? ` The ten largest hold ${pctText(markets.topTenShare)} of the value read.` : ""} ${countText(markets.singleAddress)} markets are held by one address only.${oldText(data.markets)}`}</p>
         ) : (
-          notRead("The markets")
+          notRead("The markets", data.markets)
         )}
       </ReportChapter>
       <ReportChapter id="liquidated" n={7} subject="All wallets" title="Liquidated wallets">
         {liq ? (
-          <p>{`${countText(liq.wallets)} wallets were liquidated in ${liq.hours} hours (${countText(liq.walletsRepeat)} more than once): ${countText(liq.events)} events, ${countText(liq.longs)} of longs and ${countText(liq.shorts)} of shorts, ${usdText(liq.notional)} in all, the largest ${usdText(liq.largest)}. Counted from our liquidation table, at its own read time.`}</p>
+          <p>{`${countText(liq.wallets)} wallets were liquidated in ${liq.hours} hours (${countText(liq.walletsRepeat)} more than once): ${countText(liq.events)} events, ${countText(liq.longs)} of longs and ${countText(liq.shorts)} of shorts, ${usdText(liq.notional)} in all, the largest ${usdText(liq.largest)}. Counted from our liquidation table, at its own read time.${short ? ` ${short}.` : ""}${oldText(data.liquidated)}`}</p>
         ) : (
-          notRead("The liquidations")
+          notRead("The liquidations", data.liquidated)
         )}
       </ReportChapter>
       <ReportChapter id="results" n={8} subject="Open positions" title="Results by market">
         {results && (results.best[0] || results.worst.length > 0) ? (
           <p>
             {results.best[0] ? `The market with the largest unrealized gain for the group is ${results.best[0].coin} (${signedUsdText(results.best[0].result)}).` : "No market is in gain for the group."}
-            {results.worst.length > 0 ? ` The largest unrealized loss is on ${results.worst[results.worst.length - 1].coin} (${signedUsdText(results.worst[results.worst.length - 1].result)}).` : ""} Since each entry and before funding: what was closed is not in it.
+            {results.worst.length > 0 ? ` The largest unrealized loss is on ${results.worst[results.worst.length - 1].coin} (${signedUsdText(results.worst[results.worst.length - 1].result)}).` : ""} Since each entry and before funding: what was closed is not in it.{oldText(data.positions)}
           </p>
         ) : (
-          notRead("The results of the open positions")
+          notRead("The results of the open positions", data.positions)
         )}
       </ReportChapter>
       <ReportChapter id="history" n={9} subject="Hourly history" title="The group over time">
         {ends ? (
-          <p>{`Between ${stampText(ends.from.at)} and ${stampText(ends.to.at)} the value held long went from ${usdText(ends.from.long)} to ${usdText(ends.to.long)}, and the value held short from ${usdText(ends.from.short)} to ${usdText(ends.to.short)}. The group is picked again every hour, so a change can be a wallet that joined or left.`}</p>
+          <p>{`Between ${stampText(ends.from.at)} and ${stampText(ends.to.at)} the value held long went from ${usdText(ends.from.long)} to ${usdText(ends.to.long)}, and the value held short from ${usdText(ends.from.short)} to ${usdText(ends.to.short)}. The group is picked again at each reading, so a change can be a wallet that joined or left.${oldText(history, ends.to.at)}`}</p>
         ) : (
-          notRead("The hourly history")
+          <p className="text-text-secondary">{historyMissingText(history)}</p>
         )}
       </ReportChapter>
     </ReportSheet>

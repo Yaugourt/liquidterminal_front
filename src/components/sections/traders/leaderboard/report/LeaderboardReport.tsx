@@ -5,7 +5,7 @@ import { ReportChapter, ReportSheet, type ReportFinding } from "@/components/soc
 import type { Block, TradersLeaderboard } from "@/services/traders";
 import type { WinRate } from "@/services/traders/win-rate";
 import { ReportFigure } from "../../../perpetuals/shared/report-parts";
-import { countText, signedUsdText, stampText, usdText, WINDOW_TEXT } from "../../shared/labels";
+import { countText, missingText, oldText, signedUsdText, stampText, usdText, WINDOW_TEXT } from "../../shared/labels";
 import { WinRateDots } from "../panels/WinRateDots";
 import { winRateClaim, winRateDots } from "../win-rate";
 
@@ -21,7 +21,7 @@ export function LeaderboardReport({ data, winRate, readAt }: { data: TradersLead
   const drawn = w ? winRateDots(w) : null;
   const medians = w ? [w.often, w.others].map((side) => signedUsdText(side.medianResult) || "none") : [];
   const weekMonth = s?.pairs.find((pair) => pair.a === "week" && pair.b === "month") ?? null;
-  const notRead = (what: string) => <p className="text-text-secondary">{`${what} could not be read for this Report.`}</p>;
+  const notRead = (what: string, block: Block<unknown>) => <p className="text-text-secondary">{missingText(what, block)}</p>;
   const findings: ReportFinding[] = [
     ...(g ? [{ id: "traded", text: `${countText(g.traded)} of the ${countText(g.listed)} accounts Hyperliquid lists traded over the ${WINDOW_TEXT[g.window].toLowerCase()} window.` }] : []),
     ...(g?.ranked ? [{ id: "ranked", text: `The data source ranks ${countText(g.ranked.count)} addresses that traded over the same window.` }] : []),
@@ -44,16 +44,16 @@ export function LeaderboardReport({ data, winRate, readAt }: { data: TradersLead
     >
       <ReportChapter id="populations" n={1} subject="Listed accounts" title="Who the ranking covers">
         {g ? (
-          <p>{`Hyperliquid's ranking file lists ${countText(g.listed)} accounts. Over the ${WINDOW_TEXT[g.window].toLowerCase()} window ${countText(g.traded)} of them traded and are ranked; ${countText(g.noVolume)} had no volume and are kept apart. ${countText(g.roiFloor.eligible)} are above the ROI floor (an account from ${usdText(g.roiFloor.value)} with ${usdText(g.roiFloor.volume)} of volume). The file is a floor, never the number of traders.`}</p>
+          <p>{`Hyperliquid's ranking file lists ${countText(g.listed)} accounts. Over the ${WINDOW_TEXT[g.window].toLowerCase()} window ${countText(g.traded)} of them traded and are ranked; ${countText(g.noVolume)} had no volume and are kept apart. ${countText(g.roiFloor.eligible)} are above the ROI floor (an account from ${usdText(g.roiFloor.value)} with ${usdText(g.roiFloor.volume)} of volume). The file is a floor, never the number of traders.${oldText(data.glance)}`}</p>
         ) : (
-          notRead("The ranking file")
+          notRead("The ranking file", data.glance)
         )}
       </ReportChapter>
       <ReportChapter id="ranked" n={2} subject="Addresses that traded" title="The wider ranking">
         {g?.ranked ? (
           <p>{`The data source ranks ${countText(g.ranked.count)} addresses with at least one fill over the window${g.ranked.rankedAt ? ` (ranking of ${stampText(g.ranked.rankedAt)})` : ""}. It ranks from the largest down only, so its losses cannot be read from it.`}</p>
         ) : (
-          notRead("The data source's ranking for this window")
+          notRead("The data source's ranking for this window", data.glance)
         )}
       </ReportChapter>
       <ReportChapter
@@ -83,9 +83,9 @@ export function LeaderboardReport({ data, winRate, readAt }: { data: TradersLead
         }
       >
         {s ? (
-          <p>{`${weekMonth ? `${countText(weekMonth.count)} of the ${s.top} largest weekly gains are also among the ${s.top} largest of the month. ` : ""}${countText(s.allFour)} accounts are among the ${s.top} largest gains of all four windows.`}</p>
+          <p>{`${weekMonth ? `${countText(weekMonth.count)} of the ${s.top} largest weekly gains are also among the ${s.top} largest of the month. ` : ""}${countText(s.allFour)} accounts are among the ${s.top} largest gains of all four windows.${oldText(data.staying)}`}</p>
         ) : (
-          notRead("The ranking file")
+          notRead("The ranking file", data.staying)
         )}
       </ReportChapter>
       {w && drawn && (
@@ -100,7 +100,7 @@ export function LeaderboardReport({ data, winRate, readAt }: { data: TradersLead
             </ReportFigure>
           }
         >
-          <p>{`${claim ?? "No address won more than half of its trades."} The median result is ${medians[0]} for the first group and ${medians[1]} for the second. The addresses are the 50 with most volume and the 50 with most trades of the last ${w.hours} hours: chosen by activity, not by result, and not all the traders. ${countText(w.tooFewTrades)} with under ${w.minTrades} trades are left out. An address is not a person. The data source does not say what it counts as a trade here, nor whether fees are in the result.`}</p>
+          <p>{`${claim ?? "No address won more than half of its trades."} The median result is ${medians[0]} for the first group and ${medians[1]} for the second. The addresses are the 50 with most volume and the 50 with most trades of the last ${w.hours} hours: chosen by activity, not by result, and not all the traders. ${countText(w.tooFewTrades)} with under ${w.minTrades} trades are left out. An address is not a person. The data source does not say what it counts as a trade here, nor whether fees are in the result.${oldText(winRate)}`}</p>
         </ReportChapter>
       )}
     </ReportSheet>

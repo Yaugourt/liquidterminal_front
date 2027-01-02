@@ -4464,29 +4464,29 @@
             "from": 1797617520000,
             "to": 1797620940000,
             "auctions": 40,
-            "priced": 12,
-            "unpriced": 28,
-            "burned": 12.15975795,
+            "priced": 40,
+            "unpriced": 0,
+            "burned": 24.6538267,
             "byDay": [
               {
                 "day": "2026-12-18",
-                "burned": 12.15975795,
+                "burned": 24.6538267,
                 "auctions": 40,
-                "unpriced": 28
+                "unpriced": 0
               }
             ],
             "bySlot": [
               {
                 "slot": 0,
                 "auctions": 20,
-                "unpriced": 10,
-                "burned": 11.93059616
+                "unpriced": 0,
+                "burned": 22.53114914
               },
               {
                 "slot": 1,
                 "auctions": 20,
-                "unpriced": 18,
-                "burned": 0.22916179
+                "unpriced": 0,
+                "burned": 2.12267756
               }
             ],
             "recent": [
@@ -4507,14 +4507,14 @@
               {
                 "slot": 0,
                 "start": 1797620760000,
-                "price": null,
+                "price": 0.99830511,
                 "winner": "203.0.113.x",
                 "winnerKey": "e300f9dd82cb4094"
               },
               {
                 "slot": 1,
                 "start": 1797620760000,
-                "price": null,
+                "price": 0.12657654,
                 "winner": "192.0.2.x",
                 "winnerKey": "3d36bf434d4e610e"
               },
@@ -4528,49 +4528,49 @@
               {
                 "slot": 1,
                 "start": 1797620580000,
-                "price": null,
+                "price": 0.111588,
                 "winner": "198.51.100.x",
                 "winnerKey": "012f2ee9fcf68cc1"
               },
               {
                 "slot": 0,
                 "start": 1797620400000,
-                "price": null,
+                "price": 1.00142547,
                 "winner": "192.0.2.x",
                 "winnerKey": "3d36bf434d4e610e"
               },
               {
                 "slot": 1,
                 "start": 1797620400000,
-                "price": null,
+                "price": 0.10262168,
                 "winner": "198.51.100.x",
                 "winnerKey": "012f2ee9fcf68cc1"
               },
               {
                 "slot": 0,
                 "start": 1797620220000,
-                "price": null,
+                "price": 1.05057324,
                 "winner": "192.0.2.x",
                 "winnerKey": "3d36bf434d4e610e"
               },
               {
                 "slot": 1,
                 "start": 1797620220000,
-                "price": null,
+                "price": 0.10216875,
                 "winner": "198.51.100.x",
                 "winnerKey": "012f2ee9fcf68cc1"
               },
               {
                 "slot": 0,
                 "start": 1797620040000,
-                "price": null,
+                "price": 1.05554344,
                 "winner": "192.0.2.x",
                 "winnerKey": "3d36bf434d4e610e"
               },
               {
                 "slot": 1,
                 "start": 1797620040000,
-                "price": null,
+                "price": 0.10206978,
                 "winner": "198.51.100.x",
                 "winnerKey": "012f2ee9fcf68cc1"
               },
@@ -4584,21 +4584,21 @@
               {
                 "slot": 1,
                 "start": 1797619860000,
-                "price": null,
+                "price": 0.10221834,
                 "winner": "198.51.100.x",
                 "winnerKey": "012f2ee9fcf68cc1"
               },
               {
                 "slot": 0,
                 "start": 1797619680000,
-                "price": null,
+                "price": 1.0561502,
                 "winner": "192.0.2.x",
                 "winnerKey": "3d36bf434d4e610e"
               },
               {
                 "slot": 1,
                 "start": 1797619680000,
-                "price": null,
+                "price": 0.10200502,
                 "winner": "198.51.100.x",
                 "winnerKey": "012f2ee9fcf68cc1"
               },
@@ -4612,49 +4612,49 @@
               {
                 "slot": 1,
                 "start": 1797619500000,
-                "price": null,
+                "price": 0.10230297,
                 "winner": "198.51.100.x",
                 "winnerKey": "012f2ee9fcf68cc1"
               },
               {
                 "slot": 0,
                 "start": 1797619320000,
-                "price": null,
+                "price": 1.05516188,
                 "winner": "192.0.2.x",
                 "winnerKey": "3d36bf434d4e610e"
               },
               {
                 "slot": 1,
                 "start": 1797619320000,
-                "price": null,
+                "price": 0.10191463,
                 "winner": "198.51.100.x",
                 "winnerKey": "012f2ee9fcf68cc1"
               },
               {
                 "slot": 0,
                 "start": 1797619140000,
-                "price": null,
+                "price": 1.05732663,
                 "winner": "192.0.2.x",
                 "winnerKey": "3d36bf434d4e610e"
               },
               {
                 "slot": 1,
                 "start": 1797619140000,
-                "price": null,
+                "price": 0.10264384,
                 "winner": "198.51.100.x",
                 "winnerKey": "012f2ee9fcf68cc1"
               },
               {
                 "slot": 0,
                 "start": 1797618960000,
-                "price": null,
+                "price": 1.03601247,
                 "winner": "192.0.2.x",
                 "winnerKey": "3d36bf434d4e610e"
               },
               {
                 "slot": 1,
                 "start": 1797618960000,
-                "price": null,
+                "price": 0.10222714,
                 "winner": "198.51.100.x",
                 "winnerKey": "012f2ee9fcf68cc1"
               },
@@ -4668,21 +4668,21 @@
               {
                 "slot": 1,
                 "start": 1797618780000,
-                "price": null,
+                "price": 0.10237015,
                 "winner": "198.51.100.x",
                 "winnerKey": "012f2ee9fcf68cc1"
               },
               {
                 "slot": 0,
                 "start": 1797618600000,
-                "price": null,
+                "price": 1.24353881,
                 "winner": "198.51.100.x",
                 "winnerKey": "012f2ee9fcf68cc1"
               },
               {
                 "slot": 1,
                 "start": 1797618600000,
-                "price": null,
+                "price": 0.10875652,
                 "winner": "192.0.2.x",
                 "winnerKey": "3d36bf434d4e610e"
               },
@@ -4696,7 +4696,7 @@
               {
                 "slot": 1,
                 "start": 1797618420000,
-                "price": null,
+                "price": 0.10222791,
                 "winner": "198.51.100.x",
                 "winnerKey": "012f2ee9fcf68cc1"
               },
@@ -4710,21 +4710,21 @@
               {
                 "slot": 1,
                 "start": 1797618240000,
-                "price": null,
+                "price": 0.10240217,
                 "winner": "198.51.100.x",
                 "winnerKey": "012f2ee9fcf68cc1"
               },
               {
                 "slot": 0,
                 "start": 1797618060000,
-                "price": null,
+                "price": 1.04651573,
                 "winner": "192.0.2.x",
                 "winnerKey": "3d36bf434d4e610e"
               },
               {
                 "slot": 1,
                 "start": 1797618060000,
-                "price": null,
+                "price": 0.10239148,
                 "winner": "198.51.100.x",
                 "winnerKey": "012f2ee9fcf68cc1"
               },
@@ -4752,7 +4752,7 @@
               {
                 "slot": 1,
                 "start": 1797617700000,
-                "price": null,
+                "price": 0.11203305,
                 "winner": "192.0.2.x",
                 "winnerKey": "3d36bf434d4e610e"
               },
@@ -4766,7 +4766,7 @@
               {
                 "slot": 1,
                 "start": 1797617520000,
-                "price": null,
+                "price": 0.1049978,
                 "winner": "198.51.100.x",
                 "winnerKey": "012f2ee9fcf68cc1"
               }
@@ -4776,24 +4776,24 @@
                 "key": "3d36bf434d4e610e",
                 "ip": "192.0.2.x",
                 "won": 19,
-                "priced": 8,
-                "burned": 8.63026735,
+                "priced": 19,
+                "burned": 17.33634252,
                 "lastWin": 1797620940000
               },
               {
                 "key": "012f2ee9fcf68cc1",
                 "ip": "198.51.100.x",
                 "won": 19,
-                "priced": 3,
-                "burned": 2.53192008,
+                "priced": 19,
+                "burned": 5.3216085500000005,
                 "lastWin": 1797620940000
               },
               {
                 "key": "e300f9dd82cb4094",
                 "ip": "203.0.113.x",
                 "won": 2,
-                "priced": 1,
-                "burned": 0.99757052,
+                "priced": 2,
+                "burned": 1.99587563,
                 "lastWin": 1797620760000
               }
             ],

@@ -15,7 +15,7 @@ import { NoData } from "../../../perpetuals/shared/checkup/NoData";
 import { CardValue, PhoneCard, PhoneCards } from "../../../perpetuals/shared/checkup/PhoneCards";
 import { useIsPhone } from "../../../perpetuals/shared/checkup/PhoneFold";
 import { useBlockPanel } from "../../../perpetuals/shared/useBlockPanel";
-import { bpText, hypeText, quantile, rateBp, rateClasses, usdText } from "../model";
+import { bpText, hypeText, median, quantile, rateBp, rateClasses, usdText } from "../model";
 import type { PfRead } from "../read";
 import { AddressCell } from "./PayersPanel";
 import { RateHistogram } from "./RateHistogram";
@@ -23,6 +23,7 @@ import { RateHistogram } from "./RateHistogram";
 const EXPECTED = ["hypedexer"] as const;
 const pick = (answer: PriorityFeesOverview) => answer.fills;
 const isEmpty = (data: PfFills) => data.rows.length === 0;
+const BARS = "Bars: how many of these fills paid each rate";
 const rowId = (row: PfFill) => `${row.time}-${row.hash ?? ""}-${row.user}-${row.coin}-${row.sz}`;
 const clock = (ms: number) => {
   const d = new Date(ms);
@@ -41,7 +42,8 @@ function MarketCell({ fill }: { fill: PfFill }) {
 /**
  * The last 50 fills that paid an order priority fee, newest first: the market, the side, the value, the HYPE paid and the
  * rate it makes of the value (an estimate at the HYPE price of the read), and the payer. The histogram counts the fills by
- * rate class. The dollars column folds when every fill paid less than a cent: the tip of each row still has it.
+ * rate class. The dollars column folds when every fill paid less than a cent: the tip of each row still has it. In the
+ * image of All, the rows only: the bars and the rows do not fit in one.
  */
 export function FillsPanel({ read, height }: { read: PfRead; height: number }) {
   const phone = useIsPhone();
@@ -72,7 +74,7 @@ export function FillsPanel({ read, height }: { read: PfRead; height: number }) {
     { id: "payer", header: "Payer", width: "minmax(170px,1.2fr)", cell: (f) => <AddressCell address={f.user} /> },
   ];
 
-  const median = quantile(rates, 0.5);
+  const middle = median(rates);
   const p90 = quantile(rates, 0.9);
   const top = rates.length ? Math.max(...rates) : null;
 
@@ -86,21 +88,25 @@ export function FillsPanel({ read, height }: { read: PfRead; height: number }) {
       figures={
         data && (
           <Figures>
-            <Figure label="Median rate, bp, est." value={median === null ? noRate : bpText(median)} />
+            <Figure label="Median rate, bp, est." value={middle === null ? noRate : bpText(middle)} />
             <Figure label="9 in 10 paid under, bp" size="sm" value={p90 === null ? noRate : bpText(p90)} />
             <Figure label="Highest rate, bp" size="sm" value={top === null ? noRate : bpText(top)} />
           </Figures>
         )
       }
       legend={
-        <Legend
-          items={[
-            { label: "Rate: HYPE paid at the price of the read, over the value" },
-            { label: "Hyperliquid caps the rate at 8 bp" },
-            ...(view !== "tables" && rates.length > 0 ? [{ label: "Bars: how many of these fills paid each rate" }] : []),
-            ...(view !== "charts" && dollarsFold && hypeUsd !== null ? [{ label: "Dollars folded: every fill paid under $0.01" }] : []),
-          ]}
-        />
+        <>
+          {view === "both" && rates.length > 0 && <span data-capture-hide>{BARS}</span>}
+          <Legend
+            items={[
+              { label: "Rate: HYPE paid at the price of the read, over the value" },
+              { label: "Immediate orders (IOC): above 8 bp, no faster, it only breaks ties" },
+              { label: "Resting orders (ALO): the rate sets the place in the queue" },
+              ...(view === "charts" && rates.length > 0 ? [{ label: BARS }] : []),
+              ...(view !== "charts" && dollarsFold && hypeUsd !== null ? [{ label: "Dollars folded: every fill paid under $0.01" }] : []),
+            ]}
+          />
+        </>
       }
       emptyLabel="No fill paid a priority fee"
       skeletonSize={10}
@@ -109,7 +115,7 @@ export function FillsPanel({ read, height }: { read: PfRead; height: number }) {
     >
       {rates.length > 0 ? (
         <ChartPart>
-          <div className={cn("flex min-h-0 flex-1 flex-col", view === "both" && "pb-4")}>
+          <div data-capture-hide={view === "both" || undefined} className={cn("flex min-h-0 flex-1 flex-col", view === "both" && "pb-4")}>
             <ChartFill height={height}>{(tall) => <RateHistogram counts={counts} label="Fills by rate class, basis points" height={tall} />}</ChartFill>
           </div>
         </ChartPart>

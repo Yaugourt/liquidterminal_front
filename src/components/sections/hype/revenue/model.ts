@@ -1,5 +1,7 @@
 import type { IncomeOrigin, OriginMeta, RevenueDaily, RevenueQuarters, IncomeWindowKey } from "@/services/hype";
+import { plural } from "../shared/format";
 import type { IncomeBarDay } from "../shared/income";
+import { originNames } from "../shared/labels";
 import { medianOf } from "../shared/stats";
 
 export { heldTop, medianOf } from "../shared/stats";
@@ -119,6 +121,18 @@ export function incomeHypeQuarters(rows: readonly IncomeHypeDay[]): IncomeHypeQu
 
 export type Quarter = RevenueQuarters["quarters"][number];
 export const knownQuarters = (quarters: readonly Quarter[], start: string | null) => (start === null ? quarters : quarters.filter((row) => row.to >= start));
+/** Whether the fees start inside the quarter: its auctions are known from its first day, its fees are not. */
+export const feesStartIn = (q: Quarter, start: string | null) => start !== null && q.from < start && start <= q.to;
+/**
+ * What the total of a quarter lacks, in words: origins never read, or days that lack one. Null when every day of it has all
+ * its origins. A quarter that is over is not for that complete.
+ */
+export function quarterLacks(q: Quarter, notRead: readonly IncomeOrigin[]): { short: string; names: string | null } | null {
+  if (q.completeDays >= q.days) return null;
+  const origins = notRead.filter((origin) => q.byOrigin[origin] === null);
+  if (origins.length > 0) return { short: `${plural(origins.length, "origin")} not read`, names: originNames(origins) };
+  return { short: `${q.days - q.completeDays} of ${plural(q.days, "day")} lack an origin`, names: null };
+}
 /** "Q4 2026", or "Q4 '26" on an axis. */
 export const quarterText = (key: string, short = false) => {
   const [year, quarter] = key.split("-");

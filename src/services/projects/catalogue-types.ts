@@ -55,6 +55,10 @@ export const DIRECTORY_LIMITS = [25, 50, 100] as const;
 export const directoryFigureSchema = z.object({ slug: z.string(), title: z.string(), hlTvl: z.number(), fees24h: z.nullable(z.number()) });
 export type DirectoryFigure = z.infer<typeof directoryFigureSchema>;
 
+/** Every row of the filtered list with fees above zero, the most first, whatever the page: `hlTvl` is null for one without a TVL shown. */
+export const directoryEarnerSchema = z.object({ slug: z.string(), title: z.string(), hlTvl: z.nullable(z.number()), fees24h: z.number() });
+export type DirectoryEarner = z.infer<typeof directoryEarnerSchema>;
+
 const contactCounts = { rows: count, website: count, x: count, discord: count, telegram: count, index: count };
 /** Rows that list each kind of link, and those linked to the index: over the filtered list, then by category. Listed, not checked. */
 export const directoryContactsSchema = z.object({ all: z.object(contactCounts), categories: z.array(z.object({ ...contactCounts, label: z.string() })) });
@@ -73,8 +77,11 @@ export const directoryListSchema = z.object({
   data: z.enum(DIRECTORY_DATA),
   categories: z.array(z.object({ label: z.string(), count })),
   attached: z.object({ index: count, none: count, withFigures: count }),
-  /** Both missing from an older back. */
+  /** These four are missing from an older back. */
   figures: z.optional(z.array(directoryFigureSchema)),
+  earners: z.optional(z.array(directoryEarnerSchema)),
+  /** The last day of every change over 7 days; null when no stored day can be used. */
+  change7dTo: z.optional(z.nullable(day)),
   contacts: z.optional(directoryContactsSchema),
 });
 export type DirectoryList = z.infer<typeof directoryListSchema>;
@@ -100,6 +107,8 @@ export const projectIndexSchema = z.object({
   floorUsd: z.number(),
   /** Lent out on Hyperliquid, which the TVL leaves out; null when the index gives none, missing from an older back. */
   borrowedUsd: z.optional(z.nullable(z.number())),
+  /** The last day of the change over 7 days; null when no stored day can be used, missing from an older back. */
+  change7dTo: z.optional(z.nullable(day)),
 });
 export type ProjectIndex = z.infer<typeof projectIndexSchema>;
 

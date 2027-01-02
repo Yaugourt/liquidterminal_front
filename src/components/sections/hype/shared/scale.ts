@@ -18,3 +18,19 @@ export function chartCap(totals: readonly number[]): { cap: number; broken: bool
   }
   return { cap: sorted[at] * 1.08, broken: at > 0 };
 }
+
+/**
+ * The slots of a time axis that carry their mark, counted back from the newest one, as many as fit `markPx` apart. A run of
+ * slots with the same mark (the days of a month, named by the month) is marked once, under its first slot.
+ */
+export function markedSlots(marks: readonly string[], step: number, markPx: number): Set<number> {
+  const shown = new Set<number>();
+  if (step <= 0) return shown;
+  let last = Number.POSITIVE_INFINITY;
+  for (let i = marks.length - 1; i >= 0; i -= 1) {
+    if (marks[i] === marks[i - 1] || (last - i) * step < markPx) continue;
+    shown.add(i);
+    last = i;
+  }
+  return shown;
+}

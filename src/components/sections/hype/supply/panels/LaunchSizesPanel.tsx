@@ -37,6 +37,7 @@ export function LaunchSizesPanel({ block, state }: { block: HypeBlock<SupplyLaun
           <Key ink="grey">Share of the wallets</Key>
           <Key ink="blue">Share of the HYPE</Key>
           <Key>Without the two launch balances left out</Key>
+          <Key>Launch balances: list of a public block explorer</Key>
           <ReadNotes block={block} />
         </>
       }

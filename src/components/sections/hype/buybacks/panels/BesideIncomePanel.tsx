@@ -39,7 +39,7 @@ export function BesideIncomePanel({ block, state }: { block: HypeBlock<BuybacksB
           <Key ink="blue" fill="estimated">Income, estimated</Key>
           {t && t.reserveUsd > 0 && <Key ink="white">Reserve yield</Key>}
           {data && data.daysLeftOut.length > 0 && <Key>{`${plural(data.daysLeftOut.length, "day")} left out: the purchases or the income of the day were not read`}</Key>}
-          <ReadNotes block={block} />
+          <ReadNotes block={block} income />
         </>
       }
       door={hypeDoor("Revenue")}

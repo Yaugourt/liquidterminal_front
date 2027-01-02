@@ -1,7 +1,7 @@
 "use client";
 
 import { NoData } from "../../perpetuals/shared/checkup/NoData";
-import { RowName, type FoldColumn } from "../shared/FoldTable";
+import { ONE_LINE_IN_CAPTURE, RowName, type FoldColumn } from "../shared/FoldTable";
 import { changeText, dayYearText, hypeText, monthYearText, plural, priceText } from "../shared/format";
 import type { Fall, PriceDay, PriceMonth } from "./trends";
 
@@ -10,11 +10,12 @@ import type { Fall, PriceDay, PriceMonth } from "./trends";
 const CANDLE = "The prices of the day were not read";
 const Change = ({ value, reason }: { value: number | null; reason: string }) => (value === null ? <NoData reason={reason} /> : <span className={value < 0 ? "text-down" : "text-up"}>{changeText(value)}</span>);
 
+const TWO_LINES = `grid justify-items-end ${ONE_LINE_IN_CAPTURE}`;
 export const FALL_COLUMNS: readonly FoldColumn<Fall>[] = [
   { id: "peak", header: "From the peak of", width: "minmax(0,1fr)", cell: (row) => <RowName sub={priceText(row.peakUsd)}>{dayYearText(row.peakDay)}</RowName> },
-  { id: "low", header: "Lowest close", width: "auto", numeric: true, cell: (row) => <span className="grid justify-items-end"><span>{priceText(row.lowUsd)}</span><span className="font-sans text-[12px] leading-4 text-text-secondary">{dayYearText(row.lowDay)}</span></span> },
+  { id: "low", header: "Lowest close", width: "auto", numeric: true, cell: (row) => <span className={TWO_LINES}><span>{priceText(row.lowUsd)}</span><span className="font-sans text-[12px] leading-4 text-text-secondary">{dayYearText(row.lowDay)}</span></span> },
   { id: "depth", header: "Fall", width: "auto", numeric: true, phone: true, cell: (row) => <span className="text-down">{changeText(row.depth)}</span> },
-  { id: "back", header: "Back at the peak", width: "auto", numeric: true, cell: (row) => <span className="grid justify-items-end"><span>{row.backDay ? dayYearText(row.backDay) : "not yet"}</span><span className="font-sans text-[12px] leading-4 text-text-secondary">{plural(row.days, "day")}</span></span> },
+  { id: "back", header: "Back at the peak", width: "auto", numeric: true, cell: (row) => <span className={TWO_LINES}><span>{row.backDay ? dayYearText(row.backDay) : "not yet"}</span><span className="font-sans text-[12px] leading-4 text-text-secondary">{plural(row.days, "day")}</span></span> },
 ];
 
 export const MONTH_COLUMNS: readonly FoldColumn<PriceMonth>[] = [

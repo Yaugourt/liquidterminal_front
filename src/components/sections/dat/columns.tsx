@@ -39,7 +39,9 @@ export function Quote({ row }: { row: StatementRow }) {
   return <>{row.sentenceIs === "sentence" ? `“${row.sentence}”` : `Table line: ${row.sentence}`}</>;
 }
 
-export const HOLDING_COLUMNS: readonly FoldColumn<StatementRow>[] = [company(false), declared, asOf, held, circulating, value, cost, document];
+/** An image holds five of these columns: how the HYPE is held stays, since it says what the amount counts. */
+const notInImage = (column: FoldColumn<StatementRow>): FoldColumn<StatementRow> => ({ ...column, captureHide: true });
+export const HOLDING_COLUMNS: readonly FoldColumn<StatementRow>[] = [company(false), declared, asOf, held, notInImage(circulating), value, notInImage(cost), notInImage(document)];
 export const STATEMENT_COLUMNS: readonly FoldColumn<StatementRow>[] = [company(true), declared, asOf, change, document, place, sentence, note];
 export const REPORT_LATEST_COLUMNS: readonly FoldColumn<StatementRow>[] = [company(false), declared, asOf, held];
 export const REPORT_MARKET_COLUMNS: readonly FoldColumn<StatementRow>[] = [company(false), { ...circulating, phone: true }, total, { ...value, phone: true }];

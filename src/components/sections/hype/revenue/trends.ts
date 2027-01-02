@@ -1,5 +1,6 @@
-import type { RevenueDaily } from "@/services/hype";
-import { monthYearText, usdText } from "../shared/format";
+import type { IncomeOrigin, RevenueDaily } from "@/services/hype";
+import { dayYearText, monthYearText, plural, usdText } from "../shared/format";
+import { originNames } from "../shared/labels";
 import { medianOf } from "../shared/stats";
 
 /*
@@ -19,6 +20,35 @@ export const incomeReadings = (daily: RevenueDaily): IncomeReading[] =>
     const usd = daily.totalExcludingReserve[i];
     return usd === null ? [] : [{ day, usd, range: daily.btcRange?.[i] ?? null }];
   });
+
+/* ---- why a panel has nothing to draw ---- */
+
+/** Of these origins, those the answer has no day of: never read, which is not the same as nothing brought in. */
+const neverRead = (daily: RevenueDaily, origins: readonly IncomeOrigin[]) => origins.filter((origin) => daily.usd[origin].every((usd) => usd === null) && daily.incompleteDays.some((row) => row.missing.includes(origin)));
+const neverReadText = (origins: readonly IncomeOrigin[]) => `${originNames(origins)} ${origins.length === 1 && origins[0] === "reserve" ? "was" : "were"} never read`;
+const known = (count: number) => `${count === 1 ? "1 is" : `${count} are`} known`;
+
+/** Why no day has a figure: the origins never read, by name. Null when at least one day has all of them. */
+export function noWholeDayText(daily: RevenueDaily): string | null {
+  if (daily.totalExcludingReserve.some((usd) => usd !== null)) return null;
+  const never = neverRead(daily, Object.keys(daily.usd) as IncomeOrigin[]);
+  return never.length > 0 ? `No day has its whole income: ${neverReadText(never)}` : "No day has all its origins";
+}
+/** What an empty panel says: no day at all has its whole income, or how many it needs and how many there are. */
+export const whyNoTwoYears = (daily: RevenueDaily) => noWholeDayText(daily) ?? `Two years of whole days are needed, the first known is ${dayYearText(incomeReadings(daily)[0].day)}`;
+export const whyNoWeekdays = (daily: RevenueDaily) => noWholeDayText(daily) ?? `Five of each day of the week are needed, ${plural(incomeReadings(daily).length, "whole day")} known`;
+export function whyNoWildDays(daily: RevenueDaily): string {
+  const none = noWholeDayText(daily);
+  if (none) return none;
+  const both = incomeReadings(daily).slice(-YEAR).filter((row) => row.range !== null && row.range > 0 && row.usd > 0).length;
+  return both === 0 ? "The highest and lowest prices of BTC were not read" : `${3 * THIRD_NEEDS} days with an income and a range of BTC are needed, ${known(both)}`;
+}
+export function whyNoIncomeInHype(daily: RevenueDaily): string {
+  const none = noWholeDayText(daily);
+  if (none) return none;
+  const closed = daily.totalExcludingReserve.some((usd, i) => usd !== null && (daily.closeUsd[i] ?? 0) > 0);
+  return closed ? "Under 20 of the last 30 days have their whole income and a close" : "The closes of HYPE were not read";
+}
 
 /* ---- does it earn more when BTC is wild? ---- */
 
@@ -146,6 +176,19 @@ export interface SourceStart {
   running: Array<number | null>;
   totalUsd: number;
 }
+/** The newer sources the answer has no day of. */
+export const newSourcesNotRead = (daily: RevenueDaily) => neverRead(daily, NEW_SOURCES);
+/** A source needs this many days to be compared. */
+export const SOURCE_NEEDS = 5;
+export function whyNoNewSources(daily: RevenueDaily): string {
+  const never = newSourcesNotRead(daily);
+  const read = NEW_SOURCES.length - never.length;
+  const text = neverReadText(never);
+  if (read === 0) return `${text[0].toUpperCase()}${text.slice(1)}`;
+  const young = sourceStarts(daily).length > 0 ? `No newer source has ${SOURCE_NEEDS} days yet` : "No newer source has brought anything in yet";
+  return never.length > 0 ? `${young}; ${text}` : young;
+}
+
 /** The running total of each newer source from its own first day, so that sources of different ages compare at the same age. */
 export function sourceStarts(daily: RevenueDaily): SourceStart[] {
   return NEW_SOURCES.flatMap((id) => {
@@ -156,4 +199,19 @@ export function sourceStarts(daily: RevenueDaily): SourceStart[] {
     const running = values.slice(first).map((usd) => (usd === null ? null : (total += usd)));
     return [{ id, firstDay: daily.days[first], running, totalUsd: total }];
   });
+}
+
+export interface SourceAtAge {
+  source: SourceStart;
+  /** What it had brought in when it was as old as the youngest one compared. */
+  usd: number;
+}
+/** The sources at the same age, that of the youngest with enough days, the one that had brought in the most first. Their totals do not compare: one can be years older than another. */
+export function atSameAge(starts: readonly SourceStart[]): { age: number; rows: SourceAtAge[] } | null {
+  const old = starts.filter((source) => source.running.length >= SOURCE_NEEDS);
+  if (old.length === 0) return null;
+  const age = Math.min(...old.map((source) => source.running.length));
+  // A day not read leaves the total where it was.
+  const rows = old.map((source) => ({ source, usd: source.running.slice(0, age).reduce<number>((last, usd) => usd ?? last, 0) }));
+  return { age, rows: rows.sort((a, b) => b.usd - a.usd) };
 }

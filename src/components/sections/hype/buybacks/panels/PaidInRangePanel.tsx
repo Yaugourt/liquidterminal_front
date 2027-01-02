@@ -26,7 +26,8 @@ export function PaidInRangeChart({ data, height = HEIGHT }: { data: BuybackPrice
       dots: rows.map((row) => ({ id: row.day, x: row.i + 0.5, y: row.averagePriceUsd, ink: "violet" as const })),
       rules: rows.map((row): DotRule => ({ id: row.day, from: [row.i + 0.5, row.lowUsd], to: [row.i + 0.5, row.highUsd], look: "range" })),
       columns: axis.map(({ day }, i) => ({ id: day, x: i + 0.5 })),
-      x: { from: 0, to: axis.length, ticks: axis.map(({ day }, i) => ({ at: i + 0.5, text: dayText(day) })) },
+      // Room at the right for the last mark, which would else be pushed over the one before.
+      x: { from: 0, to: axis.length * 1.03, ticks: axis.map(({ day }, i) => ({ at: i + 0.5, text: dayText(day) })) },
       y: { from: low - pad, to: high + pad, ticks: niceTicks(low - pad, high + pad, 5).map((at) => ({ at, text: `$${at}` })) },
     };
   }, [axis]);
@@ -85,6 +86,7 @@ export function PaidInRangePanel({ block, state }: { block: HypeBlock<BuybackPri
           <>
             <Key ink="violet">Average price the fund paid</Key>
             <Key ink="dim">Lowest to highest price of the UTC day, HYPE/USDC</Key>
+            <Key>The scale does not start at zero</Key>
             {data.daysLeftOut.length > 0 && <Key>{`${plural(data.daysLeftOut.length, "day")} without the prices of the day: left out`}</Key>}
             <ReadNotes block={block} />
           </>

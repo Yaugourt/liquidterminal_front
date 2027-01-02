@@ -24,13 +24,16 @@ export interface DatPanelProps {
 
 const DATES_NOTE = <span>* The day is not printed beside the figure: it comes from a footnote, from another line of the table, or from the release</span>;
 
-/** A figure over its label. The first one takes the whole width of a phone, the others go two by two. */
+/**
+ * A figure over its label. The first one takes the whole width of a phone, the others go two by two. The figure alone asks
+ * for a width (the texts wrap in it), and keeps a margin in the image, where the sides of a panel have none.
+ */
 function Tile({ label, value, note, wide = false }: { label: string; value: ReactNode; note: ReactNode; wide?: boolean }) {
   return (
-    <div className={cn("min-w-0 border-l border-t border-border-subtle px-[var(--pin)] pb-4 pt-3 max-[760px]:px-4", wide && "max-[1180px]:col-span-2")}>
-      <span className="block text-[12px] leading-4 text-text-secondary">{label}</span>
+    <div className={cn("border-l border-t border-border-subtle px-[max(var(--pin),12px)] pb-4 pt-3 first:pl-[var(--pin)] max-[760px]:px-4 max-[760px]:first:pl-4", wide && "max-[1180px]:col-span-2")}>
+      <span className="block w-0 min-w-full text-[12px] leading-4 text-text-secondary">{label}</span>
       <b className="mono mt-1.5 flex h-9 items-center gap-1.5 whitespace-nowrap text-[26px] font-medium tracking-[-0.02em] max-[760px]:h-8 max-[760px]:text-[21px]">{value}</b>
-      <span className="block text-[12px] leading-4 text-text-secondary">{note}</span>
+      <span className="block w-0 min-w-full text-[12px] leading-4 text-text-secondary">{note}</span>
     </div>
   );
 }
@@ -53,8 +56,8 @@ export function GlancePanel({ data, state }: DatPanelProps) {
       legend={sum && <span className="mt-3 max-w-[110ch] text-[13px] leading-5">{mixText(data)}</span>}
     >
       {sum && (
-        <div className="mt-3 overflow-hidden border-b border-border-subtle">
-          <div className="-ml-px grid grid-cols-5 max-[1180px]:grid-cols-2">
+        <div className="mt-3 min-w-min overflow-hidden border-b border-border-subtle">
+          <div className="-ml-px grid grid-cols-[repeat(5,minmax(max-content,1fr))] max-[1180px]:grid-cols-2">
             <Tile wide label="Sum of latest statements, HYPE" value={<>{isAbout(sum) && <span className="font-sans text-[14px] font-normal tracking-normal text-text-secondary">about</span>}{digitsText(sum)}</>} note={`${sum.companies} companies, ${daySpanText(sum.from, sum.to)}`} />
             <Tile label="Of circulating supply, est." value={orNone(shareText(sum.shareOfCirculating))} note={market ? `of ${supplyText(market.circulating)} HYPE` : "Supply not read"} />
             <Tile label="Of total supply, est." value={orNone(shareText(sum.shareOfTotal))} note={market ? `of ${supplyText(market.total)} HYPE` : "Supply not read"} />
@@ -117,7 +120,7 @@ export function StatementsPanel({ data, state, height }: DatPanelProps & { heigh
               <span>Change: against the previous day the company gives a figure for</span>
               <span>same day: another document gives the figure kept for that day</span>
               {DATES_NOTE}
-              <span className="text-warning">{`Amber: older than ${data.oldAfterDays} days`}</span>
+              <span data-capture-hide className="text-warning">{`Amber: older than ${data.oldAfterDays} days`}</span>
               <span>{`Kept by hand from public documents, last checked ${dayText(data.checkedOn)}`}</span>
             </>
           )}

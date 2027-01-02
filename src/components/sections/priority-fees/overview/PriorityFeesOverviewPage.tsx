@@ -24,9 +24,9 @@ import { ReportWaiting } from "../../perpetuals/shared/report-parts";
 import { useTopOnViewSwitch } from "../../perpetuals/shared/useTopOnViewSwitch";
 import { WEEKDAYS } from "../../traders/activity/model";
 import { fillCosts, payerDots, runningBurn, weekdayBurn } from "./charts-model";
-import { PRIORITY_FEES_FAQ } from "./faq";
+import { priorityFeesFaq } from "./faq";
 import { gossipDailyLine } from "./gossip-daily";
-import { burnAndMoves, countText, gossipPrices, hypeText, newestReadAt, priorityUse, shareText } from "./model";
+import { burnAndMoves, countText, gossipPrices, hypeText, newestReadAt, PAYERS_OFF_LINE, payersOff, priorityUse, shareText } from "./model";
 import { payersDailyLine } from "./payers-daily";
 import { BurnPanel } from "./panels/BurnPanel";
 import { CostPanel, costText } from "./panels/CostPanel";
@@ -79,16 +79,16 @@ function summaries(data: PriorityFeesOverview | null) {
 
 /** Heights of the charts, px. Two panels of a row are given the same one; they then grow together (see `EvenFill`). */
 const HEIGHTS = {
-  desk: { burn: 200, moves: 320, use: 404, cost: 404, payers: 320, fills: 132, gossip: 280 },
-  phone: { burn: 200, moves: 300, use: 384, cost: 280, payers: 300, fills: 132, gossip: 280 },
+  desk: { burn: 200, moves: 320, use: 404, cost: 404, payers: 320, byDay: 434, fills: 132, gossip: 280 },
+  phone: { burn: 200, moves: 300, use: 384, cost: 280, payers: 300, byDay: 394, fills: 132, gossip: 280 },
 };
 
 /**
  * The Priority fees Overview. One read (`/priority-fees/overview`, every 20 s while mounted, a 304 when nothing changed)
  * feeds every panel and the Report but two, the payers and the gossip burn day by day, which have their own read (once
  * every 10 min, only while their panels are drawn or in the Report); the switches read nothing. Order priority first (glance, burn, use, payers, fills), the gossip priority apart (auctions
- * running, prices, winners). A block the back could not read is one line under the panels, in every view, never an empty
- * box. On a phone the glance is open and every other panel is folded under its summary.
+ * running, prices, winners). A block the back could not read, or does not read because it is switched off, is one line under
+ * the panels, in every view, never an empty box. On a phone the glance is open and every other panel is folded under its summary.
  */
 function PriorityFeesBody() {
   useTopOnViewSwitch();
@@ -122,13 +122,14 @@ function PriorityFeesBody() {
     auctions: isOut(data?.gossipLive),
     winners: isOut(data?.gossipCycles),
   };
+  const noRanking = payersOff(data);
   // A back older than the prices gives none: no panel, and no line, since nothing failed.
   const noPrices = out.winners || (data?.gossipCycles.data != null && data.gossipCycles.data.costs === undefined);
   const lines = [
     { out: out.glance, name: "The glance figures", block: data?.window24h },
     // Five charts are drawn from this block: one line speaks for them all.
     { out: out.daily, name: out.burn ? "The burn over time and the daily figures" : "The daily figures", block: data?.daily },
-    { out: out.payers, name: "The payers", block: data?.payers24h },
+    { out: out.payers && !noRanking, name: "The payers", block: data?.payers24h },
     { out: out.fills, name: "The latest fills", block: data?.fills },
     { out: out.auctions, name: "The gossip auctions", block: data?.gossipLive },
     { out: out.winners, name: "The gossip prices and winners", block: data?.gossipCycles },
@@ -160,7 +161,7 @@ function PriorityFeesBody() {
       key: "payers-daily",
       kind: "chart",
       size: "wide",
-      node: payersLine ? <PayersByDayPanel read={payersDaily} /> : fold("Who pays, day by day", topTen === null ? "The largest payers over time" : `Ten addresses pay ${shareText(topTen)} on a median day`, <PayersByDayPanel read={payersDaily} />),
+      node: payersLine ? <PayersByDayPanel read={payersDaily} height={heights.byDay} /> : fold("Who pays, day by day", topTen === null ? "The largest payers over time" : `Ten addresses pay ${shareText(topTen)} on a median day`, <PayersByDayPanel read={payersDaily} height={heights.byDay} />),
     }),
     // Its chart shares a row, its table does not.
     row("full", !out.fills && { key: "fills", kind: "mixed", size: view === "tables" ? "wide" : "medium", node: fold("Fills paying priority", summary.fills, <FillsPanel read={read} height={heights.fills} />) }),
@@ -186,8 +187,9 @@ function PriorityFeesBody() {
           ) : (
             <PanelBoard rows={rows} />
           )}
+          {noRanking && <StatusLine title={PAYERS_OFF_LINE.title}>{PAYERS_OFF_LINE.text}</StatusLine>}
           {lines.map((line) => <BlockLine key={line.name} name={line.name} block={line.block} onRetry={retry} />)}
-          <Faq items={PRIORITY_FEES_FAQ} />
+          <Faq items={priorityFeesFaq(noRanking)} />
         </PanelStack>
       </ScreenOnly>
       <ReportOnly>

@@ -13,7 +13,6 @@ import type { ViewMode } from "@/components/socle/view-mode";
 import { formatCount } from "@/lib/formatters/numberFormatting";
 import { HL_SECTIONS, rebuiltGroup } from "@/lib/sidebar-config";
 import { PROJECTS_REASON, useProjectsOverview, type Block, type ProjectsOverview } from "@/services/projects";
-import { BlockLine } from "../../hip3/shared/BlockLine";
 import { StatusLine } from "../../perpetuals/shared/checkup/StatusLine";
 import { useReadState } from "../../perpetuals/shared/read";
 import { ReportWaiting } from "../../perpetuals/shared/report-parts";
@@ -21,6 +20,7 @@ import { usePanelView } from "@/components/socle/PanelView";
 import { useTopOnViewSwitch } from "../../perpetuals/shared/useTopOnViewSwitch";
 import { changeText } from "../../hip3/shared/labels";
 import { dayText, projectsText } from "../shared/labels";
+import { ReadingLine } from "../shared/ReadingLine";
 import { PROJECTS_FAQ } from "./faq";
 import { lastWeek } from "./figures";
 import { newestReadAt } from "./model";
@@ -45,7 +45,7 @@ function summaries(data: ProjectsOverview | null) {
   const history = data?.history.data;
   const week = history ? lastWeek(history) : null;
   return {
-    gainers: week ? `${formatCount(week.up)} of ${formatCount(week.read)} gained last week, counted in HYPE` : "Week by week, counted in HYPE",
+    gainers: week ? `${formatCount(week.up)} of ${formatCount(week.read)} gained last week, in dollars and in HYPE` : "Week by week, in dollars and in HYPE",
     moves: moves ? `HYPE ${changeText(moves.hype.change)} in ${moves.days} days, ${projectsText(moves.rows.length)} compared` : "TVL against HYPE, 30 days",
     categories: cats && cats.rows[0] ? `${cats.rows[0].label} first, ${formatCount(cats.rows.length)} categories` : "Rows by category",
     batches: batches && batches.rows[0] ? `Last batch ${dayText(batches.rows[0].day)}, ${projectsText(batches.rows[0].added)}` : "Rows by creation day",
@@ -75,7 +75,7 @@ function ProjectsBody() {
   const lineOf = (block: Block<unknown> | undefined) => data !== null && block !== undefined && block.data === null;
   const failed = data === null && read.hasError && !read.isLoading;
   // A block that was not read is one line in every view, never a panel in one and nothing in the others.
-  const part = (name: string, block: Block<unknown> | undefined, panel: BoardPanel): BoardPanel => (lineOf(block) ? { ...panel, kind: "mixed", node: <BlockLine name={name} block={block} onRetry={retry} /> } : panel);
+  const part = (name: string, block: Block<unknown> | undefined, panel: BoardPanel): BoardPanel => (lineOf(block) ? { ...panel, kind: "mixed", node: <ReadingLine name={name} block={block} onRetry={retry} /> } : panel);
   const glance = part("The directory figures", data?.glance, { key: "glance", kind: "figures", node: <GlancePanel read={read} /> });
   const moves = part("The 30 day changes", data?.moves, { key: "moves", kind: "mixed", size: "wide", node: <PhoneFold title="Did deposits move, or only HYPE's price?" summary={summary.moves}><MovesPanel read={read} /></PhoneFold> });
   // Every linked project in Tables: a long list beside a short one would leave half a page empty.
@@ -85,15 +85,15 @@ function ProjectsBody() {
   // The index line above says it once: a chart of its figures has nothing to add.
   const earners: BoardPanel[] = lineOf(data?.byValue) ? [] : [{ key: "earners", kind: "chart", node: <PhoneFold title={EARNERS_TITLE} summary="Fees of a day per $1M of TVL"><EarnersPanel read={read} /></PhoneFold> }];
 
-  // The stored days: three states of their own. Not in the answer (an older back): nothing. None stored yet: said once.
+  // The stored days: states of their own. Not in the answer (an older back): nothing. None stored yet, switched off, or a read that failed (with its Retry): said once.
   const history = data?.history;
   const noHistory = lineOf(history);
   const hidden = noHistory && history?.reasons.length === 0;
   const historyLine: BoardRow[] = !noHistory || hidden
     ? []
-    : [{ panels: [{ key: "history", kind: "chart", size: "wide", node: history?.reasons[0] === PROJECTS_REASON.historyNoDays ? <StatusLine title="The value of each day is not collected yet">Two charts read it: the best day of each project, and its weeks. They come once the first days are stored.</StatusLine> : <BlockLine name="The value of each day" block={history} onRetry={retry} /> }] }];
+    : [{ panels: [{ key: "history", kind: "chart", size: "wide", node: history?.reasons[0] === PROJECTS_REASON.historyNoDays ? <StatusLine title="The value of each day is not collected yet">Two charts read it: the best day of each project, and its weeks. They come once the first days are stored.</StatusLine> : <ReadingLine name="The value of each day" block={history} onRetry={retry} /> }] }];
   const gainers: BoardRow[] = noHistory ? [] : [{ panels: [{ key: "gainers", kind: "chart", size: "wide", node: <PhoneFold title={GAINERS_TITLE} summary={summary.gainers}><GainersPanel read={read} /></PhoneFold> }] }];
-  const peaks: BoardPanel[] = noHistory ? [] : [{ key: "peaks", kind: "chart", node: <PhoneFold title={PEAKS_TITLE} summary="TVL now against its best stored day"><PeaksPanel read={read} /></PhoneFold> }];
+  const peaks: BoardPanel[] = noHistory ? [] : [{ key: "peaks", kind: "chart", node: <PhoneFold title={PEAKS_TITLE} summary="The last stored day against the best one"><PeaksPanel read={read} /></PhoneFold> }];
   const rows: BoardRow[] = [
     { panels: [glance] },
     { panels: [moves] },

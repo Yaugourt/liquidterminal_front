@@ -141,6 +141,7 @@ export const BUILDER_CODES_REASON = {
   NOT_TRACKED: "BUILDER_CODES_NOT_TRACKED",
   HISTORY_BEHIND: "BUILDER_CODES_HISTORY_BEHIND",
   WEEK_PARTIAL: "BUILDER_CODES_WEEK_PARTIAL",
+  WEEK_RUNNING: "BUILDER_CODES_WEEK_RUNNING",
   PREVIOUS_WEEK_PARTIAL: "BUILDER_CODES_PREVIOUS_WEEK_PARTIAL",
 } as const;
 
@@ -292,6 +293,8 @@ export const coverageSchema = z.object({
   daysRead: count,
   missingDays: z.array(day),
   tracked: count,
+  /** The tracked builders whose files were not read up to the last day, and the first day that lacks one of them; null when none is, missing from an older back. */
+  behind: z.optional(z.nullable(z.object({ builders: count, from: day }))),
 });
 export type BuilderCodesCoverage = z.infer<typeof coverageSchema>;
 
@@ -333,6 +336,8 @@ export const weekSchema = z.object({
   start: day,
   end: day,
   daysRead: count,
+  /** Its days up to the last one of the range: a day is missing only when `daysRead` is under it. Missing from an older back. */
+  daysDue: z.optional(count),
   complete: z.boolean(),
   builderFees: reasonedSchema,
   pairsPerDay: reasonedSchema,

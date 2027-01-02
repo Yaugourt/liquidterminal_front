@@ -7,6 +7,7 @@ import type { TradersGlance, TradersOverview } from "@/services/traders";
 import { NoData } from "../../../perpetuals/shared/checkup/NoData";
 import { useBlockPanel } from "../../../perpetuals/shared/useBlockPanel";
 import { changePercentText, clockText, countText, pctText, reasonText, usdText } from "../../shared/labels";
+import { neverTradedOf, neverTradedText } from "../../shared/sizes";
 import type { TradersRead } from "../read";
 
 const pick = (answer: TradersOverview) => answer.glance;
@@ -23,6 +24,8 @@ export function GlancePanel({ read }: { read: TradersRead }) {
   const block = read.data?.glance ?? null;
   const g = block?.data ?? null;
   if (!block || !g) return <Panel id="traders-glance" title="Traders at a glance" flush skeleton="kpis" skeletonSize={6} {...state} />;
+  const size = read.data?.accountSize.data ?? null;
+  const never = size ? neverTradedOf(size.classes) : null;
   const missing = <NoData reason={reasonText(block.reasons)} />;
   const listedMissing = <NoData reason="Hyperliquid's ranking file could not be read" />;
   const claim = g.traded24h ? `${countText(g.traded24h.count)} addresses traded on Hyperliquid in the last 24 hours.` : undefined;
@@ -43,6 +46,7 @@ export function GlancePanel({ read }: { read: TradersRead }) {
             { label: "Listed: rows of Hyperliquid's ranking file, a floor" },
             { label: "All time: since the data source starts" },
             { label: "An address is not a person" },
+            ...(size && never ? [{ label: `The mean is of all the listed accounts: ${neverTradedText(never, size.valueListed)}` }] : []),
           ]}
         />
       }

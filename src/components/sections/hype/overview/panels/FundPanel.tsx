@@ -24,7 +24,7 @@ export function FundPanel({ block, state }: { block: HypeBlock<HypeFund> | null;
         data ? (
           <Figs>
             <Fig lead label="Held, HYPE" value={hypeText(data.heldHype)} sub={data.averageEntry ? `average entry ${priceText(data.averageEntry.usd)}` : undefined} />
-            <Fig label="Value at the price" value={<Val text={usdText(data.valueUsd)} reason="Price not read" />} sub={data.otherTokens?.shareOfValue != null ? `other tokens ${shareText(data.otherTokens.shareOfValue)} of it` : undefined} />
+            <Fig label="Value of its HYPE" value={<Val text={usdText(data.valueUsd)} reason="Price not read" />} sub={data.otherTokens?.shareOfValue != null ? `other tokens: ${shareText(data.otherTokens.shareOfValue)} of all it holds` : undefined} />
             <Fig label="Bought per day" value={<Val text={usdText(buybacks?.meanDayUsd)} reason="No full day was read" />} sub={buybacks ? `${buybacks.daysRead} of ${buybacks.daysExpected} days read` : undefined} />
           </Figs>
         ) : null

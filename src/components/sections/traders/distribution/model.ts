@@ -1,4 +1,4 @@
-import type { DistributionMeasure, DistributionResultBySize, DistributionSpreadClass, FileWindow, SizeClassKey } from "@/services/traders";
+import type { DistributionConcentration, DistributionMeasure, DistributionResultBySize, DistributionSpreadClass, FileWindow, SizeClassKey } from "@/services/traders";
 import { WINDOW_TEXT } from "../shared/labels";
 
 /** The four windows of the ranking file, as a panel's choice. */
@@ -32,6 +32,9 @@ export function winShares(data: DistributionResultBySize) {
   const of = (window: FileWindow) => Object.fromEntries(data.windows[window].classes.map((row) => [row.key, row.traded > 0 ? row.inGain / row.traded : null])) as Record<SizeClassKey, number | null>;
   return { day: of("day"), week: of("week"), month: of("month"), allTime: of("allTime") };
 }
+
+/** How few hold the value: of the accounts that have traded, like the three other measures; of all the listed ones from an older back. */
+export const valueMeasure = (data: DistributionConcentration): { measure: DistributionMeasure; traded: boolean } => (data.valueTraded ? { measure: data.valueTraded, traded: true } : { measure: data.value, traded: false });
 
 /**
  * The share held by the largest accounts as the points of a curve, by rank. The rank that holds half is one more point,

@@ -86,7 +86,7 @@ check("a sample says it is one", () => {
 check("switched off: no figure, and words for it", () => {
   const { results, followers } = hlpDailySchema.parse(body("hlp-daily.off.json").data);
   assert.equal(followers.data, null);
-  assert.equal(DAILY_EMPTY[followers.reasons[0]], "Not collected yet");
+  assert.equal(DAILY_EMPTY[followers.reasons[0]], "Not collected");
   // The results of HLP are free: they do not wait for the switch.
   assert.equal(results.status, "ok");
   assert.ok(resultDots(results.data).dots.length > 20);
@@ -203,7 +203,7 @@ check("payers: switched off, or with too few days, a line and no chart", () => {
   const off = payersDailySchema.parse(later("payers.off.json").data);
   assert.equal(off.collecting, false);
   assert.equal(off.block.data, null);
-  assert.match(payersDailyLine(off), /^Not collected yet/);
+  assert.match(payersDailyLine(off), /^Not collected: this reading is switched off/);
   assert.match(payersDailyLine(payersDailySchema.parse(later("payers.few.json").data)), /^Not collected every day yet: 3 days kept, the last one 17 Dec/);
   assert.equal(payersDailyLine(payers), null);
   assert.equal(payersDailyLine(null), null);

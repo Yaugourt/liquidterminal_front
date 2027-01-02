@@ -16,7 +16,7 @@ import { AddressCell } from "../../shared/AddressCell";
 import { ChoiceSegment } from "../../shared/ChoiceSegment";
 import { clockText, countText, pctSignedText, pctText, signedUsdText, stampText, usdText, vaultsMissing, WINDOW_SHORT, WINDOW_TEXT } from "../../shared/labels";
 import { Twin, useTwin } from "../../shared/Twin";
-import { measureOf, RANK_QUESTION, SEARCH_PATTERN, SORT_TEXT, SOURCE_TEXT, sortReason, windowReason } from "../model";
+import { measureOf, populationText, rankQuestion, SEARCH_PATTERN, SORT_TEXT, SOURCE_TEXT, sortReason, windowReason } from "../model";
 import { RankColumns } from "./RankColumns";
 import type { LeaderboardRead } from "../read";
 
@@ -93,7 +93,9 @@ export function LeaderboardPanel({ read, query, onQuery, step, phone }: { read: 
   const reach = Math.min(total, table?.max ?? 0);
   const more = table !== null && rows.length < reach;
   const named = rows.some((row) => row.name !== null);
-  const w = WINDOW_SHORT[query.window];
+  // The title and the window are those of the rows on screen, not of a choice still on its way.
+  const shown = table && read.data ? { source: table.source, window: table.window, sort: table.sort, noVolume: read.data.request.noVolume } : query;
+  const w = WINDOW_SHORT[shown.window];
 
   const tip = (row: LeaderboardRow) =>
     table?.source === "ranked" ? (
@@ -166,17 +168,17 @@ export function LeaderboardPanel({ read, query, onQuery, step, phone }: { read: 
   return (
     <Panel
       id="traders-leaderboard"
-      title={form === "chart" ? RANK_QUESTION[query.sort] : "Leaderboard"}
-      suffix={`${SOURCE_TEXT[query.source].toLowerCase()}, ${w}`}
+      title={form === "chart" ? rankQuestion(shown) : "Leaderboard"}
+      suffix={`${populationText(shown)}, ${w}`}
       capture={{ filename: "traders-leaderboard" }}
       legend={
         <Legend
           items={[
-            query.source === "listed" ? { label: "Result: PnL of the window in Hyperliquid's ranking file" } : { label: "Net: realized result minus fees; Trades: fills" },
-            query.source === "listed" ? { label: glance ? `ROI: accounts from ${usdText(glance.roiFloor.value)} with ${usdText(glance.roiFloor.volume)} of volume` : "ROI: above a floor of value and volume" } : { label: "Net / volume: not a return; win rate from 10 round trips" },
+            shown.source === "listed" ? { label: "Result: PnL of the window in Hyperliquid's ranking file" } : { label: "Net: realized result minus fees; Trades: fills" },
+            shown.source === "listed" ? { label: glance ? `ROI: accounts from ${usdText(glance.roiFloor.value)} with ${usdText(glance.roiFloor.volume)} of volume` : "ROI: above a floor of value and volume" } : { label: "Net / volume: not a return; win rate from 10 round trips" },
             { label: "Account: value in the ranking file, sub-accounts included" },
             ...(named ? [{ label: "Names: set by the holder, Hyperliquid ranking file" }] : []),
-            ...(query.source === "ranked" ? [{ label: "Search: listed accounts only" }] : []),
+            ...(shown.source === "ranked" ? [{ label: "Search: listed accounts only" }] : []),
             ...(block && vaultsMissing(block.reasons) ? [{ label: "Vault marks not read" }] : []),
           ]}
         />

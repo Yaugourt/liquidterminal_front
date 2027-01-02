@@ -7,6 +7,7 @@ import { ChapterTable, PAIR_COLUMNS, VaultsReport, vaultsSources, type VaultsCha
 import { BarRows, type HeadFigure } from "../shared/HeadFigures";
 import { cohortTotals, openedIn, quarterText, shareOf } from "./cohorts";
 import { floorText, isRunning } from "./CohortsPanel";
+import { floorAt, gainScope, orMore } from "./gains";
 import { AGE_LABEL } from "./labels";
 import { ageColumns, gainColumns, leaderColumns, leaderShareColumns } from "./columns";
 
@@ -122,14 +123,16 @@ export function UserVaultsReport({ data, onRetry }: { data: VaultsUserVaults; on
       figure: <ChapterTable n={++table} caption="The vaults read, by the share the leader holds" note={sources.cite("read", "user vaults read one by one", leaderShares)} columns={leaderShareColumns({ max: 0, report: true })} rows={d.classes} rowId={(row) => row.key} />,
     });
   }
-  const floor = gains.data?.floors.find((row) => row.floorUsd === 10_000) ?? gains.data?.floors[0];
-  if (floor) {
+  const every = floorAt(gains.data);
+  if (gains.data && every) {
+    const large = floorAt(gains.data, 10_000);
+    const [scope] = gainScope(gains.data, every, opened?.closed ?? null);
     chapters.push({
       id: "gains",
       subject: "Gain since creation",
-      title: `Since creation, ${countText(floor.gained.vaults)} of the ${plural(floor.vaults, "open vault")} worth ${usdText(floor.floorUsd)} or more gained ${usdText(floor.gained.usd)} and ${countText(floor.lost.vaults)} lost ${usdText(Math.abs(floor.lost.usd))}.`,
-      text: "Past gain in dollars, deposits left out. It says what happened, not what a depositor earned and not what a vault will do.",
-      figure: <ChapterTable n={++table} caption={`Open user vaults worth ${usdText(floor.floorUsd)} or more, by gain since creation`} note={sources.cite("list", "public list of vaults", gains)} columns={gainColumns({ max: 0, report: true })} rows={floor.classes.filter((row) => row.key !== "none" || row.vaults > 0)} rowId={(row) => row.key} />,
+      title: `Since creation, ${countText(every.gained.vaults)} of the ${plural(every.vaults, "open user vault")} gained ${usdText(every.gained.usd)} and ${countText(every.lost.vaults)} lost ${usdText(Math.abs(every.lost.usd))}.`,
+      text: `${scope}. ${large && large.floorUsd > every.floorUsd ? `Of the ${countText(large.vaults)} worth ${orMore(large.floorUsd)} now, ${countText(large.gained.vaults)} gained and ${countText(large.lost.vaults)} lost; the ${countText(every.lost.vaults - large.lost.vaults)} others that lost are worth less. ` : ""}Past gain in dollars, deposits left out. It says what happened, not what a depositor earned and not what a vault will do.`,
+      figure: <ChapterTable n={++table} caption="Open user vaults by gain since creation" note={sources.cite("list", "public list of vaults", gains)} columns={gainColumns({ max: 0, report: true })} rows={every.classes.filter((row) => row.key !== "none" || row.vaults > 0)} rowId={(row) => row.key} />,
     });
   }
   if (leaders.data && leaders.data.rows.length > 0) {

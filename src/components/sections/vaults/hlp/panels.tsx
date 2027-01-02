@@ -16,7 +16,7 @@ import type { PanelOf } from "../shared/panel";
 import { BarsFill, ZeroBars } from "../shared/SideBars";
 import { PART_INK, partColumns } from "./columns";
 import { partKind } from "./labels";
-import { partGains, type PartGains } from "./money";
+import { ownGainNote, partGains, type PartGains } from "./money";
 
 const STABLECOINS = HL_SECTIONS.find((section) => section.id === "stablecoins");
 
@@ -77,6 +77,7 @@ export function CompositionPanel({ block, state, hlpGainUsd }: PanelOf<HlpCompos
   const inner = d ? d.rows.filter((row) => row.kind === "inner") : [];
   const read = d !== null && d.earnUsd !== null && d.otherInnerUsd !== null;
   const gains = d ? partGains(d) : null;
+  const ownNote = d ? ownGainNote(d) : null;
   return (
     <Panel
       id="hlp-composition"
@@ -97,7 +98,7 @@ export function CompositionPanel({ block, state, hlpGainUsd }: PanelOf<HlpCompos
               <>
                 {hlpGainUsd !== null && <Fig lead={!table} label="Gain of HLP, 30d" value={signedUsdText(hlpGainUsd)} sub="deposits left out" />}
                 {gains.sumUsd !== null && <Fig label="The parts added up, 30d" value={signedUsdText(gains.sumUsd)} sub="read minutes apart" />}
-                <Fig label="Parts that gained, 30d" value={`${countText(gains.up)} of ${countText(gains.rows.length)}`} />
+                <Fig label="Parts that gained, 30d" value={`${countText(gains.up)} of ${countText(gains.read)}`} sub={gains.read < gains.rows.length ? `${countText(gains.rows.length - gains.read)} not read` : undefined} />
               </>
             )}
           </Figs>
@@ -119,7 +120,7 @@ export function CompositionPanel({ block, state, hlpGainUsd }: PanelOf<HlpCompos
                 <Key ink="loss">Lost</Key>
               </>
             )}
-            {table && own?.gainReason ? <Key>Since creation the parts do not add up to HLP: its own account has a gain over 30 days only</Key> : chart && gains && <Key>30 days only: since creation the parts do not add up to HLP</Key>}
+            {table && ownNote ? <Key>{ownNote}</Key> : chart && gains && <Key>30 days only: since creation the parts do not add up to HLP</Key>}
             <ReadNotes block={block} />
           </>
         )
@@ -172,7 +173,7 @@ export function HlpPositionsPanel({ block, state, nameOf, all, loadingAll, onAll
         d.total > 0 && (
           <Figs>
             <Fig lead label="Gross" value={usdText(d.grossUsd)} sub={`long ${usdText(d.longUsd)}, short ${usdText(d.shortUsd)}`} />
-            <Fig label="Account value" value={usdText(d.accountValueUsd)} sub={d.leverage === null ? undefined : `gross is ${d.leverage.toFixed(2)}x of it`} />
+            <Fig label="Value of these accounts" value={usdText(d.accountValueUsd)} sub={d.leverage === null ? undefined : `gross is ${d.leverage.toFixed(2)}x of it`} />
             <Fig label="Net long" value={usdText(d.netLongUsd)} sub="markets left long after offsets" />
             <Fig label="Net short" value={usdText(Math.abs(d.netShortUsd))} sub="markets left short after offsets" />
             <Fig label="Positions" value={countText(d.total)} sub={`${plural(d.markets, "market")}, ${countText(d.marketsBothWays)} held both ways`} />
@@ -182,6 +183,7 @@ export function HlpPositionsPanel({ block, state, nameOf, all, loadingAll, onAll
       legend={
         d && (
           <>
+            <Key>These accounts: the ones of HLP that hold a position, not the whole of HLP</Key>
             <Key>Size at the mark price. Net: per market, the accounts added with their sign</Key>
             <ReadNotes block={block} />
           </>

@@ -65,7 +65,7 @@ export function dailyChapters(daily: HlpDaily | null, sources: ReturnType<typeof
       id: "followers",
       subject: "HLP followers and value",
       title: `Between ${dayText(change.from)} and ${dayText(change.to)} the followers of HLP changed by ${people} and its value by ${worth}.`,
-      text: "Fewer followers means many leave; the same followers and less value means a few large ones do. The value also moves with the result of HLP.",
+      text: "The two figures do not say who left: the value also moves with the result of HLP, a follower can take out a part only, and the data source does not say who it counts.",
       figure: (
         <ChapterTable
           n={nextTable()}

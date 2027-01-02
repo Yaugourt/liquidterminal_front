@@ -11,7 +11,7 @@ import type { PfWindow, PriorityFeesOverview } from "@/services/priority-fees";
 import { NoData } from "../../../perpetuals/shared/checkup/NoData";
 import { useIsPhone } from "../../../perpetuals/shared/checkup/PhoneFold";
 import { useBlockPanel } from "../../../perpetuals/shared/useBlockPanel";
-import { countText, hypeText, payerSplit, shareText, usdText } from "../model";
+import { absentSlots, absentWords, countText, hypeText, payersOff, payerSplit, shareText, usdText } from "../model";
 import { WINDOW_OPTIONS, type PfRead, type PfWindowKey } from "../read";
 
 const EXPECTED = ["hypedexer"] as const;
@@ -31,8 +31,10 @@ export function spanWords(from: number, to: number): string {
 
 /**
  * Priority at a glance: the order priority of the window (burned, fills, payers, concentration, largest fill) and, apart,
- * the gossip burn of the auctions read. The window switch reads nothing: both windows are in the answer. A figure the back
- * could not read is an en dash with its reason, never 0. The median of a day and the payer ranking live in their panels.
+ * the gossip burn of the auctions read, which cover 24 hours at most and do not follow the switch: the cell says since
+ * when. The window switch reads nothing: both windows are in the answer. A figure the back
+ * could not read is an en dash with its reason, never 0. While the ranking of payers is switched off, the concentration gives
+ * its cell to what one address pays on average, from the window itself. The median of a day and the payer ranking live in their panels.
  */
 export function GlancePanel({ read }: { read: PfRead }) {
   const [win, setWin] = useState<PfWindowKey>("24h");
@@ -48,6 +50,7 @@ export function GlancePanel({ read }: { read: PfRead }) {
       : data.payers7d.data
     : null;
   const gossip = data?.gossipCycles.data ?? null;
+  const absent = data ? absentSlots(data) : [];
   if (!w) return null;
 
   const split = payers ? payerSplit(payers.rows, w.hype) : null;
@@ -138,8 +141,28 @@ export function GlancePanel({ read }: { read: PfRead }) {
       />
     </>
   );
-  const secondCells = (
-    <>
+  const concentration =
+    payersOff(data) && w.payers > 0 ? (
+      <RibbonCell
+        label="Mean per payer, HYPE"
+        value={hypeText(w.hype / w.payers)}
+        lines={[
+          {
+            label: "Dollars, est.",
+            value:
+              usd === null ? (
+                <NoData reason="No HYPE price in this read" />
+              ) : (
+                usdText(usd / w.payers)
+              ),
+          },
+          {
+            label: "Paid fills per payer",
+            value: countText(Math.round(w.fills / w.payers)),
+          },
+        ]}
+      />
+    ) : (
       <RibbonCell
         label="Top 10 payers"
         value={
@@ -178,6 +201,10 @@ export function GlancePanel({ read }: { read: PfRead }) {
           },
         ]}
       />
+    );
+  const secondCells = (
+    <>
+      {concentration}
       <RibbonCell
         label="Largest fill, HYPE"
         value={
@@ -209,7 +236,7 @@ export function GlancePanel({ read }: { read: PfRead }) {
         ]}
       />
       <RibbonCell
-        label="Gossip burned, HYPE, floor"
+        label="Gossip burned in 24h at most, HYPE"
         value={
           gossip === null ? (
             <NoData reason="The gossip auctions were not read" />
@@ -222,15 +249,22 @@ export function GlancePanel({ read }: { read: PfRead }) {
             ? []
             : [
                 {
-                  label: "Auctions over",
-                  value: countText(gossip.auctions),
+                  // The image has no legend: the slots counted are said in the cell when one is missing.
+                  label:
+                    absent.length > 0
+                      ? `Auctions, slots\u00a0${gossip.bySlot.map((row) => row.slot).join(",\u00a0")}`
+                      : "Auctions over",
+                  value:
+                    gossip.unpriced > 0
+                      ? `${countText(gossip.auctions)}, ${countText(gossip.unpriced)} unpriced`
+                      : countText(gossip.auctions),
                 },
                 {
-                  label: "Since",
+                  label: "Since, UTC",
                   value: (
                     <span
                       title={spanWords(gossip.from, gossip.to)}
-                    >{`${formatUtcClock(gossip.from)} UTC`}</span>
+                    >{`${formatUtcDay(gossip.from)} ${formatUtcClock(gossip.from)}`}</span>
                   ),
                 },
               ]
@@ -262,7 +296,21 @@ export function GlancePanel({ read }: { read: PfRead }) {
           items={[
             { label: "Filled orders counted" },
             { label: "Resting-order fees: to verify" },
-            { label: "Gossip: shown apart, never added" },
+            {
+              label:
+                "Gossip: its own window, whatever the one chosen; never added",
+            },
+            ...absentWords(absent).map((words) => ({
+              label: `Gossip, ${words.toLowerCase()}`,
+            })),
+            ...(gossip && gossip.unpriced > 0
+              ? [
+                  {
+                    label:
+                      "Unpriced: no known price, so the gossip burn is a floor",
+                  },
+                ]
+              : []),
             { label: "Burned, per the Hyperliquid docs" },
           ]}
         />

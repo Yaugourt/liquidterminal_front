@@ -36,31 +36,33 @@ export function FillCostChart({ costs, unit, height }: { costs: FillCosts; unit:
     return `${formatUtcDay(day.day)}: ${costText(day[value], unit)} a fill${day[middle] === null ? "" : `, ${costText(day[middle], unit)} in the middle of ${COST_WINDOW} days`}`;
   };
   return (
-    <LinesChart
-      days={days.map((day) => day.day)}
-      series={[
-        { id: "day", ink: "grey", values: days.map((day) => day[value]) },
-        { id: "middle", ink: "blue", values: days.map((day) => day[middle]) },
-      ]}
-      scale="zero"
-      axisText={(tick) => (unit === "usd" ? `$${Number(tick.toFixed(2))}` : String(Number(tick.toFixed(4))))}
-      describe={words}
-      tip={(index) => (
-        <>
-          <TipTitle>{formatUtcDay(days[index].day)}</TipTitle>
-          {days[index][value] === null ? (
-            <TipLine>Not known for this day</TipLine>
-          ) : (
-            <>
-              <TipLine><TipFigure label="Average of the day" value={costText(days[index][value], unit)} /></TipLine>
-              {days[index][middle] !== null && <TipLine><TipFigure label={`Middle of ${COST_WINDOW} days`} value={costText(days[index][middle], unit)} /></TipLine>}
-            </>
-          )}
-        </>
-      )}
-      label={`Order priority a paying fill cost on average, per full UTC day, ${formatUtcDay(days[0].day)} to ${formatUtcDay(days[days.length - 1].day)}`}
-      height={height}
-    />
+    <div data-chart="pf-cost">
+      <LinesChart
+        days={days.map((day) => day.day)}
+        series={[
+          { id: "day", ink: "grey", values: days.map((day) => day[value]) },
+          { id: "middle", ink: "blue", values: days.map((day) => day[middle]) },
+        ]}
+        scale="zero"
+        axisText={(tick) => (unit === "usd" ? `$${Number(tick.toFixed(2))}` : String(Number(tick.toFixed(4))))}
+        describe={words}
+        tip={(index) => (
+          <>
+            <TipTitle>{formatUtcDay(days[index].day)}</TipTitle>
+            {days[index][value] === null ? (
+              <TipLine>Not known for this day</TipLine>
+            ) : (
+              <>
+                <TipLine><TipFigure label="Average of the day" value={costText(days[index][value], unit)} /></TipLine>
+                {days[index][middle] !== null && <TipLine><TipFigure label={`Middle of ${COST_WINDOW} days`} value={costText(days[index][middle], unit)} /></TipLine>}
+              </>
+            )}
+          </>
+        )}
+        label={`Order priority a paying fill cost on average, per full UTC day, ${formatUtcDay(days[0].day)} to ${formatUtcDay(days[days.length - 1].day)}`}
+        height={height}
+      />
+    </div>
   );
 }
 

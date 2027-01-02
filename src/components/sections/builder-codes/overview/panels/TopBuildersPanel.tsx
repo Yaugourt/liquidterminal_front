@@ -109,7 +109,7 @@ export function TopBuildersPanel({ read }: { read: BuilderCodesRead }) {
       {...state}
     >
       {missing ? (
-        <p className="px-4 py-6 text-[14px] text-text-secondary">This ranking could not be read. The other two are above the switch.</p>
+        <p className="px-4 py-6 text-[14px] text-text-secondary">This ranking could not be read. The switch above leads to the two others.</p>
       ) : charts ? (
         <RankBar
           caption={`The ten largest builders by ${words} in the last 24 hours`}

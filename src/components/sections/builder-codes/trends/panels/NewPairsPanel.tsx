@@ -98,12 +98,12 @@ export function NewPairsPanel({ read, range }: { read: TrendsRead; range: Builde
       }
       legend={
         tables ? (
-          <Legend items={[{ label: "Pairs: one user of one app; a user of two counts twice" }, { label: "New: first day of that user on that app" }, { label: "Largest 10: their share of the day's fees" }]} />
+          <Legend items={[{ label: "Pairs: one user of one app; a user of two counts twice" }, { label: "New: first day of that user in the files read for that app" }, { label: "Largest 10: their share of the day's fees" }]} />
         ) : (
           <>
             <Key swatch="bg-series-1">New to an app, not new to Hyperliquid</Key>
             <Key swatch="bg-border-strong">Back again</Key>
-            <Legend items={[{ label: "A user of two apps counts twice" }]} />
+            <Legend items={[{ label: "New: first day in the files read for that app" }, { label: "A user of two apps counts twice" }]} />
           </>
         )
       }

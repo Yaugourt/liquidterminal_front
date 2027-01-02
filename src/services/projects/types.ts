@@ -49,10 +49,19 @@ export const batchSchema = z.object({ day, added: count });
 export type ProjectsBatch = z.infer<typeof batchSchema>;
 
 /** `batches`: the creation days, the newest first. Rows arrive in batches: an import, not a launch. */
-export const batchesSchema = z.object({ rows: z.array(batchSchema), days: count });
+export const batchesSchema = z.object({
+  rows: z.array(batchSchema),
+  /** The days with the most rows over every creation day, which may be older than those of `rows`; missing from an older back. */
+  largest: z.optional(z.array(batchSchema)),
+  days: count,
+});
 export type ProjectsBatches = z.infer<typeof batchesSchema>;
 
-export const INDEX_GAPS = ["not_reported", "several_chains"] as const;
+/**
+ * Why a linked project has no change over 7 days. The change is that of the days we store, on Hyperliquid alone. The first
+ * two are of an older back, which relayed the index's own change: `withStoredChanges` never lets that one through.
+ */
+export const INDEX_GAPS = ["not_reported", "several_chains", "not_stored", "not_read", "small_before"] as const;
 export type IndexGap = (typeof INDEX_GAPS)[number];
 
 /** A linked row with its figures in the third-party index. `title` and `categories` are directory data: shown in their cell only. */
@@ -77,7 +86,10 @@ export const byValueSchema = z.object({
   linked: count,
   withTvl: count,
   underFloor: count,
+  /** Fees above zero over 24 hours, with a TVL or not. */
   withFees: count,
+  /** The last day of every change over 7 days; null when no stored day can be used, missing from an older back. */
+  change7dTo: z.optional(z.nullable(day)),
   floorUsd: z.number(),
 });
 export type ProjectsByValue = z.infer<typeof byValueSchema>;
@@ -103,6 +115,13 @@ export const movesSchema = z.object({
   notRead: count,
 });
 export type ProjectsMoves = z.infer<typeof movesSchema>;
+
+/**
+ * The changes over 7 days of an answer that says which day they end on. One that does not is of an older back: its changes
+ * are the index's own, unchecked, which can contradict the index's daily figures. They are left out, never shown.
+ */
+export const withStoredChanges = <R extends { change7d: number | null; change7dGap: IndexGap | null }>(row: R, to: string | null | undefined): R =>
+  to === undefined && row.change7d !== null ? { ...row, change7d: null, change7dGap: "not_stored" } : row;
 
 /** The blocks of the answer, with their schema: the contract check walks it. */
 export const PROJECTS_OVERVIEW_BLOCK_SCHEMAS = {
@@ -137,7 +156,10 @@ export const PROJECTS_REASON = {
   movesNoCopy: "PROJECTS_MOVES_NO_COPY",
   movesPartial: "PROJECTS_MOVES_PARTIAL",
   movesStale: "PROJECTS_MOVES_STALE",
+  movesOff: "PROJECTS_MOVES_OFF",
   historyNoDays: "PROJECTS_HISTORY_NO_DAYS",
+  historyNotRead: "PROJECTS_HISTORY_NOT_READ",
+  historyOff: "PROJECTS_HISTORY_OFF",
   historyStale: "PROJECTS_HISTORY_STALE",
   historyNoHype: "PROJECTS_HISTORY_NO_HYPE",
   historyNoSeries: "PROJECTS_HISTORY_NO_SERIES",

@@ -1,4 +1,5 @@
 import { formatUtcDay } from "@/lib/formatters/dateFormatting";
+import { formatCount } from "@/lib/formatters/numberFormatting";
 import type { BuilderCodesTrends, BuilderCodesTrendsRange } from "@/services/builder-codes";
 import type { DayStack } from "./charts/BuilderDayBars";
 
@@ -12,6 +13,12 @@ export const RANGES: ReadonlyArray<{ value: BuilderCodesTrendsRange; label: stri
   { value: "all", label: "All", words: "all stored days" },
 ];
 export const rangeWords = (range: BuilderCodesTrendsRange) => RANGES.find((entry) => entry.value === range)?.words ?? range;
+
+/** The same range after "over": `the last 30 days`, `all the days stored`. */
+export const overRange = (range: BuilderCodesTrendsRange) => (range === "all" ? "all the days stored" : `the last ${rangeWords(range)}`);
+
+/** Whom the sums of the daily series are over: the builders whose files we read, not every builder. */
+export const followedText = (data: BuilderCodesTrends | null) => (data?.coverage.data ? `the ${formatCount(data.coverage.data.tracked)} builders followed` : "the builders followed");
 
 const blocks = (data: BuilderCodesTrends) => [data.coverage, data.fees, data.pairs, data.active, data.concentration, data.rates, data.weeks, data.recent];
 

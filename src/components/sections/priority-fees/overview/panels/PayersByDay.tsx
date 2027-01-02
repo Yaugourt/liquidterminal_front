@@ -11,15 +11,17 @@ import { LinesChart } from "../../../hype/shared/LinesChart";
 import { useIsPhone } from "../../../perpetuals/shared/checkup/PhoneFold";
 import { StatusLine } from "../../../perpetuals/shared/checkup/StatusLine";
 import type { ReadState } from "../../../perpetuals/shared/read";
+import { EvenFill } from "../../shared/Twin";
 import { countText, hypeText, shareText } from "../model";
 import { freshText, isKept, noShareReason, payersDailyLine, PAYERS_WINDOW, withoutShare } from "../payers-daily";
+import { stackOf } from "./UseCharts";
 
 const TITLE = "Who pays, day by day";
 
 /** The days alone between two gaps: a line draws nothing there, a dot does. */
 const lone = (values: readonly (number | null)[]) => values.flatMap((value, index) => (value !== null && (values[index - 1] ?? null) === null && (values[index + 1] ?? null) === null ? [index] : []));
 
-/** The two charts, one over the other on the same days: the share of the largest payers, and how many of the ranked ones were new. */
+/** The two charts, one over the other on the same days: the share of the largest payers, and how many of the ranked ones were new. `height` is that of the two together. */
 export function PayersByDayCharts({ data, height }: { data: PayersByDay; height: number }) {
   const { days } = data;
   const words = (index: number) => {
@@ -52,8 +54,9 @@ export function PayersByDayCharts({ data, height }: { data: PayersByDay; height:
   const span = `${formatUtcDay(days[0].day)} to ${formatUtcDay(days[days.length - 1].day)}`;
   const names = days.map((day) => day.day);
   const [first, topTen, fresh] = [days.map((day) => day.first), days.map((day) => day.topTen), days.map((day) => day.fresh)];
+  const { shown, each } = data.summary.freshDays > 0 ? stackOf(height) : { shown: 1, each: height - 24 };
   return (
-    <div className="grid gap-4">
+    <div data-chart="pf-payers-daily" className="grid gap-4">
       <div className="min-w-0">
         <h3 className="mb-1 text-[13px] font-medium leading-5">Share of the HYPE paid</h3>
         <LinesChart
@@ -67,13 +70,13 @@ export function PayersByDayCharts({ data, height }: { data: PayersByDay; height:
           tip={tip}
           describe={words}
           label={`Share of the order priority paid by the ten largest payers and by the largest, per UTC day, ${span}`}
-          height={height}
+          height={each}
         />
       </div>
-      {data.summary.freshDays > 0 && (
+      {shown === 2 && (
         <div className="min-w-0">
           <h3 className="mb-1 text-[13px] font-medium leading-5">{`New addresses among the ${data.limit} largest`}</h3>
-          <LinesChart days={names} series={[{ id: "fresh", ink: "white", values: fresh, dots: lone(fresh) }]} scale="zero" axisText={(value) => (Number.isInteger(value) ? String(value) : "")} tip={tip} describe={words} label={`Addresses ranked that day and in none of the rankings kept of the ${PAYERS_WINDOW} days before, ${span}`} height={height - 30} />
+          <LinesChart days={names} series={[{ id: "fresh", ink: "white", values: fresh, dots: lone(fresh) }]} scale="zero" axisText={(value) => (Number.isInteger(value) ? String(value) : "")} tip={tip} describe={words} label={`Addresses ranked that day and in none of the rankings kept of the ${PAYERS_WINDOW} days before, ${span}`} height={each} />
         </div>
       )}
     </div>
@@ -81,7 +84,7 @@ export function PayersByDayCharts({ data, height }: { data: PayersByDay; height:
 }
 
 /** Who pays for priority: a few addresses, always the same ones? */
-export function PayersByDayPanel({ read }: { read: ReadState<PayersDaily> }) {
+export function PayersByDayPanel({ read, height }: { read: ReadState<PayersDaily>; height: number }) {
   const phone = useIsPhone();
   const block = read.data?.block;
   const line = payersDailyLine(read.data);
@@ -99,7 +102,7 @@ export function PayersByDayPanel({ read }: { read: ReadState<PayersDaily> }) {
       readAt={block?.readAt ?? null}
       onRetry={read.refetch}
       skeleton="block"
-      reserveHeight={420}
+      reserveHeight={height}
       capture={{ filename: "priority-payers-by-day", claim: summary && summary.topTen !== null ? `On a median day, ten addresses pay ${shareText(summary.topTen)} of the order priority burned on Hyperliquid.` : undefined }}
       figures={
         summary && (
@@ -124,11 +127,7 @@ export function PayersByDayPanel({ read }: { read: ReadState<PayersDaily> }) {
         )
       }
     >
-      {data && (
-        <div className="pb-2">
-          <PayersByDayCharts data={data} height={phone ? 180 : 200} />
-        </div>
-      )}
+      {data && <EvenFill height={height}>{(tall) => <PayersByDayCharts data={data} height={tall} />}</EvenFill>}
     </Panel>
   );
 }

@@ -15,7 +15,7 @@ export const TRADERS_FAQ: readonly FaqEntry[] = [
   },
   {
     q: "Who counts as a winner?",
-    a: "A listed account that traded in the window (a volume above zero) and whose result over the window is above zero. An account with a result but no volume in the window, from a position held or from funding, is counted apart and never among the winners.",
+    a: "A listed account that traded in the window (a volume above zero) and whose result over the window is above zero. An account with a result but no volume in the window, from what it holds (a position, its funding, spot tokens or a deposit in a vault), is counted apart and never among the winners.",
   },
   {
     q: "Where do the names come from?",
@@ -36,6 +36,10 @@ export const TRADERS_FAQ: readonly FaqEntry[] = [
   {
     q: "What does the median listed account mean?",
     a: "Half of the accounts in Hyperliquid's ranking file are worth less than this value now, half are worth more. It describes the listed accounts only, not all accounts. A main account counts once, with its sub-accounts added.",
+  },
+  {
+    q: "Why does the value listed need a second reading?",
+    a: "Because a few accounts that never traded, with no volume in any window of Hyperliquid's file, hold most of it. The size panel gives their share and can leave them out. The money deposited in vaults also counts twice in the total: in the row of the vault and in the value of its depositors.",
   },
   {
     q: "How are the liquidated wallets of a day counted?",

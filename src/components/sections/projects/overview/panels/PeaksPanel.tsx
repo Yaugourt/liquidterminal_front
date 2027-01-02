@@ -49,7 +49,7 @@ export function PeaksPanel({ read }: { read: ProjectsRead }) {
       }
       legend={
         <>
-          <DotKey tone="accent">TVL now, as a part of its best day</DotKey>
+          <DotKey tone="accent">{`TVL ${data ? `on ${dayText(data.to)}` : "on the last stored day"}, as a part of its best day`}</DotKey>
           <Legend
             items={[
               { label: "In dollars: HYPE's price moves it too" },
@@ -73,7 +73,7 @@ export function PeaksPanel({ read }: { read: ProjectsRead }) {
           formatTick={(value) => `${Math.round(value * 100)}%`}
           labelWidth={phone ? 104 : 150}
           valueWidth={phone ? 48 : 56}
-          valueHead="Now"
+          valueHead="Of best"
           laneHeight={phone ? 28 : 30}
           label={`TVL of ${view.rows.length} projects on ${dayText(data.to)}, each as a part of its own best day`}
           describe={(lane, point) => `${rowOf(lane)?.title ?? ""}: ${pctText(point.value)} of its best day`}
@@ -84,7 +84,7 @@ export function PeaksPanel({ read }: { read: ProjectsRead }) {
               <>
                 <TipTitle>{row.title}</TipTitle>
                 <TipLine>
-                  <TipFigure label="Now" value={usdText(row.nowUsd)} />
+                  <TipFigure label={dayText(data.to)} value={usdText(row.nowUsd)} />
                   <TipFigure label={`Best, ${dayText(row.peakDay)}`} value={usdText(row.peakUsd)} />
                 </TipLine>
                 <TipLine>{`Stored since ${dayText(row.firstDay)}`}</TipLine>
