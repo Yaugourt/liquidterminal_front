@@ -1,13 +1,18 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
+import { FormField } from "@/components/common";
 import { Upload, X } from "lucide-react";
 import { Category } from "@/services/ecosystem/project/types";
+
+/** What the back accepts for a description (`projectBaseSchema`), the spaces around it left out. */
+const DESC_MIN = 10;
+const DESC_MAX = 255;
 
 interface ProjectFormData {
   title: string;
@@ -55,8 +60,22 @@ export function ProjectForm({
   creatingProject,
   onCancel
 }: ProjectFormProps) {
+  const [tried, setTried] = useState(false);
+  const descLength = projectForm.desc.trim().length;
+  const descRefused = descLength < DESC_MIN || descLength > DESC_MAX;
+  const descRule = `${DESC_MIN} to ${DESC_MAX} characters (${descLength} now).`;
+  // Too long is said at once; too short only once the form was sent, not from the first letter.
+  const descError = descRefused && (tried || descLength > DESC_MAX) ? descRule : undefined;
+
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    if (!descRefused) return handleProjectSubmit(e);
+    e.preventDefault();
+    setTried(true);
+    e.currentTarget.querySelector<HTMLTextAreaElement>("#desc")?.focus();
+  };
+
   return (
-    <form onSubmit={handleProjectSubmit} className="space-y-4 pb-4">
+    <form onSubmit={handleSubmit} className="space-y-4 pb-4">
       <div className="grid grid-cols-2 gap-4">
         <div className="space-y-2">
           <label htmlFor="title" className="text-xs text-text-secondary font-semibold uppercase tracking-wider">Title *</label>
@@ -97,8 +116,7 @@ export function ProjectForm({
         </div>
       </div>
 
-      <div className="space-y-2">
-        <label htmlFor="desc" className="text-xs text-text-secondary font-semibold uppercase tracking-wider">Description *</label>
+      <FormField label="Description *" htmlFor="desc" error={descError} helper={descRule}>
         <Textarea
           id="desc"
           value={projectForm.desc}
@@ -106,8 +124,9 @@ export function ProjectForm({
           className="bg-base border-border-subtle text-text-primary rounded-lg placeholder:text-text-tertiary focus:border-brand/50"
           rows={3}
           required
+          aria-invalid={descError !== undefined}
         />
-      </div>
+      </FormField>
 
       <div className="space-y-2">
         <label className="text-xs text-text-secondary font-semibold uppercase tracking-wider">Logo *</label>

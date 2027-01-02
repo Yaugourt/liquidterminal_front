@@ -111,7 +111,7 @@ export function ProjectModal({ onSuccess }: ProjectModalProps) {
 
         const uploadData = {
           title: projectForm.title,
-          desc: projectForm.desc,
+          desc: projectForm.desc.trim(),
           logo: selectedFile,
           banner: selectedBannerFile || undefined,
           categoryIds: projectForm.categoryIds.length > 0 ? projectForm.categoryIds : undefined,
@@ -128,6 +128,7 @@ export function ProjectModal({ onSuccess }: ProjectModalProps) {
 
         const projectData = {
           ...projectForm,
+          desc: projectForm.desc.trim(),
           banner: projectForm.banner || undefined,
           token: projectForm.token || undefined,
           categoryIds: projectForm.categoryIds.length > 0 ? projectForm.categoryIds : undefined
