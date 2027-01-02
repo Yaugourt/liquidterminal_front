@@ -39,7 +39,7 @@ export const TRADERS_FAQ: readonly FaqEntry[] = [
   },
   {
     q: "Why does the value listed need a second reading?",
-    a: "Because a few accounts that never traded, with no volume in any window of Hyperliquid's file, hold most of it. The size panel gives their share and can leave them out. The money deposited in vaults also counts twice in the total: in the row of the vault and in the value of its depositors.",
+    a: "Because a few accounts that never traded, with no volume in any window of Hyperliquid's file, can hold a large part of it. The size panel gives their share and can leave them out. The money deposited in vaults also counts twice in the total: in the row of the vault and in the value of its depositors.",
   },
   {
     q: "How are the liquidated wallets of a day counted?",

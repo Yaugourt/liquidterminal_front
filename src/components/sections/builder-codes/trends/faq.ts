@@ -8,7 +8,7 @@ export const BUILDER_CODES_TRENDS_FAQ: readonly FaqEntry[] = [
   },
   {
     q: "What is a hatched day?",
-    a: "A day that was not read: its file was not out yet, was being read again, or its total was under 5 % of the median of the 60 read days before it, which says the read is partial. It is hatched and counted as missing, never drawn as zero and never joined to its neighbours. When the files of some builders are not read up to the last day, the panel of the days read says how many and from which day: the sums are then too low.",
+    a: "A day that was not read: its file was not out yet, was being read again, or its total was under 5 % of the median of the 60 read days before it, which says the read is partial. It is hatched and counted as missing, never drawn as zero and never joined to its neighbours. When the files of some builders are not read up to the last day read, the panel of the days read and the Report say from which day the sums are too low, how many builders are missing since that day and how many on the last one. A builder counts once, however many days it lacks.",
   },
   {
     q: "Why do the recent windows sit apart?",
@@ -44,7 +44,7 @@ export const BUILDER_CODES_TRENDS_FAQ: readonly FaqEntry[] = [
   },
   {
     q: "Why are some weeks without figures?",
-    a: "A week runs Monday to Sunday, UTC. A week has figures only when all seven days were read, and its change is given only against a complete week. The week that is not over says how many of its days are in; the weeks with a day missing are listed on one line.",
+    a: "A week runs Monday to Sunday, UTC. A week has figures only when all seven days were read for every builder followed, and its change is given only against a complete week. The week in progress says how many of its days are in. The files of a day come one to three days after it, so a week that has just ended can still wait for its last ones: it is over, but not fully read yet. The weeks that lack a day or the files of a builder are listed on one line.",
   },
   {
     q: "Why does a builder show only an address?",

@@ -40,13 +40,14 @@ export interface WeekMove {
   /** The change in dollars and the change counted in HYPE, fractions. */
   usd: number;
   hype: number;
-  /** The smaller of the two: what moved whether the project holds HYPE or stablecoins. */
+  /** The smaller of the two: what moved beyond HYPE's price, for a project that holds HYPE, stablecoins or both. */
   size: number;
 }
 
 /**
  * Week `index` of a project. What it holds is not known: dollars that stay put rise in HYPE when its price falls, HYPE
  * that stays put falls in dollars. So it gained only when it is up in both counts, and lost only when it is down in both.
+ * HYPE's price alone cannot do that; the price of another coin it holds (BTC, ETH) can, so this is value, not deposits.
  * Null without a figure.
  */
 export function weekMove(row: ProjectsWeekRow, index: number): WeekMove | null {
@@ -65,7 +66,7 @@ export interface WeekCount {
   read: number;
 }
 
-/** How many projects gained and lost over week `index`, whatever they hold. */
+/** How many projects gained and lost over week `index`, in dollars and in HYPE. */
 export function weekCount(rows: readonly ProjectsWeekRow[], index: number): WeekCount {
   const moves = rows.map((row) => weekMove(row, index)).filter((move): move is WeekMove => move !== null);
   const of = (side: WeekSide) => moves.filter((move) => move.side === side).length;

@@ -4,6 +4,7 @@ import { generateMetadata as buildMetadata } from "@/lib/seo";
 import { env } from "@/lib/env";
 import { serverFetch } from "@/lib/backendCaller";
 import { JsonLd, breadcrumbSchema } from "@/components/JsonLd";
+import { projectPath, type ListedProject } from "@/lib/moved-lookups";
 import { hasMoved } from "@/lib/moved-pages";
 
 interface ApiProject {
@@ -36,9 +37,8 @@ async function rebuiltAddress(id: string, title: string): Promise<string | null>
     const query = new URLSearchParams({ q: title.trim().slice(0, 80), limit: "100" });
     const res = await serverFetch(`${env.NEXT_PUBLIC_API}/projects/directory?${query}`, { next: { revalidate: 3600 } });
     if (!res.ok) return null;
-    const body = (await res.json()) as { data?: { list?: { data?: { rows?: Array<{ id: number; slug: string }> } | null } } };
-    const row = body.data?.list?.data?.rows?.find((entry) => String(entry.id) === id);
-    return row ? `/projects/${row.slug}` : null;
+    const body = (await res.json()) as { data?: { list?: { data?: { rows?: ListedProject[] } | null } } };
+    return projectPath(body.data?.list?.data?.rows ?? [], id);
   } catch {
     return null;
   }

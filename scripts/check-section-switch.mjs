@@ -2,7 +2,7 @@
 // - each new address is a page of the app and is not itself an old address (no chain of redirects);
 // - `currentHref` and the redirects of next.config.js send an old address to the same place, or both leave it alone;
 // - the rows of a section work when it is the only one open;
-// - the two addresses that need a lookup (src/lib/moved-lookups.ts) pick the right page or none;
+// - the three addresses that need a lookup (src/lib/moved-lookups.ts) pick the right page or none;
 // - our own links to an old page go through `currentHref`, so no click of ours lands on a redirect.
 // No test runner in the repo: run it with `node scripts/check-section-switch.mjs` (Node 22 strips types).
 import { existsSync, readFileSync, readdirSync } from "node:fs";
@@ -18,7 +18,7 @@ registerHooks({
 });
 
 const { activeMoves, currentHref } = await import(pathToFileURL(path.resolve("src/lib/moved-pages.ts")).href);
-const { hip4OutcomePath, spotTokenIdShown } = await import(pathToFileURL(path.resolve("src/lib/moved-lookups.ts")).href);
+const { hip4OutcomePath, projectPath, spotTokenIdShown } = await import(pathToFileURL(path.resolve("src/lib/moved-lookups.ts")).href);
 const rows = JSON.parse(readFileSync("src/lib/moved-pages.json", "utf8"));
 const status = JSON.parse(readFileSync("src/lib/section-status.json", "utf8"));
 const open = activeMoves(rows, Object.fromEntries(Object.keys(status).map((id) => [id, "v2"])));
@@ -109,6 +109,13 @@ assert.equal(spotTokenIdShown([pair("PUMP", "0xb", 0), pair("PUMP", "0xa", 5)], 
 assert.equal(spotTokenIdShown([pair("HYPE", "0xa", 5), pair("HYPE", "0xa", 5)], "HYPE"), "0xa", "two pairs of one token");
 assert.equal(spotTokenIdShown([pair("X", "0xa", 0), pair("X", "0xb", 0)], "X"), null, "two tokens nothing tells apart");
 assert.equal(spotTokenIdShown([pair("HYPE", "0xa", 5)], "NOPE"), null);
+// A project the table holds twice: what the back answers when the title of the row left out (215) is searched.
+const listed = JSON.parse(readFileSync("scripts/fixtures/projects/directory-second-name.json", "utf8")).response.body.data.list.data.rows;
+assert.equal(projectPath(listed, "215"), "/projects/across", "the number of a merged row leads to the row kept");
+assert.equal(projectPath(listed, "82"), "/projects/across");
+assert.equal(projectPath(listed, "99999"), null);
+// An older back gives no merged numbers.
+assert.equal(projectPath([{ id: 82, slug: "across" }], "215"), null);
 for (const [coin, page] of [["#120", "/hip4/outcome/12"], ["#121", "/hip4/outcome/12"], ["#1", "/hip4/outcome/0"], ["#122", null], ["120", null], ["#12a", null], ["", null]]) {
   assert.equal(hip4OutcomePath(coin), page, `HIP-4 coin ${coin}`);
 }

@@ -1,7 +1,20 @@
 /**
- * The two replaced pages whose new address cannot be read off the old one, so `moved-pages.json` cannot hold them: their
- * own layout finds it. Pure and without an import: `scripts/check-section-switch.mjs` runs both.
+ * The three replaced pages whose new address cannot be read off the old one, so `moved-pages.json` cannot hold them: their
+ * own layout finds it. Pure and without an import: `scripts/check-section-switch.mjs` runs them.
  */
+
+/** A row of `GET /projects/directory`. `mergedIds`: the numbers of the rows left out as another spelling of it; missing from an older back. */
+export interface ListedProject {
+  id: number;
+  slug: string;
+  mergedIds?: readonly number[];
+}
+
+/** The rebuilt page behind `/ecosystem/project/<number>`: the row of this number, or the one it was merged into. */
+export function projectPath(rows: readonly ListedProject[], id: string): string | null {
+  const row = rows.find((entry) => String(entry.id) === id) ?? rows.find((entry) => entry.mergedIds?.some((merged) => String(merged) === id));
+  return row ? `/projects/${row.slug}` : null;
+}
 
 /** A row of `GET /market/spot`: one pair, named after its base token as today's pages write it (UBTC is "BTC"). */
 export interface ShownPair {

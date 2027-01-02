@@ -30,7 +30,7 @@ const bar = (share: number | null, tone: "native" | "hip3") => ((share ?? 0) >= 
 /**
  * The listed accounts in six classes named by their bounds, with the share of the accounts and the share of the value
  * side by side: a mirror, and in Tables the figures of each class. The tip gives the vaults among a class, as a count only.
- * A few wallets that never traded hold most of the value listed: the legend says so, and the switch leaves them out.
+ * A few wallets that never traded can hold a large part of the value listed: the legend says so, and the switch leaves them out.
  */
 export function SizesPanel({ read, phone }: { read: DistributionRead; phone: boolean }) {
   const form = useTwin("chart");

@@ -40,8 +40,8 @@ const Y_AXIS = { from: 0, to: 1, name: "Share held", ticks: [0, 0.25, 0.5, 0.75,
 /**
  * How few listed accounts hold the value, the volume, the gains and the losses: the fewest that hold half, then the share
  * of the largest 10 to 10,000, as four curves and in Tables as figures. A rank that reaches the accounts of a measure is a dash: all of them hold all of it.
- * The volume, the gains and the losses are of accounts that traded, so the value is too: a few wallets that never traded hold
- * most of the value listed, and the figure of all the listed accounts is given beside.
+ * The volume, the gains and the losses are of accounts that traded, so the value is too: a few wallets that never traded can
+ * hold a large part of the value listed, and the figure of all the listed accounts is given beside.
  */
 export function ConcentrationPanel({ read, window, onWindow, phone }: { read: DistributionRead; window: FileWindow; onWindow: (window: FileWindow) => void; phone: boolean }) {
   const form = useTwin("chart");

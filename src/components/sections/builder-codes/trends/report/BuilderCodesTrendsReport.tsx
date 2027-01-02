@@ -11,10 +11,10 @@ import { createSourceList, readNote, ReportFigure, ReportTable, ReportWaiting } 
 import { changeText, dateText, pctText } from "../../../hip3/shared/labels";
 import { builderLabel } from "../../shared/BuilderCell";
 import { fullCountText, reasonText, usdText, WINDOW_TEXT } from "../../shared/labels";
-import { followedText, medianOf, oldestReadAt, overRange, sumOf } from "../model";
+import { coverageGaps, followedText, medianOf, oldestReadAt, overRange, sumOf } from "../model";
 import { bpText, ratesView } from "../rates";
 import { dayRows, type TrendsDayRow } from "../tables";
-import { runningLine, weeksView, weekText } from "../panels/WeeksPanel";
+import { NO_WHOLE_WEEK, weeksStory, weeksView, weekText } from "../weeks";
 
 const reasoned = (figure: Reasoned, text: (value: number) => string) => (figure.value === null ? <NoData reason={reasonText(figure.reason)} /> : text(figure.value));
 
@@ -72,24 +72,22 @@ export function BuilderCodesTrendsReport({ data, range, onRetry }: { data: Build
 
   const weeks = data.weeks.data;
   if (weeks) {
-    const { complete, running, partial } = weeksView(weeks);
-    const gaps = partial.length;
-    const latest = complete[0];
+    const { complete } = weeksView(weeks);
+    const story = weeksStory(weeks, followed);
     const columns: DataTableColumn<BuilderCodesWeek>[] = [
       { id: "w", header: "Week, UTC", width: "minmax(0,1fr)", cell: (row) => weekText(row) },
       { id: "f", header: "Builder fees", width: "minmax(96px,auto)", numeric: true, cell: (row) => reasoned(row.builderFees, usdText) },
       { id: "c", header: "Change", width: "minmax(72px,auto)", numeric: true, cell: (row) => reasoned(row.change, changeText) },
       { id: "p", header: "Pairs per day", width: "minmax(96px,auto)", numeric: true, cell: (row) => reasoned(row.pairsPerDay, (n) => fullCountText(Math.round(n))) },
     ];
-    if (latest && latest.builderFees.value !== null) {
+    if (story) {
       chapters.push({
         id: "weeks",
         subject: "Weeks",
-        title: latest.change.value !== null ? `Builder fees ${latest.change.value < 0 ? "fell" : "rose"} ${pctText(Math.abs(latest.change.value))} in the last complete week` : `The builders followed earned ${usdText(latest.builderFees.value)} in the last complete week`,
-        text: `The last complete week ran ${weekText(latest)}, with ${usdText(latest.builderFees.value)} in the fees of ${followed}. ${gaps === 0 ? `None of the last ${weeks.rows.length} weeks has a day missing.` : `${gaps} of the last ${weeks.rows.length} weeks ${gaps === 1 ? "has" : "have"} a day not read and no figure.`}${running ? ` ${runningLine(running)}` : ""}`,
+        ...story,
         label: label(),
         caption: "Builder fees by complete week",
-        note: `A week has figures only when all seven days were read. Source ${filesSource()}.`,
+        note: `A week has figures only when all seven days were read for every builder followed. Source ${filesSource()}.`,
         figure: <ReportTable caption="Builder fees by complete week" columns={phone ? columns.filter((column) => column.id !== "p") : columns} rows={complete} rowId={(row) => row.start} />,
       });
     }
@@ -165,9 +163,12 @@ export function BuilderCodesTrendsReport({ data, range, onRetry }: { data: Build
 
   if (chapters.length === 0) return <ReportWaiting failed={false} onRetry={onRetry} loadingText="Nothing to report yet" />;
 
+  // What the history lacks is said before any figure, in the words of the screen.
+  const lacks = [data.coverage.data && coverageGaps(data.coverage.data), weeks && !weeks.rows.some((row) => row.complete) ? `${NO_WHOLE_WEEK}.` : null].filter(Boolean);
+
   return (
     <PageSection className="space-y-0">
-      <ReportSheet kicker="Builder codes · Trends" title={chapters[0].title} deck="The daily history of builder fees on Hyperliquid, by builder and by week, what the largest builders charge, and the most recent windows." readAt={new Date(readAt)} findings={chapters.map((chapter) => ({ id: `report-${chapter.id}`, text: chapter.title }))} sources={sources.list()}>
+      <ReportSheet kicker="Builder codes · Trends" title={chapters[0].title} deck={["The daily history of builder fees on Hyperliquid, by builder and by week, what the largest builders charge, and the most recent windows.", ...lacks].join(" ")} readAt={new Date(readAt)} findings={chapters.map((chapter) => ({ id: `report-${chapter.id}`, text: chapter.title }))} sources={sources.list()}>
         {chapters.map((chapter, index) => (
           <div key={chapter.id}>
             <ReportChapter id={`report-${chapter.id}`} n={index + 1} subject={chapter.subject} title={chapter.title} figure={<ReportFigure label={chapter.label} caption={chapter.caption} note={chapter.note}>{chapter.figure}</ReportFigure>}>

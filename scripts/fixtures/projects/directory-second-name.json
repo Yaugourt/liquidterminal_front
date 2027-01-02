@@ -1,0 +1,241 @@
+{
+  "scenario": "A search on the second spelling of a project the table holds twice. From the production read of 2026-12-07 12:28 UTC (462 rows, and the TVL and fees of the third-party index read with them).",
+  "request": {
+    "method": "GET",
+    "path": "/projects/directory?q=Across+Protocol&limit=100",
+    "headers": {}
+  },
+  "clockMs": 1796646500000,
+  "response": {
+    "status": 200,
+    "headers": {
+      "etag": "W/\"projects-directory-98de3fc782fba96a\"",
+      "cache-control": "no-cache",
+      "content-type": "application/json; charset=utf-8"
+    },
+    "body": {
+      "success": true,
+      "data": {
+        "asOf": {
+          "directoryAt": 1796646493000,
+          "indexAt": 1796646503000
+        },
+        "list": {
+          "status": "ok",
+          "readAt": 1796646493000,
+          "source": [
+            "liquidterminal"
+          ],
+          "reasons": [],
+          "data": {
+            "rows": [
+              {
+                "id": 82,
+                "mergedIds": [
+                  215
+                ],
+                "slug": "across",
+                "title": "Across",
+                "logo": "projects/logos/acrossprotocol.jpg",
+                "categories": [
+                  "Bridge"
+                ],
+                "website": {
+                  "url": "https://across.to/",
+                  "host": "across.to",
+                  "secure": null
+                },
+                "links": {
+                  "x": "https://x.com/AcrossProtocol",
+                  "discord": "https://discord.com/invite/sKSkhTtu8s",
+                  "telegram": null
+                },
+                "ticker": "ACX",
+                "addedDay": "2025-08-14",
+                "addedSameDay": 132,
+                "index": {
+                  "state": "not_reported",
+                  "hlTvl": null,
+                  "change7d": null,
+                  "change7dGap": null,
+                  "fees24h": 1872,
+                  "products": null
+                }
+              },
+              {
+                "id": 211,
+                "mergedIds": [],
+                "slug": "dothype",
+                "title": "dotHYPE",
+                "logo": "projects/logos/dotHYPE.jpg",
+                "categories": [
+                  "Infrastructure"
+                ],
+                "website": {
+                  "url": "https://linktr.ee/dotHYPE",
+                  "host": "linktr.ee",
+                  "secure": null
+                },
+                "links": {
+                  "x": "https://x.com/d0tHYPE",
+                  "discord": "https://discord.com/invite/dothype",
+                  "telegram": null
+                },
+                "ticker": null,
+                "addedDay": "2025-10-01",
+                "addedSameDay": 71,
+                "index": {
+                  "state": "not_linked",
+                  "hlTvl": null,
+                  "change7d": null,
+                  "change7dGap": null,
+                  "fees24h": null,
+                  "products": null
+                }
+              },
+              {
+                "id": 33,
+                "mergedIds": [],
+                "slug": "omni-x",
+                "title": "Omni X",
+                "logo": "projects/logos/OmniX.jpg",
+                "categories": [
+                  "DeFi"
+                ],
+                "website": {
+                  "url": "https://link3.to/omni_x",
+                  "host": "link3.to",
+                  "secure": null
+                },
+                "links": {
+                  "x": "https://x.com/OmniX_NFT",
+                  "discord": "https://discord.com/invite/hdcguWn9fn",
+                  "telegram": "https://t.me/omni_x_nft"
+                },
+                "ticker": "OMNIX",
+                "addedDay": "2025-08-14",
+                "addedSameDay": 132,
+                "index": {
+                  "state": "not_linked",
+                  "hlTvl": null,
+                  "change7d": null,
+                  "change7dGap": null,
+                  "fees24h": null,
+                  "products": null
+                }
+              },
+              {
+                "id": 298,
+                "mergedIds": [],
+                "slug": "otomato",
+                "title": "Otomato",
+                "logo": "projects/logos/otomato-5090d2fc.png",
+                "categories": [
+                  "Infrastructure"
+                ],
+                "website": {
+                  "url": "https://otomato.xyz/notifications/hyperevm",
+                  "host": "otomato.xyz",
+                  "secure": null
+                },
+                "links": {
+                  "x": "https://x.com/otomato_xyz",
+                  "discord": "https://discord.gg/C2FJf9RXRK",
+                  "telegram": null
+                },
+                "ticker": null,
+                "addedDay": "2026-07-18",
+                "addedSameDay": 129,
+                "index": {
+                  "state": "not_linked",
+                  "hlTvl": null,
+                  "change7d": null,
+                  "change7dGap": null,
+                  "fees24h": null,
+                  "products": null
+                }
+              }
+            ],
+            "total": 4,
+            "listed": 456,
+            "page": 1,
+            "pages": 1,
+            "limit": 100,
+            "sort": "name",
+            "query": "Across Protocol",
+            "category": null,
+            "data": "all",
+            "categories": [
+              {
+                "label": "Infrastructure",
+                "count": 2
+              },
+              {
+                "label": "Bridge",
+                "count": 1
+              },
+              {
+                "label": "DeFi",
+                "count": 1
+              }
+            ],
+            "attached": {
+              "index": 1,
+              "none": 3,
+              "withFigures": 0
+            },
+            "figures": [],
+            "earners": [
+              {
+                "slug": "across",
+                "title": "Across",
+                "hlTvl": null,
+                "fees24h": 1872
+              }
+            ],
+            "change7dTo": null,
+            "contacts": {
+              "all": {
+                "rows": 4,
+                "website": 4,
+                "x": 4,
+                "discord": 4,
+                "telegram": 1,
+                "index": 1
+              },
+              "categories": [
+                {
+                  "label": "Infrastructure",
+                  "rows": 2,
+                  "website": 2,
+                  "x": 2,
+                  "discord": 2,
+                  "telegram": 0,
+                  "index": 0
+                },
+                {
+                  "label": "Bridge",
+                  "rows": 1,
+                  "website": 1,
+                  "x": 1,
+                  "discord": 1,
+                  "telegram": 0,
+                  "index": 1
+                },
+                {
+                  "label": "DeFi",
+                  "rows": 1,
+                  "website": 1,
+                  "x": 1,
+                  "discord": 1,
+                  "telegram": 1,
+                  "index": 0
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

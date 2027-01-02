@@ -19,7 +19,7 @@ import { hypeNotRead } from "../../shared/reasons";
 import { lastWeek, WEEK_FULL, weekMove, type WeekSide } from "../figures";
 import type { ProjectsRead } from "../read";
 
-export const GAINERS_TITLE = "Who is gaining deposits, week after week?";
+export const GAINERS_TITLE = "Who is gaining value, week after week?";
 const pick = (answer: ProjectsOverview) => answer.history;
 const NO_FOOT_SOURCE = [] as const;
 const isEmpty = (data: ProjectsHistory) => data.weeks.length === 0;
@@ -32,6 +32,7 @@ const LEAST_STRENGTH = 0.25;
  * The change of each project's TVL over each of the last twelve weeks. The index does not say what a project holds: HYPE
  * moves with its price in dollars, stablecoins move against it in HYPE. So a cell is a gain or a loss only when dollars
  * and HYPE agree, as strong as the smaller of the two; where they do not, the price alone may explain it, and it is pale.
+ * It is a change of value, not of deposits: a project that holds BTC or ETH is up in both when that coin rises enough.
  */
 export function GainersPanel({ read }: { read: ProjectsRead }) {
   const phone = useIsPhone();
@@ -59,7 +60,7 @@ export function GainersPanel({ read }: { read: ProjectsRead }) {
       id="projects-gainers"
       title={GAINERS_TITLE}
       suffix={`last ${weeks || 12} weeks`}
-      capture={{ filename: "projects-weekly-deposits", claim: last ? `${formatCount(last.up)} of ${formatCount(last.read)} projects gained value last week in dollars and in HYPE, by a third-party index. HYPE's price alone may explain ${formatCount(last.price)} others.` : undefined }}
+      capture={{ filename: "projects-weekly-value", claim: last ? `${formatCount(last.up)} of ${formatCount(last.read)} projects gained value last week in dollars and in HYPE, by a third-party index. HYPE's price alone may explain ${formatCount(last.price)} others.` : undefined }}
       figures={
         data && (
           <Figures>
@@ -86,7 +87,8 @@ export function GainersPanel({ read }: { read: ProjectsRead }) {
           <Legend
             items={[
               { label: `Full colour from ${Math.round(WEEK_FULL * 100)}% in a week` },
-              { label: "Gained or lost: in dollars and in HYPE, whatever it holds" },
+              { label: "Gained or lost: in dollars and in HYPE, so beyond HYPE's price" },
+              { label: "The price of another coin it holds can still explain it" },
               { label: LENDING_NOTE },
               { label: data ? `No cell: under ${usdText(data.floorUsd)} at the start of the week, or no figure` : "No cell: no figure" },
               ...(data && rows.length < data.weeks.length ? [{ label: `The ${rows.length} largest of ${formatCount(data.weeks.length)}` }] : []),
