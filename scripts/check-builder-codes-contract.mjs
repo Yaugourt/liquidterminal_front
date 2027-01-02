@@ -2,7 +2,7 @@
 // recorded from the API repo: the real router, service and pure code called in process; the inputs are the data source's
 // own answers of 2026-12-18 19:10 to 19:16 UTC, the clock is set to 19:16) with the front's own copy of the contract
 // (src/services/builder-codes/types.ts), so a drift between the two repos fails loudly.
-// Run it with `pnpm run check:builder-codes-contract` (Node 22 strips types).
+// Run it with `pnpm run check:builder-codes-contract` (the modules are compiled as they load).
 import { register } from "node:module";
 import { pathToFileURL } from "node:url";
 import { readFileSync } from "node:fs";
@@ -17,15 +17,29 @@ const hooks = `
     const base = specifier.startsWith("@/")
       ? ${JSON.stringify(root)} + specifier.slice(2)
       : specifier.startsWith(".") && context.parentURL ? new URL(specifier, context.parentURL).href : null;
+    if (base?.endsWith(".json")) return next(base, context);
     if (base) {
       for (const ext of [".ts", ".tsx", "/index.ts"]) {
         if (existsSync(fileURLToPath(base + ext))) return next(base + ext, context);
       }
     }
-    return next(specifier, context);
+    // Next resolves its own entry points without their extension; Node does not.
+    return next(/^next\\/[a-z]+$/.test(specifier) ? specifier + ".js" : specifier, context);
+  }
+  // Compiled rather than stripped: some shared formatters import types without the \`type\` word.
+  import { readFileSync } from "node:fs";
+  import ts from ${JSON.stringify(import.meta.resolve("typescript"))};
+  export async function load(url, context, next) {
+    // Next reads a JSON file from a bare import; Node asks for an import attribute.
+    if (url.endsWith(".json")) return { format: "module", source: "export default " + readFileSync(fileURLToPath(url), "utf8"), shortCircuit: true };
+    if (!/\\.tsx?$/.test(url)) return next(url, context);
+    const source = ts.transpileModule(readFileSync(fileURLToPath(url), "utf8"), { fileName: fileURLToPath(url), compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX } }).outputText;
+    return { format: "module", source, shortCircuit: true };
   }`;
 register("data:text/javascript," + encodeURIComponent(hooks));
-
+// The modules read their environment when they load; nothing here calls the API.
+process.env.NEXT_PUBLIC_API ??= "http://localhost";
+process.env.NEXT_PUBLIC_PRIVY_AUDIENCE ??= "contract-check";
 
 const dir = path.resolve("src/services/builder-codes");
 const types = await import(pathToFileURL(path.join(dir, "types.ts")).href);
@@ -286,7 +300,7 @@ const { parseBuilderCodesTrends } = await import(pathToFileURL(path.join(dir, "p
 const trends = (name) => JSON.parse(readFileSync(path.join(fixtureDir, `trends-${name}.json`), "utf8"));
 const trendsBlocks = Object.keys(types.BUILDER_CODES_TRENDS_BLOCK_SCHEMAS);
 const dailyBlocks = ["coverage", "fees", "pairs", "active", "concentration", "rates", "weeks"];
-for (const name of ["normal", "new-pairs", "partial-days", "empty", "stale", "history-missing", "stats-missing"]) {
+for (const name of ["normal", "new-pairs", "partial-days", "empty", "stale", "history-missing", "stats-missing", "week-late"]) {
   const raw = trends(name).response.body.data;
   check(`trends ${name}: envelope and blocks fit, parse keeps every block as the back sent it`, () => {
     types.builderCodesTrendsEnvelopeSchema.parse(raw);
@@ -401,6 +415,47 @@ check("trends normal: three recent windows from the data source, the 7 day chang
   assert.deepEqual(rows.map((r) => r.window), ["24h", "7d", "30d"]);
   assert.deepEqual(rows[1].change, { value: null, reason: R.PREVIOUS_WEEK_UNVERIFIED });
   assert.ok(rows[0].change.value !== null && rows[2].change.value !== null);
+});
+
+const weeksOf = (name) => trends(name).response.body.data.weeks.data;
+const coverageOf = (name) => trends(name).response.body.data.coverage.data;
+const { hatchText, partialLine, pendingLine, weeksStory, weeksView } = await import(pathToFileURL(path.resolve("src/components/sections/builder-codes/trends/weeks.ts")).href);
+const { coverageGaps } = await import(pathToFileURL(path.resolve("src/components/sections/builder-codes/trends/model.ts")).href);
+check("trends weeks: the recordings cut to some blocks fit the front schema", () => {
+  for (const name of ["week-running", "builders-behind"]) for (const block of ["coverage", "fees", "weeks"]) types.BUILDER_CODES_TRENDS_BLOCK_SCHEMAS[block].parse(trends(name).response.body.data[block]);
+});
+check("trends weeks: a week that is over and waits for its last files is not fully read yet; one whose Sunday has not closed is in progress", () => {
+  const late = weeksView(weeksOf("week-late"));
+  assert.deepEqual([late.pending.start, late.pending.builderFees.reason, late.partial.some((week) => week.start === "2026-12-14")], ["2026-12-14", R.WEEK_LATE, false]);
+  assert.match(pendingLine(late.pending), /is over but not fully read yet: 6 of its 7 days are in/);
+  assert.equal(hatchText({ pending: late.pending, partial: [] }), "Not fully read yet: 6 of 7 days in");
+  assert.equal(hatchText(late), "Not fully read: no figure");
+  const running = weeksView(weeksOf("week-running"));
+  assert.deepEqual([running.pending.start, running.pending.builderFees.reason], ["2026-12-14", R.WEEK_RUNNING]);
+  assert.match(pendingLine(running.pending), /is in progress: 6 of its 7 days so far/);
+  for (const name of ["week-late", "week-running"]) assert.doesNotMatch(weeksStory(weeksOf(name), "the builders followed").text, /not over/);
+});
+check("trends weeks: a week without the files of every builder has no figure, and no rise or fall is told of it", () => {
+  const data = weeksOf("builders-behind");
+  const view = weeksView(data);
+  const [first, ...before] = view.partial;
+  assert.deepEqual([first.start, first.daysRead, first.buildersMissing, first.builderFees.reason], ["2026-12-07", 7, 1, R.WEEK_BUILDERS_MISSING]);
+  // The recording starts on 15 November: the weeks before it hold no stored day, or one.
+  assert.ok(before.every((week) => week.builderFees.reason === R.WEEK_PARTIAL && week.end <= "2026-11-15"));
+  assert.match(partialLine(view.partial), /7 Dec to 13 Dec \(the files of 1 builder missing\)/);
+  const story = weeksStory(data, "the builders followed");
+  assert.match(story.text, /The last complete week ran 30 Nov to 6 Dec/);
+  assert.match(story.text, /9 of the last 13 weeks are not fully read and have no figure/);
+  // No week fully read: no title at all.
+  assert.equal(weeksStory({ ...data, rows: data.rows.map((row) => ({ ...row, complete: false })) }, ""), null);
+});
+check("trends coverage: each builder behind is counted once, with the day it is missing since; the screen and the Report print the same words", () => {
+  const data = coverageOf("builders-behind");
+  assert.deepEqual(data.behind, { builders: 3, from: "2026-12-11", sinceFrom: 1 });
+  assert.equal(coverageGaps(data), `From 11 Dec 2026 on the sums are too low: 1 of the ${data.tracked} builders is missing since that day, and 3 on the last day read.`);
+  assert.match(coverageGaps({ ...data, behind: { builders: 171, from: "2026-12-11" } }), /at least one builder is missing since that day, and 171 of the/);
+  assert.equal(coverageGaps(coverageOf("week-late")), null);
+  for (const file of ["panels/CoveragePanel.tsx", "report/BuilderCodesTrendsReport.tsx"]) assert.match(readFileSync(path.resolve("src/components/sections/builder-codes/trends", file), "utf8"), /\{?coverageGaps\(data/, file);
 });
 
 const tp = trends("partial-days").response.body.data;
@@ -546,15 +601,19 @@ check("trends new pairs: a new pair is one of the day's pairs, the table has eve
   rows.forEach((row) => row.perPair !== null && close(row.perPair * row.pairs, row.fees));
   const largest = tables.largestRows(raw.fees.data);
   close(largest.reduce((sum, row) => sum + row.share, 0), 1);
-  const { weeks, shares, left } = tables.weekShares(raw.fees.data);
+  const { weeks, shares, left } = tables.weekShares(raw.fees.data, null);
   assert.deepEqual([weeks.length, left, weeks.every((week) => new Date(week.start).getUTCDay() === 1)], [3, 0, true]);
   weeks.forEach((_, i) => assert.ok(shares.reduce((sum, row) => sum + row[i], 0) <= 1 + 1e-9));
   // A builder whose own file was not read on a day of a week has no part of that week: null, never 0.
   const late = { ...raw.fees.data, builders: raw.fees.data.builders.map((row, i) => (i === 0 ? { ...row, fees: row.fees.map((value, day) => (raw.fees.data.days[day] === weeks[1].end ? null : value)) } : row)) };
-  assert.deepEqual(tables.weekShares(late).shares[0].map((share) => share === null), [false, true, false]);
-  assert.deepEqual(tables.weekShares(late).shares.slice(1), shares.slice(1));
+  assert.deepEqual(tables.weekShares(late, null).shares[0].map((share) => share === null), [false, true, false]);
+  assert.deepEqual(tables.weekShares(late, null).shares.slice(1), shares.slice(1));
   // Days not read: no part of a week is drawn as a week.
-  assert.ok(tables.weekShares(tp.fees.data).left > 0);
+  assert.ok(tables.weekShares(tp.fees.data, null).left > 0);
+  // Some builders missing from 11 December on: the weeks that hold that day or a later one are left out.
+  const behind = trends("builders-behind").response.body.data;
+  const whole = tables.weekShares(behind.fees.data, behind.coverage.data.behind.from);
+  assert.deepEqual([whole.weeks.map((week) => week.start), whole.left], [["2026-11-23", "2026-11-30"], 1]);
   assert.ok(tables.dayRows(tp).filter((row) => tp.coverage.data.missingDays.includes(row.day)).every((row) => row.fees === null && row.pairs === null && row.perPair === null));
 });
 check("builder days: new users are part of the day's users, the months add up to the days, the best month is a whole one", () => {

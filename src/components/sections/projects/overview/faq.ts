@@ -31,7 +31,7 @@ export const PROJECTS_FAQ: readonly FaqEntry[] = [
   },
   {
     q: "Why compare a project with HYPE?",
-    a: "TVL is written in dollars. A project that holds HYPE gains value when HYPE rises, with no new deposit. The change of HYPE over the same 30 days says how much of a change the price alone explains. A project that holds stablecoins does not follow HYPE: compare it with zero. The page does not know what each project holds. So week by week a project has gained only when its TVL is up in dollars and in HYPE, and lost only when it is down in both; when the two disagree, HYPE's price alone may explain the change.",
+    a: "TVL is written in dollars. A project that holds HYPE gains value when HYPE rises, with no new deposit. The change of HYPE over the same 30 days says how much of a change the price alone explains. A project that holds stablecoins does not follow HYPE: compare it with zero. The page does not know what each project holds. So week by week a project has gained only when its TVL is up in dollars and in HYPE, and lost only when it is down in both; when the two disagree, HYPE's price alone may explain the change. That is a change of value, not a count of deposits: a project that holds BTC or ETH can be up in both only because that coin rose.",
   },
   {
     q: "Which projects are in the 30 day comparison?",

@@ -329,6 +329,7 @@ const load = (name) => import(pathToFileURL(path.resolve("src/components/section
 const { earnRows, lastWeek, medianOf, peaksView, weekCount, weekMove } = await load("overview/figures.ts");
 const { largestDays } = await load("overview/model.ts");
 const { indexNotRead, hypeNotRead } = await load("shared/reasons.ts");
+const { earners, holders } = await load("directory/figures.ts");
 const { endsItsMonth, growthOf, monthMoves, monthRows, monthUnderWay } = await load("project/growth.ts");
 const near = (a, b) => assert.ok(Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(b)), `${a} ${b}`);
 
@@ -416,12 +417,40 @@ check("directory-figures: the figures are those of the whole filtered list, the 
   const list = file("directory-figures").response.body.data.list.data;
   assert.equal(list.figures.length, list.attached.withFigures);
   assert.equal(list.contacts.all.rows, list.total);
-  // The rows that earn fees are not those with a TVL: on this page, one earns with none. The list of an answer holds them all.
-  const earning = list.rows.filter((row) => row.index.fees24h > 0).sort((a, b) => b.index.fees24h - a.index.fees24h);
-  assert.deepEqual([earning.length, earning.filter((row) => row.index.hlTvl === null).length], [15, 1]);
-  const earners = earning.map(({ slug, title, index }) => ({ slug, title, hlTvl: index.hlTvl, fees24h: index.fees24h }));
-  assert.deepEqual(cat.directoryListSchema.parse({ ...list, earners }).earners, earners);
   for (const row of [list.contacts.all, ...list.contacts.categories]) for (const [key, value] of Object.entries(row)) if (typeof value === "number") assert.ok(value <= row.rows, key);
+});
+check("directory-earners: the fees chart draws the earners the back sends, with a TVL or not, from the whole list and not from its page", () => {
+  const list = cat.directoryListSchema.parse(file("directory-earners").response.body.data.list.data);
+  const drawn = earners(list);
+  assert.ok(drawn.every((row, i) => row.fees24h > 0 && (i === 0 || drawn[i - 1].fees24h >= row.fees24h)));
+  // 23 rows earn fees and 10 of them have no TVL shown: the page of 25 by TVL gives the fees of the others only.
+  const withTvl = drawn.filter((row) => row.hlTvl !== null);
+  assert.deepEqual([drawn.length, drawn.length - withTvl.length], [23, 10]);
+  // An older back gives the rows with a TVL alone: the same figures, without the others.
+  const older = earners({ ...list, earners: undefined });
+  assert.deepEqual(older.map(({ slug, hlTvl, fees24h }) => ({ slug, hlTvl, fees24h })), withTvl.map(({ slug, hlTvl, fees24h }) => ({ slug, hlTvl, fees24h })));
+  for (const row of list.rows) if (row.index.fees24h > 0) assert.equal(drawn.find((entry) => entry.slug === row.slug)?.fees24h, row.index.fees24h, row.slug);
+  assert.equal(holders(list).length, list.attached.withFigures);
+});
+check("directory: a row left out as another spelling is found by its name and leaves its number on the row kept", () => {
+  const found = cat.directoryListSchema.parse(file("directory-second-name").response.body.data.list.data);
+  const row = found.rows.find((entry) => entry.slug === "across");
+  assert.deepEqual([row.id, row.mergedIds], [82, [215]]);
+  const whole = cat.directoryListSchema.parse(file("directory-earners").response.body.data.list.data);
+  assert.deepEqual([whole.total, whole.listed], [456, 456]);
+});
+check("old list and site search: the other names of a row are searched, and the search reads the whole list", () => {
+  const source = (name) => readFileSync(path.resolve("src", name), "utf8");
+  assert.match(source("services/search/api.ts"), /await fetchAllProjects\(\)/);
+  assert.match(source("services/search/api.ts"), /aliases: p\.alsoKnownAs/);
+  assert.match(source("components/ecosystem/project/ProjectsDirectory.tsx"), /\.\.\.\(p\.alsoKnownAs \?\? \[\]\)/);
+});
+check("weekly changes: the title, its legend and the FAQ speak of value, never of deposits, and name the price that can explain it", () => {
+  const source = (name) => readFileSync(path.resolve("src/components/sections/projects/overview", name), "utf8");
+  const panel = source("panels/GainersPanel.tsx");
+  assert.doesNotMatch(panel, /whatever it holds|gaining deposits/);
+  assert.match(panel, /The price of another coin it holds can still explain it/);
+  assert.match(source("faq.ts"), /a project that holds BTC or ETH can be up in both only because that coin rose/);
 });
 check("project-history: both lines start at 100 on one day, HYPE's part taken out, and the months end on a stored day", () => {
   const raw = file("project-history").response.body.data;

@@ -29,8 +29,10 @@ const REASON_TEXT: Record<string, string> = {
   [BUILDER_CODES_REASON.NOT_TRACKED]: "Liquid Terminal reads the daily files of the largest builders, today's and past ones. This address is not one of them, so there is no figure day by day",
   [BUILDER_CODES_REASON.HISTORY_BEHIND]: "The daily files of this builder are being read again from the past. The panel comes back once the last weeks are in",
   [BUILDER_CODES_REASON.WEEK_PARTIAL]: "A day of this week was not read, so the week has no figure",
-  [BUILDER_CODES_REASON.WEEK_RUNNING]: "This week is not over: its figures come with its last day",
-  [BUILDER_CODES_REASON.PREVIOUS_WEEK_PARTIAL]: "The week before has a day that was not read, so there is no change",
+  [BUILDER_CODES_REASON.WEEK_RUNNING]: "This week is in progress: its figures come with its last day",
+  [BUILDER_CODES_REASON.WEEK_LATE]: "This week is over but its last files are not in yet: its figures come with them",
+  [BUILDER_CODES_REASON.WEEK_BUILDERS_MISSING]: "The files of some builders were not read for the whole week, so the week has no figure",
+  [BUILDER_CODES_REASON.PREVIOUS_WEEK_PARTIAL]: "The week before is not fully read, so there is no change",
   CONTRACT_MISMATCH: "The answer did not have the expected shape",
 };
 export const reasonText = (reason: string | null | undefined) => (reason ? (REASON_TEXT[reason] ?? "Not available") : "Not available");

@@ -25,7 +25,7 @@ type SizeRow = ClassShare<SizeClass>;
 /**
  * The listed accounts by their value now (not their value when they started): the share of the value each class holds
  * and how many accounts it has, as a mirror and in Tables as figures. A share under half a percent is written and not drawn.
- * The wallets that never traded hold most of that value: the legend says so, and the switch leaves them out.
+ * The wallets that never traded can hold a large part of that value: the legend says so, and the switch leaves them out.
  */
 export function AccountSizePanel({ read }: { read: TradersRead }) {
   const form = useTwin("chart");

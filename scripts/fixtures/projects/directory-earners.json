@@ -1,0 +1,1478 @@
+{
+  "scenario": "The 25 largest by TVL, with every row that earns fees and the numbers of the rows left out as another spelling. From the production read of 2026-12-07 12:28 UTC (462 rows, and the TVL and fees of the third-party index read with them).",
+  "request": {
+    "method": "GET",
+    "path": "/projects/directory?sort=tvl&limit=25",
+    "headers": {}
+  },
+  "clockMs": 1796646500000,
+  "response": {
+    "status": 200,
+    "headers": {
+      "etag": "W/\"projects-directory-41d2550b8b47d921\"",
+      "cache-control": "no-cache",
+      "content-type": "application/json; charset=utf-8"
+    },
+    "body": {
+      "success": true,
+      "data": {
+        "asOf": {
+          "directoryAt": 1796646493000,
+          "indexAt": 1796646503000
+        },
+        "list": {
+          "status": "ok",
+          "readAt": 1796646493000,
+          "source": [
+            "liquidterminal"
+          ],
+          "reasons": [],
+          "data": {
+            "rows": [
+              {
+                "id": 27,
+                "mergedIds": [],
+                "slug": "kinetiq",
+                "title": "Kinetiq",
+                "logo": "projects/logos/Kinetiq.jpg",
+                "categories": [
+                  "DeFi"
+                ],
+                "website": {
+                  "url": "https://kinetiq.xyz/",
+                  "host": "kinetiq.xyz",
+                  "secure": null
+                },
+                "links": {
+                  "x": "https://x.com/kinetiq_xyz",
+                  "discord": null,
+                  "telegram": null
+                },
+                "ticker": null,
+                "addedDay": "2025-08-14",
+                "addedSameDay": 132,
+                "index": {
+                  "state": "figures",
+                  "hlTvl": 653649831.0162048,
+                  "change7d": null,
+                  "change7dGap": "not_stored",
+                  "fees24h": 35074.02,
+                  "products": null
+                }
+              },
+              {
+                "id": 18,
+                "mergedIds": [],
+                "slug": "hyperlend",
+                "title": "HyperLend",
+                "logo": "projects/logos/hyperlend.jpg",
+                "categories": [
+                  "DeFi"
+                ],
+                "website": {
+                  "url": "https://hyperlend.finance/",
+                  "host": "hyperlend.finance",
+                  "secure": null
+                },
+                "links": {
+                  "x": "https://x.com/hyperlendx",
+                  "discord": null,
+                  "telegram": "https://t.me/hyperlendx"
+                },
+                "ticker": "HPL",
+                "addedDay": "2025-08-14",
+                "addedSameDay": 132,
+                "index": {
+                  "state": "figures",
+                  "hlTvl": 231366460.95402116,
+                  "change7d": null,
+                  "change7dGap": "not_stored",
+                  "fees24h": 9339.1,
+                  "products": null
+                }
+              },
+              {
+                "id": 79,
+                "mergedIds": [],
+                "slug": "valantis",
+                "title": "Valantis",
+                "logo": "projects/logos/valantis.jpg",
+                "categories": [
+                  "DeFi"
+                ],
+                "website": {
+                  "url": "https://www.valantis.xyz/",
+                  "host": "valantis.xyz",
+                  "secure": null
+                },
+                "links": {
+                  "x": "https://x.com/ValantisLabs",
+                  "discord": "https://discord.com/invite/9cUzQ7EgJQ",
+                  "telegram": null
+                },
+                "ticker": null,
+                "addedDay": "2025-08-14",
+                "addedSameDay": 132,
+                "index": {
+                  "state": "figures",
+                  "hlTvl": 141162168.07051438,
+                  "change7d": null,
+                  "change7dGap": "not_stored",
+                  "fees24h": 8369.67,
+                  "products": null
+                }
+              },
+              {
+                "id": 195,
+                "mergedIds": [],
+                "slug": "project-x",
+                "title": "Project X",
+                "logo": "projects/logos/projectx.jpg",
+                "categories": [
+                  "DeFi"
+                ],
+                "website": {
+                  "url": "https://prjx.com/",
+                  "host": "prjx.com",
+                  "secure": null
+                },
+                "links": {
+                  "x": "https://x.com/prjx_hl",
+                  "discord": null,
+                  "telegram": null
+                },
+                "ticker": null,
+                "addedDay": "2025-10-01",
+                "addedSameDay": 71,
+                "index": {
+                  "state": "figures",
+                  "hlTvl": 30819001.72470262,
+                  "change7d": null,
+                  "change7dGap": "not_stored",
+                  "fees24h": 67755,
+                  "products": null
+                }
+              },
+              {
+                "id": 64,
+                "mergedIds": [],
+                "slug": "hyperbeat",
+                "title": "Hyperbeat",
+                "logo": "projects/logos/hyperbeat.jpg",
+                "categories": [
+                  "DeFi"
+                ],
+                "website": {
+                  "url": "https://www.hyperbeat.org/",
+                  "host": "hyperbeat.org",
+                  "secure": null
+                },
+                "links": {
+                  "x": "https://x.com/0xHyperBeat",
+                  "discord": null,
+                  "telegram": "https://t.me/HyperBeatCommunity"
+                },
+                "ticker": null,
+                "addedDay": "2025-08-14",
+                "addedSameDay": 132,
+                "index": {
+                  "state": "figures",
+                  "hlTvl": 28018688.38547735,
+                  "change7d": null,
+                  "change7dGap": "not_stored",
+                  "fees24h": 3142.37,
+                  "products": null
+                }
+              },
+              {
+                "id": 182,
+                "mergedIds": [],
+                "slug": "liminal",
+                "title": "Liminal",
+                "logo": "projects/logos/liminal.jpg",
+                "categories": [
+                  "DeFi"
+                ],
+                "website": {
+                  "url": "https://liminal.money/",
+                  "host": "liminal.money",
+                  "secure": null
+                },
+                "links": {
+                  "x": "https://x.com/liminalmoney",
+                  "discord": null,
+                  "telegram": "https://t.me/liminalmoney"
+                },
+                "ticker": null,
+                "addedDay": "2025-10-01",
+                "addedSameDay": 71,
+                "index": {
+                  "state": "figures",
+                  "hlTvl": 21734209.99430889,
+                  "change7d": null,
+                  "change7dGap": "not_stored",
+                  "fees24h": null,
+                  "products": null
+                }
+              },
+              {
+                "id": 206,
+                "mergedIds": [],
+                "slug": "upshift",
+                "title": "Upshift",
+                "logo": "projects/logos/upshift.jpg",
+                "categories": [
+                  "DeFi"
+                ],
+                "website": {
+                  "url": "https://www.upshift.finance/",
+                  "host": "upshift.finance",
+                  "secure": null
+                },
+                "links": {
+                  "x": "https://x.com/upshift_fi",
+                  "discord": "https://discord.com/invite/upshift",
+                  "telegram": null
+                },
+                "ticker": null,
+                "addedDay": "2025-10-01",
+                "addedSameDay": 71,
+                "index": {
+                  "state": "figures",
+                  "hlTvl": 16134275.593772402,
+                  "change7d": null,
+                  "change7dGap": "not_stored",
+                  "fees24h": 233,
+                  "products": null
+                }
+              },
+              {
+                "id": 53,
+                "mergedIds": [],
+                "slug": "hyperswap",
+                "title": "HyperSwap",
+                "logo": "projects/logos/hyperSwap.jpg",
+                "categories": [
+                  "DeFi"
+                ],
+                "website": {
+                  "url": "https://hyperswap.exchange/",
+                  "host": "hyperswap.exchange",
+                  "secure": null
+                },
+                "links": {
+                  "x": "https://x.com/HyperSwapX",
+                  "discord": "https://discord.com/invite/hyperswap",
+                  "telegram": null
+                },
+                "ticker": null,
+                "addedDay": "2025-08-14",
+                "addedSameDay": 132,
+                "index": {
+                  "state": "figures",
+                  "hlTvl": 11598438.779931312,
+                  "change7d": null,
+                  "change7dGap": "not_stored",
+                  "fees24h": 5257.82,
+                  "products": null
+                }
+              },
+              {
+                "id": 129,
+                "mergedIds": [],
+                "slug": "d2-finance",
+                "title": "D2 Finance",
+                "logo": "projects/logos/d2finance.jpg",
+                "categories": [
+                  "DeFi"
+                ],
+                "website": {
+                  "url": "https://d2.finance/",
+                  "host": "d2.finance",
+                  "secure": null
+                },
+                "links": {
+                  "x": "https://x.com/D2_Finance",
+                  "discord": "https://discord.com/invite/XaKt2weT33",
+                  "telegram": null
+                },
+                "ticker": null,
+                "addedDay": "2025-08-14",
+                "addedSameDay": 132,
+                "index": {
+                  "state": "figures",
+                  "hlTvl": 9625877.861432103,
+                  "change7d": null,
+                  "change7dGap": "not_stored",
+                  "fees24h": null,
+                  "products": null
+                }
+              },
+              {
+                "id": 123,
+                "mergedIds": [],
+                "slug": "loopedhype",
+                "title": "loopedHYPE",
+                "logo": "projects/logos/loopedhype.jpg",
+                "categories": [
+                  "DeFi"
+                ],
+                "website": {
+                  "url": "https://loopedhype.com/",
+                  "host": "loopedhype.com",
+                  "secure": null
+                },
+                "links": {
+                  "x": "https://x.com/Looped_HYPE",
+                  "discord": null,
+                  "telegram": "https://t.me/+pHzWYgLG355jNzg0"
+                },
+                "ticker": null,
+                "addedDay": "2025-08-14",
+                "addedSameDay": 132,
+                "index": {
+                  "state": "figures",
+                  "hlTvl": 5109018.191651744,
+                  "change7d": null,
+                  "change7dGap": "not_stored",
+                  "fees24h": 33.82,
+                  "products": null
+                }
+              },
+              {
+                "id": 8,
+                "mergedIds": [],
+                "slug": "harmonix-finance",
+                "title": "Harmonix Finance",
+                "logo": "projects/logos/harmonix.png",
+                "categories": [
+                  "DeFi"
+                ],
+                "website": {
+                  "url": "https://harmonix.fi/",
+                  "host": "harmonix.fi",
+                  "secure": null
+                },
+                "links": {
+                  "x": "https://x.com/harmonixfi",
+                  "discord": "https://discord.com/invite/sNgbWFJ9Bw",
+                  "telegram": "https://t.me/harmonix_chat"
+                },
+                "ticker": null,
+                "addedDay": "2025-08-14",
+                "addedSameDay": 132,
+                "index": {
+                  "state": "figures",
+                  "hlTvl": 3956014.400252,
+                  "change7d": null,
+                  "change7dGap": "not_stored",
+                  "fees24h": null,
+                  "products": null
+                }
+              },
+              {
+                "id": 68,
+                "mergedIds": [],
+                "slug": "pear-protocol",
+                "title": "Pear protocol",
+                "logo": "projects/logos/pearprotocol.jpg",
+                "categories": [
+                  "DeFi"
+                ],
+                "website": {
+                  "url": "https://pear.garden/",
+                  "host": "pear.garden",
+                  "secure": null
+                },
+                "links": {
+                  "x": "https://x.com/pear_protocol",
+                  "discord": "https://discord.com/invite/RKNRDVeFwG",
+                  "telegram": null
+                },
+                "ticker": "PEAR",
+                "addedDay": "2025-08-14",
+                "addedSameDay": 132,
+                "index": {
+                  "state": "figures",
+                  "hlTvl": 1520975.2510428259,
+                  "change7d": null,
+                  "change7dGap": "not_stored",
+                  "fees24h": 353,
+                  "products": null
+                }
+              },
+              {
+                "id": 208,
+                "mergedIds": [],
+                "slug": "woofi",
+                "title": "WOOFI",
+                "logo": "projects/logos/woofi.jpg",
+                "categories": [
+                  "DeFi"
+                ],
+                "website": {
+                  "url": "https://woofi.com/",
+                  "host": "woofi.com",
+                  "secure": null
+                },
+                "links": {
+                  "x": "https://x.com/_WOOFi",
+                  "discord": null,
+                  "telegram": "https://t.me/woo_english"
+                },
+                "ticker": "WOO",
+                "addedDay": "2025-10-01",
+                "addedSameDay": 71,
+                "index": {
+                  "state": "figures",
+                  "hlTvl": 514442.1542603931,
+                  "change7d": null,
+                  "change7dGap": "not_stored",
+                  "fees24h": null,
+                  "products": null
+                }
+              },
+              {
+                "id": 207,
+                "mergedIds": [],
+                "slug": "ventuals",
+                "title": "Ventuals",
+                "logo": "projects/logos/ventuals.jpg",
+                "categories": [
+                  "DeFi"
+                ],
+                "website": {
+                  "url": "https://testnet.ventuals.com/trade",
+                  "host": "testnet.ventuals.com",
+                  "secure": null
+                },
+                "links": {
+                  "x": "https://x.com/ventuals",
+                  "discord": "https://discord.com/invite/ventuals",
+                  "telegram": null
+                },
+                "ticker": null,
+                "addedDay": "2025-10-01",
+                "addedSameDay": 71,
+                "index": {
+                  "state": "figures",
+                  "hlTvl": 230886.64951935748,
+                  "change7d": null,
+                  "change7dGap": "not_stored",
+                  "fees24h": null,
+                  "products": null
+                }
+              },
+              {
+                "id": 202,
+                "mergedIds": [],
+                "slug": "symbiosis",
+                "title": "Symbiosis",
+                "logo": "projects/logos/symbiosis.jpg",
+                "categories": [
+                  "Bridge"
+                ],
+                "website": {
+                  "url": "https://symbiosis.finance/",
+                  "host": "symbiosis.finance",
+                  "secure": null
+                },
+                "links": {
+                  "x": "https://x.com/symbiosis_fi",
+                  "discord": "https://discord.com/invite/ymbRx6ADvR",
+                  "telegram": "https://t.me/symbiosis_finance"
+                },
+                "ticker": "SIS",
+                "addedDay": "2025-10-01",
+                "addedSameDay": 71,
+                "index": {
+                  "state": "figures",
+                  "hlTvl": 144696.6498374617,
+                  "change7d": null,
+                  "change7dGap": "not_stored",
+                  "fees24h": 2.85,
+                  "products": null
+                }
+              },
+              {
+                "id": 66,
+                "mergedIds": [],
+                "slug": "hyperstable",
+                "title": "Hyperstable",
+                "logo": "projects/logos/hyperstable.png",
+                "categories": [
+                  "DeFi"
+                ],
+                "website": {
+                  "url": "https://www.hyperstable.xyz/",
+                  "host": "hyperstable.xyz",
+                  "secure": null
+                },
+                "links": {
+                  "x": "https://x.com/HyperstableX",
+                  "discord": "https://discord.com/invite/nE42BVuXvB",
+                  "telegram": null
+                },
+                "ticker": null,
+                "addedDay": "2025-08-14",
+                "addedSameDay": 132,
+                "index": {
+                  "state": "figures",
+                  "hlTvl": 112179.57352450569,
+                  "change7d": null,
+                  "change7dGap": "not_stored",
+                  "fees24h": null,
+                  "products": null
+                }
+              },
+              {
+                "id": 205,
+                "mergedIds": [],
+                "slug": "ultrasolid",
+                "title": "UltraSolid",
+                "logo": "projects/logos/ultrasolid.jpg",
+                "categories": [
+                  "DeFi"
+                ],
+                "website": {
+                  "url": "https://ultrasolid.xyz/",
+                  "host": "ultrasolid.xyz",
+                  "secure": null
+                },
+                "links": {
+                  "x": "https://x.com/ultrasolid_hl",
+                  "discord": "https://discord.com/invite/77pt8hJrVX",
+                  "telegram": null
+                },
+                "ticker": null,
+                "addedDay": "2025-10-01",
+                "addedSameDay": 71,
+                "index": {
+                  "state": "figures",
+                  "hlTvl": 110027.29702480043,
+                  "change7d": null,
+                  "change7dGap": "not_stored",
+                  "fees24h": 16.59,
+                  "products": null
+                }
+              },
+              {
+                "id": 45,
+                "mergedIds": [],
+                "slug": "timeswap",
+                "title": "Timeswap",
+                "logo": "projects/logos/Timeswap.png",
+                "categories": [
+                  "DeFi"
+                ],
+                "website": {
+                  "url": "https://app.timeswap.io/markets",
+                  "host": "app.timeswap.io",
+                  "secure": null
+                },
+                "links": {
+                  "x": "https://x.com/TimeswapLabs",
+                  "discord": "https://discord.com/invite/timeswap",
+                  "telegram": "https://t.me/timeswap/"
+                },
+                "ticker": null,
+                "addedDay": "2025-08-14",
+                "addedSameDay": 132,
+                "index": {
+                  "state": "figures",
+                  "hlTvl": 71422.37258848293,
+                  "change7d": null,
+                  "change7dGap": "not_stored",
+                  "fees24h": null,
+                  "products": null
+                }
+              },
+              {
+                "id": 181,
+                "mergedIds": [],
+                "slug": "kintsu",
+                "title": "Kintsu",
+                "logo": "projects/logos/kintsu.jpg",
+                "categories": [
+                  "DeFi"
+                ],
+                "website": {
+                  "url": "https://kintsu.xyz/",
+                  "host": "kintsu.xyz",
+                  "secure": null
+                },
+                "links": {
+                  "x": "https://x.com/Kintsu_xyz",
+                  "discord": "https://discord.com/invite/kintsu",
+                  "telegram": null
+                },
+                "ticker": null,
+                "addedDay": "2025-10-01",
+                "addedSameDay": 71,
+                "index": {
+                  "state": "figures",
+                  "hlTvl": 51324.324694398456,
+                  "change7d": null,
+                  "change7dGap": "not_stored",
+                  "fees24h": 3.05,
+                  "products": null
+                }
+              },
+              {
+                "id": 170,
+                "mergedIds": [],
+                "slug": "hyperbloom",
+                "title": "HyperBloom",
+                "logo": "projects/logos/hyperbloom.jpg",
+                "categories": [
+                  "DeFi"
+                ],
+                "website": {
+                  "url": "https://www.hyperbloom.xyz/",
+                  "host": "hyperbloom.xyz",
+                  "secure": null
+                },
+                "links": {
+                  "x": "https://x.com/hyperbloomxyz",
+                  "discord": "https://discord.com/invite/KV8vkyS2bw",
+                  "telegram": "https://t.me/hyperbloomhl"
+                },
+                "ticker": null,
+                "addedDay": "2025-10-01",
+                "addedSameDay": 71,
+                "index": {
+                  "state": "figures",
+                  "hlTvl": 33526.68171167227,
+                  "change7d": null,
+                  "change7dGap": "not_stored",
+                  "fees24h": null,
+                  "products": null
+                }
+              },
+              {
+                "id": 63,
+                "mergedIds": [],
+                "slug": "hyperyield",
+                "title": "HyperYield",
+                "logo": "projects/logos/hyperyield.jpg",
+                "categories": [
+                  "DeFi"
+                ],
+                "website": {
+                  "url": "https://hyperyield.com/",
+                  "host": "hyperyield.com",
+                  "secure": null
+                },
+                "links": {
+                  "x": "https://x.com/HyperYieldx",
+                  "discord": "https://discord.com/invite/Hyperyield",
+                  "telegram": null
+                },
+                "ticker": null,
+                "addedDay": "2025-08-14",
+                "addedSameDay": 132,
+                "index": {
+                  "state": "figures",
+                  "hlTvl": 30603.821342125877,
+                  "change7d": null,
+                  "change7dGap": "not_stored",
+                  "fees24h": null,
+                  "products": null
+                }
+              },
+              {
+                "id": 50,
+                "mergedIds": [],
+                "slug": "fanfun",
+                "title": "fanfun",
+                "logo": "projects/logos/fanfun.jpg",
+                "categories": [
+                  "SocialFi"
+                ],
+                "website": {
+                  "url": "https://fan.fun/",
+                  "host": "fan.fun",
+                  "secure": null
+                },
+                "links": {
+                  "x": "https://x.com/fan_dot_fun",
+                  "discord": null,
+                  "telegram": null
+                },
+                "ticker": null,
+                "addedDay": "2025-08-14",
+                "addedSameDay": 132,
+                "index": {
+                  "state": "figures",
+                  "hlTvl": 27087.765037943198,
+                  "change7d": null,
+                  "change7dGap": "not_stored",
+                  "fees24h": null,
+                  "products": null
+                }
+              },
+              {
+                "id": 163,
+                "mergedIds": [],
+                "slug": "gliquid",
+                "title": "GLIQUID",
+                "logo": "projects/logos/gliquid.jpg",
+                "categories": [
+                  "DeFi"
+                ],
+                "website": {
+                  "url": "https://www.gliquid.xyz/swap",
+                  "host": "gliquid.xyz",
+                  "secure": null
+                },
+                "links": {
+                  "x": "https://x.com/gliquidx",
+                  "discord": "https://discord.com/invite/dZhxqR6yF2",
+                  "telegram": null
+                },
+                "ticker": null,
+                "addedDay": "2025-10-01",
+                "addedSameDay": 71,
+                "index": {
+                  "state": "figures",
+                  "hlTvl": 19138.03254116454,
+                  "change7d": null,
+                  "change7dGap": "not_stored",
+                  "fees24h": 0.72,
+                  "products": null
+                }
+              },
+              {
+                "id": 73,
+                "mergedIds": [],
+                "slug": "spectra",
+                "title": "Spectra",
+                "logo": "projects/logos/spectra.jpg",
+                "categories": [
+                  "DeFi"
+                ],
+                "website": {
+                  "url": "https://www.spectra.finance/",
+                  "host": "spectra.finance",
+                  "secure": null
+                },
+                "links": {
+                  "x": "https://x.com/spectra_finance",
+                  "discord": "https://discord.com/invite/e2PfbPenMB",
+                  "telegram": "https://t.me/APWineFinance"
+                },
+                "ticker": "SPECTRA",
+                "addedDay": "2025-08-14",
+                "addedSameDay": 132,
+                "index": {
+                  "state": "figures",
+                  "hlTvl": 17809.073348453887,
+                  "change7d": null,
+                  "change7dGap": "not_stored",
+                  "fees24h": null,
+                  "products": null
+                }
+              },
+              {
+                "id": 196,
+                "mergedIds": [],
+                "slug": "rumpel-labs",
+                "title": "Rumpel Labs",
+                "logo": "projects/logos/rumpel.jpg",
+                "categories": [
+                  "DeFi"
+                ],
+                "website": {
+                  "url": "https://www.rumpel.xyz/",
+                  "host": "rumpel.xyz",
+                  "secure": null
+                },
+                "links": {
+                  "x": "https://x.com/RumpelLabs",
+                  "discord": "https://discord.com/invite/KD6dkjU3my",
+                  "telegram": null
+                },
+                "ticker": null,
+                "addedDay": "2025-10-01",
+                "addedSameDay": 71,
+                "index": {
+                  "state": "figures",
+                  "hlTvl": 12007.497619745074,
+                  "change7d": null,
+                  "change7dGap": "not_stored",
+                  "fees24h": null,
+                  "products": null
+                }
+              }
+            ],
+            "total": 456,
+            "listed": 456,
+            "page": 1,
+            "pages": 19,
+            "limit": 25,
+            "sort": "tvl",
+            "query": "",
+            "category": null,
+            "data": "all",
+            "categories": [
+              {
+                "label": "DeFi",
+                "count": 134
+              },
+              {
+                "label": "Infrastructure",
+                "count": 44
+              },
+              {
+                "label": "Tools",
+                "count": 42
+              },
+              {
+                "label": "Mobile Apps",
+                "count": 36
+              },
+              {
+                "label": "Data Analytics",
+                "count": 29
+              },
+              {
+                "label": "Institutions",
+                "count": 28
+              },
+              {
+                "label": "AI",
+                "count": 26
+              },
+              {
+                "label": "Community",
+                "count": 24
+              },
+              {
+                "label": "Meme",
+                "count": 18
+              },
+              {
+                "label": "Bridge",
+                "count": 15
+              },
+              {
+                "label": "NFT",
+                "count": 12
+              },
+              {
+                "label": "Gaming",
+                "count": 8
+              },
+              {
+                "label": "Data",
+                "count": 5
+              },
+              {
+                "label": "Fund",
+                "count": 5
+              },
+              {
+                "label": "SocialFi",
+                "count": 5
+              },
+              {
+                "label": "GambleFi",
+                "count": 4
+              },
+              {
+                "label": "HIP-4",
+                "count": 4
+              },
+              {
+                "label": "Builder Codes",
+                "count": 3
+              },
+              {
+                "label": "Content Creation",
+                "count": 3
+              },
+              {
+                "label": "Prediction Markets",
+                "count": 3
+              },
+              {
+                "label": "HIP-3",
+                "count": 2
+              },
+              {
+                "label": "Launchpad",
+                "count": 2
+              },
+              {
+                "label": "RWA",
+                "count": 2
+              },
+              {
+                "label": "News",
+                "count": 1
+              },
+              {
+                "label": "Oracle",
+                "count": 1
+              },
+              {
+                "label": "Wallet",
+                "count": 1
+              }
+            ],
+            "attached": {
+              "index": 71,
+              "none": 385,
+              "withFigures": 26
+            },
+            "figures": [
+              {
+                "slug": "kinetiq",
+                "title": "Kinetiq",
+                "hlTvl": 653649831.0162048,
+                "fees24h": 35074.02
+              },
+              {
+                "slug": "hyperlend",
+                "title": "HyperLend",
+                "hlTvl": 231366460.95402116,
+                "fees24h": 9339.1
+              },
+              {
+                "slug": "valantis",
+                "title": "Valantis",
+                "hlTvl": 141162168.07051438,
+                "fees24h": 8369.67
+              },
+              {
+                "slug": "project-x",
+                "title": "Project X",
+                "hlTvl": 30819001.72470262,
+                "fees24h": 67755
+              },
+              {
+                "slug": "hyperbeat",
+                "title": "Hyperbeat",
+                "hlTvl": 28018688.38547735,
+                "fees24h": 3142.37
+              },
+              {
+                "slug": "liminal",
+                "title": "Liminal",
+                "hlTvl": 21734209.99430889,
+                "fees24h": null
+              },
+              {
+                "slug": "upshift",
+                "title": "Upshift",
+                "hlTvl": 16134275.593772402,
+                "fees24h": 233
+              },
+              {
+                "slug": "hyperswap",
+                "title": "HyperSwap",
+                "hlTvl": 11598438.779931312,
+                "fees24h": 5257.82
+              },
+              {
+                "slug": "d2-finance",
+                "title": "D2 Finance",
+                "hlTvl": 9625877.861432103,
+                "fees24h": null
+              },
+              {
+                "slug": "loopedhype",
+                "title": "loopedHYPE",
+                "hlTvl": 5109018.191651744,
+                "fees24h": 33.82
+              },
+              {
+                "slug": "harmonix-finance",
+                "title": "Harmonix Finance",
+                "hlTvl": 3956014.400252,
+                "fees24h": null
+              },
+              {
+                "slug": "pear-protocol",
+                "title": "Pear protocol",
+                "hlTvl": 1520975.2510428259,
+                "fees24h": 353
+              },
+              {
+                "slug": "woofi",
+                "title": "WOOFI",
+                "hlTvl": 514442.1542603931,
+                "fees24h": null
+              },
+              {
+                "slug": "ventuals",
+                "title": "Ventuals",
+                "hlTvl": 230886.64951935748,
+                "fees24h": null
+              },
+              {
+                "slug": "symbiosis",
+                "title": "Symbiosis",
+                "hlTvl": 144696.6498374617,
+                "fees24h": 2.85
+              },
+              {
+                "slug": "hyperstable",
+                "title": "Hyperstable",
+                "hlTvl": 112179.57352450569,
+                "fees24h": null
+              },
+              {
+                "slug": "ultrasolid",
+                "title": "UltraSolid",
+                "hlTvl": 110027.29702480043,
+                "fees24h": 16.59
+              },
+              {
+                "slug": "timeswap",
+                "title": "Timeswap",
+                "hlTvl": 71422.37258848293,
+                "fees24h": null
+              },
+              {
+                "slug": "kintsu",
+                "title": "Kintsu",
+                "hlTvl": 51324.324694398456,
+                "fees24h": 3.05
+              },
+              {
+                "slug": "hyperbloom",
+                "title": "HyperBloom",
+                "hlTvl": 33526.68171167227,
+                "fees24h": null
+              },
+              {
+                "slug": "hyperyield",
+                "title": "HyperYield",
+                "hlTvl": 30603.821342125877,
+                "fees24h": null
+              },
+              {
+                "slug": "fanfun",
+                "title": "fanfun",
+                "hlTvl": 27087.765037943198,
+                "fees24h": null
+              },
+              {
+                "slug": "gliquid",
+                "title": "GLIQUID",
+                "hlTvl": 19138.03254116454,
+                "fees24h": 0.72
+              },
+              {
+                "slug": "spectra",
+                "title": "Spectra",
+                "hlTvl": 17809.073348453887,
+                "fees24h": null
+              },
+              {
+                "slug": "rumpel-labs",
+                "title": "Rumpel Labs",
+                "hlTvl": 12007.497619745074,
+                "fees24h": null
+              },
+              {
+                "slug": "blueberry",
+                "title": "Blueberry",
+                "hlTvl": 10237.818842302511,
+                "fees24h": null
+              }
+            ],
+            "earners": [
+              {
+                "slug": "project-x",
+                "title": "Project X",
+                "hlTvl": 30819001.72470262,
+                "fees24h": 67755
+              },
+              {
+                "slug": "phantom",
+                "title": "Phantom",
+                "hlTvl": null,
+                "fees24h": 62886
+              },
+              {
+                "slug": "unit",
+                "title": "Unit",
+                "hlTvl": null,
+                "fees24h": 48167
+              },
+              {
+                "slug": "kinetiq",
+                "title": "Kinetiq",
+                "hlTvl": 653649831.0162048,
+                "fees24h": 35074.02
+              },
+              {
+                "slug": "hyperdash",
+                "title": "HyperDash",
+                "hlTvl": null,
+                "fees24h": 16218.61
+              },
+              {
+                "slug": "hyperlend",
+                "title": "HyperLend",
+                "hlTvl": 231366460.95402116,
+                "fees24h": 9339.1
+              },
+              {
+                "slug": "valantis",
+                "title": "Valantis",
+                "hlTvl": 141162168.07051438,
+                "fees24h": 8369.67
+              },
+              {
+                "slug": "hyperswap",
+                "title": "HyperSwap",
+                "hlTvl": 11598438.779931312,
+                "fees24h": 5257.82
+              },
+              {
+                "slug": "insilico-terminal",
+                "title": "Insilico Terminal",
+                "hlTvl": null,
+                "fees24h": 4662
+              },
+              {
+                "slug": "hyperbeat",
+                "title": "Hyperbeat",
+                "hlTvl": 28018688.38547735,
+                "fees24h": 3142.37
+              },
+              {
+                "slug": "across",
+                "title": "Across",
+                "hlTvl": null,
+                "fees24h": 1872
+              },
+              {
+                "slug": "wallet-v",
+                "title": "Wallet V",
+                "hlTvl": null,
+                "fees24h": 721
+              },
+              {
+                "slug": "debridge",
+                "title": "deBridge",
+                "hlTvl": null,
+                "fees24h": 680
+              },
+              {
+                "slug": "pear-protocol",
+                "title": "Pear protocol",
+                "hlTvl": 1520975.2510428259,
+                "fees24h": 353
+              },
+              {
+                "slug": "upshift",
+                "title": "Upshift",
+                "hlTvl": 16134275.593772402,
+                "fees24h": 233
+              },
+              {
+                "slug": "dreamcash",
+                "title": "Dreamcash",
+                "hlTvl": null,
+                "fees24h": 163.32000000000002
+              },
+              {
+                "slug": "bullpen",
+                "title": "Bullpen",
+                "hlTvl": null,
+                "fees24h": 76
+              },
+              {
+                "slug": "dexari",
+                "title": "Dexari",
+                "hlTvl": null,
+                "fees24h": 66
+              },
+              {
+                "slug": "loopedhype",
+                "title": "loopedHYPE",
+                "hlTvl": 5109018.191651744,
+                "fees24h": 33.82
+              },
+              {
+                "slug": "ultrasolid",
+                "title": "UltraSolid",
+                "hlTvl": 110027.29702480043,
+                "fees24h": 16.59
+              },
+              {
+                "slug": "kintsu",
+                "title": "Kintsu",
+                "hlTvl": 51324.324694398456,
+                "fees24h": 3.05
+              },
+              {
+                "slug": "symbiosis",
+                "title": "Symbiosis",
+                "hlTvl": 144696.6498374617,
+                "fees24h": 2.85
+              },
+              {
+                "slug": "gliquid",
+                "title": "GLIQUID",
+                "hlTvl": 19138.03254116454,
+                "fees24h": 0.72
+              }
+            ],
+            "change7dTo": null,
+            "contacts": {
+              "all": {
+                "rows": 456,
+                "website": 395,
+                "x": 442,
+                "discord": 123,
+                "telegram": 171,
+                "index": 71
+              },
+              "categories": [
+                {
+                  "label": "DeFi",
+                  "rows": 134,
+                  "website": 123,
+                  "x": 134,
+                  "discord": 62,
+                  "telegram": 54,
+                  "index": 43
+                },
+                {
+                  "label": "Infrastructure",
+                  "rows": 44,
+                  "website": 43,
+                  "x": 43,
+                  "discord": 14,
+                  "telegram": 16,
+                  "index": 3
+                },
+                {
+                  "label": "Tools",
+                  "rows": 42,
+                  "website": 39,
+                  "x": 39,
+                  "discord": 7,
+                  "telegram": 15,
+                  "index": 2
+                },
+                {
+                  "label": "Mobile Apps",
+                  "rows": 36,
+                  "website": 32,
+                  "x": 35,
+                  "discord": 4,
+                  "telegram": 15,
+                  "index": 8
+                },
+                {
+                  "label": "Data Analytics",
+                  "rows": 29,
+                  "website": 27,
+                  "x": 25,
+                  "discord": 5,
+                  "telegram": 10,
+                  "index": 1
+                },
+                {
+                  "label": "Institutions",
+                  "rows": 28,
+                  "website": 28,
+                  "x": 27,
+                  "discord": 0,
+                  "telegram": 0,
+                  "index": 0
+                },
+                {
+                  "label": "AI",
+                  "rows": 26,
+                  "website": 22,
+                  "x": 26,
+                  "discord": 3,
+                  "telegram": 12,
+                  "index": 1
+                },
+                {
+                  "label": "Community",
+                  "rows": 24,
+                  "website": 7,
+                  "x": 21,
+                  "discord": 3,
+                  "telegram": 11,
+                  "index": 0
+                },
+                {
+                  "label": "Meme",
+                  "rows": 18,
+                  "website": 7,
+                  "x": 18,
+                  "discord": 1,
+                  "telegram": 13,
+                  "index": 1
+                },
+                {
+                  "label": "Bridge",
+                  "rows": 15,
+                  "website": 15,
+                  "x": 15,
+                  "discord": 9,
+                  "telegram": 5,
+                  "index": 6
+                },
+                {
+                  "label": "NFT",
+                  "rows": 12,
+                  "website": 11,
+                  "x": 12,
+                  "discord": 7,
+                  "telegram": 3,
+                  "index": 1
+                },
+                {
+                  "label": "Gaming",
+                  "rows": 8,
+                  "website": 7,
+                  "x": 8,
+                  "discord": 4,
+                  "telegram": 4,
+                  "index": 1
+                },
+                {
+                  "label": "Data",
+                  "rows": 5,
+                  "website": 5,
+                  "x": 5,
+                  "discord": 0,
+                  "telegram": 1,
+                  "index": 0
+                },
+                {
+                  "label": "Fund",
+                  "rows": 5,
+                  "website": 5,
+                  "x": 5,
+                  "discord": 0,
+                  "telegram": 1,
+                  "index": 0
+                },
+                {
+                  "label": "SocialFi",
+                  "rows": 5,
+                  "website": 5,
+                  "x": 5,
+                  "discord": 0,
+                  "telegram": 3,
+                  "index": 2
+                },
+                {
+                  "label": "GambleFi",
+                  "rows": 4,
+                  "website": 1,
+                  "x": 3,
+                  "discord": 0,
+                  "telegram": 1,
+                  "index": 0
+                },
+                {
+                  "label": "HIP-4",
+                  "rows": 4,
+                  "website": 4,
+                  "x": 4,
+                  "discord": 1,
+                  "telegram": 2,
+                  "index": 0
+                },
+                {
+                  "label": "Builder Codes",
+                  "rows": 3,
+                  "website": 3,
+                  "x": 3,
+                  "discord": 0,
+                  "telegram": 0,
+                  "index": 0
+                },
+                {
+                  "label": "Content Creation",
+                  "rows": 3,
+                  "website": 2,
+                  "x": 3,
+                  "discord": 0,
+                  "telegram": 0,
+                  "index": 0
+                },
+                {
+                  "label": "Prediction Markets",
+                  "rows": 3,
+                  "website": 3,
+                  "x": 3,
+                  "discord": 0,
+                  "telegram": 2,
+                  "index": 0
+                },
+                {
+                  "label": "HIP-3",
+                  "rows": 2,
+                  "website": 2,
+                  "x": 2,
+                  "discord": 0,
+                  "telegram": 1,
+                  "index": 0
+                },
+                {
+                  "label": "Launchpad",
+                  "rows": 2,
+                  "website": 2,
+                  "x": 2,
+                  "discord": 1,
+                  "telegram": 1,
+                  "index": 1
+                },
+                {
+                  "label": "RWA",
+                  "rows": 2,
+                  "website": 2,
+                  "x": 2,
+                  "discord": 0,
+                  "telegram": 0,
+                  "index": 0
+                },
+                {
+                  "label": "News",
+                  "rows": 1,
+                  "website": 0,
+                  "x": 1,
+                  "discord": 0,
+                  "telegram": 0,
+                  "index": 0
+                },
+                {
+                  "label": "Oracle",
+                  "rows": 1,
+                  "website": 1,
+                  "x": 1,
+                  "discord": 1,
+                  "telegram": 1,
+                  "index": 1
+                },
+                {
+                  "label": "Wallet",
+                  "rows": 1,
+                  "website": 1,
+                  "x": 1,
+                  "discord": 1,
+                  "telegram": 1,
+                  "index": 0
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

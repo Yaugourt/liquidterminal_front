@@ -20,7 +20,7 @@ export const DISTRIBUTION_FAQ: readonly FaqEntry[] = [
   },
   {
     q: "Who are the accounts that never traded?",
-    a: "Accounts with no volume in any window of Hyperliquid's file, all time included. They are few and hold most of the value listed, so they bend every share of it: the size panel can leave them out, and the concentration of the value does. The file does not say who they are, and neither does this page. HLP is one of them, because its trades are made by its inner vaults, which have rows of their own.",
+    a: "Accounts with no volume in any window of Hyperliquid's file, all time included. They are few and can hold a large part of the value listed, and then they bend every share of it: the size panel gives their share and can leave them out, and the concentration of the value does. The file does not say who they are, and neither does this page. HLP is one of them, because its trades are made by its inner vaults, which have rows of their own.",
   },
   {
     q: "Why is a cell of the concentration table a dash?",

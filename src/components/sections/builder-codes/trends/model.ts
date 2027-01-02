@@ -1,6 +1,7 @@
 import { formatUtcDay } from "@/lib/formatters/dateFormatting";
 import { formatCount } from "@/lib/formatters/numberFormatting";
-import type { BuilderCodesTrends, BuilderCodesTrendsRange } from "@/services/builder-codes";
+import type { BuilderCodesCoverage, BuilderCodesTrends, BuilderCodesTrendsRange } from "@/services/builder-codes";
+import { dateText } from "../../hip3/shared/labels";
 import type { DayStack } from "./charts/BuilderDayBars";
 
 export { medianOf } from "../shared/median";
@@ -19,6 +20,24 @@ export const overRange = (range: BuilderCodesTrendsRange) => (range === "all" ? 
 
 /** Whom the sums of the daily series are over: the builders whose files we read, not every builder. */
 export const followedText = (data: BuilderCodesTrends | null) => (data?.coverage.data ? `the ${formatCount(data.coverage.data.tracked)} builders followed` : "the builders followed");
+
+/** The days whose sums are too low because some builders are missing from them, or null. A builder is counted once, however many days it lacks. */
+function behindText({ behind, tracked }: BuilderCodesCoverage): string | null {
+  if (!behind) return null;
+  const { builders, from, sinceFrom } = behind;
+  const isMissing = (n: number) => `${formatCount(n)} of the ${formatCount(tracked)} builders ${n === 1 ? "is" : "are"} missing`;
+  const since = `From ${dateText(from)} on the sums are too low:`;
+  // An older back gives the builders missing on the last day, not how many of them are missing since the first.
+  if (sinceFrom === undefined) return `${since} at least one builder is missing since that day, and ${isMissing(builders)} on the last day read.`;
+  return builders === sinceFrom ? `${since} ${isMissing(builders)} since that day.` : `${since} ${isMissing(sinceFrom)} since that day, and ${formatCount(builders)} on the last day read.`;
+}
+
+/** What the daily history of the range lacks, in one or two sentences; null when nothing. The screen and the Report both print it. */
+export function coverageGaps(data: BuilderCodesCoverage): string | null {
+  const { length } = data.missingDays;
+  const days = length === 0 ? null : `Not read: ${missingText(data.missingDays)} (${length} ${length === 1 ? "day" : "days"}).`;
+  return [days, behindText(data)].filter((text) => text !== null).join(" ") || null;
+}
 
 const blocks = (data: BuilderCodesTrends) => [data.coverage, data.fees, data.pairs, data.active, data.concentration, data.rates, data.weeks, data.recent];
 

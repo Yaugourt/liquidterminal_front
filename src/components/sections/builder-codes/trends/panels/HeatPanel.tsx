@@ -22,14 +22,15 @@ export const HEAT_TITLE = "Who gained ground, week after week?";
 const pick = (answer: BuilderCodesTrends) => answer.fees;
 /** Under three whole weeks there is no "after". */
 const LEAST_WEEKS = 3;
-const isEmpty = (data: BuilderCodesDailyFees) => weekShares(data).weeks.length < LEAST_WEEKS;
 
 /** The largest builders of the range, one row each, one cell a week: its part of that week's fees of the builders followed. Whole weeks only. */
 export function HeatPanel({ read, range }: { read: TrendsRead; range: BuilderCodesTrendsRange }) {
   const phone = useIsPhone();
+  const missingFrom = read.data?.coverage.data?.behind?.from ?? null;
+  const isEmpty = useCallback((fees: BuilderCodesDailyFees) => weekShares(fees, missingFrom).weeks.length < LEAST_WEEKS, [missingFrom]);
   const state = useBlockPanel(read, pick, { expected: FILES_SOURCES, isEmpty });
   const data = read.data?.fees.data ?? null;
-  const view = useMemo(() => (data ? weekShares(data) : null), [data]);
+  const view = useMemo(() => (data ? weekShares(data, missingFrom) : null), [data, missingFrom]);
   const paint = useCallback(
     (row: number, column: number) => {
       const share = view?.shares[row]?.[column] ?? 0;
@@ -74,7 +75,7 @@ export function HeatPanel({ read, range }: { read: TrendsRead; range: BuilderCod
             <i aria-hidden className="inline-block h-2.5 w-14 shrink-0 rounded-[2px] bg-gradient-to-r from-series-2/10 to-series-2" />
             {`0% to ${pctText(view?.most ?? 0)} of the week's fees of ${followedText(read.data)}`}
           </span>
-          <Legend items={[{ label: `The ${rows.length} largest of the range` }, { label: "Monday to Sunday UTC, whole weeks only" }, ...(view && view.left > 0 ? [{ label: `${view.left} ${view.left === 1 ? "week" : "weeks"} left out: a day was not read` }] : []), { label: "No cell: no fee that week, or a day of it not read" }]} />
+          <Legend items={[{ label: `The ${rows.length} largest of the range` }, { label: "Monday to Sunday UTC, whole weeks only" }, ...(view && view.left > 0 ? [{ label: `${view.left} ${view.left === 1 ? "week" : "weeks"} left out: not fully read` }] : []), { label: "No cell: no fee that week" }]} />
         </>
       }
       emptyLabel="Fewer than three whole weeks in this range"

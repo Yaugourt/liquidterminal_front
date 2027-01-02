@@ -55,17 +55,17 @@ export interface HeatWeek {
 }
 
 /**
- * Each of the largest builders' part of the fees of each week, Monday to Sunday. A week with a day not read is left out: a
- * part of it would be a part of less than a week. Null for a builder whose own file was not read on one of the days.
+ * Each of the largest builders' part of the fees of each week, Monday to Sunday. A week not fully read is left out, a day
+ * or some builders (`missingFrom`, the first day one of them lacks): the part of each would be a part of too little.
  */
-export function weekShares(data: BuilderCodesDailyFees): { weeks: HeatWeek[]; shares: Array<Array<number | null>>; most: number; left: number } {
+export function weekShares(data: BuilderCodesDailyFees, missingFrom: string | null): { weeks: HeatWeek[]; shares: Array<Array<number | null>>; most: number; left: number } {
   const weeks: HeatWeek[] = [];
   const shares: Array<Array<number | null>> = data.builders.map(() => []);
   let left = 0;
   for (let at = data.days.findIndex((day) => weekday(day) === 0); at >= 0 && at + 7 <= data.days.length; at += 7) {
     const indexes = Array.from({ length: 7 }, (_, step) => at + step);
     const total = sumWhole(data.total, indexes);
-    if (total === null || total <= 0) {
+    if (total === null || total <= 0 || (missingFrom !== null && data.days[at + 6] >= missingFrom)) {
       left += 1;
       continue;
     }

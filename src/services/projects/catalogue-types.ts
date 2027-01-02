@@ -31,6 +31,8 @@ export type CatalogueIndex = z.infer<typeof catalogueIndexSchema>;
 
 export const catalogueRowSchema = z.object({
   id: count,
+  /** The numbers of the rows left out as another spelling of this one. Missing from an older back. */
+  mergedIds: z.optional(z.array(count)),
   slug: z.string(),
   title: z.string(),
   logo: z.nullable(z.string()),

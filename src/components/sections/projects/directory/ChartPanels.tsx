@@ -10,13 +10,14 @@ import { Panel } from "@/components/socle/Panel";
 import { RankBar } from "@/components/socle/RankBar";
 import { TipFigure, TipLine, TipTitle } from "@/components/socle/RowTip";
 import { formatCount } from "@/lib/formatters/numberFormatting";
-import type { DirectoryEarner, DirectoryList, ProjectsDirectory } from "@/services/projects";
+import type { DirectoryList, ProjectsDirectory } from "@/services/projects";
 import { pctText } from "../../hip3/shared/labels";
 import type { ReadState } from "../../perpetuals/shared/read";
 import { useBlockPanel } from "../../perpetuals/shared/useBlockPanel";
 import { INDEX_LABEL, projectsText, usdText } from "../shared/labels";
 import { cutName } from "../shared/names";
 import { indexNotRead } from "../shared/reasons";
+import { earners, holders } from "./figures";
 
 /*
  * What the filtered list says at a glance: which rows hold money, which earn fees, which can be checked. The three read the
@@ -39,10 +40,6 @@ const nameLink = (row: { slug: string; title: string }) => (
 /** "of all 462 rows", or "of the 31 rows shown": the population follows the filters. */
 const populationText = (list: DirectoryList | null) => (list === null ? "of the list" : list.total === list.listed ? `of all ${projectsText(list.total)}` : `of the ${projectsText(list.total)} shown`);
 
-const holders = (list: DirectoryList) => list.figures ?? [];
-/** The rows with fees, a TVL or not: the ones the Overview counts. An older back gives those with a TVL alone. */
-const earners = (list: DirectoryList): DirectoryEarner[] =>
-  list.earners ?? holders(list).flatMap((row) => (row.fees24h !== null && row.fees24h > 0 ? [{ ...row, fees24h: row.fees24h }] : [])).sort((a, b) => b.fees24h - a.fees24h);
 const noHolder = (list: DirectoryList) => holders(list).length === 0;
 const noEarner = (list: DirectoryList) => earners(list).length === 0;
 

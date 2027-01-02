@@ -1,6 +1,8 @@
 export interface Project {
   id: number;
   title: string;
+  /** The titles of the rows left out as another spelling of this one. Missing from an older back. */
+  alsoKnownAs?: string[];
   desc: string;
   logo: string;
   banner?: string;

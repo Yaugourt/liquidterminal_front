@@ -5,7 +5,7 @@ import { hip3AssetHref, hip3Ticker } from "@/lib/hip3/coin";
 import { fetchAllValidators } from "@/services/explorer/validator/validators";
 import { fetchVaults } from "@/services/explorer/vault/api";
 import { fetchGlobalAliases } from "@/services/explorer/api";
-import { fetchProjects } from "@/services/ecosystem/project/api";
+import { fetchAllProjects } from "@/services/ecosystem/project/api";
 import { fetchAllWikiResources } from "@/services/wiki/api";
 import type { SearchResult } from "./types";
 import { currentHref } from "@/lib/moved-pages";
@@ -144,12 +144,13 @@ async function loadAliases(): Promise<SearchResult[]> {
 }
 
 async function loadProjects(): Promise<SearchResult[]> {
-  // The API rejects limit > 100 with a 500.
-  const res = await fetchProjects({ limit: 100 });
-  return (res.data ?? []).map((p) => ({
+  // Every page of the list: the 100 newest rows alone left out most projects, and every one the table holds twice.
+  const projects = await fetchAllProjects();
+  return projects.map((p) => ({
     id: `project-${p.id}`,
     kind: "project" as const,
     label: p.title,
+    aliases: p.alsoKnownAs,
     sublabel: p.desc ? p.desc.slice(0, 80) : "Ecosystem project",
     href: `/ecosystem/project/${p.id}`,
   }));
