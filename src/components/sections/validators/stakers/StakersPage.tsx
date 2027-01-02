@@ -8,6 +8,7 @@ import { useStakers } from "@/services/validators";
 import { useReadState } from "../../perpetuals/shared/read";
 import { PAGE } from "../shared/bits";
 import { tierSplit } from "../shared/charts-model";
+import { stakersFill } from "../shared/first-fill";
 import { countText, plural } from "../shared/format";
 import { panelOf } from "../shared/panel";
 import { ValidatorsShell, type PanelRowEntry } from "../shared/ValidatorsShell";
@@ -28,6 +29,7 @@ function Content() {
   const tiers = d?.tiers.data?.rows ?? null;
   // The tiers are drawn only when every staker is counted: without that list the panel is a table alone.
   const tiersDrawn = d === null || (tiers !== null && tierSplit(tiers, all?.underLowestTier ?? null) !== null);
+  const fill = stakersFill(d?.list, ["glance", "list", "backing", "tiers"]);
   const rows: PanelRowEntry[] = [
     { variant: "full", panels: [{ block: "glance", kind: "figures", title: "The largest stakers", summary: WAIT, node: <GlancePanel {...panelOf(read, d?.glance)} /> }] },
     { variant: "full", panels: [{ block: "list", kind: "table", size: "wide", title: "One by one", summary: list ? plural(list.rows.length, "address", "addresses") : WAIT, node: <ListPanel {...panelOf(read, d?.list)} /> }] },
@@ -44,7 +46,7 @@ function Content() {
       ],
     },
   ];
-  return <ValidatorsShell read={read} notReady={hook.notReady} isOff={hook.isOff} href={PAGE.stakers} subject="The stakers" rows={rows} faq={STAKERS_FAQ} report={(data) => <StakersReport data={data} onRetry={read.refetch} />} />;
+  return <ValidatorsShell read={read} notReady={hook.notReady} isOff={hook.isOff} href={PAGE.stakers} subject="The stakers" lead={fill.lead} silent={fill.silent} rows={rows} faq={STAKERS_FAQ} report={(data) => <StakersReport data={data} onRetry={read.refetch} />} />;
 }
 
 /** The Stakers tab of the Validators section, Screen and Report from one read. */
