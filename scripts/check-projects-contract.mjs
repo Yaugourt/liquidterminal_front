@@ -510,7 +510,7 @@ check("weeks not computed: without HYPE's price there is no count of last week, 
 });
 
 // The refusals of POST /project and POST /project/with-upload, in the shapes the back answers with.
-const { creationFailure } = await import(pathToFileURL(path.resolve("src/services/ecosystem/project/creation-failure.ts")).href);
+const { creationFailure, categoryFailure } = await import(pathToFileURL(path.resolve("src/services/ecosystem/project/creation-failure.ts")).href);
 const refusal = (data, status = 400) => creationFailure({ success: false, message: "Bad request", code: "BAD_REQUEST", response: { status, data } });
 const GENERAL = "Failed to create project";
 check("creation: a refusal says why, a sentence per field", () => {
@@ -528,6 +528,41 @@ check("creation: no validator output, no path, nothing of an unknown field or an
   for (const [data, status] of [[null, 400], ["<html>", 400], [{ code: "toString" }, 400], [{ code: "PROJECT_ALREADY_EXISTS" }, 500]]) assert.equal(refusal(data, status), GENERAL);
   assert.equal(creationFailure(new TypeError("x is undefined")), GENERAL);
   assert.equal(creationFailure(null), GENERAL);
+});
+check("creation: a category that is refused says why", () => {
+  const category = (data, status = 400) => categoryFailure({ success: false, message: "Bad request", code: "BAD_REQUEST", response: { status, data } });
+  assert.equal(category({ error: "Validation Error", details: [{ path: "body.name", message: "Name must be at least 2 characters" }, { path: "body.description", message: "Description cannot exceed 255 characters" }] }), "Name must be at least 2 characters. Description cannot exceed 255 characters.");
+  assert.equal(category({ success: false, error: "Category with this name already exists", code: "CATEGORY_ALREADY_EXISTS" }), "A category with this name already exists.");
+  assert.equal(category({ success: false, error: "[{}]", code: "CATEGORY_VALIDATION_ERROR" }), "Failed to create category");
+  assert.equal(category({ code: "CATEGORY_ALREADY_EXISTS" }, 500), "Failed to create category");
+});
+
+// Whatever is chosen for the logo and the banner is part of what is sent: nothing, a link or a file for each.
+const { creationInput, creationRequest } = await import(pathToFileURL(path.resolve("src/services/ecosystem/project/creation-request.ts")).href);
+const FILLED = { title: "Made up", desc: " A made up project. ", logo: "", banner: "", twitter: "https://x.com/madeup", discord: "https://discord.gg/madeup", telegram: "https://t.me/madeup", website: "https://madeup.example", token: "0x1", categoryIds: [2, 3] };
+const chosen = (image) => [["nothing", "", null], ["a link", `https://example.com/${image}.png`, null], ["a file", "", new File([image], `${image}.png`, { type: "image/png" })]];
+for (const [logoIs, logoLink, logoFile] of chosen("logo")) {
+  for (const [bannerIs, bannerLink, bannerFile] of chosen("banner")) {
+    if (logoIs === "nothing") continue; // The form asks for a logo before it sends.
+    check(`creation: ${logoIs} for the logo, ${bannerIs} for the banner: both are sent`, () => {
+      const { path: route, body } = creationRequest(creationInput({ ...FILLED, logo: logoLink, banner: bannerLink }, { logo: logoFile, banner: bannerFile }));
+      const withFile = Boolean(logoFile || bannerFile);
+      assert.equal(route, withFile ? "/project/with-upload" : "/project");
+      const sent = withFile ? Object.fromEntries(body.entries()) : JSON.parse(JSON.stringify(body));
+      for (const [name, link, file] of [["logo", logoLink, logoFile], ["banner", bannerLink, bannerFile]]) {
+        if (file) assert.deepEqual([sent[name]?.name, sent[name]?.size, sent[name]?.type], [file.name, file.size, file.type], name);
+        else assert.equal(sent[name], link || undefined, name);
+      }
+      const texts = { ...FILLED, desc: "A made up project.", categoryIds: withFile ? "[2,3]" : [2, 3], logo: sent.logo };
+      delete texts.banner;
+      assert.deepEqual(sent, bannerIs === "nothing" ? texts : { ...texts, banner: sent.banner });
+    });
+  }
+}
+check("creation: a field left empty is not sent", () => {
+  const empty = Object.fromEntries(Object.keys(FILLED).map((name) => [name, name === "categoryIds" ? [] : ""]));
+  const { body } = creationRequest(creationInput({ ...empty, title: "Made up", desc: "A made up project." }, { logo: new File(["x"], "x.png"), banner: null }));
+  assert.deepEqual([...body.keys()].sort(), ["desc", "logo", "title"]);
 });
 
 if (failures.length > 0) {

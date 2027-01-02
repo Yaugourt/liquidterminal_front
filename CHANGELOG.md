@@ -103,6 +103,8 @@ How to use it: every pull request whose change is visible to a user adds one lin
 
 ### Fixed
 
+- Adding a project: a banner file is sent when the logo is a link, and a banner link when the logo is a file. The form said the project was created and left the banner out.
+- Adding a project category: when it is refused, the message says why. It only said "Failed to create category".
 - Adding a project with a logo file and a banner file works. The two together were always refused.
 - Adding a project: when it is refused, the message says why: the project is already listed, a field is too long or not valid, the image is too large or not an image. It only said "Failed to create project".
 - Adding a project: the form says how long a description may be, 10 to 255 characters, and how many yours has, before you send it. A longer one was refused only after sending, with no reason given.

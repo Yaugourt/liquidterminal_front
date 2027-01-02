@@ -7,7 +7,6 @@ import {
   ProjectQueryParams,
   Project,
   CreateProjectInput,
-  CreateProjectWithUploadInput,
   CreateCategoryInput,
   ProjectResponse,
   CategoryResponse,
@@ -21,6 +20,7 @@ import {
   DefiLlamaChainStats,
   ProjectListMetric,
 } from './types';
+import { creationRequest } from './creation-request';
 import { buildQueryParams } from '../../common';
 
 /**
@@ -194,48 +194,14 @@ export const fetchCategories = async (): Promise<CategoriesResponse> => {
 
 
 
-/**
- * Crée un nouveau projet
- */
+/** Creates a project. Each image is a link or a file. */
 export const createProject = async (data: CreateProjectInput): Promise<ProjectResponse> => {
   return withErrorHandling(async () => {
-    return await post<ProjectResponse>('/project', data);
+    const { path, body } = creationRequest(data);
+    // A form that carries a file goes through the client itself: `post` sends JSON.
+    if (body instanceof FormData) return (await apiClient.post<ProjectResponse>(path, body)).data;
+    return await post<ProjectResponse>(path, body);
   }, 'creating project');
-};
-
-/**
- * Crée un nouveau projet avec upload de fichier
- */
-export const createProjectWithUpload = async (data: CreateProjectWithUploadInput): Promise<ProjectResponse> => {
-  return withErrorHandling(async () => {
-    const formData = new FormData();
-
-    // Ajouter les champs texte
-    formData.append('title', data.title);
-    formData.append('desc', data.desc);
-    if (data.twitter) formData.append('twitter', data.twitter);
-    if (data.discord) formData.append('discord', data.discord);
-    if (data.telegram) formData.append('telegram', data.telegram);
-    if (data.website) formData.append('website', data.website);
-    if (data.token) formData.append('token', data.token);
-    if (data.categoryIds && data.categoryIds.length > 0) {
-      // Envoyer comme JSON string - le backend devra parser
-      formData.append('categoryIds', JSON.stringify(data.categoryIds));
-    }
-
-    // Ajouter le fichier si présent
-    if (data.logo) {
-      formData.append('logo', data.logo);
-    }
-    if (data.banner) {
-      formData.append('banner', data.banner);
-    }
-
-    // Utiliser axios avec FormData - l'intercepteur gère l'auth automatiquement
-    const response = await apiClient.post<ProjectResponse>('/project/with-upload', formData);
-
-    return response.data;
-  }, 'creating project with upload');
 };
 
 /**
