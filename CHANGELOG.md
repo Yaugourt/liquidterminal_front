@@ -103,6 +103,7 @@ How to use it: every pull request whose change is visible to a user adds one lin
 
 ### Fixed
 
+- Projects: a project that was in the directory twice, under two spellings, is listed and counted once. The figures of the third-party index carry the time the index was read, not the time of our copy. The old project pages give the same change over 7 days as the new ones.
 - Portfolio margin, "Are the borrowers betting on HYPE, or covered?": a short now covers only what its own account posts. The part of a short above that was counted as cover for other accounts: on the accounts read on 18 December the share is 37.0%, not 39.0%.
 - Portfolio margin, Capture of "Are the borrowers betting on HYPE, or covered?": the legend of the image states how many accounts are drawn in it. It said 10 even when the image had room for fewer, and an image made on a phone had no legend.
 - Portfolio margin, day by day: 7D and 30D hold whole days, and the first one is compared with the day before it instead of saying "No reading the day before". Today stays lighter until midnight UTC and is never the "last whole day"; the days past 80% borrowed are counted on whole days only.

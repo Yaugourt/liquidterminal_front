@@ -48,12 +48,13 @@ const noEarner = (list: DirectoryList) => earners(list).length === 0;
 
 /**
  * The panel of a figure of the index. When the index was not read the list is still there, its figures are not: the panel
- * says it could not load, with its Retry, and counts nothing.
+ * says it could not load, with its Retry, and counts nothing. Its time is that of the index, not that of our list.
  */
 function useIndexFigures(read: DirectoryRead, isEmpty: (list: DirectoryList) => boolean) {
   const state = useBlockPanel(read, pick, { expected: NO_FOOT_SOURCE, isEmpty });
   const unread = indexNotRead(read.data?.list);
-  return { state: unread ? { ...state, status: "error" as const } : state, list: unread ? null : (read.data?.list.data ?? null) };
+  const readAt = read.data?.asOf.indexAt ?? null;
+  return { state: unread ? { ...state, status: "error" as const } : { ...state, readAt }, list: unread ? null : (read.data?.list.data ?? null) };
 }
 
 /** The rows with a TVL on Hyperliquid, the largest first. A row without one is not in it: that is no figure, not zero. */

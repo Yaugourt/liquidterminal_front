@@ -9,6 +9,7 @@ import { Panel } from "@/components/socle/Panel";
 import { PanelSearch } from "@/components/socle/PanelSearch";
 import { PanelSelect } from "@/components/socle/PanelSelect";
 import { useMeasuredWidth } from "@/components/socle/charts/useMeasuredWidth";
+import { formatReadTime } from "@/lib/formatters/dateFormatting";
 import { formatCount } from "@/lib/formatters/numberFormatting";
 import type { CatalogueRow, DirectoryList, DirectorySort, ProjectsDirectory } from "@/services/projects";
 import { fitColumns, track, type FitColumn } from "../../hip3/shared/fitColumns";
@@ -124,6 +125,7 @@ export function ListPanel({
     </div>
   );
 
+  const indexAt = read.data?.asOf.indexAt ?? null;
   const week = phone || !columns.some((column) => column.id === "change") ? null : weekNote(list?.change7dTo);
   const emptyText = list && list.query ? `No row matches "${list.query}" with these filters` : "No row matches these filters";
 
@@ -142,7 +144,7 @@ export function ListPanel({
           </Figures>
         )
       }
-      legend={<Legend items={[{ label: "A list, not a ranking" }, { label: `TVL and fees: ${INDEX_LABEL.toLowerCase()}, on Hyperliquid, read with the list` }, ...(week ? [{ label: week }] : []), { label: "Import day: when the row entered the list" }]} />}
+      legend={<Legend items={[{ label: "A list, not a ranking" }, { label: `TVL and fees: ${INDEX_LABEL.toLowerCase()}, on Hyperliquid${indexAt === null ? "" : `, read ${formatReadTime(indexAt, "stamp")}`}` }, ...(week ? [{ label: week }] : []), { label: "Import day: when the row entered the list" }]} />}
       door={{ label: "Overview", href: "/projects" }}
       emptyLabel="No project is listed"
       skeletonSize={10}
