@@ -509,6 +509,26 @@ check("weeks not computed: without HYPE's price there is no count of last week, 
   assert.equal(hypeNotRead(answer("history").history), false);
 });
 
+// The refusals of POST /project and POST /project/with-upload, in the shapes the back answers with.
+const { creationFailure } = await import(pathToFileURL(path.resolve("src/services/ecosystem/project/creation-failure.ts")).href);
+const refusal = (data, status = 400) => creationFailure({ success: false, message: "Bad request", code: "BAD_REQUEST", response: { status, data } });
+const GENERAL = "Failed to create project";
+check("creation: a refusal says why, a sentence per field", () => {
+  assert.equal(refusal({ success: false, error: "This project already exists", code: "PROJECT_ALREADY_EXISTS" }), "This project is already listed, under this name or another spelling of it.");
+  const details = [{ path: "body.title", message: "Title is required" }, { path: "body.website", message: "Website URL must be valid" }, { path: "body.website", message: "Website URL must be an https address" }];
+  assert.equal(refusal({ error: "Validation Error", details }), "Title is required. Website URL must be valid.");
+  assert.equal(refusal({ success: false, error: "Le fichier est trop volumineux. Taille maximum: 5MB", code: "FILE_TOO_LARGE" }), "The image is too large: 5 MB at most.");
+});
+check("creation: no validator output, no path, nothing of an unknown field or another failure", () => {
+  const raw = JSON.stringify([{ code: "too_big", path: ["desc"], message: "Description cannot exceed 255 characters" }]);
+  assert.equal(refusal({ success: false, error: raw, code: "PROJECT_VALIDATION_ERROR" }), GENERAL);
+  assert.equal(refusal({ error: "Validation Error", details: [{ path: "body.categoryIds.0", message: "Invalid input: expected number, received string" }] }), "Categories: this value is not accepted.");
+  assert.equal(refusal({ error: "Validation Error", details: [{ path: "body.internalFlag", message: "internalFlag is wrong" }, { path: "constructor", message: "x" }, null] }), GENERAL);
+  for (const [data, status] of [[null, 400], ["<html>", 400], [{ code: "toString" }, 400], [{ code: "PROJECT_ALREADY_EXISTS" }, 500]]) assert.equal(refusal(data, status), GENERAL);
+  assert.equal(creationFailure(new TypeError("x is undefined")), GENERAL);
+  assert.equal(creationFailure(null), GENERAL);
+});
+
 if (failures.length > 0) {
   console.log(`\n${failures.length} check(s) failed`);
   process.exit(1);

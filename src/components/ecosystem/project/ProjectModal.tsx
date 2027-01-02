@@ -156,8 +156,9 @@ export function ProjectModal({ onSuccess }: ProjectModalProps) {
       setBannerPreview("");
       setOpen(false);
       onSuccess?.(newProject || undefined);
-    } catch {
-      toast.error("Failed to create project");
+    } catch (error) {
+      // The hook words the failure for the reader: the reason of a refusal, or "Failed to create project".
+      toast.error(error instanceof Error ? error.message : "Failed to create project");
     }
   };
 
