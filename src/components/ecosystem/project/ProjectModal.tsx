@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 import { useCreateProject, useCreateCategory, useCategories, useCsvUploadProjects } from "@/services/ecosystem/project";
+import { creationInput } from "@/services/ecosystem/project/creation-request";
 import { Project } from "@/services/ecosystem/project/types";
 import { toast } from "sonner";
 import { Plus } from "lucide-react";
@@ -46,7 +47,7 @@ export function ProjectModal({ onSuccess }: ProjectModalProps) {
   });
 
   // Hooks
-  const { createProject, createProjectWithUpload, isLoading: creatingProject } = useCreateProject();
+  const { createProject, isLoading: creatingProject } = useCreateProject();
   const { createCategory, isLoading: creatingCategory } = useCreateCategory();
   const { categories, refetch: refetchCategories } = useCategories();
   const { uploadFile, result, loading: uploadingCsv, error: csvError, reset: resetCsv } = useCsvUploadProjects();
@@ -103,39 +104,7 @@ export function ProjectModal({ onSuccess }: ProjectModalProps) {
     }
 
     try {
-      let newProject: Project | null = null;
-
-      if (selectedFile) {
-        // Upload file using the new API (route: /project/with-upload)
-
-
-        const uploadData = {
-          title: projectForm.title,
-          desc: projectForm.desc.trim(),
-          logo: selectedFile,
-          banner: selectedBannerFile || undefined,
-          categoryIds: projectForm.categoryIds.length > 0 ? projectForm.categoryIds : undefined,
-          twitter: projectForm.twitter || undefined,
-          discord: projectForm.discord || undefined,
-          telegram: projectForm.telegram || undefined,
-          website: projectForm.website || undefined,
-          token: projectForm.token || undefined
-        };
-
-        newProject = await createProjectWithUpload(uploadData);
-      } else {
-        // Use existing API for URL-based logo (route: /project)
-
-        const projectData = {
-          ...projectForm,
-          desc: projectForm.desc.trim(),
-          banner: projectForm.banner || undefined,
-          token: projectForm.token || undefined,
-          categoryIds: projectForm.categoryIds.length > 0 ? projectForm.categoryIds : undefined
-        };
-
-        newProject = await createProject(projectData);
-      }
+      const newProject = await createProject(creationInput(projectForm, { logo: selectedFile, banner: selectedBannerFile }));
 
       toast.success("Project created successfully!");
       setProjectForm({
@@ -173,8 +142,8 @@ export function ProjectModal({ onSuccess }: ProjectModalProps) {
       // Recharger les catégories pour mettre à jour les tabs
       await refetchCategories();
       onSuccess?.();
-    } catch {
-      toast.error("Failed to create category");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Failed to create category");
     }
   };
 

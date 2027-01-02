@@ -1,5 +1,6 @@
 import { useState, useCallback } from 'react';
 import { createCategory } from '../api';
+import { categoryFailure } from '../creation-failure';
 import { CreateCategoryInput, Category, UseCreateCategoryResult } from '../types';
 
 export const useCreateCategory = (): UseCreateCategoryResult => {
@@ -19,7 +20,7 @@ export const useCreateCategory = (): UseCreateCategoryResult => {
         throw new Error(response.message || 'Failed to create category');
       }
     } catch (err) {
-      const error = err instanceof Error ? err : new Error('Unknown error occurred');
+      const error = new Error(categoryFailure(err), { cause: err });
       setError(error);
       throw error;
     } finally {
