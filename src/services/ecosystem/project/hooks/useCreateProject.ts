@@ -1,5 +1,6 @@
 import { useState, useCallback } from 'react';
 import { createProject, createProjectWithUpload } from '../api';
+import { creationFailure } from '../creation-failure';
 import { CreateProjectInput, CreateProjectWithUploadInput, Project, UseCreateProjectResult } from '../types';
 
 export const useCreateProject = (): UseCreateProjectResult => {
@@ -19,7 +20,7 @@ export const useCreateProject = (): UseCreateProjectResult => {
         throw new Error(response.message || 'Failed to create project');
       }
     } catch (err) {
-      const error = err instanceof Error ? err : new Error('Unknown error occurred');
+      const error = new Error(creationFailure(err), { cause: err });
       setError(error);
       throw error;
     } finally {
@@ -40,7 +41,7 @@ export const useCreateProject = (): UseCreateProjectResult => {
         throw new Error(response.message || 'Failed to create project with upload');
       }
     } catch (err) {
-      const error = err instanceof Error ? err : new Error('Unknown error occurred');
+      const error = new Error(creationFailure(err), { cause: err });
       setError(error);
       throw error;
     } finally {
