@@ -518,6 +518,7 @@ check("creation: a refusal says why, a sentence per field", () => {
   const details = [{ path: "body.title", message: "Title is required" }, { path: "body.website", message: "Website URL must be valid" }, { path: "body.website", message: "Website URL must be an https address" }];
   assert.equal(refusal({ error: "Validation Error", details }), "Title is required. Website URL must be valid.");
   assert.equal(refusal({ success: false, error: "Le fichier est trop volumineux. Taille maximum: 5MB", code: "FILE_TOO_LARGE" }), "The image is too large: 5 MB at most.");
+  assert.equal(refusal({ success: false, error: "Trop de fichiers. Maximum: 1 logo, 1 banner", code: "TOO_MANY_FILES" }), "A project takes one logo file and one banner file, no more.");
 });
 check("creation: no validator output, no path, nothing of an unknown field or another failure", () => {
   const raw = JSON.stringify([{ code: "too_big", path: ["desc"], message: "Description cannot exceed 255 characters" }]);

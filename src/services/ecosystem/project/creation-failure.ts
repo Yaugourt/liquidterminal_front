@@ -7,7 +7,7 @@ const BY_CODE: Record<string, string> = {
   PROJECT_ALREADY_EXISTS: 'This project is already listed, under this name or another spelling of it.',
   INVALID_CATEGORY_IDS: 'The categories could not be read. Choose them again.',
   FILE_TOO_LARGE: 'The image is too large: 5 MB at most.',
-  TOO_MANY_FILES: 'Only one image file can be sent with a project. Remove the banner file and try again.',
+  TOO_MANY_FILES: 'A project takes one logo file and one banner file, no more.',
   INVALID_FILE_TYPE: 'The image must be a JPG, PNG, GIF or WebP file.',
   MALICIOUS_FILE: 'This file is not a valid image. Choose another one.',
   UPLOAD_ERROR: 'The image could not be read. Choose another one.',

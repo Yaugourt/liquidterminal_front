@@ -103,6 +103,7 @@ How to use it: every pull request whose change is visible to a user adds one lin
 
 ### Fixed
 
+- Adding a project with a logo file and a banner file works. The two together were always refused.
 - Adding a project: when it is refused, the message says why: the project is already listed, a field is too long or not valid, the image is too large or not an image. It only said "Failed to create project".
 - Adding a project: the form says how long a description may be, 10 to 255 characters, and how many yours has, before you send it. A longer one was refused only after sending, with no reason given.
 - Projects: a project that was in the directory twice, under two spellings, is listed and counted once; its other number leads to the page of the one kept, and a search on either spelling finds it, on the old list and in the site search too. The figures of the third-party index carry the time the index was read, not the time of our copy. The old project pages give the same change over 7 days as the new ones.
