@@ -103,6 +103,7 @@ How to use it: every pull request whose change is visible to a user adds one lin
 
 ### Fixed
 
+- Adding a project: the form says how long a description may be, 10 to 255 characters, and how many yours has, before you send it. A longer one was refused only after sending, with no reason given.
 - Projects: a project that was in the directory twice, under two spellings, is listed and counted once; its other number leads to the page of the one kept, and a search on either spelling finds it, on the old list and in the site search too. The figures of the third-party index carry the time the index was read, not the time of our copy. The old project pages give the same change over 7 days as the new ones.
 - Portfolio margin, "Are the borrowers betting on HYPE, or covered?": a short now covers only what its own account posts. The part of a short above that was counted as cover for other accounts: on the accounts read on 18 December the share is 37.0%, not 39.0%.
 - Portfolio margin, Capture of "Are the borrowers betting on HYPE, or covered?": the legend of the image states how many accounts are drawn in it. It said 10 even when the image had room for fewer, and an image made on a phone had no legend.
